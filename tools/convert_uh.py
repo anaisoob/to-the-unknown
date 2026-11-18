@@ -52,6 +52,8 @@ STATUS_ICONS = {
 	'no_main_square': 'as_mainsquare_access',  # SettlerNotConnectedStatus
 	'full': 'as_inventory_full',              # InventoryFullStatus
 }
+MESSAGES = ('NEW_WORLD', 'SETTLER_LEVEL_UP', 'SETTLERS_MOVED_OUT', 'NO_MAIN_SQUARE_IN_RANGE',
+            'MAX_TIER_REACHED', 'QUICKSAVE', 'NEED_MORE_RES', 'MOVE_INVALID_LOCATION')
 TIERS = ('TIER.SAILORS', 'TIER.PIONEERS')  # the tiers ported so far (0, 1)
 # nature objects: name -> (yaml file, action used on a new map)
 NATURE = {
@@ -365,6 +367,15 @@ def main():
 
 	status = {name: animation(uh, actionsets[set_id]['idle']['45'], packer)
 	          for name, set_id in STATUS_ICONS.items()}
+	# messages (UH MessageWidget): text, icon and how long they stay, from game.sql
+	game_sql = (uh / 'content/game.sql').read_text()
+	texts = dict(re.findall(r'INSERT INTO "message_text" VALUES\(\'(\w+)\',\s*\'(.*)\'\);', game_sql))
+	icons = {int(i): p for i, p in re.findall(r'INSERT INTO "message_icon" VALUES\((\d+), \'([^\']+)\'\);', game_sql)}
+	messages = {}
+	for mid, icon, visible in re.findall(r'INSERT INTO "message" VALUES\(\'(\w+)\',\s*(\d+),\s*([\d.]+)', game_sql):
+		if mid in MESSAGES:
+			messages[mid] = {'text': texts[mid], 'visible': float(visible),
+			                 'icon': packer.add(uh / f'content/gui/{icons[int(icon)]}.png')}
 
 	# everything is packed now: write the pages (nothing may be added after this)
 	for i, page in enumerate(packer.pages):
@@ -387,7 +398,7 @@ def main():
 		'units': units, 'resources': resources,
 		'tiers': tiers, 'balance': balance_values, 'icons': gui_icons,
 		'ship': ship, 'player_color': player_color,
-		'status': status,
+		'status': status, 'messages': messages,
 		'ship_build_distance': 5,  # BUILDINGS.BUILD.MAX_BUILDING_SHIP_DISTANCE
 		'start': {'gold': start_gold, 'ship': {str(k): v for k, v in start.items()}},
 		'trail_costs': ids(yaml.safe_load((objects / 'buildings/trail.yaml').read_text())['buildingcosts'],

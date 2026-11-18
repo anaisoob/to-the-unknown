@@ -72,7 +72,10 @@ var tex_cache := {}       # atlas region -> AtlasTexture, made once
 var status_sprites := {}  # building id -> Sprite2D of its status icon
 var tree_start = null     # Vector2i while dragging a tree rectangle
 var args_pavilion := false
-var lone_tent = null  # autotest  # autotest: also build a pavilion
+var lone_tent = null  # autotest
+var message_box: VBoxContainer
+var messages_shown: Array = []   # [control, ends at ms]
+var last_message := {}           # id -> [ms, point] for the duplicate check  # autotest: also build a pavilion
 var cargo_labels := {}  # resource -> label in the ship panel
 var ui_layer: CanvasLayer
 var toast: Label
@@ -136,6 +139,7 @@ func _ready() -> void:
 	sim.unit_added.connect(_on_unit_added)
 	sim.inventory_changed.connect(_update_hud)
 	sim.ship_added.connect(_on_ship_added)
+	sim.message.connect(add_message)
 	sim.sea = func(p): return sea_cells.has(p)
 
 	_add_sea()
@@ -202,6 +206,7 @@ func _ready() -> void:
 		camera.position = to_screen(Vector2(ship.cell))
 		_add_toolbar()
 		_select(ship)
+		add_message("NEW_WORLD")
 	if quick:
 		_add_toolbar()
 	_refresh_view()
@@ -926,6 +931,10 @@ func _add_toolbar() -> void:
 		row.add_child(b)
 	_add_hud(layer)
 	_add_info_panel(layer)
+	message_box = VBoxContainer.new()
+	message_box.position = Vector2(12, 84)
+	message_box.add_theme_constant_override("separation", 6)
+	layer.add_child(message_box)
 	_update_toolbar()
 
 
@@ -1022,6 +1031,7 @@ func _unhandled_input(event: InputEvent) -> void:
 						_update_ghost()
 					elif build_type != "":
 						var origin := _origin_under_mouse(build_type)
+						_explain_missing(build_type)
 						if can_build(build_type, origin):
 							if world.buildings[build_type].from_ship:
 								sim.pay_from_ship(_building_ship(origin, _size(build_type)),
@@ -1035,7 +1045,8 @@ func _unhandled_input(event: InputEvent) -> void:
 							_update_ghost()
 				MOUSE_BUTTON_RIGHT:
 					if build_type == "" and selected != null and selected.has("ticks"):
-						sim.move_ship(selected, _tile_under_mouse())  # a ship is selected: sail
+						if not sim.move_ship(selected, _tile_under_mouse()):  # a ship is selected: sail
+							add_message("MOVE_INVALID_LOCATION")
 					else:
 						stop_building()
 						_select(null)
@@ -1408,6 +1419,7 @@ func _run_ticks(delta: float) -> void:
 			_set_sprite_image(t.sprite, _image(t))
 	for o in animated.values():
 		_set_sprite_image(o.sprite, _image(o))
+	_expire_messages()
 	_status_timer += delta
 	if _status_timer > 0.1:
 		_status_timer = 0.0
@@ -1805,7 +1817,7 @@ func save_game(path: String) -> void:
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	f.store_string(JSON.stringify(data))
 	f.close()
-	_toast("Game saved")
+	add_message("QUICKSAVE")
 
 
 func _load_game(path: String) -> void:
@@ -1919,3 +1931,71 @@ func _update_status_icons() -> void:
 		if not seen.has(id):
 			status_sprites[id].queue_free()
 			status_sprites.erase(id)
+
+
+# --- messages (UH MessageWidget) ---------------------------------------------------------------
+
+const DUPLICATE_MS := 10000   # MessageWidget._DUPLICATE_TIME_THRESHOLD
+const DUPLICATE_DISTANCE := 8 # _DUPLICATE_SPACE_THRESHOLD
+const MAX_MESSAGES := 5
+
+## A message with its icon; clicking it shows the place it is about. Messages about a
+## place are not repeated within 10 s and 8 tiles (check_duplicate).
+func add_message(id: String, point = null, values := {}) -> void:
+	if not world.messages.has(id) or message_box == null:
+		return
+	var now := Time.get_ticks_msec()
+	if point != null and last_message.has(id):
+		var last: Array = last_message[id]
+		if now - int(last[0]) < DUPLICATE_MS and Vector2(last[1]).distance_to(Vector2(point)) < DUPLICATE_DISTANCE:
+			return
+	if point != null:
+		last_message[id] = [now, point]
+	var m: Dictionary = world.messages[id]
+	var text: String = m.text
+	for k in values:
+		text = text.replace("{%s}" % k, str(values[k]))
+	var row := HBoxContainer.new()
+	var icon := TextureButton.new()
+	icon.texture_normal = _tex(m.icon)
+	icon.focus_mode = Control.FOCUS_NONE
+	if point != null:
+		icon.tooltip_text = "Show"
+		icon.pressed.connect(func(): camera.position = to_screen(Vector2(point)))
+	row.add_child(icon)
+	var label := Label.new()
+	label.text = text
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 5)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD
+	label.custom_minimum_size = Vector2(360, 0)
+	row.add_child(label)
+	message_box.add_child(row)
+	messages_shown.append([row, now + int(float(m.visible) * 1000)])
+	while messages_shown.size() > MAX_MESSAGES:
+		messages_shown.pop_front()[0].queue_free()
+
+
+func _expire_messages() -> void:
+	var now := Time.get_ticks_msec()
+	while not messages_shown.is_empty() and int(messages_shown[0][1]) < now:
+		messages_shown.pop_front()[0].queue_free()
+
+
+## UH NEED_MORE_RES: which good is missing for this building.
+func _explain_missing(kind: String) -> void:
+	var d: Dictionary = world.buildings[kind]
+	var ship = null
+	if d.from_ship:
+		ship = sim.ships[0] if not sim.ships.is_empty() else null
+	for r in d.costs:
+		var have: int
+		if r == "1":
+			have = sim.gold
+		elif ship != null:
+			have = int(ship.inv.get(r, 0))
+		else:
+			have = int(sim.inventory.get(r, 0))
+		if have < int(d.costs[r]):
+			add_message("NEED_MORE_RES", null, {"resource": world.resources[r].name})
+			return

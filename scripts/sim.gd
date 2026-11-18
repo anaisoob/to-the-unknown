@@ -10,6 +10,7 @@ signal unit_removed(u: Dictionary)
 signal settler_ruined(b: Dictionary)
 signal settler_level_changed(b: Dictionary)
 signal ship_added(ship: Dictionary)
+signal message(id: String, point: Vector2i, values: Dictionary)
 
 const TICKS_PER_SECOND := 16             # GAME_SPEED.TICKS_PER_SECOND
 const TICK_RATES := [8, 16, 32, 48, 64, 96, 128, 176, 320]  # GAME_SPEED.TICK_RATES
@@ -46,6 +47,8 @@ var water: Callable        # Vector2i -> bool, where boats go
 var beach_edge: Callable   # Vector2i -> bool, half sand (UH BEACH_EDGE)
 var next_unit := 0
 var next_costs := 0        # tick of the next running costs (for saving)
+var settler_level := 0     # the player's highest tier so far (Player.settler_level)
+var max_tier_notified := false
 var tax_settings := [1.0, 1.0]  # per tier, Settlement.make_default_tax_settings
 var ships: Array = []
 var sea: Callable          # Vector2i -> bool, where ships sail (UH world.water)
@@ -482,12 +485,17 @@ func _set_level(b: Dictionary, level: int) -> void:
 func _level_up(b: Dictionary) -> void:
 	if not b.get("removed", false):
 		_set_level(b, b.level + 1)
+		if b.level > settler_level:  # Player.notify_settler_reached_level
+			settler_level = b.level
+			message.emit("SETTLER_LEVEL_UP", b.origin, {"level": b.level + 1})
 
 
 func _settler_month(b: Dictionary) -> void:
 	if b.get("removed", false):
 		return
 	b.connected = main_square_reachable(b)
+	if not b.connected:
+		message.emit("NO_MAIN_SQUARE_IN_RANGE", b.origin, {})
 	_pay_tax(b)
 	_inhabitant_check(b)
 	if b.get("removed", false):
@@ -532,6 +540,9 @@ func _inhabitant_check(b: Dictionary) -> void:
 func _level_check(b: Dictionary) -> void:
 	if can_level_up(b):
 		if b.level >= LEVEL_MAX:
+			if not max_tier_notified:
+				max_tier_notified = true
+				message.emit("MAX_TIER_REACHED", b.origin, {})
 			return
 		if not b.has("extra"):
 			b.extra = data(b).upgrade.get(str(b.level + 1), {}).duplicate()
@@ -539,6 +550,7 @@ func _level_check(b: Dictionary) -> void:
 		return
 	if happiness(b) < _balance("happiness_level_down_limit") or b.inhabitants < inhabitants_min(b):
 		if b.level == 0:
+			message.emit("SETTLERS_MOVED_OUT", b.origin, {})
 			settler_ruined.emit(b)
 		else:
 			_set_level(b, b.level - 1)
@@ -1021,6 +1033,7 @@ func save_state() -> Dictionary:
 	return {
 		"tick": tick, "gold": gold, "inventory": inventory, "tax": tax_settings,
 		"rng": str(rng.state), "next_unit": next_unit, "next_costs": next_costs,
+		"settler_level": settler_level, "max_tier_notified": max_tier_notified,
 		# collectors are saved at home; what they carry goes home with them (see load)
 		"units": units.map(func(u): return {"id": u.id, "type": u.type, "set": u.set,
 				"home": u.home.id, "inv": u.inv}),
@@ -1041,6 +1054,8 @@ func load_state(d: Dictionary) -> void:
 	rng.state = int(d.rng)
 	next_unit = int(d.next_unit)
 	next_costs = int(d.next_costs)
+	settler_level = int(d.get("settler_level", 0))
+	max_tier_notified = bool(d.get("max_tier_notified", false))
 	add_call(_pay_running_costs, next_costs - tick)
 
 
