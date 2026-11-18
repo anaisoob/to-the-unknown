@@ -24,15 +24,28 @@ from PIL import Image
 PAGE = 4096
 HD_MARK = '@2x'
 ROTATIONS = ('45', '135', '225', '315')
-# name: (yaml file, action set); the rest (size, radius, costs, production, ...) comes
+# name: yaml file; size, radius, costs, production, the sailor-tier action sets, ... come
 # from the yaml file
 BUILDINGS = {
-	'warehouse': ('warehouse.yaml', 'as_warehouse_faithful0'),
-	'storagetent': ('storagetent.yaml', 'as_storagetent_modern0'),
-	'lumberjack': ('lumberjackcamp.yaml', 'as_lumberjack0'),
+	'warehouse': 'warehouse.yaml',
+	'storagetent': 'storagetent.yaml',
+	'lumberjack': 'lumberjackcamp.yaml',
+	'tent': 'tent.yaml',
+	'mainsquare': 'mainsquare.yaml',
+	'fisherman': 'fishermanstent.yaml',
+	'fishdeposit': 'fishdeposit.yaml',
+	'ruin': 'ruinedtent.yaml',
 }
-UNITS = ('storagecollector.yaml', 'lumberjackcollector.yaml')
-ICONS = (1, 4, 5, 6)  # resources shown in the top bar: gold, boards, food, tools
+# the storage tent is drawn with its HD re-render (see storagetent.yaml), not the old image
+SET_OVERRIDE = {'storagetent': 'as_storagetent_modern0'}
+UNITS = ('collectors/storagecollector.yaml', 'collectors/lumberjackcollector.yaml',
+         'collectors/settlercollector.yaml', 'ships/fisher.yaml')
+ICONS = (1, 4, 5, 6, 14)  # top bar: gold, boards, food, tools; happiness for the panel
+GUI_ICONS = {
+	'inhabitants': 'content/gui/icons/widgets/cityinfo/inhabitants.png',
+	'demolish': 'content/gui/icons/widgets/minimap/tear.png',
+}
+SAILORS = 0               # TIER.SAILORS, the only tier so far
 # nature objects: name -> (yaml file, action used on a new map)
 NATURE = {
 	'tree': ('tree.yaml', ('idle_full', 'work')),  # grown, growing
@@ -94,6 +107,13 @@ def components(data):
 	return {k: v for c in data.get('components', []) if isinstance(c, dict) for k, v in c.items()}
 
 
+def display_name(name):
+	"""'_ Tent' or {TIER.SAILORS: '_ Tent', ...} -> 'Tent'."""
+	if isinstance(name, dict):
+		name = next(iter(name.values()))
+	return (name or '').removeprefix('_ ')
+
+
 def building_data(data, res, units):
 	"""The parts of a building yaml the Godot simulation uses."""
 	comp = components(data)
@@ -105,12 +125,18 @@ def building_data(data, res, units):
 		'collectors': {units[k.removeprefix('UNITS.')]: n
 		               for k, n in comp.get('CollectingComponent', {}).get('collectors', {}).items()},
 		'productions': [],
+		'settler': data['baseclass'] == 'settler.Settler',
+		'coast': data['baseclass'] == 'production.Fisher',
+		'path': data['baseclass'] == 'storages.MainSquare',  # walkable like a trail
+		'inhabitants': data.get('inhabitants', 0),
+		'name': display_name(data['name']),
 	}
 	for line in (comp.get('ProducerComponent') or {}).get('productionlines', {}).values():
-		if 'time' not in line:
-			continue  # e.g. the warehouse's community line, no goods
+		levels = line.get('level')
+		if levels is not None and f'TIER.SAILORS' not in levels:
+			continue
 		out['productions'].append({
-			'time': line['time'],
+			'time': line.get('time', 1),  # ProductionLine default
 			'consumes': {str(res[r.removeprefix('RES.')]): -a for r, a in line.get('consumes', [])},
 			'produces': {str(res[r.removeprefix('RES.')]): a for r, a in line.get('produces', [])},
 		})
@@ -209,28 +235,44 @@ def main():
 
 	units, unit_names = {}, {}
 	for yaml_file in UNITS:
-		data = yaml.safe_load((objects / 'units/collectors' / yaml_file).read_text())
+		data = yaml.safe_load((objects / 'units' / yaml_file).read_text())
 		name = data['name']
 		unit_names[data['id'].removeprefix('UNITS.')] = name
-		set_id = next(iter(next(iter(data['actionsets'].values()))))
+		base = data['baseclass'].split('.')[-1]
+		storage = next(iter(components(data)['StorageComponent'].values()))
+		sets = data['actionsets']['TIER.SAILORS']
 		units[name] = {
-			'job_order': 'random' if data['baseclass'].endswith('FieldCollector') else 'storage',
-			'roads': data['baseclass'].endswith('StorageCollector'),
-			'limit': components(data)['StorageComponent']['PositiveSizedSlotStorage']['limit'],
-			'actions': {a: anim_rotations(set_id, a) for a in actionsets[set_id]},
+			# JobList.order_by of the collector classes
+			'job_order': {'FieldCollector': 'random', 'StorageCollector': 'storage',
+			              'SettlerCollector': 'storage'}.get(base, 'distance'),
+			'moves': {'StorageCollector': 'roads', 'SettlerCollector': 'roads',
+			          'FisherShip': 'water'}.get(base, 'land'),
+			'limit': storage['limit'],
+			'allowed': components(data).get('RestrictedPickup', {}).get('allowed'),
+			'weights': {k: DEFAULT_WEIGHT if w is None else w for k, w in sets.items()},
+			'sets': {s: {a: anim_rotations(s, a) for a in actionsets[s] if a in ('idle', 'idle_full', 'move', 'move_full', 'work')}
+			         for s in sets},
 		}
 
 	buildings = {}
-	for name, (yaml_file, set_id) in BUILDINGS.items():
+	for name, yaml_file in BUILDINGS.items():
 		data = yaml.safe_load((objects / 'buildings' / yaml_file).read_text())
-		buildings[name] = building_data(data, res, unit_names)
-		buildings[name]['rotations'] = rotations(set_id, 'idle')
+		b = buildings[name] = building_data(data, res, unit_names)
+		weights = yaml_action_sets(objects / 'buildings' / yaml_file)
+		if name in SET_OVERRIDE:
+			weights = {SET_OVERRIDE[name]: DEFAULT_WEIGHT}
+		set_id = next(iter(weights))
+		b['weights'] = weights
+		action = next(iter(actionsets[set_id]))  # idle, or work for the main square
+		b['sets'] = {s: anim_rotations(s, action) for s in weights}
+		b['rotations'] = {r: a['frames'][0] for r, a in b['sets'][set_id].items()}
 		overlays = components(data).get('InventoryOverlayComponent', {}).get('overlays', {})
 		buildings[name]['overlays'] = {
 			str(res[r.removeprefix('RES.')]): [[n, a and rotations(set_id, a)] for n, a in steps]
 			for r, steps in overlays.get(set_id, {}).get('idle', {}).items()}
 	tree_yaml = yaml.safe_load((objects / 'buildings/tree.yaml').read_text())
 	buildings['tree'] = building_data(tree_yaml, res, unit_names)
+	buildings['tree']['productions'] = buildings['tree']['productions'][:1]  # no animals yet
 
 	nature = {}
 	for name, (yaml_file, actions) in NATURE.items():
@@ -244,6 +286,7 @@ def main():
 	for m in re.finditer(r'INSERT INTO "resource" VALUES\(\s*(\d+), \'([^\']+)\',\s*[^,]+,\s*(\d)',
 	                     (uh / 'content/game.sql').read_text()):
 		resources[m[1]] = {'name': m[2], 'tradeable': m[3] == '1'}
+	gui_icons = {name: packer.add(uh / path) for name, path in GUI_ICONS.items()}
 	for r in ICONS:
 		resources[str(r)]['icon'] = packer.add(uh / f'content/gui/icons/resources/32/{r:03d}.png')
 	balance = sqlite3.connect(':memory:')
@@ -252,6 +295,10 @@ def main():
 	start_gold = balance.execute('SELECT amount FROM player_start_res WHERE resource = 1').fetchone()[0]
 	capacity = dict(balance.execute('SELECT type, size FROM storage_building_capacity').fetchall())
 	building_ids = read_constants(uh / 'horizons/constants.py', 'BUILDINGS')
+	game = (uh / 'content/game.sql').read_text()
+	tiers = [[int(t), int(m)] for t, m in re.findall(
+		r'INSERT INTO "tier" VALUES\(\d+, \'\w+\',\s*(\d+),\s*(\d+)\);', game)]
+	balance_values = dict(balance.execute('SELECT name, value FROM balance_values').fetchall())
 	for b in buildings.values():
 		if b['storage'] == 'settlement':
 			b['capacity'] = capacity.get(building_ids[b['id'].removeprefix('BUILDINGS.')], 0)
@@ -278,6 +325,7 @@ def main():
 		'sea_tile': sea_key, 'constructible': constructible, 'coastline': coastline,
 		'buildings': buildings, 'nature': nature, 'road': road, 'litter': litter,
 		'units': units, 'resources': resources,
+		'tiers': tiers, 'balance': balance_values, 'icons': gui_icons,
 		'start': {'gold': start_gold, 'ship': {str(k): v for k, v in start.items()}},
 		'trail_costs': ids(yaml.safe_load((objects / 'buildings/trail.yaml').read_text())['buildingcosts'],
 		                   res, 'RES.'),

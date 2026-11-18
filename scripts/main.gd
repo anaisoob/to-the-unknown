@@ -1,6 +1,6 @@
 extends Node2D
-## The converted map: sea, island ground, trees, roads, buildings, a turning camera and
-## placing storage tents and trails.
+## The view: sea, island ground, trees, roads, buildings and units of the simulation
+## (sim.gd), a turning camera, the build tools, the top bar and a building panel.
 
 const TILE_W := 64.0
 const TILE_H := 32.0
@@ -49,6 +49,14 @@ var speed_label: Label
 var area_layer: Node2D  # settlement border while building
 var _anim_timer := 0.0
 var next_id := 0
+var view_rng := RandomNumberGenerator.new()  # looks only (which tent image)
+var animated := {}      # buildings with animated images (main square, fish): id -> object
+var fish_layer: Node2D  # fish deposits swim below the ships (UH LAYERS.FIELDS)
+var hover = null        # object under the demolish tool
+var info_panel: PanelContainer
+var info_label: RichTextLabel
+var selected = null     # object shown in the panel
+var _info_timer := 0.0
 
 
 func to_screen(p: Vector2) -> Vector2:
@@ -96,6 +104,10 @@ func _ready() -> void:
 	sim = preload("res://scripts/sim.gd").new(world, roads)
 	sim.walkable = _walkable
 	sim.land = func(p): return ground.has(p)
+	sim.water = _water
+	sim.beach_edge = func(p): return ground.get(p, -1) == 5  # GROUND.COAST_SOUTH
+	sim.settler_ruined.connect(_on_settler_ruined)
+	sim.unit_removed.connect(_on_unit_removed)
 	sim.building_changed.connect(_on_building_changed)
 	sim.unit_added.connect(_on_unit_added)
 	sim.inventory_changed.connect(_update_hud)
@@ -106,6 +118,9 @@ func _ready() -> void:
 	fields.z_index = -1
 	fields.draw.connect(_draw_fields)
 	add_child(fields)
+	fish_layer = Node2D.new()
+	fish_layer.z_index = -1
+	add_child(fish_layer)
 	objects_layer = Node2D.new()
 	objects_layer.y_sort_enabled = true
 	add_child(objects_layer)
@@ -125,9 +140,11 @@ func _ready() -> void:
 		preload("res://scripts/nature.gd").generate(ground, world.nature, seed,
 				func(kind, set, cell, rot):
 					var o := _add_object(kind, set, cell, rot)
-					if kind == "tree":
-						sim.add_building(o, true)
-						_update_sprite(o))
+					if kind in ["tree", "fishdeposit"]:
+						sim.add_building(o, kind == "tree")
+						_update_sprite(o),
+				func(p): return world.coastline.has(float(ground[p])),
+				_fish_fits, world.buildings.fishdeposit.weights)
 	# as if the warehouse had been built from the ship, which then unloaded its goods
 	var start := _find_spot("warehouse")
 	_place("warehouse", start)
@@ -198,7 +215,7 @@ func _refresh_view() -> void:
 	if ghost:
 		ghost.queue_free()
 		ghost = null
-		if build_type != "" and build_type != "trail":
+		if build_type != "" and build_type != "trail" and build_type != "demolish":
 			ghost = _new_ghost(build_type)
 	_update_ghost()
 
@@ -246,7 +263,31 @@ func _middle(kind: String, origin: Vector2i) -> Vector2:
 
 
 static func _buildable_upon(o) -> bool:
-	return o != null and o.kind in ["tree", "ambient"]
+	return o != null and o.kind in ["tree", "ambient", "ruin"]
+
+
+func _coast(cell: Vector2i) -> bool:
+	return ground.has(cell) and world.coastline.has(float(ground[cell]))
+
+
+## Where boats go, UH world.water_and_coastline: the sea and every island tile that is not
+## constructible (beaches included); inside the map, not through buildings.
+func _water(cell: Vector2i) -> bool:
+	var b: Array = world.bounds
+	if cell.x < int(b[0]) or cell.y < int(b[1]) or cell.x >= int(b[2]) or cell.y >= int(b[3]):
+		return false
+	if occupied.has(cell) and occupied[cell].kind != "fishdeposit":
+		return false
+	return not _land(cell)
+
+
+func _fish_fits(origin: Vector2i) -> bool:
+	for dx in 2:
+		for dy in 2:
+			var c := origin + Vector2i(dx, dy)
+			if not _water(c) or _coast(c) or occupied.has(c):
+				return false
+	return true
 
 
 func _land(cell: Vector2i) -> bool:
@@ -256,14 +297,25 @@ func _land(cell: Vector2i) -> bool:
 func can_build(kind: String, origin: Vector2i) -> bool:
 	if kind != "warehouse" and not sim.can_afford(world.buildings[kind].costs):
 		return false
+	# UH BuildableSingleOnCoast: coast or flat land, at least one of each
+	var coast := 0
+	var flat := 0
 	for cell in _footprint(kind, origin):
-		if not _land(cell) or roads.has(cell):
+		if _coast(cell):
+			coast += 1
+		elif _land(cell):
+			flat += 1
+		else:
+			return false
+		if roads.has(cell):
 			return false
 		if kind != "warehouse" and not sim.area.has(cell):
 			return false
 		if occupied.has(cell) and not _buildable_upon(occupied[cell]):
 			return false
-	return true
+	if world.buildings[kind].coast:
+		return coast > 0 and flat > 0
+	return coast == 0
 
 
 ## Nearest free spot to the middle of the island.
@@ -281,7 +333,8 @@ func _find_spot(kind: String) -> Vector2i:
 func _image(o: Dictionary) -> Array:
 	var r := str(image_rotation(o.rot))
 	if world.buildings.has(o.kind) and o.kind != "tree":
-		return world.buildings[o.kind].rotations[r]
+		var anim: Dictionary = world.buildings[o.kind].sets[o.set][r]
+		return frame_at(anim, int(Time.get_ticks_msec() * o.get("speed", 1.0)))
 	var actions: Dictionary = world.nature[o.kind].sets[o.set]
 	if o.kind == "ambient":
 		return actions.idle[r].frames[0]
@@ -349,10 +402,17 @@ func _on_building_changed(b: Dictionary) -> void:
 
 func _add_object(kind: String, set: String, origin: Vector2i, rot: int) -> Dictionary:
 	next_id += 1
+	if set == "" and world.buildings.has(kind):
+		set = sim.weighted(view_rng, world.buildings[kind].weights)
 	var o := {"id": next_id, "kind": kind, "set": set, "origin": origin, "rot": rot}
+	if kind == "fishdeposit":
+		o.speed = 0.7 + view_rng.randf() * 0.6  # UH Fish: different speeds
 	o.sprite = _sprite_for(_image(o))
 	o.sprite.position = to_screen(_middle(kind, origin))
-	objects_layer.add_child(o.sprite)
+	(fish_layer if kind == "fishdeposit" else objects_layer).add_child(o.sprite)
+	if kind != "tree" and world.buildings.has(kind):
+		if world.buildings[kind].sets[set]["45"].frames.size() > 1:
+			animated[o.id] = o
 	objects.append(o)
 	for cell in _footprint(kind, origin):
 		occupied[cell] = o
@@ -363,9 +423,14 @@ func _add_object(kind: String, set: String, origin: Vector2i, rot: int) -> Dicti
 
 
 func _remove_object(o: Dictionary) -> void:
-	if o.kind == "tree":
+	if o.has("lines"):
 		sim.remove_building(o)
-		growing.erase(o.id)
+	growing.erase(o.id)
+	animated.erase(o.id)
+	if hover != null and is_same(hover, o):
+		hover = null
+	if selected != null and is_same(selected, o):
+		_select(null)
 	o.sprite.queue_free()
 	sim.erase_same(objects, o)
 	for cell in _footprint(o.kind, o.origin):
@@ -383,6 +448,17 @@ func _place(kind: String, origin: Vector2i) -> void:
 	var o := _add_object(kind, "", origin, 45)
 	sim.add_building(o)
 	area_layer.queue_redraw()
+	if world.buildings[kind].path:  # trails next to the main square join it
+		for c in sim.cells_of(o):
+			for e in ROAD_OFFSETS:
+				_recalc_road(c + e[1])
+		fields.queue_redraw()
+
+
+func _on_settler_ruined(b: Dictionary) -> void:
+	var origin: Vector2i = b.origin
+	_remove_object(b)
+	_add_object("ruin", "", origin, 45)
 
 
 # --- fields layer: forest litter and roads -----------------------------------------
@@ -432,9 +508,13 @@ static func road_action(p: Vector2i, is_road: Callable) -> String:
 	return action if action != "" else "single"
 
 
+func _is_road(q: Vector2i) -> bool:
+	return roads.has(q) or sim.path_cells.has(q)
+
+
 func _recalc_road(p: Vector2i) -> void:
 	if roads.has(p):
-		roads[p] = road_action(p, func(q): return roads.has(q))
+		roads[p] = road_action(p, _is_road)
 
 
 func _place_road(p: Vector2i) -> void:
@@ -545,7 +625,7 @@ func _draw_preview() -> void:
 	var cells := road_path.duplicate()
 	if cells.is_empty():
 		var p := _tile_under_mouse()
-		var image := _road_image(road_action(p, func(q): return roads.has(q)))
+		var image := _road_image(road_action(p, _is_road))
 		var ok: bool = _road_ok(p) and _road_buildable(p) and sim.can_afford(world.trail_costs)
 		draw_image(preview, image, to_screen(Vector2(p)), OK_TINT if ok else BAD_TINT)
 		return
@@ -560,7 +640,7 @@ func _draw_preview() -> void:
 			budget -= int(world.trail_costs["1"])
 		in_path[p] = ok
 	for p in cells:
-		var action := road_action(p, func(q): return in_path.has(q) or roads.has(q))
+		var action := road_action(p, func(q): return in_path.has(q) or _is_road(q))
 		draw_image(preview, _road_image(action), to_screen(Vector2(p)), OK_TINT if in_path[p] else BAD_TINT)
 
 
@@ -589,7 +669,7 @@ func start_building(kind: String) -> void:
 	build_type = kind
 	for k in buttons:
 		buttons[k].set_pressed_no_signal(k == kind)
-	if kind != "trail":
+	if kind != "trail" and kind != "demolish":
 		ghost = _new_ghost(kind)
 	area_layer.queue_redraw()
 	_update_ghost()
@@ -609,6 +689,7 @@ func stop_building() -> void:
 
 
 func _update_ghost() -> void:
+	_update_hover()
 	if build_type == "trail":
 		if road_start != null:
 			road_path = road_path_between(road_start, _tile_under_mouse())
@@ -662,11 +743,14 @@ func _add_toolbar() -> void:
 	layer.add_child(panel)
 	var row := HBoxContainer.new()
 	panel.add_child(row)
-	row.add_child(_tool_button("storagetent", "Storage tent (B)",
-			_icon(world.buildings.storagetent.rotations["45"])))
-	row.add_child(_tool_button("lumberjack", "Lumberjack tent (L)",
-			_icon(world.buildings.lumberjack.rotations["45"])))
-	row.add_child(_tool_button("trail", "Trail (R)", _icon(world.road["bd"]["45"])))
+	for t in [["tent", "T"], ["mainsquare", "M"], ["storagetent", "B"], ["lumberjack", "L"],
+			["fisherman", "F"]]:
+		var b: Dictionary = world.buildings[t[0]]
+		row.add_child(_tool_button(t[0], "%s (%s)\n%s" % [b.name, t[1], _cost_text(b.costs)],
+				_icon(b.rotations["45"])))
+	row.add_child(_tool_button("trail", "Trail (R)\n%s" % _cost_text(world.trail_costs),
+			_icon(world.road["bd"]["45"])))
+	row.add_child(_tool_button("demolish", "Demolish (X)", _icon(world.icons.demolish)))
 	for step in [1, -1]:
 		var b := Button.new()
 		b.text = "⟲" if step == 1 else "⟳"
@@ -677,6 +761,14 @@ func _add_toolbar() -> void:
 		b.pressed.connect(rotate_view.bind(step))
 		row.add_child(b)
 	_add_hud(layer)
+	_add_info_panel(layer)
+
+
+func _cost_text(costs: Dictionary) -> String:
+	var parts := []
+	for r in costs:
+		parts.append("%d %s" % [int(costs[r]), world.resources[r].name.capitalize()])
+	return ", ".join(parts)
 
 
 func _set_zoom(z: float, around: Vector2) -> void:
@@ -702,7 +794,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				MOUSE_BUTTON_WHEEL_DOWN:
 					_set_zoom(camera.zoom.x / 1.25, event.position)
 				MOUSE_BUTTON_LEFT:
-					if build_type == "trail":
+					if build_type == "demolish":
+						_demolish(_tile_under_mouse())
+					elif build_type == "":
+						var o = occupied.get(_tile_under_mouse())
+						_select(o if o != null and o.has("lines") and o.kind != "tree" else null)
+					elif build_type == "trail":
 						road_start = _tile_under_mouse()
 						_update_ghost()
 					elif build_type != "":
@@ -713,6 +810,7 @@ func _unhandled_input(event: InputEvent) -> void:
 							_update_ghost()
 				MOUSE_BUTTON_RIGHT:
 					stop_building()
+					_select(null)
 		elif event.button_index == MOUSE_BUTTON_LEFT and road_start != null:
 			_update_ghost()
 			_finish_road()
@@ -726,6 +824,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		match event.keycode:
 			KEY_ESCAPE:
 				stop_building()
+				_select(null)
+			KEY_T:
+				_toggle("tent")
+			KEY_M:
+				_toggle("mainsquare")
+			KEY_F:
+				_toggle("fisherman")
+			KEY_X:
+				_toggle("demolish")
 			KEY_B:
 				_toggle("storagetent")
 			KEY_R:
@@ -799,15 +906,81 @@ func _autotest(seconds: int) -> void:
 	road_path = path
 	_finish_road()
 	print("lumberjack at ", best, " trees in range ", best_trees, ", trail ", path.size(), " tiles")
+	_autotest_settlers(wh)
 	print("start: gold ", sim.gold, " boards ", sim.inventory.get("4", 0))
 	for i in seconds * sim.TICKS_PER_SECOND:
 		sim.step()
-		if i % (30 * sim.TICKS_PER_SECOND) == 0:
-			print("t=", i / sim.TICKS_PER_SECOND, "s boards ", sim.inventory.get("4", 0),
-					" lumberjack ", lj.inv, " ", lj.state, " units ",
-					sim.units.map(func(u): return "%s:%s" % [u.type.left(4), u.action]))
+		if i % (60 * sim.TICKS_PER_SECOND) == 0:
+			var tents: Array = sim.buildings.filter(func(b): return b.kind == "tent")
+			var fishers: Array = sim.buildings.filter(func(b): return b.kind == "fisherman")
+			print("t=", i / sim.TICKS_PER_SECOND, "s gold ", sim.gold, " boards ", sim.inventory.get("4", 0),
+					" food ", sim.inventory.get("5", 0), " people ", sim.inhabitants(),
+					" happiness ", tents.map(func(b): return sim.happiness(b)),
+					" fisher ", fishers.map(func(b): return b.inv))
 	print("end: gold ", sim.gold, " boards ", sim.inventory.get("4", 0), " lumberjack ", lj.inv)
 	camera.position = to_screen(Vector2(best))
+
+
+func _connect(a: Dictionary, b: Dictionary) -> int:
+	var path := []
+	for x in _neighbours(a):
+		for y in _neighbours(b):
+			var p := road_path_between(x, y)
+			if not p.is_empty() and (path.is_empty() or p.size() < path.size()):
+				path = p
+	road_path = path
+	_finish_road()
+	return path.size()
+
+
+func _nearest_spot(kind: String, near: Vector2i, min_r := 0) -> Variant:
+	for r in range(min_r, 25):
+		for dx in range(-r, r + 1):
+			for dy in range(-r, r + 1):
+				var o := near + Vector2i(dx, dy)
+				if maxi(absi(dx), absi(dy)) == r and can_build(kind, o):
+					return o
+	return null
+
+
+func _autotest_settlers(wh: Dictionary) -> void:
+	var sq = _nearest_spot("mainsquare", wh.origin, 5)
+	sim.pay(world.buildings.mainsquare.costs)
+	_place("mainsquare", sq)
+	print("main square at ", sq, ", trail ", _connect(occupied[sq], wh))
+	var placed := 0
+	for c in [Vector2i(-2, 0), Vector2i(6, 0), Vector2i(0, -2), Vector2i(0, 6), Vector2i(2, -2), Vector2i(2, 6)]:
+		var o: Vector2i = sq + c
+		if placed < 4 and can_build("tent", o):
+			sim.pay(world.buildings.tent.costs)
+			_place("tent", o)
+			placed += 1
+	print("tents ", placed)
+	var best = null
+	for dx in range(-24, 25):
+		for dy in range(-24, 25):
+			var o: Vector2i = wh.origin + Vector2i(dx, dy)
+			if can_build("fisherman", o):
+				var near_fish: int = sim.buildings.filter(func(b): return b.kind == "fishdeposit" and \
+						sim.rect_distance2(o, Vector2i(2, 2), b.origin) <= 256).size()
+				if near_fish > 0 and _boat_reaches_fish(o) and (best == null or Vector2(o - wh.origin).length() < Vector2(best - wh.origin).length()):
+					best = o
+	if best != null:
+		sim.pay(world.buildings.fisherman.costs)
+		_place("fisherman", best)
+		print("fisherman at ", best, ", trail ", _connect(occupied[best], wh))
+	else:
+		print("no fisherman spot")
+
+
+func _boat_reaches_fish(origin: Vector2i) -> bool:
+	var probe := {"kind": "fisherman", "origin": origin}
+	var unit := {"type": "Fisher"}
+	for f in sim.buildings:
+		if f.kind == "fishdeposit" and sim.rects_distance2(probe, f) <= 256:
+			if not sim.find_path(unit, probe, f).is_empty():
+				return true
+	return false
 
 
 func _neighbours(b: Dictionary) -> Array:
@@ -870,6 +1043,12 @@ func _run_ticks(delta: float) -> void:
 		_anim_timer = 0.0
 		for t in growing.values():
 			_set_sprite_image(t.sprite, _image(t))
+	for o in animated.values():
+		_set_sprite_image(o.sprite, _image(o))
+	_info_timer += delta
+	if _info_timer > 0.25 and selected != null:
+		_info_timer = 0.0
+		_show_info()
 
 
 func set_speed(rate: int) -> void:
@@ -892,6 +1071,12 @@ func _on_unit_added(u: Dictionary) -> void:
 	unit_sprites[u.id] = [u, sprite]
 
 
+func _on_unit_removed(u: Dictionary) -> void:
+	if unit_sprites.has(u.id):
+		unit_sprites[u.id][1].queue_free()
+		unit_sprites.erase(u.id)
+
+
 ## FIFE picks the unit image nearest to facing + camera rotation (8 directions).
 func _update_units() -> void:
 	var now := Time.get_ticks_msec()
@@ -907,8 +1092,10 @@ func _update_units() -> void:
 			p = Vector2(u.seg[0]).lerp(Vector2(u.seg[1]), t)
 		sprite.position = to_screen(p)
 		var angle := posmod(roundi((int(u.facing) + view_rot) / 45.0) * 45, 360)
-		var actions: Dictionary = world.units[u.type].actions
-		var action: String = u.action if actions.has(u.action) else "idle"
+		var actions: Dictionary = world.units[u.type].sets[u.set]
+		var action: String = u.action
+		if not actions.has(action):
+			action = "move" if action == "move_full" and actions.has("move") else "idle"
 		var moving: bool = u.seg != null and tick_rate > 0
 		var anim: Dictionary = actions[action][str(angle)]
 		_set_sprite_image(sprite, frame_at(anim, now if moving else 0))
@@ -918,7 +1105,7 @@ func _add_hud(layer: CanvasLayer) -> void:
 	var panel := PanelContainer.new()
 	panel.anchor_left = 1.0
 	panel.anchor_right = 1.0
-	panel.offset_left = -470
+	panel.offset_left = -560
 	panel.offset_right = -12
 	panel.offset_top = 12
 	layer.add_child(panel)
@@ -935,6 +1122,17 @@ func _add_hud(layer: CanvasLayer) -> void:
 		label.custom_minimum_size = Vector2(52 if r == "1" else 26, 0)
 		row.add_child(label)
 		hud_labels[r] = label
+	var people := TextureRect.new()
+	people.texture = _icon(world.icons.inhabitants)
+	people.tooltip_text = "Inhabitants"
+	people.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	people.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	people.custom_minimum_size = Vector2(32, 32)
+	row.add_child(people)
+	var count := Label.new()
+	count.custom_minimum_size = Vector2(26, 0)
+	row.add_child(count)
+	hud_labels["people"] = count
 	speed_label = Label.new()
 	speed_label.tooltip_text = "Speed: + and -, pause: P"
 	speed_label.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -946,7 +1144,10 @@ func _update_hud() -> void:
 	if hud_labels.is_empty():
 		return
 	for r in hud_labels:
-		hud_labels[r].text = str(sim.gold if r == "1" else int(sim.inventory.get(r, 0)))
+		if r == "people":
+			hud_labels[r].text = str(sim.inhabitants())
+		else:
+			hud_labels[r].text = str(sim.gold if r == "1" else int(sim.inventory.get(r, 0)))
 	speed_label.text = "Paused" if tick_rate == 0 else "x%s" % str(snappedf(tick_rate / 16.0, 0.01))
 	if build_type != "":
 		_update_ghost()
@@ -968,7 +1169,7 @@ func _draw_area() -> void:
 	if build_type == "":
 		return
 	_outline(area_layer, sim.area, Color(1, 1, 1, 0.55), 2.0)
-	if ghost and world.buildings[build_type].radius > 0 and build_type == "lumberjack":
+	if ghost and build_type in ["lumberjack", "fisherman", "tent"]:
 		var origin: Vector2i = ghost.get_meta("origin", Vector2i.ZERO)
 		var r: int = int(world.buildings[build_type].radius)
 		var size := _size(build_type)
@@ -978,3 +1179,96 @@ func _draw_area() -> void:
 				if sim.rect_distance2(origin, size, Vector2i(x, y)) <= r * r:
 					cells[Vector2i(x, y)] = true
 		_outline(area_layer, cells, Color(1.0, 0.9, 0.4, 0.8), 2.0)
+
+
+# --- demolish and the building panel -------------------------------------------------------
+
+func _demolishable(o) -> bool:
+	return o != null and o.kind not in ["warehouse", "fishdeposit"]
+
+
+func _update_hover() -> void:
+	var o = null
+	if build_type == "demolish":
+		o = occupied.get(_tile_under_mouse())
+		if not _demolishable(o):
+			o = null
+	if hover != null and (o == null or not is_same(hover, o)):
+		hover.sprite.modulate = Color.WHITE
+	hover = o
+	if hover != null:
+		hover.sprite.modulate = BAD_TINT
+	preview.queue_redraw()
+
+
+## UH tear tool: buildings, nature and trails go; the warehouse stays. No refund.
+func _demolish(p: Vector2i) -> void:
+	var o = occupied.get(p)
+	if _demolishable(o):
+		_remove_object(o)
+		if world.buildings.has(o.kind) and world.buildings[o.kind].path:
+			for c in _footprint(o.kind, o.origin):
+				for e in ROAD_OFFSETS:
+					_recalc_road(c + e[1])
+		area_layer.queue_redraw()
+		fields.queue_redraw()
+	elif roads.has(p):
+		roads.erase(p)
+		for e in ROAD_OFFSETS:
+			_recalc_road(p + e[1])
+		fields.queue_redraw()
+	_update_hover()
+
+
+func _add_info_panel(layer: CanvasLayer) -> void:
+	info_panel = PanelContainer.new()
+	info_panel.anchor_top = 1.0
+	info_panel.anchor_bottom = 1.0
+	info_panel.offset_left = 12
+	info_panel.offset_top = -230
+	info_panel.offset_right = 332
+	info_panel.offset_bottom = -12
+	info_panel.visible = false
+	layer.add_child(info_panel)
+	info_label = RichTextLabel.new()
+	info_label.bbcode_enabled = true
+	info_label.fit_content = true
+	info_label.scroll_active = false
+	info_panel.add_child(info_label)
+
+
+func _select(o) -> void:
+	selected = o
+	info_panel.visible = o != null
+	if o != null:
+		_show_info()
+
+
+func _res_line(r: String, have: int, limit: int) -> String:
+	return "%s: %d / %d" % [world.resources[r].name.capitalize(), have, limit]
+
+
+func _show_info() -> void:
+	var o: Dictionary = selected
+	var d: Dictionary = world.buildings[o.kind]
+	var lines := ["[b]%s[/b]" % d.name]
+	if d.settler:
+		lines.append("Inhabitants: %d / %d" % [o.inhabitants, sim.inhabitants_max(o)])
+		lines.append("Happiness: %d" % sim.happiness(o))
+		lines.append("Taxes: %d gold" % o.last_tax)
+		var wants := []
+		for p in d.productions:
+			for r in p.consumes:
+				if int(o.inv.get(r, 0)) == 0:
+					wants.append(world.resources[r].name)
+		if not wants.is_empty():
+			lines.append("Needs: " + ", ".join(wants))
+	elif sim.is_storage(o):
+		for r in ["4", "5", "6"]:
+			lines.append(_res_line(r, int(sim.inventory.get(r, 0)), sim.storage_limit))
+	else:
+		for r in d.storage:
+			lines.append(_res_line(r, int(o.inv.get(r, 0)), int(d.storage[r])))
+	if int(d.running_cost) > 0:
+		lines.append("Running costs: %d gold" % int(d.running_cost))
+	info_label.text = "\n".join(lines)

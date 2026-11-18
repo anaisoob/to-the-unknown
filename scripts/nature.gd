@@ -29,7 +29,9 @@ static func weighted(rng: RandomNumberGenerator, weights: Dictionary) -> String:
 
 
 ## Calls place(kind, set, cell, rotation) for every object, in UH's order.
-static func generate(ground: Dictionary, nature: Dictionary, seed: int, place: Callable) -> void:
+## coastline(cell) tells coast tiles, fish_ok(cell) whether a fish deposit fits there.
+static func generate(ground: Dictionary, nature: Dictionary, seed: int, place: Callable,
+		coastline: Callable, fish_ok: Callable, fish_weights: Dictionary) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
 	var cells: Array = ground.keys()
@@ -37,19 +39,34 @@ static func generate(ground: Dictionary, nature: Dictionary, seed: int, place: C
 	var trees := {}
 	var taken := {}
 	for p in cells:
-		if not suitable(ground, p):
-			continue
-		var should := rng.randi_range(0, 20) == 0
-		if not should:
-			for d in NEIGHBOURS:
-				if trees.has(p + d) and rng.randi_range(0, 2) == 0:
-					should = true
-					break
-		var rot := 45 + rng.randi_range(0, 3) * 90
-		if should and not taken.has(p):
-			trees[p] = true
-			taken[p] = true
-			place.call("tree", weighted(rng, nature.tree.weights), p, rot)
-		elif rng.randi_range(0, 20) == 0 and not taken.has(p):
-			taken[p] = true
-			place.call("ambient", weighted(rng, nature.ambient.weights), p, rot)
+		_trees(rng, ground, nature, p, trees, taken, place)
+		# fish: from a coast tile go in a random direction twice (natural resource multiplier 1)
+		if coastline.call(p) and rng.randf() < 1.0 / 4.0:
+			var dirs := NEIGHBOURS.duplicate()
+			for k in 2:  # random.sample(fish_directions, 2)
+				var d: Vector2i = dirs.pop_at(rng.randi_range(0, dirs.size() - 1))
+				var f: Vector2i = p + Vector2i(d.x * rng.randi_range(3, 9), d.y * rng.randi_range(3, 9))
+				var rot := 45 + rng.randi_range(0, 3) * 90
+				if fish_ok.call(f):
+					place.call("fishdeposit", weighted(rng, fish_weights), f, rot)
+
+
+static func _trees(rng: RandomNumberGenerator, ground: Dictionary, nature: Dictionary, p: Vector2i,
+		trees: Dictionary, taken: Dictionary, place: Callable) -> void:
+	if not suitable(ground, p):
+		return
+	var should := rng.randi_range(0, 20) == 0
+	if not should:
+		for d in NEIGHBOURS:
+			if trees.has(p + d) and rng.randi_range(0, 2) == 0:
+				should = true
+				break
+	var rot := 45 + rng.randi_range(0, 3) * 90
+	if should and not taken.has(p):
+		trees[p] = true
+		taken[p] = true
+		place.call("tree", weighted(rng, nature.tree.weights), p, rot)
+	elif rng.randi_range(0, 20) == 0 and not taken.has(p):
+		taken[p] = true
+		place.call("ambient", weighted(rng, nature.ambient.weights), p, rot)
+

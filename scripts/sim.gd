@@ -1,21 +1,26 @@
 extends RefCounted
 ## The simulation, ported from UH: the scheduler (16 ticks per second), the settlement
-## (area, shared storage, gold, running costs), production lines and collectors.
-## No drawing here; the view listens to the signals.
+## (area, shared storage, gold, running costs), production lines, settlers (happiness,
+## taxes, inhabitants) and collectors. No drawing here; the view listens to the signals.
 
 signal inventory_changed
 signal building_changed(b: Dictionary)
 signal unit_added(u: Dictionary)
+signal unit_removed(u: Dictionary)
+signal settler_ruined(b: Dictionary)
 
 const TICKS_PER_SECOND := 16             # GAME_SPEED.TICKS_PER_SECOND
 const TICK_RATES := [8, 16, 32, 48, 64, 96, 128, 176, 320]  # GAME_SPEED.TICK_RATES
 const WORK_DURATION := 16                # COLLECTORS.DEFAULT_WORK_DURATION
 const WAIT_TICKS := 32                   # COLLECTORS.DEFAULT_WAIT_TICKS
-const COST_INTERVAL := 30 * TICKS_PER_SECOND  # GAME.INGAME_TICK_INTERVAL
+const MONTH := 30 * TICKS_PER_SECOND     # GAME.INGAME_TICK_INTERVAL
 const STRAIGHT_TICKS := 12               # MovingObject.get_unit_velocity defaults
 const DIAGONAL_TICKS := 17
 const GOLD := "1"
-const TREES := "8"
+const HAPPINESS := "14"
+const TAX_SETTING := 1.0                 # Settlement.make_default_tax_settings
+const MAX_PATH_COST := 160 * STRAIGHT_TICKS
+const BEACH_EDGE_COST := 4  # UH world: a boat's step over half sand counts like four
 
 var world: Dictionary
 var tick := 0
@@ -28,8 +33,11 @@ var area := {}             # Vector2i -> true, the settlement
 var buildings: Array = []  # dictionaries shared with the view (kind, origin, ...)
 var units: Array = []
 var roads: Dictionary      # the view's Vector2i -> road action
+var path_cells := {}       # main square tiles, walkable like trails
 var walkable: Callable     # Vector2i -> bool, set by the view
 var land: Callable         # Vector2i -> bool
+var water: Callable        # Vector2i -> bool, where boats go
+var beach_edge: Callable   # Vector2i -> bool, half sand (UH BEACH_EDGE)
 var next_unit := 0
 
 
@@ -38,7 +46,7 @@ func _init(world_data: Dictionary, road_map: Dictionary) -> void:
 	roads = road_map
 	rng.seed = 1
 	gold = int(world.start.gold)
-	add_call(_pay_running_costs, COST_INTERVAL)
+	add_call(_pay_running_costs, MONTH)
 
 
 ## Dictionaries compare by content in Godot; objects here are told apart by identity.
@@ -47,6 +55,18 @@ static func erase_same(list: Array, item) -> void:
 		if is_same(list[i], item):
 			list.remove_at(i)
 			return
+
+
+static func weighted(r: RandomNumberGenerator, weights: Dictionary) -> String:
+	var total := 0.0
+	for w in weights.values():
+		total += float(w)
+	var x := r.randf() * total
+	for name in weights:
+		x -= float(weights[name])
+		if x < 0:
+			return name
+	return weights.keys()[-1]
 
 
 # --- scheduler -------------------------------------------------------------------
@@ -72,20 +92,6 @@ func data(b: Dictionary) -> Dictionary:
 	return world.buildings[b.kind]
 
 
-func rect_distance2(origin: Vector2i, size: Vector2i, p: Vector2i) -> int:
-	var dx := maxi(maxi(origin.x - p.x, 0), p.x - (origin.x + size.x - 1))
-	var dy := maxi(maxi(origin.y - p.y, 0), p.y - (origin.y + size.y - 1))
-	return dx * dx + dy * dy
-
-
-func rects_distance2(a: Dictionary, b: Dictionary) -> int:
-	var sa := size_of(a)
-	var sb := size_of(b)
-	var dx := maxi(maxi(a.origin.x - (b.origin.x + sb.x - 1), 0), b.origin.x - (a.origin.x + sa.x - 1))
-	var dy := maxi(maxi(a.origin.y - (b.origin.y + sb.y - 1), 0), b.origin.y - (a.origin.y + sa.y - 1))
-	return dx * dx + dy * dy
-
-
 func size_of(b: Dictionary) -> Vector2i:
 	var s: Array = data(b).size
 	return Vector2i(int(s[0]), int(s[1]))
@@ -100,15 +106,36 @@ func cells_of(b: Dictionary) -> Array:
 	return out
 
 
-## Island tiles within the radius of a storage building join the settlement.
-func _grow_area(b: Dictionary) -> void:
-	var r: int = int(data(b).radius)
-	var s := size_of(b)
-	for x in range(b.origin.x - r, b.origin.x + s.x + r):
-		for y in range(b.origin.y - r, b.origin.y + s.y + r):
-			var p := Vector2i(x, y)
-			if rect_distance2(b.origin, s, p) <= r * r and land.call(p):
-				area[p] = true
+func rect_distance2(origin: Vector2i, size: Vector2i, p: Vector2i) -> int:
+	var dx := maxi(maxi(origin.x - p.x, 0), p.x - (origin.x + size.x - 1))
+	var dy := maxi(maxi(origin.y - p.y, 0), p.y - (origin.y + size.y - 1))
+	return dx * dx + dy * dy
+
+
+func rects_distance2(a: Dictionary, b: Dictionary) -> int:
+	var sa := size_of(a)
+	var sb := size_of(b)
+	var dx := maxi(maxi(a.origin.x - (b.origin.x + sb.x - 1), 0), b.origin.x - (a.origin.x + sa.x - 1))
+	var dy := maxi(maxi(a.origin.y - (b.origin.y + sb.y - 1), 0), b.origin.y - (a.origin.y + sa.y - 1))
+	return dx * dx + dy * dy
+
+
+## Island tiles within the radius of the storage buildings form the settlement.
+func _update_area() -> void:
+	area.clear()
+	storage_limit = 0
+	for b in buildings:
+		if not is_storage(b):
+			continue
+		storage_limit += int(data(b).capacity)
+		var r: int = int(data(b).radius)
+		var s := size_of(b)
+		for x in range(b.origin.x - r, b.origin.x + s.x + r):
+			for y in range(b.origin.y - r, b.origin.y + s.y + r):
+				var p := Vector2i(x, y)
+				if rect_distance2(b.origin, s, p) <= r * r and land.call(p):
+					area[p] = true
+	inventory_changed.emit()
 
 
 func can_afford(costs: Dictionary, times := 1) -> bool:
@@ -132,31 +159,42 @@ func _pay_running_costs() -> void:
 	for b in buildings:
 		gold -= int(data(b).running_cost)
 	inventory_changed.emit()
-	add_call(_pay_running_costs, COST_INTERVAL)
+	add_call(_pay_running_costs, MONTH)
+
+
+func inhabitants() -> int:
+	var n := 0
+	for b in buildings:
+		if data(b).settler:
+			n += int(b.inhabitants)
+	return n
 
 
 # --- inventories -----------------------------------------------------------------
 
-func _settlement_storage(b: Dictionary) -> bool:
-	return b != null and str(data(b).storage) == "settlement"
+func is_storage(b: Dictionary) -> bool:
+	return str(data(b).storage) == "settlement"
 
 
 func amount(b: Dictionary, r: String) -> int:
-	return int(inventory.get(r, 0)) if _settlement_storage(b) else int(b.inv.get(r, 0))
+	return int(inventory.get(r, 0)) if is_storage(b) else int(b.inv.get(r, 0))
 
 
 func limit(b: Dictionary, r: String) -> int:
-	if _settlement_storage(b):
-		return storage_limit if world.resources[r].tradeable else 0
+	if is_storage(b):
+		return storage_limit
 	return int(data(b).storage.get(r, 0))
 
 
 func alter(b: Dictionary, r: String, n: int) -> void:
-	if _settlement_storage(b):
-		inventory[r] = int(inventory.get(r, 0)) + n
+	if is_storage(b):
+		inventory[r] = clampi(int(inventory.get(r, 0)) + n, 0, storage_limit)
 		inventory_changed.emit()
+		for s in buildings:  # the warehouse's own lines (community) use this storage
+			if is_storage(s):
+				_check_production(s)
 	else:
-		b.inv[r] = int(b.inv.get(r, 0)) + n
+		b.inv[r] = clampi(int(b.inv.get(r, 0)) + n, 0, limit(b, r))
 		_check_production(b)
 		building_changed.emit(b)
 
@@ -165,22 +203,29 @@ func free_space(b: Dictionary, r: String) -> int:
 	return limit(b, r) - amount(b, r)
 
 
-## Resources a building gives to collectors (what it produces; storages give everything).
+## What a building gives to collectors: what it produces; storages give every
+## tradeable good, the main square every good (UH MainSquare._load_provided_resources).
 func provided(b: Dictionary) -> Array:
-	if _settlement_storage(b):
+	if is_storage(b):
+		if data(b).path:
+			return world.resources.keys()
 		return world.resources.keys().filter(func(r): return world.resources[r].tradeable)
 	var out := []
-	for p in data(b).productions.slice(0, 1):
+	for p in data(b).productions:
 		out.append_array(p.produces.keys())
 	return out
 
 
-## UH get_needed_resources: what it consumes (storages: everything) and has room for.
+## UH get_needed_resources: what it consumes (storages: what they provide) and has room for.
 func needed(b: Dictionary) -> Array:
-	var consumed := provided(b) if _settlement_storage(b) else []
-	if not _settlement_storage(b):
+	var consumed := []
+	if is_storage(b):
+		consumed = world.resources.keys().filter(func(r): return world.resources[r].tradeable)
+	else:
 		for p in data(b).productions:
-			consumed.append_array(p.consumes.keys())
+			for r in p.consumes:
+				if not r in consumed:
+					consumed.append(r)
 	return consumed.filter(func(r): return free_space(b, r) > 0)
 
 
@@ -190,16 +235,22 @@ func needed(b: Dictionary) -> Array:
 func add_building(b: Dictionary, grown := false) -> void:
 	b.inv = {}
 	b.incoming = []
+	b.lines = []
+	for line in data(b).productions:
+		b.lines.append({"line": line, "state": "idle", "started": tick, "time_factor": 1.0})
 	b.state = "idle"
 	b.started = tick
 	buildings.append(b)
-	if _settlement_storage(b):
-		storage_limit += int(data(b).capacity)
-		_grow_area(b)
-		inventory_changed.emit()
+	if data(b).path:
+		for c in cells_of(b):
+			path_cells[c] = true
+	if is_storage(b):
+		_update_area()
 	if grown:
 		for r in data(b).productions[0].produces:
 			b.inv[r] = int(data(b).productions[0].produces[r])
+	if data(b).settler:
+		_init_settler(b)
 	_check_production(b)
 	for unit_type in data(b).collectors:
 		for i in int(data(b).collectors[unit_type]):
@@ -209,54 +260,171 @@ func add_building(b: Dictionary, grown := false) -> void:
 func remove_building(b: Dictionary) -> void:
 	erase_same(buildings, b)
 	b.removed = true
-	for u in units:
-		if u.job != null and is_same(u.job.target, b):
+	if data(b).path:
+		for c in cells_of(b):
+			path_cells.erase(c)
+	for u in units.duplicate():
+		if is_same(u.home, b):
+			if u.job != null:
+				erase_same(u.job.target.incoming, u)
+			u.removed = true
+			erase_same(units, u)
+			unit_removed.emit(u)
+		elif u.job != null and is_same(u.job.target, b):
 			_cancel(u)
+	if is_storage(b):
+		_update_area()
 
 
-## UH Production, one line: take the inputs, wait, store the outputs; stop when full.
+## UH Production: take the inputs, wait, store the outputs; a line stops while its
+## outputs do not fit. Settlers (SettlerProduction) get their happiness at the start.
 func _check_production(b: Dictionary) -> void:
-	if b.get("removed", false) or b.state == "producing" or data(b).productions.is_empty():
-		return
-	var line: Dictionary = data(b).productions[0]
-	for r in line.produces:
-		if free_space(b, r) < int(line.produces[r]):
-			_set_state(b, "full")
-			return
-	for r in line.consumes:
-		if amount(b, r) < int(line.consumes[r]):
-			_set_state(b, "idle")
-			return
-	for r in line.consumes:
-		b.inv[r] = int(b.inv.get(r, 0)) - int(line.consumes[r])
-	b.started = tick
-	_set_state(b, "producing")
-	add_call(_finish_production.bind(b), int(line.time) * TICKS_PER_SECOND)
-
-
-func _finish_production(b: Dictionary) -> void:
 	if b.get("removed", false):
 		return
-	var line: Dictionary = data(b).productions[0]
-	for r in line.produces:
-		b.inv[r] = int(b.inv.get(r, 0)) + int(line.produces[r])
-	b.state = "idle"
+	for i in b.lines.size():
+		var p: Dictionary = b.lines[i]
+		if p.state == "producing":
+			continue
+		var line: Dictionary = p.line
+		var state := "producing"
+		for r in line.produces:
+			if free_space(b, r) < int(line.produces[r]):
+				state = "full"
+		if state == "producing":
+			for r in line.consumes:
+				if amount(b, r) < int(line.consumes[r]):
+					state = "idle"
+		if state != "producing":
+			_set_line_state(b, i, state)
+			continue
+		for r in line.consumes:
+			_take(b, r, int(line.consumes[r]))
+		if data(b).settler:
+			for r in line.produces:
+				_put(b, r, int(line.produces[r]))
+		p.started = tick
+		_set_line_state(b, i, "producing")
+		var ticks := roundi(float(line.time) * p.time_factor * TICKS_PER_SECOND)
+		add_call(_finish_production.bind(b, i), ticks)
+
+
+func _take(b: Dictionary, r: String, n: int) -> void:
+	if is_storage(b):
+		inventory[r] = int(inventory.get(r, 0)) - n
+		inventory_changed.emit()
+	else:
+		b.inv[r] = int(b.inv.get(r, 0)) - n
+
+
+func _put(b: Dictionary, r: String, n: int) -> void:
+	if is_storage(b):
+		inventory[r] = mini(int(inventory.get(r, 0)) + n, storage_limit)
+		inventory_changed.emit()
+	else:
+		b.inv[r] = mini(int(b.inv.get(r, 0)) + n, limit(b, r))
+
+
+func _finish_production(b: Dictionary, i: int) -> void:
+	if b.get("removed", false):
+		return
+	var p: Dictionary = b.lines[i]
+	if not data(b).settler:
+		for r in p.line.produces:
+			_put(b, r, int(p.line.produces[r]))
+	p.state = "idle"
 	_check_production(b)
 	building_changed.emit(b)
 
 
-func _set_state(b: Dictionary, s: String) -> void:
-	if b.state != s:
+func _set_line_state(b: Dictionary, i: int, s: String) -> void:
+	var p: Dictionary = b.lines[i]
+	if p.state == s:
+		return
+	p.state = s
+	if i == 0:  # the view shows the first line (tree growth)
 		b.state = s
+		b.started = p.started
+	building_changed.emit(b)
+
+
+# --- settlers (UH Settler, sailors only) ----------------------------------------------
+
+func _balance(key: String) -> float:
+	return float(world.balance[key])
+
+
+func _init_settler(b: Dictionary) -> void:
+	b.inhabitants = int(data(b).inhabitants)
+	b.level = 0
+	b.last_tax = 0
+	b.inv[HAPPINESS] = int(_balance("happiness_init_value"))
+	add_call(_settler_month.bind(b), MONTH)
+
+
+func happiness(b: Dictionary) -> int:
+	return clampi(int(b.inv.get(HAPPINESS, 0)), 0, limit(b, HAPPINESS))
+
+
+func inhabitants_max(b: Dictionary) -> int:
+	return int(world.tiers[b.level][1])
+
+
+func _settler_month(b: Dictionary) -> void:
+	if b.get("removed", false):
+		return
+	_pay_tax(b)
+	_inhabitant_check(b)
+	if b.get("removed", false):
+		return
+	_level_check(b)
+	if not b.get("removed", false):
+		add_call(_settler_month.bind(b), MONTH)
+
+
+func _pay_tax(b: Dictionary) -> void:
+	var happiness_modifier := 0.5 + happiness(b) / 70.0
+	var inhabitants_modifier := float(b.inhabitants) / inhabitants_max(b)
+	var taxes: float = float(world.tiers[b.level][0]) * TAX_SETTING * happiness_modifier * inhabitants_modifier
+	b.last_tax = roundi(taxes)
+	gold += b.last_tax
+	var difference := 1.0 - TAX_SETTING
+	var decrease := roundi(10 * difference - 6 * absf(difference)) - 6
+	alter(b, HAPPINESS, decrease)
+	inventory_changed.emit()
+
+
+func _inhabitant_check(b: Dictionary) -> void:
+	var change := 0
+	if happiness(b) > _balance("happiness_inhabitants_increase_requirement") and b.inhabitants < inhabitants_max(b):
+		change = 1
+	elif happiness(b) < _balance("happiness_inhabitants_decrease_limit") and b.inhabitants > 1:
+		change = -1
+	if change != 0:
+		# Producer.alter_production_time: more people use up their goods faster
+		var factor := 6.0 / 7.0 * log(1.5 * (b.inhabitants + 1.2))
+		for p in b.lines:
+			p.time_factor = factor
+		b.inhabitants += change
 		building_changed.emit(b)
+		inventory_changed.emit()
 
 
-# --- collectors (UH Collector, BuildingCollector, StorageCollector, FieldCollector) ---
+## Only sailors so far: happy ones stay sailors (upgrading comes later), very unhappy
+## ones move out and leave a ruin.
+func _level_check(b: Dictionary) -> void:
+	if happiness(b) > _balance("happiness_level_up_requirement"):
+		return
+	if happiness(b) < _balance("happiness_level_down_limit"):
+		settler_ruined.emit(b)
+
+
+# --- collectors (UH Collector, BuildingCollector, Storage/Settler/Field/Fisher) -------
 
 func _add_collector(unit_type: String, home: Dictionary) -> void:
 	next_unit += 1
-	var u := {"id": next_unit, "type": unit_type, "home": home, "cell": home.origin, "job": null,
-		"inv": {}, "visible": false, "path": [], "seg": null, "action": "idle", "facing": 0}
+	var u := {"id": next_unit, "type": unit_type, "home": home, "cell": home.origin,
+		"job": null, "inv": {}, "visible": false, "seg": null, "action": "idle", "facing": 0,
+		"set": weighted(rng, world.units[unit_type].weights)}
 	units.append(u)
 	unit_added.emit(u)
 	add_call(_search_job.bind(u), 1)
@@ -266,10 +434,10 @@ func _unit_data(u: Dictionary) -> Dictionary:
 	return world.units[u.type]
 
 
-func _home_inventory_users(u: Dictionary) -> Array:
-	# colleagues: collectors filling the same inventory
+func _colleagues(u: Dictionary) -> Array:
+	# collectors filling the same inventory
 	return units.filter(func(o): return not is_same(o, u) and o.job != null and (is_same(o.home, u.home) or
-			(_settlement_storage(o.home) and _settlement_storage(u.home))))
+			(is_storage(o.home) and is_storage(u.home))))
 
 
 func _available(target: Dictionary, r: String, u: Dictionary) -> int:
@@ -287,7 +455,7 @@ func _job_amount(u: Dictionary, target: Dictionary, r: String) -> int:
 	if available <= 0:
 		return 0
 	var registered := 0
-	for c in _home_inventory_users(u):
+	for c in _colleagues(u):
 		registered += int(c.job.res.get(r, 0))
 	var home_free := free_space(u.home, r) - registered
 	var own_free: int = int(_unit_data(u).limit) - int(u.inv.get(r, 0))
@@ -297,8 +465,11 @@ func _job_amount(u: Dictionary, target: Dictionary, r: String) -> int:
 func _in_range(u: Dictionary, target: Dictionary) -> bool:
 	if is_same(target, u.home) or target.get("removed", false):
 		return false
-	if _settlement_storage(target) and _settlement_storage(u.home):
+	if is_storage(target) and is_storage(u.home):
 		return false  # same inventory
+	var allowed = _unit_data(u).allowed
+	if allowed != null and not data(target).id in allowed:
+		return false  # RestrictedPickup
 	if target.kind == "tree" and not area.has(target.origin):
 		return false  # only the settlement's trees belong to the player
 	var r: int = int(data(u.home).radius)
@@ -306,7 +477,7 @@ func _in_range(u: Dictionary, target: Dictionary) -> bool:
 
 
 func _search_job(u: Dictionary) -> void:
-	if u.home.get("removed", false):
+	if u.get("removed", false):
 		return
 	var wanted := needed(u.home)
 	var jobs := []
@@ -334,14 +505,16 @@ func _search_job(u: Dictionary) -> void:
 
 
 func _sort_jobs(u: Dictionary, jobs: Array) -> void:
-	if _unit_data(u).job_order == "random":
+	var order: String = _unit_data(u).job_order
+	if order == "random":
 		for i in range(jobs.size() - 1, 0, -1):
 			var j := rng.randi_range(0, i)
 			var t = jobs[i]
 			jobs[i] = jobs[j]
 			jobs[j] = t
 		return
-	# for_storage_collector: clogged targets first, then near, then what we lack most
+	# for_storage_collector: clogged targets first, then near, then what we lack most;
+	# fewest_available_and_distance (the default): near, then what we lack most
 	var key := func(job: Dictionary) -> Array:
 		var full := 0
 		var lowest := 1 << 30
@@ -349,7 +522,7 @@ func _sort_jobs(u: Dictionary, jobs: Array) -> void:
 			if free_space(job.target, r) == 0:
 				full += 1
 			lowest = mini(lowest, amount(u.home, r))
-		return [-full, rects_distance2(u.home, job.target), lowest]
+		return [-full if order == "storage" else 0, rects_distance2(u.home, job.target), lowest]
 	jobs.sort_custom(func(a, b):
 		var ka: Array = key.call(a)
 		var kb: Array = key.call(b)
@@ -360,12 +533,12 @@ func _sort_jobs(u: Dictionary, jobs: Array) -> void:
 
 
 func _begin_working(u: Dictionary) -> void:
-	u.action = "work" if _unit_data(u).actions.has("work") else "idle"
+	u.action = "work"
 	add_call(_finish_working.bind(u), WORK_DURATION)
 
 
 func _finish_working(u: Dictionary) -> void:
-	if u.job == null:
+	if u.job == null or u.get("removed", false):
 		return
 	var target: Dictionary = u.job.target
 	erase_same(target.incoming, u)
@@ -412,7 +585,7 @@ func _end_job(u: Dictionary) -> void:
 	add_call(_search_job.bind(u), WAIT_TICKS)
 
 
-## The target went away (a building was placed over a tree): back home at once.
+## The target went away: back home at once.
 func _cancel(u: Dictionary) -> void:
 	erase_same(u.job.target.incoming, u)
 	u.walk_id = int(u.get("walk_id", 0)) + 1  # stops the walk in progress
@@ -431,7 +604,7 @@ func _walk(u: Dictionary, path: Array, action: String, done: Callable) -> void:
 
 
 func _walk_step(u: Dictionary, path: Array, i: int, done: Callable, walk_id: int) -> void:
-	if u.walk_id != walk_id:
+	if u.walk_id != walk_id or u.get("removed", false):
 		return
 	if i + 1 >= path.size():
 		u.cell = path[-1]
@@ -448,17 +621,25 @@ func _walk_step(u: Dictionary, path: Array, i: int, done: Callable, walk_id: int
 	add_call(_walk_step.bind(u, path, i + 1, done, walk_id), ticks)
 
 
-## Storage collectors use trails from building to building; the others walk across
-## the land (8 directions), but not through buildings.
+## Storage and settler collectors use trails (and the main square) from building to
+## building, boats the water, the others walk across the land; nobody walks through
+## buildings.
 func find_path(u: Dictionary, from: Dictionary, to: Dictionary) -> Array:
 	var starts := cells_of(from)
 	var goals := {}
 	for c in cells_of(to):
 		goals[c] = true
-	var on_roads: bool = _unit_data(u).roads
+	var moves: String = _unit_data(u).moves
 	var dirs := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
-	if not on_roads:
+	if moves != "roads":
 		dirs += [Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]
+	var passable := func(n: Vector2i) -> bool:
+		match moves:
+			"roads":
+				return roads.has(n) or path_cells.has(n)
+			"water":
+				return water.call(n)
+		return walkable.call(n)
 	var start_set := {}
 	for s in starts:
 		start_set[s] = true
@@ -485,16 +666,20 @@ func find_path(u: Dictionary, from: Dictionary, to: Dictionary) -> Array:
 				ok = true
 			elif start_set.has(n):
 				ok = false
-			elif on_roads:
-				ok = roads.has(n)
 			else:
-				ok = walkable.call(n)
+				ok = passable.call(n)
 				if ok and d.x != 0 and d.y != 0:  # no squeezing past corners
-					ok = walkable.call(c + Vector2i(d.x, 0)) and walkable.call(c + Vector2i(0, d.y))
+					var side_a: Vector2i = c + Vector2i(d.x, 0)
+					var side_b: Vector2i = c + Vector2i(0, d.y)
+					ok = (passable.call(side_a) or start_set.has(side_a) or goals.has(side_a)) and \
+							(passable.call(side_b) or start_set.has(side_b) or goals.has(side_b))
 			if not ok:
 				continue
-			var nc: int = item[0] + (DIAGONAL_TICKS if d.x != 0 and d.y != 0 else STRAIGHT_TICKS)
-			if nc > 40 * STRAIGHT_TICKS * 4:
+			var step_cost: int = DIAGONAL_TICKS if d.x != 0 and d.y != 0 else STRAIGHT_TICKS
+			if moves == "water" and beach_edge.call(n):
+				step_cost *= BEACH_EDGE_COST  # only where they must: leaving or reaching the fisher
+			var nc: int = item[0] + step_cost
+			if nc > MAX_PATH_COST:
 				continue
 			if not cost.has(n) or cost[n] > nc:
 				cost[n] = nc
