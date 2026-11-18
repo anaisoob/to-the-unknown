@@ -396,7 +396,34 @@ func _init_settler(b: Dictionary) -> void:
 	b.last_tax = 0
 	b.inv[HAPPINESS] = int(_balance("happiness_init_value"))
 	b.next_month = tick + MONTH
+	b.connected = main_square_reachable(b)
 	add_call(_settler_month.bind(b), MONTH)
+
+
+## UH Settler._check_main_square_in_range: a main square in range, reachable on trails.
+func main_square_reachable(b: Dictionary) -> bool:
+	var r: int = int(data(b).radius)
+	for sq in buildings:
+		if data(sq).path and rects_distance2(b, sq) <= r * r:
+			if not find_path({"type": "SettlerCollector"}, b, sq).is_empty():
+				return true
+	return false
+
+
+## The status icon of a building (horizons/world/status.py), highest priority first.
+func status_of(b: Dictionary) -> String:
+	if not data(b).status_icons:
+		return ""
+	if data(b).settler:
+		if happiness(b) < _balance("happiness_inhabitants_decrease_limit"):
+			return "unhappy"           # SettlerUnhappyStatus, priority 1700
+		if not b.get("connected", true):
+			return "no_main_square"    # SettlerNotConnectedStatus, 1700
+		return ""
+	for p in b.lines:
+		if p.state == "full":
+			return "full"              # InventoryFullStatus, 1200
+	return ""
 
 
 func happiness(b: Dictionary) -> int:
@@ -460,6 +487,7 @@ func _level_up(b: Dictionary) -> void:
 func _settler_month(b: Dictionary) -> void:
 	if b.get("removed", false):
 		return
+	b.connected = main_square_reachable(b)
 	_pay_tax(b)
 	_inhabitant_check(b)
 	if b.get("removed", false):
@@ -975,7 +1003,7 @@ static func _p(a: Array) -> Vector2i:
 
 
 const BUILDING_FIELDS := ["inv", "level", "inhabitants", "last_tax", "extra", "upgrading",
-	"upgrade_at", "next_month"]
+	"upgrade_at", "next_month", "connected"]
 
 
 ## The simulation part of a building (the view saves kind, set, origin, rotation).

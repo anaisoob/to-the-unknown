@@ -46,6 +46,12 @@ GUI_ICONS = {
 	'inhabitants': 'content/gui/icons/widgets/cityinfo/inhabitants.png',
 	'demolish': 'content/gui/icons/widgets/minimap/tear.png',
 }
+# horizons/world/status.py: the icon of each status
+STATUS_ICONS = {
+	'unhappy': 'as_attention_please',         # SettlerUnhappyStatus
+	'no_main_square': 'as_mainsquare_access',  # SettlerNotConnectedStatus
+	'full': 'as_inventory_full',              # InventoryFullStatus
+}
 TIERS = ('TIER.SAILORS', 'TIER.PIONEERS')  # the tiers ported so far (0, 1)
 # nature objects: name -> (yaml file, action used on a new map)
 NATURE = {
@@ -131,6 +137,7 @@ def building_data(data, res, units):
 		'coast': data['baseclass'] in ('production.Fisher', 'storages.Warehouse'),
 		'from_ship': data['baseclass'] == 'storages.Warehouse',
 		'path': data['baseclass'] == 'storages.MainSquare',  # walkable like a trail
+		'status_icons': data.get('show_status_icons', True),
 		'inhabitants': data.get('inhabitants', 0),
 		'name': display_name(data['name']),
 		'names': [display_name(data['name'], t) for t in range(len(TIERS))],
@@ -356,6 +363,10 @@ def main():
 	        for a, rots in actionsets[ROAD_SET].items()}
 	litter = rotations(LITTER_SET, 'idle')
 
+	status = {name: animation(uh, actionsets[set_id]['idle']['45'], packer)
+	          for name, set_id in STATUS_ICONS.items()}
+
+	# everything is packed now: write the pages (nothing may be added after this)
 	for i, page in enumerate(packer.pages):
 		bbox = page.getbbox() or (0, 0, 1, 1)
 		page = page.crop((0, 0, PAGE, min(PAGE, bbox[3] + 1)))
@@ -376,6 +387,7 @@ def main():
 		'units': units, 'resources': resources,
 		'tiers': tiers, 'balance': balance_values, 'icons': gui_icons,
 		'ship': ship, 'player_color': player_color,
+		'status': status,
 		'ship_build_distance': 5,  # BUILDINGS.BUILD.MAX_BUILDING_SHIP_DISTANCE
 		'start': {'gold': start_gold, 'ship': {str(k): v for k, v in start.items()}},
 		'trail_costs': ids(yaml.safe_load((objects / 'buildings/trail.yaml').read_text())['buildingcosts'],

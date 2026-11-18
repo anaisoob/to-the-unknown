@@ -18,7 +18,7 @@ ship's panel (it also loads goods from the warehouse). `-- --quickstart` starts 
 Controls: arrow keys / WASD, the window edge or middle mouse to scroll, wheel to zoom, comma / period
 (or the arrow buttons) to rotate, the tent button (or B) to build a storage tent, the
 trail button (or R) to build trails by dragging, the buildings: tent T, main square M,
-storage tent B, lumberjack L, fisherman F, pavilion C, demolish X; right click or Esc to stop, left
+storage tent B, lumberjack L, fisherman F, pavilion C, trees G (drag an area), demolish X; right click or Esc to stop, left
 click on a building shows its panel; F5 saves, F9 loads (one quick save); P or space pauses, + and - change the speed.
 
 Check the simulation without a window: `godot --path . -- --autotest=300` builds a

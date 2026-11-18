@@ -66,7 +66,13 @@ var _info_timer := 0.0
 var tax_box: VBoxContainer
 var cargo_box: VBoxContainer
 var ring_layer: Node2D
-var args_pavilion := false  # autotest: also build a pavilion
+var status_layer: Node2D
+var _status_timer := 0.0
+var tex_cache := {}       # atlas region -> AtlasTexture, made once
+var status_sprites := {}  # building id -> Sprite2D of its status icon
+var tree_start = null     # Vector2i while dragging a tree rectangle
+var args_pavilion := false
+var lone_tent = null  # autotest  # autotest: also build a pavilion
 var cargo_labels := {}  # resource -> label in the ship panel
 var ui_layer: CanvasLayer
 var toast: Label
@@ -145,6 +151,9 @@ func _ready() -> void:
 	objects_layer = Node2D.new()
 	objects_layer.y_sort_enabled = true
 	add_child(objects_layer)
+	status_layer = Node2D.new()
+	status_layer.z_index = 2
+	add_child(status_layer)
 	preview = Node2D.new()
 	preview.z_index = 1
 	preview.draw.connect(_draw_preview)
@@ -257,7 +266,7 @@ func _refresh_view() -> void:
 	if ghost:
 		ghost.queue_free()
 		ghost = null
-		if build_type != "" and build_type != "trail" and build_type != "demolish":
+		if build_type not in ["", "trail", "demolish", "tree"]:
 			ghost = _new_ghost(build_type)
 	_update_ghost()
 
@@ -460,10 +469,20 @@ func _sprite_for(e: Array) -> Sprite2D:
 	return sprite
 
 
+## One AtlasTexture per atlas region, so changing frames creates no new resources.
+func _tex(e: Array) -> AtlasTexture:
+	var key := Vector4i(int(e[0]), int(e[1]), int(e[2]), int(e[3]))
+	var tex: AtlasTexture = tex_cache.get(key)
+	if tex == null:
+		tex = AtlasTexture.new()
+		tex.atlas = pages[int(e[0])]
+		tex.region = Rect2(e[1], e[2], e[3], e[4])
+		tex_cache[key] = tex
+	return tex
+
+
 func _set_sprite_image(sprite: Sprite2D, e: Array) -> void:
-	var tex := AtlasTexture.new()
-	tex.atlas = pages[int(e[0])]
-	tex.region = Rect2(e[1], e[2], e[3], e[4])
+	var tex := _tex(e)
 	var s: float = e[5]
 	var w := roundf(e[3] * s)
 	var h := roundf(e[4] * s)
@@ -746,6 +765,16 @@ func _draw_ring() -> void:
 
 
 func _draw_preview() -> void:
+	if build_type == "tree":
+		var a: Vector2i = tree_start if tree_start != null else _tile_under_mouse()
+		var budget: int = sim.gold
+		var cost: int = int(world.buildings.tree.costs["1"])
+		for p in _rect_cells(a, _tile_under_mouse()):
+			var ok := _tree_ok(p) and budget >= cost
+			if ok:
+				budget -= cost
+			_draw_tile(preview, p, Color(0.4, 1.0, 0.4, 0.45) if ok else Color(1.0, 0.3, 0.3, 0.35))
+		return
 	if build_type != "trail":
 		return
 	var cells := road_path.duplicate()
@@ -795,7 +824,7 @@ func start_building(kind: String) -> void:
 	build_type = kind
 	for k in buttons:
 		buttons[k].set_pressed_no_signal(k == kind)
-	if kind != "trail" and kind != "demolish":
+	if kind not in ["trail", "demolish", "tree"]:
 		ghost = _new_ghost(kind)
 	area_layer.queue_redraw()
 	_update_ghost()
@@ -803,6 +832,7 @@ func start_building(kind: String) -> void:
 
 func stop_building() -> void:
 	build_type = ""
+	tree_start = null
 	road_start = null
 	road_path = []
 	for k in buttons:
@@ -816,6 +846,9 @@ func stop_building() -> void:
 
 func _update_ghost() -> void:
 	_update_hover()
+	if build_type == "tree":
+		preview.queue_redraw()
+		return
 	if build_type == "trail":
 		if road_start != null:
 			road_path = road_path_between(road_start, _tile_under_mouse())
@@ -848,7 +881,7 @@ func _tool_button(kind: String, tip: String, icon: Texture2D) -> Button:
 	button.focus_mode = Control.FOCUS_NONE
 	button.icon = icon
 	button.expand_icon = true
-	button.custom_minimum_size = Vector2(72, 72)
+	button.custom_minimum_size = Vector2(56, 56)
 	button.toggled.connect(func(on): start_building(kind) if on else stop_building())
 	buttons[kind] = button
 	return button
@@ -878,14 +911,17 @@ func _add_toolbar() -> void:
 				_icon(b.rotations["45"])))
 	row.add_child(_tool_button("trail", "Trail (R)\n%s" % _cost_text(world.trail_costs),
 			_icon(world.road["bd"]["45"])))
+	var tree_set: Dictionary = world.nature.tree.sets.values()[0]
+	row.add_child(_tool_button("tree", "Trees (G), drag for an area\n%s each" % _cost_text(world.buildings.tree.costs),
+			_icon(tree_set.idle_full["45"].frames[0])))
 	row.add_child(_tool_button("demolish", "Demolish (X)", _icon(world.icons.demolish)))
 	for step in [1, -1]:
 		var b := Button.new()
 		b.text = "⟲" if step == 1 else "⟳"
 		b.tooltip_text = "Rotate left (,)" if step == 1 else "Rotate right (.)"
 		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(48, 72)
-		b.add_theme_font_size_override("font_size", 28)
+		b.custom_minimum_size = Vector2(40, 56)
+		b.add_theme_font_size_override("font_size", 24)
 		b.pressed.connect(rotate_view.bind(step))
 		row.add_child(b)
 	_add_hud(layer)
@@ -971,6 +1007,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				MOUSE_BUTTON_LEFT:
 					if build_type == "demolish":
 						_demolish(_tile_under_mouse())
+					elif build_type == "tree":
+						tree_start = _tile_under_mouse()
+						preview.queue_redraw()
 					elif build_type == "":
 						var ship = _ship_under_mouse()
 						if ship != null:
@@ -1003,6 +1042,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_LEFT and road_start != null:
 			_update_ghost()
 			_finish_road()
+		elif event.button_index == MOUSE_BUTTON_LEFT and tree_start != null:
+			_plant_trees(tree_start, _tile_under_mouse())
+			tree_start = null
+			preview.queue_redraw()
 	elif event is InputEventMouseMotion:
 		_update_ghost()
 	elif event is InputEventKey and event.pressed and not event.echo:
@@ -1026,6 +1069,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				_toggle("fisherman")
 			KEY_C:
 				_toggle("pavilion")
+			KEY_G:
+				_toggle("tree")
 			KEY_X:
 				_toggle("demolish")
 			KEY_B:
@@ -1154,6 +1199,20 @@ func _autotest_settlers(wh: Dictionary) -> void:
 			_place("tent", o)
 			placed += 1
 	print("tents ", placed)
+	var lone = _nearest_spot("tent", sq + Vector2i(12, 12))  # not connected to the square
+	if lone != null:
+		sim.pay(world.buildings.tent.costs)
+		_place("tent", lone)
+		print("lone tent at ", lone, " connected ", occupied[lone].connected)
+		lone_tent = lone
+	var before := trees_at.size()
+	var cleared := 0
+	for p in _rect_cells(sq + Vector2i(-6, -8), sq + Vector2i(-2, -5)):
+		if occupied.has(p) and occupied[p].kind in ["tree", "ambient"]:
+			_remove_object(occupied[p])
+			cleared += 1
+	_plant_trees(sq + Vector2i(-6, -8), sq + Vector2i(-2, -5))
+	print("trees: cleared ", cleared, ", planted ", trees_at.size() - before + cleared)
 	if args_pavilion:
 		for c in [Vector2i(6, 2), Vector2i(-2, 2), Vector2i(2, 6), Vector2i(4, 6), Vector2i(6, 4), Vector2i(-2, 4)]:
 			if can_build("pavilion", sq + c):
@@ -1268,6 +1327,8 @@ func _ship_test() -> void:
 	print("after loading 10 boards: ship ", ship.inv, " storage ", sim.inventory)
 	_select(ship)
 	camera.position = to_screen(Vector2(best))
+	if lone_tent != null:
+		camera.position = to_screen(Vector2(lone_tent) + Vector2(-4, -2))
 
 
 func _neighbours(b: Dictionary) -> Array:
@@ -1317,6 +1378,11 @@ func _run_cmdline(args: Dictionary) -> void:
 	if args.has("shot"):
 		for i in 10:
 			await get_tree().process_frame
+		_update_status_icons()
+		if args.has("at"):
+			camera.position = to_screen(Vector2(_point(args.at)))
+			_update_status_icons()
+		await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(args.shot)
 		get_tree().quit()
@@ -1342,6 +1408,10 @@ func _run_ticks(delta: float) -> void:
 			_set_sprite_image(t.sprite, _image(t))
 	for o in animated.values():
 		_set_sprite_image(o.sprite, _image(o))
+	_status_timer += delta
+	if _status_timer > 0.1:
+		_status_timer = 0.0
+		_update_status_icons()
 	_info_timer += delta
 	if _info_timer > 0.25 and selected != null:
 		_info_timer = 0.0
@@ -1786,3 +1856,66 @@ func _toast(text: String) -> void:
 	var tween := create_tween()
 	tween.tween_interval(1.5)
 	tween.tween_property(toast, "modulate:a", 0.0, 0.8)
+
+
+# --- planting trees (UH BuildableRect: drag an area) -----------------------------------------
+
+static func _rect_cells(a: Vector2i, b: Vector2i) -> Array:
+	var out := []
+	for x in range(mini(a.x, b.x), maxi(a.x, b.x) + 1):
+		for y in range(mini(a.y, b.y), maxi(a.y, b.y) + 1):
+			out.append(Vector2i(x, y))
+	return out
+
+
+func _tree_ok(p: Vector2i) -> bool:
+	return _land(p) and sim.area.has(p) and not occupied.has(p) and not roads.has(p)
+
+
+func _draw_tile(ci: CanvasItem, p: Vector2i, color: Color) -> void:
+	var c := Vector2(p)
+	ci.draw_colored_polygon(PackedVector2Array([to_screen(c + Vector2(-0.5, -0.5)),
+			to_screen(c + Vector2(0.5, -0.5)), to_screen(c + Vector2(0.5, 0.5)),
+			to_screen(c + Vector2(-0.5, 0.5))]), color)
+
+
+## Young trees: they grow (the "work" animation) before a lumberjack can cut them.
+func _plant_trees(a: Vector2i, b: Vector2i) -> void:
+	var costs: Dictionary = world.buildings.tree.costs
+	for p in _rect_cells(a, b):
+		if not _tree_ok(p) or not sim.can_afford(costs):
+			continue
+		sim.pay(costs)
+		var o := _add_object("tree", sim.weighted(view_rng, world.nature.tree.weights), p,
+				45 + view_rng.randi_range(0, 3) * 90)
+		sim.add_building(o)
+		_update_sprite(o)
+
+
+# --- status icons (UH StatusIconManager) ---------------------------------------------------
+
+## Above the building (origin + size / 4, as UH), 30 px higher, the same size at every zoom.
+func _update_status_icons() -> void:
+	var now := Time.get_ticks_msec()
+	var seen := {}
+	for b in sim.buildings:
+		if not b.has("sprite"):
+			continue
+		var status: String = sim.status_of(b)
+		if status == "":
+			continue
+		seen[b.id] = true
+		var sprite: Sprite2D = status_sprites.get(b.id)
+		if sprite == null:
+			sprite = Sprite2D.new()
+			status_layer.add_child(sprite)
+			status_sprites[b.id] = sprite
+		var e: Array = frame_at(world.status[status], now)
+		sprite.texture = _tex(e)
+		var size := Vector2(_size(b.kind))
+		sprite.position = to_screen(Vector2(b.origin) + size / 4.0) + Vector2(0, -30) / camera.zoom
+		sprite.scale = Vector2.ONE * float(e[5]) / camera.zoom
+	for id in status_sprites.keys():
+		if not seen.has(id):
+			status_sprites[id].queue_free()
+			status_sprites.erase(id)
