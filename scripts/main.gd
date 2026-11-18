@@ -140,6 +140,7 @@ func _ready() -> void:
 	sim.inventory_changed.connect(_update_hud)
 	sim.ship_added.connect(_on_ship_added)
 	sim.message.connect(add_message)
+	sim.player_level_changed.connect(_on_player_level)
 	sim.sea = func(p): return sea_cells.has(p)
 
 	_add_sea()
@@ -504,11 +505,11 @@ func _update_sprite(o: Dictionary) -> void:
 
 ## UH InventoryOverlayComponent: logs and planks drawn over the building by amount.
 func _update_overlays(o: Dictionary) -> void:
-	if not world.buildings.has(o.kind) or not world.buildings[o.kind].has("overlays"):
+	if not world.buildings.has(o.kind) or not world.buildings[o.kind].get("overlays", {}).has(o.set):
 		return
 	for child in o.sprite.get_children():
 		child.queue_free()
-	var overlays: Dictionary = world.buildings[o.kind].overlays
+	var overlays: Dictionary = world.buildings[o.kind].overlays[o.set]
 	for r in overlays:
 		var have: int = int(o.get("inv", {}).get(r, 0))
 		var pick = null
@@ -535,9 +536,18 @@ func _on_building_changed(b: Dictionary) -> void:
 
 func _add_object(kind: String, set: String, origin: Vector2i, rot: int, id := -1) -> Dictionary:
 	next_id += 1
-	if set == "" and world.buildings.has(kind):
+	var look := 0
+	if world.buildings.has(kind) and world.buildings[kind].has("level_weights"):
+		# Building.get_initial_level: new buildings have the player's tier (settlers start low)
+		var levels: Array = world.buildings[kind].level_weights
+		if not world.buildings[kind].settler:
+			look = mini(sim.settler_level, levels.size() - 1)
+		if set == "":
+			set = sim.weighted(view_rng, levels[look])
+	elif set == "" and world.buildings.has(kind):
 		set = sim.weighted(view_rng, world.buildings[kind].weights)
-	var o := {"id": next_id if id < 0 else id, "kind": kind, "set": set, "origin": origin, "rot": rot}
+	var o := {"id": next_id if id < 0 else id, "kind": kind, "set": set, "origin": origin, "rot": rot,
+		"look": look}
 	if kind == "fishdeposit":
 		o.speed = 0.7 + view_rng.randf() * 0.6  # UH Fish: different speeds
 	o.sprite = _sprite_for(_image(o))
@@ -592,6 +602,21 @@ func _on_settler_level(b: Dictionary) -> void:
 	var levels: Array = world.buildings[b.kind].level_weights
 	b.set = sim.weighted(view_rng, levels[mini(b.level, levels.size() - 1)])
 	_update_sprite(b)
+
+
+## UH Settlement.level_upgrade: the other buildings take the new tier's look.
+func _on_player_level(level: int) -> void:
+	for o in objects:
+		var d: Dictionary = world.buildings.get(o.kind, {})
+		if d.is_empty() or d.settler or not d.has("level_weights") or not o.has("lines"):
+			continue
+		var levels: Array = d.level_weights
+		if level < levels.size() and int(o.get("look", 0)) < level:
+			o.look = level
+			o.set = sim.weighted(view_rng, levels[level])
+			if animated.has(o.id) or d.sets[o.set]["45"].frames.size() > 1:
+				animated[o.id] = o
+			_update_sprite(o)
 
 
 func _on_settler_ruined(b: Dictionary) -> void:
@@ -1671,7 +1696,7 @@ func _show_info() -> void:
 	tax_box.visible = sim.is_storage(o) and o.kind != "storagetent"
 	for i in tax_labels.size():
 		tax_labels[i].text = "%.1f" % sim.tax_settings[i]
-	var lines := ["[b]%s[/b]" % (d.names[o.level] if d.settler else d.name)]
+	var lines := ["[b]%s[/b]" % d.names[o.level if d.settler else int(o.get("look", 0))]]
 	if d.settler:
 		lines.append("Inhabitants: %d / %d" % [o.inhabitants, sim.inhabitants_max(o)])
 		lines.append("Happiness: %d" % sim.happiness(o))
@@ -1803,7 +1828,7 @@ func save_game(path: String) -> void:
 	var objs := []
 	for o in objects:
 		var entry := {"id": o.id, "kind": o.kind, "set": o.set, "origin": [o.origin.x, o.origin.y],
-			"rot": o.rot}
+			"rot": o.rot, "look": o.get("look", 0)}
 		if o.has("lines"):
 			entry.sim = sim.save_building(o)
 		objs.append(entry)
@@ -1828,6 +1853,7 @@ func _load_game(path: String) -> void:
 	var by_id := {}
 	for e in d.objects:
 		var o := _add_object(e.kind, e.set, Vector2i(int(e.origin[0]), int(e.origin[1])), int(e.rot), int(e.id))
+		o.look = int(e.get("look", 0))
 		by_id[o.id] = o
 		if e.has("sim"):
 			sim.restore_building(o, e.sim)

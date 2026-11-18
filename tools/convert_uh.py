@@ -316,18 +316,21 @@ def main():
 			weights = {SET_OVERRIDE[name]: DEFAULT_WEIGHT}
 		set_id = next(iter(weights))
 		b['weights'] = weights
+		# image sets per tier (Building.update_action_set_level); the first is the one above
 		b['level_weights'] = [weights]
-		if b['settler']:  # huts for pioneers
-			b['level_weights'] = [{k: DEFAULT_WEIGHT if w is None else w
-			                       for k, w in data['actionsets'][t].items()} for t in TIERS]
+		for t in TIERS[1:]:
+			if t in data.get('actionsets', {}):
+				b['level_weights'].append({k: DEFAULT_WEIGHT if w is None else w
+				                           for k, w in data['actionsets'][t].items()})
 		all_sets = {k for level in b['level_weights'] for k in level}
 		# idle, or work for the main square
 		b['sets'] = {s: anim_rotations(s, next(iter(actionsets[s]))) for s in all_sets}
 		b['rotations'] = {r: a['frames'][0] for r, a in b['sets'][set_id].items()}
 		overlays = components(data).get('InventoryOverlayComponent', {}).get('overlays', {})
-		buildings[name]['overlays'] = {
-			str(res[r.removeprefix('RES.')]): [[n, a and rotations(set_id, a)] for n, a in steps]
-			for r, steps in overlays.get(set_id, {}).get('idle', {}).items()}
+		b['overlays'] = {  # per image set: resource -> [[amount, image or None], ...]
+			set_name: {str(res[r.removeprefix('RES.')]): [[n, a and rotations(set_name, a)] for n, a in steps]
+			           for r, steps in overlays[set_name].get('idle', {}).items()}
+			for set_name in overlays if set_name in all_sets}
 	tree_yaml = yaml.safe_load((objects / 'buildings/tree.yaml').read_text())
 	buildings['tree'] = building_data(tree_yaml, res, unit_names)
 	buildings['tree']['productions'] = buildings['tree']['productions'][:1]  # no animals yet

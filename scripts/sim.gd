@@ -11,6 +11,7 @@ signal settler_ruined(b: Dictionary)
 signal settler_level_changed(b: Dictionary)
 signal ship_added(ship: Dictionary)
 signal message(id: String, point: Vector2i, values: Dictionary)
+signal player_level_changed(level: int)
 
 const TICKS_PER_SECOND := 16             # GAME_SPEED.TICKS_PER_SECOND
 const TICK_RATES := [8, 16, 32, 48, 64, 96, 128, 176, 320]  # GAME_SPEED.TICK_RATES
@@ -488,6 +489,7 @@ func _level_up(b: Dictionary) -> void:
 		if b.level > settler_level:  # Player.notify_settler_reached_level
 			settler_level = b.level
 			message.emit("SETTLER_LEVEL_UP", b.origin, {"level": b.level + 1})
+			player_level_changed.emit(settler_level)
 
 
 func _settler_month(b: Dictionary) -> void:
