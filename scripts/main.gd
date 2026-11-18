@@ -2,6 +2,8 @@ extends Node2D
 
 const SAVE_PATH := "user://quicksave.json"
 const SAVE_VERSION := 1
+const AUTOSCROLL_WIDTH := 10.0  # VIEW.AUTOSCROLL_WIDTH
+const TRANSFER_STEP := 10  # goods per click between ship and warehouse
 static var pending_load := ""  # set before reloading the scene to load a game
 ## The view: sea, island ground, trees, roads, buildings and units of the simulation
 ## (sim.gd), a turning camera, the build tools, the top bar and a building panel.
@@ -64,6 +66,7 @@ var _info_timer := 0.0
 var tax_box: VBoxContainer
 var cargo_box: VBoxContainer
 var ring_layer: Node2D
+var cargo_labels := {}  # resource -> label in the ship panel
 var ui_layer: CanvasLayer
 var toast: Label
 var sea_cells := {}     # Vector2i -> true: the open sea and the water connected to it
@@ -866,10 +869,11 @@ func _add_toolbar() -> void:
 	layer.add_child(panel)
 	var row := HBoxContainer.new()
 	panel.add_child(row)
-	for t in [["warehouse", "W"], ["tent", "T"], ["mainsquare", "M"], ["storagetent", "B"],
+	for t in [["warehouse", ""], ["tent", "T"], ["mainsquare", "M"], ["storagetent", "B"],
 			["lumberjack", "L"], ["fisherman", "F"]]:
 		var b: Dictionary = world.buildings[t[0]]
-		row.add_child(_tool_button(t[0], "%s (%s)\n%s" % [b.name, t[1], _cost_text(b.costs)],
+		var key: String = " (%s)" % t[1] if t[1] != "" else ""
+		row.add_child(_tool_button(t[0], "%s%s\n%s" % [b.name, key, _cost_text(b.costs)],
 				_icon(b.rotations["45"])))
 	row.add_child(_tool_button("trail", "Trail (R)\n%s" % _cost_text(world.trail_costs),
 			_icon(world.road["bd"]["45"])))
@@ -921,6 +925,40 @@ func _toggle(kind: String) -> void:
 		start_building(kind)
 
 
+## Dragging the map with the middle button: handled before the GUI, so moving across a
+## panel or releasing over one does not stop or stick the drag.
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_MIDDLE:
+		dragging = event.pressed
+	elif event is InputEventMouseMotion and dragging:
+		if not Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE):
+			dragging = false  # the release happened outside the window
+		else:
+			camera.position -= event.relative / camera.zoom
+			_update_ghost()
+
+
+## UH NavigationTool: the map scrolls while the mouse is within 10 px of the window's
+## edge, faster the closer it is.
+func _edge_scroll() -> Vector2:
+	if dragging or not DisplayServer.window_is_focused():
+		return Vector2.ZERO
+	var m := get_viewport().get_mouse_position()
+	var size := get_viewport_rect().size
+	if m.x < 0 or m.y < 0 or m.x > size.x or m.y > size.y:
+		return Vector2.ZERO
+	var d := Vector2.ZERO
+	if m.x < AUTOSCROLL_WIDTH:
+		d.x = -(AUTOSCROLL_WIDTH - m.x)
+	elif m.x > size.x - AUTOSCROLL_WIDTH:
+		d.x = AUTOSCROLL_WIDTH - (size.x - m.x)
+	if m.y < AUTOSCROLL_WIDTH:
+		d.y = -(AUTOSCROLL_WIDTH - m.y)
+	elif m.y > size.y - AUTOSCROLL_WIDTH:
+		d.y = AUTOSCROLL_WIDTH - (size.y - m.y)
+	return d / AUTOSCROLL_WIDTH
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if event.pressed:
@@ -964,11 +1002,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_LEFT and road_start != null:
 			_update_ghost()
 			_finish_road()
-		if event.button_index == MOUSE_BUTTON_MIDDLE:
-			dragging = event.pressed
 	elif event is InputEventMouseMotion:
-		if dragging:
-			camera.position -= event.relative / camera.zoom
 		_update_ghost()
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
@@ -985,9 +1019,6 @@ func _unhandled_input(event: InputEvent) -> void:
 					_toast("No saved game")
 			KEY_T:
 				_toggle("tent")
-			KEY_W:
-				if buttons.warehouse.visible:
-					_toggle("warehouse")
 			KEY_M:
 				_toggle("mainsquare")
 			KEY_F:
@@ -1018,7 +1049,10 @@ func _process(delta: float) -> void:
 		Input.get_axis("ui_left", "ui_right") + float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
 		Input.get_axis("ui_up", "ui_down") + float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
 	if dir != Vector2.ZERO:
-		camera.position += dir.normalized() * SCROLL_SPEED * delta / camera.zoom.x
+		dir = dir.normalized()
+	dir += _edge_scroll()
+	if dir != Vector2.ZERO:
+		camera.position += dir.limit_length(1.0) * SCROLL_SPEED * delta / camera.zoom.x
 		_update_ghost()
 
 
@@ -1220,6 +1254,9 @@ func _ship_test() -> void:
 	for r in ship.inv.keys():
 		sim.transfer(ship, r, int(ship.inv[r]))
 	print("ship ", ship.inv, " storage ", sim.inventory, " gold ", sim.gold)
+	sim.transfer(ship, "4", -10)  # load 10 boards again
+	print("after loading 10 boards: ship ", ship.inv, " storage ", sim.inventory)
+	_select(ship)
 	camera.position = to_screen(Vector2(best))
 
 
@@ -1536,6 +1573,7 @@ func _show_info() -> void:
 		_show_ship(o)
 		return
 	cargo_box.visible = false
+	cargo_box.set_meta("key", "")
 	var d: Dictionary = world.buildings[o.kind]
 	tax_box.visible = sim.is_storage(o) and o.kind != "storagetent"
 	for i in tax_labels.size():
@@ -1619,29 +1657,50 @@ func _show_ship(ship: Dictionary) -> void:
 	var lines := ["[b]Huker[/b]"]
 	var docked: bool = sim.ship_at_warehouse(ship)
 	if sim.warehouse() == null:
-		lines.append("Sail to the coast and build a warehouse (W) within %d tiles of the ship." % int(world.ship_build_distance))
+		lines.append("Sail to the coast and build a warehouse (first button) within %d tiles of the ship." % int(world.ship_build_distance))
 	elif not docked:
-		lines.append("Sail next to the warehouse to unload.")
+		lines.append("Sail next to the warehouse to load and unload goods.")
 	lines.append("Right click on the sea: sail there.")
 	info_label.text = "\n".join(lines)
-	for child in cargo_box.get_children():
-		child.queue_free()
-	for r in ship.inv:
-		var row := HBoxContainer.new()
-		cargo_box.add_child(row)
-		var icon_res: Dictionary = world.resources[r]
-		var label := Label.new()
-		label.text = "%s: %d" % [icon_res.name.capitalize(), int(ship.inv[r])]
-		label.custom_minimum_size = Vector2(170, 0)
-		row.add_child(label)
+	# goods on the ship, and when docked also those in the warehouse that could be loaded
+	var goods: Array = ship.inv.keys()
+	if docked:
+		for r in sim.inventory:
+			if world.resources[r].tradeable and int(sim.inventory[r]) > 0 and not r in goods:
+				goods.append(r)
+	goods.sort_custom(func(a, b): return int(a) < int(b))
+	var key := "%s %s" % [docked, goods]
+	if cargo_box.get_meta("key", "") != key:  # rebuild only when the rows change (keeps clicks)
+		cargo_box.set_meta("key", key)
+		for child in cargo_box.get_children():
+			child.queue_free()
+		cargo_labels.clear()
 		if docked:
-			var b := Button.new()
-			b.text = "Unload"
-			b.focus_mode = Control.FOCUS_NONE
-			b.pressed.connect(func():
-				sim.transfer(ship, r, int(ship.inv.get(r, 0)))
-				_show_info())
-			row.add_child(b)
+			var head := Label.new()
+			head.text = "Ship / warehouse"
+			cargo_box.add_child(head)
+		for r in goods:
+			var row := HBoxContainer.new()
+			cargo_box.add_child(row)
+			var label := Label.new()
+			label.custom_minimum_size = Vector2(170, 0)
+			row.add_child(label)
+			cargo_labels[r] = label
+			if docked:
+				for step in [-TRANSFER_STEP, TRANSFER_STEP]:
+					var b := Button.new()
+					b.text = "Load %d" % TRANSFER_STEP if step < 0 else "Unload %d" % TRANSFER_STEP
+					b.focus_mode = Control.FOCUS_NONE
+					b.pressed.connect(func():
+						sim.transfer(ship, r, step)
+						_show_info())
+					row.add_child(b)
+	for r in cargo_labels:
+		var name: String = world.resources[r].name.capitalize()
+		if docked:
+			cargo_labels[r].text = "%s: %d / %d" % [name, int(ship.inv.get(r, 0)), int(sim.inventory.get(r, 0))]
+		else:
+			cargo_labels[r].text = "%s: %d" % [name, int(ship.inv.get(r, 0))]
 	_fit_info_panel.call_deferred()
 
 

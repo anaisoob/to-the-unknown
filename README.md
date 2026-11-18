@@ -13,9 +13,9 @@ inhabitants, ruins), the main square, the fisherman with his boat, and the colle
 
 The game starts with the ship and its goods: sail to the coast (select the ship, right
 click on the sea) and build the warehouse from it (W), then unload the goods in the
-ship's panel. `-- --quickstart` starts with the warehouse instead.
+ship's panel (it also loads goods from the warehouse). `-- --quickstart` starts with the warehouse instead.
 
-Controls: arrow keys / WASD or middle mouse to scroll, wheel to zoom, comma / period
+Controls: arrow keys / WASD, the window edge or middle mouse to scroll, wheel to zoom, comma / period
 (or the arrow buttons) to rotate, the tent button (or B) to build a storage tent, the
 trail button (or R) to build trails by dragging, the buildings: tent T, main square M,
 storage tent B, lumberjack L, fisherman F, demolish X; right click or Esc to stop, left
