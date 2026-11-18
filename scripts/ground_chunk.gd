@@ -1,22 +1,40 @@
 extends Node2D
-## A block of ground tiles drawn in one canvas item; redrawn only when a wave frame changes.
+## A block of ground tiles drawn in one canvas item; redrawn only when a wave frame changes
+## or the view turns.
 
 var main: Node2D
-var tiles: Array = []      # [anchor, tile dict, phase offset in ms]
+var cells: Array = []      # [Vector2i, tile key without rotation, map rotation, ground id, phase ms]
+var tiles: Array = []      # for the current view: [anchor, tile dict, phase ms], back to front
 var animated := false
-var _last_ms := -1
+var _last_step := -1
 
 
-func add_tile(p: Vector2i, tile: Dictionary) -> void:
+func add_tile(p: Vector2i, key: String, rotation: int, gid: int, frames: int) -> void:
 	var offset := 0
-	var ends: Array = tile.ends
-	if ends.size() > 1:
+	if frames > 1:
 		animated = true
 		# UH ground.py: a coordinate-stable phase, so neighbours do not move in step
 		var phase := ((p.x * 73856093) ^ (p.y * 19349663)) % 4
-		var first := phase * ends.size() / 4
-		offset = int(ends[first - 1]) if first > 0 else 0
-	tiles.append([main.to_screen(Vector2(p)), tile, offset])
+		offset = phase
+	cells.append([p, key, rotation, gid, offset])
+
+
+## Resolve images and draw order for the current view rotation.
+func rebuild() -> void:
+	tiles.clear()
+	var order := cells.duplicate()
+	order.sort_custom(func(a, b): return main.depth(a[0]) < main.depth(b[0]))
+	for c in order:
+		# the HD habitat tiles (3, 4) have instance rotation 0 in UH; the rest use the map's
+		var rot: int = 0 if c[3] in [3, 4] else c[2]
+		var tile: Dictionary = main.world.tiles["%s+%d" % [c[1], main.image_rotation(rot)]]
+		var offset := 0
+		var ends: Array = tile.ends
+		if ends.size() > 1:
+			var first: int = c[4] * ends.size() / 4
+			offset = int(ends[first - 1]) if first > 0 else 0
+		tiles.append([main.to_screen(Vector2(c[0])), tile, offset])
+	queue_redraw()
 
 
 func _frame(tile: Dictionary, t: int) -> Array:
@@ -41,6 +59,6 @@ func _process(_delta: float) -> void:
 		set_process(false)
 		return
 	var step := Time.get_ticks_msec() / 40
-	if step != _last_ms:
-		_last_ms = step
+	if step != _last_step:
+		_last_step = step
 		queue_redraw()
