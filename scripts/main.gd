@@ -57,6 +57,8 @@ var info_panel: PanelContainer
 var info_label: RichTextLabel
 var selected = null     # object shown in the panel
 var _info_timer := 0.0
+var tax_box: VBoxContainer
+var tax_labels: Array = []
 
 
 func to_screen(p: Vector2) -> Vector2:
@@ -1019,6 +1021,8 @@ func _run_cmdline(args: Dictionary) -> void:
 			_finish_road()
 	if args.has("autotest"):
 		_autotest(int(args.autotest))
+	if args.has("select"):  # e.g. --select=warehouse, the first building of that kind
+		_select(objects.filter(func(o): return o.kind == args.select)[0])
 	if args.has("ghost"):
 		var o := _point(args.ghost)
 		start_building("storagetent")
@@ -1232,16 +1236,46 @@ func _add_info_panel(layer: CanvasLayer) -> void:
 	info_panel.anchor_top = 1.0
 	info_panel.anchor_bottom = 1.0
 	info_panel.offset_left = 12
-	info_panel.offset_top = -230
+	info_panel.offset_top = -200
 	info_panel.offset_right = 332
 	info_panel.offset_bottom = -12
 	info_panel.visible = false
 	layer.add_child(info_panel)
+	var box := VBoxContainer.new()
+	info_panel.add_child(box)
 	info_label = RichTextLabel.new()
 	info_label.bbcode_enabled = true
 	info_label.fit_content = true
 	info_label.scroll_active = false
-	info_panel.add_child(info_label)
+	info_label.custom_minimum_size = Vector2(300, 0)
+	box.add_child(info_label)
+	# UH settlement tax settings, one row per tier
+	tax_box = VBoxContainer.new()
+	box.add_child(tax_box)
+	for level in sim.tax_settings.size():
+		var row := HBoxContainer.new()
+		tax_box.add_child(row)
+		var name := Label.new()
+		name.text = "Tax, %s" % ["sailors", "pioneers"][level]
+		name.custom_minimum_size = Vector2(150, 0)
+		row.add_child(name)
+		for step in [-1, 1]:
+			var b := Button.new()
+			b.text = "−" if step < 0 else "+"
+			b.focus_mode = Control.FOCUS_NONE
+			b.custom_minimum_size = Vector2(32, 0)
+			b.pressed.connect(func():
+				sim.set_tax(level, sim.tax_settings[level] + step * sim.TAX_STEP)
+				_show_info())
+			if step < 0:
+				row.add_child(b)
+				var value := Label.new()
+				value.custom_minimum_size = Vector2(44, 0)
+				value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				row.add_child(value)
+				tax_labels.append(value)
+			else:
+				row.add_child(b)
 
 
 func _select(o) -> void:
@@ -1258,6 +1292,9 @@ func _res_line(r: String, have: int, limit: int) -> String:
 func _show_info() -> void:
 	var o: Dictionary = selected
 	var d: Dictionary = world.buildings[o.kind]
+	tax_box.visible = sim.is_storage(o) and o.kind != "storagetent"
+	for i in tax_labels.size():
+		tax_labels[i].text = "%.1f" % sim.tax_settings[i]
 	var lines := ["[b]%s[/b]" % (d.names[o.level] if d.settler else d.name)]
 	if d.settler:
 		lines.append("Inhabitants: %d / %d" % [o.inhabitants, sim.inhabitants_max(o)])
@@ -1283,3 +1320,8 @@ func _show_info() -> void:
 	if int(d.running_cost) > 0:
 		lines.append("Running costs: %d gold" % int(d.running_cost))
 	info_label.text = "\n".join(lines)
+	_fit_info_panel.call_deferred()
+
+
+func _fit_info_panel() -> void:
+	info_panel.offset_top = info_panel.offset_bottom - info_panel.get_combined_minimum_size().y

@@ -19,7 +19,9 @@ const STRAIGHT_TICKS := 12               # MovingObject.get_unit_velocity defaul
 const DIAGONAL_TICKS := 17
 const GOLD := "1"
 const HAPPINESS := "14"
-const TAX_SETTING := 1.0                 # Settlement.make_default_tax_settings
+const TAX_MIN := 0.5                     # SETTLER.TAX_SETTINGS_MIN / MAX / STEP
+const TAX_MAX := 1.5
+const TAX_STEP := 0.1
 const LEVEL_MAX := 1                     # tiers ported so far: sailors, pioneers
 const UPGRADE_TICKS := TICKS_PER_SECOND  # SettlerUpgradeData: a one-second production
 const MAX_PATH_COST := 160 * STRAIGHT_TICKS
@@ -42,6 +44,7 @@ var land: Callable         # Vector2i -> bool
 var water: Callable        # Vector2i -> bool, where boats go
 var beach_edge: Callable   # Vector2i -> bool, half sand (UH BEACH_EDGE)
 var next_unit := 0
+var tax_settings := [1.0, 1.0]  # per tier, Settlement.make_default_tax_settings
 
 
 func _init(world_data: Dictionary, road_map: Dictionary) -> void:
@@ -163,6 +166,11 @@ func _pay_running_costs() -> void:
 		gold -= int(data(b).running_cost)
 	inventory_changed.emit()
 	add_call(_pay_running_costs, MONTH)
+
+
+func set_tax(level: int, value: float) -> void:
+	tax_settings[level] = snappedf(clampf(value, TAX_MIN, TAX_MAX), TAX_STEP)
+	inventory_changed.emit()
 
 
 func inhabitants() -> int:
@@ -455,10 +463,11 @@ func _settler_month(b: Dictionary) -> void:
 func _pay_tax(b: Dictionary) -> void:
 	var happiness_modifier := 0.5 + happiness(b) / 70.0
 	var inhabitants_modifier := float(b.inhabitants) / inhabitants_max(b)
-	var taxes: float = float(world.tiers[b.level][0]) * TAX_SETTING * happiness_modifier * inhabitants_modifier
+	var setting: float = tax_settings[b.level]
+	var taxes: float = float(world.tiers[b.level][0]) * setting * happiness_modifier * inhabitants_modifier
 	b.last_tax = roundi(taxes)
 	gold += b.last_tax
-	var difference := 1.0 - TAX_SETTING
+	var difference := 1.0 - setting
 	var decrease := roundi(10 * difference - 6 * absf(difference)) - 6
 	alter(b, HAPPINESS, decrease)
 	inventory_changed.emit()
