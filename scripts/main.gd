@@ -58,6 +58,11 @@ var info_label: RichTextLabel
 var selected = null     # object shown in the panel
 var _info_timer := 0.0
 var tax_box: VBoxContainer
+var cargo_box: VBoxContainer
+var ring_layer: Node2D
+var sea_cells := {}     # Vector2i -> true: the open sea and the water connected to it
+var ship_sprites := {}  # ship id -> [ship, sprite, colour mask sprite]
+var quick := false      # previews/tests: the warehouse stands at the start, no ship
 var tax_labels: Array = []
 
 
@@ -114,9 +119,12 @@ func _ready() -> void:
 	sim.building_changed.connect(_on_building_changed)
 	sim.unit_added.connect(_on_unit_added)
 	sim.inventory_changed.connect(_update_hud)
+	sim.ship_added.connect(_on_ship_added)
+	sim.sea = func(p): return sea_cells.has(p)
 
 	_add_sea()
 	_add_ground()
+	_find_sea()
 	fields = Node2D.new()
 	fields.z_index = -1
 	fields.draw.connect(_draw_fields)
@@ -131,6 +139,10 @@ func _ready() -> void:
 	preview.z_index = 1
 	preview.draw.connect(_draw_preview)
 	add_child(preview)
+	ring_layer = Node2D.new()
+	ring_layer.z_index = -1
+	ring_layer.draw.connect(_draw_ring)
+	add_child(ring_layer)
 	area_layer = Node2D.new()
 	area_layer.z_index = -1
 	area_layer.draw.connect(_draw_area)
@@ -148,14 +160,23 @@ func _ready() -> void:
 						_update_sprite(o),
 				func(p): return world.coastline.has(float(ground[p])),
 				_fish_fits, world.buildings.fishdeposit.weights)
-	# as if the warehouse had been built from the ship, which then unloaded its goods
-	var start := _find_spot("warehouse")
-	_place("warehouse", start)
-	for r in world.start.ship:
-		sim.inventory[r] = int(world.start.ship[r])
-	sim.pay(world.buildings.warehouse.costs)
-	camera.position = to_screen(Vector2(start) + Vector2(1, 1))
-	_add_toolbar()
+	quick = args.has("autotest") or args.has("quickstart")
+	if quick:
+		# as if the warehouse had been built from the ship, which then unloaded its goods
+		var start := _find_spot("warehouse")
+		_place("warehouse", start)
+		for r in world.start.ship:
+			sim.inventory[r] = int(world.start.ship[r])
+		sim.pay(world.buildings.warehouse.costs)
+		camera.position = to_screen(Vector2(start) + Vector2(1, 1))
+	else:
+		# UH World.init_new_world: the player starts with a ship carrying the start goods
+		var ship: Dictionary = sim.add_ship(_ship_start(int(args.get("seed", "1"))), world.start.ship)
+		camera.position = to_screen(Vector2(ship.cell))
+		_add_toolbar()
+		_select(ship)
+	if quick:
+		_add_toolbar()
 	_refresh_view()
 	_run_cmdline(args)
 
@@ -298,7 +319,17 @@ func _land(cell: Vector2i) -> bool:
 
 
 func can_build(kind: String, origin: Vector2i) -> bool:
-	if kind != "warehouse" and not sim.can_afford(world.buildings[kind].costs):
+	var d: Dictionary = world.buildings[kind]
+	if d.from_ship and quick and sim.warehouse() == null:
+		return _quick_warehouse_ok(origin)
+	if d.from_ship:
+		# UH BuildableSingleFromShip: one warehouse, near the ship, ocean within 3 tiles
+		var ship = _building_ship(origin, _size(kind))
+		if sim.warehouse() != null or ship == null or not sim.ship_can_afford(ship, d.costs):
+			return false
+		if not _ocean_near(origin, _size(kind)):
+			return false
+	elif not sim.can_afford(d.costs):
 		return false
 	# UH BuildableSingleOnCoast: coast or flat land, at least one of each
 	var coast := 0
@@ -312,13 +343,70 @@ func can_build(kind: String, origin: Vector2i) -> bool:
 			return false
 		if roads.has(cell):
 			return false
-		if kind != "warehouse" and not sim.area.has(cell):
+		if not d.from_ship and not sim.area.has(cell):
 			return false
 		if occupied.has(cell) and not _buildable_upon(occupied[cell]):
 			return false
 	if world.buildings[kind].coast:
 		return coast > 0 and flat > 0
 	return coast == 0
+
+
+## Previews/tests: the old start, a warehouse on flat land in the middle of the island.
+func _quick_warehouse_ok(origin: Vector2i) -> bool:
+	for cell in _footprint("warehouse", origin):
+		if not _land(cell) or occupied.has(cell) and not _buildable_upon(occupied[cell]):
+			return false
+	return true
+
+
+## The ship a warehouse at origin would be built from (within 5 tiles), or null.
+func _building_ship(origin: Vector2i, size: Vector2i):
+	for ship in sim.ships:
+		if sim.ship_distance(ship, origin, size) <= float(world.ship_build_distance):
+			return ship
+	return null
+
+
+## UH BuildableSingleOnOcean: open sea within a circle of radius 3 around a tile.
+func _ocean_near(origin: Vector2i, size: Vector2i) -> bool:
+	for x in range(origin.x - 3, origin.x + size.x + 3):
+		for y in range(origin.y - 3, origin.y + size.y + 3):
+			if sea_cells.has(Vector2i(x, y)) and sim.rect_distance2(origin, size, Vector2i(x, y)) <= 9:
+				return true
+	return false
+
+
+## The sea: every water tile (no land, no beach) connected to the map's corner.
+func _find_sea() -> void:
+	var b: Array = world.bounds
+	var todo := [Vector2i(int(b[0]), int(b[1]))]
+	while not todo.is_empty():
+		var c: Vector2i = todo.pop_back()
+		if sea_cells.has(c) or c.x < int(b[0]) or c.y < int(b[1]) or c.x >= int(b[2]) or c.y >= int(b[3]):
+			continue
+		if ground.has(c) and (_land(c) or _coast(c)):
+			continue
+		sea_cells[c] = true
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			todo.append(c + d)
+
+
+## UH worldutils.get_random_possible_ship_position: open water, no island within 2 tiles.
+func _ship_start(seed: int) -> Vector2i:
+	var r := RandomNumberGenerator.new()
+	r.seed = seed
+	var b: Array = world.bounds
+	while true:
+		var p := Vector2i(r.randi_range(int(b[0]) + 2, int(b[2]) - 3), r.randi_range(int(b[1]) + 2, int(b[3]) - 3))
+		var ok := sea_cells.has(p)
+		for sx in [-1, 0, 1]:
+			for sy in [-1, 0, 1]:
+				if ground.has(p + Vector2i(sx * 2, sy * 2)) and not sea_cells.has(p + Vector2i(sx * 2, sy * 2)):
+					ok = false
+		if ok:
+			return p
+	return Vector2i.ZERO
 
 
 ## Nearest free spot to the middle of the island.
@@ -628,6 +716,17 @@ static func _heap_pop(heap: Array) -> Array:
 	return top
 
 
+## A ring on the water under the selected ship.
+func _draw_ring() -> void:
+	if selected != null and selected.has("ticks") and ship_sprites.has(selected.id):
+		var c: Vector2 = ship_sprites[selected.id][1].position
+		var ring := PackedVector2Array()
+		for i in 33:
+			var a := TAU * i / 32.0
+			ring.append(c + Vector2(cos(a) * 44, sin(a) * 22))
+		ring_layer.draw_polyline(ring, Color(1, 1, 1, 0.8), 2.0)
+
+
 func _draw_preview() -> void:
 	if build_type != "trail":
 		return
@@ -752,8 +851,8 @@ func _add_toolbar() -> void:
 	layer.add_child(panel)
 	var row := HBoxContainer.new()
 	panel.add_child(row)
-	for t in [["tent", "T"], ["mainsquare", "M"], ["storagetent", "B"], ["lumberjack", "L"],
-			["fisherman", "F"]]:
+	for t in [["warehouse", "W"], ["tent", "T"], ["mainsquare", "M"], ["storagetent", "B"],
+			["lumberjack", "L"], ["fisherman", "F"]]:
 		var b: Dictionary = world.buildings[t[0]]
 		row.add_child(_tool_button(t[0], "%s (%s)\n%s" % [b.name, t[1], _cost_text(b.costs)],
 				_icon(b.rotations["45"])))
@@ -771,6 +870,17 @@ func _add_toolbar() -> void:
 		row.add_child(b)
 	_add_hud(layer)
 	_add_info_panel(layer)
+	_update_toolbar()
+
+
+## The warehouse comes first (from the ship); the other buildings need a settlement.
+func _update_toolbar() -> void:
+	var settled: bool = sim.warehouse() != null
+	for k in buttons:
+		if k == "warehouse":
+			buttons[k].visible = not settled
+		elif k != "demolish":
+			buttons[k].visible = settled
 
 
 func _cost_text(costs: Dictionary) -> String:
@@ -788,6 +898,8 @@ func _set_zoom(z: float, around: Vector2) -> void:
 
 
 func _toggle(kind: String) -> void:
+	if buttons.has(kind) and not buttons[kind].visible:
+		return
 	if build_type == kind:
 		stop_building()
 	else:
@@ -806,20 +918,34 @@ func _unhandled_input(event: InputEvent) -> void:
 					if build_type == "demolish":
 						_demolish(_tile_under_mouse())
 					elif build_type == "":
-						var o = occupied.get(_tile_under_mouse())
-						_select(o if o != null and o.has("lines") and o.kind != "tree" else null)
+						var ship = _ship_under_mouse()
+						if ship != null:
+							_select(ship)
+						else:
+							var o = occupied.get(_tile_under_mouse())
+							_select(o if o != null and o.has("lines") and o.kind not in ["tree", "fishdeposit"] else null)
 					elif build_type == "trail":
 						road_start = _tile_under_mouse()
 						_update_ghost()
 					elif build_type != "":
 						var origin := _origin_under_mouse(build_type)
 						if can_build(build_type, origin):
-							sim.pay(world.buildings[build_type].costs)
-							_place(build_type, origin)
+							if world.buildings[build_type].from_ship:
+								sim.pay_from_ship(_building_ship(origin, _size(build_type)),
+										world.buildings[build_type].costs)
+								_place(build_type, origin)
+								stop_building()
+								_update_toolbar()
+							else:
+								sim.pay(world.buildings[build_type].costs)
+								_place(build_type, origin)
 							_update_ghost()
 				MOUSE_BUTTON_RIGHT:
-					stop_building()
-					_select(null)
+					if build_type == "" and selected != null and selected.has("ticks"):
+						sim.move_ship(selected, _tile_under_mouse())  # a ship is selected: sail
+					else:
+						stop_building()
+						_select(null)
 		elif event.button_index == MOUSE_BUTTON_LEFT and road_start != null:
 			_update_ghost()
 			_finish_road()
@@ -836,6 +962,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				_select(null)
 			KEY_T:
 				_toggle("tent")
+			KEY_W:
+				if buttons.warehouse.visible:
+					_toggle("warehouse")
 			KEY_M:
 				_toggle("mainsquare")
 			KEY_F:
@@ -992,6 +1121,61 @@ func _boat_reaches_fish(origin: Vector2i) -> bool:
 	return false
 
 
+## The start: sail to the nearest warehouse spot, build it from the ship, unload.
+func _ship_test() -> void:
+	var ship: Dictionary = sim.ships[0]
+	var best = null
+	var best_d := INF
+	for p in ground:
+		var o: Vector2i = p
+		var d := Vector2(o - ship.cell).length()
+		if d >= best_d:
+			continue
+		# a warehouse spot: coast rule and ocean; the ship must get within 5 tiles
+		var ok := true
+		var coast := 0
+		var flat := 0
+		for c in _footprint("warehouse", o):
+			if _coast(c):
+				coast += 1
+			elif _land(c) and not (occupied.has(c) and not _buildable_upon(occupied[c])):
+				flat += 1
+			else:
+				ok = false
+		if ok and coast > 0 and flat > 0 and _ocean_near(o, Vector2i(3, 3)):
+			best = o
+			best_d = d
+	print("warehouse spot ", best, " ship at ", ship.cell)
+	var target = null
+	for x in range(best.x - 5, best.x + 8):
+		for y in range(best.y - 5, best.y + 8):
+			var c := Vector2i(x, y)
+			if sea_cells.has(c) and sim.rect_distance2(best, Vector2i(3, 3), c) <= 16:
+				target = c
+	var far: Vector2i = ship.cell + Vector2i(8, -12)
+	print("far sail ", far, " sea ", sea_cells.has(far), ": ", sim.move_ship(ship, far))
+	for i in 16 * 120:
+		sim.step()
+		if ship.seg == null:
+			print("  at ", ship.cell, " after ", i / 16, " s")
+			break
+	print("sail to ", target, ": ", sim.move_ship(ship, target))
+	for i in 16 * 120:
+		sim.step()
+		if ship.seg == null and ship.cell == target:
+			print("arrived after ", i / 16, " s")
+			break
+	print("can build: ", can_build("warehouse", best))
+	sim.pay_from_ship(_building_ship(best, Vector2i(3, 3)), world.buildings.warehouse.costs)
+	_place("warehouse", best)
+	_update_toolbar()
+	print("at warehouse: ", sim.ship_at_warehouse(ship), " area ", sim.area.size())
+	for r in ship.inv.keys():
+		sim.transfer(ship, r, int(ship.inv[r]))
+	print("ship ", ship.inv, " storage ", sim.inventory, " gold ", sim.gold)
+	camera.position = to_screen(Vector2(best))
+
+
 func _neighbours(b: Dictionary) -> Array:
 	var out := []
 	for c in sim.cells_of(b):
@@ -1021,6 +1205,8 @@ func _run_cmdline(args: Dictionary) -> void:
 			_finish_road()
 	if args.has("autotest"):
 		_autotest(int(args.autotest))
+	if args.has("shiptest"):
+		_ship_test()
 	if args.has("select"):  # e.g. --select=warehouse, the first building of that kind
 		_select(objects.filter(func(o): return o.kind == args.select)[0])
 	if args.has("ghost"):
@@ -1049,6 +1235,7 @@ func _run_ticks(delta: float) -> void:
 	if steps == 200:
 		tick_acc = 0.0
 	_update_units()
+	_update_ships()
 	_anim_timer += delta
 	if _anim_timer > 0.5:
 		_anim_timer = 0.0
@@ -1250,6 +1437,8 @@ func _add_info_panel(layer: CanvasLayer) -> void:
 	info_label.custom_minimum_size = Vector2(300, 0)
 	box.add_child(info_label)
 	# UH settlement tax settings, one row per tier
+	cargo_box = VBoxContainer.new()
+	box.add_child(cargo_box)
 	tax_box = VBoxContainer.new()
 	box.add_child(tax_box)
 	for level in sim.tax_settings.size():
@@ -1280,6 +1469,7 @@ func _add_info_panel(layer: CanvasLayer) -> void:
 
 func _select(o) -> void:
 	selected = o
+	ring_layer.queue_redraw()
 	info_panel.visible = o != null
 	if o != null:
 		_show_info()
@@ -1291,6 +1481,10 @@ func _res_line(r: String, have: int, limit: int) -> String:
 
 func _show_info() -> void:
 	var o: Dictionary = selected
+	if o.has("ticks"):
+		_show_ship(o)
+		return
+	cargo_box.visible = false
 	var d: Dictionary = world.buildings[o.kind]
 	tax_box.visible = sim.is_storage(o) and o.kind != "storagetent"
 	for i in tax_labels.size():
@@ -1324,4 +1518,77 @@ func _show_info() -> void:
 
 
 func _fit_info_panel() -> void:
+	await get_tree().process_frame  # freed rows are gone, new ones measured
 	info_panel.offset_top = info_panel.offset_bottom - info_panel.get_combined_minimum_size().y
+
+
+# --- the ship ----------------------------------------------------------------------------------
+
+func _on_ship_added(ship: Dictionary) -> void:
+	var sprite := Sprite2D.new()
+	objects_layer.add_child(sprite)
+	var mask := Sprite2D.new()
+	var c: Array = world.player_color
+	mask.modulate = Color(c[0], c[1], c[2])
+	sprite.add_child(mask)
+	ship_sprites[ship.id] = [ship, sprite, mask]
+
+
+func _update_ships() -> void:
+	for entry in ship_sprites.values():
+		var ship: Dictionary = entry[0]
+		var sprite: Sprite2D = entry[1]
+		var p := Vector2(ship.cell)
+		if ship.seg != null:
+			var t := clampf((sim.tick + tick_acc - float(ship.seg[2])) / float(ship.seg[3]), 0.0, 1.0)
+			p = Vector2(ship.seg[0]).lerp(Vector2(ship.seg[1]), t)
+		sprite.position = to_screen(p)
+		var angle := str(posmod(roundi((int(ship.facing) + view_rot) / 45.0) * 45, 360))
+		var action: String = "move" if ship.seg != null else "idle"
+		_set_sprite_image(sprite, frame_at(world.ship.actions[action][angle], Time.get_ticks_msec()))
+		var mask: Sprite2D = entry[2]
+		_set_sprite_image(mask, world.ship.masks[action][angle])
+		mask.scale /= sprite.scale
+		mask.modulate.a = 1.0
+	if selected != null and selected.has("ticks"):
+		ring_layer.queue_redraw()  # the selection ring follows the ship
+
+
+func _ship_under_mouse():
+	var m := get_global_mouse_position()
+	for entry in ship_sprites.values():
+		if entry[1].position.distance_to(m + Vector2(0, 20)) < 48:
+			return entry[0]
+	return null
+
+
+func _show_ship(ship: Dictionary) -> void:
+	tax_box.visible = false
+	cargo_box.visible = true
+	var lines := ["[b]Huker[/b]"]
+	var docked: bool = sim.ship_at_warehouse(ship)
+	if sim.warehouse() == null:
+		lines.append("Sail to the coast and build a warehouse (W) within %d tiles of the ship." % int(world.ship_build_distance))
+	elif not docked:
+		lines.append("Sail next to the warehouse to unload.")
+	lines.append("Right click on the sea: sail there.")
+	info_label.text = "\n".join(lines)
+	for child in cargo_box.get_children():
+		child.queue_free()
+	for r in ship.inv:
+		var row := HBoxContainer.new()
+		cargo_box.add_child(row)
+		var icon_res: Dictionary = world.resources[r]
+		var label := Label.new()
+		label.text = "%s: %d" % [icon_res.name.capitalize(), int(ship.inv[r])]
+		label.custom_minimum_size = Vector2(170, 0)
+		row.add_child(label)
+		if docked:
+			var b := Button.new()
+			b.text = "Unload"
+			b.focus_mode = Control.FOCUS_NONE
+			b.pressed.connect(func():
+				sim.transfer(ship, r, int(ship.inv.get(r, 0)))
+				_show_info())
+			row.add_child(b)
+	_fit_info_panel.call_deferred()

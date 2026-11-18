@@ -126,7 +126,9 @@ def building_data(data, res, units):
 		               for k, n in comp.get('CollectingComponent', {}).get('collectors', {}).items()},
 		'productions': [],
 		'settler': data['baseclass'] == 'settler.Settler',
-		'coast': data['baseclass'] == 'production.Fisher',
+		# BuildableSingleOnCoast (fisher) and its subclass BuildableSingleFromShip (warehouse)
+		'coast': data['baseclass'] in ('production.Fisher', 'storages.Warehouse'),
+		'from_ship': data['baseclass'] == 'storages.Warehouse',
 		'path': data['baseclass'] == 'storages.MainSquare',  # walkable like a trail
 		'inhabitants': data.get('inhabitants', 0),
 		'name': display_name(data['name']),
@@ -151,6 +153,16 @@ def building_data(data, res, units):
 	return out
 
 
+def owner_mask(path, opacity):
+	"""The ColorOverlay mask as white with the mask's alpha * opacity (UH ownercolor.py);
+	the game tints it with the owner's colour."""
+	mask = Image.open(path).convert('RGBA')
+	alpha = mask.getchannel('A').point(lambda a: round(a * opacity / 255))
+	white = Image.new('RGBA', mask.size, (255, 255, 255, 255))
+	white.putalpha(alpha)
+	return white
+
+
 class Packer:
 	"""Shelf packer into PAGE x PAGE pages, 1 px gap against bleeding."""
 
@@ -159,10 +171,11 @@ class Packer:
 		self.x = self.y = self.shelf = 0
 		self.done = {}
 
-	def add(self, path):
-		if path in self.done:
-			return self.done[path]
-		img = Image.open(path).convert('RGBA')
+	def add(self, path, image=None, key=None):
+		key = key or path
+		if key in self.done:
+			return self.done[key]
+		img = image or Image.open(path).convert('RGBA')
 		w, h = img.size
 		if self.x + w + 1 > PAGE:
 			self.x, self.y, self.shelf = 0, self.y + self.shelf + 1, 0
@@ -173,7 +186,7 @@ class Packer:
 		entry = [len(self.pages) - 1, self.x, self.y, w, h, 0.5 if HD_MARK in path.name else 1.0]
 		self.x += w + 1
 		self.shelf = max(self.shelf, h)
-		self.done[path] = entry
+		self.done[key] = entry
 		return entry
 
 
@@ -265,6 +278,25 @@ def main():
 			         for s in sets},
 		}
 
+	# the player's ship (UNITS.PLAYER_SHIP = the huker) with its owner colour mask
+	ship_data = yaml.safe_load((objects / 'units/ships/huker.yaml').read_text())
+	ship_set = next(iter(ship_data['actionsets']['TIER.SAILORS']))
+	overlay = components(ship_data)['ColorOverlayComponent']['overlays'][ship_set]
+	ship = {'velocity': ship_data['velocity'], 'radius': ship_data['radius'],
+	        'limit': components(ship_data)['StorageComponent']['PositiveTotalNumSlotsStorage']['limit'],
+	        'slots': components(ship_data)['StorageComponent']['PositiveTotalNumSlotsStorage']['slotnum'],
+	        'actions': {}, 'masks': {}}
+	for action in ('idle', 'move'):
+		ship['actions'][action] = anim_rotations(ship_set, action)
+		order, mask_action, _src, (_target, opacity) = overlay[action][0]
+		ship['masks'][action] = {
+			r: packer.add(uh / next(iter(f)), owner_mask(uh / next(iter(f)), opacity),
+			              key=f'mask:{next(iter(f))}')
+			for r, f in actionsets[ship_set][mask_action].items()}
+	colors = re.findall(r'INSERT INTO "colors" VALUES\(\'(\w+)\',\s*(\d+),\s*(\d+),\s*(\d+)',
+	                    (uh / 'content/game.sql').read_text())
+	player_color = [int(c) / 255 for c in colors[0][1:]]
+
 	buildings = {}
 	for name, yaml_file in BUILDINGS.items():
 		data = yaml.safe_load((objects / 'buildings' / yaml_file).read_text())
@@ -342,6 +374,8 @@ def main():
 		'buildings': buildings, 'nature': nature, 'road': road, 'litter': litter,
 		'units': units, 'resources': resources,
 		'tiers': tiers, 'balance': balance_values, 'icons': gui_icons,
+		'ship': ship, 'player_color': player_color,
+		'ship_build_distance': 5,  # BUILDINGS.BUILD.MAX_BUILDING_SHIP_DISTANCE
 		'start': {'gold': start_gold, 'ship': {str(k): v for k, v in start.items()}},
 		'trail_costs': ids(yaml.safe_load((objects / 'buildings/trail.yaml').read_text())['buildingcosts'],
 		                   res, 'RES.'),

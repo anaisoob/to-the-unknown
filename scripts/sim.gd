@@ -9,6 +9,7 @@ signal unit_added(u: Dictionary)
 signal unit_removed(u: Dictionary)
 signal settler_ruined(b: Dictionary)
 signal settler_level_changed(b: Dictionary)
+signal ship_added(ship: Dictionary)
 
 const TICKS_PER_SECOND := 16             # GAME_SPEED.TICKS_PER_SECOND
 const TICK_RATES := [8, 16, 32, 48, 64, 96, 128, 176, 320]  # GAME_SPEED.TICK_RATES
@@ -45,6 +46,8 @@ var water: Callable        # Vector2i -> bool, where boats go
 var beach_edge: Callable   # Vector2i -> bool, half sand (UH BEACH_EDGE)
 var next_unit := 0
 var tax_settings := [1.0, 1.0]  # per tier, Settlement.make_default_tax_settings
+var ships: Array = []
+var sea: Callable          # Vector2i -> bool, where ships sail (UH world.water)
 
 
 func _init(world_data: Dictionary, road_map: Dictionary) -> void:
@@ -684,7 +687,7 @@ func _cancel(u: Dictionary) -> void:
 # --- walking -------------------------------------------------------------------------
 
 func _walk(u: Dictionary, path: Array, action: String, done: Callable) -> void:
-	if u.job != null and action == "move":
+	if u.get("job") != null and action == "move":
 		u.job.path = path
 	u.action = action
 	u.walk_id = int(u.get("walk_id", 0)) + 1
@@ -701,7 +704,8 @@ func _walk_step(u: Dictionary, path: Array, i: int, done: Callable, walk_id: int
 		return
 	var a: Vector2i = path[i]
 	var b: Vector2i = path[i + 1]
-	var ticks := DIAGONAL_TICKS if a.x != b.x and a.y != b.y else STRAIGHT_TICKS
+	var speed: Array = u.get("ticks", [STRAIGHT_TICKS, DIAGONAL_TICKS])
+	var ticks: int = speed[1] if a.x != b.x and a.y != b.y else speed[0]
 	u.cell = a
 	u.seg = [a, b, tick, ticks]
 	# FIFE getAngleBetween: atan2(-dy, dx) on map coordinates
@@ -816,3 +820,125 @@ static func _heap_pop(heap: Array) -> Array:
 		heap[i] = t
 		i = smallest
 	return top
+
+
+# --- ships (UH Ship: the player's huker) -------------------------------------------------
+
+func add_ship(cell: Vector2i, cargo: Dictionary) -> Dictionary:
+	next_unit += 1
+	var v: float = float(world.ship.velocity)
+	# Ship.get_unit_velocity: ticks per straight tile from the yaml, the diagonal sqrt(2) longer
+	var ship := {"id": next_unit, "cell": cell, "inv": cargo.duplicate(), "seg": null,
+		"facing": 0, "action": "idle", "ticks": [int(v), roundi(v * 17 / 12)], "visible": true}
+	ships.append(ship)
+	ship_added.emit(ship)
+	return ship
+
+
+## Where the ship is now (the tile it is leaving while it moves).
+func ship_cell(ship: Dictionary) -> Vector2i:
+	return ship.seg[1] if ship.seg != null else ship.cell
+
+
+func move_ship(ship: Dictionary, target: Vector2i) -> bool:
+	var path := sea_path(ship_cell(ship), target)
+	if path.is_empty():
+		return false
+	ship.action = "move"
+	_walk(ship, path, "move", func(): ship.action = "idle")
+	return true
+
+
+## 8 directions over the sea, no corner cutting past land.
+func sea_path(a: Vector2i, b: Vector2i) -> Array:
+	if not sea.call(b):
+		return []
+	var dirs := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
+		Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]
+	var prev := {a: null}
+	var cost := {a: 0}
+	var heap := []
+	_heap_push(heap, [0, a, 0])  # [estimate, cell, cost so far]
+	while not heap.is_empty():
+		var item: Array = _heap_pop(heap)
+		var c: Vector2i = item[1]
+		if c == b:
+			break
+		if item[2] > cost[c]:
+			continue
+		for d in dirs:
+			var n: Vector2i = c + d
+			if not sea.call(n):
+				continue
+			if d.x != 0 and d.y != 0 and not (sea.call(c + Vector2i(d.x, 0)) and sea.call(c + Vector2i(0, d.y))):
+				continue
+			var nc: int = item[2] + (17 if d.x != 0 and d.y != 0 else 12)
+			if not cost.has(n) or cost[n] > nc:
+				cost[n] = nc
+				prev[n] = c
+				_heap_push(heap, [nc + roundi(Vector2(n).distance_to(Vector2(b)) * 12), n, nc])
+	if not prev.has(b):
+		return []
+	var path := []
+	var p = b
+	while p != null:
+		path.append(p)
+		p = prev[p]
+	path.reverse()
+	return path
+
+
+## Distance from the ship to a building's rect (UH: ship.position.distance(rect)).
+func ship_distance(ship: Dictionary, origin: Vector2i, size: Vector2i) -> float:
+	return sqrt(rect_distance2(origin, size, ship_cell(ship)))
+
+
+func warehouse():
+	for b in buildings:
+		if b.kind == "warehouse":
+			return b
+	return null
+
+
+## Ships trade with their own warehouse when it is within the ship's radius.
+func ship_at_warehouse(ship: Dictionary) -> bool:
+	var w = warehouse()
+	return w != null and ship.seg == null and \
+			ship_distance(ship, w.origin, size_of(w)) <= float(world.ship.radius)
+
+
+## Ship -> settlement storage (n < 0: the other way), as much as fits.
+func transfer(ship: Dictionary, r: String, n: int) -> void:
+	if not ship_at_warehouse(ship):
+		return
+	if n > 0:
+		n = mini(n, mini(int(ship.inv.get(r, 0)), storage_limit - int(inventory.get(r, 0))))
+	else:
+		var slots: int = ship.inv.keys().filter(func(k): return int(ship.inv[k]) > 0).size()
+		if not ship.inv.has(r) and slots >= int(world.ship.slots):
+			return
+		n = -mini(-n, mini(int(inventory.get(r, 0)), int(world.ship.limit) - int(ship.inv.get(r, 0))))
+	ship.inv[r] = int(ship.inv.get(r, 0)) - n
+	if int(ship.inv[r]) == 0:
+		ship.inv.erase(r)
+	inventory[r] = int(inventory.get(r, 0)) + n
+	inventory_changed.emit()
+
+
+## The warehouse is paid with the player's gold and the ship's goods.
+func pay_from_ship(ship: Dictionary, costs: Dictionary) -> void:
+	for r in costs:
+		if r == GOLD:
+			gold -= int(costs[r])
+		else:
+			ship.inv[r] = int(ship.inv.get(r, 0)) - int(costs[r])
+			if int(ship.inv[r]) <= 0:
+				ship.inv.erase(r)
+	inventory_changed.emit()
+
+
+func ship_can_afford(ship: Dictionary, costs: Dictionary) -> bool:
+	for r in costs:
+		if (gold if r == GOLD else int(ship.inv.get(r, 0))) < int(costs[r]):
+			return false
+	return true
