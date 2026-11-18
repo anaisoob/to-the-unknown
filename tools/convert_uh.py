@@ -34,6 +34,7 @@ BUILDINGS = {
 	'mainsquare': 'mainsquare.yaml',
 	'fisherman': 'fishermanstent.yaml',
 	'fishdeposit': 'fishdeposit.yaml',
+	'pavilion': 'pavilion.yaml',
 	'ruin': 'ruinedtent.yaml',
 }
 # the storage tent is drawn with its HD re-render (see storagetent.yaml), not the old image

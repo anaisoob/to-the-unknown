@@ -66,6 +66,7 @@ var _info_timer := 0.0
 var tax_box: VBoxContainer
 var cargo_box: VBoxContainer
 var ring_layer: Node2D
+var args_pavilion := false  # autotest: also build a pavilion
 var cargo_labels := {}  # resource -> label in the ship panel
 var ui_layer: CanvasLayer
 var toast: Label
@@ -870,7 +871,7 @@ func _add_toolbar() -> void:
 	var row := HBoxContainer.new()
 	panel.add_child(row)
 	for t in [["warehouse", ""], ["tent", "T"], ["mainsquare", "M"], ["storagetent", "B"],
-			["lumberjack", "L"], ["fisherman", "F"]]:
+			["lumberjack", "L"], ["fisherman", "F"], ["pavilion", "C"]]:
 		var b: Dictionary = world.buildings[t[0]]
 		var key: String = " (%s)" % t[1] if t[1] != "" else ""
 		row.add_child(_tool_button(t[0], "%s%s\n%s" % [b.name, key, _cost_text(b.costs)],
@@ -1023,6 +1024,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				_toggle("mainsquare")
 			KEY_F:
 				_toggle("fisherman")
+			KEY_C:
+				_toggle("pavilion")
 			KEY_X:
 				_toggle("demolish")
 			KEY_B:
@@ -1110,7 +1113,7 @@ func _autotest(seconds: int) -> void:
 			var fishers: Array = sim.buildings.filter(func(b): return b.kind == "fisherman")
 			print("t=", i / sim.TICKS_PER_SECOND, "s gold ", sim.gold, " boards ", sim.inventory.get("4", 0),
 					" food ", sim.inventory.get("5", 0), " people ", sim.inhabitants(),
-					" happiness ", tents.map(func(b): return "%d L%d" % [sim.happiness(b), b.level]),
+					" happiness ", tents.map(func(b): return "%d L%d f%d" % [sim.happiness(b), b.level, int(b.inv.get("11", 0))]),
 					" fisher ", fishers.map(func(b): return b.inv))
 	print("end: gold ", sim.gold, " boards ", sim.inventory.get("4", 0), " lumberjack ", lj.inv)
 	camera.position = to_screen(Vector2(best))
@@ -1151,6 +1154,13 @@ func _autotest_settlers(wh: Dictionary) -> void:
 			_place("tent", o)
 			placed += 1
 	print("tents ", placed)
+	if args_pavilion:
+		for c in [Vector2i(6, 2), Vector2i(-2, 2), Vector2i(2, 6), Vector2i(4, 6), Vector2i(6, 4), Vector2i(-2, 4)]:
+			if can_build("pavilion", sq + c):
+				sim.pay(world.buildings.pavilion.costs)
+				_place("pavilion", sq + c)
+				print("pavilion at ", sq + c)
+				break
 	var best = null
 	for dx in range(-24, 25):
 		for dy in range(-24, 25):
@@ -1287,6 +1297,7 @@ func _run_cmdline(args: Dictionary) -> void:
 			var ends: PackedStringArray = r.split("-")
 			road_path = road_path_between(_point(ends[0]), _point(ends[-1]))
 			_finish_road()
+	args_pavilion = args.has("pavilion")
 	if args.has("autotest"):
 		_autotest(int(args.autotest))
 	if args.has("shiptest"):
