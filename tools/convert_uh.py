@@ -24,15 +24,19 @@ from PIL import Image
 PAGE = 4096
 HD_MARK = '@2x'
 ROTATIONS = ('45', '135', '225', '315')
-# name: (action set, size x, size y)
+# name: (yaml file, action set); the rest (size, radius, costs, production, ...) comes
+# from the yaml file
 BUILDINGS = {
-	'warehouse': ('as_warehouse_faithful0', 3, 3),
-	'storagetent': ('as_storagetent_modern0', 2, 2),
+	'warehouse': ('warehouse.yaml', 'as_warehouse_faithful0'),
+	'storagetent': ('storagetent.yaml', 'as_storagetent_modern0'),
+	'lumberjack': ('lumberjackcamp.yaml', 'as_lumberjack0'),
 }
+UNITS = ('storagecollector.yaml', 'lumberjackcollector.yaml')
+ICONS = (1, 4, 5, 6)  # resources shown in the top bar: gold, boards, food, tools
 # nature objects: name -> (yaml file, action used on a new map)
 NATURE = {
-	'tree': ('tree.yaml', 'idle_full'),  # trees on a new map start grown
-	'ambient': ('ambient.yaml', 'idle'),
+	'tree': ('tree.yaml', ('idle_full', 'work')),  # grown, growing
+	'ambient': ('ambient.yaml', ('idle',)),
 }
 ROAD_SET = 'as_trail'
 LITTER_SET = 'as_forest_litter0'
@@ -66,6 +70,51 @@ def yaml_action_sets(path):
 	data = yaml.safe_load(path.read_text())
 	sets = next(iter(data['actionsets'].values()))
 	return {name: DEFAULT_WEIGHT if w is None else w for name, w in sets.items()}
+
+
+def read_constants(path, cls):
+	"""NAME -> value of the plain `NAME = 123` lines of one class in horizons/constants.py."""
+	values, inside = {}, False
+	for line in path.read_text().splitlines():
+		if line.startswith('class '):
+			inside = line.startswith(f'class {cls}:')
+		elif inside:
+			m = re.match(r'\s+([A-Z_0-9]+)\s*=\s*(\d+)', line)
+			if m:
+				values[m[1]] = int(m[2])
+	return values
+
+
+def ids(mapping, consts, prefix):
+	"""{'RES.BOARDS': 4} style keys to ids."""
+	return {str(consts[k.removeprefix(prefix)]): v for k, v in (mapping or {}).items()}
+
+
+def components(data):
+	return {k: v for c in data.get('components', []) if isinstance(c, dict) for k, v in c.items()}
+
+
+def building_data(data, res, units):
+	"""The parts of a building yaml the Godot simulation uses."""
+	comp = components(data)
+	out = {
+		'id': data['id'], 'size': [data['size_x'], data['size_y']], 'radius': data['radius'],
+		'running_cost': data['cost'], 'costs': ids(data['buildingcosts'], res, 'RES.'),
+		'storage': 'settlement' if 'SettlementStorage' in comp.get('StorageComponent', {}) else
+		           ids(comp.get('StorageComponent', {}).get('SlotsStorage', {}).get('slot_sizes'), res, 'RES.'),
+		'collectors': {units[k.removeprefix('UNITS.')]: n
+		               for k, n in comp.get('CollectingComponent', {}).get('collectors', {}).items()},
+		'productions': [],
+	}
+	for line in (comp.get('ProducerComponent') or {}).get('productionlines', {}).values():
+		if 'time' not in line:
+			continue  # e.g. the warehouse's community line, no goods
+		out['productions'].append({
+			'time': line['time'],
+			'consumes': {str(res[r.removeprefix('RES.')]): -a for r, a in line.get('consumes', [])},
+			'produces': {str(res[r.removeprefix('RES.')]): a for r, a in line.get('produces', [])},
+		})
+	return out
 
 
 class Packer:
@@ -151,17 +200,61 @@ def main():
 	def rotations(set_id, action):
 		return {r: still(uh, f, packer) for r, f in actionsets[set_id][action].items()}
 
+	res = read_constants(uh / 'horizons/constants.py', 'RES')
+	unit_ids = read_constants(uh / 'horizons/constants.py', 'UNITS')
+	objects = uh / 'content/objects'
+
+	def anim_rotations(set_id, action):
+		return {r: animation(uh, f, packer) for r, f in actionsets[set_id][action].items()}
+
+	units, unit_names = {}, {}
+	for yaml_file in UNITS:
+		data = yaml.safe_load((objects / 'units/collectors' / yaml_file).read_text())
+		name = data['name']
+		unit_names[data['id'].removeprefix('UNITS.')] = name
+		set_id = next(iter(next(iter(data['actionsets'].values()))))
+		units[name] = {
+			'job_order': 'random' if data['baseclass'].endswith('FieldCollector') else 'storage',
+			'roads': data['baseclass'].endswith('StorageCollector'),
+			'limit': components(data)['StorageComponent']['PositiveSizedSlotStorage']['limit'],
+			'actions': {a: anim_rotations(set_id, a) for a in actionsets[set_id]},
+		}
+
 	buildings = {}
-	for name, (set_id, sx, sy) in BUILDINGS.items():
-		buildings[name] = {'size': [sx, sy], 'rotations': rotations(set_id, 'idle')}
+	for name, (yaml_file, set_id) in BUILDINGS.items():
+		data = yaml.safe_load((objects / 'buildings' / yaml_file).read_text())
+		buildings[name] = building_data(data, res, unit_names)
+		buildings[name]['rotations'] = rotations(set_id, 'idle')
+		overlays = components(data).get('InventoryOverlayComponent', {}).get('overlays', {})
+		buildings[name]['overlays'] = {
+			str(res[r.removeprefix('RES.')]): [[n, a and rotations(set_id, a)] for n, a in steps]
+			for r, steps in overlays.get(set_id, {}).get('idle', {}).items()}
+	tree_yaml = yaml.safe_load((objects / 'buildings/tree.yaml').read_text())
+	buildings['tree'] = building_data(tree_yaml, res, unit_names)
 
 	nature = {}
-	for name, (yaml_file, action) in NATURE.items():
-		weights = yaml_action_sets(uh / 'content/objects/buildings' / yaml_file)
+	for name, (yaml_file, actions) in NATURE.items():
+		weights = yaml_action_sets(objects / 'buildings' / yaml_file)
 		nature[name] = {
 			'weights': weights,
-			'sets': {s: rotations(s, action) for s in weights},
+			'sets': {s: {a: anim_rotations(s, a) for a in actions} for s in weights},
 		}
+
+	resources = {}
+	for m in re.finditer(r'INSERT INTO "resource" VALUES\(\s*(\d+), \'([^\']+)\',\s*[^,]+,\s*(\d)',
+	                     (uh / 'content/game.sql').read_text()):
+		resources[m[1]] = {'name': m[2], 'tradeable': m[3] == '1'}
+	for r in ICONS:
+		resources[str(r)]['icon'] = packer.add(uh / f'content/gui/icons/resources/32/{r:03d}.png')
+	balance = sqlite3.connect(':memory:')
+	balance.executescript((uh / 'content/balance.sql').read_text())
+	start = dict(balance.execute('SELECT resource, amount FROM start_resources').fetchall())
+	start_gold = balance.execute('SELECT amount FROM player_start_res WHERE resource = 1').fetchone()[0]
+	capacity = dict(balance.execute('SELECT type, size FROM storage_building_capacity').fetchall())
+	building_ids = read_constants(uh / 'horizons/constants.py', 'BUILDINGS')
+	for b in buildings.values():
+		if b['storage'] == 'settlement':
+			b['capacity'] = capacity.get(building_ids[b['id'].removeprefix('BUILDINGS.')], 0)
 
 	road = {a: {r: still(uh, f, packer) for r, f in rots.items()}
 	        for a, rots in actionsets[ROAD_SET].items()}
@@ -184,6 +277,10 @@ def main():
 		'pages': len(packer.pages), 'tiles': tiles, 'ground': ground, 'sea': sea,
 		'sea_tile': sea_key, 'constructible': constructible, 'coastline': coastline,
 		'buildings': buildings, 'nature': nature, 'road': road, 'litter': litter,
+		'units': units, 'resources': resources,
+		'start': {'gold': start_gold, 'ship': {str(k): v for k, v in start.items()}},
+		'trail_costs': ids(yaml.safe_load((objects / 'buildings/trail.yaml').read_text())['buildingcosts'],
+		                   res, 'RES.'),
 	}
 	(out / 'world.json').write_text(json.dumps(world, separators=(',', ':')))
 	print(f'{len(ground)} ground tiles, {len(tiles)} tile animations, '
