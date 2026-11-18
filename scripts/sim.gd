@@ -45,6 +45,7 @@ var land: Callable         # Vector2i -> bool
 var water: Callable        # Vector2i -> bool, where boats go
 var beach_edge: Callable   # Vector2i -> bool, half sand (UH BEACH_EDGE)
 var next_unit := 0
+var next_costs := 0        # tick of the next running costs (for saving)
 var tax_settings := [1.0, 1.0]  # per tier, Settlement.make_default_tax_settings
 var ships: Array = []
 var sea: Callable          # Vector2i -> bool, where ships sail (UH world.water)
@@ -55,6 +56,7 @@ func _init(world_data: Dictionary, road_map: Dictionary) -> void:
 	roads = road_map
 	rng.seed = 1
 	gold = int(world.start.gold)
+	next_costs = MONTH
 	add_call(_pay_running_costs, MONTH)
 
 
@@ -168,6 +170,7 @@ func _pay_running_costs() -> void:
 	for b in buildings:
 		gold -= int(data(b).running_cost)
 	inventory_changed.emit()
+	next_costs = tick + MONTH
 	add_call(_pay_running_costs, MONTH)
 
 
@@ -336,7 +339,8 @@ func _check_production(b: Dictionary) -> void:
 		p.started = tick
 		_set_line_state(b, i, "producing")
 		var ticks := roundi(float(line.time) * p.time_factor * TICKS_PER_SECOND)
-		add_call(_finish_production.bind(b, i), ticks)
+		p.ends = tick + ticks
+		add_call(_finish_production.bind(b, p), ticks)
 
 
 func _take(b: Dictionary, r: String, n: int) -> void:
@@ -355,10 +359,10 @@ func _put(b: Dictionary, r: String, n: int) -> void:
 		b.inv[r] = mini(int(b.inv.get(r, 0)) + n, limit(b, r))
 
 
-func _finish_production(b: Dictionary, i: int) -> void:
-	if b.get("removed", false) or i >= b.lines.size():
+## p is the line itself: after a level change the old lines' calls find nothing to finish.
+func _finish_production(b: Dictionary, p: Dictionary) -> void:
+	if b.get("removed", false) or not b.lines.any(func(q): return is_same(q, p)):
 		return
-	var p: Dictionary = b.lines[i]
 	if not data(b).settler:
 		for r in p.line.produces:
 			_put(b, r, int(p.line.produces[r]))
@@ -391,6 +395,7 @@ func _init_settler(b: Dictionary) -> void:
 	b.level = 0
 	b.last_tax = 0
 	b.inv[HAPPINESS] = int(_balance("happiness_init_value"))
+	b.next_month = tick + MONTH
 	add_call(_settler_month.bind(b), MONTH)
 
 
@@ -424,6 +429,7 @@ func _check_upgrade(b: Dictionary) -> void:
 		if int(b.inv.get(r, 0)) < int(b.extra[r]):
 			return
 	b.upgrading = true
+	b.upgrade_at = tick + UPGRADE_TICKS
 	for r in b.extra:
 		b.inv[r] = int(b.inv.get(r, 0)) - int(b.extra[r])
 	add_call(_level_up.bind(b), UPGRADE_TICKS)
@@ -460,6 +466,7 @@ func _settler_month(b: Dictionary) -> void:
 		return
 	_level_check(b)
 	if not b.get("removed", false):
+		b.next_month = tick + MONTH
 		add_call(_settler_month.bind(b), MONTH)
 
 
@@ -824,12 +831,14 @@ static func _heap_pop(heap: Array) -> Array:
 
 # --- ships (UH Ship: the player's huker) -------------------------------------------------
 
-func add_ship(cell: Vector2i, cargo: Dictionary) -> Dictionary:
+func add_ship(cell: Vector2i, cargo: Dictionary, id := -1) -> Dictionary:
 	next_unit += 1
 	var v: float = float(world.ship.velocity)
 	# Ship.get_unit_velocity: ticks per straight tile from the yaml, the diagonal sqrt(2) longer
-	var ship := {"id": next_unit, "cell": cell, "inv": cargo.duplicate(), "seg": null,
+	var ship := {"id": next_unit if id < 0 else id, "cell": cell, "inv": cargo.duplicate(), "seg": null,
 		"facing": 0, "action": "idle", "ticks": [int(v), roundi(v * 17 / 12)], "visible": true}
+	for r in ship.inv:
+		ship.inv[r] = int(ship.inv[r])
 	ships.append(ship)
 	ship_added.emit(ship)
 	return ship
@@ -845,7 +854,10 @@ func move_ship(ship: Dictionary, target: Vector2i) -> bool:
 	if path.is_empty():
 		return false
 	ship.action = "move"
-	_walk(ship, path, "move", func(): ship.action = "idle")
+	ship.target = target
+	_walk(ship, path, "move", func():
+		ship.action = "idle"
+		ship.erase("target"))
 	return true
 
 
@@ -942,3 +954,116 @@ func ship_can_afford(ship: Dictionary, costs: Dictionary) -> bool:
 		if (gold if r == GOLD else int(ship.inv.get(r, 0))) < int(costs[r]):
 			return false
 	return true
+
+
+# --- saving and loading (UH saves each object's state and its remaining ticks) -----------
+
+static func _v(p: Vector2i) -> Array:
+	return [p.x, p.y]
+
+
+static func _p(a: Array) -> Vector2i:
+	return Vector2i(int(a[0]), int(a[1]))
+
+
+const BUILDING_FIELDS := ["inv", "level", "inhabitants", "last_tax", "extra", "upgrading",
+	"upgrade_at", "next_month"]
+
+
+## The simulation part of a building (the view saves kind, set, origin, rotation).
+func save_building(b: Dictionary) -> Dictionary:
+	var out := {}
+	for k in BUILDING_FIELDS:
+		if b.has(k):
+			out[k] = b[k]
+	out.lines = b.lines.map(func(p): return {"state": p.state, "started": p.started,
+			"ends": p.get("ends", 0), "time_factor": p.time_factor})
+	return out
+
+
+func save_state() -> Dictionary:
+	return {
+		"tick": tick, "gold": gold, "inventory": inventory, "tax": tax_settings,
+		"rng": str(rng.state), "next_unit": next_unit, "next_costs": next_costs,
+		# collectors are saved at home; what they carry goes home with them (see load)
+		"units": units.map(func(u): return {"id": u.id, "type": u.type, "set": u.set,
+				"home": u.home.id, "inv": u.inv}),
+		"ships": ships.map(func(sh): return {"id": sh.id, "cell": _v(ship_cell(sh)),
+				"inv": sh.inv, "target": _v(sh.target) if sh.has("target") else null}),
+	}
+
+
+## Before the buildings: clock, money, storage.
+func load_state(d: Dictionary) -> void:
+	calls.clear()
+	tick = int(d.tick)
+	gold = int(d.gold)
+	inventory = {}
+	for r in d.inventory:
+		inventory[r] = int(d.inventory[r])
+	tax_settings = d.tax.map(func(t): return float(t))
+	rng.state = int(d.rng)
+	next_unit = int(d.next_unit)
+	next_costs = int(d.next_costs)
+	add_call(_pay_running_costs, next_costs - tick)
+
+
+func restore_building(b: Dictionary, d: Dictionary) -> void:
+	for k in BUILDING_FIELDS:
+		if d.has(k):
+			b[k] = d[k]
+	b.level = int(b.get("level", 0))
+	var inv := {}
+	for r in b.get("inv", {}):
+		inv[r] = int(b.inv[r])
+	b.inv = inv
+	if b.has("inhabitants"):
+		b.inhabitants = int(b.inhabitants)
+	b.incoming = []
+	b.lines = []
+	_rebuild_lines(b)
+	for i in mini(b.lines.size(), d.lines.size()):
+		var p: Dictionary = b.lines[i]
+		var saved: Dictionary = d.lines[i]
+		p.state = saved.state
+		p.started = int(saved.started)
+		p.time_factor = float(saved.time_factor)
+		p.ends = int(saved.ends)
+		if p.state == "producing":
+			add_call(_finish_production.bind(b, p), int(p.ends) - tick)
+	b.state = b.lines[0].state if not b.lines.is_empty() else "idle"
+	b.started = b.lines[0].started if not b.lines.is_empty() else tick
+	buildings.append(b)
+	if data(b).path:
+		for c in cells_of(b):
+			path_cells[c] = true
+	if data(b).settler:
+		add_call(_settler_month.bind(b), int(b.next_month) - tick)
+		if b.get("upgrading", false):
+			add_call(_level_up.bind(b), int(b.upgrade_at) - tick)
+
+
+## After all buildings: the settlement, the collectors, the ships.
+func finish_load(d: Dictionary, by_id: Dictionary) -> void:
+	_update_area()
+	for b in buildings:
+		_check_production(b)
+	for su in d.units:
+		var home: Dictionary = by_id[int(su.home)]
+		var u := {"id": int(su.id), "type": su.type, "home": home, "cell": home.origin,
+			"job": null, "inv": {}, "visible": false, "seg": null, "action": "idle", "facing": 0,
+			"set": su.set}
+		units.append(u)
+		unit_added.emit(u)
+		for r in su.inv:
+			if int(su.inv[r]) > 0:
+				alter(home, r, mini(int(su.inv[r]), free_space(home, r)))
+		add_call(_search_job.bind(u), WAIT_TICKS)
+	for ss in d.ships:
+		var ship := add_ship(_p(ss.cell), {}, int(ss.id))
+		for r in ss.inv:
+			ship.inv[r] = int(ss.inv[r])
+		if ss.target != null:
+			move_ship(ship, _p(ss.target))
+	next_unit = int(d.next_unit)
+	inventory_changed.emit()

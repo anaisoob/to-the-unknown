@@ -19,7 +19,7 @@ Controls: arrow keys / WASD or middle mouse to scroll, wheel to zoom, comma / pe
 (or the arrow buttons) to rotate, the tent button (or B) to build a storage tent, the
 trail button (or R) to build trails by dragging, the buildings: tent T, main square M,
 storage tent B, lumberjack L, fisherman F, demolish X; right click or Esc to stop, left
-click on a building shows its panel; P or space pauses, + and - change the speed.
+click on a building shows its panel; F5 saves, F9 loads (one quick save); P or space pauses, + and - change the speed.
 
 Check the simulation without a window: `godot --path . -- --autotest=300` builds a
 lumberjack, a main square with four tents and a fisherman next to the warehouse, connects

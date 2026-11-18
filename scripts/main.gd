@@ -1,4 +1,8 @@
 extends Node2D
+
+const SAVE_PATH := "user://quicksave.json"
+const SAVE_VERSION := 1
+static var pending_load := ""  # set before reloading the scene to load a game
 ## The view: sea, island ground, trees, roads, buildings and units of the simulation
 ## (sim.gd), a turning camera, the build tools, the top bar and a building panel.
 
@@ -60,6 +64,8 @@ var _info_timer := 0.0
 var tax_box: VBoxContainer
 var cargo_box: VBoxContainer
 var ring_layer: Node2D
+var ui_layer: CanvasLayer
+var toast: Label
 var sea_cells := {}     # Vector2i -> true: the open sea and the water connected to it
 var ship_sprites := {}  # ship id -> [ship, sprite, colour mask sprite]
 var quick := false      # previews/tests: the warehouse stands at the start, no ship
@@ -150,6 +156,14 @@ func _ready() -> void:
 
 	camera = Camera2D.new()
 	add_child(camera)
+	if args.has("loadfrom"):
+		pending_load = args.loadfrom
+	if pending_load != "":
+		var path := pending_load
+		pending_load = ""
+		_load_game(path)
+		_run_cmdline(args)
+		return
 	if not (args.has("seed") and args.seed == "none"):
 		var seed := int(args.get("seed", "1"))
 		preload("res://scripts/nature.gd").generate(ground, world.nature, seed,
@@ -491,11 +505,11 @@ func _on_building_changed(b: Dictionary) -> void:
 	_update_sprite(b)
 
 
-func _add_object(kind: String, set: String, origin: Vector2i, rot: int) -> Dictionary:
+func _add_object(kind: String, set: String, origin: Vector2i, rot: int, id := -1) -> Dictionary:
 	next_id += 1
 	if set == "" and world.buildings.has(kind):
 		set = sim.weighted(view_rng, world.buildings[kind].weights)
-	var o := {"id": next_id, "kind": kind, "set": set, "origin": origin, "rot": rot}
+	var o := {"id": next_id if id < 0 else id, "kind": kind, "set": set, "origin": origin, "rot": rot}
 	if kind == "fishdeposit":
 		o.speed = 0.7 + view_rng.randf() * 0.6  # UH Fish: different speeds
 	o.sprite = _sprite_for(_image(o))
@@ -846,6 +860,7 @@ func _icon(e: Array) -> AtlasTexture:
 func _add_toolbar() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
+	ui_layer = layer
 	var panel := PanelContainer.new()
 	panel.position = Vector2(12, 12)
 	layer.add_child(panel)
@@ -960,6 +975,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_ESCAPE:
 				stop_building()
 				_select(null)
+			KEY_F5:
+				save_game(SAVE_PATH)
+			KEY_F9:
+				if FileAccess.file_exists(SAVE_PATH):
+					pending_load = SAVE_PATH
+					get_tree().reload_current_scene()
+				else:
+					_toast("No saved game")
 			KEY_T:
 				_toggle("tent")
 			KEY_W:
@@ -1121,6 +1144,21 @@ func _boat_reaches_fish(origin: Vector2i) -> bool:
 	return false
 
 
+func _summary() -> String:
+	var tents: Array = sim.buildings.filter(func(b): return b.kind == "tent")
+	return "tick %d gold %d storage %s people %d settlers %s units %d ships %s roads %d objects %d" % [
+		sim.tick, sim.gold, sim.inventory, sim.inhabitants(),
+		tents.map(func(b): return "%d/L%d/%d" % [sim.happiness(b), b.level, b.inhabitants]),
+		sim.units.size(), sim.ships.map(func(sh): return sh.inv), roads.size(), objects.size()]
+
+
+func _report(seconds: int) -> void:
+	print("now: ", _summary())
+	for i in seconds * sim.TICKS_PER_SECOND:
+		sim.step()
+	print("after ", seconds, " s: ", _summary())
+
+
 ## The start: sail to the nearest warehouse spot, build it from the ship, unload.
 func _ship_test() -> void:
 	var ship: Dictionary = sim.ships[0]
@@ -1207,6 +1245,10 @@ func _run_cmdline(args: Dictionary) -> void:
 		_autotest(int(args.autotest))
 	if args.has("shiptest"):
 		_ship_test()
+	if args.has("saveto"):
+		save_game(args.saveto)
+	if args.has("report"):
+		_report(int(args.report))
 	if args.has("select"):  # e.g. --select=warehouse, the first building of that kind
 		_select(objects.filter(func(o): return o.kind == args.select)[0])
 	if args.has("ghost"):
@@ -1592,3 +1634,76 @@ func _show_ship(ship: Dictionary) -> void:
 				_show_info())
 			row.add_child(b)
 	_fit_info_panel.call_deferred()
+
+
+# --- saving and loading -------------------------------------------------------------------
+
+func save_game(path: String) -> void:
+	var objs := []
+	for o in objects:
+		var entry := {"id": o.id, "kind": o.kind, "set": o.set, "origin": [o.origin.x, o.origin.y],
+			"rot": o.rot}
+		if o.has("lines"):
+			entry.sim = sim.save_building(o)
+		objs.append(entry)
+	var data := {
+		"version": SAVE_VERSION, "map": world.map, "sim": sim.save_state(), "objects": objs,
+		"roads": roads.keys().map(func(p): return [p.x, p.y]),
+		"view": {"rot": view_rot, "camera": [to_tile(camera.position).x, to_tile(camera.position).y],
+			"zoom": camera.zoom.x, "speed": tick_rate, "next_id": next_id,
+			"rng": str(view_rng.state)},
+	}
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string(JSON.stringify(data))
+	f.close()
+	_toast("Game saved")
+
+
+func _load_game(path: String) -> void:
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	quick = false
+	view_rot = int(d.view.rot)
+	sim.load_state(d.sim)
+	var by_id := {}
+	for e in d.objects:
+		var o := _add_object(e.kind, e.set, Vector2i(int(e.origin[0]), int(e.origin[1])), int(e.rot), int(e.id))
+		by_id[o.id] = o
+		if e.has("sim"):
+			sim.restore_building(o, e.sim)
+	for r in d.roads:
+		roads[Vector2i(int(r[0]), int(r[1]))] = "single"
+	for p in roads.keys():
+		_recalc_road(p)
+	sim.finish_load(d.sim, by_id)
+	for o in objects:
+		if o.has("lines"):
+			_on_building_changed(o)
+	next_id = int(d.view.next_id)
+	view_rng.state = int(d.view.rng)
+	tick_rate = int(d.view.speed)
+	camera.zoom = Vector2.ONE * float(d.view.zoom)
+	camera.position = to_screen(Vector2(float(d.view.camera[0]), float(d.view.camera[1])))
+	_add_toolbar()
+	_refresh_view()
+	fields.queue_redraw()
+	_toast("Game loaded")
+
+
+func _toast(text: String) -> void:
+	if toast == null:
+		toast = Label.new()
+		toast.anchor_left = 0.5
+		toast.anchor_right = 0.5
+		toast.offset_left = -150
+		toast.offset_right = 150
+		toast.offset_top = 100
+		toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		toast.add_theme_font_size_override("font_size", 22)
+		toast.add_theme_color_override("font_outline_color", Color.BLACK)
+		toast.add_theme_constant_override("outline_size", 6)
+		ui_layer.add_child(toast)
+	toast.text = text
+	toast.modulate.a = 1.0
+	var tween := create_tween()
+	tween.tween_interval(1.5)
+	tween.tween_property(toast, "modulate:a", 0.0, 0.8)
