@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Convert one To The Unknown (FIFE) map plus two buildings into data for the Godot proof.
+
+Reads the UH checkout read-only: the map's ground table, game.sql (tile_set,
+ground_class), tilesets.json / actionsets.json and the PNG files they list. Writes
+gen/atlas_N.png pages, their .import files (mipmaps on) and gen/world.json.
+
+Usage: uv run --no-project --with pillow python tools/convert_uh.py <uh checkout> [map]
+"""
+
+import json
+import re
+import sqlite3
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+PAGE = 4096
+HD_MARK = '@2x'
+BUILDINGS = {
+	'warehouse': ('as_warehouse_faithful0', 3, 3),
+	'storagetent': ('as_storagetent_modern0', 2, 2),
+}
+VIEW_ROTATION = '45'  # camera rotation; other views need re-derived coast tiles
+WATER_TILE = 10       # UH draws the open sea as 10x10 tile images
+MAP_PADDING = 10      # UH MAP.PADDING
+MAP_BORDER = 30       # UH MAP.BORDER
+
+
+def read_sql(path):
+	"""Rows of the two small tables we need from game.sql (plain INSERT lines)."""
+	tile_sets, classes = {}, {}
+	for line in path.read_text().splitlines():
+		m = re.match(r'INSERT INTO "tile_set" VALUES\((\d+), \'([^\']+)\'\);', line)
+		if m:
+			tile_sets.setdefault(int(m[1]), []).append(m[2])
+		m = re.match(r'INSERT INTO "ground_class" VALUES\((\d+), \'([^\']+)\'\);', line)
+		if m:
+			classes.setdefault(int(m[1]), []).append(m[2])
+	return tile_sets, classes
+
+
+def habitat_set(x, y, coast, rotation=VIEW_ROTATION):
+	"""Same as horizons/world/grass.py: coordinate-stable HD grass variants."""
+	index = (x % 12) * 12 + y % 12
+	return f'ts_habitatcoast{index}_r{rotation}' if coast else f'ts_habitat{index}'
+
+
+class Packer:
+	"""Shelf packer into PAGE x PAGE pages, 1 px gap against bleeding."""
+
+	def __init__(self):
+		self.pages = [Image.new('RGBA', (PAGE, PAGE))]
+		self.x = self.y = self.shelf = 0
+		self.done = {}
+
+	def add(self, path):
+		if path in self.done:
+			return self.done[path]
+		img = Image.open(path).convert('RGBA')
+		w, h = img.size
+		if self.x + w + 1 > PAGE:
+			self.x, self.y, self.shelf = 0, self.y + self.shelf + 1, 0
+		if self.y + h + 1 > PAGE:
+			self.pages.append(Image.new('RGBA', (PAGE, PAGE)))
+			self.x = self.y = self.shelf = 0
+		self.pages[-1].paste(img, (self.x, self.y))
+		entry = [len(self.pages) - 1, self.x, self.y, w, h, 0.5 if HD_MARK in path.name else 1.0]
+		self.x += w + 1
+		self.shelf = max(self.shelf, h)
+		self.done[path] = entry
+		return entry
+
+
+def frames_of(uh, sets, set_id, action, rotation, packer):
+	"""[[page, x, y, w, h, scale], ...] and frame end times in ms, in play order."""
+	frames = sets[set_id][action][rotation]
+	ordered = sorted(frames.items(), key=lambda item: float(item[1][0]))
+	images = [packer.add(uh / f) for f, _ in ordered]
+	ends = [int(float(v[0]) * 1000) for _, v in ordered]
+	return images, ends if len(images) > 1 else []
+
+
+def main():
+	uh = Path(sys.argv[1]).resolve()
+	map_name = sys.argv[2] if len(sys.argv) > 2 else 'development'
+	out = Path(__file__).resolve().parent.parent / 'gen'
+	out.mkdir(exist_ok=True)
+
+	tile_sets, classes = read_sql(uh / 'content/game.sql')
+	tilesets = json.loads((uh / 'content/tilesets.json').read_text())
+	actionsets = json.loads((uh / 'content/actionsets.json').read_text())
+	packer = Packer()
+	tiles = {}
+
+	def tile_key(set_id, action, rotation):
+		key = f'{set_id}+{action}+{rotation}'
+		if key not in tiles:
+			images, ends = frames_of(uh, tilesets, set_id, action, rotation, packer)
+			tiles[key] = {'frames': images, 'ends': ends}
+		return key
+
+	db = sqlite3.connect(uh / 'content/maps' / f'{map_name}.sqlite')
+	ground = []
+	min_x = min_y = 10 ** 9
+	max_x = max_y = -10 ** 9
+	for x, y, gid, action, rotation in db.execute(
+			'SELECT x, y, ground_id, action_id, rotation FROM ground ORDER BY y - x, x'):
+		if gid in (3, 4):
+			set_id = habitat_set(x, y, coast=gid == 4)
+		else:
+			set_id = tile_sets[gid][0]  # the other grounds have a single set
+		key = tile_key(set_id, action, str(rotation))
+		ground.append([x, y, gid, key])
+		min_x, min_y = min(min_x, x), min(min_y, y)
+		max_x, max_y = max(max_x, x + 1), max(max_y, y + 1)
+
+	# The open sea, as in World._init_water: one big image per 10x10 block.
+	min_x, min_y = min_x - MAP_PADDING, min_y - MAP_PADDING
+	max_x, max_y = max_x + MAP_PADDING, max_y + MAP_PADDING
+	sea_key = tile_key(tile_sets[0][0], 'straight', VIEW_ROTATION)
+	sea = [[x - 1, y + WATER_TILE - 1]
+	       for x in range(min_x - MAP_BORDER, max_x + MAP_BORDER, WATER_TILE)
+	       for y in range(min_y - MAP_BORDER, max_y + MAP_BORDER, WATER_TILE)]
+
+	buildings = {}
+	for name, (set_id, sx, sy) in BUILDINGS.items():
+		rots = actionsets[set_id]['idle']
+		buildings[name] = {
+			'size': [sx, sy],
+			'rotations': {r: packer.add(uh / next(iter(f))) for r, f in rots.items()},
+		}
+
+	for i, page in enumerate(packer.pages):
+		bbox = page.getbbox() or (0, 0, 1, 1)
+		page = page.crop((0, 0, PAGE, min(PAGE, bbox[3] + 1)))
+		page.save(out / f'atlas_{i}.png', optimize=True)
+		(out / f'atlas_{i}.png.import').write_text(IMPORT.format(i=i))
+
+	constructible = sorted(g for g, c in classes.items() if 'constructible' in c)
+	world = {
+		'map': map_name, 'view_rotation': int(VIEW_ROTATION),
+		'bounds': [min_x, min_y, max_x, max_y],
+		'pages': len(packer.pages), 'tiles': tiles, 'ground': ground, 'sea': sea,
+		'sea_tile': sea_key, 'constructible': constructible, 'buildings': buildings,
+	}
+	(out / 'world.json').write_text(json.dumps(world, separators=(',', ':')))
+	print(f'{len(ground)} ground tiles, {len(tiles)} tile animations, '
+	      f'{len(sea)} sea blocks, {len(packer.pages)} atlas pages')
+
+
+IMPORT = '''[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+path="res://.godot/imported/atlas_{i}.png.ctex"
+
+[deps]
+
+source_file="res://gen/atlas_{i}.png"
+dest_files=["res://.godot/imported/atlas_{i}.png.ctex"]
+
+[params]
+
+compress/mode=0
+mipmaps/generate=true
+mipmaps/limit=-1
+process/fix_alpha_border=true
+process/premult_alpha=false
+detect_3d/compress_to=0
+'''
+
+if __name__ == '__main__':
+	main()
