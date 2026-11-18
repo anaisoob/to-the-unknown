@@ -45,7 +45,7 @@ GUI_ICONS = {
 	'inhabitants': 'content/gui/icons/widgets/cityinfo/inhabitants.png',
 	'demolish': 'content/gui/icons/widgets/minimap/tear.png',
 }
-SAILORS = 0               # TIER.SAILORS, the only tier so far
+TIERS = ('TIER.SAILORS', 'TIER.PIONEERS')  # the tiers ported so far (0, 1)
 # nature objects: name -> (yaml file, action used on a new map)
 NATURE = {
 	'tree': ('tree.yaml', ('idle_full', 'work')),  # grown, growing
@@ -107,10 +107,10 @@ def components(data):
 	return {k: v for c in data.get('components', []) if isinstance(c, dict) for k, v in c.items()}
 
 
-def display_name(name):
+def display_name(name, tier=0):
 	"""'_ Tent' or {TIER.SAILORS: '_ Tent', ...} -> 'Tent'."""
 	if isinstance(name, dict):
-		name = next(iter(name.values()))
+		name = name.get(TIERS[tier], next(iter(name.values())))
 	return (name or '').removeprefix('_ ')
 
 
@@ -130,16 +130,24 @@ def building_data(data, res, units):
 		'path': data['baseclass'] == 'storages.MainSquare',  # walkable like a trail
 		'inhabitants': data.get('inhabitants', 0),
 		'name': display_name(data['name']),
+		'names': [display_name(data['name'], t) for t in range(len(TIERS))],
 	}
-	for line in (comp.get('ProducerComponent') or {}).get('productionlines', {}).values():
+	producer = comp.get('ProducerComponent') or {}
+	for line in producer.get('productionlines', {}).values():
 		levels = line.get('level')
-		if levels is not None and f'TIER.SAILORS' not in levels:
-			continue
+		if levels is not None:
+			levels = [TIERS.index(t) for t in levels if t in TIERS]
+			if not levels:
+				continue
 		out['productions'].append({
+			'levels': levels,  # None: every level
 			'time': line.get('time', 1),  # ProductionLine default
 			'consumes': {str(res[r.removeprefix('RES.')]): -a for r, a in line.get('consumes', [])},
 			'produces': {str(res[r.removeprefix('RES.')]): a for r, a in line.get('produces', [])},
 		})
+	# SettlerUpgradeData: material a settler collects before it moves up to that tier
+	out['upgrade'] = {str(TIERS.index(t)): {str(res[r.removeprefix('RES.')]): -a for r, a in lines}
+	                  for t, lines in producer.get('settler_upgrade_lines', {}).items() if t in TIERS}
 	return out
 
 
@@ -240,8 +248,11 @@ def main():
 		unit_names[data['id'].removeprefix('UNITS.')] = name
 		base = data['baseclass'].split('.')[-1]
 		storage = next(iter(components(data)['StorageComponent'].values()))
-		sets = data['actionsets']['TIER.SAILORS']
+		level_sets = [{k: DEFAULT_WEIGHT if w is None else w for k, w in data['actionsets'][t].items()}
+		              for t in TIERS if t in data['actionsets']]
+		sets = {k: w for level in level_sets for k, w in level.items()}
 		units[name] = {
+			'level_weights': level_sets,
 			# JobList.order_by of the collector classes
 			'job_order': {'FieldCollector': 'random', 'StorageCollector': 'storage',
 			              'SettlerCollector': 'storage'}.get(base, 'distance'),
@@ -249,7 +260,7 @@ def main():
 			          'FisherShip': 'water'}.get(base, 'land'),
 			'limit': storage['limit'],
 			'allowed': components(data).get('RestrictedPickup', {}).get('allowed'),
-			'weights': {k: DEFAULT_WEIGHT if w is None else w for k, w in sets.items()},
+			'weights': level_sets[0],
 			'sets': {s: {a: anim_rotations(s, a) for a in actionsets[s] if a in ('idle', 'idle_full', 'move', 'move_full', 'work')}
 			         for s in sets},
 		}
@@ -263,8 +274,13 @@ def main():
 			weights = {SET_OVERRIDE[name]: DEFAULT_WEIGHT}
 		set_id = next(iter(weights))
 		b['weights'] = weights
-		action = next(iter(actionsets[set_id]))  # idle, or work for the main square
-		b['sets'] = {s: anim_rotations(s, action) for s in weights}
+		b['level_weights'] = [weights]
+		if b['settler']:  # huts for pioneers
+			b['level_weights'] = [{k: DEFAULT_WEIGHT if w is None else w
+			                       for k, w in data['actionsets'][t].items()} for t in TIERS]
+		all_sets = {k for level in b['level_weights'] for k in level}
+		# idle, or work for the main square
+		b['sets'] = {s: anim_rotations(s, next(iter(actionsets[s]))) for s in all_sets}
 		b['rotations'] = {r: a['frames'][0] for r, a in b['sets'][set_id].items()}
 		overlays = components(data).get('InventoryOverlayComponent', {}).get('overlays', {})
 		buildings[name]['overlays'] = {

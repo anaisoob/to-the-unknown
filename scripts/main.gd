@@ -107,6 +107,7 @@ func _ready() -> void:
 	sim.water = _water
 	sim.beach_edge = func(p): return ground.get(p, -1) == 5  # GROUND.COAST_SOUTH
 	sim.settler_ruined.connect(_on_settler_ruined)
+	sim.settler_level_changed.connect(_on_settler_level)
 	sim.unit_removed.connect(_on_unit_removed)
 	sim.building_changed.connect(_on_building_changed)
 	sim.unit_added.connect(_on_unit_added)
@@ -453,6 +454,12 @@ func _place(kind: String, origin: Vector2i) -> void:
 			for e in ROAD_OFFSETS:
 				_recalc_road(c + e[1])
 		fields.queue_redraw()
+
+
+func _on_settler_level(b: Dictionary) -> void:
+	var levels: Array = world.buildings[b.kind].level_weights
+	b.set = sim.weighted(view_rng, levels[mini(b.level, levels.size() - 1)])
+	_update_sprite(b)
 
 
 func _on_settler_ruined(b: Dictionary) -> void:
@@ -915,7 +922,7 @@ func _autotest(seconds: int) -> void:
 			var fishers: Array = sim.buildings.filter(func(b): return b.kind == "fisherman")
 			print("t=", i / sim.TICKS_PER_SECOND, "s gold ", sim.gold, " boards ", sim.inventory.get("4", 0),
 					" food ", sim.inventory.get("5", 0), " people ", sim.inhabitants(),
-					" happiness ", tents.map(func(b): return sim.happiness(b)),
+					" happiness ", tents.map(func(b): return "%d L%d" % [sim.happiness(b), b.level]),
 					" fisher ", fishers.map(func(b): return b.inv))
 	print("end: gold ", sim.gold, " boards ", sim.inventory.get("4", 0), " lumberjack ", lj.inv)
 	camera.position = to_screen(Vector2(best))
@@ -1251,16 +1258,20 @@ func _res_line(r: String, have: int, limit: int) -> String:
 func _show_info() -> void:
 	var o: Dictionary = selected
 	var d: Dictionary = world.buildings[o.kind]
-	var lines := ["[b]%s[/b]" % d.name]
+	var lines := ["[b]%s[/b]" % (d.names[o.level] if d.settler else d.name)]
 	if d.settler:
 		lines.append("Inhabitants: %d / %d" % [o.inhabitants, sim.inhabitants_max(o)])
 		lines.append("Happiness: %d" % sim.happiness(o))
 		lines.append("Taxes: %d gold" % o.last_tax)
 		var wants := []
-		for p in d.productions:
-			for r in p.consumes:
-				if int(o.inv.get(r, 0)) == 0:
+		for p in o.lines:
+			for r in p.line.consumes:
+				if int(o.inv.get(r, 0)) == 0 and p.state != "producing":
 					wants.append(world.resources[r].name)
+		if o.has("extra"):
+			for r in o.extra:
+				lines.append("For %s: %d / %d %s" % [d.names[o.level + 1], int(o.inv.get(r, 0)),
+						int(o.extra[r]), world.resources[r].name])
 		if not wants.is_empty():
 			lines.append("Needs: " + ", ".join(wants))
 	elif sim.is_storage(o):

@@ -8,6 +8,7 @@ signal building_changed(b: Dictionary)
 signal unit_added(u: Dictionary)
 signal unit_removed(u: Dictionary)
 signal settler_ruined(b: Dictionary)
+signal settler_level_changed(b: Dictionary)
 
 const TICKS_PER_SECOND := 16             # GAME_SPEED.TICKS_PER_SECOND
 const TICK_RATES := [8, 16, 32, 48, 64, 96, 128, 176, 320]  # GAME_SPEED.TICK_RATES
@@ -19,6 +20,8 @@ const DIAGONAL_TICKS := 17
 const GOLD := "1"
 const HAPPINESS := "14"
 const TAX_SETTING := 1.0                 # Settlement.make_default_tax_settings
+const LEVEL_MAX := 1                     # tiers ported so far: sailors, pioneers
+const UPGRADE_TICKS := TICKS_PER_SECOND  # SettlerUpgradeData: a one-second production
 const MAX_PATH_COST := 160 * STRAIGHT_TICKS
 const BEACH_EDGE_COST := 4  # UH world: a boat's step over half sand counts like four
 
@@ -183,7 +186,7 @@ func amount(b: Dictionary, r: String) -> int:
 func limit(b: Dictionary, r: String) -> int:
 	if is_storage(b):
 		return storage_limit
-	return int(data(b).storage.get(r, 0))
+	return int(data(b).storage.get(r, 0)) + int(b.get("extra", {}).get(r, 0))
 
 
 func alter(b: Dictionary, r: String, n: int) -> void:
@@ -222,8 +225,12 @@ func needed(b: Dictionary) -> Array:
 	if is_storage(b):
 		consumed = world.resources.keys().filter(func(r): return world.resources[r].tradeable)
 	else:
-		for p in data(b).productions:
-			for r in p.consumes:
+		for p in b.lines:
+			for r in p.line.consumes:
+				if not r in consumed:
+					consumed.append(r)
+		if b.has("extra") and _upgrade_should_run(b):
+			for r in b.extra:
 				if not r in consumed:
 					consumed.append(r)
 	return consumed.filter(func(r): return free_space(b, r) > 0)
@@ -235,9 +242,9 @@ func needed(b: Dictionary) -> Array:
 func add_building(b: Dictionary, grown := false) -> void:
 	b.inv = {}
 	b.incoming = []
+	b.level = 0
 	b.lines = []
-	for line in data(b).productions:
-		b.lines.append({"line": line, "state": "idle", "started": tick, "time_factor": 1.0})
+	_rebuild_lines(b)
 	b.state = "idle"
 	b.started = tick
 	buildings.append(b)
@@ -276,11 +283,24 @@ func remove_building(b: Dictionary) -> void:
 		_update_area()
 
 
+## The production lines of the building's level (settler needs change per tier).
+func _rebuild_lines(b: Dictionary) -> void:
+	var factor := 1.0
+	if not b.lines.is_empty():
+		factor = b.lines[0].time_factor
+	b.lines = []
+	for line in data(b).productions:
+		if line.levels == null or int(b.level) in line.levels.map(func(l): return int(l)):
+			b.lines.append({"line": line, "state": "idle", "started": tick, "time_factor": factor})
+
+
 ## UH Production: take the inputs, wait, store the outputs; a line stops while its
 ## outputs do not fit. Settlers (SettlerProduction) get their happiness at the start.
 func _check_production(b: Dictionary) -> void:
 	if b.get("removed", false):
 		return
+	if data(b).settler:
+		_check_upgrade(b)
 	for i in b.lines.size():
 		var p: Dictionary = b.lines[i]
 		if p.state == "producing":
@@ -325,7 +345,7 @@ func _put(b: Dictionary, r: String, n: int) -> void:
 
 
 func _finish_production(b: Dictionary, i: int) -> void:
-	if b.get("removed", false):
+	if b.get("removed", false) or i >= b.lines.size():
 		return
 	var p: Dictionary = b.lines[i]
 	if not data(b).settler:
@@ -337,6 +357,8 @@ func _finish_production(b: Dictionary, i: int) -> void:
 
 
 func _set_line_state(b: Dictionary, i: int, s: String) -> void:
+	if i >= b.lines.size():
+		return
 	var p: Dictionary = b.lines[i]
 	if p.state == s:
 		return
@@ -347,7 +369,7 @@ func _set_line_state(b: Dictionary, i: int, s: String) -> void:
 	building_changed.emit(b)
 
 
-# --- settlers (UH Settler, sailors only) ----------------------------------------------
+# --- settlers (UH Settler, sailors and pioneers) ---------------------------------------
 
 func _balance(key: String) -> float:
 	return float(world.balance[key])
@@ -367,6 +389,55 @@ func happiness(b: Dictionary) -> int:
 
 func inhabitants_max(b: Dictionary) -> int:
 	return int(world.tiers[b.level][1])
+
+
+## The previous tier's maximum (uhdbaccessor.get_tier_inhabitants_min).
+func inhabitants_min(b: Dictionary) -> int:
+	return 0 if b.level == 0 else int(world.tiers[b.level - 1][1])
+
+
+func can_level_up(b: Dictionary) -> bool:
+	return happiness(b) > _balance("happiness_level_up_requirement") and b.inhabitants >= inhabitants_min(b)
+
+
+## Upgrade material is only collected while the residents are happy enough (upstream #997).
+## Upgrading is allowed for every tier below the highest (make_default_upgrade_permissions).
+func _upgrade_should_run(b: Dictionary) -> bool:
+	return can_level_up(b) and b.level < LEVEL_MAX
+
+
+func _check_upgrade(b: Dictionary) -> void:
+	if not b.has("extra") or b.get("upgrading", false) or not _upgrade_should_run(b):
+		return
+	for r in b.extra:
+		if int(b.inv.get(r, 0)) < int(b.extra[r]):
+			return
+	b.upgrading = true
+	for r in b.extra:
+		b.inv[r] = int(b.inv.get(r, 0)) - int(b.extra[r])
+	add_call(_level_up.bind(b), UPGRADE_TICKS)
+
+
+func _set_level(b: Dictionary, level: int) -> void:
+	b.level = level
+	b.erase("extra")
+	b.erase("upgrading")
+	b.inhabitants = mini(b.inhabitants, inhabitants_max(b))
+	_rebuild_lines(b)
+	b.inv[HAPPINESS] = int(_balance("happiness_init_value"))
+	var weights: Array = world.units.SettlerCollector.level_weights
+	for u in units:
+		if is_same(u.home, b) and level < weights.size():
+			u.set = weighted(rng, weights[level])
+	settler_level_changed.emit(b)
+	building_changed.emit(b)
+	inventory_changed.emit()
+	_check_production(b)
+
+
+func _level_up(b: Dictionary) -> void:
+	if not b.get("removed", false):
+		_set_level(b, b.level + 1)
 
 
 func _settler_month(b: Dictionary) -> void:
@@ -409,13 +480,21 @@ func _inhabitant_check(b: Dictionary) -> void:
 		inventory_changed.emit()
 
 
-## Only sailors so far: happy ones stay sailors (upgrading comes later), very unhappy
-## ones move out and leave a ruin.
+## UH level_check: happy settlers collect upgrade material (the next tier's slots),
+## unhappy ones (or too few) move down a tier; sailors move out and leave a ruin.
 func _level_check(b: Dictionary) -> void:
-	if happiness(b) > _balance("happiness_level_up_requirement"):
+	if can_level_up(b):
+		if b.level >= LEVEL_MAX:
+			return
+		if not b.has("extra"):
+			b.extra = data(b).upgrade.get(str(b.level + 1), {}).duplicate()
+		_check_production(b)
 		return
-	if happiness(b) < _balance("happiness_level_down_limit"):
-		settler_ruined.emit(b)
+	if happiness(b) < _balance("happiness_level_down_limit") or b.inhabitants < inhabitants_min(b):
+		if b.level == 0:
+			settler_ruined.emit(b)
+		else:
+			_set_level(b, b.level - 1)
 
 
 # --- collectors (UH Collector, BuildingCollector, Storage/Settler/Field/Fisher) -------
