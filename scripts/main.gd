@@ -1194,8 +1194,17 @@ func _ship_test() -> void:
 	print("far sail ", far, " sea ", sea_cells.has(far), ": ", sim.move_ship(ship, far))
 	for i in 16 * 120:
 		sim.step()
+		if i % 3 == 0 and ship.seg != null:
+			sim.move_ship(ship, far)  # a player clicking the same spot again and again
 		if ship.seg == null:
-			print("  at ", ship.cell, " after ", i / 16, " s")
+			print("  at ", ship.cell, " after ", i / 16.0, " s (clicking every 3 ticks)")
+			break
+	var back: Vector2i = ship.cell - Vector2i(8, -12)
+	sim.move_ship(ship, back)
+	for i in 16 * 120:
+		sim.step()
+		if ship.seg == null:
+			print("  back at ", ship.cell, " after ", i / 16.0, " s (one click)")
 			break
 	print("sail to ", target, ": ", sim.move_ship(ship, target))
 	for i in 16 * 120:

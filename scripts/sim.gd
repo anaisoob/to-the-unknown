@@ -855,9 +855,17 @@ func move_ship(ship: Dictionary, target: Vector2i) -> bool:
 		return false
 	ship.action = "move"
 	ship.target = target
-	_walk(ship, path, "move", func():
+	var done := func():
 		ship.action = "idle"
-		ship.erase("target"))
+		ship.erase("target")
+	if ship.seg == null:
+		_walk(ship, path, "move", done)
+		return true
+	# mid-step: finish the step it is on (path starts at its end), then take the new course;
+	# starting at once would skip the rest of the step (clicking again sailed faster)
+	ship.walk_id = int(ship.get("walk_id", 0)) + 1
+	var remaining: int = int(ship.seg[2]) + int(ship.seg[3]) - tick
+	add_call(_walk_step.bind(ship, path, 0, done, ship.walk_id), remaining)
 	return true
 
 
