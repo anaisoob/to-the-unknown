@@ -263,8 +263,12 @@ func needed(b: Dictionary) -> Array:
 # --- buildings and production -----------------------------------------------------
 
 ## grown: trees of a new map start with their wood (ProducerComponent start_finished).
-func add_building(b: Dictionary, grown := false) -> void:
+## start_inv: what a mine takes over from its deposit (Mine.get_prebuild_data), there
+## before the first production check.
+func add_building(b: Dictionary, grown := false, start_inv := {}) -> void:
 	b.inv = {}
+	for r in start_inv:
+		b.inv[r] = int(start_inv[r])
 	b.incoming = []
 	b.level = 0
 	b.lines = []
@@ -356,6 +360,12 @@ func _check_production(b: Dictionary) -> void:
 			for r in line.consumes:
 				if amount(b, r) < int(line.consumes[r]):
 					state = "idle"
+		if state == "idle" and data(b).mine_for != null:
+			# MineProducer: out of raw material for good, it switches itself off
+			p.paused = true
+			_set_line_state(b, i, "paused")
+			message.emit("MINE_EMPTY", b.origin, {})
+			continue
 		if state != "producing":
 			_set_line_state(b, i, state)
 			continue
@@ -436,6 +446,10 @@ func utilization(b: Dictionary) -> float:
 ## ToggleActive: a paused line ends what it is making, then waits.
 func toggle_line(b: Dictionary, i: int) -> void:
 	var p: Dictionary = b.lines[i]
+	if p.get("paused", false) and data(b).mine_for != null:
+		for r in p.line.consumes:
+			if amount(b, r) < int(p.line.consumes[r]):
+				return  # MineProducer.set_active: an empty mine stays off
 	p.paused = not p.get("paused", false)
 	if not p.paused and p.state == "paused":
 		_set_line_state(b, i, "idle")

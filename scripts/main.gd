@@ -45,6 +45,7 @@ var objects_layer: Node2D
 var preview: Node2D     # road under construction
 var ghost: Sprite2D
 var build_type := ""
+var _single_trails: Array = []  # times of single-tile trails (DRAG_ROADS_HINT)
 var build_rot := 45      # rotation of the building being placed
 var road_start = null   # Vector2i while dragging a trail
 var road_path: Array = []
@@ -584,9 +585,7 @@ func _place(kind: String, origin: Vector2i, rot := 45) -> void:
 				taken = occupied[cell].inv.duplicate()
 			_remove_object(occupied[cell])
 	var o := _add_object(kind, "", origin, rot)
-	sim.add_building(o)
-	for r in taken:
-		sim.alter(o, r, int(taken[r]))
+	sim.add_building(o, false, taken)
 	area_layer.queue_redraw()
 	if world.buildings[kind].path:  # trails next to the main square join it
 		for c in sim.cells_of(o):
@@ -957,6 +956,14 @@ func _move_preview() -> void:
 
 
 func _finish_road() -> void:
+	# BuildingTool: three single trail tiles within 1.2 s -> tell that trails can be dragged
+	if road_path.size() == 1:
+		var now := Time.get_ticks_msec()
+		_single_trails.append(now)
+		if _single_trails.size() > 2 and now - int(_single_trails[-3]) < 1200:
+			ui.add_message("DRAG_ROADS_HINT")
+			_single_trails.clear()
+		_single_trails = _single_trails.slice(-3)
 	for p in road_path:
 		if not roads.has(p) and _road_buildable(p) and sim.can_afford(world.trail_costs):
 			sim.pay(world.trail_costs)
@@ -1293,6 +1300,8 @@ func _update_hover() -> void:
 ## UH tear tool: buildings, nature and trails go; the warehouse stays. No refund.
 func _demolish(p: Vector2i) -> void:
 	var o = occupied.get(p)
+	if o != null and o.kind == "warehouse":  # TearingTool: the settlement needs it
+		ui.add_message("WAREHOUSE_NOT_TEARABLE", o.origin)
 	if _demolishable(o):
 		_remove_object(o)
 		var mine_for = world.buildings.get(o.kind, {}).get("mine_for")

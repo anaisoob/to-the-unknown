@@ -9,6 +9,7 @@ var args_pavilion := false
 var lone_tent = null  # autotest
 var args_clay := false
 var args_textile := false
+var args_clay_left := -1
 
 
 func _init(view: Main) -> void:
@@ -220,6 +221,11 @@ func autotest_clay(wh: Dictionary) -> void:
 			main.sim.pay(main.world.buildings.claypit.costs)
 			main._place("claypit", origin)
 			var pit: Dictionary = main.occupied[origin]
+			if args_clay_left >= 0:  # --clay-left=N: a nearly empty deposit (MINE_EMPTY)
+				pit.inv["20"] = args_clay_left
+				main.sim.message.connect(func(id, point, _v):
+					if id == "MINE_EMPTY":
+						print("   message ", id, " at ", point, " tick ", main.sim.tick))
 			print("clay pit at ", origin, " with ", pit.inv)
 			var spot = nearest_spot("brickyard", origin + Vector2i(4, 0), 0)
 			main.sim.pay(main.world.buildings.brickyard.costs)
@@ -362,6 +368,7 @@ func run_cmdline(args: Dictionary) -> void:
 	args_pavilion = args.has("pavilion")
 	args_clay = args.has("clay")
 	args_textile = args.has("textile")
+	args_clay_left = int(args.get("clay-left", "-1"))
 	if args.has("autotest"):
 		autotest(int(args.autotest))
 	if args.has("shiptest"):
