@@ -1,5 +1,6 @@
 extends RefCounted
-## Quick save and load (JSON).
+## Quick save and load (JSON), autosave every 10 minutes (UH AutosaveInterval) keeping
+## the last 10 (AutosaveMaxCount).
 
 const Main := preload("res://scripts/main.gd")
 
@@ -7,13 +8,44 @@ var main: Main  # the view this belongs to
 
 const SAVE_PATH := "user://quicksave.json"
 const SAVE_VERSION := 1
+const AUTOSAVE_DIR := "user://autosave"
+const AUTOSAVE_MAX_COUNT := 10
+
+var autosave_seconds := 10.0 * 60  # real time, as UH's ExtScheduler; --autosave-every=S
+var _autosave_timer := 0.0
+var _autosave_failure_reported := false
 
 
 func _init(view: Main) -> void:
 	main = view
 
 
-func save_game(path: String) -> void:
+## Called every frame with the real time passed.
+func tick(delta: float) -> void:
+	_autosave_timer += delta
+	if _autosave_timer >= autosave_seconds:
+		_autosave_timer = 0.0
+		autosave()
+
+
+## SPSession.autosave: only while the game runs; the oldest beyond 10 are deleted.
+func autosave() -> void:
+	if main.tick_rate == 0:
+		return
+	DirAccess.make_dir_recursive_absolute(AUTOSAVE_DIR)
+	var name := "autosave-%s.json" % Time.get_datetime_string_from_system().replace(":", "-")
+	if save_game(AUTOSAVE_DIR.path_join(name), "AUTOSAVE"):
+		var files := Array(DirAccess.get_files_at(AUTOSAVE_DIR)).filter(
+				func(f): return f.begins_with("autosave-") and f.ends_with(".json"))
+		files.sort()
+		for f in files.slice(0, maxi(0, files.size() - AUTOSAVE_MAX_COUNT)):
+			DirAccess.remove_absolute(AUTOSAVE_DIR.path_join(f))
+	elif not _autosave_failure_reported:
+		_autosave_failure_reported = true  # tell once per game, not every interval
+		main.ui.show_toast("Your game has not been saved.")
+
+
+func save_game(path: String, message := "QUICKSAVE") -> bool:
 	var objs := []
 	for o in main.objects:
 		var entry := {"id": o.id, "kind": o.kind, "set": o.set, "origin": [o.origin.x, o.origin.y],
@@ -29,9 +61,12 @@ func save_game(path: String) -> void:
 			"rng": str(main.view_rng.state)},
 	}
 	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return false
 	f.store_string(JSON.stringify(data))
 	f.close()
-	main.ui.add_message("QUICKSAVE")
+	main.ui.add_message(message)
+	return true
 
 
 func load_game(path: String) -> void:

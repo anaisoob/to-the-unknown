@@ -369,6 +369,8 @@ func run_cmdline(args: Dictionary) -> void:
 	args_clay = args.has("clay")
 	args_textile = args.has("textile")
 	args_clay_left = int(args.get("clay-left", "-1"))
+	if args.has("autosave-every"):  # seconds, for testing the autosave
+		main.saves.autosave_seconds = float(args["autosave-every"])
 	if args.has("autotest"):
 		autotest(int(args.autotest))
 	if args.has("shiptest"):
