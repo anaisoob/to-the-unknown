@@ -73,6 +73,7 @@ var status_sprites := {}  # building id -> Sprite2D of its status icon
 var tree_start = null     # Vector2i while dragging a tree rectangle
 var args_pavilion := false
 var lone_tent = null  # autotest
+var args_clay := false
 var message_box: VBoxContainer
 var messages_shown: Array = []   # [control, ends at ms]
 var last_message := {}           # id -> [ms, point] for the duplicate check  # autotest: also build a pavilion
@@ -184,8 +185,11 @@ func _ready() -> void:
 		return
 	if not (args.has("seed") and args.seed == "none"):
 		var seed := int(args.get("seed", "1"))
+		_place_clay_deposits(seed)
 		preload("res://scripts/nature.gd").generate(ground, world.nature, seed,
 				func(kind, set, cell, rot):
+					if kind != "fishdeposit" and occupied.has(cell):
+						return  # a clay deposit is there
 					var o := _add_object(kind, set, cell, rot)
 					if kind in ["tree", "fishdeposit"]:
 						sim.add_building(o, kind == "tree")
@@ -364,6 +368,15 @@ func can_build(kind: String, origin: Vector2i) -> bool:
 			return false
 	elif not sim.can_afford(d.costs):
 		return false
+	if d.mine_for != null:
+		# UH BuildableSingleOnDeposit: exactly on one deposit of its kind, in the settlement
+		var dep = occupied.get(origin)
+		if dep == null or dep.kind != d.mine_for or dep.origin != origin:
+			return false
+		for cell in _footprint(kind, origin):
+			if not sim.area.has(cell) or not is_same(occupied.get(cell), dep):
+				return false
+		return true
 	# UH BuildableSingleOnCoast: coast or flat land, at least one of each
 	var coast := 0
 	var flat := 0
@@ -585,11 +598,16 @@ func _remove_object(o: Dictionary) -> void:
 
 ## A building; trees and ambient objects under it go away, as in UH.
 func _place(kind: String, origin: Vector2i) -> void:
+	var taken := {}  # a mine takes over the deposit's goods (Mine.get_prebuild_data)
 	for cell in _footprint(kind, origin):
 		if occupied.has(cell):
+			if world.buildings[kind].mine_for != null:
+				taken = occupied[cell].inv.duplicate()
 			_remove_object(occupied[cell])
 	var o := _add_object(kind, "", origin, 45)
 	sim.add_building(o)
+	for r in taken:
+		sim.alter(o, r, int(taken[r]))
 	area_layer.queue_redraw()
 	if world.buildings[kind].path:  # trails next to the main square join it
 		for c in sim.cells_of(o):
@@ -606,6 +624,7 @@ func _on_settler_level(b: Dictionary) -> void:
 
 ## UH Settlement.level_upgrade: the other buildings take the new tier's look.
 func _on_player_level(level: int) -> void:
+	_update_toolbar()
 	for o in objects:
 		var d: Dictionary = world.buildings.get(o.kind, {})
 		if d.is_empty() or d.settler or not d.has("level_weights") or not o.has("lines"):
@@ -934,7 +953,8 @@ func _add_toolbar() -> void:
 	var row := HBoxContainer.new()
 	panel.add_child(row)
 	for t in [["warehouse", ""], ["tent", "T"], ["mainsquare", "M"], ["storagetent", "B"],
-			["lumberjack", "L"], ["fisherman", "F"], ["pavilion", "C"]]:
+			["lumberjack", "L"], ["fisherman", "F"], ["pavilion", "C"], ["claypit", ""],
+			["brickyard", ""], ["villageschool", ""]]:
 		var b: Dictionary = world.buildings[t[0]]
 		var key: String = " (%s)" % t[1] if t[1] != "" else ""
 		row.add_child(_tool_button(t[0], "%s%s\n%s" % [b.name, key, _cost_text(b.costs)],
@@ -970,7 +990,9 @@ func _update_toolbar() -> void:
 		if k == "warehouse":
 			buttons[k].visible = not settled
 		elif k != "demolish":
-			buttons[k].visible = settled
+			# buildings of a higher tier appear once the inhabitants reach it
+			var tier: int = int(world.buildings[k].tier) if world.buildings.has(k) else 0
+			buttons[k].visible = settled and tier <= sim.settler_level
 
 
 func _cost_text(costs: Dictionary) -> String:
@@ -1051,6 +1073,7 @@ func _unhandled_input(event: InputEvent) -> void:
 						else:
 							var o = occupied.get(_tile_under_mouse())
 							_select(o if o != null and o.has("lines") and o.kind not in ["tree", "fishdeposit"] else null)
+
 					elif build_type == "trail":
 						road_start = _tile_under_mouse()
 						_update_ghost()
@@ -1186,12 +1209,25 @@ func _autotest(seconds: int) -> void:
 	_finish_road()
 	print("lumberjack at ", best, " trees in range ", best_trees, ", trail ", path.size(), " tiles")
 	_autotest_settlers(wh)
+	if args_clay:
+		_autotest_clay(wh)
 	print("start: gold ", sim.gold, " boards ", sim.inventory.get("4", 0))
 	for i in seconds * sim.TICKS_PER_SECOND:
 		sim.step()
 		if i % (60 * sim.TICKS_PER_SECOND) == 0:
 			var tents: Array = sim.buildings.filter(func(b): return b.kind == "tent")
 			var fishers: Array = sim.buildings.filter(func(b): return b.kind == "fisherman")
+			if args_clay:
+				var pit = sim.buildings.filter(func(b): return b.kind == "claypit")
+				var yard = sim.buildings.filter(func(b): return b.kind == "brickyard")
+				print("   clay pit ", pit.map(func(b): return b.inv), " brickyard ", yard.map(func(b): return b.inv),
+						" bricks in storage ", sim.inventory.get("7", 0))
+				if int(sim.inventory.get("7", 0)) >= 4 and sim.buildings.filter(func(b): return b.kind == "villageschool").is_empty():
+					var spot = _nearest_spot("villageschool", sim.buildings.filter(func(b): return b.kind == "mainsquare")[0].origin)
+					if spot != null:
+						sim.pay(world.buildings.villageschool.costs)
+						_place("villageschool", spot)
+						print("   school at ", spot)
 			print("t=", i / sim.TICKS_PER_SECOND, "s gold ", sim.gold, " boards ", sim.inventory.get("4", 0),
 					" food ", sim.inventory.get("5", 0), " people ", sim.inhabitants(),
 					" happiness ", tents.map(func(b): return "%d L%d f%d" % [sim.happiness(b), b.level, int(b.inv.get("11", 0))]),
@@ -1271,6 +1307,28 @@ func _autotest_settlers(wh: Dictionary) -> void:
 		print("fisherman at ", best, ", trail ", _connect(occupied[best], wh))
 	else:
 		print("no fisherman spot")
+
+
+func _autotest_clay(wh: Dictionary) -> void:
+	sim.settler_level = 1  # as if the pioneers were there
+	_update_toolbar()
+	sim.inventory["4"] = 30
+	var deps: Array = sim.buildings.filter(func(b): return b.kind == "claydeposit")
+	print("clay deposits: ", deps.map(func(b): return [b.origin, b.inv]))
+	deps.sort_custom(func(a, b): return Vector2(a.origin - wh.origin).length() < Vector2(b.origin - wh.origin).length())
+	for dep in deps:
+		if can_build("claypit", dep.origin):
+			var origin: Vector2i = dep.origin
+			sim.pay(world.buildings.claypit.costs)
+			_place("claypit", origin)
+			var pit: Dictionary = occupied[origin]
+			print("clay pit at ", origin, " with ", pit.inv)
+			var spot = _nearest_spot("brickyard", origin + Vector2i(4, 0), 0)
+			sim.pay(world.buildings.brickyard.costs)
+			_place("brickyard", spot)
+			print("brickyard at ", spot, ", trail ", _connect(occupied[spot], wh))
+			return
+	print("no clay deposit in the settlement")
 
 
 func _boat_reaches_fish(origin: Vector2i) -> bool:
@@ -1395,6 +1453,7 @@ func _run_cmdline(args: Dictionary) -> void:
 			road_path = road_path_between(_point(ends[0]), _point(ends[-1]))
 			_finish_road()
 	args_pavilion = args.has("pavilion")
+	args_clay = args.has("clay")
 	if args.has("autotest"):
 		_autotest(int(args.autotest))
 	if args.has("shiptest"):
@@ -1509,14 +1568,14 @@ func _add_hud(layer: CanvasLayer) -> void:
 	var panel := PanelContainer.new()
 	panel.anchor_left = 1.0
 	panel.anchor_right = 1.0
-	panel.offset_left = -560
+	panel.offset_left = -630
 	panel.offset_right = -12
 	panel.offset_top = 12
 	layer.add_child(panel)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	panel.add_child(row)
-	for r in ["1", "4", "5", "6"]:
+	for r in ["1", "4", "5", "6", "7"]:
 		var icon := TextureRect.new()
 		icon.texture = _icon(world.resources[r].icon)
 		icon.tooltip_text = world.resources[r].name.capitalize()
@@ -1610,6 +1669,12 @@ func _demolish(p: Vector2i) -> void:
 	var o = occupied.get(p)
 	if _demolishable(o):
 		_remove_object(o)
+		var mine_for = world.buildings.get(o.kind, {}).get("mine_for")
+		if mine_for != null:  # Mine.remove: the deposit comes back with what is left
+			var dep := _add_object(mine_for, "", o.origin, o.rot)
+			sim.add_building(dep)
+			for r in world.buildings[mine_for].deposit:
+				dep.inv[r] = int(o.inv.get(r, 0))
 		if world.buildings.has(o.kind) and world.buildings[o.kind].path:
 			for c in _footprint(o.kind, o.origin):
 				for e in ROAD_OFFSETS:
@@ -1717,7 +1782,10 @@ func _show_info() -> void:
 			lines.append(_res_line(r, int(sim.inventory.get(r, 0)), sim.storage_limit))
 	else:
 		for r in d.storage:
-			lines.append(_res_line(r, int(o.inv.get(r, 0)), int(d.storage[r])))
+			if int(d.storage[r]) >= 100000:  # a deposit's goods: no real limit
+				lines.append("%s: %d" % [world.resources[r].name.capitalize(), int(o.inv.get(r, 0))])
+			else:
+				lines.append(_res_line(r, int(o.inv.get(r, 0)), int(d.storage[r])))
 	if int(d.running_cost) > 0:
 		lines.append("Running costs: %d gold" % int(d.running_cost))
 	info_label.text = "\n".join(lines)
@@ -2025,3 +2093,118 @@ func _explain_missing(kind: String) -> void:
 		if have < int(d.costs[r]):
 			add_message("NEED_MORE_RES", null, {"resource": world.resources[r].name})
 			return
+
+
+# --- clay deposits (UH worldutils.add_resource_deposits, clay only) --------------------------
+
+## Islands: groups of island tiles touching each other.
+func _islands() -> Array:
+	var seen := {}
+	var out := []
+	for start in ground:
+		if seen.has(start):
+			continue
+		var island := []
+		var todo := [start]
+		seen[start] = true
+		while not todo.is_empty():
+			var c: Vector2i = todo.pop_back()
+			island.append(c)
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var n: Vector2i = c + d
+				if ground.has(n) and not seen.has(n):
+					seen[n] = true
+					todo.append(n)
+		out.append(island)
+	return out
+
+
+func _deposit_fits(kind: String, origin: Vector2i) -> bool:
+	for c in _footprint(kind, origin):
+		if not _land(c) or occupied.has(c):
+			return false
+	return true
+
+
+func _place_clay_deposits(seed: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed + 7
+	var kind := "claydeposit"
+	var size := _size(kind)
+	var all := []
+	var islands := _islands()
+	var moves := [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(0, 1), Vector2i(1, 0)]
+	for island in islands:
+		var on_island := {}
+		for c in island:
+			on_island[c] = true
+		# manhattan distance to the sea, tiles further inland are worth more
+		var distance := {}
+		var queue := []
+		for c in island:
+			for m in moves:
+				if sea_cells.has(c + m):
+					distance[c] = 1
+					queue.append(c)
+					break
+		var i := 0
+		while i < queue.size():
+			var c: Vector2i = queue[i]
+			i += 1
+			for m in moves:
+				var n: Vector2i = c + m
+				if on_island.has(n) and not distance.has(n):
+					distance[n] = int(distance[c]) + 1
+					queue.append(n)
+		var usable := {}
+		for c in distance:
+			if _land(c):
+				usable[c] = pow(int(distance[c]) + 5, 2)
+		# a location is worth the least of the tiles it covers
+		var locations := []
+		var cells: Array = usable.keys()
+		cells.sort_custom(func(a, b): return a.x < b.x or (a.x == b.x and a.y < b.y))
+		for c in cells:
+			var value := INF
+			for dx in size.x:
+				for dy in size.y:
+					var t: Vector2i = c + Vector2i(dx, dy)
+					value = minf(value, usable[t]) if usable.has(t) else -1.0
+					if value < 0:
+						break
+				if value < 0:
+					break
+			if value > 0:
+				locations.append([1.0 / value, c])
+		all.append_array(locations)
+		var base := 0.3 + pow(locations.size(), 0.7) / 60.0
+		var n := int(maxf(0, minf(3, base + absf(rng.randfn(0, 0.7)))))
+		_place_deposits(rng, locations, n, kind)
+	var extra_base := pow(all.size(), 0.8) / 400.0
+	var extra := roundi(maxf(1, minf(minf(7, islands.size() + 2), extra_base + absf(rng.randfn(0, 1)))))
+	_place_deposits(rng, all, extra, kind)
+
+
+## Weighted by value, up to 7 tries per deposit (place_objects).
+func _place_deposits(rng: RandomNumberGenerator, locations: Array, count: int, kind: String) -> void:
+	if locations.is_empty():
+		return
+	var total := 0.0
+	for l in locations:
+		total += float(l[0])
+	for k in count:
+		for attempt in 7:
+			var x := rng.randf() * total
+			var pick: Vector2i = locations[-1][1]
+			for l in locations:
+				x -= float(l[0])
+				if x <= 0:
+					pick = l[1]
+					break
+			if _deposit_fits(kind, pick):
+				var o := _add_object(kind, "", pick, 45 + rng.randi_range(0, 3) * 90)
+				sim.add_building(o)
+				for r in world.buildings[kind].deposit:
+					var amounts: Array = world.buildings[kind].deposit[r]
+					o.inv[r] = rng.randi_range(int(amounts[0]), int(amounts[1]))
+				break

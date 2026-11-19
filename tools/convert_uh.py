@@ -35,13 +35,18 @@ BUILDINGS = {
 	'fisherman': 'fishermanstent.yaml',
 	'fishdeposit': 'fishdeposit.yaml',
 	'pavilion': 'pavilion.yaml',
+	'claydeposit': 'claydeposit.yaml',
+	'claypit': 'claypit.yaml',
+	'brickyard': 'brickyard.yaml',
+	'villageschool': 'villageschool.yaml',
 	'ruin': 'ruinedtent.yaml',
 }
 # the storage tent is drawn with its HD re-render (see storagetent.yaml), not the old image
 SET_OVERRIDE = {'storagetent': 'as_storagetent_modern0'}
 UNITS = ('collectors/storagecollector.yaml', 'collectors/lumberjackcollector.yaml',
+         'collectors/buildingcollector.yaml',
          'collectors/settlercollector.yaml', 'ships/fisher.yaml')
-ICONS = (1, 4, 5, 6, 14)  # top bar: gold, boards, food, tools; happiness for the panel
+ICONS = (1, 4, 5, 6, 7, 14)  # top bar: gold, boards, food, tools; happiness for the panel
 GUI_ICONS = {
 	'inhabitants': 'content/gui/icons/widgets/cityinfo/inhabitants.png',
 	'demolish': 'content/gui/icons/widgets/minimap/tear.png',
@@ -123,7 +128,7 @@ def display_name(name, tier=0):
 	return (name or '').removeprefix('_ ')
 
 
-def building_data(data, res, units):
+def building_data(data, res, units, kinds=None):
 	"""The parts of a building yaml the Godot simulation uses."""
 	comp = components(data)
 	out = {
@@ -142,6 +147,8 @@ def building_data(data, res, units):
 		'status_icons': data.get('show_status_icons', True),
 		'inhabitants': data.get('inhabitants', 0),
 		'name': display_name(data['name']),
+		# the tier that unlocks it (TIER.NATURE counts as sailors)
+		'tier': TIERS.index(data['tier']) if data.get('tier') in TIERS else 0,
 		'names': [display_name(data['name'], t) for t in range(len(TIERS))],
 	}
 	producer = comp.get('ProducerComponent') or {}
@@ -157,6 +164,12 @@ def building_data(data, res, units):
 			'consumes': {str(res[r.removeprefix('RES.')]): -a for r, a in line.get('consumes', [])},
 			'produces': {str(res[r.removeprefix('RES.')]): a for r, a in line.get('produces', [])},
 		})
+	# Mine (BuildableSingleOnDeposit): the deposit it stands on; deposits: their amounts
+	mine_for = producer.get('is_mine_for')
+	out['mine_for'] = (kinds or {}).get(mine_for) if mine_for else None
+	deposit = comp.get('DepositComponent', {}).get('resources', {})
+	out['deposit'] = {str(res[r.removeprefix('RES.')]): [d.get('min_amount', 0), d['max_amount']]
+	                  for r, d in deposit.items()}
 	# SettlerUpgradeData: material a settler collects before it moves up to that tier
 	out['upgrade'] = {str(TIERS.index(t)): {str(res[r.removeprefix('RES.')]): -a for r, a in lines}
 	                  for t, lines in producer.get('settler_upgrade_lines', {}).items() if t in TIERS}
@@ -308,9 +321,11 @@ def main():
 	player_color = [int(c) / 255 for c in colors[0][1:]]
 
 	buildings = {}
+	kinds = {yaml.safe_load((objects / 'buildings' / f).read_text())['id']: name
+	         for name, f in BUILDINGS.items()}
 	for name, yaml_file in BUILDINGS.items():
 		data = yaml.safe_load((objects / 'buildings' / yaml_file).read_text())
-		b = buildings[name] = building_data(data, res, unit_names)
+		b = buildings[name] = building_data(data, res, unit_names, kinds)
 		weights = yaml_action_sets(objects / 'buildings' / yaml_file)
 		if name in SET_OVERRIDE:
 			weights = {SET_OVERRIDE[name]: DEFAULT_WEIGHT}
