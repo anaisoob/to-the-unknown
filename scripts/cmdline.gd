@@ -431,7 +431,10 @@ func run_cmdline(args: Dictionary) -> void:
 		var o := point(parts[-1])
 		main.start_building(kind)
 		main.build_rot = 45
-		var rot := main.placing_rotation(kind, o)
+		var spot: Array = main.fuzzy_spot(kind, o)  # as the mouse would: the nearest fitting spot
+		print("ghost ", kind, " at ", o, " -> ", spot)
+		o = spot[0]
+		var rot: int = spot[1]
 		var ok := main.can_build(kind, o, rot)
 		if main.ghost:
 			main._set_sprite_image(main.ghost, main.world.buildings[kind].rotations[str(main.image_rotation(rot))])

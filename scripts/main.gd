@@ -367,18 +367,20 @@ func _land(cell: Vector2i) -> bool:
 	return constructible.has(ground.get(cell, -1))
 
 
-func can_build(kind: String, origin: Vector2i, rot := 45) -> bool:
+## check_costs = false: only the placement rules (Buildable.check_build; UH checks the
+## resources separately and colours a fitting preview red when they are missing).
+func can_build(kind: String, origin: Vector2i, rot := 45, check_costs := true) -> bool:
 	var d: Dictionary = world.buildings[kind]
 	if d.from_ship and quick and sim.warehouse() == null:
 		return _quick_warehouse_ok(origin)
 	if d.from_ship:
 		# UH BuildableSingleFromShip: one warehouse, near the ship, ocean within 3 tiles
 		var ship = ships.building_ship(origin, _size(kind, rot))
-		if sim.warehouse() != null or ship == null or not sim.ship_can_afford(ship, d.costs):
+		if sim.warehouse() != null or ship == null or (check_costs and not sim.ship_can_afford(ship, d.costs)):
 			return false
 		if not ships.ocean_near(origin, _size(kind, rot)):
 			return false
-	elif not sim.can_afford(d.costs):
+	elif check_costs and not sim.can_afford(d.costs):
 		return false
 	if d.mine_for != null:
 		# UH BuildableSingleOnDeposit: exactly on one deposit of its kind, in the settlement
@@ -840,6 +842,10 @@ func _rotate_building(degrees: int) -> void:
 ## The rotation a building gets here: the chosen one; coast buildings face the sea
 ## (BuildableSingleOnCoast._check_rotation: the side with the most coast tiles).
 func placing_rotation(kind: String, origin: Vector2i) -> int:
+	var mine_for = world.buildings[kind].mine_for
+	if mine_for != null:  # BuildableSingleOnDeposit: the deposit's rotation
+		var dep = occupied.get(origin)
+		return int(dep.rot) if dep != null and dep.kind == mine_for else build_rot
 	if not world.buildings[kind].coast:
 		return build_rot
 	var size := _size(kind, build_rot)
@@ -855,6 +861,27 @@ func placing_rotation(kind: String, origin: Vector2i) -> int:
 		if sides[r] > sides[best]:
 			best = r
 	return best
+
+
+const NEARBY_DISTANCE := 3  # Buildable.CHECK_NEARBY_LOCATIONS_UP_TO_DISTANCE
+
+
+## Buildable.check_build_fuzzy: the spot under the mouse is a suggestion; circles of radius
+## 0, 1, 2 around it are searched for the first spot where the building fits (rules only).
+## Returns [origin, rotation].
+func fuzzy_spot(kind: String, origin: Vector2i) -> Array:
+	var seen := {}
+	for r in NEARBY_DISTANCE:
+		for x in range(origin.x - r, origin.x + r + 1):
+			for y in range(origin.y - r, origin.y + r + 1):
+				var c := Vector2i(x, y)
+				if seen.has(c) or (c - origin).length_squared() > r * r:
+					continue
+				seen[c] = true
+				var rot := placing_rotation(kind, c)
+				if can_build(kind, c, rot, false):
+					return [c, rot]
+	return [origin, placing_rotation(kind, origin)]
 
 
 func _tile_under_mouse() -> Vector2i:
@@ -948,8 +975,9 @@ func _move_preview() -> void:
 		return
 	if not ghost:
 		return
-	var origin := _origin_under_mouse(build_type)
-	var rot := placing_rotation(build_type, origin)
+	var spot := fuzzy_spot(build_type, _origin_under_mouse(build_type))
+	var origin: Vector2i = spot[0]
+	var rot: int = spot[1]
 	_set_sprite_image(ghost, world.buildings[build_type].rotations[str(image_rotation(rot))])
 	ghost.position = to_screen(_middle(build_type, origin, rot))
 	var ok := can_build(build_type, origin, rot)
@@ -1060,8 +1088,9 @@ func _unhandled_input(event: InputEvent) -> void:
 						road_start = _tile_under_mouse()
 						_update_ghost()
 					elif build_type != "":
-						var origin := _origin_under_mouse(build_type)
-						var rot := placing_rotation(build_type, origin)
+						var spot := fuzzy_spot(build_type, _origin_under_mouse(build_type))
+						var origin: Vector2i = spot[0]
+						var rot: int = spot[1]
 						ui.explain_missing(build_type)
 						if can_build(build_type, origin, rot):
 							if world.buildings[build_type].from_ship:
