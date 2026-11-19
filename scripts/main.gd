@@ -142,6 +142,7 @@ func _ready() -> void:
 	sim.unit_added.connect(_on_unit_added)
 	sim.inventory_changed.connect(ui.update_hud)
 	sim.ship_added.connect(ships.on_ship_added)
+	sim.trader_added.connect(ships.on_trader_added)
 	sim.message.connect(ui.add_message)
 	sim.player_level_changed.connect(_on_player_level)
 	sim.sea = func(p): return sea_cells.has(p)
@@ -202,6 +203,7 @@ func _ready() -> void:
 						_update_sprite(o),
 				func(p): return world.coastline.has(float(ground[p])),
 				_fish_fits, world.buildings.fishdeposit.weights)
+	sim.trader.start()  # World: the free trader's ships appear on a new map
 	quick = args.has("autotest") or args.has("quickstart")
 	if quick:
 		# as if the warehouse had been built from the ship, which then unloaded its goods

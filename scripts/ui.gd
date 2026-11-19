@@ -11,6 +11,10 @@ var pioneer_row: HBoxContainer
 var minimap: Control
 var right_column: VBoxContainer
 var lines_box: VBoxContainer
+var trade_box: VBoxContainer
+var trade_rows: Array = []  # [good menu, buy/sell button, limit slider, amount label] per slot
+var trade_hint: Label
+var trade_totals: Label
 var line_rows: Array = []   # [state label, progress bar, pause button] per line
 var cost_labels := {}       # resource -> label under its amount
 var construction := {}      # costs shown while placing
@@ -287,6 +291,107 @@ func add_info_panel(layer: CanvasLayer) -> void:
 				tax_labels.append(value)
 			else:
 				row.add_child(b)
+	add_trade_box(box)
+
+
+## UH BuySellTab on the warehouse: three slots, each a good, buy or sell, and a limit.
+func add_trade_box(box: VBoxContainer) -> void:
+	trade_box = VBoxContainer.new()
+	box.add_child(trade_box)
+	var head := Label.new()
+	head.text = "Trade with the free trader"
+	trade_box.add_child(head)
+	var goods: Array = main.world.resources.keys().filter(func(r): return main.world.resources[r].tradeable)
+	goods.sort_custom(func(a, b): return int(a) < int(b))
+	for i in main.sim.trader.SLOTS:
+		var row := HBoxContainer.new()
+		trade_box.add_child(row)
+		var pick := OptionButton.new()
+		pick.focus_mode = Control.FOCUS_NONE
+		pick.fit_to_longest_item = false
+		pick.custom_minimum_size = Vector2(110, 0)
+		pick.add_item("—")
+		pick.set_item_metadata(0, "")
+		for r in goods:
+			var res: Dictionary = main.world.resources[r]
+			if res.has("icon"):
+				pick.add_icon_item(atlas_icon(res.icon), res.name.capitalize())
+			else:
+				pick.add_item(res.name.capitalize())
+			pick.set_item_metadata(pick.item_count - 1, r)
+		row.add_child(pick)
+		var mode := Button.new()  # toggle_buysell
+		mode.focus_mode = Control.FOCUS_NONE
+		mode.custom_minimum_size = Vector2(44, 0)
+		row.add_child(mode)
+		var slider := HSlider.new()
+		slider.focus_mode = Control.FOCUS_NONE
+		slider.custom_minimum_size = Vector2(80, 0)
+		slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		slider.min_value = 0
+		slider.step = 1
+		row.add_child(slider)
+		var amount := Label.new()
+		amount.custom_minimum_size = Vector2(36, 0)
+		row.add_child(amount)
+		var apply := func():
+			var r: String = pick.get_item_metadata(pick.selected)
+			if r == "":
+				main.sim.trader.clear_slot(i)
+			else:
+				main.sim.trader.set_slot(i, r, mode.get_meta("selling", false), int(slider.value))
+				trade_hint.text = _trade_hint(main.sim.trader.slots[i])
+			show_info()
+		pick.item_selected.connect(func(_index): apply.call())
+		mode.pressed.connect(func():
+			mode.set_meta("selling", not mode.get_meta("selling", false))
+			apply.call())
+		slider.value_changed.connect(func(_v): apply.call())
+		trade_rows.append([pick, mode, slider, amount])
+	trade_hint = Label.new()
+	trade_hint.autowrap_mode = TextServer.AUTOWRAP_WORD
+	trade_hint.custom_minimum_size = Vector2(300, 0)
+	trade_hint.add_theme_font_size_override("font_size", 13)
+	trade_hint.text = "Pick a good, set buy or sell with the button, then the amount with the slider."
+	trade_box.add_child(trade_hint)
+	trade_totals = Label.new()
+	trade_totals.add_theme_font_size_override("font_size", 13)
+	trade_box.add_child(trade_totals)
+
+
+## BuySellTab._update_hint.
+func _trade_hint(slot: Dictionary) -> String:
+	var res: Dictionary = main.world.resources[slot.res]
+	var text := "Will sell %s for %s gold/t whenever more than %dt are available." if slot.selling \
+			else "Will buy %s for %s gold/t whenever less than %dt are in stock."
+	return text % [res.name, str(res.value), int(slot.limit)]
+
+
+## The slots as the trader has them (rows kept, so the controls keep their state).
+func show_trade() -> void:
+	var limit := mini(main.sim.storage_limit, main.sim.trader.ITEMS_PER_TRADE_SLOT)
+	for i in trade_rows.size():
+		var row: Array = trade_rows[i]
+		var slot = main.sim.trader.slots[i]
+		var pick: OptionButton = row[0]
+		var mode: Button = row[1]
+		var slider: HSlider = row[2]
+		slider.max_value = limit
+		var index := 0
+		for j in pick.item_count:
+			if slot != null and pick.get_item_metadata(j) == slot.res:
+				index = j
+		if pick.selected != index:
+			pick.select(index)
+		var selling: bool = slot != null and slot.selling
+		mode.set_meta("selling", selling)
+		mode.text = "Sell" if selling else "Buy"
+		mode.disabled = slot == null
+		slider.editable = slot != null
+		slider.set_value_no_signal(0 if slot == null else int(slot.limit))
+		row[3].text = "" if slot == null else "%dt" % int(slot.limit)
+	var t = main.sim.trader
+	trade_totals.text = "Income %d gold, expenses %d gold" % [t.income, t.expenses]
 
 
 func select(o) -> void:
@@ -316,6 +421,9 @@ func show_info() -> void:
 	if producer:
 		show_lines(o)
 	tax_box.visible = main.sim.is_storage(o) and o.kind != "storagetent"
+	trade_box.visible = o.kind == "warehouse"
+	if trade_box.visible:
+		show_trade()
 	for i in tax_labels.size():
 		tax_labels[i].text = "%.1f" % main.sim.tax_settings[i]
 	var lines := ["[b]%s[/b]" % d.names[o.level if d.settler else int(o.get("look", 0))]]
@@ -437,6 +545,7 @@ func fit_info_panel() -> void:
 
 func show_ship(ship: Dictionary) -> void:
 	tax_box.visible = false
+	trade_box.visible = false
 	lines_box.visible = false
 	cargo_box.visible = true
 	var lines := ["[b]Huker[/b]"]

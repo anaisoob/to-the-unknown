@@ -67,6 +67,13 @@ func on_ship_added(ship: Dictionary) -> void:
 	ship_sprites[ship.id] = [ship, sprite, mask]
 
 
+## The free trader's ships: no owner colour (Trader has no ColorOverlay).
+func on_trader_added(ship: Dictionary) -> void:
+	var sprite := Sprite2D.new()
+	main.objects_layer.add_child(sprite)
+	ship_sprites[ship.id] = [ship, sprite, null]
+
+
 func update_ships() -> void:
 	for entry in ship_sprites.values():
 		var ship: Dictionary = entry[0]
@@ -78,8 +85,11 @@ func update_ships() -> void:
 		sprite.position = main.to_screen(p)
 		var angle := str(posmod(roundi((int(ship.facing) + main.view_rot) / 45.0) * 45, 360))
 		var action: String = "move" if ship.seg != null else "idle"
-		main._set_sprite_image(sprite, main.frame_at(main.world.ship.actions[action][angle], Time.get_ticks_msec()))
-		var mask: Sprite2D = entry[2]
+		var unit: Dictionary = main.world.trader if ship.get("trader", false) else main.world.ship
+		main._set_sprite_image(sprite, main.frame_at(unit.actions[action][angle], Time.get_ticks_msec()))
+		var mask = entry[2]
+		if mask == null:
+			continue
 		main._set_sprite_image(mask, main.world.ship.masks[action][angle])
 		mask.scale /= sprite.scale
 		mask.modulate.a = 1.0
@@ -90,6 +100,8 @@ func update_ships() -> void:
 func ship_under_mouse():
 	var m := main.get_global_mouse_position()
 	for entry in ship_sprites.values():
+		if entry[0].get("trader", false):
+			continue  # the free trader's ships are not the player's to command
 		if entry[1].position.distance_to(m + Vector2(0, 20)) < 48:
 			return entry[0]
 	return null

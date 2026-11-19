@@ -328,6 +328,11 @@ def main():
 			r: packer.add(uh / next(iter(f)), owner_mask(uh / next(iter(f)), opacity),
 			              key=f'mask:{next(iter(f))}')
 			for r, f in actionsets[ship_set][mask_action].items()}
+	# the free trader's ship (UNITS.TRADER_SHIP), no owner colour
+	trader_data = yaml.safe_load((objects / 'units/ships/trader.yaml').read_text())
+	trader_set = next(iter(trader_data['actionsets']['TIER.SAILORS']))
+	trader = {'velocity': trader_data['velocity'], 'radius': trader_data['radius'],
+	          'actions': {a: anim_rotations(trader_set, a) for a in ('idle', 'move')}}
 	colors = re.findall(r'INSERT INTO "colors" VALUES\(\'(\w+)\',\s*(\d+),\s*(\d+),\s*(\d+)',
 	                    (uh / 'content/game.sql').read_text())
 	player_color = [int(c) / 255 for c in colors[0][1:]]
@@ -381,13 +386,16 @@ def main():
 		}
 
 	resources = {}
-	for m in re.finditer(r'INSERT INTO "resource" VALUES\(\s*(\d+), \'([^\']+)\',\s*[^,]+,\s*(\d)',
+	for m in re.finditer(r'INSERT INTO "resource" VALUES\(\s*(\d+), \'([^\']+)\',\s*([^,]+),\s*(\d)',
 	                     (uh / 'content/game.sql').read_text()):
-		resources[m[1]] = {'name': m[2], 'tradeable': m[3] == '1'}
+		# value: gold per ton when trading (db.get_res_value)
+		value = 0.0 if m[3].strip() == 'NULL' else float(m[3])
+		resources[m[1]] = {'name': m[2], 'tradeable': m[4] == '1', 'value': value}
 	gui_icons = {name: packer.add(uh / path) for name, path in GUI_ICONS.items()}
 	# the top bar's icons and those of every good the ported production lines use (panel)
 	used = {int(r) for b in buildings.values() for p in b['productions']
 	        for r in list(p['consumes']) + list(p['produces'])}
+	used |= {int(r) for r, v in resources.items() if v['tradeable']}  # the trade slots' menu
 	for r in sorted(set(ICONS) | used):
 		path = uh / f'content/gui/icons/resources/32/{r:03d}.png'
 		if path.exists():
@@ -450,7 +458,7 @@ def main():
 		'buildings': buildings, 'nature': nature, 'road': road, 'litter': litter,
 		'units': units, 'resources': resources,
 		'tiers': tiers, 'balance': balance_values, 'icons': gui_icons,
-		'ship': ship, 'player_color': player_color,
+		'ship': ship, 'player_color': player_color, 'trader': trader,
 		'status': status, 'messages': messages,
 		'ship_build_distance': 5,  # BUILDINGS.BUILD.MAX_BUILDING_SHIP_DISTANCE
 		'start': {'gold': start_gold, 'ship': {str(k): v for k, v in start.items()}},

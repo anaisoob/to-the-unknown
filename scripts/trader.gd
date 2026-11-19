@@ -1,0 +1,240 @@
+extends RefCounted
+## The free trader (horizons/ai/trader.py) and the warehouse's trade slots
+## (TradePostComponent): trader ships roam the sea and visit warehouses, where they sell
+## what the settlement buys and buy what it sells, at the goods' value per ton.
+
+const TILES_PER_TRADER := 100      # TRADER.TILES_PER_TRADER: one ship per 100 tiles of map width
+const BUSINESS_SENSE := 50         # chance in percent to sail to a warehouse, not a random spot
+const AMOUNT_MIN := 2              # BUY/SELL_AMOUNT_MIN/MAX: tons per good and visit
+const AMOUNT_MAX := 10
+const PRICE_MODIFIER := 1.0        # PRICE_MODIFIER_BUY/SELL
+const TRADING_SECONDS := 4         # TRADING_DURATION: loading and unloading
+const SLOTS := 3                   # TradePostComponent.slots
+const ITEMS_PER_TRADE_SLOT := 50   # STORAGE.ITEMS_PER_TRADE_SLOT: the limit slider's end
+const SIGNAL_FIRE_FORGET := 60     # seconds before a ship may be allured again
+const RETRY_SECONDS := 2           # MoveNotPossible: try again
+const CHECK_TICKS := 16            # how often a sailing ship looks for a signal fire
+
+var sim:  # held weakly: the simulation owns the trader (no reference cycle)
+	get:
+		return _sim.get_ref()
+var _sim: WeakRef
+var rng := RandomNumberGenerator.new()  # own stream: the trader does not shift the others
+var ships: Array = []              # ship dictionaries like the player's, "trader": true
+var slots: Array = []              # null or {"res": String, "selling": bool, "limit": int}
+var allured := {}                  # ship id -> true: just came for a signal fire
+var income := 0                    # total_income / total_expenses of the trade post
+var expenses := 0
+var history: Array = []            # [tick, res, amount (+ bought / - sold), gold]
+
+
+func _init(simulation, seed: int) -> void:
+	_sim = weakref(simulation)
+	rng.seed = seed + 13
+	slots.resize(SLOTS)
+
+
+## Trader.__init__: ships placed at random spots on the sea.
+func start() -> void:
+	var b: Array = sim.world.bounds
+	var map_size: int = int(b[2]) - int(b[0])
+	while map_size > 0:
+		create_ship()
+		map_size -= TILES_PER_TRADER
+
+
+func create_ship(cell = null, id := -1) -> Dictionary:
+	var ship: Dictionary = sim.add_ship(cell if cell != null else random_ship_position(), {}, id,
+			sim.world.trader)
+	ship.trader = true
+	ships.append(ship)
+	if cell == null:
+		sim.add_call(ship_idle.bind(ship), 1)
+	return ship
+
+
+## worldutils.get_random_possible_ship_position: water, not at the border, no island near.
+func random_ship_position() -> Vector2i:
+	var b: Array = sim.world.bounds
+	for attempt in 1000:
+		var p := Vector2i(rng.randi_range(int(b[0]) + 2, int(b[2]) - 3), rng.randi_range(int(b[1]) + 2, int(b[3]) - 3))
+		var ok: bool = sim.sea.call(p)
+		for sx in [-1, 0, 1]:
+			for sy in [-1, 0, 1]:
+				if ok and sim.land.call(p + Vector2i(sx * 2, sy * 2)):
+					ok = false
+		if ok:
+			return p
+	return Vector2i(int(b[0]) + 2, int(b[1]) + 2)
+
+
+## ship_idle: to a warehouse (BUSINESS_SENSE %) or a random place.
+func ship_idle(ship: Dictionary) -> void:
+	if ship.get("removed", false):
+		return
+	ship.state = "idle"
+	if rng.randi_range(0, 100) < BUSINESS_SENSE:
+		sim.add_call(send_to_warehouse.bind(ship), 1)
+	else:
+		sim.add_call(send_random.bind(ship), 1)
+
+
+func send_random(ship: Dictionary) -> void:
+	var target := random_ship_position()
+	if not sim.move_ship(ship, target, ship_idle.bind(ship)):
+		sim.add_call(ship_idle.bind(ship), RETRY_SECONDS * sim.TICKS_PER_SECOND)
+		return
+	ship.state = "moving_random"
+	sim.add_call(_look_for_signal_fire.bind(ship, int(ship.walk_id)), CHECK_TICKS)
+
+
+## send_ship_random_warehouse: a place within the ship's radius of the warehouse.
+func send_to_warehouse(ship: Dictionary, wh = null) -> void:
+	if wh == null:
+		wh = sim.warehouse()
+	if wh == null:  # no warehouse: sail around
+		send_random(ship)
+		return
+	var center: Vector2 = Vector2(wh.origin) + Vector2(sim.size_of(wh)) / 2.0
+	var r: int = int(sim.world.trader.radius)
+	var spots := []
+	for x in range(int(center.x) - r, int(center.x) + r + 1):
+		for y in range(int(center.y) - r, int(center.y) + r + 1):
+			var c := Vector2i(x, y)
+			if sim.sea.call(c) and Vector2(c).distance_to(center) <= r:
+				spots.append(c)
+	var from: Vector2i = sim.ship_cell(ship)
+	spots.sort_custom(func(a, b): return Vector2(a).distance_squared_to(Vector2(from)) < \
+			Vector2(b).distance_squared_to(Vector2(from)))
+	for c in spots.slice(0, 12):
+		if sim.move_ship(ship, c, reached_warehouse.bind(ship)):
+			ship.state = "moving_to_warehouse"
+			return
+	send_random(ship)
+
+
+## Trader.send_ship_random + conditional callback: a signal fire within the ship's radius
+## calls it to a warehouse of the fire's owner within the fire's radius.
+func _look_for_signal_fire(ship: Dictionary, walk_id: int) -> void:
+	if ship.get("removed", false) or ship.state != "moving_random" or int(ship.walk_id) != walk_id:
+		return
+	if not allured.has(ship.id):
+		var here: Vector2i = sim.ship_cell(ship)
+		var r: int = int(sim.world.trader.radius)
+		for f in sim.buildings:
+			if f.kind != "signalfire" or sim.rect_distance2(f.origin, sim.size_of(f), here) > r * r:
+				continue
+			var wh = sim.warehouse()
+			var fr: int = int(sim.data(f).radius)
+			if wh != null and sim.rects_distance2(wh, f) <= fr * fr:
+				allured[ship.id] = true
+				sim.add_call(func(): allured.erase(ship.id), SIGNAL_FIRE_FORGET * sim.TICKS_PER_SECOND)
+				send_to_warehouse(ship, wh)
+				return
+	sim.add_call(_look_for_signal_fire.bind(ship, walk_id), CHECK_TICKS)
+
+
+## reached_warehouse: sell what the settlement buys, buy what it sells, then wait.
+func reached_warehouse(ship: Dictionary) -> void:
+	if ship.get("removed", false):
+		return
+	ship.state = "reached_warehouse"
+	if sim.warehouse() != null:
+		for res in _sorted_slots(false):  # the settlement buys
+			var amount := rng.randi_range(AMOUNT_MIN, AMOUNT_MAX)
+			for n in range(amount, 0, -1):
+				if settlement_buys(res, n, int(_value(res) * PRICE_MODIFIER * n)):
+					break
+		for res in _sorted_slots(true):  # the settlement sells
+			var amount := rng.randi_range(AMOUNT_MIN, AMOUNT_MAX)
+			for n in range(amount, 0, -1):
+				if settlement_sells(res, n, int(_value(res) * PRICE_MODIFIER * n)):
+					break
+	sim.add_call(ship_idle.bind(ship), TRADING_SECONDS * sim.TICKS_PER_SECOND)
+
+
+func _value(res: String) -> float:
+	return float(sim.world.resources[res].value)
+
+
+func _sorted_slots(selling: bool) -> Array:
+	var out := []
+	for s in slots:
+		if s != null and bool(s.selling) == selling:
+			out.append(s.res)
+	out.sort_custom(func(a, b): return int(a) < int(b))
+	return out
+
+
+func _slot_of(res: String):
+	for s in slots:
+		if s != null and s.res == res:
+			return s
+	return null
+
+
+## TradePostComponent.buy: the settlement buys while it has less than the limit.
+func settlement_buys(res: String, amount: int, price: int) -> bool:
+	var s = _slot_of(res)
+	var have := int(sim.inventory.get(res, 0))
+	if s == null or s.selling or sim.gold < price or sim.storage_limit - have < amount \
+			or amount + have > int(s.limit):
+		return false
+	sim.gold -= price
+	sim.inventory[res] = have + amount
+	expenses += price
+	_note(res, amount, -price)
+	return true
+
+
+## TradePostComponent.sell: the settlement sells while it has more than the limit.
+func settlement_sells(res: String, amount: int, price: int) -> bool:
+	var s = _slot_of(res)
+	var have := int(sim.inventory.get(res, 0))
+	if s == null or not s.selling or have < amount or have - amount < int(s.limit):
+		return false
+	sim.gold += price
+	sim.inventory[res] = have - amount
+	income += price
+	_note(res, -amount, price)
+	return true
+
+
+func _note(res: String, amount: int, gold: int) -> void:
+	history.append([sim.tick, res, amount, gold])
+	if history.size() > 20:
+		history.pop_front()
+	sim.inventory_changed.emit()
+
+
+## SetTradeSlot / ClearTradeSlot (a good may be in one slot only).
+func set_slot(i: int, res: String, selling: bool, limit: int) -> void:
+	for j in SLOTS:
+		if j != i and slots[j] != null and slots[j].res == res:
+			slots[j] = null
+	slots[i] = {"res": res, "selling": selling, "limit": limit}
+
+
+func clear_slot(i: int) -> void:
+	slots[i] = null
+
+
+func save_state() -> Dictionary:
+	return {"rng": str(rng.state), "slots": slots, "income": income, "expenses": expenses,
+		"history": history,
+		"ships": ships.map(func(sh): return {"id": sh.id, "cell": [sim.ship_cell(sh).x, sim.ship_cell(sh).y]})}
+
+
+## The ships start anew from where they were (as idle), like the trader's load.
+func load_state(d: Dictionary) -> void:
+	rng.state = int(d.rng)
+	slots = []
+	for s in d.slots:
+		slots.append(null if s == null else {"res": str(s.res), "selling": bool(s.selling),
+			"limit": int(s.limit)})
+	income = int(d.income)
+	expenses = int(d.expenses)
+	history = d.get("history", [])
+	for sh in d.ships:
+		var ship := create_ship(Vector2i(int(sh.cell[0]), int(sh.cell[1])), int(sh.id))
+		sim.add_call(ship_idle.bind(ship), 1)

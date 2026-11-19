@@ -101,6 +101,8 @@ func _draw() -> void:
 			draw_rect(Rect2(m, Vector2.ONE), WATER)
 			for o in [Vector2(-2, 0), Vector2(2, 0), Vector2(0, -2), Vector2(0, 2)]:
 				draw_rect(Rect2(m + o, Vector2.ONE), own)
+	for ship in main.sim.trader.ships:  # the free trader: the ship, no flag
+		_draw_icon("minimap_ship", world_to_minimap(Vector2(ship.cell)))
 	# update_cam: the corners of the screen
 	var view := main.get_viewport_rect().size
 	var corners := []

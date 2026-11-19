@@ -10,6 +10,7 @@ signal unit_removed(u: Dictionary)
 signal settler_ruined(b: Dictionary)
 signal settler_level_changed(b: Dictionary)
 signal ship_added(ship: Dictionary)
+signal trader_added(ship: Dictionary)
 signal message(id: String, point: Vector2i, values: Dictionary)
 signal player_level_changed(level: int)
 
@@ -57,12 +58,14 @@ var max_tier_notified := false
 var tax_settings := [1.0, 1.0]  # per tier, Settlement.make_default_tax_settings
 var ships: Array = []
 var sea: Callable          # Vector2i -> bool, where ships sail (UH world.water)
+var trader                 # trader.gd: the free trader and the warehouse's trade slots
 
 
 func _init(world_data: Dictionary, road_map: Dictionary) -> void:
 	world = world_data
 	roads = road_map
 	rng.seed = 1
+	trader = preload("res://scripts/trader.gd").new(self, 1)
 	gold = int(world.start.gold)
 	next_costs = MONTH
 	add_call(_pay_running_costs, MONTH)
@@ -975,16 +978,23 @@ static func _heap_pop(heap: Array) -> Array:
 
 # --- ships (UH Ship: the player's huker) -------------------------------------------------
 
-func add_ship(cell: Vector2i, cargo: Dictionary, id := -1) -> Dictionary:
+## The player's ship, or with unit_data = world.trader a ship of the free trader.
+func add_ship(cell: Vector2i, cargo: Dictionary, id := -1, unit_data := {}) -> Dictionary:
+	var own := unit_data.is_empty()
+	if own:
+		unit_data = world.ship
 	next_unit += 1
-	var v: float = float(world.ship.velocity)
+	var v: float = float(unit_data.velocity)
 	# Ship.get_unit_velocity: ticks per straight tile from the yaml, the diagonal sqrt(2) longer
 	var ship := {"id": next_unit if id < 0 else id, "cell": cell, "inv": cargo.duplicate(), "seg": null,
 		"facing": 0, "action": "idle", "ticks": [int(v), roundi(v * 17 / 12)], "visible": true}
 	for r in ship.inv:
 		ship.inv[r] = int(ship.inv[r])
-	ships.append(ship)
-	ship_added.emit(ship)
+	if own:
+		ships.append(ship)
+		ship_added.emit(ship)
+	else:
+		trader_added.emit(ship)
 	return ship
 
 
@@ -993,7 +1003,7 @@ func ship_cell(ship: Dictionary) -> Vector2i:
 	return ship.seg[1] if ship.seg != null else ship.cell
 
 
-func move_ship(ship: Dictionary, target: Vector2i) -> bool:
+func move_ship(ship: Dictionary, target: Vector2i, arrived := Callable()) -> bool:
 	var path := sea_path(ship_cell(ship), target)
 	if path.is_empty():
 		return false
@@ -1002,6 +1012,8 @@ func move_ship(ship: Dictionary, target: Vector2i) -> bool:
 	var done := func():
 		ship.action = "idle"
 		ship.erase("target")
+		if arrived.is_valid():
+			arrived.call()
 	if ship.seg == null:
 		_walk(ship, path, "move", done)
 		return true
@@ -1143,6 +1155,7 @@ func save_state() -> Dictionary:
 				"home": u.home.id, "inv": u.inv}),
 		"ships": ships.map(func(sh): return {"id": sh.id, "cell": _v(ship_cell(sh)),
 				"inv": sh.inv, "target": _v(sh.target) if sh.has("target") else null}),
+		"trader": trader.save_state(),
 	}
 
 
@@ -1223,5 +1236,9 @@ func finish_load(d: Dictionary, by_id: Dictionary) -> void:
 			ship.inv[r] = int(ss.inv[r])
 		if ss.target != null:
 			move_ship(ship, _p(ss.target))
+	if d.has("trader"):
+		trader.load_state(d.trader)
+	else:
+		trader.start()  # a save from before the trader
 	next_unit = int(d.next_unit)
 	inventory_changed.emit()

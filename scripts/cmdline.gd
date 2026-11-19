@@ -10,6 +10,7 @@ var lone_tent = null  # autotest
 var args_clay := false
 var args_textile := false
 var args_clay_left := -1
+var args_trade := false
 
 
 func _init(view: Main) -> void:
@@ -64,12 +65,22 @@ func autotest(seconds: int) -> void:
 		autotest_clay(wh)
 	if args_textile:
 		autotest_textile(wh)
+	if args_trade:  # sell boards above 10, buy tools below 40 and food below 30
+		var t = main.sim.trader
+		t.set_slot(0, "4", true, 10)
+		t.set_slot(1, "6", false, 40)
+		t.set_slot(2, "5", false, 30)
+		print("trade slots ", t.slots, " trader ships ", t.ships.map(func(sh): return sh.cell))
 	print("start: gold ", main.sim.gold, " boards ", main.sim.inventory.get("4", 0))
 	for i in seconds * main.sim.TICKS_PER_SECOND:
 		main.sim.step()
 		if i % (60 * main.sim.TICKS_PER_SECOND) == 0:
 			var tents: Array = main.sim.buildings.filter(func(b): return b.kind == "tent")
 			var fishers: Array = main.sim.buildings.filter(func(b): return b.kind == "fisherman")
+			if args_trade:
+				var t = main.sim.trader
+				print("   trader ", t.ships.map(func(sh): return [sh.get("state", ""), main.sim.ship_cell(sh)]),
+						" income ", t.income, " expenses ", t.expenses, " last ", t.history.slice(-3))
 			if args_textile:
 				var of_kind := func(k): return main.sim.buildings.filter(func(b): return b.kind == k)
 				print("   potato fields ", of_kind.call("potatofield").map(func(b): return [b.state, b.inv]))
@@ -333,6 +344,18 @@ func ship_test() -> void:
 	print("ship ", ship.inv, " storage ", main.sim.inventory, " gold ", main.sim.gold)
 	main.sim.transfer(ship, "4", -10)  # load 10 boards again
 	print("after loading 10 boards: ship ", ship.inv, " storage ", main.sim.inventory)
+	if args_trade:  # the free trader at a warehouse on the coast
+		var t = main.sim.trader
+		t.set_slot(0, "4", true, 10)   # sell boards above 10
+		t.set_slot(1, "6", false, 40)  # buy tools below 40
+		t.set_slot(2, "7", false, 20)  # buy bricks below 20
+		for i in 900 * main.sim.TICKS_PER_SECOND:
+			main.sim.step()
+			if i % (60 * main.sim.TICKS_PER_SECOND) == 0:
+				print("   t=", i / main.sim.TICKS_PER_SECOND, " trader ", t.ships.map(func(sh): return [sh.get("state", ""),
+						main.sim.ship_cell(sh)]), " gold ", main.sim.gold, " boards ", main.sim.inventory.get("4", 0),
+						" tools ", main.sim.inventory.get("6", 0), " bricks ", main.sim.inventory.get("7", 0))
+		print("trade: income ", t.income, " expenses ", t.expenses, " history ", t.history)
 	main.ui.select(ship)
 	main.camera.position = main.to_screen(Vector2(best))
 	if lone_tent != null:
@@ -378,6 +401,7 @@ func run_cmdline(args: Dictionary) -> void:
 	args_pavilion = args.has("pavilion")
 	args_clay = args.has("clay")
 	args_textile = args.has("textile")
+	args_trade = args.has("trade")
 	args_clay_left = int(args.get("clay-left", "-1"))
 	if args.has("autosave-every"):  # seconds, for testing the autosave
 		main.saves.autosave_seconds = float(args["autosave-every"])
