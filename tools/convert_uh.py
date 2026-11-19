@@ -380,8 +380,13 @@ def main():
 	                     (uh / 'content/game.sql').read_text()):
 		resources[m[1]] = {'name': m[2], 'tradeable': m[3] == '1'}
 	gui_icons = {name: packer.add(uh / path) for name, path in GUI_ICONS.items()}
-	for r in ICONS:
-		resources[str(r)]['icon'] = packer.add(uh / f'content/gui/icons/resources/32/{r:03d}.png')
+	# the top bar's icons and those of every good the ported production lines use (panel)
+	used = {int(r) for b in buildings.values() for p in b['productions']
+	        for r in list(p['consumes']) + list(p['produces'])}
+	for r in sorted(set(ICONS) | used):
+		path = uh / f'content/gui/icons/resources/32/{r:03d}.png'
+		if path.exists():
+			resources[str(r)]['icon'] = packer.add(path)
 	balance = sqlite3.connect(':memory:')
 	balance.executescript((uh / 'content/balance.sql').read_text())
 	start = dict(balance.execute('SELECT resource, amount FROM start_resources').fetchall())

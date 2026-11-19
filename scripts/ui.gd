@@ -10,6 +10,8 @@ var buttons := {}
 var pioneer_row: HBoxContainer
 var minimap: Control
 var right_column: VBoxContainer
+var lines_box: VBoxContainer
+var line_rows: Array = []   # [state label, progress bar, pause button] per line
 var cost_labels := {}       # resource -> label under its amount
 var construction := {}      # costs shown while placing
 var construction_ship = null  # the ship the warehouse is built from
@@ -254,6 +256,8 @@ func add_info_panel(layer: CanvasLayer) -> void:
 	info_label.scroll_active = false
 	info_label.custom_minimum_size = Vector2(300, 0)
 	box.add_child(info_label)
+	lines_box = VBoxContainer.new()  # the production lines (ProductionOverviewTab)
+	box.add_child(lines_box)
 	# UH settlement tax settings, one row per tier
 	cargo_box = VBoxContainer.new()
 	box.add_child(cargo_box)
@@ -306,6 +310,11 @@ func show_info() -> void:
 	cargo_box.visible = false
 	cargo_box.set_meta("key", "")
 	var d: Dictionary = main.world.buildings[o.kind]
+	var producer: bool = not d.settler and not main.sim.is_storage(o) and not d.productions.is_empty() \
+			and o.kind != "tree"
+	lines_box.visible = producer
+	if producer:
+		show_lines(o)
 	tax_box.visible = main.sim.is_storage(o) and o.kind != "storagetent"
 	for i in tax_labels.size():
 		tax_labels[i].text = "%.1f" % main.sim.tax_settings[i]
@@ -341,10 +350,84 @@ func show_info() -> void:
 				lines.append("%s: %d" % [main.world.resources[r].name.capitalize(), int(o.inv.get(r, 0))])
 			else:
 				lines.append(res_line(r, int(o.inv.get(r, 0)), int(d.storage[r])))
+	if producer:
+		lines.append("Productivity: %d%%" % roundi(main.sim.utilization(o) * 100))
 	if int(d.running_cost) > 0:
 		lines.append("Running costs: %d gold" % int(d.running_cost))
 	info_label.text = "\n".join(lines)
 	fit_info_panel.call_deferred()
+
+
+const LINE_STATES := {"producing": "working", "idle": "waiting for goods", "full": "storage full",
+	"paused": "paused"}
+
+
+## One row per production line: inputs -> outputs, its state, how far the current
+## production is, and a button to pause it (ToggleActive). Rows are rebuilt only when
+## the building changes, so the buttons keep their clicks.
+func show_lines(o: Dictionary) -> void:
+	var key := "%d %d" % [o.id, o.lines.size()]
+	if lines_box.get_meta("key", "") != key:
+		lines_box.set_meta("key", key)
+		for child in lines_box.get_children():
+			child.queue_free()
+		line_rows.clear()
+		for i in o.lines.size():
+			var line: Dictionary = o.lines[i].line
+			var row := HBoxContainer.new()
+			lines_box.add_child(row)
+			for r in line.consumes:
+				_res_icon(row, r, int(line.consumes[r]))
+			if not line.consumes.is_empty():
+				var arrow := Label.new()
+				arrow.text = "→"
+				row.add_child(arrow)
+			for r in line.produces:
+				_res_icon(row, r, int(line.produces[r]))
+			var progress := ProgressBar.new()
+			progress.custom_minimum_size = Vector2(70, 10)
+			progress.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			progress.show_percentage = false
+			progress.max_value = 1.0
+			row.add_child(progress)
+			var state := Label.new()
+			state.custom_minimum_size = Vector2(70, 0)
+			state.add_theme_font_size_override("font_size", 13)
+			row.add_child(state)
+			var pause := Button.new()
+			pause.focus_mode = Control.FOCUS_NONE
+			pause.pressed.connect(func():
+				main.sim.toggle_line(o, i)
+				show_info())
+			row.add_child(pause)
+			line_rows.append([state, progress, pause])
+	for i in mini(line_rows.size(), o.lines.size()):
+		var p: Dictionary = o.lines[i]
+		var row: Array = line_rows[i]
+		var text: String = LINE_STATES.get(p.state, p.state)
+		if p.get("paused", false) and p.state == "producing":
+			text = "pausing"
+		row[0].text = text
+		var done := 0.0
+		if p.state == "producing" and int(p.get("ends", 0)) > int(p.started):
+			done = float(main.sim.tick - int(p.started)) / float(int(p.ends) - int(p.started))
+		row[1].value = clampf(done, 0.0, 1.0)
+		row[2].text = "Resume" if p.get("paused", false) else "Pause"
+
+
+func _res_icon(row: HBoxContainer, r: String, amount: int) -> void:
+	var res: Dictionary = main.world.resources[r]
+	if res.has("icon"):
+		var icon := TextureRect.new()
+		icon.texture = atlas_icon(res.icon)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.custom_minimum_size = Vector2(24, 24)
+		icon.tooltip_text = res.name.capitalize()
+		row.add_child(icon)
+	var label := Label.new()
+	label.text = "%d" % amount if res.has("icon") else "%d %s" % [amount, res.name]
+	row.add_child(label)
 
 
 func fit_info_panel() -> void:
@@ -354,6 +437,7 @@ func fit_info_panel() -> void:
 
 func show_ship(ship: Dictionary) -> void:
 	tax_box.visible = false
+	lines_box.visible = false
 	cargo_box.visible = true
 	var lines := ["[b]Huker[/b]"]
 	var docked: bool = main.sim.ship_at_warehouse(ship)

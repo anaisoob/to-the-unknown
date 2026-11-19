@@ -28,6 +28,8 @@ const TAX_STEP := 0.1
 const LEVEL_MAX := 1                     # tiers ported so far: sailors, pioneers
 const UPGRADE_TICKS := TICKS_PER_SECOND  # SettlerUpgradeData: a one-second production
 const MAX_PATH_COST := 160 * STRAIGHT_TICKS
+const STATISTICAL_WINDOW := 1000         # PRODUCTION.STATISTICAL_WINDOW (ticks)
+const FIELDS_FOR_FULL_UTILIZATION := 8   # FieldUtilization.max_fields_possible
 const BEACH_EDGE_COST := 4  # UH world: a boat's step over half sand counts like four
 
 var world: Dictionary
@@ -324,7 +326,8 @@ func _rebuild_lines(b: Dictionary) -> void:
 	b.lines = []
 	for line in data(b).productions:
 		if line.levels == null or int(b.level) in line.levels.map(func(l): return int(l)):
-			b.lines.append({"line": line, "state": "idle", "started": tick, "time_factor": factor})
+			b.lines.append({"line": line, "state": "idle", "started": tick, "time_factor": factor,
+				"created": tick, "history": [[tick, "idle"]], "paused": false})
 
 
 ## UH Production: take the inputs, wait, store the outputs; a line stops while its
@@ -337,6 +340,9 @@ func _check_production(b: Dictionary) -> void:
 	for i in b.lines.size():
 		var p: Dictionary = b.lines[i]
 		if p.state == "producing":
+			continue
+		if p.get("paused", false):
+			_set_line_state(b, i, "paused")
 			continue
 		var line: Dictionary = p.line
 		var state := "producing"
@@ -378,6 +384,62 @@ func _put(b: Dictionary, r: String, n: int) -> void:
 		b.inv[r] = mini(int(b.inv.get(r, 0)) + n, limit(b, r))
 
 
+## Production._changed: the state history of the last STATISTICAL_WINDOW ticks.
+func _record(p: Dictionary, s: String) -> void:
+	var history: Array = p.history
+	if not history.is_empty() and int(history[-1][0]) == tick:
+		history[-1][1] = s
+	else:
+		history.append([tick, s])
+	while history.size() > 1 and int(history[1][0]) < tick - STATISTICAL_WINDOW:
+		history.pop_front()
+
+
+## Production.get_state_history_times(False)[producing]: the part of the window spent producing.
+func producing_share(p: Dictionary) -> float:
+	var first := tick - mini(STATISTICAL_WINDOW, tick - int(p.created))
+	var history: Array = p.history
+	var total := 0
+	var producing := 0
+	for i in history.size():
+		var start := maxi(int(history[i][0]), first)
+		var end := tick if i + 1 == history.size() else mini(int(history[i + 1][0]), tick)
+		if end <= start:
+			continue
+		total += end - start
+		if history[i][1] == "producing":
+			producing += end - start
+	return 0.0 if total == 0 else float(producing) / total
+
+
+## Producer.capacity_utilization: Utilization (the lines' average) or, for a farm,
+## FieldUtilization (its fields in range out of 8).
+func utilization(b: Dictionary) -> float:
+	if data(b).fields_only:
+		var r: int = int(data(b).radius)
+		var n := 0
+		for f in buildings:
+			if data(f).field and rects_distance2(b, f) <= r * r:
+				n += 1
+		return clampf(n / float(FIELDS_FOR_FULL_UTILIZATION), 0.0, 1.0)
+	if b.lines.is_empty():
+		return 0.0
+	var total := 0.0
+	for p in b.lines:
+		total += producing_share(p)
+	return total / b.lines.size()
+
+
+## ToggleActive: a paused line ends what it is making, then waits.
+func toggle_line(b: Dictionary, i: int) -> void:
+	var p: Dictionary = b.lines[i]
+	p.paused = not p.get("paused", false)
+	if not p.paused and p.state == "paused":
+		_set_line_state(b, i, "idle")
+	_check_production(b)
+	building_changed.emit(b)
+
+
 ## p is the line itself: after a level change the old lines' calls find nothing to finish.
 func _finish_production(b: Dictionary, p: Dictionary) -> void:
 	if b.get("removed", false) or not b.lines.any(func(q): return is_same(q, p)):
@@ -386,6 +448,7 @@ func _finish_production(b: Dictionary, p: Dictionary) -> void:
 		for r in p.line.produces:
 			_put(b, r, int(p.line.produces[r]))
 	p.state = "idle"
+	_record(p, "idle")
 	_check_production(b)
 	building_changed.emit(b)
 
@@ -397,6 +460,7 @@ func _set_line_state(b: Dictionary, i: int, s: String) -> void:
 	if p.state == s:
 		return
 	p.state = s
+	_record(p, s)
 	if i == 0:  # the view shows the first line (tree growth)
 		b.state = s
 		b.started = p.started
@@ -1044,7 +1108,7 @@ func save_building(b: Dictionary) -> Dictionary:
 		if b.has(k):
 			out[k] = b[k]
 	out.lines = b.lines.map(func(p): return {"state": p.state, "started": p.started,
-			"ends": p.get("ends", 0), "time_factor": p.time_factor})
+			"ends": p.get("ends", 0), "time_factor": p.time_factor, "paused": p.get("paused", false)})
 	return out
 
 
@@ -1099,6 +1163,8 @@ func restore_building(b: Dictionary, d: Dictionary) -> void:
 		p.started = int(saved.started)
 		p.time_factor = float(saved.time_factor)
 		p.ends = int(saved.ends)
+		p.paused = bool(saved.get("paused", false))
+		p.history = [[tick, p.state]]  # the statistics start again after loading
 		if p.state == "producing":
 			add_call(_finish_production.bind(b, p), int(p.ends) - tick)
 	b.state = b.lines[0].state if not b.lines.is_empty() else "idle"
