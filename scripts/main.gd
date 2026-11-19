@@ -203,6 +203,8 @@ func _ready() -> void:
 					var o := _add_object(kind, set, cell, rot)
 					if kind in ["tree", "fishdeposit"]:
 						sim.add_building(o, kind == "tree")
+						if kind == "tree":
+							sim.animals.on_new_tree(o)  # an animal at every ~16th tree
 						_update_sprite(o),
 				func(p): return world.coastline.has(float(ground[p])),
 				_fish_fits, world.buildings.fishdeposit.weights)

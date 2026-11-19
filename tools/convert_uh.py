@@ -45,13 +45,15 @@ BUILDINGS = {
 	'potatofield': 'fields/potatofield.yaml',
 	'weaver': 'weaverstent.yaml',
 	'signalfire': 'signalfire.yaml',
+	'hunter': 'hunterstent.yaml',
 	'ruin': 'ruinedtent.yaml',
 }
 # the storage tent is drawn with its HD re-render (see storagetent.yaml), not the old image
 SET_OVERRIDE = {'storagetent': 'as_storagetent_modern0'}
 UNITS = ('collectors/storagecollector.yaml', 'collectors/lumberjackcollector.yaml',
          'collectors/buildingcollector.yaml',
-         'collectors/settlercollector.yaml', 'collectors/fieldcollector.yaml', 'ships/fisher.yaml')
+         'collectors/settlercollector.yaml', 'collectors/fieldcollector.yaml', 'collectors/hunter.yaml',
+         'ships/fisher.yaml', 'animals/deer.yaml', 'animals/rabbit.yaml', 'animals/fox.yaml')
 ICONS = (1, 3, 4, 5, 6, 7, 14)  # top bar: gold, textile, boards, food, tools, bricks; happiness
 GUI_ICONS = {
 	'inhabitants': 'content/gui/icons/widgets/cityinfo/inhabitants.png',
@@ -301,7 +303,7 @@ def main():
 		base = data['baseclass'].split('.')[-1]
 		storage = next(iter(components(data)['StorageComponent'].values()))
 		level_sets = [{k: DEFAULT_WEIGHT if w is None else w for k, w in data['actionsets'][t].items()}
-		              for t in TIERS if t in data['actionsets']]
+		              for t in ('TIER.NATURE',) + TIERS if t in data['actionsets']]
 		sets = {k: w for level in level_sets for k, w in level.items()}
 		units[name] = {
 			'level_weights': level_sets,
@@ -313,9 +315,23 @@ def main():
 			'limit': storage['limit'],
 			'allowed': components(data).get('RestrictedPickup', {}).get('allowed'),
 			'weights': level_sets[0],
-			'sets': {s: {a: anim_rotations(s, a) for a in actionsets[s] if a in ('idle', 'idle_full', 'move', 'move_full', 'work')}
+			'sets': {s: {a: anim_rotations(s, a) for a in actionsets[s] if a in
+			             ('idle', 'idle_full', 'move', 'move_full', 'work', 'move_full_rabbit', 'idle_full_rabbit')}
 			         for s in sets},
+			'hunts': base == 'HunterCollector',
+			'velocity': data.get('velocity'),
 		}
+		if base == 'WildAnimal':  # a species: its food, meat, speed and lifespan
+			producer = components(data).get('ProducerComponent', {})
+			line = next(iter(producer.get('productionlines', {}).values()))
+			units[name]['animal'] = {
+				'radius': data['radius'], 'lifespan': data.get('lifespan'),
+				'digest_when_full': producer.get('digest_when_full', False),
+				'time': line.get('time', 1),
+				'consumes': {str(res[r.removeprefix('RES.')]): -a for r, a in line.get('consumes', [])},
+				'produces': {str(res[r.removeprefix('RES.')]): a for r, a in line.get('produces', [])},
+				'id': data['id'].removeprefix('UNITS.'),
+			}
 
 	# the player's ship (UNITS.PLAYER_SHIP = the huker) with its owner colour mask
 	ship_data = yaml.safe_load((objects / 'units/ships/huker.yaml').read_text())
@@ -379,7 +395,6 @@ def main():
 			b['productions'] = [p for p in b['productions'] if set(p['consumes']) <= from_fields]
 	tree_yaml = yaml.safe_load((objects / 'buildings/tree.yaml').read_text())
 	buildings['tree'] = building_data(tree_yaml, res, unit_names)
-	buildings['tree']['productions'] = buildings['tree']['productions'][:1]  # no animals yet
 
 	nature = {}
 	for name, (yaml_file, actions) in NATURE.items():

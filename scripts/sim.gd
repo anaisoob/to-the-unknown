@@ -59,6 +59,7 @@ var tax_settings := [1.0, 1.0]  # per tier, Settlement.make_default_tax_settings
 var ships: Array = []
 var sea: Callable          # Vector2i -> bool, where ships sail (UH world.water)
 var trader                 # trader.gd: the free trader and the warehouse's trade slots
+var animals                # animals.gd: wild animals and the hunters
 
 
 func _init(world_data: Dictionary, road_map: Dictionary) -> void:
@@ -66,6 +67,7 @@ func _init(world_data: Dictionary, road_map: Dictionary) -> void:
 	roads = road_map
 	rng.seed = 1
 	trader = preload("res://scripts/trader.gd").new(self, 1)
+	animals = preload("res://scripts/animals.gd").new(self, 1)
 	gold = int(world.start.gold)
 	next_costs = MONTH
 	add_call(_pay_running_costs, MONTH)
@@ -285,9 +287,10 @@ func add_building(b: Dictionary, grown := false, start_inv := {}) -> void:
 			path_cells[c] = true
 	if is_storage(b):
 		_update_area()
-	if grown:
-		for r in data(b).productions[0].produces:
-			b.inv[r] = int(data(b).productions[0].produces[r])
+	if grown:  # start_finished: every line has made its goods (a tree: wood and animal food)
+		for line in data(b).productions:
+			for r in line.produces:
+				b.inv[r] = int(line.produces[r])
 	if data(b).settler:
 		_init_settler(b)
 	_check_production(b)
@@ -724,6 +727,9 @@ func _in_range(u: Dictionary, target: Dictionary) -> bool:
 func _search_job(u: Dictionary) -> void:
 	if u.get("removed", false):
 		return
+	if _unit_data(u).get("hunts", false):  # HunterCollector: animals, not buildings
+		animals.hunter_search(u)
+		return
 	var wanted := needed(u.home)
 	var jobs := []
 	if not wanted.is_empty():
@@ -1156,6 +1162,7 @@ func save_state() -> Dictionary:
 		"ships": ships.map(func(sh): return {"id": sh.id, "cell": _v(ship_cell(sh)),
 				"inv": sh.inv, "target": _v(sh.target) if sh.has("target") else null}),
 		"trader": trader.save_state(),
+		"animals": animals.save_state(),
 	}
 
 
@@ -1236,6 +1243,7 @@ func finish_load(d: Dictionary, by_id: Dictionary) -> void:
 			ship.inv[r] = int(ss.inv[r])
 		if ss.target != null:
 			move_ship(ship, _p(ss.target))
+	animals.load_state(d.get("animals", []))
 	if d.has("trader"):
 		trader.load_state(d.trader)
 	else:

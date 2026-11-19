@@ -24,7 +24,8 @@ ship's panel (it also loads goods from the warehouse). `-- --quickstart` starts 
 Controls: arrow keys / WASD, the window edge or middle mouse to scroll, wheel to zoom, comma / period
 (or the arrow buttons) to rotate, the tent button (or B) to build a storage tent, the
 trail button (or R) to build trails by dragging, the buildings: tent T, main square M,
-storage tent B, lumberjack L, fisherman F, pavilion C, trees G (drag an area), demolish X; the
+storage tent B, lumberjack L, fisherman F, hunter's tent (deer, rabbits and foxes live
+in the forests, eat from the trees and have young), pavilion C, trees G (drag an area), demolish X; the
 pioneers' buildings (clay pit on a clay deposit, brickyard, village school, farm,
 pasture, potato field, weaver's hut) appear in a second toolbar row once the inhabitants are pioneers;
 a farm harvests the wool of the pastures and the potatoes (food) of the potato

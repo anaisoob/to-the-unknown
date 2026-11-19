@@ -11,6 +11,7 @@ var args_clay := false
 var args_textile := false
 var args_clay_left := -1
 var args_trade := false
+var args_hunter := false
 
 
 func _init(view: Main) -> void:
@@ -65,6 +66,8 @@ func autotest(seconds: int) -> void:
 		autotest_clay(wh)
 	if args_textile:
 		autotest_textile(wh)
+	if args_hunter:
+		autotest_hunter(wh)
 	if args_trade:  # sell boards above 10, buy tools below 40 and food below 30
 		var t = main.sim.trader
 		t.set_slot(0, "4", true, 10)
@@ -77,6 +80,13 @@ func autotest(seconds: int) -> void:
 		if i % (60 * main.sim.TICKS_PER_SECOND) == 0:
 			var tents: Array = main.sim.buildings.filter(func(b): return b.kind == "tent")
 			var fishers: Array = main.sim.buildings.filter(func(b): return b.kind == "fisherman")
+			if args_hunter:
+				var count := {}
+				for a in main.sim.animals.list:
+					count[a.type] = int(count.get(a.type, 0)) + 1
+				var h = main.sim.buildings.filter(func(b): return b.kind == "hunter")
+				print("   animals ", count, " hunter ", h.map(func(b): return [b.inv, b.lines.map(func(p): return [p.state, p.get("ends", 0)]), main.sim.tick]),
+						" food in storage ", main.sim.inventory.get("5", 0))
 			if args_trade:
 				var t = main.sim.trader
 				print("   trader ", t.ships.map(func(sh): return [sh.get("state", ""), main.sim.ship_cell(sh)]),
@@ -184,6 +194,29 @@ func autotest_settlers(wh: Dictionary) -> void:
 		print("fisherman at ", best, ", trail ", connect_by_trail(main.occupied[best], wh))
 	else:
 		print("no fisherman spot")
+
+
+## A hunter's tent where most animals are within its range (10), with a trail.
+func autotest_hunter(wh: Dictionary) -> void:
+	main.sim.inventory["4"] = maxi(int(main.sim.inventory.get("4", 0)), 10)  # boards are used up by now
+	var best = null
+	var best_n := -1
+	for dx in range(-16, 17):
+		for dy in range(-16, 17):
+			var o: Vector2i = wh.origin + Vector2i(dx, dy)
+			if not main.can_build("hunter", o):
+				continue
+			var n := 0
+			for a in main.sim.animals.list:
+				if main.sim.rect_distance2(o, Vector2i(2, 2), a.cell) <= 100:
+					n += 1
+			if n > best_n:
+				best_n = n
+				best = o
+	main.sim.pay(main.world.buildings.hunter.costs)
+	main._place("hunter", best)
+	print("hunter at ", best, " animals in range ", best_n, " of ", main.sim.animals.list.size(),
+			", trail ", connect_by_trail(main.occupied[best], wh))
 
 
 ## A farm with two pastures and a weaver near the warehouse (pioneers' textile).
@@ -408,6 +441,7 @@ func run_cmdline(args: Dictionary) -> void:
 	args_clay = args.has("clay")
 	args_textile = args.has("textile")
 	args_trade = args.has("trade")
+	args_hunter = args.has("hunter")
 	args_clay_left = int(args.get("clay-left", "-1"))
 	if args.has("autosave-every"):  # seconds, for testing the autosave
 		main.saves.autosave_seconds = float(args["autosave-every"])

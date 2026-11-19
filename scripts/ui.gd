@@ -77,7 +77,7 @@ func add_toolbar() -> void:
 	pioneer_row = HBoxContainer.new()  # the pioneers' buildings, shown once there are pioneers
 	rows.add_child(pioneer_row)
 	for t in [["warehouse", ""], ["tent", "T"], ["mainsquare", "M"], ["storagetent", "B"],
-			["lumberjack", "L"], ["fisherman", "F"], ["pavilion", "C"], ["signalfire", ""], ["claypit", ""],
+			["lumberjack", "L"], ["fisherman", "F"], ["hunter", ""], ["pavilion", "C"], ["signalfire", ""], ["claypit", ""],
 			["brickyard", ""], ["villageschool", ""], ["farm", ""], ["pasture", ""], ["potatofield", ""], ["weaver", ""]]:
 		var b: Dictionary = main.world.buildings[t[0]]
 		var key: String = " (%s)" % t[1] if t[1] != "" else ""
