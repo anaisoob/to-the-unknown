@@ -28,7 +28,7 @@ func _init(view: Main) -> void:
 
 ## Settlement tiles (constructible or coast) within radius of a rectangle
 ## (get_tiles_in_radius / get_radius_coordinates).
-func range_cells(origin: Vector2i, size: Vector2i, r: int, include_self: bool) -> Dictionary:
+func range_cells(origin: Vector2i, size: Vector2i, r: int, include_self: bool, everywhere := false) -> Dictionary:
 	var out := {}
 	for x in range(origin.x - r, origin.x + size.x + r):
 		for y in range(origin.y - r, origin.y + size.y + r):
@@ -36,7 +36,7 @@ func range_cells(origin: Vector2i, size: Vector2i, r: int, include_self: bool) -
 			var inside := c.x >= origin.x and c.y >= origin.y and c.x < origin.x + size.x and c.y < origin.y + size.y
 			if inside and not include_self:
 				continue
-			if not main.sim.area.has(c) or not (main._land(c) or main._coast(c)):
+			if not everywhere and (not main.sim.area.has(c) or not (main._land(c) or main._coast(c))):
 				continue
 			if main.sim.rect_distance2(origin, size, c) <= r * r:
 				out[c] = true
@@ -169,7 +169,7 @@ func update(origin: Vector2i, rot: int, ok: bool) -> void:
 				_mark(o.sprite, SEE_THROUGH)
 	var r: int = int(d.radius)
 	if ok and r > 0:  # _draw_preview_building_range
-		preview_range = range_cells(origin, size, r, false)
+		preview_range = range_cells(origin, size, r, false, bool(d.get("range_everywhere", false)))
 	# _highlight_related_buildings_in_range (include_self)
 	var related: Array = d.get("related", [])
 	if not related.is_empty():

@@ -349,13 +349,19 @@ func ship_test() -> void:
 		t.set_slot(0, "4", true, 10)   # sell boards above 10
 		t.set_slot(1, "6", false, 40)  # buy tools below 40
 		t.set_slot(2, "7", false, 20)  # buy bricks below 20
+		var fire = nearest_spot("signalfire", best + Vector2i(1, 1), 2)
+		if fire != null:
+			main.sim.pay(main.world.buildings.signalfire.costs)
+			main._place("signalfire", fire)
+			print("signal fire at ", fire)
 		for i in 900 * main.sim.TICKS_PER_SECOND:
 			main.sim.step()
 			if i % (60 * main.sim.TICKS_PER_SECOND) == 0:
 				print("   t=", i / main.sim.TICKS_PER_SECOND, " trader ", t.ships.map(func(sh): return [sh.get("state", ""),
 						main.sim.ship_cell(sh)]), " gold ", main.sim.gold, " boards ", main.sim.inventory.get("4", 0),
 						" tools ", main.sim.inventory.get("6", 0), " bricks ", main.sim.inventory.get("7", 0))
-		print("trade: income ", t.income, " expenses ", t.expenses, " history ", t.history)
+		print("trade: income ", t.income, " expenses ", t.expenses, " lured by the signal fire ", t.lured,
+				" history ", t.history)
 	main.ui.select(ship)
 	main.camera.position = main.to_screen(Vector2(best))
 	if lone_tent != null:

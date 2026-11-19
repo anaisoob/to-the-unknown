@@ -1255,7 +1255,8 @@ func show_range(o) -> void:
 					for c in sim.cells_of(f):
 						range_cells[c] = true
 		elif r > 0:
-			range_cells = hints.range_cells(o.origin, sim.size_of(o), r, false)
+			range_cells = hints.range_cells(o.origin, sim.size_of(o), r, false,
+					bool(world.buildings[o.kind].get("range_everywhere", false)))
 			for c in range_cells:
 				var on = occupied.get(c)
 				if on != null and not is_same(on, o) and not range_tinted.has(on.sprite):

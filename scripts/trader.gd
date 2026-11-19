@@ -23,6 +23,7 @@ var rng := RandomNumberGenerator.new()  # own stream: the trader does not shift 
 var ships: Array = []              # ship dictionaries like the player's, "trader": true
 var slots: Array = []              # null or {"res": String, "selling": bool, "limit": int}
 var allured := {}                  # ship id -> true: just came for a signal fire
+var lured := 0                    # how often a signal fire called a ship (tests)
 var income := 0                    # total_income / total_expenses of the trade post
 var expenses := 0
 var history: Array = []            # [tick, res, amount (+ bought / - sold), gold]
@@ -128,6 +129,7 @@ func _look_for_signal_fire(ship: Dictionary, walk_id: int) -> void:
 			var fr: int = int(sim.data(f).radius)
 			if wh != null and sim.rects_distance2(wh, f) <= fr * fr:
 				allured[ship.id] = true
+				lured += 1
 				sim.add_call(func(): allured.erase(ship.id), SIGNAL_FIRE_FORGET * sim.TICKS_PER_SECOND)
 				send_to_warehouse(ship, wh)
 				return

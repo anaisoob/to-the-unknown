@@ -43,6 +43,7 @@ BUILDINGS = {
 	'pasture': 'fields/pasture.yaml',
 	'potatofield': 'fields/potatofield.yaml',
 	'weaver': 'weaverstent.yaml',
+	'signalfire': 'signalfire.yaml',
 	'ruin': 'ruinedtent.yaml',
 }
 # the storage tent is drawn with its HD re-render (see storagetent.yaml), not the old image
@@ -156,6 +157,8 @@ def building_data(data, res, units, kinds=None):
 		'field': data['baseclass'] == 'nature.Field',
 		'fields_only': data['baseclass'] == 'production.Farm',  # Farm.get_providers
 		'status_icons': data.get('show_status_icons', True),
+		# SelectableBuildingComponent: the range covers the sea too (signal fire)
+		'range_everywhere': not comp.get('SelectableComponent', {}).get('range_applies_only_on_island', True),
 		'inhabitants': data.get('inhabitants', 0),
 		'name': display_name(data['name']),
 		'tooltip': display_name(data.get('tooltip_text')),  # build menu: "{building}: {description}"

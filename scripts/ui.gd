@@ -77,7 +77,7 @@ func add_toolbar() -> void:
 	pioneer_row = HBoxContainer.new()  # the pioneers' buildings, shown once there are pioneers
 	rows.add_child(pioneer_row)
 	for t in [["warehouse", ""], ["tent", "T"], ["mainsquare", "M"], ["storagetent", "B"],
-			["lumberjack", "L"], ["fisherman", "F"], ["pavilion", "C"], ["claypit", ""],
+			["lumberjack", "L"], ["fisherman", "F"], ["pavilion", "C"], ["signalfire", ""], ["claypit", ""],
 			["brickyard", ""], ["villageschool", ""], ["farm", ""], ["pasture", ""], ["potatofield", ""], ["weaver", ""]]:
 		var b: Dictionary = main.world.buildings[t[0]]
 		var key: String = " (%s)" % t[1] if t[1] != "" else ""
@@ -89,15 +89,6 @@ func add_toolbar() -> void:
 	row.add_child(tool_button("tree", tooltip("Trees (G)", main.world.buildings.tree.tooltip + " Drag for an area.",
 			cost_text(main.world.buildings.tree.costs) + " each"), atlas_icon(tree_set.idle_full["45"].frames[0])))
 	row.add_child(tool_button("demolish", "Demolish (X)", atlas_icon(main.world.icons.demolish)))
-	for step in [1, -1]:
-		var b := Button.new()
-		b.text = "⟲" if step == 1 else "⟳"
-		b.tooltip_text = ("Rotate left (,)" if step == 1 else "Rotate right (.)") + "\nSide mouse buttons too; while placing they turn the building"
-		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(40, 56)
-		b.add_theme_font_size_override("font_size", 24)
-		b.pressed.connect(main.rotate_view.bind(step))
-		row.add_child(b)
 	# top right: the top bar, the minimap under it
 	right_column = VBoxContainer.new()
 	right_column.anchor_left = 1.0
@@ -110,6 +101,19 @@ func add_toolbar() -> void:
 	layer.add_child(right_column)
 	add_hud(right_column)
 	add_minimap(right_column)
+	# the rotate buttons by the minimap, as in UH's minimap.xml
+	var turn := HBoxContainer.new()
+	turn.size_flags_horizontal = Control.SIZE_SHRINK_END
+	right_column.add_child(turn)
+	for step in [1, -1]:
+		var b := Button.new()
+		b.text = "⟲" if step == 1 else "⟳"
+		b.tooltip_text = ("Rotate left (,)" if step == 1 else "Rotate right (.)") + "\nSide mouse buttons too; while placing they turn the building"
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(40, 36)
+		b.add_theme_font_size_override("font_size", 20)
+		b.pressed.connect(main.rotate_view.bind(step))
+		turn.add_child(b)
 	add_info_panel(layer)
 	message_box = VBoxContainer.new()
 	message_box.add_theme_constant_override("separation", 6)
