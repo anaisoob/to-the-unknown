@@ -9,6 +9,7 @@ var main: Main  # the view this belongs to
 const SAVE_PATH := "user://quicksave.json"
 const SAVE_VERSION := 1
 const AUTOSAVE_DIR := "user://autosave"
+const SAVE_DIR := "user://saves"      # games saved with a name (pause menu)
 const AUTOSAVE_MAX_COUNT := 10
 
 var autosave_seconds := 10.0 * 60  # real time, as UH's ExtScheduler; --autosave-every=S
@@ -18,6 +19,34 @@ var _autosave_failure_reported := false
 
 func _init(view: Main) -> void:
 	main = view
+
+
+## SavegameManager.get_saves: every saved game, newest first, as
+## {"path", "name", "time" (unix seconds)}.
+static func list_saves() -> Array:
+	var out := []
+	if FileAccess.file_exists(SAVE_PATH):
+		out.append({"path": SAVE_PATH, "name": "Quicksave",
+			"time": FileAccess.get_modified_time(SAVE_PATH)})
+	for dir in [AUTOSAVE_DIR, SAVE_DIR]:
+		if not DirAccess.dir_exists_absolute(dir):
+			continue
+		for f in DirAccess.get_files_at(dir):
+			if not f.ends_with(".json"):
+				continue
+			var path: String = dir.path_join(f)
+			var name := f.get_basename()
+			if dir == AUTOSAVE_DIR:
+				name = "Autosave"
+			out.append({"path": path, "name": name, "time": FileAccess.get_modified_time(path)})
+	out.sort_custom(func(a, b): return int(a.time) > int(b.time))
+	return out
+
+
+## SavegameManager.get_newest_save: what "Continue" loads, or "".
+static func newest_save() -> String:
+	var saves := list_saves()
+	return "" if saves.is_empty() else saves[0].path
 
 
 ## Called every frame with the real time passed.
@@ -57,7 +86,7 @@ func save_game(path: String, message := "QUICKSAVE") -> bool:
 		"version": SAVE_VERSION, "map": main.world.map, "sim": main.sim.save_state(), "objects": objs,
 		"roads": main.roads.keys().map(func(p): return [p.x, p.y]),
 		"view": {"rot": main.view_rot, "camera": [main.to_tile(main.camera.position).x, main.to_tile(main.camera.position).y],
-			"zoom": main.camera.zoom.x, "speed": main.tick_rate, "next_id": main.next_id,
+			"zoom": main.camera.zoom.x, "speed": main.pause_menu.speed_before() if main.pause_menu.is_open() else main.tick_rate, "next_id": main.next_id,
 			"rng": str(main.view_rng.state)},
 	}
 	var f := FileAccess.open(path, FileAccess.WRITE)

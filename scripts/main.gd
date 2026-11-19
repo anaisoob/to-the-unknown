@@ -9,6 +9,7 @@ const SaveGame := preload("res://scripts/savegame.gd")
 const Cmdline := preload("res://scripts/cmdline.gd")
 const Deposits := preload("res://scripts/deposits.gd")
 const BuildHints := preload("res://scripts/buildhints.gd")
+const PauseMenu := preload("res://scripts/pausemenu.gd")
 
 const AUTOSCROLL_WIDTH := 10.0  # VIEW.AUTOSCROLL_WIDTH
 static var pending_load := ""  # set before reloading the scene to load a game
@@ -80,6 +81,7 @@ var saves: SaveGame
 var cmd: Cmdline
 var deposits: Deposits
 var hints: BuildHints
+var pause_menu: PauseMenu
 
 
 func to_screen(p: Vector2) -> Vector2:
@@ -120,6 +122,7 @@ func _ready() -> void:
 	cmd = Cmdline.new(self)
 	deposits = Deposits.new(self)
 	hints = BuildHints.new(self)
+	pause_menu = PauseMenu.new(self)
 	var text := FileAccess.get_file_as_string("res://gen/world.json")
 	world = JSON.parse_string(text)
 	for i in int(world.pages):
@@ -1063,6 +1066,10 @@ func _edge_scroll() -> Vector2:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if pause_menu.is_open():  # the game waits; Esc goes back to it
+		if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+			pause_menu.close()
+		return
 	if event is InputEventMouseButton:
 		if event.pressed:
 			match event.button_index:
@@ -1123,9 +1130,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		_update_ghost()
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
-			KEY_ESCAPE:
-				stop_building()
-				ui.select(null)
+			KEY_ESCAPE:  # cancel the tool or the selection first, else the pause menu
+				if build_type != "" or selected != null:
+					stop_building()
+					ui.select(null)
+				else:
+					pause_menu.open()
 			KEY_F5:
 				saves.save_game(saves.SAVE_PATH)
 			KEY_F9:

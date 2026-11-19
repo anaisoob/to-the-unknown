@@ -14,6 +14,7 @@ Usage: uv run --no-project --with pillow --with pyyaml python tools/convert_uh.p
 
 import json
 import re
+import shutil
 import sqlite3
 import sys
 from pathlib import Path
@@ -68,7 +69,7 @@ STATUS_ICONS = {
 MESSAGES = ('NEW_WORLD', 'SETTLER_LEVEL_UP', 'SETTLERS_MOVED_OUT', 'NO_MAIN_SQUARE_IN_RANGE',
             'MAX_TIER_REACHED', 'QUICKSAVE', 'NEED_MORE_RES', 'MOVE_INVALID_LOCATION',
             'FIELD_NEEDS_FARM', 'MINE_EMPTY', 'WAREHOUSE_NOT_TEARABLE', 'DRAG_ROADS_HINT',
-            'AUTOSAVE')
+            'AUTOSAVE', 'SAVED_GAME')
 TIERS = ('TIER.SAILORS', 'TIER.PIONEERS')  # the tiers ported so far (0, 1)
 # nature objects: name -> (yaml file, action used on a new map)
 NATURE = {
@@ -470,6 +471,16 @@ def main():
 		'trail_tooltip': display_name(yaml.safe_load((objects / 'buildings/trail.yaml').read_text())['tooltip_text']),
 	}
 	(out / 'world.json').write_text(json.dumps(world, separators=(',', ':')))
+
+	# the main menu (horizons/gui/gui.py MainMenu, mainmenu.xml): backgrounds, panel, logo
+	# and the Linux Libertine fonts (OFL, see the UH doc/LICENSE)
+	menu = out / 'menu'
+	menu.mkdir(exist_ok=True)
+	for src in sorted((uh / 'content/gui/images/background/mainmenu').glob('bg_*.png')) + [
+			uh / 'content/gui/images/background/mainmenu/menu_panel.png', uh / 'content/gfx/ttu.png',
+			uh / 'content/fonts/LinLibertine.ttf', uh / 'content/fonts/LinLibertineC.ttf',
+			uh / 'content/fonts/LinLibertineI.ttf']:
+		shutil.copyfile(src, menu / src.name)
 	print(f'{len(ground)} ground tiles, {len(tiles)} tile animations, '
 	      f'{len(sea)} sea blocks, {len(packer.pages)} atlas pages')
 

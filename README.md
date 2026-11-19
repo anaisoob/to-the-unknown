@@ -11,6 +11,12 @@ inhabitants, ruins), the main square, the fisherman with his boat, and the colle
     godot --headless --path . --import   # after converting
     godot --path .
 
+The game opens with the main menu (as UH's): Continue (the newest saved game),
+Singleplayer (a new game), Load game, Quit. In the game Esc cancels the tool or the
+selection, then opens the pause menu: Return to game, Save game (with a name), Load
+game, Cancel game (asks whether to save first; that save is what Continue loads).
+Any `-- --option` skips the menu (tests and previews).
+
 The game starts with the ship and its goods: sail to the coast (select the ship, right
 click on the sea) and build the warehouse from it (W), then unload the goods in the
 ship's panel (it also loads goods from the warehouse). `-- --quickstart` starts with the warehouse instead.

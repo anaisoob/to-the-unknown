@@ -1,0 +1,181 @@
+extends Control
+## The main menu (horizons/gui/gui.py MainMenu, mainmenu.xml): a background picture covering
+## the window, a dark panel at the left edge with the logo and a column of entries,
+## "Change Background" and the name at the bottom. Entries not ported yet (multiplayer,
+## editor, settings, help, credits) are left out.
+
+const Dialogs := preload("res://scripts/dialogs.gd")
+const SaveGame := preload("res://scripts/savegame.gd")
+const Main := preload("res://scripts/main.gd")
+const GAME_SCENE := "res://scenes/main.tscn"
+const SETTINGS := "user://settings.cfg"
+
+const PANEL_WIDTH := 620
+const LEFT := 48             # left edge of the entries' text
+const ENTRY_SIZE := Vector2(320, 48)
+const ENTRY_SPACING := 4
+const ENTRY_MARGIN := 20
+const LOGO_MAX_HEIGHT := 230
+const SMALL_COLOR := Color8(190, 180, 160)          # mainmenu_small
+const CHANGE_HOVER := Color8(255, 255, 255, 40)
+
+var backgrounds: Array = []  # the bg_*.png pictures, the shown one first
+var picture: TextureRect
+var panel: TextureRect
+var logo: TextureRect
+var entries: Array = []      # [Button, visible]
+var version: Label
+var change: Button
+
+
+func _ready() -> void:
+	# the headless tests and previews go straight into the game with their options
+	var args := Array(OS.get_cmdline_user_args())
+	if not args.is_empty() and not args.any(func(a): return a.begins_with("--menushot")):
+		get_tree().change_scene_to_file.call_deferred(GAME_SCENE)
+		return
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	var black := ColorRect.new()
+	black.color = Color.BLACK
+	black.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(black)
+	picture = TextureRect.new()
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED  # Background._cover_window
+	picture.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(picture)
+	panel = TextureRect.new()
+	panel.texture = load("res://gen/menu/menu_panel.png")
+	panel.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	panel.stretch_mode = TextureRect.STRETCH_SCALE
+	add_child(panel)
+	logo = TextureRect.new()
+	logo.texture = load("res://gen/menu/ttu.png")
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	add_child(logo)
+	for e in [["Continue", _continue], ["Singleplayer", _new_game], ["Load game", _load],
+			["Quit", _quit]]:
+		var b := Dialogs.entry(e[0], 28)
+		b.custom_minimum_size = ENTRY_SIZE
+		b.size = ENTRY_SIZE
+		b.pressed.connect(e[1])
+		add_child(b)
+		entries.append(b)
+	version = Label.new()
+	version.text = "To The Unknown"
+	version.add_theme_font_override("font", load("res://gen/menu/LinLibertineI.ttf"))
+	version.add_theme_font_size_override("font_size", 15)
+	version.add_theme_color_override("font_color", SMALL_COLOR)
+	add_child(version)
+	change = Button.new()
+	change.text = "Change Background"
+	change.focus_mode = Control.FOCUS_NONE
+	change.add_theme_font_override("font", load("res://gen/menu/LinLibertineI.ttf"))
+	change.add_theme_font_size_override("font_size", 15)
+	for state in ["font_color", "font_hover_color", "font_pressed_color"]:
+		change.add_theme_color_override(state, SMALL_COLOR)
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0, 0, 0, 0)
+	normal.content_margin_left = 6
+	normal.content_margin_right = 6
+	normal.content_margin_top = 2
+	normal.content_margin_bottom = 2
+	var hover := normal.duplicate()
+	hover.bg_color = CHANGE_HOVER
+	change.add_theme_stylebox_override("normal", normal)
+	change.add_theme_stylebox_override("hover", hover)
+	change.add_theme_stylebox_override("pressed", hover)
+	change.pressed.connect(rotate_background)
+	add_child(change)
+	_load_backgrounds()
+	get_viewport().size_changed.connect(_layout)
+	_layout()
+	for a in args:
+		if a.begins_with("--menushot="):
+			_shot(a.trim_prefix("--menushot="))
+
+
+## Background: the pictures in order, the last session's first (LatestBackground).
+func _load_backgrounds() -> void:
+	var dir := "res://gen/menu"
+	for f in DirAccess.get_files_at(dir):
+		if f.begins_with("bg_") and f.ends_with(".png"):
+			backgrounds.append(dir.path_join(f))
+	backgrounds.sort()
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS)
+	var latest: String = cfg.get_value("menu", "background", "res://gen/menu/bg_2.png")  # DEFAULT_IMAGE
+	while backgrounds.has(latest) and backgrounds[0] != latest:
+		backgrounds.push_back(backgrounds.pop_front())
+	picture.texture = load(backgrounds[0])
+
+
+## "Change Background": the next picture, remembered for the next start.
+func rotate_background() -> void:
+	backgrounds.push_back(backgrounds.pop_front())
+	picture.texture = load(backgrounds[0])
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS)
+	cfg.set_value("menu", "background", backgrounds[0])
+	cfg.save(SETTINGS)
+
+
+## MainMenu._layout for the current window size.
+func _layout() -> void:
+	var size := get_viewport_rect().size
+	panel.position = Vector2.ZERO
+	panel.size = Vector2(minf(PANEL_WIDTH, size.x), size.y)
+	entries[0].visible = SaveGame.newest_save() != ""  # "Continue" only with a save
+	var shown: Array = entries.filter(func(b): return b.visible)
+	var entries_height := shown.size() * (ENTRY_SIZE.y + ENTRY_SPACING)
+	var top := maxf(16, size.y / 16)
+	var tex_size: Vector2 = logo.texture.get_size()
+	var logo_height := maxf(0, minf(minf(LOGO_MAX_HEIGHT, tex_size.y), size.y - entries_height - 140 - top))
+	logo.size = Vector2(tex_size.x * logo_height / tex_size.y, logo_height)
+	logo.position = Vector2(LEFT - ENTRY_MARGIN + (ENTRY_SIZE.x - logo.size.x) / 2, top)
+	logo.visible = logo_height >= 60
+	var y := top + logo_height + 32
+	for b in shown:
+		b.position = Vector2(LEFT - ENTRY_MARGIN, y)
+		y += ENTRY_SIZE.y + ENTRY_SPACING
+	version.position = Vector2(LEFT, size.y - version.get_combined_minimum_size().y - 18)
+	change.position = Vector2(LEFT - 6, version.position.y - change.get_combined_minimum_size().y - 4)
+
+
+func _continue() -> void:
+	var path := SaveGame.newest_save()
+	if path != "":
+		_start(path)
+
+
+func _new_game() -> void:
+	_start("")
+
+
+func _load() -> void:
+	Dialogs.load_game(self, _start)
+
+
+## The game scene; with a path, it loads that game (main.gd pending_load).
+func _start(path: String) -> void:
+	Main.pending_load = path
+	get_tree().change_scene_to_file(GAME_SCENE)
+
+
+func _quit() -> void:
+	Dialogs.confirm(self, "Quit Game", "Are you sure you want to quit To The Unknown?",
+			func(): get_tree().quit())
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		_quit()  # MainMenu.on_escape
+
+
+func _shot(path: String) -> void:
+	for i in 5:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(path)
+	get_tree().quit()
