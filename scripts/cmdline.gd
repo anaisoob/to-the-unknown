@@ -366,12 +366,21 @@ func run_cmdline(args: Dictionary) -> void:
 		report(int(args.report))
 	if args.has("select"):  # e.g. --select=warehouse, the first building of that kind
 		main.ui.select(main.objects.filter(func(o): return o.kind == args.select)[0])
-	if args.has("ghost"):
-		var o := point(args.ghost)
-		main.start_building("storagetent")
-		main.ghost.position = main.to_screen(main._middle("storagetent", o))
-		main.ghost.modulate = main.OK_TINT if main.can_build("storagetent", o) else main.BAD_TINT
+	if args.has("ghost"):  # --ghost=x,y (a storage tent) or kind@x,y: the build preview there
+		var parts: PackedStringArray = args.ghost.split("@")
+		var kind := parts[0] if parts.size() > 1 else "storagetent"
+		var o := point(parts[-1])
+		main.start_building(kind)
+		main.build_rot = 45
+		var rot := main.placing_rotation(kind, o)
+		var ok := main.can_build(kind, o, rot)
+		if main.ghost:
+			main._set_sprite_image(main.ghost, main.world.buildings[kind].rotations[str(main.image_rotation(rot))])
+			main.ghost.position = main.to_screen(main._middle(kind, o, rot))
+			main.ghost.modulate = main.OK_TINT if ok else main.BAD_TINT
+		main.hints.update(o, rot, ok)
 		main.set_process_unhandled_input(false)
+		main.set_process(false)  # the mouse would move the preview
 	if args.has("shot"):
 		for i in 10:
 			await main.get_tree().process_frame

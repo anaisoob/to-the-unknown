@@ -394,6 +394,14 @@ def main():
 	for b in buildings.values():
 		if b['storage'] == 'settlement':
 			b['capacity'] = capacity.get(building_ids[b['id'].removeprefix('BUILDINGS.')], 0)
+	# related_buildings (game.sql): tree for the lumberjack, pasture for the farm, ...; the
+	# build tool shows their ranges and highlights them in range (only ported kinds)
+	kind_of = {building_ids[b['id'].removeprefix('BUILDINGS.')]: k for k, b in buildings.items()}
+	for b in buildings.values():
+		b['related'] = []
+	for owner, related in re.findall(r'INSERT INTO "related_buildings" VALUES\(\s*(\d+),\s*(\d+),', game):
+		if int(owner) in kind_of and int(related) in kind_of:
+			buildings[kind_of[int(owner)]]['related'].append(kind_of[int(related)])
 
 	road = {a: {r: still(uh, f, packer) for r, f in rots.items()}
 	        for a, rots in actionsets[ROAD_SET].items()}

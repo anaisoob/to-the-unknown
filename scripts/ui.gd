@@ -82,7 +82,7 @@ func add_toolbar() -> void:
 	for step in [1, -1]:
 		var b := Button.new()
 		b.text = "⟲" if step == 1 else "⟳"
-		b.tooltip_text = ("Rotate left (,)" if step == 1 else "Rotate right (.)") + "\nWhile placing, the keys turn the building"
+		b.tooltip_text = ("Rotate left (,)" if step == 1 else "Rotate right (.)") + "\nSide mouse buttons too; while placing they turn the building"
 		b.focus_mode = Control.FOCUS_NONE
 		b.custom_minimum_size = Vector2(40, 56)
 		b.add_theme_font_size_override("font_size", 24)

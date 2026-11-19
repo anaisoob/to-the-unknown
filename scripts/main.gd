@@ -8,6 +8,7 @@ const Ships := preload("res://scripts/ships.gd")
 const SaveGame := preload("res://scripts/savegame.gd")
 const Cmdline := preload("res://scripts/cmdline.gd")
 const Deposits := preload("res://scripts/deposits.gd")
+const BuildHints := preload("res://scripts/buildhints.gd")
 
 const AUTOSCROLL_WIDTH := 10.0  # VIEW.AUTOSCROLL_WIDTH
 static var pending_load := ""  # set before reloading the scene to load a game
@@ -77,6 +78,7 @@ var ships: Ships
 var saves: SaveGame
 var cmd: Cmdline
 var deposits: Deposits
+var hints: BuildHints
 
 
 func to_screen(p: Vector2) -> Vector2:
@@ -116,6 +118,7 @@ func _ready() -> void:
 	saves = SaveGame.new(self)
 	cmd = Cmdline.new(self)
 	deposits = Deposits.new(self)
+	hints = BuildHints.new(self)
 	var text := FileAccess.get_file_as_string("res://gen/world.json")
 	world = JSON.parse_string(text)
 	for i in int(world.pages):
@@ -815,6 +818,14 @@ func _draw_preview() -> void:
 
 # --- building tools ------------------------------------------------------------------
 
+## IngameGui.rotate: while placing, the building turns, otherwise the view.
+func _rotate(clockwise: bool) -> void:
+	if ghost:
+		_rotate_building(270 if clockwise else 90)
+	else:
+		rotate_view(-1 if clockwise else 1)
+
+
 ## BuildingTool.rotate_left (90) / rotate_right (270).
 func _rotate_building(degrees: int) -> void:
 	build_rot = (build_rot + degrees) % 360
@@ -870,7 +881,7 @@ func start_building(kind: String) -> void:
 		ui.buttons[k].set_pressed_no_signal(k == kind)
 	if kind not in ["trail", "demolish", "tree"]:
 		ghost = _new_ghost(kind)
-	area_layer.queue_redraw()
+	hints.start(kind)
 	_update_ghost()
 
 
@@ -884,8 +895,8 @@ func stop_building() -> void:
 	if ghost:
 		ghost.queue_free()
 		ghost = null
+	hints.stop()
 	preview.queue_redraw()
-	area_layer.queue_redraw()
 
 
 func _update_ghost() -> void:
@@ -904,7 +915,9 @@ func _update_ghost() -> void:
 	var rot := placing_rotation(build_type, origin)
 	_set_sprite_image(ghost, world.buildings[build_type].rotations[str(image_rotation(rot))])
 	ghost.position = to_screen(_middle(build_type, origin, rot))
-	ghost.modulate = OK_TINT if can_build(build_type, origin, rot) else BAD_TINT
+	var ok := can_build(build_type, origin, rot)
+	ghost.modulate = OK_TINT if ok else BAD_TINT
+	hints.update(origin, rot, ok)
 	if ghost.get_meta("origin", Vector2i(-99999, 0)) != origin:
 		ghost.set_meta("origin", origin)
 		area_layer.queue_redraw()
@@ -917,6 +930,7 @@ func _finish_road() -> void:
 			_place_road(p)
 	road_start = null
 	road_path = []
+	hints.refresh()
 	preview.queue_redraw()
 
 
@@ -941,6 +955,11 @@ func _toggle(kind: String) -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_MIDDLE:
 		dragging = event.pressed
+	elif event is InputEventMouseButton and event.pressed and \
+			event.button_index in [MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2]:
+		# NavigationTool: the side buttons rotate like comma (X1) and period (X2)
+		_rotate(event.button_index == MOUSE_BUTTON_XBUTTON2)
+		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion and dragging:
 		if not Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE):
 			dragging = false  # the release happened outside the window
@@ -1009,6 +1028,7 @@ func _unhandled_input(event: InputEvent) -> void:
 							else:
 								sim.pay(world.buildings[build_type].costs)
 								_place(build_type, origin, rot)
+								hints.refresh()
 							_update_ghost()
 				MOUSE_BUTTON_RIGHT:
 					if build_type == "" and selected != null and selected.has("ticks"):
@@ -1023,6 +1043,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_LEFT and tree_start != null:
 			_plant_trees(tree_start, _tile_under_mouse())
 			tree_start = null
+			hints.refresh()
 			preview.queue_redraw()
 	elif event is InputEventMouseMotion:
 		_update_ghost()
@@ -1063,16 +1084,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				_change_speed(1)
 			KEY_MINUS, KEY_KP_SUBTRACT:
 				_change_speed(-1)
-			KEY_COMMA:  # IngameGui.rotate: while placing, the building turns
-				if ghost:
-					_rotate_building(90)
-				else:
-					rotate_view(1)
+			KEY_COMMA:
+				_rotate(false)
 			KEY_PERIOD:
-				if ghost:
-					_rotate_building(270)
-				else:
-					rotate_view(-1)
+				_rotate(true)
 
 
 func _process(delta: float) -> void:
@@ -1169,39 +1184,11 @@ func _update_units() -> void:
 		_set_sprite_image(sprite, frame_at(anim, now if moving else 0))
 
 
-## Outline of a set of cells (the settlement, a building's range).
-func _outline(ci: CanvasItem, cells: Dictionary, color: Color, width: float) -> void:
-	var corners := [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.5), Vector2(-0.5, 0.5)]
-	var sides := [[Vector2i(0, -1), 0, 1], [Vector2i(1, 0), 1, 2], [Vector2i(0, 1), 2, 3], [Vector2i(-1, 0), 3, 0]]
-	for p in cells:
-		for s in sides:
-			if not cells.has(p + s[0]):
-				var a: Vector2 = Vector2(p) + corners[s[1]]
-				var b: Vector2 = Vector2(p) + corners[s[2]]
-				ci.draw_line(to_screen(a), to_screen(b), color, width)
-
-
 func _draw_area() -> void:
-	if build_type == "":
-		return
-	_outline(area_layer, sim.area, Color(1, 1, 1, 0.55), 2.0)
-	if ghost and build_type in ["lumberjack", "fisherman", "tent", "farm", "weaver", "brickyard"]:
-		var origin: Vector2i = ghost.get_meta("origin", Vector2i.ZERO)
-		var r: int = int(world.buildings[build_type].radius)
-		var size := _size(build_type, placing_rotation(build_type, origin))
-		var cells := {}
-		for x in range(origin.x - r, origin.x + size.x + r):
-			for y in range(origin.y - r, origin.y + size.y + r):
-				if sim.rect_distance2(origin, size, Vector2i(x, y)) <= r * r:
-					cells[Vector2i(x, y)] = true
-		_outline(area_layer, cells, Color(1.0, 0.9, 0.4, 0.8), 2.0)
+	hints.draw(area_layer)
 
 
 # --- the range of the selected building (UH SelectableBuildingComponent) -------------------
-
-const RANGE_COLOR := Color(1.0, 1.0, 0.125, 0.4)   # selection_color (255, 255, 32, 192)
-const RANGE_TINT := Color(1.0, 1.0, 0.45)          # the same on the objects in range
-
 
 ## Settlement tiles (constructible or coast) within the radius, not the building itself,
 ## and the objects on them; a fisherman shows its fish grounds only (SelectableFisherComponent).
@@ -1213,33 +1200,24 @@ func show_range(o) -> void:
 	range_cells.clear()
 	if o != null and not o.has("ticks") and world.buildings.has(o.kind):
 		var r: int = int(world.buildings[o.kind].radius)
-		var size := _size(o.kind, o.rot)
-		var own := {}
-		for c in _footprint(o.kind, o.origin, o.rot):
-			own[c] = true
 		if o.kind == "fisherman":
 			for f in sim.buildings:
 				if f.kind == "fishdeposit" and sim.rects_distance2(o, f) <= r * r:
 					for c in sim.cells_of(f):
 						range_cells[c] = true
 		elif r > 0:
-			for x in range(o.origin.x - r, o.origin.x + size.x + r):
-				for y in range(o.origin.y - r, o.origin.y + size.y + r):
-					var c := Vector2i(x, y)
-					if own.has(c) or not sim.area.has(c) or not (_land(c) or _coast(c)):
-						continue
-					if sim.rect_distance2(o.origin, size, c) <= r * r:
-						range_cells[c] = true
-						var on = occupied.get(c)
-						if on != null and not is_same(on, o) and not range_tinted.has(on.sprite):
-							on.sprite.modulate = RANGE_TINT
-							range_tinted.append(on.sprite)
+			range_cells = hints.range_cells(o.origin, sim.size_of(o), r, false)
+			for c in range_cells:
+				var on = occupied.get(c)
+				if on != null and not is_same(on, o) and not range_tinted.has(on.sprite):
+					on.sprite.modulate = hints.RANGE_TINT
+					range_tinted.append(on.sprite)
 	range_layer.queue_redraw()
 
 
 func _draw_range() -> void:
 	for c in range_cells:
-		_draw_tile(range_layer, c, RANGE_COLOR)
+		_draw_tile(range_layer, c, hints.RANGE_COLOR)
 
 
 # --- demolish -------------------------------------------------------------------------------
