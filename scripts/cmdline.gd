@@ -1,0 +1,332 @@
+extends RefCounted
+## Command line options for previews and the headless tests (--autotest, --shiptest, ...).
+
+const Main := preload("res://scripts/main.gd")
+
+var main: Main  # the view this belongs to
+
+var args_pavilion := false
+var lone_tent = null  # autotest
+var args_clay := false
+
+
+func _init(view: Main) -> void:
+	main = view
+
+
+func cmdline() -> Dictionary:
+	var args := {}
+	for a in OS.get_cmdline_user_args():
+		var kv: PackedStringArray = a.trim_prefix("--").split("=", true, 1)
+		args[kv[0]] = kv[1] if kv.size() > 1 else ""
+	return args
+
+
+static func point(s: String) -> Vector2i:
+	var p := s.split(",")
+	return Vector2i(int(p[0]), int(p[1]))
+
+
+## Builds a lumberjack near the warehouse, a trail between them, runs the simulation
+## for the given number of seconds and prints what happened.
+func autotest(seconds: int) -> void:
+	var wh: Dictionary = main.sim.buildings.filter(func(b): return b.kind == "warehouse")[0]
+	var best = null
+	var best_trees := 0
+	for dx in range(-12, 13):
+		for dy in range(-12, 13):
+			var o: Vector2i = wh.origin + Vector2i(dx, dy)
+			if absi(dx) < 5 and absi(dy) < 5 or not main.can_build("lumberjack", o):
+				continue
+			var n := 0
+			for t in main.trees_at:
+				if main.sim.rect_distance2(o, Vector2i(2, 2), t) <= 9:
+					n += 1
+			if n > best_trees:
+				best_trees = n
+				best = o
+	main.sim.pay(main.world.buildings.lumberjack.costs)
+	main._place("lumberjack", best)
+	var lj: Dictionary = main.occupied[best]
+	var path := []
+	for a in neighbours(lj):
+		for b in neighbours(wh):
+			var p := main.road_path_between(a, b)
+			if not p.is_empty() and (path.is_empty() or p.size() < path.size()):
+				path = p
+	main.road_path = path
+	main._finish_road()
+	print("lumberjack at ", best, " trees in range ", best_trees, ", trail ", path.size(), " tiles")
+	autotest_settlers(wh)
+	if args_clay:
+		autotest_clay(wh)
+	print("start: gold ", main.sim.gold, " boards ", main.sim.inventory.get("4", 0))
+	for i in seconds * main.sim.TICKS_PER_SECOND:
+		main.sim.step()
+		if i % (60 * main.sim.TICKS_PER_SECOND) == 0:
+			var tents: Array = main.sim.buildings.filter(func(b): return b.kind == "tent")
+			var fishers: Array = main.sim.buildings.filter(func(b): return b.kind == "fisherman")
+			if args_clay:
+				var pit = main.sim.buildings.filter(func(b): return b.kind == "claypit")
+				var yard = main.sim.buildings.filter(func(b): return b.kind == "brickyard")
+				print("   clay pit ", pit.map(func(b): return b.inv), " brickyard ", yard.map(func(b): return b.inv),
+						" bricks in storage ", main.sim.inventory.get("7", 0))
+				if int(main.sim.inventory.get("7", 0)) >= 4 and main.sim.buildings.filter(func(b): return b.kind == "villageschool").is_empty():
+					var spot = nearest_spot("villageschool", main.sim.buildings.filter(func(b): return b.kind == "mainsquare")[0].origin)
+					if spot != null:
+						main.sim.pay(main.world.buildings.villageschool.costs)
+						main._place("villageschool", spot)
+						print("   school at ", spot)
+			print("t=", i / main.sim.TICKS_PER_SECOND, "s gold ", main.sim.gold, " boards ", main.sim.inventory.get("4", 0),
+					" food ", main.sim.inventory.get("5", 0), " people ", main.sim.inhabitants(),
+					" happiness ", tents.map(func(b): return "%d L%d f%d" % [main.sim.happiness(b), b.level, int(b.inv.get("11", 0))]),
+					" fisher ", fishers.map(func(b): return b.inv))
+	print("end: gold ", main.sim.gold, " boards ", main.sim.inventory.get("4", 0), " lumberjack ", lj.inv)
+	main.camera.position = main.to_screen(Vector2(best))
+
+
+func connect_by_trail(a: Dictionary, b: Dictionary) -> int:
+	var path := []
+	for x in neighbours(a):
+		for y in neighbours(b):
+			var p := main.road_path_between(x, y)
+			if not p.is_empty() and (path.is_empty() or p.size() < path.size()):
+				path = p
+	main.road_path = path
+	main._finish_road()
+	return path.size()
+
+
+func nearest_spot(kind: String, near: Vector2i, min_r := 0) -> Variant:
+	for r in range(min_r, 25):
+		for dx in range(-r, r + 1):
+			for dy in range(-r, r + 1):
+				var o := near + Vector2i(dx, dy)
+				if maxi(absi(dx), absi(dy)) == r and main.can_build(kind, o):
+					return o
+	return null
+
+
+func autotest_settlers(wh: Dictionary) -> void:
+	var sq = nearest_spot("mainsquare", wh.origin, 5)
+	main.sim.pay(main.world.buildings.mainsquare.costs)
+	main._place("mainsquare", sq)
+	print("main square at ", sq, ", trail ", connect_by_trail(main.occupied[sq], wh))
+	var placed := 0
+	for c in [Vector2i(-2, 0), Vector2i(6, 0), Vector2i(0, -2), Vector2i(0, 6), Vector2i(2, -2), Vector2i(2, 6)]:
+		var o: Vector2i = sq + c
+		if placed < 4 and main.can_build("tent", o):
+			main.sim.pay(main.world.buildings.tent.costs)
+			main._place("tent", o)
+			placed += 1
+	print("tents ", placed)
+	var lone = nearest_spot("tent", sq + Vector2i(12, 12))  # not connected to the square
+	if lone != null:
+		main.sim.pay(main.world.buildings.tent.costs)
+		main._place("tent", lone)
+		print("lone tent at ", lone, " connected ", main.occupied[lone].connected)
+		lone_tent = lone
+	var before := main.trees_at.size()
+	var cleared := 0
+	for p in main._rect_cells(sq + Vector2i(-6, -8), sq + Vector2i(-2, -5)):
+		if main.occupied.has(p) and main.occupied[p].kind in ["tree", "ambient"]:
+			main._remove_object(main.occupied[p])
+			cleared += 1
+	main._plant_trees(sq + Vector2i(-6, -8), sq + Vector2i(-2, -5))
+	print("trees: cleared ", cleared, ", planted ", main.trees_at.size() - before + cleared)
+	if args_pavilion:
+		for c in [Vector2i(6, 2), Vector2i(-2, 2), Vector2i(2, 6), Vector2i(4, 6), Vector2i(6, 4), Vector2i(-2, 4)]:
+			if main.can_build("pavilion", sq + c):
+				main.sim.pay(main.world.buildings.pavilion.costs)
+				main._place("pavilion", sq + c)
+				print("pavilion at ", sq + c)
+				break
+	var best = null
+	for dx in range(-24, 25):
+		for dy in range(-24, 25):
+			var o: Vector2i = wh.origin + Vector2i(dx, dy)
+			if main.can_build("fisherman", o):
+				var near_fish: int = main.sim.buildings.filter(func(b): return b.kind == "fishdeposit" and \
+						main.sim.rect_distance2(o, Vector2i(2, 2), b.origin) <= 256).size()
+				if near_fish > 0 and boat_reaches_fish(o) and (best == null or Vector2(o - wh.origin).length() < Vector2(best - wh.origin).length()):
+					best = o
+	if best != null:
+		main.sim.pay(main.world.buildings.fisherman.costs)
+		main._place("fisherman", best)
+		print("fisherman at ", best, ", trail ", connect_by_trail(main.occupied[best], wh))
+	else:
+		print("no fisherman spot")
+
+
+func autotest_clay(wh: Dictionary) -> void:
+	main.sim.settler_level = 1  # as if the pioneers were there
+	main.ui.update_toolbar()
+	main.sim.inventory["4"] = 30
+	var deps: Array = main.sim.buildings.filter(func(b): return b.kind == "claydeposit")
+	print("clay deposits: ", deps.map(func(b): return [b.origin, b.inv]))
+	deps.sort_custom(func(a, b): return Vector2(a.origin - wh.origin).length() < Vector2(b.origin - wh.origin).length())
+	for dep in deps:
+		if main.can_build("claypit", dep.origin):
+			var origin: Vector2i = dep.origin
+			main.sim.pay(main.world.buildings.claypit.costs)
+			main._place("claypit", origin)
+			var pit: Dictionary = main.occupied[origin]
+			print("clay pit at ", origin, " with ", pit.inv)
+			var spot = nearest_spot("brickyard", origin + Vector2i(4, 0), 0)
+			main.sim.pay(main.world.buildings.brickyard.costs)
+			main._place("brickyard", spot)
+			print("brickyard at ", spot, ", trail ", connect_by_trail(main.occupied[spot], wh))
+			return
+	print("no clay deposit in the settlement")
+
+
+func boat_reaches_fish(origin: Vector2i) -> bool:
+	var probe := {"kind": "fisherman", "origin": origin}
+	var unit := {"type": "Fisher"}
+	for f in main.sim.buildings:
+		if f.kind == "fishdeposit" and main.sim.rects_distance2(probe, f) <= 256:
+			if not main.sim.find_path(unit, probe, f).is_empty():
+				return true
+	return false
+
+
+func summary() -> String:
+	var tents: Array = main.sim.buildings.filter(func(b): return b.kind == "tent")
+	return "tick %d gold %d storage %s people %d settlers %s units %d ships %s roads %d objects %d" % [
+		main.sim.tick, main.sim.gold, main.sim.inventory, main.sim.inhabitants(),
+		tents.map(func(b): return "%d/L%d/%d" % [main.sim.happiness(b), b.level, b.inhabitants]),
+		main.sim.units.size(), main.sim.ships.map(func(sh): return sh.inv), main.roads.size(), main.objects.size()]
+
+
+func report(seconds: int) -> void:
+	print("now: ", summary())
+	for i in seconds * main.sim.TICKS_PER_SECOND:
+		main.sim.step()
+	print("after ", seconds, " s: ", summary())
+
+
+## The start: sail to the nearest warehouse spot, build it from the ship, unload.
+func ship_test() -> void:
+	var ship: Dictionary = main.sim.ships[0]
+	var best = null
+	var best_d := INF
+	for p in main.ground:
+		var o: Vector2i = p
+		var d := Vector2(o - ship.cell).length()
+		if d >= best_d:
+			continue
+		# a warehouse spot: coast rule and ocean; the ship must get within 5 tiles
+		var ok := true
+		var coast := 0
+		var flat := 0
+		for c in main._footprint("warehouse", o):
+			if main._coast(c):
+				coast += 1
+			elif main._land(c) and not (main.occupied.has(c) and not main._buildable_upon(main.occupied[c])):
+				flat += 1
+			else:
+				ok = false
+		if ok and coast > 0 and flat > 0 and main.ships.ocean_near(o, Vector2i(3, 3)):
+			best = o
+			best_d = d
+	print("warehouse spot ", best, " ship at ", ship.cell)
+	var target = null
+	for x in range(best.x - 5, best.x + 8):
+		for y in range(best.y - 5, best.y + 8):
+			var c := Vector2i(x, y)
+			if main.sea_cells.has(c) and main.sim.rect_distance2(best, Vector2i(3, 3), c) <= 16:
+				target = c
+	var far: Vector2i = ship.cell + Vector2i(8, -12)
+	print("far sail ", far, " sea ", main.sea_cells.has(far), ": ", main.sim.move_ship(ship, far))
+	for i in 16 * 120:
+		main.sim.step()
+		if i % 3 == 0 and ship.seg != null:
+			main.sim.move_ship(ship, far)  # a player clicking the same spot again and again
+		if ship.seg == null:
+			print("  at ", ship.cell, " after ", i / 16.0, " s (clicking every 3 ticks)")
+			break
+	var back: Vector2i = ship.cell - Vector2i(8, -12)
+	main.sim.move_ship(ship, back)
+	for i in 16 * 120:
+		main.sim.step()
+		if ship.seg == null:
+			print("  back at ", ship.cell, " after ", i / 16.0, " s (one click)")
+			break
+	print("sail to ", target, ": ", main.sim.move_ship(ship, target))
+	for i in 16 * 120:
+		main.sim.step()
+		if ship.seg == null and ship.cell == target:
+			print("arrived after ", i / 16, " s")
+			break
+	print("can build: ", main.can_build("warehouse", best))
+	main.sim.pay_from_ship(main.ships.building_ship(best, Vector2i(3, 3)), main.world.buildings.warehouse.costs)
+	main._place("warehouse", best)
+	main.ui.update_toolbar()
+	print("at warehouse: ", main.sim.ship_at_warehouse(ship), " area ", main.sim.area.size())
+	for r in ship.inv.keys():
+		main.sim.transfer(ship, r, int(ship.inv[r]))
+	print("ship ", ship.inv, " storage ", main.sim.inventory, " gold ", main.sim.gold)
+	main.sim.transfer(ship, "4", -10)  # load 10 boards again
+	print("after loading 10 boards: ship ", ship.inv, " storage ", main.sim.inventory)
+	main.ui.select(ship)
+	main.camera.position = main.to_screen(Vector2(best))
+	if lone_tent != null:
+		main.camera.position = main.to_screen(Vector2(lone_tent) + Vector2(-4, -2))
+
+
+func neighbours(b: Dictionary) -> Array:
+	var out := []
+	for c in main.sim.cells_of(b):
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n: Vector2i = c + d
+			if not main.occupied.has(n) or main._buildable_upon(main.occupied[n]):
+				if main._road_ok(n) and not out.has(n):
+					out.append(n)
+	return out
+
+
+## -- --rot=135 --seed=1|none --zoom=2 --at=x,y --tents=x,y;x,y --roads=x,y-x,y;...
+##    --ghost=x,y --shot=/path.png
+func run_cmdline(args: Dictionary) -> void:
+	if args.has("zoom"):
+		main.camera.zoom = Vector2.ONE * float(args.zoom)
+	if args.has("at"):
+		main.camera.position = main.to_screen(Vector2(point(args.at)))
+	if args.has("tents"):
+		for t in args.tents.split(";"):
+			if main.can_build("storagetent", point(t)):
+				main._place("storagetent", point(t))
+	if args.has("roads"):
+		for r in args.roads.split(";"):
+			var ends: PackedStringArray = r.split("-")
+			main.road_path = main.road_path_between(point(ends[0]), point(ends[-1]))
+			main._finish_road()
+	args_pavilion = args.has("pavilion")
+	args_clay = args.has("clay")
+	if args.has("autotest"):
+		autotest(int(args.autotest))
+	if args.has("shiptest"):
+		ship_test()
+	if args.has("saveto"):
+		main.saves.save_game(args.saveto)
+	if args.has("report"):
+		report(int(args.report))
+	if args.has("select"):  # e.g. --select=warehouse, the first building of that kind
+		main.ui.select(main.objects.filter(func(o): return o.kind == args.select)[0])
+	if args.has("ghost"):
+		var o := point(args.ghost)
+		main.start_building("storagetent")
+		main.ghost.position = main.to_screen(main._middle("storagetent", o))
+		main.ghost.modulate = main.OK_TINT if main.can_build("storagetent", o) else main.BAD_TINT
+		main.set_process_unhandled_input(false)
+	if args.has("shot"):
+		for i in 10:
+			await main.get_tree().process_frame
+		main._update_status_icons()
+		if args.has("at"):
+			main.camera.position = main.to_screen(Vector2(point(args.at)))
+			main._update_status_icons()
+		await main.get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		main.get_viewport().get_texture().get_image().save_png(args.shot)
+		main.get_tree().quit()

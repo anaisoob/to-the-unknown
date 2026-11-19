@@ -1,0 +1,407 @@
+extends RefCounted
+## The toolbar, the top bar, the building and ship panel, messages and toasts.
+
+const Main := preload("res://scripts/main.gd")
+
+var main: Main  # the view this belongs to
+
+const TRANSFER_STEP := 10  # goods per click between ship and warehouse
+var buttons := {}
+var hud_labels := {}
+var speed_label: Label
+var info_panel: PanelContainer
+var info_label: RichTextLabel
+var info_timer := 0.0
+var tax_box: VBoxContainer
+var cargo_box: VBoxContainer
+var message_box: VBoxContainer
+var messages_shown: Array = []   # [control, ends at ms]
+var last_message := {}           # id -> [ms, point] for the duplicate check
+var cargo_labels := {}  # resource -> label in the ship panel
+var ui_layer: CanvasLayer
+var toast: Label
+var tax_labels: Array = []
+
+
+func _init(view: Main) -> void:
+	main = view
+
+
+func tool_button(kind: String, tip: String, icon: Texture2D) -> Button:
+	var button := Button.new()
+	button.toggle_mode = true
+	button.tooltip_text = tip
+	button.focus_mode = Control.FOCUS_NONE
+	button.icon = icon
+	button.expand_icon = true
+	button.custom_minimum_size = Vector2(56, 56)
+	button.toggled.connect(func(on): main.start_building(kind) if on else main.stop_building())
+	buttons[kind] = button
+	return button
+
+
+func atlas_icon(e: Array) -> AtlasTexture:
+	var tex := AtlasTexture.new()
+	tex.atlas = main.pages[int(e[0])]
+	tex.region = Rect2(e[1], e[2], e[3], e[4])
+	return tex
+
+
+func add_toolbar() -> void:
+	var layer := CanvasLayer.new()
+	main.add_child(layer)
+	ui_layer = layer
+	var panel := PanelContainer.new()
+	panel.position = Vector2(12, 12)
+	layer.add_child(panel)
+	var row := HBoxContainer.new()
+	panel.add_child(row)
+	for t in [["warehouse", ""], ["tent", "T"], ["mainsquare", "M"], ["storagetent", "B"],
+			["lumberjack", "L"], ["fisherman", "F"], ["pavilion", "C"], ["claypit", ""],
+			["brickyard", ""], ["villageschool", ""]]:
+		var b: Dictionary = main.world.buildings[t[0]]
+		var key: String = " (%s)" % t[1] if t[1] != "" else ""
+		row.add_child(tool_button(t[0], "%s%s\n%s" % [b.name, key, cost_text(b.costs)],
+				atlas_icon(b.rotations["45"])))
+	row.add_child(tool_button("trail", "Trail (R)\n%s" % cost_text(main.world.trail_costs),
+			atlas_icon(main.world.road["bd"]["45"])))
+	var tree_set: Dictionary = main.world.nature.tree.sets.values()[0]
+	row.add_child(tool_button("tree", "Trees (G), drag for an area\n%s each" % cost_text(main.world.buildings.tree.costs),
+			atlas_icon(tree_set.idle_full["45"].frames[0])))
+	row.add_child(tool_button("demolish", "Demolish (X)", atlas_icon(main.world.icons.demolish)))
+	for step in [1, -1]:
+		var b := Button.new()
+		b.text = "⟲" if step == 1 else "⟳"
+		b.tooltip_text = "Rotate left (,)" if step == 1 else "Rotate right (.)"
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(40, 56)
+		b.add_theme_font_size_override("font_size", 24)
+		b.pressed.connect(main.rotate_view.bind(step))
+		row.add_child(b)
+	add_hud(layer)
+	add_info_panel(layer)
+	message_box = VBoxContainer.new()
+	message_box.position = Vector2(12, 84)
+	message_box.add_theme_constant_override("separation", 6)
+	layer.add_child(message_box)
+	update_toolbar()
+
+
+## The warehouse comes first (from the ship); the other buildings need a settlement.
+func update_toolbar() -> void:
+	var settled: bool = main.sim.warehouse() != null
+	for k in buttons:
+		if k == "warehouse":
+			buttons[k].visible = not settled
+		elif k != "demolish":
+			# buildings of a higher tier appear once the inhabitants reach it
+			var tier: int = int(main.world.buildings[k].tier) if main.world.buildings.has(k) else 0
+			buttons[k].visible = settled and tier <= main.sim.settler_level
+
+
+func cost_text(costs: Dictionary) -> String:
+	var parts := []
+	for r in costs:
+		parts.append("%d %s" % [int(costs[r]), main.world.resources[r].name.capitalize()])
+	return ", ".join(parts)
+
+
+func add_hud(layer: CanvasLayer) -> void:
+	var panel := PanelContainer.new()
+	panel.anchor_left = 1.0
+	panel.anchor_right = 1.0
+	panel.offset_left = -630
+	panel.offset_right = -12
+	panel.offset_top = 12
+	layer.add_child(panel)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	panel.add_child(row)
+	for r in ["1", "4", "5", "6", "7"]:
+		var icon := TextureRect.new()
+		icon.texture = atlas_icon(main.world.resources[r].icon)
+		icon.tooltip_text = main.world.resources[r].name.capitalize()
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		row.add_child(icon)
+		var label := Label.new()
+		label.custom_minimum_size = Vector2(52 if r == "1" else 26, 0)
+		row.add_child(label)
+		hud_labels[r] = label
+	var people := TextureRect.new()
+	people.texture = atlas_icon(main.world.icons.inhabitants)
+	people.tooltip_text = "Inhabitants"
+	people.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	people.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	people.custom_minimum_size = Vector2(32, 32)
+	row.add_child(people)
+	var count := Label.new()
+	count.custom_minimum_size = Vector2(26, 0)
+	row.add_child(count)
+	hud_labels["people"] = count
+	speed_label = Label.new()
+	speed_label.tooltip_text = "Speed: + and -, pause: P"
+	speed_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.add_child(speed_label)
+	update_hud()
+
+
+func update_hud() -> void:
+	if hud_labels.is_empty():
+		return
+	for r in hud_labels:
+		if r == "people":
+			hud_labels[r].text = str(main.sim.inhabitants())
+		else:
+			hud_labels[r].text = str(main.sim.gold if r == "1" else int(main.sim.inventory.get(r, 0)))
+	speed_label.text = "Paused" if main.tick_rate == 0 else "x%s" % str(snappedf(main.tick_rate / 16.0, 0.01))
+	if main.build_type != "":
+		main._update_ghost()
+
+
+func add_info_panel(layer: CanvasLayer) -> void:
+	info_panel = PanelContainer.new()
+	info_panel.anchor_top = 1.0
+	info_panel.anchor_bottom = 1.0
+	info_panel.offset_left = 12
+	info_panel.offset_top = -200
+	info_panel.offset_right = 332
+	info_panel.offset_bottom = -12
+	info_panel.visible = false
+	layer.add_child(info_panel)
+	var box := VBoxContainer.new()
+	info_panel.add_child(box)
+	info_label = RichTextLabel.new()
+	info_label.bbcode_enabled = true
+	info_label.fit_content = true
+	info_label.scroll_active = false
+	info_label.custom_minimum_size = Vector2(300, 0)
+	box.add_child(info_label)
+	# UH settlement tax settings, one row per tier
+	cargo_box = VBoxContainer.new()
+	box.add_child(cargo_box)
+	tax_box = VBoxContainer.new()
+	box.add_child(tax_box)
+	for level in main.sim.tax_settings.size():
+		var row := HBoxContainer.new()
+		tax_box.add_child(row)
+		var name := Label.new()
+		name.text = "Tax, %s" % ["sailors", "pioneers"][level]
+		name.custom_minimum_size = Vector2(150, 0)
+		row.add_child(name)
+		for step in [-1, 1]:
+			var b := Button.new()
+			b.text = "−" if step < 0 else "+"
+			b.focus_mode = Control.FOCUS_NONE
+			b.custom_minimum_size = Vector2(32, 0)
+			b.pressed.connect(func():
+				main.sim.set_tax(level, main.sim.tax_settings[level] + step * main.sim.TAX_STEP)
+				show_info())
+			if step < 0:
+				row.add_child(b)
+				var value := Label.new()
+				value.custom_minimum_size = Vector2(44, 0)
+				value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				row.add_child(value)
+				tax_labels.append(value)
+			else:
+				row.add_child(b)
+
+
+func select(o) -> void:
+	main.selected = o
+	main.ring_layer.queue_redraw()
+	info_panel.visible = o != null
+	if o != null:
+		show_info()
+
+
+func res_line(r: String, have: int, limit: int) -> String:
+	return "%s: %d / %d" % [main.world.resources[r].name.capitalize(), have, limit]
+
+
+func show_info() -> void:
+	var o: Dictionary = main.selected
+	if o.has("ticks"):
+		show_ship(o)
+		return
+	cargo_box.visible = false
+	cargo_box.set_meta("key", "")
+	var d: Dictionary = main.world.buildings[o.kind]
+	tax_box.visible = main.sim.is_storage(o) and o.kind != "storagetent"
+	for i in tax_labels.size():
+		tax_labels[i].text = "%.1f" % main.sim.tax_settings[i]
+	var lines := ["[b]%s[/b]" % d.names[o.level if d.settler else int(o.get("look", 0))]]
+	if d.settler:
+		lines.append("Inhabitants: %d / %d" % [o.inhabitants, main.sim.inhabitants_max(o)])
+		lines.append("Happiness: %d" % main.sim.happiness(o))
+		lines.append("Taxes: %d gold" % o.last_tax)
+		var wants := []
+		for p in o.lines:
+			for r in p.line.consumes:
+				if int(o.inv.get(r, 0)) == 0 and p.state != "producing":
+					wants.append(main.world.resources[r].name)
+		if o.has("extra"):
+			for r in o.extra:
+				lines.append("For %s: %d / %d %s" % [d.names[o.level + 1], int(o.inv.get(r, 0)),
+						int(o.extra[r]), main.world.resources[r].name])
+		if not wants.is_empty():
+			lines.append("Needs: " + ", ".join(wants))
+	elif main.sim.is_storage(o):
+		for r in ["4", "5", "6"]:
+			lines.append(res_line(r, int(main.sim.inventory.get(r, 0)), main.sim.storage_limit))
+	else:
+		for r in d.storage:
+			if int(d.storage[r]) >= 100000:  # a deposit's goods: no real limit
+				lines.append("%s: %d" % [main.world.resources[r].name.capitalize(), int(o.inv.get(r, 0))])
+			else:
+				lines.append(res_line(r, int(o.inv.get(r, 0)), int(d.storage[r])))
+	if int(d.running_cost) > 0:
+		lines.append("Running costs: %d gold" % int(d.running_cost))
+	info_label.text = "\n".join(lines)
+	fit_info_panel.call_deferred()
+
+
+func fit_info_panel() -> void:
+	await main.get_tree().process_frame  # freed rows are gone, new ones measured
+	info_panel.offset_top = info_panel.offset_bottom - info_panel.get_combined_minimum_size().y
+
+
+func show_ship(ship: Dictionary) -> void:
+	tax_box.visible = false
+	cargo_box.visible = true
+	var lines := ["[b]Huker[/b]"]
+	var docked: bool = main.sim.ship_at_warehouse(ship)
+	if main.sim.warehouse() == null:
+		lines.append("Sail to the coast and build a warehouse (first button) within %d tiles of the ship." % int(main.world.ship_build_distance))
+	elif not docked:
+		lines.append("Sail next to the warehouse to load and unload goods.")
+	lines.append("Right click on the sea: sail there.")
+	info_label.text = "\n".join(lines)
+	# goods on the ship, and when docked also those in the warehouse that could be loaded
+	var goods: Array = ship.inv.keys()
+	if docked:
+		for r in main.sim.inventory:
+			if main.world.resources[r].tradeable and int(main.sim.inventory[r]) > 0 and not r in goods:
+				goods.append(r)
+	goods.sort_custom(func(a, b): return int(a) < int(b))
+	var key := "%s %s" % [docked, goods]
+	if cargo_box.get_meta("key", "") != key:  # rebuild only when the rows change (keeps clicks)
+		cargo_box.set_meta("key", key)
+		for child in cargo_box.get_children():
+			child.queue_free()
+		cargo_labels.clear()
+		if docked:
+			var head := Label.new()
+			head.text = "Ship / warehouse"
+			cargo_box.add_child(head)
+		for r in goods:
+			var row := HBoxContainer.new()
+			cargo_box.add_child(row)
+			var label := Label.new()
+			label.custom_minimum_size = Vector2(170, 0)
+			row.add_child(label)
+			cargo_labels[r] = label
+			if docked:
+				for step in [-TRANSFER_STEP, TRANSFER_STEP]:
+					var b := Button.new()
+					b.text = "Load %d" % TRANSFER_STEP if step < 0 else "Unload %d" % TRANSFER_STEP
+					b.focus_mode = Control.FOCUS_NONE
+					b.pressed.connect(func():
+						main.sim.transfer(ship, r, step)
+						show_info())
+					row.add_child(b)
+	for r in cargo_labels:
+		var name: String = main.world.resources[r].name.capitalize()
+		if docked:
+			cargo_labels[r].text = "%s: %d / %d" % [name, int(ship.inv.get(r, 0)), int(main.sim.inventory.get(r, 0))]
+		else:
+			cargo_labels[r].text = "%s: %d" % [name, int(ship.inv.get(r, 0))]
+	fit_info_panel.call_deferred()
+
+
+func show_toast(text: String) -> void:
+	if toast == null:
+		toast = Label.new()
+		toast.anchor_left = 0.5
+		toast.anchor_right = 0.5
+		toast.offset_left = -150
+		toast.offset_right = 150
+		toast.offset_top = 100
+		toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		toast.add_theme_font_size_override("font_size", 22)
+		toast.add_theme_color_override("font_outline_color", Color.BLACK)
+		toast.add_theme_constant_override("outline_size", 6)
+		ui_layer.add_child(toast)
+	toast.text = text
+	toast.modulate.a = 1.0
+	var tween := main.create_tween()
+	tween.tween_interval(1.5)
+	tween.tween_property(toast, "modulate:a", 0.0, 0.8)
+
+
+const DUPLICATE_MS := 10000   # MessageWidget._DUPLICATE_TIME_THRESHOLD
+
+const DUPLICATE_DISTANCE := 8 # _DUPLICATE_SPACE_THRESHOLD
+const MAX_MESSAGES := 5
+
+
+## A message with its icon; clicking it shows the place it is about. Messages about a
+## place are not repeated within 10 s and 8 tiles (check_duplicate).
+func add_message(id: String, point = null, values := {}) -> void:
+	if not main.world.messages.has(id) or message_box == null:
+		return
+	var now := Time.get_ticks_msec()
+	if point != null and last_message.has(id):
+		var last: Array = last_message[id]
+		if now - int(last[0]) < DUPLICATE_MS and Vector2(last[1]).distance_to(Vector2(point)) < DUPLICATE_DISTANCE:
+			return
+	if point != null:
+		last_message[id] = [now, point]
+	var m: Dictionary = main.world.messages[id]
+	var text: String = m.text
+	for k in values:
+		text = text.replace("{%s}" % k, str(values[k]))
+	var row := HBoxContainer.new()
+	var icon := TextureButton.new()
+	icon.texture_normal = main._tex(m.icon)
+	icon.focus_mode = Control.FOCUS_NONE
+	if point != null:
+		icon.tooltip_text = "Show"
+		icon.pressed.connect(func(): main.camera.position = main.to_screen(Vector2(point)))
+	row.add_child(icon)
+	var label := Label.new()
+	label.text = text
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 5)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD
+	label.custom_minimum_size = Vector2(360, 0)
+	row.add_child(label)
+	message_box.add_child(row)
+	messages_shown.append([row, now + int(float(m.visible) * 1000)])
+	while messages_shown.size() > MAX_MESSAGES:
+		messages_shown.pop_front()[0].queue_free()
+
+
+func expire_messages() -> void:
+	var now := Time.get_ticks_msec()
+	while not messages_shown.is_empty() and int(messages_shown[0][1]) < now:
+		messages_shown.pop_front()[0].queue_free()
+
+
+## UH NEED_MORE_RES: which good is missing for this building.
+func explain_missing(kind: String) -> void:
+	var d: Dictionary = main.world.buildings[kind]
+	var ship = null
+	if d.from_ship:
+		ship = main.sim.ships[0] if not main.sim.ships.is_empty() else null
+	for r in d.costs:
+		var have: int
+		if r == "1":
+			have = main.sim.gold
+		elif ship != null:
+			have = int(ship.inv.get(r, 0))
+		else:
+			have = int(main.sim.inventory.get(r, 0))
+		if have < int(d.costs[r]):
+			add_message("NEED_MORE_RES", null, {"resource": main.world.resources[r].name})
+			return

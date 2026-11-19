@@ -1,0 +1,65 @@
+extends RefCounted
+## Quick save and load (JSON).
+
+const Main := preload("res://scripts/main.gd")
+
+var main: Main  # the view this belongs to
+
+const SAVE_PATH := "user://quicksave.json"
+const SAVE_VERSION := 1
+
+
+func _init(view: Main) -> void:
+	main = view
+
+
+func save_game(path: String) -> void:
+	var objs := []
+	for o in main.objects:
+		var entry := {"id": o.id, "kind": o.kind, "set": o.set, "origin": [o.origin.x, o.origin.y],
+			"rot": o.rot, "look": o.get("look", 0)}
+		if o.has("lines"):
+			entry.sim = main.sim.save_building(o)
+		objs.append(entry)
+	var data := {
+		"version": SAVE_VERSION, "map": main.world.map, "sim": main.sim.save_state(), "objects": objs,
+		"roads": main.roads.keys().map(func(p): return [p.x, p.y]),
+		"view": {"rot": main.view_rot, "camera": [main.to_tile(main.camera.position).x, main.to_tile(main.camera.position).y],
+			"zoom": main.camera.zoom.x, "speed": main.tick_rate, "next_id": main.next_id,
+			"rng": str(main.view_rng.state)},
+	}
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string(JSON.stringify(data))
+	f.close()
+	main.ui.add_message("QUICKSAVE")
+
+
+func load_game(path: String) -> void:
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	main.quick = false
+	main.view_rot = int(d.view.rot)
+	main.sim.load_state(d.sim)
+	var by_id := {}
+	for e in d.objects:
+		var o := main._add_object(e.kind, e.set, Vector2i(int(e.origin[0]), int(e.origin[1])), int(e.rot), int(e.id))
+		o.look = int(e.get("look", 0))
+		by_id[o.id] = o
+		if e.has("sim"):
+			main.sim.restore_building(o, e.sim)
+	for r in d.roads:
+		main.roads[Vector2i(int(r[0]), int(r[1]))] = "single"
+	for p in main.roads.keys():
+		main._recalc_road(p)
+	main.sim.finish_load(d.sim, by_id)
+	for o in main.objects:
+		if o.has("lines"):
+			main._on_building_changed(o)
+	main.next_id = int(d.view.next_id)
+	main.view_rng.state = int(d.view.rng)
+	main.tick_rate = int(d.view.speed)
+	main.camera.zoom = Vector2.ONE * float(d.view.zoom)
+	main.camera.position = main.to_screen(Vector2(float(d.view.camera[0]), float(d.view.camera[1])))
+	main.ui.add_toolbar()
+	main._refresh_view()
+	main.fields.queue_redraw()
+	main.ui.show_toast("Game loaded")
