@@ -9,6 +9,10 @@ const TRANSFER_STEP := 10  # goods per click between ship and warehouse
 var buttons := {}
 var pioneer_row: HBoxContainer
 var minimap: Control
+var right_column: VBoxContainer
+var cost_labels := {}       # resource -> label under its amount
+var construction := {}      # costs shown while placing
+var construction_ship = null  # the ship the warehouse is built from
 var hud_labels := {}
 var speed_label: Label
 var info_panel: PanelContainer
@@ -88,8 +92,18 @@ func add_toolbar() -> void:
 		b.add_theme_font_size_override("font_size", 24)
 		b.pressed.connect(main.rotate_view.bind(step))
 		row.add_child(b)
-	add_hud(layer)
-	add_minimap(layer)
+	# top right: the top bar, the minimap under it
+	right_column = VBoxContainer.new()
+	right_column.anchor_left = 1.0
+	right_column.anchor_right = 1.0
+	right_column.offset_left = -12
+	right_column.offset_right = -12
+	right_column.offset_top = 12
+	right_column.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	right_column.add_theme_constant_override("separation", 8)
+	layer.add_child(right_column)
+	add_hud(right_column)
+	add_minimap(right_column)
 	add_info_panel(layer)
 	message_box = VBoxContainer.new()
 	message_box.add_theme_constant_override("separation", 6)
@@ -118,28 +132,18 @@ func cost_text(costs: Dictionary) -> String:
 
 
 ## Top right under the top bar, as UH's minimap.
-func add_minimap(layer: CanvasLayer) -> void:
+func add_minimap(column: VBoxContainer) -> void:
 	var panel := PanelContainer.new()
-	panel.anchor_left = 1.0
-	panel.anchor_right = 1.0
-	panel.offset_left = -12
-	panel.offset_right = -12
-	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	panel.offset_top = 64
-	layer.add_child(panel)
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_END
+	column.add_child(panel)
 	minimap = preload("res://scripts/minimap.gd").new(main)
 	panel.add_child(minimap)
 
 
-func add_hud(layer: CanvasLayer) -> void:
+func add_hud(column: VBoxContainer) -> void:
 	var panel := PanelContainer.new()
-	panel.anchor_left = 1.0
-	panel.anchor_right = 1.0
-	panel.offset_left = -12  # as wide as its contents, growing to the left
-	panel.offset_right = -12
-	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	panel.offset_top = 12
-	layer.add_child(panel)
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_END
+	column.add_child(panel)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	panel.add_child(row)
@@ -149,10 +153,19 @@ func add_hud(layer: CanvasLayer) -> void:
 		icon.tooltip_text = main.world.resources[r].name.capitalize()
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 		row.add_child(icon)
+		# the amount, under it the building costs while placing (construction mode)
+		var amounts := VBoxContainer.new()
+		amounts.add_theme_constant_override("separation", 0)
+		row.add_child(amounts)
 		var label := Label.new()
 		label.custom_minimum_size = Vector2(52 if r == "1" else 26, 0)
-		row.add_child(label)
+		amounts.add_child(label)
 		hud_labels[r] = label
+		var cost := Label.new()
+		cost.add_theme_font_size_override("font_size", 13)
+		cost.visible = false
+		amounts.add_child(cost)
+		cost_labels[r] = cost
 	var people := TextureRect.new()
 	people.texture = atlas_icon(main.world.icons.inhabitants)
 	people.tooltip_text = "Inhabitants"
@@ -172,16 +185,49 @@ func add_hud(layer: CanvasLayer) -> void:
 
 
 func update_hud() -> void:
+	_show_amounts()
+	if main.build_type != "":
+		main._update_ghost()
+
+
+## The amounts (from the ship while building the warehouse from it) and the costs.
+func _show_amounts() -> void:
 	if hud_labels.is_empty():
 		return
 	for r in hud_labels:
 		if r == "people":
 			hud_labels[r].text = str(main.sim.inhabitants())
-		else:
-			hud_labels[r].text = str(main.sim.gold if r == "1" else int(main.sim.inventory.get(r, 0)))
+			continue
+		var have := _have(r)
+		hud_labels[r].text = str(have)
+		var cost: Label = cost_labels[r]
+		cost.visible = construction.has(r)
+		if cost.visible:
+			cost.text = "-%d" % int(construction[r])
+			cost.add_theme_color_override("font_color",
+					Color(1.0, 0.45, 0.4) if have < int(construction[r]) else Color(1, 1, 1, 0.85))
 	speed_label.text = "Paused" if main.tick_rate == 0 else "x%s" % str(snappedf(main.tick_rate / 16.0, 0.01))
-	if main.build_type != "":
-		main._update_ghost()
+
+
+func _have(r: String) -> int:
+	if r == "1":
+		return main.sim.gold
+	if construction_ship != null:
+		return int(construction_ship.inv.get(r, 0))
+	return int(main.sim.inventory.get(r, 0))
+
+
+## ResourceOverviewBar.set_construction_mode: what placing this costs, under the amounts.
+func set_construction(costs: Dictionary, ship = null) -> void:
+	if costs == construction and is_same(ship, construction_ship):
+		return
+	construction = costs
+	construction_ship = ship
+	_show_amounts()
+
+
+func close_construction() -> void:
+	set_construction({})
 
 
 func add_info_panel(layer: CanvasLayer) -> void:

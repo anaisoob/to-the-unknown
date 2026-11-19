@@ -896,10 +896,43 @@ func stop_building() -> void:
 		ghost.queue_free()
 		ghost = null
 	hints.stop()
+	ui.close_construction()
 	preview.queue_redraw()
 
 
 func _update_ghost() -> void:
+	_move_preview()
+	_update_construction()
+
+
+## What placing costs now, shown under the amounts in the top bar: a trail or a tree
+## area costs once per new tile (BuildingTool sums the costs of all previews).
+func _update_construction() -> void:
+	if build_type in ["", "demolish"]:
+		ui.close_construction()
+		return
+	var costs: Dictionary
+	var n := 1
+	var ship = null
+	if build_type == "trail":
+		costs = world.trail_costs
+		if road_start != null:
+			n = road_path.filter(func(p): return not roads.has(p)).size()
+	elif build_type == "tree":
+		costs = world.buildings.tree.costs
+		if tree_start != null:
+			n = _rect_cells(tree_start, _tile_under_mouse()).filter(_tree_ok).size()
+	else:
+		costs = world.buildings[build_type].costs
+		if world.buildings[build_type].from_ship and not sim.ships.is_empty():
+			ship = sim.ships[0]
+	var total := {}
+	for r in costs:
+		total[r] = int(costs[r]) * n
+	ui.set_construction(total, ship)
+
+
+func _move_preview() -> void:
 	_update_hover()
 	if build_type == "tree":
 		preview.queue_redraw()
