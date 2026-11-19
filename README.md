@@ -23,7 +23,8 @@ pioneers' buildings (clay pit on a clay deposit, brickyard, village school, farm
 pasture, weaver's hut) appear in a second toolbar row once the inhabitants are pioneers;
 a farm harvests the wool of the pastures within 3 tiles, the weaver turns it into the
 textile pioneers need; right click or Esc to stop, left
-click on a building shows its panel; F5 saves, F9 loads (one quick save); P or space pauses, + and - change the speed.
+click on a building shows its panel; the minimap (top right) moves the view on a left click or drag and
+sends the selected ship on a right click; F5 saves, F9 loads (one quick save); P or space pauses, + and - change the speed.
 
 Check the simulation without a window: `godot --path . -- --autotest=300` builds a
 lumberjack, a main square with four tents and a fisherman next to the warehouse, connects

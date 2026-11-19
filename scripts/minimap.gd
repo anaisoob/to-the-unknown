@@ -1,0 +1,145 @@
+extends Control
+## UH Minimap (horizons/gui/widgets/minimap.py): the map turned like the camera, islands,
+## the settlement in the player's colour, the warehouse, ships and the camera's view.
+## Left click or drag: look there; right click: the selected ship sails there.
+
+const Main := preload("res://scripts/main.gd")
+const SIZE := Vector2i(160, 120)          # minimap.xml
+const ISLAND := Color8(137, 117, 87)      # Minimap.COLORS
+const WATER := Color8(198, 188, 165)
+const UPDATE_SECONDS := 0.5               # SHIP_DOT_UPDATE_INTERVAL
+
+var main: Main
+var image := Image.create(SIZE.x, SIZE.y, false, Image.FORMAT_RGBA8)
+var texture: ImageTexture
+var _drawn_for := []  # [view rotation, settlement size] the image was made for
+var _timer := 0.0
+var _dragging := false
+# _MinimapTransform
+var _center := Vector2.ZERO
+var _sin := 0.0
+var _cos := 1.0
+var _ratio := Vector2.ONE
+
+
+func _init(view: Main) -> void:
+	main = view
+	custom_minimum_size = Vector2(SIZE)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	tooltip_text = "Left click: look there. Right click: the selected ship sails there."
+	texture = ImageTexture.create_from_image(image)
+
+
+func _process(delta: float) -> void:
+	_timer += delta
+	if _timer >= UPDATE_SECONDS or _drawn_for.is_empty():
+		_timer = 0.0
+		var key := [main.view_rot, main.sim.area.size()]
+		if key != _drawn_for:
+			_recalculate()
+			_drawn_for = key
+	queue_redraw()  # camera and ships move every frame
+
+
+func _update_parameters() -> void:
+	var b: Array = main.world.bounds
+	var dims := Vector2(float(b[2]) - float(b[0]), float(b[3]) - float(b[1]))
+	_center = Vector2(float(b[0]), float(b[1])) + dims / 2
+	var a := -main.view_rot / 180.0 * PI
+	_sin = sin(a)
+	_cos = cos(a)
+	var correction := maxf(absf(_sin), absf(_cos))
+	_ratio = Vector2(SIZE) / dims * correction
+
+
+func world_to_minimap(p: Vector2) -> Vector2:
+	var c := p - _center
+	var r := Vector2(c.x * _cos - c.y * _sin, c.x * _sin + c.y * _cos)
+	return r * _ratio + Vector2(SIZE) / 2
+
+
+func minimap_to_world(m: Vector2) -> Vector2i:
+	var c := (m - Vector2(SIZE) / 2) / _ratio
+	var r := Vector2(c.x * _cos + c.y * _sin, -c.x * _sin + c.y * _cos) + _center
+	return Vector2i(int(r.x), int(r.y))  # python int(): towards zero
+
+
+## get_minimap_color for every pixel of the diamond (iter_points with rotation).
+func _recalculate() -> void:
+	_update_parameters()
+	var c: Array = main.world.player_color
+	var own := Color(c[0], c[1], c[2])
+	image.fill(Color(0, 0, 0, 0))
+	for x in SIZE.x:
+		var min_y := int(absf(float(x) / SIZE.x - 0.5) * SIZE.y)
+		for y in range(min_y, SIZE.y - min_y):
+			var p := minimap_to_world(Vector2(x, y))
+			var color := WATER
+			if main.ground.has(p):
+				color = own if main.sim.area.has(p) else ISLAND
+			image.set_pixel(x, y, color)
+	texture.update(image)
+
+
+func _draw() -> void:
+	draw_texture(texture, Vector2.ZERO)
+	var wh = main.sim.warehouse()
+	if wh != null:
+		_draw_icon("minimap_warehouse", world_to_minimap(Vector2(wh.origin) + Vector2(main.sim.size_of(wh)) / 2))
+	var c: Array = main.world.player_color
+	var own := Color(c[0], c[1], c[2])
+	for ship in main.sim.ships:
+		var m := world_to_minimap(Vector2(ship.cell))
+		_draw_icon("minimap_ship", m)
+		# the owner's flag over the ship
+		for row in [[-5, -5], [-6, -6], [-4, -4]]:
+			draw_line(m + Vector2(row[0], row[1]), m + Vector2(0, row[1]), own)
+		draw_line(m + Vector2(-6, -7), m + Vector2(0, -7), Color.BLACK)
+		draw_line(m + Vector2(-4, -3), m + Vector2(0, -4), Color.BLACK)
+		draw_line(m + Vector2(-6, -7), m + Vector2(-4, -3), Color.BLACK)
+		if main.selected != null and is_same(main.selected, ship):
+			draw_rect(Rect2(m, Vector2.ONE), WATER)
+			for o in [Vector2(-2, 0), Vector2(2, 0), Vector2(0, -2), Vector2(0, 2)]:
+				draw_rect(Rect2(m + o, Vector2.ONE), own)
+	# update_cam: the corners of the screen
+	var view := main.get_viewport_rect().size
+	var corners := []
+	for s in [Vector2.ZERO, Vector2(view.x, 0), view, Vector2(0, view.y)]:
+		var screen: Vector2 = main.camera.position + (s - view / 2) / main.camera.zoom
+		corners.append(world_to_minimap(main.to_tile(screen)))
+	corners.append(corners[0])
+	draw_polyline(PackedVector2Array(corners), Color.WHITE, 1.0)
+
+
+## A converted UH icon; a small square when the converter has not packed it yet.
+func _draw_icon(icon: String, at: Vector2) -> void:
+	if not main.world.icons.has(icon):
+		draw_rect(Rect2(at - Vector2(2, 2), Vector2(5, 5)), Color.WHITE)
+		return
+	var tex: AtlasTexture = main._tex(main.world.icons[icon])
+	draw_texture(tex, (at - tex.get_size() / 2).floor())
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			_dragging = event.pressed
+			if event.pressed:
+				_look_at(event.position)
+		elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+			var ship = main.selected
+			if ship != null and ship.has("ticks"):
+				if not main.sim.move_ship(ship, minimap_to_world(event.position)):
+					main.ui.add_message("MOVE_INVALID_LOCATION")
+		accept_event()
+	elif event is InputEventMouseMotion and _dragging:
+		_look_at(event.position)
+		accept_event()
+
+
+## view.center: the camera moves to the clicked map point.
+func _look_at(at: Vector2) -> void:
+	if not Rect2(Vector2.ZERO, Vector2(SIZE)).has_point(at):
+		return
+	main.camera.position = main.to_screen(Vector2(minimap_to_world(at)))
+	main._update_ghost()

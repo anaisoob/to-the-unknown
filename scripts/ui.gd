@@ -8,6 +8,7 @@ var main: Main  # the view this belongs to
 const TRANSFER_STEP := 10  # goods per click between ship and warehouse
 var buttons := {}
 var pioneer_row: HBoxContainer
+var minimap: Control
 var hud_labels := {}
 var speed_label: Label
 var info_panel: PanelContainer
@@ -88,6 +89,7 @@ func add_toolbar() -> void:
 		b.pressed.connect(main.rotate_view.bind(step))
 		row.add_child(b)
 	add_hud(layer)
+	add_minimap(layer)
 	add_info_panel(layer)
 	message_box = VBoxContainer.new()
 	message_box.add_theme_constant_override("separation", 6)
@@ -113,6 +115,20 @@ func cost_text(costs: Dictionary) -> String:
 	for r in costs:
 		parts.append("%d %s" % [int(costs[r]), main.world.resources[r].name.capitalize()])
 	return ", ".join(parts)
+
+
+## Top right under the top bar, as UH's minimap.
+func add_minimap(layer: CanvasLayer) -> void:
+	var panel := PanelContainer.new()
+	panel.anchor_left = 1.0
+	panel.anchor_right = 1.0
+	panel.offset_left = -12
+	panel.offset_right = -12
+	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	panel.offset_top = 64
+	layer.add_child(panel)
+	minimap = preload("res://scripts/minimap.gd").new(main)
+	panel.add_child(minimap)
 
 
 func add_hud(layer: CanvasLayer) -> void:

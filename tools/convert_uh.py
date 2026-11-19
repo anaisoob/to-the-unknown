@@ -53,6 +53,8 @@ ICONS = (1, 3, 4, 5, 6, 7, 14)  # top bar: gold, textile, boards, food, tools, b
 GUI_ICONS = {
 	'inhabitants': 'content/gui/icons/widgets/cityinfo/inhabitants.png',
 	'demolish': 'content/gui/icons/widgets/minimap/tear.png',
+	'minimap_warehouse': 'content/gui/icons/minimap/warehouse.png',
+	'minimap_ship': 'content/gui/icons/minimap/ship_neutral.png',
 }
 # horizons/world/status.py: the icon of each status
 STATUS_ICONS = {
