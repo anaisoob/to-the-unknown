@@ -61,6 +61,7 @@ STATUS_ICONS = {
 	'unhappy': 'as_attention_please',         # SettlerUnhappyStatus
 	'no_main_square': 'as_mainsquare_access',  # SettlerNotConnectedStatus
 	'full': 'as_inventory_full',              # InventoryFullStatus
+	'low_productivity': 'as_attention_please',  # ProductivityLowStatus
 }
 MESSAGES = ('NEW_WORLD', 'SETTLER_LEVEL_UP', 'SETTLERS_MOVED_OUT', 'NO_MAIN_SQUARE_IN_RANGE',
             'MAX_TIER_REACHED', 'QUICKSAVE', 'NEED_MORE_RES', 'MOVE_INVALID_LOCATION',

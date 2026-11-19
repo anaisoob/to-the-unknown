@@ -28,6 +28,8 @@ const TAX_STEP := 0.1
 const LEVEL_MAX := 1                     # tiers ported so far: sailors, pioneers
 const UPGRADE_TICKS := TICKS_PER_SECOND  # SettlerUpgradeData: a one-second production
 const MAX_PATH_COST := 160 * STRAIGHT_TICKS
+const LOW_PRODUCTIVITY := 0.25            # ProductivityLowStatus.threshold
+const LOW_GRACE := 15 * TICKS_PER_SECOND  # Producer.initialize: FullUtilization at first
 const STATISTICAL_WINDOW := 1000         # PRODUCTION.STATISTICAL_WINDOW (ticks)
 const FIELDS_FOR_FULL_UTILIZATION := 8   # FieldUtilization.max_fields_possible
 const BEACH_EDGE_COST := 4  # UH world: a boat's step over half sand counts like four
@@ -269,6 +271,7 @@ func add_building(b: Dictionary, grown := false) -> void:
 	_rebuild_lines(b)
 	b.state = "idle"
 	b.started = tick
+	b.built_at = tick
 	buildings.append(b)
 	if data(b).path:
 		for c in cells_of(b):
@@ -506,6 +509,10 @@ func status_of(b: Dictionary) -> String:
 	for p in b.lines:
 		if p.state == "full":
 			return "full"              # InventoryFullStatus, 1200
+	# ProductivityLowStatus, 400: producers below 25 %; new ones count as full for 15 s
+	if not data(b).productions.is_empty() and tick - int(b.get("built_at", -LOW_GRACE)) >= LOW_GRACE \
+			and utilization(b) < LOW_PRODUCTIVITY:
+		return "low_productivity"
 	return ""
 
 
@@ -1155,6 +1162,7 @@ func restore_building(b: Dictionary, d: Dictionary) -> void:
 		b.inhabitants = int(b.inhabitants)
 	b.incoming = []
 	b.lines = []
+	b.built_at = tick  # the statistics start again: no low-productivity icon at once
 	_rebuild_lines(b)
 	for i in mini(b.lines.size(), d.lines.size()):
 		var p: Dictionary = b.lines[i]
