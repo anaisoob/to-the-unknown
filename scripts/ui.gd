@@ -82,7 +82,7 @@ func add_toolbar() -> void:
 	for step in [1, -1]:
 		var b := Button.new()
 		b.text = "⟲" if step == 1 else "⟳"
-		b.tooltip_text = "Rotate left (,)" if step == 1 else "Rotate right (.)"
+		b.tooltip_text = ("Rotate left (,)" if step == 1 else "Rotate right (.)") + "\nWhile placing, the keys turn the building"
 		b.focus_mode = Control.FOCUS_NONE
 		b.custom_minimum_size = Vector2(40, 56)
 		b.add_theme_font_size_override("font_size", 24)
@@ -236,6 +236,7 @@ func add_info_panel(layer: CanvasLayer) -> void:
 func select(o) -> void:
 	main.selected = o
 	main.ring_layer.queue_redraw()
+	main.show_range(o)
 	info_panel.visible = o != null
 	if o != null:
 		show_info()

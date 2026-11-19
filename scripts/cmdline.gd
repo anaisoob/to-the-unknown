@@ -339,6 +339,15 @@ func run_cmdline(args: Dictionary) -> void:
 		for t in args.tents.split(";"):
 			if main.can_build("storagetent", point(t)):
 				main._place("storagetent", point(t))
+	if args.has("place"):  # --place=kind@x,y@rot;... (cheats the costs, checks the rules)
+		for e in args.place.split(";"):
+			var parts: PackedStringArray = e.split("@")
+			var rot := int(parts[2]) if parts.size() > 2 else 45
+			if main.can_build(parts[0], point(parts[1]), rot):
+				main._place(parts[0], point(parts[1]), rot)
+				print("placed ", e, " cells ", main.sim.cells_of(main.occupied[point(parts[1])]))
+			else:
+				print("cannot place ", e)
 	if args.has("roads"):
 		for r in args.roads.split(";"):
 			var ends: PackedStringArray = r.split("-")

@@ -44,6 +44,7 @@ var objects_layer: Node2D
 var preview: Node2D     # road under construction
 var ghost: Sprite2D
 var build_type := ""
+var build_rot := 45      # rotation of the building being placed
 var road_start = null   # Vector2i while dragging a trail
 var road_path: Array = []
 var dragging := false
@@ -61,6 +62,9 @@ var fish_layer: Node2D  # fish deposits swim below the ships (UH LAYERS.FIELDS)
 var hover = null        # object under the demolish tool
 var selected = null     # object shown in the panel
 var ring_layer: Node2D
+var range_layer: Node2D  # tiles in range of the selected building
+var range_cells := {}    # Vector2i -> true
+var range_tinted := []   # sprites of the objects in that range
 var status_layer: Node2D
 var _status_timer := 0.0
 var tex_cache := {}       # atlas region -> AtlasTexture, made once
@@ -162,6 +166,10 @@ func _ready() -> void:
 	ring_layer.z_index = -1
 	ring_layer.draw.connect(ships.draw_ring)
 	add_child(ring_layer)
+	range_layer = Node2D.new()
+	range_layer.z_index = -1
+	range_layer.draw.connect(_draw_range)
+	add_child(range_layer)
 	area_layer = Node2D.new()
 	area_layer.z_index = -1
 	area_layer.draw.connect(_draw_area)
@@ -266,6 +274,7 @@ func _refresh_view() -> void:
 		_update_sprite(o)
 	fields.queue_redraw()
 	area_layer.queue_redraw()
+	range_layer.queue_redraw()
 	preview.queue_redraw()
 	if ghost:
 		ghost.queue_free()
@@ -284,9 +293,12 @@ func rotate_view(step: int) -> void:
 
 # --- objects ---------------------------------------------------------------------
 
-func _size(kind: String) -> Vector2i:
+## Width and height swap at 135 and 315 (Buildable.check_build, Building.position).
+func _size(kind: String, rot := 45) -> Vector2i:
 	if world.buildings.has(kind):
 		var s: Array = world.buildings[kind].size
+		if rot in [135, 315]:
+			return Vector2i(int(s[1]), int(s[0]))
 		return Vector2i(int(s[0]), int(s[1]))
 	return Vector2i.ONE
 
@@ -303,8 +315,8 @@ static func frame_at(anim: Dictionary, ms: int) -> Array:
 	return anim.frames[-1]
 
 
-func _footprint(kind: String, origin: Vector2i) -> Array[Vector2i]:
-	var size := _size(kind)
+func _footprint(kind: String, origin: Vector2i, rot := 45) -> Array[Vector2i]:
+	var size := _size(kind, rot)
 	var cells: Array[Vector2i] = []
 	for dx in size.x:
 		for dy in size.y:
@@ -312,9 +324,9 @@ func _footprint(kind: String, origin: Vector2i) -> Array[Vector2i]:
 	return cells
 
 
-func _middle(kind: String, origin: Vector2i) -> Vector2:
+func _middle(kind: String, origin: Vector2i, rot := 45) -> Vector2:
 	# UH Building.getInstance: origin + size / 2 - 0.5
-	return Vector2(origin) + Vector2(_size(kind)) / 2 - Vector2(0.5, 0.5)
+	return Vector2(origin) + Vector2(_size(kind, rot)) / 2 - Vector2(0.5, 0.5)
 
 
 static func _buildable_upon(o) -> bool:
@@ -349,16 +361,16 @@ func _land(cell: Vector2i) -> bool:
 	return constructible.has(ground.get(cell, -1))
 
 
-func can_build(kind: String, origin: Vector2i) -> bool:
+func can_build(kind: String, origin: Vector2i, rot := 45) -> bool:
 	var d: Dictionary = world.buildings[kind]
 	if d.from_ship and quick and sim.warehouse() == null:
 		return _quick_warehouse_ok(origin)
 	if d.from_ship:
 		# UH BuildableSingleFromShip: one warehouse, near the ship, ocean within 3 tiles
-		var ship = ships.building_ship(origin, _size(kind))
+		var ship = ships.building_ship(origin, _size(kind, rot))
 		if sim.warehouse() != null or ship == null or not sim.ship_can_afford(ship, d.costs):
 			return false
-		if not ships.ocean_near(origin, _size(kind)):
+		if not ships.ocean_near(origin, _size(kind, rot)):
 			return false
 	elif not sim.can_afford(d.costs):
 		return false
@@ -367,14 +379,14 @@ func can_build(kind: String, origin: Vector2i) -> bool:
 		var dep = occupied.get(origin)
 		if dep == null or dep.kind != d.mine_for or dep.origin != origin:
 			return false
-		for cell in _footprint(kind, origin):
+		for cell in _footprint(kind, origin, rot):
 			if not sim.area.has(cell) or not is_same(occupied.get(cell), dep):
 				return false
 		return true
 	# UH BuildableSingleOnCoast: coast or flat land, at least one of each
 	var coast := 0
 	var flat := 0
-	for cell in _footprint(kind, origin):
+	for cell in _footprint(kind, origin, rot):
 		if _coast(cell):
 			coast += 1
 		elif _land(cell):
@@ -476,7 +488,7 @@ func _set_sprite_image(sprite: Sprite2D, e: Array) -> void:
 
 func _update_sprite(o: Dictionary) -> void:
 	_set_sprite_image(o.sprite, _image(o))
-	o.sprite.position = to_screen(_middle(o.kind, o.origin))
+	o.sprite.position = to_screen(_middle(o.kind, o.origin, o.rot))
 	_update_overlays(o)
 
 
@@ -528,13 +540,13 @@ func _add_object(kind: String, set: String, origin: Vector2i, rot: int, id := -1
 	if kind == "fishdeposit":
 		o.speed = 0.7 + view_rng.randf() * 0.6  # UH Fish: different speeds
 	o.sprite = _sprite_for(_image(o))
-	o.sprite.position = to_screen(_middle(kind, origin))
+	o.sprite.position = to_screen(_middle(kind, origin, rot))
 	(fish_layer if kind == "fishdeposit" else objects_layer).add_child(o.sprite)
 	if kind != "tree" and world.buildings.has(kind):
 		if world.buildings[kind].sets[set]["45"].frames.size() > 1:
 			animated[o.id] = o
 	objects.append(o)
-	for cell in _footprint(kind, origin):
+	for cell in _footprint(kind, origin, rot):
 		occupied[cell] = o
 	if kind == "tree":
 		trees_at[origin] = o
@@ -553,7 +565,7 @@ func _remove_object(o: Dictionary) -> void:
 		ui.select(null)
 	o.sprite.queue_free()
 	sim.erase_same(objects, o)
-	for cell in _footprint(o.kind, o.origin):
+	for cell in _footprint(o.kind, o.origin, o.rot):
 		occupied.erase(cell)
 	if o.kind == "tree":
 		trees_at.erase(o.origin)
@@ -561,14 +573,14 @@ func _remove_object(o: Dictionary) -> void:
 
 
 ## A building; trees and ambient objects under it go away, as in UH.
-func _place(kind: String, origin: Vector2i) -> void:
+func _place(kind: String, origin: Vector2i, rot := 45) -> void:
 	var taken := {}  # a mine takes over the deposit's goods (Mine.get_prebuild_data)
-	for cell in _footprint(kind, origin):
+	for cell in _footprint(kind, origin, rot):
 		if occupied.has(cell):
 			if world.buildings[kind].mine_for != null:
 				taken = occupied[cell].inv.duplicate()
 			_remove_object(occupied[cell])
-	var o := _add_object(kind, "", origin, 45)
+	var o := _add_object(kind, "", origin, rot)
 	sim.add_building(o)
 	for r in taken:
 		sim.alter(o, r, int(taken[r]))
@@ -803,19 +815,46 @@ func _draw_preview() -> void:
 
 # --- building tools ------------------------------------------------------------------
 
+## BuildingTool.rotate_left (90) / rotate_right (270).
+func _rotate_building(degrees: int) -> void:
+	build_rot = (build_rot + degrees) % 360
+	_update_ghost()
+	area_layer.queue_redraw()
+
+
+## The rotation a building gets here: the chosen one; coast buildings face the sea
+## (BuildableSingleOnCoast._check_rotation: the side with the most coast tiles).
+func placing_rotation(kind: String, origin: Vector2i) -> int:
+	if not world.buildings[kind].coast:
+		return build_rot
+	var size := _size(kind, build_rot)
+	var sides := {45: 0, 135: 0, 225: 0, 315: 0}
+	for x in size.x:
+		sides[45] += int(_coast(origin + Vector2i(x, 0)))
+		sides[225] += int(_coast(origin + Vector2i(x, size.y - 1)))
+	for y in size.y:
+		sides[135] += int(_coast(origin + Vector2i(0, y)))
+		sides[315] += int(_coast(origin + Vector2i(size.x - 1, y)))
+	var best := 45
+	for r in [135, 225, 315]:
+		if sides[r] > sides[best]:
+			best = r
+	return best
+
+
 func _tile_under_mouse() -> Vector2i:
 	var t := to_tile(get_global_mouse_position())
 	return Vector2i(roundi(t.x), roundi(t.y))
 
 
 func _origin_under_mouse(kind: String) -> Vector2i:
-	var size := _size(kind)
+	var size := _size(kind, build_rot)
 	var t := to_tile(get_global_mouse_position()) - Vector2(size - Vector2i.ONE) / 2
 	return Vector2i(roundi(t.x), roundi(t.y))
 
 
 func _new_ghost(kind: String) -> Sprite2D:
-	var g := _sprite_for(world.buildings[kind].rotations[str(image_rotation(45))])
+	var g := _sprite_for(world.buildings[kind].rotations[str(image_rotation(build_rot))])
 	g.z_index = 1
 	add_child(g)
 	return g
@@ -824,6 +863,9 @@ func _new_ghost(kind: String) -> Sprite2D:
 func start_building(kind: String) -> void:
 	stop_building()
 	build_type = kind
+	build_rot = 45 + randi_range(0, 3) * 90  # BuildingTool: a random rotation to start with
+	if selected != null and not selected.has("ticks"):
+		ui.select(null)  # a building's range would mix with the build preview
 	for k in ui.buttons:
 		ui.buttons[k].set_pressed_no_signal(k == kind)
 	if kind not in ["trail", "demolish", "tree"]:
@@ -859,8 +901,10 @@ func _update_ghost() -> void:
 	if not ghost:
 		return
 	var origin := _origin_under_mouse(build_type)
-	ghost.position = to_screen(_middle(build_type, origin))
-	ghost.modulate = OK_TINT if can_build(build_type, origin) else BAD_TINT
+	var rot := placing_rotation(build_type, origin)
+	_set_sprite_image(ghost, world.buildings[build_type].rotations[str(image_rotation(rot))])
+	ghost.position = to_screen(_middle(build_type, origin, rot))
+	ghost.modulate = OK_TINT if can_build(build_type, origin, rot) else BAD_TINT
 	if ghost.get_meta("origin", Vector2i(-99999, 0)) != origin:
 		ghost.set_meta("origin", origin)
 		area_layer.queue_redraw()
@@ -953,17 +997,18 @@ func _unhandled_input(event: InputEvent) -> void:
 						_update_ghost()
 					elif build_type != "":
 						var origin := _origin_under_mouse(build_type)
+						var rot := placing_rotation(build_type, origin)
 						ui.explain_missing(build_type)
-						if can_build(build_type, origin):
+						if can_build(build_type, origin, rot):
 							if world.buildings[build_type].from_ship:
-								sim.pay_from_ship(ships.building_ship(origin, _size(build_type)),
+								sim.pay_from_ship(ships.building_ship(origin, _size(build_type, rot)),
 										world.buildings[build_type].costs)
-								_place(build_type, origin)
+								_place(build_type, origin, rot)
 								stop_building()
 								ui.update_toolbar()
 							else:
 								sim.pay(world.buildings[build_type].costs)
-								_place(build_type, origin)
+								_place(build_type, origin, rot)
 							_update_ghost()
 				MOUSE_BUTTON_RIGHT:
 					if build_type == "" and selected != null and selected.has("ticks"):
@@ -1018,10 +1063,16 @@ func _unhandled_input(event: InputEvent) -> void:
 				_change_speed(1)
 			KEY_MINUS, KEY_KP_SUBTRACT:
 				_change_speed(-1)
-			KEY_COMMA:
-				rotate_view(1)
+			KEY_COMMA:  # IngameGui.rotate: while placing, the building turns
+				if ghost:
+					_rotate_building(90)
+				else:
+					rotate_view(1)
 			KEY_PERIOD:
-				rotate_view(-1)
+				if ghost:
+					_rotate_building(270)
+				else:
+					rotate_view(-1)
 
 
 func _process(delta: float) -> void:
@@ -1137,13 +1188,58 @@ func _draw_area() -> void:
 	if ghost and build_type in ["lumberjack", "fisherman", "tent", "farm", "weaver", "brickyard"]:
 		var origin: Vector2i = ghost.get_meta("origin", Vector2i.ZERO)
 		var r: int = int(world.buildings[build_type].radius)
-		var size := _size(build_type)
+		var size := _size(build_type, placing_rotation(build_type, origin))
 		var cells := {}
 		for x in range(origin.x - r, origin.x + size.x + r):
 			for y in range(origin.y - r, origin.y + size.y + r):
 				if sim.rect_distance2(origin, size, Vector2i(x, y)) <= r * r:
 					cells[Vector2i(x, y)] = true
 		_outline(area_layer, cells, Color(1.0, 0.9, 0.4, 0.8), 2.0)
+
+
+# --- the range of the selected building (UH SelectableBuildingComponent) -------------------
+
+const RANGE_COLOR := Color(1.0, 1.0, 0.125, 0.4)   # selection_color (255, 255, 32, 192)
+const RANGE_TINT := Color(1.0, 1.0, 0.45)          # the same on the objects in range
+
+
+## Settlement tiles (constructible or coast) within the radius, not the building itself,
+## and the objects on them; a fisherman shows its fish grounds only (SelectableFisherComponent).
+func show_range(o) -> void:
+	for sprite in range_tinted:
+		if is_instance_valid(sprite):
+			sprite.modulate = Color.WHITE
+	range_tinted.clear()
+	range_cells.clear()
+	if o != null and not o.has("ticks") and world.buildings.has(o.kind):
+		var r: int = int(world.buildings[o.kind].radius)
+		var size := _size(o.kind, o.rot)
+		var own := {}
+		for c in _footprint(o.kind, o.origin, o.rot):
+			own[c] = true
+		if o.kind == "fisherman":
+			for f in sim.buildings:
+				if f.kind == "fishdeposit" and sim.rects_distance2(o, f) <= r * r:
+					for c in sim.cells_of(f):
+						range_cells[c] = true
+		elif r > 0:
+			for x in range(o.origin.x - r, o.origin.x + size.x + r):
+				for y in range(o.origin.y - r, o.origin.y + size.y + r):
+					var c := Vector2i(x, y)
+					if own.has(c) or not sim.area.has(c) or not (_land(c) or _coast(c)):
+						continue
+					if sim.rect_distance2(o.origin, size, c) <= r * r:
+						range_cells[c] = true
+						var on = occupied.get(c)
+						if on != null and not is_same(on, o) and not range_tinted.has(on.sprite):
+							on.sprite.modulate = RANGE_TINT
+							range_tinted.append(on.sprite)
+	range_layer.queue_redraw()
+
+
+func _draw_range() -> void:
+	for c in range_cells:
+		_draw_tile(range_layer, c, RANGE_COLOR)
 
 
 # --- demolish -------------------------------------------------------------------------------
@@ -1178,7 +1274,7 @@ func _demolish(p: Vector2i) -> void:
 			for r in world.buildings[mine_for].deposit:
 				dep.inv[r] = int(o.inv.get(r, 0))
 		if world.buildings.has(o.kind) and world.buildings[o.kind].path:
-			for c in _footprint(o.kind, o.origin):
+			for c in _footprint(o.kind, o.origin, o.rot):
 				for e in ROAD_OFFSETS:
 					_recalc_road(c + e[1])
 		area_layer.queue_redraw()
@@ -1245,7 +1341,7 @@ func _update_status_icons() -> void:
 			status_sprites[b.id] = sprite
 		var e: Array = frame_at(world.status[status], now)
 		sprite.texture = _tex(e)
-		var size := Vector2(_size(b.kind))
+		var size := Vector2(_size(b.kind, b.rot))
 		sprite.position = to_screen(Vector2(b.origin) + size / 4.0) + Vector2(0, -30) / camera.zoom
 		sprite.scale = Vector2.ONE * float(e[5]) / camera.zoom
 	for id in status_sprites.keys():

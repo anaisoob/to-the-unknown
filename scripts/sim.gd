@@ -109,6 +109,8 @@ func data(b: Dictionary) -> Dictionary:
 
 func size_of(b: Dictionary) -> Vector2i:
 	var s: Array = data(b).size
+	if int(b.get("rot", 45)) in [135, 315]:  # Building.position: turned buildings swap sides
+		return Vector2i(int(s[1]), int(s[0]))
 	return Vector2i(int(s[0]), int(s[1]))
 
 
