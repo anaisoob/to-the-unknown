@@ -41,6 +41,7 @@ BUILDINGS = {
 	'villageschool': 'villageschool.yaml',
 	'farm': 'farm.yaml',
 	'pasture': 'fields/pasture.yaml',
+	'potatofield': 'fields/potatofield.yaml',
 	'weaver': 'weaverstent.yaml',
 	'ruin': 'ruinedtent.yaml',
 }
@@ -354,6 +355,8 @@ def main():
 		# shown while producing (Producer._on_production_change), e.g. the sheep on a pasture
 		b['work'] = {s: anim_rotations(s, 'work') for s in all_sets
 		             if 'work' in actionsets[s] and next(iter(actionsets[s])) != 'work'}
+		# shown while its storage is full (inventory_full -> idle_full), e.g. ripe potatoes
+		b['full'] = {s: anim_rotations(s, 'idle_full') for s in all_sets if 'idle_full' in actionsets[s]}
 		b['rotations'] = {r: a['frames'][0] for r, a in b['sets'][set_id].items()}
 		overlays = components(data).get('InventoryOverlayComponent', {}).get('overlays', {})
 		b['overlays'] = {  # per image set: resource -> [[amount, image or None], ...]

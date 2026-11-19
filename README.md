@@ -20,8 +20,9 @@ Controls: arrow keys / WASD, the window edge or middle mouse to scroll, wheel to
 trail button (or R) to build trails by dragging, the buildings: tent T, main square M,
 storage tent B, lumberjack L, fisherman F, pavilion C, trees G (drag an area), demolish X; the
 pioneers' buildings (clay pit on a clay deposit, brickyard, village school, farm,
-pasture, weaver's hut) appear in a second toolbar row once the inhabitants are pioneers;
-a farm harvests the wool of the pastures within 3 tiles, the weaver turns it into the
+pasture, potato field, weaver's hut) appear in a second toolbar row once the inhabitants are pioneers;
+a farm harvests the wool of the pastures and the potatoes (food) of the potato
+fields within 3 tiles, the weaver turns it into the
 textile pioneers need; right click or Esc to stop, left
 click on a building shows its panel; while placing a building comma / period (or the side mouse buttons) turn it
 (coast buildings face the sea by themselves); a selected building shows its range in

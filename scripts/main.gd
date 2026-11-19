@@ -450,6 +450,9 @@ func _image(o: Dictionary) -> Array:
 		if work.has(o.set) and o.get("state", "") == "producing":  # sheep on the pasture
 			var since: int = (sim.tick - int(o.started)) * 1000 / sim.TICKS_PER_SECOND
 			return frame_at(work[o.set][r], since)
+		var full: Dictionary = world.buildings[o.kind].get("full", {})
+		if full.has(o.set) and o.get("state", "") == "full":  # Producer: idle_full
+			return frame_at(full[o.set][r], Time.get_ticks_msec())
 		var anim: Dictionary = world.buildings[o.kind].sets[o.set][r]
 		return frame_at(anim, int(Time.get_ticks_msec() * o.get("speed", 1.0)))
 	var actions: Dictionary = world.nature[o.kind].sets[o.set]

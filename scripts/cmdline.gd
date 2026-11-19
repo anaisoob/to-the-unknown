@@ -72,6 +72,7 @@ func autotest(seconds: int) -> void:
 			var fishers: Array = main.sim.buildings.filter(func(b): return b.kind == "fisherman")
 			if args_textile:
 				var of_kind := func(k): return main.sim.buildings.filter(func(b): return b.kind == k)
+				print("   potato fields ", of_kind.call("potatofield").map(func(b): return [b.state, b.inv]))
 				print("   pastures ", of_kind.call("pasture").map(func(b): return [b.state, b.inv]),
 						" farm ", of_kind.call("farm").map(func(b): return b.inv),
 						" weaver ", of_kind.call("weaver").map(func(b): return b.inv),
@@ -196,6 +197,15 @@ func autotest_textile(wh: Dictionary) -> void:
 				main.sim.pay(main.world.buildings.pasture.costs)
 				main._place("pasture", o)
 				print("pasture at ", o)
+				placed += 1
+	for dx in range(-6, 7):  # a potato field too: food from the farm
+		for dy in range(-6, 7):
+			var o: Vector2i = farm_at + Vector2i(dx, dy)
+			if placed < 3 and main.can_build("potatofield", o) and \
+					main.sim.rects_distance2({"kind": "potatofield", "origin": o}, farm) <= 9:
+				main.sim.pay(main.world.buildings.potatofield.costs)
+				main._place("potatofield", o)
+				print("potato field at ", o)
 				placed += 1
 	var lone = nearest_spot("pasture", farm_at + Vector2i(14, 14))  # no farm reaches it
 	if lone != null:
