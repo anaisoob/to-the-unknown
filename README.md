@@ -27,7 +27,8 @@ trail button (or R) to build trails by dragging, the buildings: tent T, main squ
 storage tent B, lumberjack L, fisherman F, hunter's tent (deer, rabbits and foxes live
 in the forests, eat from the trees and have young), pavilion C, trees G (drag an area), demolish X; the
 pioneers' buildings (clay pit on a clay deposit, brickyard, village school, farm,
-pasture, potato field, weaver's hut) appear in a second toolbar row once the inhabitants are pioneers;
+pasture, potato field, weaver's hut, boat builder: a huker or a frigate per order, from
+its panel) appear in a second toolbar row once the inhabitants are pioneers;
 a farm harvests the wool of the pastures and the potatoes (food) of the potato
 fields within 3 tiles, the weaver turns it into the
 textile pioneers need; right click or Esc to stop, left

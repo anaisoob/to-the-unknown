@@ -1,0 +1,183 @@
+extends RefCounted
+## The boat builder's ships (horizons/world/production/producer.py ShipProducer and
+## unitproduction.py UnitProduction): orders wait in a queue; the current ship takes what
+## there is of its goods (gold from the player), works for the share of the building time
+## those goods are worth, and waits when nothing is there. The finished ship is put on the
+## nearest free water tile. Cancelling loses the goods already used.
+
+const WAIT_TICKS := 32  # waiting for goods: look again (UH listens to the inventories)
+
+var sim:
+	get:
+		return _sim.get_ref()
+var _sim: WeakRef
+
+
+func _init(simulation) -> void:
+	_sim = weakref(simulation)
+
+
+func is_shipyard(b: Dictionary) -> bool:
+	return not sim.data(b).get("ship_lines", []).is_empty()
+
+
+func _line(b: Dictionary, unit: String) -> Dictionary:
+	for line in sim.data(b).ship_lines:
+		if line.unit == unit:
+			return line
+	return {}
+
+
+## add_production_by_id: a new order; starts at once when nothing is being built.
+func order(b: Dictionary, unit: String) -> void:
+	if not b.has("queue"):
+		b.queue = []
+	b.queue.append(unit)
+	if b.get("ship_job") == null:
+		_start_next(b)
+	sim.building_changed.emit(b)
+
+
+func _start_next(b: Dictionary) -> void:
+	if b.get("removed", false) or b.queue.is_empty():
+		b.ship_job = null
+		return
+	var unit: String = b.queue.pop_front()
+	var line := _line(b, unit)
+	var remaining := {}
+	for r in line.consumes:
+		remaining[r] = int(line.consumes[r])
+	b.ship_job = {"unit": unit, "remaining": remaining, "state": "waiting", "step_start": sim.tick,
+		"step_end": sim.tick, "id": int(b.get("next_job", 0))}
+	b.next_job = int(b.ship_job.id) + 1
+	_produce(b, int(b.ship_job.id))
+
+
+## UnitProduction._produce: take what is there, work for its share of the time.
+func _produce(b: Dictionary, job_id: int) -> void:
+	var job = b.get("ship_job")
+	if b.get("removed", false) or job == null or int(job.id) != job_id:
+		return
+	if _still(job) == 0:
+		_finished(b)
+		return
+	var taken := 0              # removed_res
+	var taken_goods := 0        # removed_res_without_gold
+	for r in job.remaining:
+		var want: int = int(job.remaining[r])
+		var have: int = sim.gold if r == sim.GOLD else int(b.inv.get(r, 0))
+		var n := mini(want, have)
+		if n <= 0:
+			continue
+		if r == sim.GOLD:
+			sim.gold -= n
+			sim.inventory_changed.emit()
+		else:
+			b.inv[r] = have - n
+			taken_goods += n
+		job.remaining[r] = want - n
+		taken += n
+	if taken == 0:  # waiting_for_res
+		job.state = "waiting"
+		sim.add_call(_produce.bind(b, job_id), WAIT_TICKS)
+		sim.building_changed.emit(b)
+		return
+	var line := _line(b, job.unit)
+	var total := _non_gold(line.consumes)
+	var ticks := maxi(1, roundi(float(taken_goods) / maxi(1, total) * float(line.time) * sim.TICKS_PER_SECOND))
+	job.state = "producing"
+	job.step_start = sim.tick
+	job.step_end = sim.tick + ticks
+	job.step_goods = taken_goods
+	sim.add_call(_produce.bind(b, job_id), ticks)
+	sim.building_changed.emit(b)
+
+
+func _still(job: Dictionary) -> int:
+	var n := 0
+	for r in job.remaining:
+		n += int(job.remaining[r])
+	return n
+
+
+func _non_gold(amounts: Dictionary) -> int:
+	var n := 0
+	for r in amounts:
+		if r != sim.GOLD:
+			n += int(amounts[r])
+	return n
+
+
+## ShipProducer._place_unit: circles around the building until a free water tile.
+func _finished(b: Dictionary) -> void:
+	var job: Dictionary = b.ship_job
+	var size: Vector2i = sim.size_of(b)
+	var center := Vector2(b.origin) + Vector2(size) / 2.0
+	var taken := {}
+	for s in sim.ships + sim.trader.ships:
+		taken[sim.ship_cell(s)] = true
+	for radius in range(1, 30):
+		for x in range(int(center.x) - radius, int(center.x) + radius + 1):
+			for y in range(int(center.y) - radius, int(center.y) + radius + 1):
+				var c := Vector2i(x, y)
+				if Vector2(c).distance_squared_to(center) > radius * radius:
+					continue
+				if sim.sea.call(c) and not taken.has(c):
+					var ship: Dictionary = sim.add_ship(c, {}, -1, {}, job.unit)
+					sim.message.emit("NEW_SHIP", c, {"name": ship.name})
+					b.ship_job = null
+					sim.add_call(func(): _start_next(b), 1)
+					sim.building_changed.emit(b)
+					return
+	b.ship_job = null
+
+
+## UnitProduction.progress: the goods taken, less the part of the last step still to come.
+func progress(b: Dictionary) -> float:
+	var job = b.get("ship_job")
+	if job == null:
+		return 0.0
+	var total := _non_gold(_line(b, job.unit).consumes)
+	var done := 1.0 - float(_non_gold(job.remaining)) / maxi(1, total)
+	if job.state == "producing" and int(job.step_end) > int(job.step_start):
+		var left := float(int(job.step_end) - sim.tick) / float(int(job.step_end) - int(job.step_start))
+		var step := float(int(job.get("step_goods", 0))) / maxi(1, total)
+		done -= clampf(left, 0.0, 1.0) * step
+	return clampf(done, 0.0, 1.0)
+
+
+## What the boat builder's collector fetches: the goods the current ship still needs.
+func needed(b: Dictionary) -> Array:
+	var job = b.get("ship_job")
+	if job == null:
+		return []
+	var out := []
+	for r in job.remaining:
+		if r != sim.GOLD and int(job.remaining[r]) > int(b.inv.get(r, 0)) and sim.free_space(b, r) > 0:
+			out.append(r)
+	return out
+
+
+func cancel_current(b: Dictionary) -> void:
+	b.ship_job = null
+	_start_next(b)
+	sim.building_changed.emit(b)
+
+
+func remove_from_queue(b: Dictionary, index: int) -> void:
+	b.queue.remove_at(index)
+	sim.building_changed.emit(b)
+
+
+## After loading: the current ship goes on where it was.
+func restore(b: Dictionary) -> void:
+	var job = b.get("ship_job")
+	if job == null:
+		return
+	var remaining := {}
+	for r in job.remaining:
+		remaining[r] = int(job.remaining[r])
+	job.remaining = remaining
+	job.id = int(job.id)
+	var wait: int = maxi(1, int(job.get("step_end", sim.tick)) - sim.tick) if job.state == "producing" else WAIT_TICKS
+	sim.add_call(_produce.bind(b, int(job.id)), wait)

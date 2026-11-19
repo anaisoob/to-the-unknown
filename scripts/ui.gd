@@ -12,7 +12,10 @@ var minimap: Control
 var right_column: VBoxContainer
 var lines_box: VBoxContainer
 var trade_box: VBoxContainer
-var trade_rows: Array = []  # [good menu, buy/sell button, limit slider, amount label] per slot
+var shipyard_box: VBoxContainer
+var trade_rows: Array = []
+var shipyard_progress: ProgressBar
+var shipyard_needs: Label  # [good menu, buy/sell button, limit slider, amount label] per slot
 var trade_hint: Label
 var trade_totals: Label
 var line_rows: Array = []   # [state label, progress bar, pause button] per line
@@ -78,7 +81,7 @@ func add_toolbar() -> void:
 	rows.add_child(pioneer_row)
 	for t in [["warehouse", ""], ["tent", "T"], ["mainsquare", "M"], ["storagetent", "B"],
 			["lumberjack", "L"], ["fisherman", "F"], ["hunter", ""], ["pavilion", "C"], ["signalfire", ""], ["claypit", ""],
-			["brickyard", ""], ["villageschool", ""], ["farm", ""], ["pasture", ""], ["potatofield", ""], ["weaver", ""]]:
+			["brickyard", ""], ["villageschool", ""], ["farm", ""], ["pasture", ""], ["potatofield", ""], ["weaver", ""], ["boatbuilder", ""]]:
 		var b: Dictionary = main.world.buildings[t[0]]
 		var key: String = " (%s)" % t[1] if t[1] != "" else ""
 		(row if int(b.tier) == 0 else pioneer_row).add_child(tool_button(t[0],
@@ -296,6 +299,8 @@ func add_info_panel(layer: CanvasLayer) -> void:
 			else:
 				row.add_child(b)
 	add_trade_box(box)
+	shipyard_box = VBoxContainer.new()  # the boat builder's orders (BoatbuilderTab)
+	box.add_child(shipyard_box)
 
 
 ## UH BuySellTab on the warehouse: three slots, each a good, buy or sell, and a limit.
@@ -363,6 +368,79 @@ func add_trade_box(box: VBoxContainer) -> void:
 	trade_box.add_child(trade_totals)
 
 
+## BoatbuilderTab: the ship being built (progress, goods still missing, cancel), the
+## orders after it, and a button per ship type (the Trade and War tabs of UH).
+func show_shipyard(o: Dictionary) -> void:
+	var yard = main.sim.shipyard
+	var job = o.get("ship_job")
+	var key := "%d %s %s %s" % [o.id, o.get("queue", []), job.unit if job != null else "", job.state if job != null else ""]
+	if shipyard_box.get_meta("key", "") != key:
+		shipyard_box.set_meta("key", key)
+		for child in shipyard_box.get_children():
+			child.queue_free()
+		var units: Dictionary = main.world.ship_units
+		if job != null:
+			var head := Label.new()
+			head.text = "Building: %s%s" % [units[job.unit].name,
+					" (waiting for goods)" if job.state == "waiting" else ""]
+			shipyard_box.add_child(head)
+			var row := HBoxContainer.new()
+			shipyard_box.add_child(row)
+			shipyard_progress = ProgressBar.new()
+			shipyard_progress.custom_minimum_size = Vector2(180, 14)
+			shipyard_progress.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			shipyard_progress.max_value = 1.0
+			shipyard_progress.show_percentage = false
+			row.add_child(shipyard_progress)
+			var cancel := Button.new()
+			cancel.text = "Cancel"
+			cancel.tooltip_text = "Stop building this ship; the goods used so far are lost."
+			cancel.focus_mode = Control.FOCUS_NONE
+			cancel.pressed.connect(func():
+				yard.cancel_current(o)
+				show_info())
+			row.add_child(cancel)
+			shipyard_needs = Label.new()
+			shipyard_needs.add_theme_font_size_override("font_size", 13)
+			shipyard_needs.autowrap_mode = TextServer.AUTOWRAP_WORD
+			shipyard_needs.custom_minimum_size = Vector2(300, 0)
+			shipyard_box.add_child(shipyard_needs)
+		var queue: Array = o.get("queue", [])
+		for i in queue.size():
+			var row := HBoxContainer.new()
+			shipyard_box.add_child(row)
+			var l := Label.new()
+			l.text = "Then: %s" % units[queue[i]].name
+			l.custom_minimum_size = Vector2(150, 0)
+			row.add_child(l)
+			var x := Button.new()
+			x.text = "Remove"
+			x.focus_mode = Control.FOCUS_NONE
+			x.pressed.connect(func():
+				yard.remove_from_queue(o, i)
+				show_info())
+			row.add_child(x)
+		var buttons := HBoxContainer.new()
+		shipyard_box.add_child(buttons)
+		for line in main.data_of(o).ship_lines:
+			var b := Button.new()
+			b.text = "Build %s" % units[line.unit].name
+			b.tooltip_text = cost_text(line.consumes) + "\n%d s of work" % int(line.time)
+			b.focus_mode = Control.FOCUS_NONE
+			var unit: String = line.unit
+			b.pressed.connect(func():
+				yard.order(o, unit)
+				show_info())
+			buttons.add_child(b)
+	if job != null and is_instance_valid(shipyard_progress):
+		shipyard_progress.value = yard.progress(o)
+		var parts := []
+		for r in job.remaining:
+			if int(job.remaining[r]) > 0:
+				parts.append("%d %s" % [int(job.remaining[r]), main.world.resources[r].name])
+		shipyard_needs.text = "Still needed: " + (", ".join(parts) if not parts.is_empty() else "nothing")
+
+
 ## BuySellTab._update_hint.
 func _trade_hint(slot: Dictionary) -> String:
 	var res: Dictionary = main.world.resources[slot.res]
@@ -428,6 +506,9 @@ func show_info() -> void:
 	trade_box.visible = o.kind == "warehouse"
 	if trade_box.visible:
 		show_trade()
+	shipyard_box.visible = main.sim.shipyard.is_shipyard(o)
+	if shipyard_box.visible:
+		show_shipyard(o)
 	for i in tax_labels.size():
 		tax_labels[i].text = "%.1f" % main.sim.tax_settings[i]
 	var lines := ["[b]%s[/b]" % d.names[o.level if d.settler else int(o.get("look", 0))]]
@@ -549,10 +630,11 @@ func fit_info_panel() -> void:
 
 func show_ship(ship: Dictionary) -> void:
 	tax_box.visible = false
+	shipyard_box.visible = false
 	trade_box.visible = false
 	lines_box.visible = false
 	cargo_box.visible = true
-	var lines := ["[b]Huker[/b]"]
+	var lines := ["[b]%s[/b] (%s)" % [ship.name, main.sim.ship_data(ship).name]]
 	var docked: bool = main.sim.ship_at_warehouse(ship)
 	if main.sim.warehouse() == null:
 		lines.append("Sail to the coast and build a warehouse (first button) within %d tiles of the ship." % int(main.world.ship_build_distance))

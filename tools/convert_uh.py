@@ -46,6 +46,7 @@ BUILDINGS = {
 	'weaver': 'weaverstent.yaml',
 	'signalfire': 'signalfire.yaml',
 	'hunter': 'hunterstent.yaml',
+	'boatbuilder': 'boatbuilder.yaml',
 	'ruin': 'ruinedtent.yaml',
 }
 # the storage tent is drawn with its HD re-render (see storagetent.yaml), not the old image
@@ -71,7 +72,7 @@ STATUS_ICONS = {
 MESSAGES = ('NEW_WORLD', 'SETTLER_LEVEL_UP', 'SETTLERS_MOVED_OUT', 'NO_MAIN_SQUARE_IN_RANGE',
             'MAX_TIER_REACHED', 'QUICKSAVE', 'NEED_MORE_RES', 'MOVE_INVALID_LOCATION',
             'FIELD_NEEDS_FARM', 'MINE_EMPTY', 'WAREHOUSE_NOT_TEARABLE', 'DRAG_ROADS_HINT',
-            'AUTOSAVE', 'SAVED_GAME')
+            'AUTOSAVE', 'SAVED_GAME', 'NEW_SHIP')
 TIERS = ('TIER.SAILORS', 'TIER.PIONEERS')  # the tiers ported so far (0, 1)
 # nature objects: name -> (yaml file, action used on a new map)
 NATURE = {
@@ -154,7 +155,9 @@ def building_data(data, res, units, kinds=None):
 		'productions': [],
 		'settler': data['baseclass'] == 'settler.Settler',
 		# BuildableSingleOnCoast (fisher) and its subclass BuildableSingleFromShip (warehouse)
-		'coast': data['baseclass'] in ('production.Fisher', 'storages.Warehouse'),
+		'coast': data['baseclass'] in ('production.Fisher', 'storages.Warehouse', 'unitproduction.BoatBuilder'),
+		# BuildableSingleOnOcean (boat builder; the warehouse checks it as from_ship): sea within 3
+		'ocean': data['baseclass'] == 'unitproduction.BoatBuilder',
 		'from_ship': data['baseclass'] == 'storages.Warehouse',
 		'path': data['baseclass'] == 'storages.MainSquare',  # walkable like a trail
 		'field': data['baseclass'] == 'nature.Field',
@@ -182,6 +185,11 @@ def building_data(data, res, units, kinds=None):
 			'consumes': {str(res[r.removeprefix('RES.')]): -a for r, a in line.get('consumes', [])},
 			'produces': {str(res[r.removeprefix('RES.')]): a for r, a in line.get('produces', [])},
 		})
+	# ShipProducer (boat builder): one ship per order, the goods (gold too) taken bit by bit
+	out['ship_lines'] = [
+		{'unit': next(iter(line['produces']))[0].removeprefix('UNITS.'), 'time': line.get('time', 1),
+		 'consumes': {str(res[r.removeprefix('RES.')]): -a for r, a in line.get('consumes', [])}}
+		for line in comp.get('ShipProducerComponent', {}).get('productionlines', {}).values()]
 	# Mine (BuildableSingleOnDeposit): the deposit it stands on; deposits: their amounts
 	mine_for = producer.get('is_mine_for')
 	out['mine_for'] = (kinds or {}).get(mine_for) if mine_for else None
@@ -334,20 +342,28 @@ def main():
 			}
 
 	# the player's ship (UNITS.PLAYER_SHIP = the huker) with its owner colour mask
-	ship_data = yaml.safe_load((objects / 'units/ships/huker.yaml').read_text())
-	ship_set = next(iter(ship_data['actionsets']['TIER.SAILORS']))
-	overlay = components(ship_data)['ColorOverlayComponent']['overlays'][ship_set]
-	ship = {'velocity': ship_data['velocity'], 'radius': ship_data['radius'],
-	        'limit': components(ship_data)['StorageComponent']['PositiveTotalNumSlotsStorage']['limit'],
-	        'slots': components(ship_data)['StorageComponent']['PositiveTotalNumSlotsStorage']['slotnum'],
-	        'actions': {}, 'masks': {}}
-	for action in ('idle', 'move'):
-		ship['actions'][action] = anim_rotations(ship_set, action)
-		order, mask_action, _src, (_target, opacity) = overlay[action][0]
-		ship['masks'][action] = {
-			r: packer.add(uh / next(iter(f)), owner_mask(uh / next(iter(f)), opacity),
-			              key=f'mask:{next(iter(f))}')
-			for r, f in actionsets[ship_set][mask_action].items()}
+	def ship_unit(yaml_file):
+		"""A player's ship: speed, hold, images and (if it has one) the owner colour mask."""
+		ship_data = yaml.safe_load((objects / 'units/ships' / yaml_file).read_text())
+		ship_set = next(iter(ship_data['actionsets']['TIER.SAILORS']))
+		storage = components(ship_data)['StorageComponent']['PositiveTotalNumSlotsStorage']
+		unit = {'name': ship_data['name'], 'velocity': ship_data['velocity'], 'radius': ship_data['radius'],
+		        'limit': storage['limit'], 'slots': storage['slotnum'], 'actions': {}, 'masks': {}}
+		overlay = components(ship_data).get('ColorOverlayComponent', {}).get('overlays', {}).get(ship_set)
+		for action in ('idle', 'move'):
+			unit['actions'][action] = anim_rotations(ship_set, action)
+			if overlay:
+				order, mask_action, _src, (_target, opacity) = overlay[action][0]
+				unit['masks'][action] = {
+					r: packer.add(uh / next(iter(f)), owner_mask(uh / next(iter(f)), opacity),
+					              key=f'mask:{next(iter(f))}')
+					for r, f in actionsets[ship_set][mask_action].items()}
+		return unit
+
+	ship = ship_unit('huker.yaml')
+	ship_units = {'HUKER_SHIP': ship, 'FRIGATE': ship_unit('frigate.yaml')}
+	ship_names = re.findall(r'INSERT INTO "shipnames" VALUES\(\'([^\']+)\',\s*1,',
+	                        (uh / 'content/names.sql').read_text())
 	# the free trader's ship (UNITS.TRADER_SHIP), no owner colour
 	trader_data = yaml.safe_load((objects / 'units/ships/trader.yaml').read_text())
 	trader_set = next(iter(trader_data['actionsets']['TIER.SAILORS']))
@@ -477,7 +493,8 @@ def main():
 		'buildings': buildings, 'nature': nature, 'road': road, 'litter': litter,
 		'units': units, 'resources': resources,
 		'tiers': tiers, 'balance': balance_values, 'icons': gui_icons,
-		'ship': ship, 'player_color': player_color, 'trader': trader,
+		'ship': ship, 'ship_units': ship_units, 'ship_names': ship_names,
+		'player_color': player_color, 'trader': trader,
 		'status': status, 'messages': messages,
 		'ship_build_distance': 5,  # BUILDINGS.BUILD.MAX_BUILDING_SHIP_DISTANCE
 		'start': {'gold': start_gold, 'ship': {str(k): v for k, v in start.items()}},

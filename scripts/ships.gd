@@ -85,12 +85,15 @@ func update_ships() -> void:
 		sprite.position = main.to_screen(p)
 		var angle := str(posmod(roundi((int(ship.facing) + main.view_rot) / 45.0) * 45, 360))
 		var action: String = "move" if ship.seg != null else "idle"
-		var unit: Dictionary = main.world.trader if ship.get("trader", false) else main.world.ship
+		var unit: Dictionary = main.sim.ship_data(ship)
 		main._set_sprite_image(sprite, main.frame_at(unit.actions[action][angle], Time.get_ticks_msec()))
 		var mask = entry[2]
 		if mask == null:
 			continue
-		main._set_sprite_image(mask, main.world.ship.masks[action][angle])
+		if not unit.masks.has(action):  # the frigate has no owner colour
+			mask.visible = false
+			continue
+		main._set_sprite_image(mask, unit.masks[action][angle])
 		mask.scale /= sprite.scale
 		mask.modulate.a = 1.0
 	if main.selected != null and main.selected.has("ticks"):

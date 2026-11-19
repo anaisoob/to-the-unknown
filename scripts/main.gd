@@ -372,6 +372,10 @@ func _land(cell: Vector2i) -> bool:
 	return constructible.has(ground.get(cell, -1))
 
 
+func data_of(o: Dictionary) -> Dictionary:
+	return world.buildings[o.kind]
+
+
 ## check_costs = false: only the placement rules (Buildable.check_build; UH checks the
 ## resources separately and colours a fitting preview red when they are missing).
 func can_build(kind: String, origin: Vector2i, rot := 45, check_costs := true) -> bool:
@@ -387,6 +391,8 @@ func can_build(kind: String, origin: Vector2i, rot := 45, check_costs := true) -
 			return false
 	elif check_costs and not sim.can_afford(d.costs):
 		return false
+	if d.get("ocean", false) and not ships.ocean_near(origin, _size(kind, rot)):
+		return false  # BuildableSingleOnOcean: the open sea within 3 tiles
 	if d.mine_for != null:
 		# UH BuildableSingleOnDeposit: exactly on one deposit of its kind, in the settlement
 		var dep = occupied.get(origin)

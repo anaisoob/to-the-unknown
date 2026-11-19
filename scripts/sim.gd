@@ -60,6 +60,9 @@ var ships: Array = []
 var sea: Callable          # Vector2i -> bool, where ships sail (UH world.water)
 var trader                 # trader.gd: the free trader and the warehouse's trade slots
 var animals                # animals.gd: wild animals and the hunters
+var shipyard               # shipyard.gd: the boat builder's orders
+var name_rng := RandomNumberGenerator.new()  # ship names (own stream)
+var names_used: Array = []
 
 
 func _init(world_data: Dictionary, road_map: Dictionary) -> void:
@@ -68,6 +71,8 @@ func _init(world_data: Dictionary, road_map: Dictionary) -> void:
 	rng.seed = 1
 	trader = preload("res://scripts/trader.gd").new(self, 1)
 	animals = preload("res://scripts/animals.gd").new(self, 1)
+	shipyard = preload("res://scripts/shipyard.gd").new(self)
+	name_rng.seed = 1 + 31
 	gold = int(world.start.gold)
 	next_costs = MONTH
 	add_call(_pay_running_costs, MONTH)
@@ -250,6 +255,8 @@ func provided(b: Dictionary) -> Array:
 
 ## UH get_needed_resources: what it consumes (storages: what they provide) and has room for.
 func needed(b: Dictionary) -> Array:
+	if shipyard.is_shipyard(b):
+		return shipyard.needed(b)
 	var consumed := []
 	if is_storage(b):
 		consumed = world.resources.keys().filter(func(r): return world.resources[r].tradeable)
@@ -984,16 +991,20 @@ static func _heap_pop(heap: Array) -> Array:
 
 # --- ships (UH Ship: the player's huker) -------------------------------------------------
 
-## The player's ship, or with unit_data = world.trader a ship of the free trader.
-func add_ship(cell: Vector2i, cargo: Dictionary, id := -1, unit_data := {}) -> Dictionary:
+## The player's ship (unit: HUKER_SHIP, FRIGATE), or with unit_data = world.trader a ship
+## of the free trader. Every ship gets a name (ShipNameComponent).
+func add_ship(cell: Vector2i, cargo: Dictionary, id := -1, unit_data := {}, unit := "HUKER_SHIP",
+		name := "") -> Dictionary:
 	var own := unit_data.is_empty()
 	if own:
-		unit_data = world.ship
+		unit_data = world.ship_units[unit]
 	next_unit += 1
 	var v: float = float(unit_data.velocity)
 	# Ship.get_unit_velocity: ticks per straight tile from the yaml, the diagonal sqrt(2) longer
 	var ship := {"id": next_unit if id < 0 else id, "cell": cell, "inv": cargo.duplicate(), "seg": null,
-		"facing": 0, "action": "idle", "ticks": [int(v), roundi(v * 17 / 12)], "visible": true}
+		"facing": 0, "action": "idle", "ticks": [int(v), roundi(v * 17 / 12)], "visible": true,
+		"unit": unit if own else "TRADER_SHIP", "name": name if name != "" else _ship_name()}
+	names_used.append(ship.name)
 	for r in ship.inv:
 		ship.inv[r] = int(ship.inv[r])
 	if own:
@@ -1002,6 +1013,23 @@ func add_ship(cell: Vector2i, cargo: Dictionary, id := -1, unit_data := {}) -> D
 	else:
 		trader_added.emit(ship)
 	return ship
+
+
+## NamedComponent.get_default_name: an unused name, else a used one with a number.
+func _ship_name() -> String:
+	var names: Array = world.ship_names
+	var free := names.filter(func(n): return not n in names_used)
+	if not free.is_empty():
+		return free[name_rng.randi_range(0, free.size() - 1)]
+	var name: String = names[name_rng.randi_range(0, names.size() - 1)]
+	var i := 2
+	while "%s %d" % [name, i] in names_used:
+		i += 1
+	return "%s %d" % [name, i]
+
+
+func ship_data(ship: Dictionary) -> Dictionary:
+	return world.trader if ship.get("trader", false) else world.ship_units[ship.get("unit", "HUKER_SHIP")]
 
 
 ## Where the ship is now (the tile it is leaving while it moves).
@@ -1086,7 +1114,7 @@ func warehouse():
 func ship_at_warehouse(ship: Dictionary) -> bool:
 	var w = warehouse()
 	return w != null and ship.seg == null and \
-			ship_distance(ship, w.origin, size_of(w)) <= float(world.ship.radius)
+			ship_distance(ship, w.origin, size_of(w)) <= float(ship_data(ship).radius)
 
 
 ## Ship -> settlement storage (n < 0: the other way), as much as fits.
@@ -1097,9 +1125,9 @@ func transfer(ship: Dictionary, r: String, n: int) -> void:
 		n = mini(n, mini(int(ship.inv.get(r, 0)), storage_limit - int(inventory.get(r, 0))))
 	else:
 		var slots: int = ship.inv.keys().filter(func(k): return int(ship.inv[k]) > 0).size()
-		if not ship.inv.has(r) and slots >= int(world.ship.slots):
+		if not ship.inv.has(r) and slots >= int(ship_data(ship).slots):
 			return
-		n = -mini(-n, mini(int(inventory.get(r, 0)), int(world.ship.limit) - int(ship.inv.get(r, 0))))
+		n = -mini(-n, mini(int(inventory.get(r, 0)), int(ship_data(ship).limit) - int(ship.inv.get(r, 0))))
 	ship.inv[r] = int(ship.inv.get(r, 0)) - n
 	if int(ship.inv[r]) == 0:
 		ship.inv.erase(r)
@@ -1137,7 +1165,7 @@ static func _p(a: Array) -> Vector2i:
 
 
 const BUILDING_FIELDS := ["inv", "level", "inhabitants", "last_tax", "extra", "upgrading",
-	"upgrade_at", "next_month", "connected"]
+	"upgrade_at", "next_month", "connected", "queue", "ship_job", "next_job"]
 
 
 ## The simulation part of a building (the view saves kind, set, origin, rotation).
@@ -1160,7 +1188,9 @@ func save_state() -> Dictionary:
 		"units": units.map(func(u): return {"id": u.id, "type": u.type, "set": u.set,
 				"home": u.home.id, "inv": u.inv}),
 		"ships": ships.map(func(sh): return {"id": sh.id, "cell": _v(ship_cell(sh)),
-				"inv": sh.inv, "target": _v(sh.target) if sh.has("target") else null}),
+				"inv": sh.inv, "target": _v(sh.target) if sh.has("target") else null,
+				"unit": sh.unit, "name": sh.name}),
+		"name_rng": str(name_rng.state),
 		"trader": trader.save_state(),
 		"animals": animals.save_state(),
 	}
@@ -1215,6 +1245,9 @@ func restore_building(b: Dictionary, d: Dictionary) -> void:
 	if data(b).path:
 		for c in cells_of(b):
 			path_cells[c] = true
+	if shipyard.is_shipyard(b):
+		b.queue = Array(b.get("queue", []))
+		shipyard.restore(b)
 	if data(b).settler:
 		add_call(_settler_month.bind(b), int(b.next_month) - tick)
 		if b.get("upgrading", false):
@@ -1238,11 +1271,13 @@ func finish_load(d: Dictionary, by_id: Dictionary) -> void:
 				alter(home, r, mini(int(su.inv[r]), free_space(home, r)))
 		add_call(_search_job.bind(u), WAIT_TICKS)
 	for ss in d.ships:
-		var ship := add_ship(_p(ss.cell), {}, int(ss.id))
+		var ship := add_ship(_p(ss.cell), {}, int(ss.id), {}, ss.get("unit", "HUKER_SHIP"), ss.get("name", ""))
 		for r in ss.inv:
 			ship.inv[r] = int(ss.inv[r])
 		if ss.target != null:
 			move_ship(ship, _p(ss.target))
+	if d.has("name_rng"):
+		name_rng.state = int(d.name_rng)
 	animals.load_state(d.get("animals", []))
 	if d.has("trader"):
 		trader.load_state(d.trader)

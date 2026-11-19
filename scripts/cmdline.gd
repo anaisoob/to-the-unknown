@@ -12,6 +12,7 @@ var args_textile := false
 var args_clay_left := -1
 var args_trade := false
 var args_hunter := false
+var args_boat := false
 
 
 func _init(view: Main) -> void:
@@ -377,6 +378,31 @@ func ship_test() -> void:
 	print("ship ", ship.inv, " storage ", main.sim.inventory, " gold ", main.sim.gold)
 	main.sim.transfer(ship, "4", -10)  # load 10 boards again
 	print("after loading 10 boards: ship ", ship.inv, " storage ", main.sim.inventory)
+	if args_boat:  # a boat builder on the coast builds a huker
+		main.sim.settler_level = 1
+		main.ui.update_toolbar()
+		main.sim.inventory["3"] = 10  # textile, as if the weaver had made it
+		main.sim.inventory["4"] = 30  # and boards
+		var yard_at = nearest_spot("boatbuilder", best + Vector2i(1, 1), 3)
+		print("boat builder at ", yard_at)
+		if yard_at != null:
+			main.sim.pay(main.world.buildings.boatbuilder.costs)
+			main._place("boatbuilder", yard_at, main.placing_rotation("boatbuilder", yard_at))
+			var yard: Dictionary = main.occupied[yard_at]
+			print("trail ", connect_by_trail(yard, main.sim.warehouse()))
+			main.sim.shipyard.order(yard, "HUKER_SHIP")
+			for i in 300 * main.sim.TICKS_PER_SECOND:
+				main.sim.step()
+				if i % (30 * main.sim.TICKS_PER_SECOND) == 0:
+					var job = yard.get("ship_job")
+					print("   t=", i / main.sim.TICKS_PER_SECOND, " job ", [job.state, job.remaining] if job != null else null,
+							" progress ", snappedf(main.sim.shipyard.progress(yard), 0.01), " yard ", yard.inv,
+							" ships ", main.sim.ships.map(func(sh): return [sh.name, sh.unit, sh.cell]))
+			main.sim.shipyard.order(yard, "FRIGATE")  # and a frigate with a huker after it
+			main.sim.shipyard.order(yard, "HUKER_SHIP")
+			for i in 20 * main.sim.TICKS_PER_SECOND:
+				main.sim.step()
+			print("frigate: ", yard.ship_job, " queue ", yard.queue)
 	if args_trade:  # the free trader at a warehouse on the coast
 		var t = main.sim.trader
 		t.set_slot(0, "4", true, 10)   # sell boards above 10
@@ -442,6 +468,7 @@ func run_cmdline(args: Dictionary) -> void:
 	args_textile = args.has("textile")
 	args_trade = args.has("trade")
 	args_hunter = args.has("hunter")
+	args_boat = args.has("boat")
 	args_clay_left = int(args.get("clay-left", "-1"))
 	if args.has("autosave-every"):  # seconds, for testing the autosave
 		main.saves.autosave_seconds = float(args["autosave-every"])
