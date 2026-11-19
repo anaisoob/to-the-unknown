@@ -39,14 +39,17 @@ BUILDINGS = {
 	'claypit': 'claypit.yaml',
 	'brickyard': 'brickyard.yaml',
 	'villageschool': 'villageschool.yaml',
+	'farm': 'farm.yaml',
+	'pasture': 'fields/pasture.yaml',
+	'weaver': 'weaverstent.yaml',
 	'ruin': 'ruinedtent.yaml',
 }
 # the storage tent is drawn with its HD re-render (see storagetent.yaml), not the old image
 SET_OVERRIDE = {'storagetent': 'as_storagetent_modern0'}
 UNITS = ('collectors/storagecollector.yaml', 'collectors/lumberjackcollector.yaml',
          'collectors/buildingcollector.yaml',
-         'collectors/settlercollector.yaml', 'ships/fisher.yaml')
-ICONS = (1, 4, 5, 6, 7, 14)  # top bar: gold, boards, food, tools; happiness for the panel
+         'collectors/settlercollector.yaml', 'collectors/fieldcollector.yaml', 'ships/fisher.yaml')
+ICONS = (1, 3, 4, 5, 6, 7, 14)  # top bar: gold, textile, boards, food, tools, bricks; happiness
 GUI_ICONS = {
 	'inhabitants': 'content/gui/icons/widgets/cityinfo/inhabitants.png',
 	'demolish': 'content/gui/icons/widgets/minimap/tear.png',
@@ -58,7 +61,8 @@ STATUS_ICONS = {
 	'full': 'as_inventory_full',              # InventoryFullStatus
 }
 MESSAGES = ('NEW_WORLD', 'SETTLER_LEVEL_UP', 'SETTLERS_MOVED_OUT', 'NO_MAIN_SQUARE_IN_RANGE',
-            'MAX_TIER_REACHED', 'QUICKSAVE', 'NEED_MORE_RES', 'MOVE_INVALID_LOCATION')
+            'MAX_TIER_REACHED', 'QUICKSAVE', 'NEED_MORE_RES', 'MOVE_INVALID_LOCATION',
+            'FIELD_NEEDS_FARM')
 TIERS = ('TIER.SAILORS', 'TIER.PIONEERS')  # the tiers ported so far (0, 1)
 # nature objects: name -> (yaml file, action used on a new map)
 NATURE = {
@@ -144,6 +148,8 @@ def building_data(data, res, units, kinds=None):
 		'coast': data['baseclass'] in ('production.Fisher', 'storages.Warehouse'),
 		'from_ship': data['baseclass'] == 'storages.Warehouse',
 		'path': data['baseclass'] == 'storages.MainSquare',  # walkable like a trail
+		'field': data['baseclass'] == 'nature.Field',
+		'fields_only': data['baseclass'] == 'production.Farm',  # Farm.get_providers
 		'status_icons': data.get('show_status_icons', True),
 		'inhabitants': data.get('inhabitants', 0),
 		'name': display_name(data['name']),
@@ -340,12 +346,20 @@ def main():
 		all_sets = {k for level in b['level_weights'] for k in level}
 		# idle, or work for the main square
 		b['sets'] = {s: anim_rotations(s, next(iter(actionsets[s]))) for s in all_sets}
+		# shown while producing (Producer._on_production_change), e.g. the sheep on a pasture
+		b['work'] = {s: anim_rotations(s, 'work') for s in all_sets
+		             if 'work' in actionsets[s] and next(iter(actionsets[s])) != 'work'}
 		b['rotations'] = {r: a['frames'][0] for r, a in b['sets'][set_id].items()}
 		overlays = components(data).get('InventoryOverlayComponent', {}).get('overlays', {})
 		b['overlays'] = {  # per image set: resource -> [[amount, image or None], ...]
 			set_name: {str(res[r.removeprefix('RES.')]): [[n, a and rotations(set_name, a)] for n, a in steps]
 			           for r, steps in overlays[set_name].get('idle', {}).items()}
 			for set_name in overlays if set_name in all_sets}
+	# the farm keeps the lines of the fields ported so far (pasture: lamb wool -> wool)
+	from_fields = {r for b in buildings.values() if b['field'] for p in b['productions'] for r in p['produces']}
+	for b in buildings.values():
+		if b['fields_only']:
+			b['productions'] = [p for p in b['productions'] if set(p['consumes']) <= from_fields]
 	tree_yaml = yaml.safe_load((objects / 'buildings/tree.yaml').read_text())
 	buildings['tree'] = building_data(tree_yaml, res, unit_names)
 	buildings['tree']['productions'] = buildings['tree']['productions'][:1]  # no animals yet

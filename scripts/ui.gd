@@ -7,6 +7,7 @@ var main: Main  # the view this belongs to
 
 const TRANSFER_STEP := 10  # goods per click between ship and warehouse
 var buttons := {}
+var pioneer_row: HBoxContainer
 var hud_labels := {}
 var speed_label: Label
 var info_panel: PanelContainer
@@ -52,17 +53,25 @@ func add_toolbar() -> void:
 	main.add_child(layer)
 	ui_layer = layer
 	var panel := PanelContainer.new()
-	panel.position = Vector2(12, 12)
-	layer.add_child(panel)
+	# the toolbar, below it the messages
+	var column := VBoxContainer.new()
+	column.position = Vector2(12, 12)
+	column.add_theme_constant_override("separation", 12)
+	layer.add_child(column)
+	column.add_child(panel)
+	var rows := VBoxContainer.new()
+	panel.add_child(rows)
 	var row := HBoxContainer.new()
-	panel.add_child(row)
+	rows.add_child(row)
+	pioneer_row = HBoxContainer.new()  # the pioneers' buildings, shown once there are pioneers
+	rows.add_child(pioneer_row)
 	for t in [["warehouse", ""], ["tent", "T"], ["mainsquare", "M"], ["storagetent", "B"],
 			["lumberjack", "L"], ["fisherman", "F"], ["pavilion", "C"], ["claypit", ""],
-			["brickyard", ""], ["villageschool", ""]]:
+			["brickyard", ""], ["villageschool", ""], ["farm", ""], ["pasture", ""], ["weaver", ""]]:
 		var b: Dictionary = main.world.buildings[t[0]]
 		var key: String = " (%s)" % t[1] if t[1] != "" else ""
-		row.add_child(tool_button(t[0], "%s%s\n%s" % [b.name, key, cost_text(b.costs)],
-				atlas_icon(b.rotations["45"])))
+		(row if int(b.tier) == 0 else pioneer_row).add_child(tool_button(t[0],
+				"%s%s\n%s" % [b.name, key, cost_text(b.costs)], atlas_icon(b.rotations["45"])))
 	row.add_child(tool_button("trail", "Trail (R)\n%s" % cost_text(main.world.trail_costs),
 			atlas_icon(main.world.road["bd"]["45"])))
 	var tree_set: Dictionary = main.world.nature.tree.sets.values()[0]
@@ -81,9 +90,8 @@ func add_toolbar() -> void:
 	add_hud(layer)
 	add_info_panel(layer)
 	message_box = VBoxContainer.new()
-	message_box.position = Vector2(12, 84)
 	message_box.add_theme_constant_override("separation", 6)
-	layer.add_child(message_box)
+	column.add_child(message_box)
 	update_toolbar()
 
 
@@ -97,6 +105,7 @@ func update_toolbar() -> void:
 			# buildings of a higher tier appear once the inhabitants reach it
 			var tier: int = int(main.world.buildings[k].tier) if main.world.buildings.has(k) else 0
 			buttons[k].visible = settled and tier <= main.sim.settler_level
+	pioneer_row.visible = pioneer_row.get_children().any(func(b): return b.visible)
 
 
 func cost_text(costs: Dictionary) -> String:
@@ -110,14 +119,15 @@ func add_hud(layer: CanvasLayer) -> void:
 	var panel := PanelContainer.new()
 	panel.anchor_left = 1.0
 	panel.anchor_right = 1.0
-	panel.offset_left = -630
+	panel.offset_left = -12  # as wide as its contents, growing to the left
 	panel.offset_right = -12
+	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	panel.offset_top = 12
 	layer.add_child(panel)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	panel.add_child(row)
-	for r in ["1", "4", "5", "6", "7"]:
+	for r in ["1", "4", "5", "6", "7", "3"]:
 		var icon := TextureRect.new()
 		icon.texture = atlas_icon(main.world.resources[r].icon)
 		icon.tooltip_text = main.world.resources[r].name.capitalize()
@@ -247,10 +257,17 @@ func show_info() -> void:
 		if not wants.is_empty():
 			lines.append("Needs: " + ", ".join(wants))
 	elif main.sim.is_storage(o):
-		for r in ["4", "5", "6"]:
+		for r in ["4", "5", "6", "7", "3"]:
 			lines.append(res_line(r, int(main.sim.inventory.get(r, 0)), main.sim.storage_limit))
 	else:
+		# the goods of its production lines (a farm has slots for every crop of UH)
+		var used := {}
+		for p in d.productions:
+			for r in p.consumes.keys() + p.produces.keys():
+				used[r] = true
 		for r in d.storage:
+			if not used.is_empty() and not used.has(r):
+				continue
 			if int(d.storage[r]) >= 100000:  # a deposit's goods: no real limit
 				lines.append("%s: %d" % [main.world.resources[r].name.capitalize(), int(o.inv.get(r, 0))])
 			else:

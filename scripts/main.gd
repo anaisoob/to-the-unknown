@@ -430,6 +430,10 @@ func _find_spot(kind: String) -> Vector2i:
 func _image(o: Dictionary) -> Array:
 	var r := str(image_rotation(o.rot))
 	if world.buildings.has(o.kind) and o.kind != "tree":
+		var work: Dictionary = world.buildings[o.kind].work
+		if work.has(o.set) and o.get("state", "") == "producing":  # sheep on the pasture
+			var since: int = (sim.tick - int(o.started)) * 1000 / sim.TICKS_PER_SECOND
+			return frame_at(work[o.set][r], since)
 		var anim: Dictionary = world.buildings[o.kind].sets[o.set][r]
 		return frame_at(anim, int(Time.get_ticks_msec() * o.get("speed", 1.0)))
 	var actions: Dictionary = world.nature[o.kind].sets[o.set]
@@ -499,7 +503,7 @@ func _update_overlays(o: Dictionary) -> void:
 func _on_building_changed(b: Dictionary) -> void:
 	if not b.has("sprite") or b.get("removed", false):
 		return
-	if b.kind == "tree":
+	if b.kind == "tree" or world.buildings[b.kind].work.has(b.set):
 		if b.state == "producing":
 			growing[b.id] = b
 		else:
@@ -1130,7 +1134,7 @@ func _draw_area() -> void:
 	if build_type == "":
 		return
 	_outline(area_layer, sim.area, Color(1, 1, 1, 0.55), 2.0)
-	if ghost and build_type in ["lumberjack", "fisherman", "tent"]:
+	if ghost and build_type in ["lumberjack", "fisherman", "tent", "farm", "weaver", "brickyard"]:
 		var origin: Vector2i = ghost.get_meta("origin", Vector2i.ZERO)
 		var r: int = int(world.buildings[build_type].radius)
 		var size := _size(build_type)

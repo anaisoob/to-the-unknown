@@ -8,6 +8,7 @@ var main: Main  # the view this belongs to
 var args_pavilion := false
 var lone_tent = null  # autotest
 var args_clay := false
+var args_textile := false
 
 
 func _init(view: Main) -> void:
@@ -60,12 +61,20 @@ func autotest(seconds: int) -> void:
 	autotest_settlers(wh)
 	if args_clay:
 		autotest_clay(wh)
+	if args_textile:
+		autotest_textile(wh)
 	print("start: gold ", main.sim.gold, " boards ", main.sim.inventory.get("4", 0))
 	for i in seconds * main.sim.TICKS_PER_SECOND:
 		main.sim.step()
 		if i % (60 * main.sim.TICKS_PER_SECOND) == 0:
 			var tents: Array = main.sim.buildings.filter(func(b): return b.kind == "tent")
 			var fishers: Array = main.sim.buildings.filter(func(b): return b.kind == "fisherman")
+			if args_textile:
+				var of_kind := func(k): return main.sim.buildings.filter(func(b): return b.kind == k)
+				print("   pastures ", of_kind.call("pasture").map(func(b): return [b.state, b.inv]),
+						" farm ", of_kind.call("farm").map(func(b): return b.inv),
+						" weaver ", of_kind.call("weaver").map(func(b): return b.inv),
+						" textile in storage ", main.sim.inventory.get("3", 0))
 			if args_clay:
 				var pit = main.sim.buildings.filter(func(b): return b.kind == "claypit")
 				var yard = main.sim.buildings.filter(func(b): return b.kind == "brickyard")
@@ -156,6 +165,40 @@ func autotest_settlers(wh: Dictionary) -> void:
 		print("fisherman at ", best, ", trail ", connect_by_trail(main.occupied[best], wh))
 	else:
 		print("no fisherman spot")
+
+
+## A farm with two pastures and a weaver near the warehouse (pioneers' textile).
+func autotest_textile(wh: Dictionary) -> void:
+	main.sim.settler_level = 1  # as if the pioneers were there
+	main.ui.update_toolbar()
+	main.sim.inventory["4"] = 30
+	main.sim.message.connect(func(id, point, _values):
+		if id == "FIELD_NEEDS_FARM":
+			print("   message ", id, " at ", point))
+	var farm_at = nearest_spot("farm", wh.origin + Vector2i(-8, 0), 0)
+	main.sim.pay(main.world.buildings.farm.costs)
+	main._place("farm", farm_at)
+	var farm: Dictionary = main.occupied[farm_at]
+	print("farm at ", farm_at, ", trail ", connect_by_trail(farm, wh))
+	var placed := 0
+	for dx in range(-6, 7):
+		for dy in range(-6, 7):
+			var o: Vector2i = farm_at + Vector2i(dx, dy)
+			if placed < 2 and main.can_build("pasture", o) and \
+					main.sim.rects_distance2({"kind": "pasture", "origin": o}, farm) <= 9:
+				main.sim.pay(main.world.buildings.pasture.costs)
+				main._place("pasture", o)
+				print("pasture at ", o)
+				placed += 1
+	var lone = nearest_spot("pasture", farm_at + Vector2i(14, 14))  # no farm reaches it
+	if lone != null:
+		main.sim.pay(main.world.buildings.pasture.costs)
+		main._place("pasture", lone)
+		print("lone pasture at ", lone)
+	var weaver_at = nearest_spot("weaver", farm_at + Vector2i(0, 5), 0)
+	main.sim.pay(main.world.buildings.weaver.costs)
+	main._place("weaver", weaver_at)
+	print("weaver at ", weaver_at, ", trail ", connect_by_trail(main.occupied[weaver_at], wh))
 
 
 func autotest_clay(wh: Dictionary) -> void:
@@ -303,6 +346,7 @@ func run_cmdline(args: Dictionary) -> void:
 			main._finish_road()
 	args_pavilion = args.has("pavilion")
 	args_clay = args.has("clay")
+	args_textile = args.has("textile")
 	if args.has("autotest"):
 		autotest(int(args.autotest))
 	if args.has("shiptest"):

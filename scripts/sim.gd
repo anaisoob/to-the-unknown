@@ -280,6 +280,19 @@ func add_building(b: Dictionary, grown := false) -> void:
 	for unit_type in data(b).collectors:
 		for i in int(data(b).collectors[unit_type]):
 			_add_collector(unit_type, b)
+	if data(b).field:
+		# Field.initialize: once the first crop could be grown, warn if no farm reaches it
+		var line: Dictionary = data(b).productions[0]
+		add_call(_check_covered_by_farm.bind(b), roundi(float(line.time) * TICKS_PER_SECOND))
+
+
+func _check_covered_by_farm(b: Dictionary) -> void:
+	if b.get("removed", false):
+		return
+	for f in buildings:
+		if data(f).fields_only and rects_distance2(f, b) <= int(data(f).radius) * int(data(f).radius):
+			return
+	message.emit("FIELD_NEEDS_FARM", b.origin, {})
 
 
 func remove_building(b: Dictionary) -> void:
@@ -612,6 +625,8 @@ func _in_range(u: Dictionary, target: Dictionary) -> bool:
 		return false  # RestrictedPickup
 	if target.kind == "tree" and not area.has(target.origin):
 		return false  # only the settlement's trees belong to the player
+	if data(u.home).fields_only and not data(target).field:
+		return false  # Farm.get_providers: only its fields
 	var r: int = int(data(u.home).radius)
 	return rects_distance2(u.home, target) <= r * r
 
