@@ -144,12 +144,18 @@ func autotest_settlers(wh: Dictionary) -> void:
 	main._plant_trees(sq + Vector2i(-6, -8), sq + Vector2i(-2, -5))
 	print("trees: cleared ", cleared, ", planted ", main.trees_at.size() - before + cleared)
 	if args_pavilion:
+		# the start's boards are gone by now: as if the lumberjack had made some
+		main.sim.inventory["4"] = maxi(int(main.sim.inventory.get("4", 0)), 10)
+		var placed_pavilion := false
 		for c in [Vector2i(6, 2), Vector2i(-2, 2), Vector2i(2, 6), Vector2i(4, 6), Vector2i(6, 4), Vector2i(-2, 4)]:
 			if main.can_build("pavilion", sq + c):
 				main.sim.pay(main.world.buildings.pavilion.costs)
 				main._place("pavilion", sq + c)
 				print("pavilion at ", sq + c)
+				placed_pavilion = true
 				break
+		if not placed_pavilion:
+			print("no pavilion spot")
 	var best = null
 	for dx in range(-24, 25):
 		for dy in range(-24, 25):
@@ -365,7 +371,11 @@ func run_cmdline(args: Dictionary) -> void:
 	if args.has("report"):
 		report(int(args.report))
 	if args.has("select"):  # e.g. --select=warehouse, the first building of that kind
-		main.ui.select(main.objects.filter(func(o): return o.kind == args.select)[0])
+		var found: Array = main.objects.filter(func(o): return o.kind == args.select)
+		if found.is_empty():
+			print("--select: no ", args.select)
+		else:
+			main.ui.select(found[0])
 	if args.has("ghost"):  # --ghost=x,y (a storage tent) or kind@x,y: the build preview there
 		var parts: PackedStringArray = args.ghost.split("@")
 		var kind := parts[0] if parts.size() > 1 else "storagetent"

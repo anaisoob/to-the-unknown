@@ -1225,6 +1225,9 @@ func _draw_area() -> void:
 
 ## Settlement tiles (constructible or coast) within the radius, not the building itself,
 ## and the objects on them; a fisherman shows its fish grounds only (SelectableFisherComponent).
+const NO_WAY_TINT := Color(1.0, 0.6, 0.3)
+
+
 func show_range(o) -> void:
 	for sprite in range_tinted:
 		if is_instance_valid(sprite):
@@ -1245,6 +1248,20 @@ func show_range(o) -> void:
 				if on != null and not is_same(on, o) and not range_tinted.has(on.sprite):
 					on.sprite.modulate = hints.RANGE_TINT
 					range_tinted.append(on.sprite)
+		# buildings that use this one and reach it (tents for a pavilion, main square or
+		# school; the lumberjack for a tree): green, as the build preview shows them
+		for b in sim.buildings:
+			if not b.has("sprite") or not o.kind in world.buildings[b.kind].get("related", []):
+				continue
+			var br: int = int(world.buildings[b.kind].radius)
+			if sim.rects_distance2(b, o) <= br * br and not range_tinted.has(b.sprite):
+				# orange: in range, but its collectors find no way there (no trail)
+				var reached := true
+				var collectors: Dictionary = world.buildings[b.kind].collectors
+				if not collectors.is_empty():
+					reached = not sim.find_path({"type": collectors.keys()[0]}, b, o).is_empty()
+				b.sprite.modulate = hints.RELATED_TINT if reached else NO_WAY_TINT
+				range_tinted.append(b.sprite)
 	range_layer.queue_redraw()
 
 
