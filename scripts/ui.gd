@@ -76,12 +76,12 @@ func add_toolbar() -> void:
 		var b: Dictionary = main.world.buildings[t[0]]
 		var key: String = " (%s)" % t[1] if t[1] != "" else ""
 		(row if int(b.tier) == 0 else pioneer_row).add_child(tool_button(t[0],
-				"%s%s\n%s" % [b.name, key, cost_text(b.costs)], atlas_icon(b.rotations["45"])))
-	row.add_child(tool_button("trail", "Trail (R)\n%s" % cost_text(main.world.trail_costs),
-			atlas_icon(main.world.road["bd"]["45"])))
+				tooltip(b.name + key, b.tooltip, cost_text(b.costs)), atlas_icon(b.rotations["45"])))
+	row.add_child(tool_button("trail", tooltip("Trail (R)", main.world.trail_tooltip,
+			cost_text(main.world.trail_costs) + " per tile"), atlas_icon(main.world.road["bd"]["45"])))
 	var tree_set: Dictionary = main.world.nature.tree.sets.values()[0]
-	row.add_child(tool_button("tree", "Trees (G), drag for an area\n%s each" % cost_text(main.world.buildings.tree.costs),
-			atlas_icon(tree_set.idle_full["45"].frames[0])))
+	row.add_child(tool_button("tree", tooltip("Trees (G)", main.world.buildings.tree.tooltip + " Drag for an area.",
+			cost_text(main.world.buildings.tree.costs) + " each"), atlas_icon(tree_set.idle_full["45"].frames[0])))
 	row.add_child(tool_button("demolish", "Demolish (X)", atlas_icon(main.world.icons.demolish)))
 	for step in [1, -1]:
 		var b := Button.new()
@@ -122,6 +122,12 @@ func update_toolbar() -> void:
 			var tier: int = int(main.world.buildings[k].tier) if main.world.buildings.has(k) else 0
 			buttons[k].visible = settled and tier <= main.sim.settler_level
 	pioneer_row.visible = pioneer_row.get_children().any(func(b): return b.visible)
+
+
+## Building.get_tooltip ("{building}: {description}"), the costs below.
+func tooltip(name: String, description: String, costs: String) -> String:
+	var head := name if description == "" else "%s: %s" % [name, description]
+	return "%s\n%s" % [head, costs]
 
 
 func cost_text(costs: Dictionary) -> String:

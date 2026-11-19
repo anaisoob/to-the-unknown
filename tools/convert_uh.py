@@ -155,6 +155,7 @@ def building_data(data, res, units, kinds=None):
 		'status_icons': data.get('show_status_icons', True),
 		'inhabitants': data.get('inhabitants', 0),
 		'name': display_name(data['name']),
+		'tooltip': display_name(data.get('tooltip_text')),  # build menu: "{building}: {description}"
 		# the tier that unlocks it (TIER.NATURE counts as sailors)
 		'tier': TIERS.index(data['tier']) if data.get('tier') in TIERS else 0,
 		'names': [display_name(data['name'], t) for t in range(len(TIERS))],
@@ -445,6 +446,7 @@ def main():
 		'start': {'gold': start_gold, 'ship': {str(k): v for k, v in start.items()}},
 		'trail_costs': ids(yaml.safe_load((objects / 'buildings/trail.yaml').read_text())['buildingcosts'],
 		                   res, 'RES.'),
+		'trail_tooltip': display_name(yaml.safe_load((objects / 'buildings/trail.yaml').read_text())['tooltip_text']),
 	}
 	(out / 'world.json').write_text(json.dumps(world, separators=(',', ':')))
 	print(f'{len(ground)} ground tiles, {len(tiles)} tile animations, '
