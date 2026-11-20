@@ -7,7 +7,7 @@ var main: Main  # the view this belongs to
 
 const TRANSFER_STEP := 10  # goods per click between ship and warehouse
 var buttons := {}
-var pioneer_row: HBoxContainer
+var tier_rows: Array = []  # one toolbar row per tier above sailors, shown once reached
 var minimap: Control
 var right_column: VBoxContainer
 var lines_box: VBoxContainer
@@ -77,14 +77,17 @@ func add_toolbar() -> void:
 	panel.add_child(rows)
 	var row := HBoxContainer.new()
 	rows.add_child(row)
-	pioneer_row = HBoxContainer.new()  # the pioneers' buildings, shown once there are pioneers
-	rows.add_child(pioneer_row)
+	tier_rows = [row]
+	for i in range(1, main.world.tier_names.size()):
+		tier_rows.append(HBoxContainer.new())
+		rows.add_child(tier_rows[i])
 	for t in [["warehouse", ""], ["tent", "T"], ["mainsquare", "M"], ["storagetent", "B"],
 			["lumberjack", "L"], ["fisherman", "F"], ["hunter", ""], ["pavilion", "C"], ["signalfire", ""], ["claypit", ""],
-			["brickyard", ""], ["villageschool", ""], ["farm", ""], ["pasture", ""], ["potatofield", ""], ["weaver", ""], ["boatbuilder", ""]]:
+			["brickyard", ""], ["villageschool", ""], ["farm", ""], ["pasture", ""], ["potatofield", ""], ["weaver", ""], ["boatbuilder", ""],
+			["saltponds", ""]]:
 		var b: Dictionary = main.world.buildings[t[0]]
 		var key: String = " (%s)" % t[1] if t[1] != "" else ""
-		(row if int(b.tier) == 0 else pioneer_row).add_child(tool_button(t[0],
+		tier_rows[int(b.tier)].add_child(tool_button(t[0],
 				tooltip(b.name + key, b.tooltip, cost_text(b.costs)), atlas_icon(b.rotations["45"])))
 	row.add_child(tool_button("trail", tooltip("Trail (R)", main.world.trail_tooltip,
 			cost_text(main.world.trail_costs) + " per tile"), atlas_icon(main.world.road["bd"]["45"])))
@@ -134,7 +137,8 @@ func update_toolbar() -> void:
 			# buildings of a higher tier appear once the inhabitants reach it
 			var tier: int = int(main.world.buildings[k].tier) if main.world.buildings.has(k) else 0
 			buttons[k].visible = settled and tier <= main.sim.settler_level
-	pioneer_row.visible = pioneer_row.get_children().any(func(b): return b.visible)
+	for r in tier_rows.slice(1):
+		r.visible = r.get_children().any(func(b): return b.visible)
 
 
 ## Building.get_tooltip ("{building}: {description}"), the costs below.

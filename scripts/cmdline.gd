@@ -13,6 +13,8 @@ var args_clay_left := -1
 var args_trade := false
 var args_hunter := false
 var args_boat := false
+var args_salt := false
+const SALT := 29  # RES.SALT
 
 
 func _init(view: Main) -> void:
@@ -403,6 +405,22 @@ func ship_test() -> void:
 			for i in 20 * main.sim.TICKS_PER_SECOND:
 				main.sim.step()
 			print("frigate: ", yard.ship_job, " queue ", yard.queue)
+	if args_salt:  # salt ponds on the coast (settlers)
+		main.sim.settler_level = 2
+		main.ui.update_toolbar()
+		var salt_at = nearest_spot("saltponds", best + Vector2i(1, 1), 3)
+		print("salt ponds at ", salt_at)
+		if salt_at != null:
+			main.sim.pay(main.world.buildings.saltponds.costs)
+			main._place("saltponds", salt_at, main.placing_rotation("saltponds", salt_at))
+			var ponds: Dictionary = main.occupied[salt_at]
+			print("rot ", ponds.rot, " trail ", connect_by_trail(ponds, main.sim.warehouse()))
+			for i in 240 * main.sim.TICKS_PER_SECOND:
+				main.sim.step()
+				if i % (60 * main.sim.TICKS_PER_SECOND) == 0:
+					print("   t=", i / main.sim.TICKS_PER_SECOND, " ponds ", ponds.inv, " salt in storage ",
+							main.sim.inventory.get("%d" % SALT, 0))
+			print("salt: ponds ", ponds.inv, " storage ", main.sim.inventory.get("%d" % SALT, 0))
 	if args_trade:  # the free trader at a warehouse on the coast
 		var t = main.sim.trader
 		t.set_slot(0, "4", true, 10)   # sell boards above 10
@@ -469,6 +487,7 @@ func run_cmdline(args: Dictionary) -> void:
 	args_trade = args.has("trade")
 	args_hunter = args.has("hunter")
 	args_boat = args.has("boat")
+	args_salt = args.has("salt")
 	args_clay_left = int(args.get("clay-left", "-1"))
 	if args.has("autosave-every"):  # seconds, for testing the autosave
 		main.saves.autosave_seconds = float(args["autosave-every"])

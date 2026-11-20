@@ -47,6 +47,7 @@ BUILDINGS = {
 	'signalfire': 'signalfire.yaml',
 	'hunter': 'hunterstent.yaml',
 	'boatbuilder': 'boatbuilder.yaml',
+	'saltponds': 'saltponds.yaml',
 	'ruin': 'ruinedtent.yaml',
 }
 # the storage tent is drawn with its HD re-render (see storagetent.yaml), not the old image
@@ -155,7 +156,8 @@ def building_data(data, res, units, kinds=None):
 		'productions': [],
 		'settler': data['baseclass'] == 'settler.Settler',
 		# BuildableSingleOnCoast (fisher) and its subclass BuildableSingleFromShip (warehouse)
-		'coast': data['baseclass'] in ('production.Fisher', 'storages.Warehouse', 'unitproduction.BoatBuilder'),
+		'coast': data['baseclass'] in ('production.Fisher', 'storages.Warehouse', 'unitproduction.BoatBuilder',
+		                               'production.CoastalProducer'),
 		# BuildableSingleOnOcean (boat builder; the warehouse checks it as from_ship): sea within 3
 		'ocean': data['baseclass'] == 'unitproduction.BoatBuilder',
 		'from_ship': data['baseclass'] == 'storages.Warehouse',
