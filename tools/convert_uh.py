@@ -59,6 +59,8 @@ BUILDINGS = {
 	'tobacconist': 'tobacconist.yaml',
 	'tavern': 'tavern.yaml',
 	'fireservice': 'fireservice.yaml',
+	'herbary': 'fields/herbary.yaml',
+	'doctor': 'doctor.yaml',
 	'ruin': 'ruinedtent.yaml',
 }
 # the storage tent is drawn with its HD re-render (see storagetent.yaml), not the old image
@@ -82,11 +84,13 @@ STATUS_ICONS = {
 	'full': 'as_inventory_full',              # InventoryFullStatus
 	'low_productivity': 'as_attention_please',  # ProductivityLowStatus
 	'on_fire': 'as_on_fire',                  # FireStatusIcon
+	'black_death': 'as_pestilence',           # BlackDeathStatusIcon
 }
 MESSAGES = ('NEW_WORLD', 'SETTLER_LEVEL_UP', 'SETTLERS_MOVED_OUT', 'NO_MAIN_SQUARE_IN_RANGE',
             'MAX_TIER_REACHED', 'QUICKSAVE', 'NEED_MORE_RES', 'MOVE_INVALID_LOCATION',
             'FIELD_NEEDS_FARM', 'MINE_EMPTY', 'WAREHOUSE_NOT_TEARABLE', 'DRAG_ROADS_HINT',
-            'AUTOSAVE', 'SAVED_GAME', 'NEW_SHIP', 'BUILDING_ON_FIRE')
+            'AUTOSAVE', 'SAVED_GAME', 'NEW_SHIP', 'BUILDING_ON_FIRE',
+            'BUILDING_INFECTED_BY_BLACK_DEATH')
 TIERS = ('TIER.SAILORS', 'TIER.PIONEERS', 'TIER.SETTLERS')  # the tiers ported so far (0, 1, 2)
 # nature objects: name -> (yaml file, action used on a new map)
 NATURE = {

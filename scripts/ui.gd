@@ -84,7 +84,7 @@ func add_toolbar() -> void:
 	for t in [["warehouse", ""], ["tent", "T"], ["mainsquare", "M"], ["storagetent", "B"],
 			["lumberjack", "L"], ["fisherman", "F"], ["hunter", ""], ["pavilion", "C"], ["signalfire", ""], ["claypit", ""],
 			["brickyard", ""], ["villageschool", ""], ["fireservice", ""], ["farm", ""], ["pasture", ""], ["potatofield", ""], ["weaver", ""], ["sugarfield", ""], ["distillery", ""], ["boatbuilder", ""],
-			["saltponds", ""], ["tobaccofield", ""], ["tobacconist", ""], ["tavern", ""],
+			["saltponds", ""], ["tobaccofield", ""], ["tobacconist", ""], ["tavern", ""], ["herbary", ""], ["doctor", ""],
 			["mine", ""], ["charcoalburner", ""], ["smeltery", ""], ["toolmaker", ""]]:
 		var b: Dictionary = main.world.buildings[t[0]]
 		var key: String = " (%s)" % t[1] if t[1] != "" else ""

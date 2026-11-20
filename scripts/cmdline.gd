@@ -19,6 +19,7 @@ var args_boat := false
 var args_salt := false
 var args_fire = null  # --fire[=ruin|spread]: "" puts the fire out with a fire station
 var fire_seen := ""
+var args_plague = null  # --plague[=nodoctor|herbs]: black death; a doctor with herbs by default
 const SALT := 29  # RES.SALT
 const TOBACCO_PRODUCTS := 32  # RES.TOBACCO_PRODUCTS
 
@@ -85,6 +86,8 @@ func autotest(seconds: int) -> void:
 		autotest_iron(wh)
 	if args_fire != null:
 		autotest_fire(wh)
+	if args_plague != null:
+		autotest_plague(wh)
 	if args_trade:  # sell boards above 10, buy tools below 40 and food below 30
 		var t = main.sim.trader
 		t.set_slot(0, "4", true, 10)
@@ -94,7 +97,7 @@ func autotest(seconds: int) -> void:
 	print("start: gold ", main.sim.gold, " boards ", main.sim.inventory.get("4", 0))
 	for i in seconds * main.sim.TICKS_PER_SECOND:
 		main.sim.step()
-		if args_fire != null:
+		if args_fire != null or args_plague != null:
 			report_fire()
 		if i % (60 * main.sim.TICKS_PER_SECOND) == 0:
 			var tents: Array = main.sim.buildings.filter(func(b): return b.kind == "tent")
@@ -359,12 +362,53 @@ func autotest_fire(wh: Dictionary) -> void:
 	print("fire in the tent at ", tents[0].origin, ", ", tents.size(), " connected residences")
 
 
+## Black death in the tent next to the main square, all houses full; a doctor by the square
+## with 8 medical herbs (not with =nodoctor; =herbs: a farm and two herbaries instead).
+func autotest_plague(wh: Dictionary) -> void:
+	main.sim.settler_level = maxi(main.sim.settler_level, 2)
+	main.ui.update_toolbar()
+	for r in ["4", "6", "7"]:
+		main.sim.inventory[r] = maxi(int(main.sim.inventory.get(r, 0)), 20)
+	main.sim.gold += 5000
+	var square: Dictionary = main.sim.buildings.filter(func(b): return b.kind == "mainsquare")[0]
+	if args_plague != "nodoctor":
+		var at = nearest_spot("doctor", square.origin, 4)
+		main.sim.pay(main.world.buildings.doctor.costs)
+		main._place("doctor", at)
+		var doctor: Dictionary = main.occupied[at]
+		print("doctor at ", at, ", trail ", connect_by_trail(doctor, square))
+		if args_plague == "herbs":
+			var farm_at = nearest_spot("farm", doctor.origin + Vector2i(0, 6), 2)
+			main.sim.pay(main.world.buildings.farm.costs)
+			main._place("farm", farm_at)
+			var farm: Dictionary = main.occupied[farm_at]
+			print("farm at ", farm_at, ", trail ", connect_by_trail(farm, square))
+			var placed := 0
+			for dx in range(-6, 7):
+				for dy in range(-6, 7):
+					var o: Vector2i = farm_at + Vector2i(dx, dy)
+					if placed < 2 and main.can_build("herbary", o) and \
+							main.sim.rects_distance2({"kind": "herbary", "origin": o}, farm) <= 9:
+						main.sim.pay(main.world.buildings.herbary.costs)
+						main._place("herbary", o)
+						print("herbary at ", o)
+						placed += 1
+		else:
+			doctor.inv["38"] = 8  # RES.MEDICAL_HERBS
+	var tents: Array = main.sim.disasters.residences().filter(func(b): return b.connected)
+	for t in main.sim.disasters.residences():
+		t.inhabitants = main.sim.inhabitants_max(t)
+	tents.sort_custom(func(a, b): return main.sim.rects_distance2(a, square) < main.sim.rects_distance2(b, square))
+	main.sim.disasters.breakout(main.sim.disasters.BLACK_DEATH, tents[0])
+	print("black death in the tent at ", tents[0].origin, ", people ", main.sim.inhabitants())
+
+
 func report_fire() -> void:
 	var d = main.sim.disasters
-	var stations: Array = main.sim.buildings.filter(func(b): return b.kind == "fireservice")
-	var now := "burning %s ruins %d station %s units out %d active %s" % [
+	var stations: Array = main.sim.buildings.filter(func(b): return b.kind in ["fireservice", "doctor"])
+	var now := "affected %s ruins %d people %d station %s units out %d active %s" % [
 		d.active.affected.map(func(b): return b.origin) if d.active != null else [],
-		main.objects.filter(func(o): return o.kind == "ruin").size(),
+		main.objects.filter(func(o): return o.kind == "ruin").size(), main.sim.inhabitants(),
 		stations.map(func(b): return b.inv),
 		main.sim.units.filter(func(u): return u.type == "DisasterRecoveryCollector" and u.job != null).size(),
 		d.active != null]
@@ -669,6 +713,7 @@ func run_cmdline(args: Dictionary) -> void:
 	args_boat = args.has("boat")
 	args_salt = args.has("salt")
 	args_fire = args.get("fire")
+	args_plague = args.get("plague")
 	args_clay_left = int(args.get("clay-left", "-1"))
 	if args.has("autosave-every"):  # seconds, for testing the autosave
 		main.saves.autosave_seconds = float(args["autosave-every"])
