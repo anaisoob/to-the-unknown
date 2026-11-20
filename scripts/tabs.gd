@@ -12,7 +12,7 @@ const PRODUCTION := ["ProductionOverviewTab", "LumberjackOverviewTab", "SmallPro
 const TIER_TABS := ["MainSquareSailorsTab", "MainSquarePioneersTab", "MainSquareSettlersTab",
 	"MainSquareCitizensTab", "MainSquareMerchantsTab", "MainSquareAristocratsTab"]
 const PORTED := PRODUCTION + ["GenericOverviewTab", "InventoryTab", "AccountTab", "MainSquareOverviewTab",
-	"SettlerOverviewTab", "TradeShipOverviewTab", "TradeTab"] + TIER_TABS
+	"SettlerOverviewTab", "TradeShipOverviewTab", "TradeTab", "BuySellTab"] + TIER_TABS
 # TabInterface.icon_path of the tab classes (icons/tabwidget/...)
 const ICONS := {
 	"InventoryTab": "icons/tabwidget/common/inventory",
@@ -98,6 +98,8 @@ func make(o: Dictionary, name: String) -> Control:
 		_ship(o, box)
 	elif name == "TradeTab":
 		_trade(o, box)
+	elif name == "BuySellTab":
+		_buysell(box)
 	elif name == "SettlerOverviewTab":
 		_settler(o, box)
 	elif name in TIER_TABS:
@@ -820,3 +822,159 @@ func _trade(ship: Dictionary, box: Control) -> void:
 			e[1].texture_normal = _tex("icons/ship/smallbutton%s.png" % ("_a" if e[0] == exchange else ""))
 		pl.text = "Trade partner: %s" % main.sim.settlement_name if main.sim.ship_at_warehouse(ship) \
 				else "Trade partner: none in range")
+
+
+# --- BuySellTab (buysellmenu.xml, trade_single_slot.xml) ------------------------------------------
+
+func _buysell(box: Control) -> void:
+	var t = main.sim.trader
+	headline("Buy or sell resources", box)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	box.add_child(row)
+	var picker := GridContainer.new()  # create_resource_selection_dialog, in the tab
+	picker.columns = 5
+	picker.visible = false
+	box.add_child(picker)
+	box.add_child(_hr())
+	var hint := Label.new()
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.custom_minimum_size = Vector2(211, 68)
+	box.add_child(hint)
+	box.add_child(_hr())
+	var hh := Label.new()
+	hh.text = "Trade history"
+	hh.add_theme_font_override("font", hud().fonts.LinLibertineC)
+	box.add_child(hh)
+	var history := VBoxContainer.new()
+	box.add_child(history)
+	var hint_for := func(i: int) -> String:
+		var s = t.slots[i]
+		if s == null:
+			return "Click on one of the resource slots to add a trade offer."
+		var price: float = float(main.world.resources[s.res].value) * float(t.PRICE_MODIFIER)
+		if s.selling:
+			return "Will sell %s for %s gold/t whenever more than %dt are available." % [res_name(s.res), str(price), int(s.limit)]
+		return "Will buy %s for %s gold/t whenever less than %dt are in stock." % [res_name(s.res), str(price), int(s.limit)]
+	for i in t.SLOTS:
+		var slot := Control.new()
+		slot.custom_minimum_size = Vector2(60, 60)
+		row.add_child(slot)
+		var mode := TextureButton.new()  # buysell: the arrow shows the direction of the goods
+		mode.focus_mode = Control.FOCUS_NONE
+		slot.add_child(mode)
+		slot.add_child(icon("images/background/inv_bg.png"))
+		slot.get_child(1).position = Vector2(0, 10)
+		var res_button := TextureButton.new()
+		res_button.position = Vector2(4, 14)
+		res_button.focus_mode = Control.FOCUS_NONE
+		slot.add_child(res_button)
+		var amount := Label.new()
+		amount.position = Vector2(0, 42)
+		slot.add_child(amount)
+		var bar := TextureRect.new()
+		bar.texture = _tex("images/tabwidget/green_line.png")
+		bar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot.add_child(bar)
+		var slider := VSlider.new()
+		slider.position = Vector2(45, 1)
+		slider.size = Vector2(10, 55)
+		slider.min_value = 0
+		slider.step = 1
+		slider.focus_mode = Control.FOCUS_NONE
+		slot.add_child(slider)
+		mode.pressed.connect(func():  # toggle_buysell
+			var s = t.slots[i]
+			if s != null:
+				t.set_slot(i, s.res, not s.selling, int(s.limit))
+				hint.text = hint_for.call(i)
+				refresh())
+		slider.value_changed.connect(func(v):  # slider_adjust
+			var s = t.slots[i]
+			if s != null:
+				t.set_slot(i, s.res, s.selling, int(v))
+				hint.text = hint_for.call(i))
+		res_button.pressed.connect(func():  # show_resource_menu
+			for c in picker.get_children():
+				c.queue_free()
+			var none := TextureButton.new()
+			none.texture_normal = _tex("icons/resources/none.png")
+			none.tooltip_text = "None"
+			none.pressed.connect(func():
+				t.clear_slot(i)
+				picker.visible = false
+				hint.text = hint_for.call(i)
+				refresh())
+			picker.add_child(none)
+			var goods: Array = main.world.resources.keys().filter(func(r):
+				return main.world.resources[r].tradeable and t._slot_of(r) == null)
+			goods.sort_custom(func(a, b): return int(a) < int(b))
+			for r in goods:
+				var b := TextureButton.new()
+				b.texture_normal = _tex("icons/resources/32/%03d.png" % int(r))
+				b.tooltip_text = res_name(r)
+				b.pressed.connect(func():
+					var old = t.slots[i]
+					t.set_slot(i, r, false if old == null else old.selling, 0 if old == null else int(old.limit))
+					picker.visible = false
+					hint.text = "Set to buy or sell by clicking on that label, then adjust the amount via the slider to the right."
+					refresh())
+				picker.add_child(b)
+			picker.visible = true)
+		refreshers.append(func():
+			var s = t.slots[i]
+			slider.max_value = mini(main.sim.storage_limit, t.ITEMS_PER_TRADE_SLOT)
+			if s == null:
+				mode.texture_normal = null
+				res_button.texture_normal = _tex("icons/resources/none_gray.png")
+				res_button.tooltip_text = "Click to add a trade offer"
+				amount.text = ""
+				bar.size = Vector2.ZERO
+				slider.editable = false
+				slider.set_value_no_signal(0)
+				return
+			mode.texture_normal = _tex("images/tabwidget/%s.png" % ("warehouse_to_ship" if s.selling else "ship_to_warehouse"))
+			mode.tooltip_text = "Sell" if s.selling else "Buy"
+			res_button.texture_normal = _tex("icons/resources/32/%03d.png" % int(s.res))
+			res_button.tooltip_text = res_name(s.res)
+			amount.text = "%5dt" % int(s.limit)
+			slider.editable = true
+			if int(slider.value) != int(s.limit):
+				slider.set_value_no_signal(int(s.limit))
+			var have := int(main.sim.inventory.get(s.res, 0))
+			var h := 32 * clampi(have * 100 / maxi(1, main.sim.storage_limit), 0, 100) / 100
+			bar.size = Vector2(3, h)
+			bar.position = Vector2(37, 46 - h))
+	# BuySellTab.refresh: the first hint only while there are no offers
+	hint.text = "" if t.slots.any(func(x): return x != null) else "Click on one of the resource slots to add a trade offer."
+	refreshers.append(func():  # the last four trades
+		var last: Array = t.history.slice(-4)
+		var key := str(last)
+		if history.get_meta("key", "") == key:
+			return
+		history.set_meta("key", key)
+		for c in history.get_children():
+			c.queue_free()
+		last.reverse()
+		for e in last:
+			var line := HBoxContainer.new()
+			var who := Label.new()
+			who.text = "Free trader"
+			who.custom_minimum_size = Vector2(80, 0)
+			line.add_child(who)
+			var ra := Label.new()
+			ra.text = "%+d" % int(e[2])
+			line.add_child(ra)
+			var ri := icon("icons/resources/32/%03d.png" % int(e[1]), res_name(str(e[1])))
+			ri.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			ri.custom_minimum_size = Vector2(20, 20)
+			line.add_child(ri)
+			var ga := Label.new()
+			ga.text = "%+d" % int(e[3])
+			line.add_child(ga)
+			var gi := icon("icons/resources/32/001.png", "Gold")
+			gi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			gi.custom_minimum_size = Vector2(20, 20)
+			line.add_child(gi)
+			history.add_child(line))

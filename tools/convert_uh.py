@@ -566,7 +566,9 @@ def main():
 	            'images/background/bar_bg.png', 'icons/widgets/cityinfo/inhabitants_small.png',
 	            'icons/widgets/cityinfo/house_small.png', 'images/tabwidget/icon_trade_ship.png',
 	            'images/tabwidget/icon_trade_settlement.png', 'images/buttons/msg_button_h.png',
-	            'images/buttons/msg_button_d.png'):
+	            'images/buttons/msg_button_d.png', 'images/tabwidget/ship_to_warehouse.png',
+	            'images/tabwidget/warehouse_to_ship.png', 'icons/resources/none_gray.png',
+	            'icons/resources/none.png'):
 		(gui / src).parent.mkdir(parents=True, exist_ok=True)
 		shutil.copyfile(uh / 'content/gui' / src, gui / src)
 	for font in ('LinLibertine.ttf', 'LinLibertineB.ttf', 'LinLibertineBI.ttf', 'LinLibertineC.ttf',
