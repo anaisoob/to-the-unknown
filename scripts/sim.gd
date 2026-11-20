@@ -708,6 +708,10 @@ func _colleagues(u: Dictionary) -> Array:
 func _available(target: Dictionary, r: String, u: Dictionary) -> int:
 	if not r in provided(target):
 		return 0
+	if disasters.is_disaster_res(r) and not _unit_data(u).recovers:
+		# our fix of a UH bug: the doctor's herb carrier took the black death out of a
+		# house without healing it, so the doctor's healer never found it
+		return 0
 	var taken := 0
 	for c in target.incoming:
 		if not is_same(c, u):

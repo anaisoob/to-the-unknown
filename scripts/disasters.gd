@@ -179,6 +179,14 @@ func end() -> void:
 	active = null
 
 
+## Fire, black death: only a DisasterRecoveryCollector may take them out of a house.
+func is_disaster_res(r: String) -> bool:
+	for kind in KINDS:
+		if kind.res == r:
+			return true
+	return false
+
+
 func affects_settlement() -> bool:
 	return active != null
 
