@@ -83,7 +83,7 @@ func add_toolbar() -> void:
 		rows.add_child(tier_rows[i])
 	for t in [["warehouse", ""], ["tent", "T"], ["mainsquare", "M"], ["storagetent", "B"],
 			["lumberjack", "L"], ["fisherman", "F"], ["hunter", ""], ["pavilion", "C"], ["signalfire", ""], ["claypit", ""],
-			["brickyard", ""], ["villageschool", ""], ["farm", ""], ["pasture", ""], ["potatofield", ""], ["weaver", ""], ["sugarfield", ""], ["distillery", ""], ["boatbuilder", ""],
+			["brickyard", ""], ["villageschool", ""], ["fireservice", ""], ["farm", ""], ["pasture", ""], ["potatofield", ""], ["weaver", ""], ["sugarfield", ""], ["distillery", ""], ["boatbuilder", ""],
 			["saltponds", ""], ["tobaccofield", ""], ["tobacconist", ""], ["tavern", ""],
 			["mine", ""], ["charcoalburner", ""], ["smeltery", ""], ["toolmaker", ""]]:
 		var b: Dictionary = main.world.buildings[t[0]]

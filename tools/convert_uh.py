@@ -58,6 +58,7 @@ BUILDINGS = {
 	'tobaccofield': 'fields/tobaccofield.yaml',
 	'tobacconist': 'tobacconist.yaml',
 	'tavern': 'tavern.yaml',
+	'fireservice': 'fireservice.yaml',
 	'ruin': 'ruinedtent.yaml',
 }
 # the storage tent is drawn with its HD re-render (see storagetent.yaml), not the old image
@@ -65,6 +66,7 @@ SET_OVERRIDE = {'storagetent': 'as_storagetent_modern0'}
 UNITS = ('collectors/storagecollector.yaml', 'collectors/lumberjackcollector.yaml',
          'collectors/buildingcollector.yaml',
          'collectors/settlercollector.yaml', 'collectors/fieldcollector.yaml', 'collectors/hunter.yaml',
+         'collectors/disasterpreventioncollector.yaml',  # the DisasterRecoveryCollector
          'ships/fisher.yaml', 'animals/deer.yaml', 'animals/rabbit.yaml', 'animals/fox.yaml')
 ICONS = (1, 3, 4, 5, 6, 7, 14)  # top bar: gold, textile, boards, food, tools, bricks; happiness
 GUI_ICONS = {
@@ -79,11 +81,12 @@ STATUS_ICONS = {
 	'no_main_square': 'as_mainsquare_access',  # SettlerNotConnectedStatus
 	'full': 'as_inventory_full',              # InventoryFullStatus
 	'low_productivity': 'as_attention_please',  # ProductivityLowStatus
+	'on_fire': 'as_on_fire',                  # FireStatusIcon
 }
 MESSAGES = ('NEW_WORLD', 'SETTLER_LEVEL_UP', 'SETTLERS_MOVED_OUT', 'NO_MAIN_SQUARE_IN_RANGE',
             'MAX_TIER_REACHED', 'QUICKSAVE', 'NEED_MORE_RES', 'MOVE_INVALID_LOCATION',
             'FIELD_NEEDS_FARM', 'MINE_EMPTY', 'WAREHOUSE_NOT_TEARABLE', 'DRAG_ROADS_HINT',
-            'AUTOSAVE', 'SAVED_GAME', 'NEW_SHIP')
+            'AUTOSAVE', 'SAVED_GAME', 'NEW_SHIP', 'BUILDING_ON_FIRE')
 TIERS = ('TIER.SAILORS', 'TIER.PIONEERS', 'TIER.SETTLERS')  # the tiers ported so far (0, 1, 2)
 # nature objects: name -> (yaml file, action used on a new map)
 NATURE = {
@@ -164,6 +167,8 @@ def building_data(data, res, units, kinds=None):
 		'collectors': {units[k.removeprefix('UNITS.')]: n
 		               for k, n in comp.get('CollectingComponent', {}).get('collectors', {}).items()},
 		'productions': [],
+		# Settler: what collectors may take besides the products (fire, black death)
+		'also_provides': [str(res[r.removeprefix('RES.')]) for r in data.get('additional_provided_resources', [])],
 		'settler': data['baseclass'] == 'settler.Settler',
 		# BuildableSingleOnCoast (fisher) and its subclass BuildableSingleFromShip (warehouse)
 		'coast': data['baseclass'] in ('production.Fisher', 'storages.Warehouse', 'unitproduction.BoatBuilder',
@@ -329,9 +334,10 @@ def main():
 			'level_weights': level_sets,
 			# JobList.order_by of the collector classes
 			'job_order': {'FieldCollector': 'random', 'StorageCollector': 'storage',
-			              'SettlerCollector': 'storage'}.get(base, 'distance'),
+			              'SettlerCollector': 'storage', 'DisasterRecoveryCollector': 'storage'}.get(base, 'distance'),
 			'moves': {'StorageCollector': 'roads', 'SettlerCollector': 'roads',
-			          'FisherShip': 'water'}.get(base, 'land'),
+			          'DisasterRecoveryCollector': 'roads', 'FisherShip': 'water'}.get(base, 'land'),
+			'recovers': base == 'DisasterRecoveryCollector',  # puts out what it collects
 			'limit': storage['limit'],
 			'allowed': components(data).get('RestrictedPickup', {}).get('allowed'),
 			'weights': level_sets[0],

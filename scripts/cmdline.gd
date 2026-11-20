@@ -17,6 +17,8 @@ var args_trade := false
 var args_hunter := false
 var args_boat := false
 var args_salt := false
+var args_fire = null  # --fire[=ruin|spread]: "" puts the fire out with a fire station
+var fire_seen := ""
 const SALT := 29  # RES.SALT
 const TOBACCO_PRODUCTS := 32  # RES.TOBACCO_PRODUCTS
 
@@ -81,6 +83,8 @@ func autotest(seconds: int) -> void:
 		autotest_tavern(wh)
 	if args_iron:
 		autotest_iron(wh)
+	if args_fire != null:
+		autotest_fire(wh)
 	if args_trade:  # sell boards above 10, buy tools below 40 and food below 30
 		var t = main.sim.trader
 		t.set_slot(0, "4", true, 10)
@@ -90,6 +94,8 @@ func autotest(seconds: int) -> void:
 	print("start: gold ", main.sim.gold, " boards ", main.sim.inventory.get("4", 0))
 	for i in seconds * main.sim.TICKS_PER_SECOND:
 		main.sim.step()
+		if args_fire != null:
+			report_fire()
 		if i % (60 * main.sim.TICKS_PER_SECOND) == 0:
 			var tents: Array = main.sim.buildings.filter(func(b): return b.kind == "tent")
 			var fishers: Array = main.sim.buildings.filter(func(b): return b.kind == "fisherman")
@@ -330,6 +336,41 @@ func autotest_tavern(wh: Dictionary) -> void:
 	main.sim.pay(main.world.buildings.tavern.costs)
 	main._place("tavern", tavern_at)
 	print("tavern at ", tavern_at, ", trail ", connect_by_trail(main.occupied[tavern_at], wh))
+
+
+## A fire station by the main square (only plain --fire) and a fire in the tent next to the
+## square; --fire=spread (no station) lets it catch every residence it reaches at the first try.
+func autotest_fire(wh: Dictionary) -> void:
+	main.sim.settler_level = maxi(main.sim.settler_level, 1)  # pioneers: the station is unlocked
+	main.ui.update_toolbar()
+	for r in ["4", "6", "7"]:
+		main.sim.inventory[r] = maxi(int(main.sim.inventory.get(r, 0)), 10)
+	var square: Dictionary = main.sim.buildings.filter(func(b): return b.kind == "mainsquare")[0]
+	if args_fire == "":
+		var at = nearest_spot("fireservice", square.origin, 4)
+		main.sim.pay(main.world.buildings.fireservice.costs)
+		main._place("fireservice", at)
+		print("fire station at ", at, ", trail ", connect_by_trail(main.occupied[at], square))
+	if args_fire == "spread":
+		main.sim.disasters.spread_override = 1.0
+	var tents: Array = main.sim.disasters.residences().filter(func(b): return b.connected)
+	tents.sort_custom(func(a, b): return main.sim.rects_distance2(a, square) < main.sim.rects_distance2(b, square))
+	main.sim.disasters.breakout(main.sim.disasters.FIRE, tents[0])
+	print("fire in the tent at ", tents[0].origin, ", ", tents.size(), " connected residences")
+
+
+func report_fire() -> void:
+	var d = main.sim.disasters
+	var stations: Array = main.sim.buildings.filter(func(b): return b.kind == "fireservice")
+	var now := "burning %s ruins %d station %s units out %d active %s" % [
+		d.active.affected.map(func(b): return b.origin) if d.active != null else [],
+		main.objects.filter(func(o): return o.kind == "ruin").size(),
+		stations.map(func(b): return b.inv),
+		main.sim.units.filter(func(u): return u.type == "DisasterRecoveryCollector" and u.job != null).size(),
+		d.active != null]
+	if now != fire_seen:
+		fire_seen = now
+		print("   t=%.1fs fire: %s" % [main.sim.tick / 16.0, now])
 
 
 ## Settlers' tobacco: a farm with two tobacco fields, a tobacconist.
@@ -627,6 +668,7 @@ func run_cmdline(args: Dictionary) -> void:
 	args_hunter = args.has("hunter")
 	args_boat = args.has("boat")
 	args_salt = args.has("salt")
+	args_fire = args.get("fire")
 	args_clay_left = int(args.get("clay-left", "-1"))
 	if args.has("autosave-every"):  # seconds, for testing the autosave
 		main.saves.autosave_seconds = float(args["autosave-every"])

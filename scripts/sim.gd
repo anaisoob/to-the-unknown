@@ -61,6 +61,7 @@ var sea: Callable          # Vector2i -> bool, where ships sail (UH world.water)
 var trader                 # trader.gd: the free trader and the warehouse's trade slots
 var animals                # animals.gd: wild animals and the hunters
 var shipyard               # shipyard.gd: the boat builder's orders
+var disasters              # disasters.gd: fire breaking out, spreading, put out
 var name_rng := RandomNumberGenerator.new()  # ship names (own stream)
 var names_used: Array = []
 
@@ -75,6 +76,8 @@ func _init(world_data: Dictionary, road_map: Dictionary) -> void:
 	trader = preload("res://scripts/trader.gd").new(self, 1)
 	animals = preload("res://scripts/animals.gd").new(self, 1)
 	shipyard = preload("res://scripts/shipyard.gd").new(self)
+	disasters = preload("res://scripts/disasters.gd").new(self, 1)
+	disasters.start()
 	name_rng.seed = 1 + 31
 	gold = int(world.start.gold)
 	next_costs = MONTH
@@ -253,6 +256,7 @@ func provided(b: Dictionary) -> Array:
 	var out := []
 	for p in data(b).productions:
 		out.append_array(p.produces.keys())
+	out.append_array(data(b).also_provides)  # Settler: fire, black death
 	return out
 
 
@@ -323,6 +327,7 @@ func _check_covered_by_farm(b: Dictionary) -> void:
 
 
 func remove_building(b: Dictionary) -> void:
+	disasters.recover(b)  # Building.remove: a torn down building stops burning
 	erase_same(buildings, b)
 	b.removed = true
 	if data(b).path:
@@ -528,6 +533,9 @@ func main_square_reachable(b: Dictionary) -> bool:
 
 ## The status icon of a building (horizons/world/status.py), highest priority first.
 func status_of(b: Dictionary) -> String:
+	var disaster: String = disasters.status_of(b)
+	if disaster != "":
+		return disaster                # FireStatusIcon, priority 3000
 	if not data(b).status_icons:
 		return ""
 	if data(b).settler:
@@ -560,7 +568,8 @@ func inhabitants_min(b: Dictionary) -> int:
 
 
 func can_level_up(b: Dictionary) -> bool:
-	return happiness(b) > _balance("happiness_level_up_requirement") and b.inhabitants >= inhabitants_min(b)
+	return happiness(b) > _balance("happiness_level_up_requirement") and b.inhabitants >= inhabitants_min(b) \
+			and not disasters.burning(b)
 
 
 ## Upgrade material is only collected while the residents are happy enough (upstream #997).
@@ -740,6 +749,9 @@ func _search_job(u: Dictionary) -> void:
 	if _unit_data(u).get("hunts", false):  # HunterCollector: animals, not buildings
 		animals.hunter_search(u)
 		return
+	if _unit_data(u).recovers and not disasters.affects_settlement():
+		add_call(_search_job.bind(u), WAIT_TICKS)  # DisasterRecoveryCollector: nothing to do
+		return
 	var wanted := needed(u.home)
 	var jobs := []
 	if not wanted.is_empty():
@@ -816,6 +828,8 @@ func _finish_working(u: Dictionary) -> void:
 		u.job.res[r] = got
 		u.inv[r] = int(u.inv.get(r, 0)) + got
 		alter(target, r, -got)
+	if _unit_data(u).recovers:  # DisasterRecoveryCollector: the fire is out
+		disasters.recover(target)
 	var back: Array = u.job.path.duplicate()
 	back.reverse()
 	_walk(u, back, "move_full" if _carrying(u) else "move", _reached_home.bind(u))
@@ -1196,6 +1210,7 @@ func save_state() -> Dictionary:
 		"name_rng": str(name_rng.state),
 		"trader": trader.save_state(),
 		"animals": animals.save_state(),
+		"disasters": disasters.save_state(),
 	}
 
 
@@ -1284,6 +1299,7 @@ func finish_load(d: Dictionary, by_id: Dictionary) -> void:
 	if d.has("name_rng"):
 		name_rng.state = int(d.name_rng)
 	animals.load_state(d.get("animals", []))
+	disasters.load_state(d.get("disasters", {}), by_id)
 	if d.has("trader"):
 		trader.load_state(d.trader)
 	else:
