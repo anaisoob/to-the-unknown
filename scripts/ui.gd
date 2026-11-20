@@ -7,7 +7,8 @@ var main: Main  # the view this belongs to
 
 const TRANSFER_STEP := 10  # goods per click between ship and warehouse
 var buttons := {}
-var tier_rows: Array = []  # one toolbar row per tier above sailors, shown once reached
+var buildmenu  # buildmenu.gd
+var found_button: Button
 var minimap: Control
 var right_column: VBoxContainer
 var lines_box: VBoxContainer
@@ -42,19 +43,6 @@ func _init(view: Main) -> void:
 	main = view
 
 
-func tool_button(kind: String, tip: String, icon: Texture2D) -> Button:
-	var button := Button.new()
-	button.toggle_mode = true
-	button.tooltip_text = tip
-	button.focus_mode = Control.FOCUS_NONE
-	button.icon = icon
-	button.expand_icon = true
-	button.custom_minimum_size = Vector2(56, 56)
-	button.toggled.connect(func(on): main.start_building(kind) if on else main.stop_building())
-	buttons[kind] = button
-	return button
-
-
 func atlas_icon(e: Array) -> AtlasTexture:
 	var tex := AtlasTexture.new()
 	tex.atlas = main.pages[int(e[0])]
@@ -66,37 +54,12 @@ func add_toolbar() -> void:
 	var layer := CanvasLayer.new()
 	main.add_child(layer)
 	ui_layer = layer
-	var panel := PanelContainer.new()
-	# the toolbar, below it the messages
+	# top left: the messages
 	var column := VBoxContainer.new()
 	column.position = Vector2(12, 12)
 	column.add_theme_constant_override("separation", 12)
 	layer.add_child(column)
-	column.add_child(panel)
-	var rows := VBoxContainer.new()
-	panel.add_child(rows)
-	var row := HBoxContainer.new()
-	rows.add_child(row)
-	tier_rows = [row]
-	for i in range(1, main.world.tier_names.size()):
-		tier_rows.append(HBoxContainer.new())
-		rows.add_child(tier_rows[i])
-	for t in [["warehouse", ""], ["tent", "T"], ["mainsquare", "M"], ["storagetent", "B"],
-			["lumberjack", "L"], ["fisherman", "F"], ["hunter", ""], ["pavilion", "C"], ["signalfire", ""], ["lookout", ""], ["claypit", ""],
-			["brickyard", ""], ["villageschool", ""], ["fireservice", ""], ["farm", ""], ["pasture", ""], ["potatofield", ""], ["weaver", ""], ["sugarfield", ""], ["distillery", ""], ["boatbuilder", ""],
-			["saltponds", ""], ["tobaccofield", ""], ["tobacconist", ""], ["tavern", ""], ["herbary", ""], ["doctor", ""], ["cattlerun", ""], ["pigsty", ""], ["butchery", ""], ["spicefield", ""], ["blender", ""],
-			["mine", ""], ["charcoalburner", ""], ["smeltery", ""], ["toolmaker", ""]]:
-		var b: Dictionary = main.world.buildings[t[0]]
-		var key: String = " (%s)" % t[1] if t[1] != "" else ""
-		tier_rows[int(b.tier)].add_child(tool_button(t[0],
-				tooltip(b.name + key, b.tooltip, cost_text(b.costs)), atlas_icon(b.rotations["45"])))
-	row.add_child(tool_button("trail", tooltip("Trail (R)", main.world.trail_tooltip,
-			cost_text(main.world.trail_costs) + " per tile"), atlas_icon(main.world.road["bd"]["45"])))
-	var tree_set: Dictionary = main.world.nature.tree.sets.values()[0]
-	row.add_child(tool_button("tree", tooltip("Trees (G)", main.world.buildings.tree.tooltip + " Drag for an area.",
-			cost_text(main.world.buildings.tree.costs) + " each"), atlas_icon(tree_set.idle_full["45"].frames[0])))
-	row.add_child(tool_button("demolish", "Demolish (X)", atlas_icon(main.world.icons.demolish)))
-	# top right: the top bar, the minimap under it
+	# top right: the top bar, the minimap, its buttons, the build menu
 	right_column = VBoxContainer.new()
 	right_column.anchor_left = 1.0
 	right_column.anchor_right = 1.0
@@ -108,19 +71,24 @@ func add_toolbar() -> void:
 	layer.add_child(right_column)
 	add_hud(right_column)
 	add_minimap(right_column)
-	# the rotate buttons by the minimap, as in UH's minimap.xml
-	var turn := HBoxContainer.new()
-	turn.size_flags_horizontal = Control.SIZE_SHRINK_END
-	right_column.add_child(turn)
-	for step in [1, -1]:
-		var b := Button.new()
-		b.text = "⟲" if step == 1 else "⟳"
-		b.tooltip_text = ("Rotate left (,)" if step == 1 else "Rotate right (.)") + "\nSide mouse buttons too; while placing they turn the building"
-		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(40, 36)
-		b.add_theme_font_size_override("font_size", 20)
-		b.pressed.connect(main.rotate_view.bind(step))
-		turn.add_child(b)
+	# the buttons under the minimap, as in UH's minimap.xml (no logbook, no diplomacy yet)
+	var row_panel := PanelContainer.new()
+	row_panel.size_flags_horizontal = Control.SIZE_SHRINK_END
+	right_column.add_child(row_panel)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	row_panel.add_child(row)
+	var demolish := hud_button("tear", "Destroy (X)", func(on): main.start_building("demolish") if on else main.stop_building())
+	demolish.toggle_mode = true
+	buttons["demolish"] = demolish
+	row.add_child(demolish)
+	row.add_child(hud_button("rotate_left", "Rotate map counterclockwise (,)\nSide mouse buttons too; while placing they turn the building",
+			func(_on): main.rotate_view(1)))
+	row.add_child(hud_button("build", "Build menu (B)", func(_on): buildmenu.toggle()))
+	row.add_child(hud_button("rotate_right", "Rotate map clockwise (.)", func(_on): main.rotate_view(-1)))
+	row.add_child(hud_button("gamemenu", "Game menu (Esc)", func(_on): main.pause_menu.open()))
+	buildmenu = preload("res://scripts/buildmenu.gd").new(main)
+	buildmenu.build(right_column)
 	add_info_panel(layer)
 	message_box = VBoxContainer.new()
 	message_box.add_theme_constant_override("separation", 6)
@@ -128,18 +96,21 @@ func add_toolbar() -> void:
 	update_toolbar()
 
 
-## The warehouse comes first (from the ship); the other buildings need a settlement.
+## An ImageButton of UH's HUD (icons/widgets/minimap/<name>, _h on hover).
+func hud_button(name: String, tip: String, action: Callable) -> TextureButton:
+	var b := TextureButton.new()
+	b.texture_normal = load("res://gen/gui/%s.png" % name)
+	b.texture_hover = load("res://gen/gui/%s_h.png" % name)
+	b.texture_pressed = b.texture_hover
+	b.tooltip_text = tip
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(func(): action.call(b.button_pressed))
+	return b
+
+
+## The build menu follows the settlement and the player's tier.
 func update_toolbar() -> void:
-	var settled: bool = main.sim.warehouse() != null
-	for k in buttons:
-		if k == "warehouse":
-			buttons[k].visible = not settled
-		elif k != "demolish":
-			# buildings of a higher tier appear once the inhabitants reach it
-			var tier: int = int(main.world.buildings[k].tier) if main.world.buildings.has(k) else 0
-			buttons[k].visible = settled and tier <= main.sim.settler_level
-	for r in tier_rows.slice(1):
-		r.visible = r.get_children().any(func(b): return b.visible)
+	buildmenu.refresh()
 
 
 ## Building.get_tooltip ("{building}: {description}"), the costs below.
@@ -210,6 +181,8 @@ func add_hud(column: VBoxContainer) -> void:
 
 func update_hud() -> void:
 	_show_amounts()
+	if buildmenu != null:
+		buildmenu.refresh()
 	if main.build_type != "":
 		main._update_ghost()
 
@@ -272,6 +245,19 @@ func add_info_panel(layer: CanvasLayer) -> void:
 	info_label.scroll_active = false
 	info_label.custom_minimum_size = Vector2(300, 0)
 	box.add_child(info_label)
+	# ShipOverviewTab found_settlement: the big button that starts the warehouse tool
+	found_button = Button.new()
+	found_button.text = "Build settlement"
+	found_button.toggle_mode = true
+	found_button.focus_mode = Control.FOCUS_NONE
+	found_button.icon = atlas_icon(main.world.buildings.warehouse.rotations["45"])
+	found_button.expand_icon = true
+	found_button.custom_minimum_size = Vector2(0, 56)
+	found_button.tooltip_text = tooltip(main.world.buildings.warehouse.name, main.world.buildings.warehouse.tooltip,
+			cost_text(main.world.buildings.warehouse.costs))
+	found_button.toggled.connect(func(on): main.start_building("warehouse") if on else main.stop_building())
+	buttons["warehouse"] = found_button
+	box.add_child(found_button)
 	lines_box = VBoxContainer.new()  # the production lines (ProductionOverviewTab)
 	box.add_child(lines_box)
 	# UH settlement tax settings, one row per tier
@@ -487,6 +473,7 @@ func select(o) -> void:
 	main.show_range(o)
 	info_panel.visible = o != null
 	if o != null:
+		buildmenu.close()  # IngameGui.show_menu: the selection's tabs take the place
 		show_info()
 
 
@@ -501,6 +488,7 @@ func show_info() -> void:
 		return
 	cargo_box.visible = false
 	cargo_box.set_meta("key", "")
+	found_button.visible = false
 	var d: Dictionary = main.world.buildings[o.kind]
 	var producer: bool = not d.settler and not main.sim.is_storage(o) and not d.productions.is_empty() \
 			and o.kind != "tree"
@@ -639,10 +627,11 @@ func show_ship(ship: Dictionary) -> void:
 	trade_box.visible = false
 	lines_box.visible = false
 	cargo_box.visible = true
+	found_button.visible = main.sim.warehouse() == null
 	var lines := ["[b]%s[/b] (%s)" % [ship.name, main.sim.ship_data(ship).name]]
 	var docked: bool = main.sim.ship_at_warehouse(ship)
 	if main.sim.warehouse() == null:
-		lines.append("Sail to the coast and build a warehouse (first button) within %d tiles of the ship." % int(main.world.ship_build_distance))
+		lines.append("Sail to the coast and build a warehouse within %d tiles of the ship." % int(main.world.ship_build_distance))
 	elif not docked:
 		lines.append("Sail next to the warehouse to load and unload goods.")
 	lines.append("Right click on the sea: sail there.")

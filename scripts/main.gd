@@ -1025,9 +1025,22 @@ func _set_zoom(z: float, around: Vector2) -> void:
 	camera.position += before - (camera.position + (around - get_viewport_rect().size / 2) / camera.zoom)
 
 
+## BuildingTool.on_escape: a building from the menu brings the menu back
+## (SettlementBuildingToolLogic), the warehouse goes back to the ship (ShipBuildingToolLogic).
+func _cancel_tool() -> void:
+	var was := build_type
+	var ship = ui.construction_ship
+	stop_building()
+	ui.select(null)
+	if ui.buildmenu.kinds.has(was):
+		ui.buildmenu.open()
+	elif was == "warehouse" and ship != null:
+		ui.select(ship)
+
+
 func _toggle(kind: String) -> void:
-	if ui.buttons.has(kind) and not ui.buttons[kind].visible:
-		return
+	if kind not in ["demolish", "tree"] and not ui.buildmenu.available(kind):
+		return  # not in a tab the player has reached, or no settlement yet
 	if build_type == kind:
 		stop_building()
 	else:
@@ -1124,8 +1137,7 @@ func _unhandled_input(event: InputEvent) -> void:
 						if not sim.move_ship(selected, _tile_under_mouse()):  # a ship is selected: sail
 							ui.add_message("MOVE_INVALID_LOCATION")
 					else:
-						stop_building()
-						ui.select(null)
+						_cancel_tool()
 		elif event.button_index == MOUSE_BUTTON_LEFT and road_start != null:
 			_update_ghost()
 			_finish_road()
@@ -1140,8 +1152,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		match event.keycode:
 			KEY_ESCAPE:  # cancel the tool or the selection first, else the pause menu
 				if build_type != "" or selected != null:
-					stop_building()
-					ui.select(null)
+					_cancel_tool()
 				else:
 					pause_menu.open()
 			KEY_F5:
@@ -1165,7 +1176,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_X:
 				_toggle("demolish")
 			KEY_B:
-				_toggle("storagetent")
+				ui.buildmenu.toggle()
 			KEY_R:
 				_toggle("trail")
 			KEY_L:

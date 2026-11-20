@@ -489,6 +489,50 @@ def main():
 		if int(owner) in kind_of and int(related) in kind_of:
 			buildings[kind_of[int(owner)]]['related'].append(kind_of[int(related)])
 
+	# the build menu (horizons/gui/tabs/buildtabs.py, build_menu_per_tier.yaml): one tab per
+	# tier, rows of a headline and up to four buildings; only ported buildings (and the
+	# trail) are listed. Icons are copied to gen/gui/ (UH content/gui/icons/buildmenu).
+	gui = out / 'gui'
+	(gui / 'greyscale').mkdir(parents=True, exist_ok=True)
+	kind_of[building_ids['TRAIL']] = 'trail'
+	menu_yaml = yaml.safe_load((objects / 'gui_buildmenu/build_menu_per_tier.yaml').read_text())
+	build_menu = []
+	for tab, tabdata in sorted(menu_yaml.items()):
+		if tab == 'meta':
+			continue
+		entry = {'icon': None, 'rows': []}
+		for item in tabdata:
+			if isinstance(item, dict) and 'icon' in item:
+				entry['icon'] = item['icon'].rsplit('/', 1)[-1]  # tier1 -> tier/tier1_{u,a,h}.png
+			elif isinstance(item, list):
+				row = {'label': '', 'kinds': []}
+				for e in item:
+					if isinstance(e, str) and e.startswith('BUILDINGS.'):
+						bid = building_ids[e.removeprefix('BUILDINGS.')]
+						if bid in kind_of:
+							row['kinds'].append(kind_of[bid])
+							for sub, name in (('', f'{bid:03d}.png'), ('', f'{bid:03d}_h.png'),
+							                  ('greyscale/', f'{bid:03d}.png')):
+								src = uh / 'content/gui/icons/buildmenu' / sub / name
+								if src.exists():
+									shutil.copyfile(src, gui / sub / name)
+							row.setdefault('ids', []).append(bid)
+					elif isinstance(e, str):
+						row['label'] = display_name(e)
+				entry['rows'].append(row)
+		build_menu.append(entry)
+		for state in 'uah':
+			shutil.copyfile(uh / f'content/gui/icons/tabwidget/buildmenu/tier/{entry["icon"]}_{state}.png',
+			                gui / f'{entry["icon"]}_{state}.png')
+	for src in ('images/buttons/buildmenu_button_bg.png', 'images/buttons/buildmenu_button_bg_bw.png',
+	            'icons/widgets/minimap/build.png', 'icons/widgets/minimap/build_h.png',
+	            'icons/widgets/minimap/tear.png', 'icons/widgets/minimap/tear_h.png',
+	            'icons/widgets/minimap/gamemenu.png', 'icons/widgets/minimap/gamemenu_h.png',
+	            'icons/widgets/minimap/rotate_left.png', 'icons/widgets/minimap/rotate_left_h.png',
+	            'icons/widgets/minimap/rotate_right.png', 'icons/widgets/minimap/rotate_right_h.png',
+	            'images/background/hr.png'):
+		shutil.copyfile(uh / 'content/gui' / src, gui / src.rsplit('/', 1)[-1])
+
 	road = {a: {r: still(uh, f, packer) for r, f in rots.items()}
 	        for a, rots in actionsets[ROAD_SET].items()}
 	litter = rotations(LITTER_SET, 'idle')
@@ -527,7 +571,7 @@ def main():
 		'tiers': tiers, 'tier_names': tier_names, 'balance': balance_values, 'icons': gui_icons,
 		'ship': ship, 'ship_units': ship_units, 'ship_names': ship_names,
 		'player_color': player_color, 'trader': trader,
-		'status': status, 'messages': messages,
+		'status': status, 'messages': messages, 'build_menu': build_menu,
 		'ship_build_distance': 5,  # BUILDINGS.BUILD.MAX_BUILDING_SHIP_DISTANCE
 		'start': {'gold': start_gold, 'ship': {str(k): v for k, v in start.items()}},
 		'trail_costs': ids(yaml.safe_load((objects / 'buildings/trail.yaml').read_text())['buildingcosts'],

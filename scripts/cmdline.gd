@@ -803,6 +803,32 @@ func run_cmdline(args: Dictionary) -> void:
 		main.hints.update(o, rot, ok)
 		main.set_process_unhandled_input(false)
 		main.set_process(false)  # the mouse would move the preview
+	if args.has("bmtest"):  # the build menu: choose, cancel, keys, tiers
+		var bm = main.ui.buildmenu
+		if main.sim.warehouse() == null and not main.sim.ships.is_empty():
+			bm.open()
+			print("bmtest no settlement: tabs ", bm.tab_buttons.size(), " text ", bm.content.get_child_count())
+			main.ui.select(main.sim.ships[0])
+			print("bmtest ship: found button ", main.ui.found_button.visible, " menu open ", bm.is_open())
+			main.ui.found_button.button_pressed = true
+			print("bmtest found: build_type ", main.build_type)
+			main._cancel_tool()
+			print("bmtest cancelled: ship selected ", is_same(main.selected, main.sim.ships[0]))
+			return
+		bm.open()
+		print("bmtest open ", bm.is_open(), " tabs ", bm.tab_buttons.size(), " slots ", bm.slots.keys())
+		bm.slots.tent[0].button_pressed = true
+		print("bmtest chose tent: build_type ", main.build_type, " menu open ", bm.is_open())
+		main._cancel_tool()
+		print("bmtest cancelled: build_type '", main.build_type, "' menu open ", bm.is_open())
+		bm._show_tab(bm.tab_buttons.size() - 1)
+		print("bmtest last tab slots ", bm.slots.keys(), " affordable ", bm.slots.keys().filter(func(k): return bm.slots[k][2]))
+		bm.toggle()
+		print("bmtest toggled: open ", bm.is_open(), "; doctor available ", bm.available("doctor"), ", pigsty ", bm.available("pigsty"))
+	if args.has("buildmenu"):  # --buildmenu[=tab]: the build menu open (previews)
+		main.ui.buildmenu.open()
+		if args.buildmenu != "":
+			main.ui.buildmenu._show_tab(int(args.buildmenu))
 	if args.has("shot"):
 		for i in 10:
 			await main.get_tree().process_frame
