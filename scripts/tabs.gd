@@ -152,8 +152,9 @@ func fill_button(r: String, amount: Callable, limit: Callable, marker := 0, regi
 	bar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	c.add_child(bar)
-	var mark := TextureRect.new()
+	var mark: TextureRect = null
 	if marker > 0:
+		mark = TextureRect.new()
 		mark.texture = _tex("icons/templates/production/marker.png")
 		mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		mark.size = Vector2(5, 1)

@@ -72,6 +72,8 @@ func add_toolbar() -> void:
 	hud.root.add_child(message_box)
 	# the panel contents live outside the tree while hidden: free them with the view
 	main.tree_exiting.connect(func():
+		tabs.refreshers.clear()  # their lambdas hold the tabs object (a reference cycle)
+		tabs.cogs.clear()
 		for c in [info_panel, buildmenu.content]:
 			if is_instance_valid(c) and c.get_parent() == null:
 				c.free())
