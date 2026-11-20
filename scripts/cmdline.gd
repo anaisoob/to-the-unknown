@@ -11,6 +11,7 @@ var args_clay := false
 var args_textile := false
 var args_tobacco := false
 var args_tavern := false
+var args_iron := false
 var args_clay_left := -1
 var args_trade := false
 var args_hunter := false
@@ -78,6 +79,8 @@ func autotest(seconds: int) -> void:
 		autotest_tobacco(wh)
 	if args_tavern:
 		autotest_tavern(wh)
+	if args_iron:
+		autotest_iron(wh)
 	if args_trade:  # sell boards above 10, buy tools below 40 and food below 30
 		var t = main.sim.trader
 		t.set_slot(0, "4", true, 10)
@@ -101,6 +104,13 @@ func autotest(seconds: int) -> void:
 				var t = main.sim.trader
 				print("   trader ", t.ships.map(func(sh): return [sh.get("state", ""), main.sim.ship_cell(sh)]),
 						" income ", t.income, " expenses ", t.expenses, " last ", t.history.slice(-3))
+			if args_iron:
+				var of_kind := func(k): return main.sim.buildings.filter(func(b): return b.kind == k)
+				print("   mine ", of_kind.call("mine").map(func(b): return b.inv),
+						" charcoal ", of_kind.call("charcoalburner").map(func(b): return b.inv),
+						" smeltery ", of_kind.call("smeltery").map(func(b): return b.inv),
+						" toolmaker ", of_kind.call("toolmaker").map(func(b): return b.inv),
+						" storage ore/charcoal/ingots/tools ", ["25", "23", "26", "6"].map(func(r): return main.sim.inventory.get(r, 0)))
 			if args_tavern:
 				var of_kind := func(k): return main.sim.buildings.filter(func(b): return b.kind == k)
 				print("   sugar fields ", of_kind.call("sugarfield").map(func(b): return [b.state, b.inv]),
@@ -242,6 +252,52 @@ func autotest_hunter(wh: Dictionary) -> void:
 
 
 ## A farm with two pastures and a weaver near the warehouse (pioneers' textile).
+## Settlers' tools: storage tents out to the nearest mountain, an iron mine on it, a charcoal
+## burner, a smeltery and a toolmaker by the mine.
+func autotest_iron(wh: Dictionary) -> void:
+	main.sim.settler_level = 2  # as if the settlers were there
+	main.ui.update_toolbar()
+	main.sim.gold += 20000
+	for r in ["4", "6", "7"]:
+		main.sim.inventory[r] = 30
+	var mountains: Array = main.sim.buildings.filter(func(b): return b.kind == "mountain")
+	if mountains.is_empty():
+		print("no mountain")
+		return
+	mountains.sort_custom(func(a, b): return Vector2(a.origin - wh.origin).length() < Vector2(b.origin - wh.origin).length())
+	var mountain: Dictionary = mountains[0]
+	print("mountain at ", mountain.origin, " with ", mountain.inv)
+	var target := Vector2(mountain.origin) + Vector2(2, 2)
+	for i in 8:  # storage tents towards the mountain until the mine fits
+		if main.can_build("mine", mountain.origin):
+			break
+		var best = null
+		for c in main.sim.area:
+			if main.can_build("storagetent", c) and (best == null or
+					Vector2(c).distance_to(target) < Vector2(best).distance_to(target)):
+				best = c
+		if best == null:
+			break
+		main.sim.pay(main.world.buildings.storagetent.costs)
+		main._place("storagetent", best)
+		print("storage tent at ", best, ", trail ", connect_by_trail(main.occupied[best], wh))
+	if not main.can_build("mine", mountain.origin):
+		print("the mine does not fit")
+		return
+	main.sim.pay(main.world.buildings.mine.costs)
+	main._place("mine", mountain.origin, main.placing_rotation("mine", mountain.origin))
+	var mine: Dictionary = main.occupied[mountain.origin]
+	print("mine at ", mine.origin, " with ", mine.inv, ", trail ", connect_by_trail(mine, wh), " storage limit ", main.sim.storage_limit)
+	for kind in ["charcoalburner", "smeltery", "toolmaker"]:
+		var spot = nearest_spot(kind, mine.origin + Vector2i(2, 2), 4)
+		if spot == null:
+			print("no spot for ", kind)
+			continue
+		main.sim.pay(main.world.buildings[kind].costs)
+		main._place(kind, spot)
+		print(kind, " at ", spot, ", trail ", connect_by_trail(main.occupied[spot], wh))
+
+
 ## Settlers' get-together: a farm with two sugar fields, a distillery, a tavern by the main square.
 func autotest_tavern(wh: Dictionary) -> void:
 	main.sim.settler_level = 2  # as if the settlers were there
@@ -566,6 +622,7 @@ func run_cmdline(args: Dictionary) -> void:
 	args_textile = args.has("textile")
 	args_tobacco = args.has("tobacco")
 	args_tavern = args.has("tavern")
+	args_iron = args.has("iron")
 	args_trade = args.has("trade")
 	args_hunter = args.has("hunter")
 	args_boat = args.has("boat")

@@ -1,5 +1,6 @@
 extends RefCounted
-## Clay deposits on a new map (UH worldutils.add_resource_deposits, clay only).
+## Clay deposits and mountains on a new map (UH worldutils.add_resource_deposits; no
+## stone deposits yet, they belong to the citizens).
 
 const Main := preload("res://scripts/main.gd")
 
@@ -39,40 +40,64 @@ func deposit_fits(kind: String, origin: Vector2i) -> bool:
 	return true
 
 
-func place_clay_deposits(seed: int) -> void:
+## Per kind (add_resource_deposits): own random stream (seed + offset, so adding mountains
+## left the clay deposits where they were), local count = min(local_max, base(locations)
+## + |gauss(0, local_sd)|), extra count = min(extra_max(islands), base + |gauss(0, extra_sd)|).
+const KINDS := {
+	"claydeposit": {"seed": 7, "local": [0.3, 0.7, 60.0, 3, 0.7], "extra": [0.8, 400.0, 7, 1.0, 2, 1.0]},
+	"mountain": {"seed": 11, "local": [0.1, 0.5, 120.0, 2, 0.8], "extra": [0.8, 700.0, 4, 0.5, 2, 0.7]},
+}
+
+
+## UH worldutils.add_resource_deposits: clay deposits, then mountains.
+func place_resource_deposits(seed: int) -> void:
+	var islands := find_islands()
+	var values := []  # per island: tile -> value
+	for island in islands:
+		values.append(_tile_values(island))
+	for kind in KINDS:
+		if main.world.buildings.has(kind):
+			_place_kind(kind, seed, islands, values)
+
+
+## Manhattan distance to the sea; tiles further inland are worth more ((d + 5)^2).
+func _tile_values(island: Array) -> Dictionary:
+	var moves := [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(0, 1), Vector2i(1, 0)]
+	var on_island := {}
+	for c in island:
+		on_island[c] = true
+	var distance := {}
+	var queue := []
+	for c in island:
+		for m in moves:
+			if main.sea_cells.has(c + m):
+				distance[c] = 1
+				queue.append(c)
+				break
+	var i := 0
+	while i < queue.size():
+		var c: Vector2i = queue[i]
+		i += 1
+		for m in moves:
+			var n: Vector2i = c + m
+			if on_island.has(n) and not distance.has(n):
+				distance[n] = int(distance[c]) + 1
+				queue.append(n)
+	var usable := {}
+	for c in distance:
+		if main._land(c):
+			usable[c] = pow(int(distance[c]) + 5, 2)
+	return usable
+
+
+func _place_kind(kind: String, seed: int, islands: Array, values: Array) -> void:
+	var k: Dictionary = KINDS[kind]
 	var rng := RandomNumberGenerator.new()
-	rng.seed = seed + 7
-	var kind := "claydeposit"
+	rng.seed = seed + int(k.seed)
 	var size := main._size(kind)
 	var all := []
-	var islands := find_islands()
-	var moves := [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(0, 1), Vector2i(1, 0)]
-	for island in islands:
-		var on_island := {}
-		for c in island:
-			on_island[c] = true
-		# manhattan distance to the sea, tiles further inland are worth more
-		var distance := {}
-		var queue := []
-		for c in island:
-			for m in moves:
-				if main.sea_cells.has(c + m):
-					distance[c] = 1
-					queue.append(c)
-					break
-		var i := 0
-		while i < queue.size():
-			var c: Vector2i = queue[i]
-			i += 1
-			for m in moves:
-				var n: Vector2i = c + m
-				if on_island.has(n) and not distance.has(n):
-					distance[n] = int(distance[c]) + 1
-					queue.append(n)
-		var usable := {}
-		for c in distance:
-			if main._land(c):
-				usable[c] = pow(int(distance[c]) + 5, 2)
+	for index in islands.size():
+		var usable: Dictionary = values[index]
 		# a location is worth the least of the tiles it covers
 		var locations := []
 		var cells: Array = usable.keys()
@@ -90,11 +115,13 @@ func place_clay_deposits(seed: int) -> void:
 			if value > 0:
 				locations.append([1.0 / value, c])
 		all.append_array(locations)
-		var base := 0.3 + pow(locations.size(), 0.7) / 60.0
-		var n := int(maxf(0, minf(3, base + absf(rng.randfn(0, 0.7)))))
+		var l: Array = k.local
+		var base: float = l[0] + pow(locations.size(), l[1]) / l[2]
+		var n := int(maxf(0, minf(l[3], base + absf(rng.randfn(0, l[4])))))
 		place_deposits(rng, locations, n, kind)
-	var extra_base := pow(all.size(), 0.8) / 400.0
-	var extra := roundi(maxf(1, minf(minf(7, islands.size() + 2), extra_base + absf(rng.randfn(0, 1)))))
+	var e: Array = k.extra
+	var extra_base: float = pow(all.size(), e[0]) / e[1]
+	var extra := roundi(maxf(1, minf(minf(e[2], islands.size() * e[3] + e[4]), extra_base + absf(rng.randfn(0, e[5])))))
 	place_deposits(rng, all, extra, kind)
 
 

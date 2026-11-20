@@ -195,11 +195,11 @@ func _ready() -> void:
 		return
 	if not (args.has("seed") and args.seed == "none"):
 		var seed := int(args.get("seed", "1"))
-		deposits.place_clay_deposits(seed)
+		deposits.place_resource_deposits(seed)
 		preload("res://scripts/nature.gd").generate(ground, world.nature, seed,
 				func(kind, set, cell, rot):
 					if kind != "fishdeposit" and occupied.has(cell):
-						return  # a clay deposit is there
+						return  # a clay deposit or a mountain is there
 					var o := _add_object(kind, set, cell, rot)
 					if kind in ["tree", "fishdeposit"]:
 						sim.add_building(o, kind == "tree")
