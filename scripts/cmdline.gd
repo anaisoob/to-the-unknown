@@ -773,6 +773,8 @@ func run_cmdline(args: Dictionary) -> void:
 		main.saves.autosave_seconds = float(args["autosave-every"])
 	if args.has("autotest"):
 		autotest(int(args.autotest))
+		if args.has("at"):  # the autotest looks at the lumberjack in the end
+			main.camera.position = main.to_screen(Vector2(point(args.at)))
 	if args.has("shiptest"):
 		ship_test()
 	if args.has("saveto"):
@@ -858,6 +860,13 @@ func run_cmdline(args: Dictionary) -> void:
 		main.ui.buildmenu.open()
 		if args.buildmenu != "":
 			main.ui.buildmenu._show_tab(int(args.buildmenu))
+	if args.has("statuslist"):  # buildings with a status icon and where they are on the screen
+		await main.get_tree().process_frame
+		var xf: Transform2D = main.get_viewport().get_canvas_transform()
+		for b in main.sim.buildings:
+			var st: String = main.sim.status_of(b)
+			if st != "":
+				print("status ", b.kind, " ", st, " screen ", xf * main.to_screen(Vector2(b.origin)))
 	if args.has("shot"):
 		for i in 10:
 			await main.get_tree().process_frame

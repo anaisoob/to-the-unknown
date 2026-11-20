@@ -33,6 +33,8 @@ var mainhud: Control
 var speed_text: Label
 var tab_buttons: VBoxContainer  # left of the panel
 var panel: PanelContainer       # the parchment TabBG
+var status_tip: PanelContainer  # StatusIconManager: the status of the building under the mouse
+var status_label: Label
 
 
 func _init(view: Main) -> void:
@@ -140,6 +142,26 @@ func build(layer: CanvasLayer) -> void:
 	_build_resbar()
 	_build_city()
 	root.resized.connect(_place_city)
+	status_tip = PanelContainer.new()
+	status_tip.add_theme_stylebox_override("panel", textbox_style())
+	status_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	status_tip.visible = false
+	status_label = label("", "LinLibertine", 17, TOOLTIP_BROWN)
+	status_tip.add_child(status_label)
+	root.add_child(status_tip)
+
+
+## StatusIconManager.on_hover_instances_changed: the helptext near the mouse, or hidden.
+func show_status_tip(text: String, at: Vector2) -> void:
+	status_tip.visible = text != ""
+	if text == "":
+		return
+	if status_label.text != text:
+		status_label.text = text
+		status_tip.reset_size()
+	var pos := at + Vector2(16, 16)
+	var limit: Vector2 = root.size - status_tip.size
+	status_tip.position = Vector2(minf(pos.x, limit.x), minf(pos.y, limit.y))
 
 
 # --- resource bar (ResourceOverviewBar) ----------------------------------------------------

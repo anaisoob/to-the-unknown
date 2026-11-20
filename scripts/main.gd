@@ -1249,6 +1249,7 @@ func _run_ticks(delta: float) -> void:
 	if _status_timer > 0.1:
 		_status_timer = 0.0
 		_update_status_icons()
+		_update_status_tip()
 	if selected != null and ui.tab_content != null and ui.tab_content != ui.info_panel:
 		ui.tabs.refresh()  # the fork's tabs: cheap, and the cogs turn at 12 per second
 	ui.info_timer += delta
@@ -1444,6 +1445,39 @@ func _plant_trees(a: Vector2i, b: Vector2i) -> void:
 
 
 # --- status icons (UH StatusIconManager) ---------------------------------------------------
+
+const STATUS_HELP := {  # horizons/world/status.py helptexts
+	"on_fire": "This building is on fire!",
+	"black_death": "The inhabitants are infected by the Black Death!",
+	"unhappy": "These residents are unhappy.",
+	"no_main_square": "These residents don't have access to a main square.",
+	"full": "The inventory of this building is full.",
+	"low_productivity": "This building has a very low productivity.",
+}
+
+
+## The status tooltip: the building under the mouse, or the status icon under it.
+func _update_status_tip() -> void:
+	var mouse := get_viewport().get_mouse_position()
+	if get_viewport().gui_get_hovered_control() != null:
+		ui.hud.show_status_tip("", mouse)  # over the HUD
+		return
+	var text := ""
+	var o = occupied.get(_tile_under_mouse())
+	if o != null and o.has("lines") and status_sprites.has(o.id):
+		text = STATUS_HELP.get(sim.status_of(o), "")
+	if text == "":
+		var world_mouse := get_global_mouse_position()
+		for id in status_sprites:
+			var sp: Sprite2D = status_sprites[id]
+			if sp.texture != null and Rect2(sp.position - sp.texture.get_size() * sp.scale / 2,
+					sp.texture.get_size() * sp.scale).has_point(world_mouse - status_layer.position):
+				for b in sim.buildings:
+					if b.id == id:
+						text = STATUS_HELP.get(sim.status_of(b), "")
+				break
+	ui.hud.show_status_tip(text, mouse)
+
 
 ## Above the building (origin + size / 4, as UH), 30 px higher, the same size at every zoom.
 func _update_status_icons() -> void:
