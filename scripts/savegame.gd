@@ -112,6 +112,7 @@ func load_game(path: String) -> void:
 			main.sim.restore_building(o, e.sim)
 	for r in d.roads:
 		main.roads[Vector2i(int(r[0]), int(r[1]))] = "single"
+		main.sim.paths_changed()
 	for p in main.roads.keys():
 		main._recalc_road(p)
 	main.sim.finish_load(d.sim, by_id)

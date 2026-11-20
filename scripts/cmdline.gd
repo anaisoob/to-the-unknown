@@ -803,6 +803,33 @@ func run_cmdline(args: Dictionary) -> void:
 		main.hints.update(o, rot, ok)
 		main.set_process_unhandled_input(false)
 		main.set_process(false)  # the mouse would move the preview
+	if args.has("profile"):  # --profile=SECS: the slowest scheduler calls (stutter hunting)
+		var sim = main.sim
+		var slow := {}
+		var worst := []
+		for i in int(args.profile) * sim.TICKS_PER_SECOND:
+			sim.tick += 1
+			var due: Array = sim.calls.get(sim.tick, [])
+			sim.calls.erase(sim.tick)
+			var t0 := Time.get_ticks_usec()
+			for c in due:
+				var c0 := Time.get_ticks_usec()
+				c.call()
+				var us := Time.get_ticks_usec() - c0
+				var name: String = c.get_method()
+				if not slow.has(name):
+					slow[name] = [0, 0, 0]
+				slow[name][0] += 1
+				slow[name][1] += us
+				slow[name][2] = maxi(slow[name][2], us)
+			var total := Time.get_ticks_usec() - t0
+			if total > 3000:
+				worst.append([sim.tick, total, due.map(func(c): return c.get_method())])
+		var names := slow.keys()
+		names.sort_custom(func(a, b): return slow[a][2] > slow[b][2])
+		for n in names.slice(0, 12):
+			print("profile ", n, " calls ", slow[n][0], " total ms ", slow[n][1] / 1000, " max ms ", slow[n][2] / 1000.0)
+		print("profile ticks over 3 ms: ", worst.size(), " e.g. ", worst.slice(0, 8))
 	if args.has("bmtest"):  # the build menu: choose, cancel, keys, tiers
 		var bm = main.ui.buildmenu
 		if main.sim.warehouse() == null and not main.sim.ships.is_empty():

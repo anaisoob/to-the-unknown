@@ -63,6 +63,9 @@ var animals                # animals.gd: wild animals and the hunters
 var shipyard               # shipyard.gd: the boat builder's orders
 var disasters              # disasters.gd: fire breaking out, spreading, put out
 var name_rng := RandomNumberGenerator.new()  # ship names (own stream)
+var _storage_list = null   # _storages(), rebuilt after buildings change
+var _provided_cache := {}  # kind -> provided(), see there
+var path_cache := {}       # "moves from-id to-id" -> path, cleared by paths_changed()
 var names_used: Array = []
 
 
@@ -234,9 +237,8 @@ func alter(b: Dictionary, r: String, n: int) -> void:
 	if is_storage(b):
 		inventory[r] = clampi(int(inventory.get(r, 0)) + n, 0, storage_limit)
 		inventory_changed.emit()
-		for s in buildings:  # the warehouse's own lines (community) use this storage
-			if is_storage(s):
-				_check_production(s)
+		for s in _storages():  # the warehouse's own lines (community) use this storage
+			_check_production(s)
 	else:
 		b.inv[r] = clampi(int(b.inv.get(r, 0)) + n, 0, limit(b, r))
 		_check_production(b)
@@ -250,6 +252,13 @@ func free_space(b: Dictionary, r: String) -> int:
 ## What a building gives to collectors: what it produces; storages give every
 ## tradeable good, the main square every good (UH MainSquare._load_provided_resources).
 func provided(b: Dictionary) -> Array:
+	var kind: String = b.kind
+	if not _provided_cache.has(kind):  # it only depends on the building's data
+		_provided_cache[kind] = _provided(b)
+	return _provided_cache[kind]
+
+
+func _provided(b: Dictionary) -> Array:
 	if is_storage(b):
 		if data(b).path:
 			return world.resources.keys()
@@ -297,6 +306,7 @@ func add_building(b: Dictionary, grown := false, start_inv := {}) -> void:
 	b.started = tick
 	b.built_at = tick
 	buildings.append(b)
+	paths_changed()
 	if data(b).path:
 		for c in cells_of(b):
 			path_cells[c] = true
@@ -330,6 +340,7 @@ func _check_covered_by_farm(b: Dictionary) -> void:
 func remove_building(b: Dictionary) -> void:
 	disasters.recover(b)  # Building.remove: a torn down building stops burning
 	erase_same(buildings, b)
+	paths_changed()
 	b.removed = true
 	if data(b).path:
 		for c in cells_of(b):
@@ -720,13 +731,17 @@ func _available(target: Dictionary, r: String, u: Dictionary) -> int:
 	return amount(target, r) - taken
 
 
-func _job_amount(u: Dictionary, target: Dictionary, r: String) -> int:
+## registered: what the colleagues already go to fetch, per resource (null: count it here).
+func _job_amount(u: Dictionary, target: Dictionary, r: String, registered_by = null) -> int:
 	var available := _available(target, r, u)
 	if available <= 0:
 		return 0
 	var registered := 0
-	for c in _colleagues(u):
-		registered += int(c.job.res.get(r, 0))
+	if registered_by != null:
+		registered = int(registered_by.get(r, 0))
+	else:
+		for c in _colleagues(u):
+			registered += int(c.job.res.get(r, 0))
 	var home_free := free_space(u.home, r) - registered
 	var own_free: int = int(_unit_data(u).limit) - int(u.inv.get(r, 0))
 	return maxi(0, mini(available, mini(home_free, own_free)))
@@ -760,12 +775,20 @@ func _search_job(u: Dictionary) -> void:
 	var wanted := needed(u.home)
 	var jobs := []
 	if not wanted.is_empty():
+		var registered := {}
+		for c in _colleagues(u):
+			for r in c.job.res:
+				registered[r] = int(registered.get(r, 0)) + int(c.job.res[r])
+		var offers := {}  # kind -> provides one of the wanted goods (most buildings are trees)
 		for target in buildings:
-			if not _in_range(u, target):
+			var kind: String = target.kind
+			if not offers.has(kind):
+				offers[kind] = provided(target).any(func(r): return r in wanted)
+			if not offers[kind] or not _in_range(u, target):
 				continue
 			var res := {}
 			for r in wanted:
-				var n := _job_amount(u, target, r)
+				var n := _job_amount(u, target, r, registered)
 				if n > 0:
 					res[r] = n
 			if not res.is_empty():
@@ -905,7 +928,36 @@ func _walk_step(u: Dictionary, path: Array, i: int, done: Callable, walk_id: int
 ## Storage and settler collectors use trails (and the main square) from building to
 ## building, boats the water, the others walk across the land; nobody walks through
 ## buildings.
+## Something that walking depends on changed (trails, buildings, objects): the stored
+## paths may be wrong now.
+func paths_changed() -> void:
+	path_cache.clear()
+	_storage_list = null  # called whenever buildings come or go
+
+
+## The storage buildings, in the order of `buildings`.
+func _storages() -> Array:
+	if _storage_list == null:
+		_storage_list = buildings.filter(func(b): return is_storage(b))
+	return _storage_list
+
+
+## Paths between two buildings are kept until the map changes: the search is deterministic,
+## so the result is the same, but a search that finds no way can take tens of ms (the
+## collectors ask every 2 s, which made the view stutter).
 func find_path(u: Dictionary, from: Dictionary, to: Dictionary) -> Array:
+	var key = null
+	if from.has("id") and to.has("id"):
+		key = "%s %d %d" % [_unit_data(u).moves, int(from.id), int(to.id)]
+		if path_cache.has(key):
+			return path_cache[key].duplicate()
+	var path := _search_path(u, from, to)
+	if key != null:
+		path_cache[key] = path.duplicate()
+	return path
+
+
+func _search_path(u: Dictionary, from: Dictionary, to: Dictionary) -> Array:
 	var starts := cells_of(from)
 	var goals := {}
 	for c in cells_of(to):
@@ -1267,6 +1319,7 @@ func restore_building(b: Dictionary, d: Dictionary) -> void:
 	b.state = b.lines[0].state if not b.lines.is_empty() else "idle"
 	b.started = b.lines[0].started if not b.lines.is_empty() else tick
 	buildings.append(b)
+	paths_changed()
 	if data(b).path:
 		for c in cells_of(b):
 			path_cells[c] = true

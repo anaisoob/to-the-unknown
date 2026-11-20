@@ -40,6 +40,7 @@ var constructible := {}
 var view_rot := 45
 var camera: Camera2D
 var sea: Node2D
+var hud_dirty := true  # the top bar and the build menu need an update (see _run_ticks)
 var depth_shade  # depthshade.gd: darker water away from the islands
 var chunks: Array = []
 var fields: Node2D      # forest litter and roads (UH LAYERS.FIELDS)
@@ -144,7 +145,7 @@ func _ready() -> void:
 	sim.unit_removed.connect(_on_unit_removed)
 	sim.building_changed.connect(_on_building_changed)
 	sim.unit_added.connect(_on_unit_added)
-	sim.inventory_changed.connect(ui.update_hud)
+	sim.inventory_changed.connect(func(): hud_dirty = true)  # drawn once per frame
 	sim.ship_added.connect(ships.on_ship_added)
 	sim.trader_added.connect(ships.on_trader_added)
 	sim.message.connect(ui.add_message)
@@ -578,6 +579,7 @@ func _add_object(kind: String, set: String, origin: Vector2i, rot: int, id := -1
 	objects.append(o)
 	for cell in _footprint(kind, origin, rot):
 		occupied[cell] = o
+		sim.paths_changed()
 	if kind == "tree":
 		trees_at[origin] = o
 		fields.queue_redraw()
@@ -597,6 +599,7 @@ func _remove_object(o: Dictionary) -> void:
 	sim.erase_same(objects, o)
 	for cell in _footprint(o.kind, o.origin, o.rot):
 		occupied.erase(cell)
+		sim.paths_changed()
 	if o.kind == "tree":
 		trees_at.erase(o.origin)
 		fields.queue_redraw()
@@ -702,12 +705,14 @@ func _is_road(q: Vector2i) -> bool:
 func _recalc_road(p: Vector2i) -> void:
 	if roads.has(p):
 		roads[p] = road_action(p, _is_road)
+		sim.paths_changed()
 
 
 func _place_road(p: Vector2i) -> void:
 	if occupied.has(p):
 		_remove_object(occupied[p])
 	roads[p] = "single"
+	sim.paths_changed()
 	for d in [Vector2i.ZERO] + ROAD_OFFSETS.map(func(e): return e[1]):
 		_recalc_road(p + d)
 	fields.queue_redraw()
@@ -1236,6 +1241,9 @@ func _run_ticks(delta: float) -> void:
 	for o in animated.values():
 		_set_sprite_image(o.sprite, _image(o))
 	ui.expire_messages()
+	if hud_dirty:
+		hud_dirty = false
+		ui.update_hud()
 	_status_timer += delta
 	if _status_timer > 0.1:
 		_status_timer = 0.0
@@ -1391,6 +1399,7 @@ func _demolish(p: Vector2i) -> void:
 		fields.queue_redraw()
 	elif roads.has(p):
 		roads.erase(p)
+		sim.paths_changed()
 		for e in ROAD_OFFSETS:
 			_recalc_road(p + e[1])
 		fields.queue_redraw()
