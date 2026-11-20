@@ -26,7 +26,6 @@ const HAPPINESS := "14"
 const TAX_MIN := 0.5                     # SETTLER.TAX_SETTINGS_MIN / MAX / STEP
 const TAX_MAX := 1.5
 const TAX_STEP := 0.1
-const LEVEL_MAX := 1                     # tiers ported so far: sailors, pioneers
 const UPGRADE_TICKS := TICKS_PER_SECOND  # SettlerUpgradeData: a one-second production
 const MAX_PATH_COST := 160 * STRAIGHT_TICKS
 const LOW_PRODUCTIVITY := 0.25            # ProductivityLowStatus.threshold
@@ -55,7 +54,8 @@ var next_unit := 0
 var next_costs := 0        # tick of the next running costs (for saving)
 var settler_level := 0     # the player's highest tier so far (Player.settler_level)
 var max_tier_notified := false
-var tax_settings := [1.0, 1.0]  # per tier, Settlement.make_default_tax_settings
+var tax_settings := []  # per tier, Settlement.make_default_tax_settings
+var level_max := 0       # the highest tier ported (world.tier_names)
 var ships: Array = []
 var sea: Callable          # Vector2i -> bool, where ships sail (UH world.water)
 var trader                 # trader.gd: the free trader and the warehouse's trade slots
@@ -68,6 +68,9 @@ var names_used: Array = []
 func _init(world_data: Dictionary, road_map: Dictionary) -> void:
 	world = world_data
 	roads = road_map
+	level_max = world.tier_names.size() - 1
+	for i in world.tier_names.size():
+		tax_settings.append(1.0)
 	rng.seed = 1
 	trader = preload("res://scripts/trader.gd").new(self, 1)
 	animals = preload("res://scripts/animals.gd").new(self, 1)
@@ -563,7 +566,7 @@ func can_level_up(b: Dictionary) -> bool:
 ## Upgrade material is only collected while the residents are happy enough (upstream #997).
 ## Upgrading is allowed for every tier below the highest (make_default_upgrade_permissions).
 func _upgrade_should_run(b: Dictionary) -> bool:
-	return can_level_up(b) and b.level < LEVEL_MAX
+	return can_level_up(b) and b.level < level_max
 
 
 func _check_upgrade(b: Dictionary) -> void:
@@ -654,7 +657,7 @@ func _inhabitant_check(b: Dictionary) -> void:
 ## unhappy ones (or too few) move down a tier; sailors move out and leave a ruin.
 func _level_check(b: Dictionary) -> void:
 	if can_level_up(b):
-		if b.level >= LEVEL_MAX:
+		if b.level >= level_max:
 			if not max_tier_notified:
 				max_tier_notified = true
 				message.emit("MAX_TIER_REACHED", b.origin, {})
@@ -1204,12 +1207,14 @@ func load_state(d: Dictionary) -> void:
 	inventory = {}
 	for r in d.inventory:
 		inventory[r] = int(d.inventory[r])
-	tax_settings = d.tax.map(func(t): return float(t))
+	for i in mini(d.tax.size(), tax_settings.size()):  # older saves have fewer tiers
+		tax_settings[i] = float(d.tax[i])
 	rng.state = int(d.rng)
 	next_unit = int(d.next_unit)
 	next_costs = int(d.next_costs)
 	settler_level = int(d.get("settler_level", 0))
-	max_tier_notified = bool(d.get("max_tier_notified", false))
+	# a save from before a tier was ported has not reached the new highest tier
+	max_tier_notified = bool(d.get("max_tier_notified", false)) and d.tax.size() == tax_settings.size()
 	add_call(_pay_running_costs, next_costs - tick)
 
 

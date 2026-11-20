@@ -73,7 +73,7 @@ MESSAGES = ('NEW_WORLD', 'SETTLER_LEVEL_UP', 'SETTLERS_MOVED_OUT', 'NO_MAIN_SQUA
             'MAX_TIER_REACHED', 'QUICKSAVE', 'NEED_MORE_RES', 'MOVE_INVALID_LOCATION',
             'FIELD_NEEDS_FARM', 'MINE_EMPTY', 'WAREHOUSE_NOT_TEARABLE', 'DRAG_ROADS_HINT',
             'AUTOSAVE', 'SAVED_GAME', 'NEW_SHIP')
-TIERS = ('TIER.SAILORS', 'TIER.PIONEERS')  # the tiers ported so far (0, 1)
+TIERS = ('TIER.SAILORS', 'TIER.PIONEERS', 'TIER.SETTLERS')  # the tiers ported so far (0, 1, 2)
 # nature objects: name -> (yaml file, action used on a new map)
 NATURE = {
 	'tree': ('tree.yaml', ('idle_full', 'work')),  # grown, growing
@@ -442,8 +442,10 @@ def main():
 	capacity = dict(balance.execute('SELECT type, size FROM storage_building_capacity').fetchall())
 	building_ids = read_constants(uh / 'horizons/constants.py', 'BUILDINGS')
 	game = (uh / 'content/game.sql').read_text()
-	tiers = [[int(t), int(m)] for t, m in re.findall(
-		r'INSERT INTO "tier" VALUES\(\d+, \'\w+\',\s*(\d+),\s*(\d+)\);', game)]
+	tier_rows = re.findall(
+		r'INSERT INTO "tier" VALUES\(\d+, \'(\w+)\',\s*(\d+),\s*(\d+)\);', game)
+	tiers = [[int(t), int(m)] for _, t, m in tier_rows]
+	tier_names = [n for n, _, _ in tier_rows][:len(TIERS)]  # the ported ones
 	balance_values = dict(balance.execute('SELECT name, value FROM balance_values').fetchall())
 	for b in buildings.values():
 		if b['storage'] == 'settlement':
@@ -492,7 +494,7 @@ def main():
 		'sea_tile': sea_key, 'constructible': constructible, 'coastline': coastline,
 		'buildings': buildings, 'nature': nature, 'road': road, 'litter': litter,
 		'units': units, 'resources': resources,
-		'tiers': tiers, 'balance': balance_values, 'icons': gui_icons,
+		'tiers': tiers, 'tier_names': tier_names, 'balance': balance_values, 'icons': gui_icons,
 		'ship': ship, 'ship_units': ship_units, 'ship_names': ship_names,
 		'player_color': player_color, 'trader': trader,
 		'status': status, 'messages': messages,

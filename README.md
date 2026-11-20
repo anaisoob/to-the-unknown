@@ -31,7 +31,8 @@ pasture, potato field, weaver's hut, boat builder: a huker or a frigate per orde
 its panel) appear in a second toolbar row once the inhabitants are pioneers;
 a farm harvests the wool of the pastures and the potatoes (food) of the potato
 fields within 3 tiles, the weaver turns it into the
-textile pioneers need; right click or Esc to stop, left
+textile pioneers need; happy pioneers with 2 boards and 2 bricks become settlers (houses;
+they also want salt, get-together and tobacco, whose buildings are not ported yet); right click or Esc to stop, left
 click on a building shows its panel; while placing a building comma / period (or the side mouse buttons) turn it
 (coast buildings face the sea by themselves); a selected building shows its range in
 yellow; while placing, white tiles show where it fits, yellow the ranges of related

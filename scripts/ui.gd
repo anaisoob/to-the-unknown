@@ -278,7 +278,7 @@ func add_info_panel(layer: CanvasLayer) -> void:
 		var row := HBoxContainer.new()
 		tax_box.add_child(row)
 		var name := Label.new()
-		name.text = "Tax, %s" % ["sailors", "pioneers"][level]
+		name.text = "Tax, %s" % main.world.tier_names[level].to_lower()
 		name.custom_minimum_size = Vector2(150, 0)
 		row.add_child(name)
 		for step in [-1, 1]:
