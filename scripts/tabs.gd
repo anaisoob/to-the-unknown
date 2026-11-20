@@ -9,7 +9,10 @@ const Main := preload("res://scripts/main.gd")
 const ICON_HEIGHT := 53            # ImageFillStatusButton CELL_SIZE[1] + PADDING
 const CELL := Vector2(54, 50)      # ImageFillStatusButton.CELL_SIZE
 const PRODUCTION := ["ProductionOverviewTab", "LumberjackOverviewTab", "SmallProductionOverviewTab"]
-const PORTED := PRODUCTION + ["GenericOverviewTab", "InventoryTab", "AccountTab", "MainSquareOverviewTab"]
+const TIER_TABS := ["MainSquareSailorsTab", "MainSquarePioneersTab", "MainSquareSettlersTab",
+	"MainSquareCitizensTab", "MainSquareMerchantsTab", "MainSquareAristocratsTab"]
+const PORTED := PRODUCTION + ["GenericOverviewTab", "InventoryTab", "AccountTab", "MainSquareOverviewTab",
+	"SettlerOverviewTab"] + TIER_TABS
 # TabInterface.icon_path of the tab classes (icons/tabwidget/...)
 const ICONS := {
 	"InventoryTab": "icons/tabwidget/common/inventory",
@@ -56,6 +59,9 @@ func tabs_of(o: Dictionary) -> Array:
 	else:
 		var d: Dictionary = main.world.buildings.get(o.kind, {})
 		for t in d.get("tabs", []):
+			var level := TIER_TABS.find(t)
+			if level >= 0 and (level > main.sim.settler_level or level >= main.world.tier_names.size()):
+				continue  # MainSquareSettlerLevelTab.shown_for: the tiers reached
 			var name: String = "legacy" if not t in PORTED else t
 			if not name in names:
 				names.append(name)
@@ -66,6 +72,9 @@ func tabs_of(o: Dictionary) -> Array:
 
 ## [icon base, tooltip] for the TabWidget button.
 func button_of(name: String) -> Array:
+	var level := TIER_TABS.find(name)
+	if level >= 0:
+		return ["icons/tabwidget/mainsquare/inhabitants%d" % level, main.world.tier_names[level]]
 	return [ICONS.get(name, "icons/tabwidget/common/building_overview"), HELP.get(name, "Overview")]
 
 
@@ -83,6 +92,10 @@ func make(o: Dictionary, name: String) -> Control:
 		_inventory(box)
 	elif name in ["AccountTab", "MainSquareOverviewTab"]:
 		_account(o, box)
+	elif name == "SettlerOverviewTab":
+		_settler(o, box)
+	elif name in TIER_TABS:
+		_tier(TIER_TABS.find(name), box)
 	refresh()
 	return box
 
@@ -372,3 +385,246 @@ func _account(o: Dictionary, box: Control) -> void:
 	value_row("scales_icon.png", "Balance:", func():
 		var b: int = hud().balance()
 		return ("+ " if b >= 0 else "- ") + str(absi(b)), box)
+
+
+# --- SettlerOverviewTab (overview_settler.xml) -----------------------------------------------------
+
+func happiness_icon(value: int) -> Array:
+	var sad: float = float(main.world.balance.happiness_inhabitants_decrease_limit)
+	var happy: float = float(main.world.balance.happiness_inhabitants_increase_requirement)
+	if value <= sad:
+		return ["icons/templates/happiness/sad.png", "sad"]
+	if value < happy:
+		return ["icons/templates/happiness/average.png", "satisfied"]
+	return ["icons/templates/happiness/happy.png", "happy"]
+
+
+## The tax rate of a tier: value label and StepSlider 0.5 .. 1.5 in steps of 0.1.
+func tax_slider(level: int, box: Control) -> void:
+	var slider := HSlider.new()
+	slider.min_value = main.sim.TAX_MIN
+	slider.max_value = main.sim.TAX_MAX
+	slider.step = main.sim.TAX_STEP
+	slider.focus_mode = Control.FOCUS_NONE
+	slider.custom_minimum_size = Vector2(200, 20)
+	slider.value = main.sim.tax_settings[level]
+	slider.value_changed.connect(func(v): main.sim.set_tax(level, v))
+	box.add_child(slider)
+	refreshers.append(func():
+		if not is_equal_approx(slider.value, main.sim.tax_settings[level]):
+			slider.set_value_no_signal(main.sim.tax_settings[level]))
+
+
+func _settler(o: Dictionary, box: Control) -> void:
+	var h := headline(main.sim.settlement_name, box)
+	h.tooltip_text = "Settlement name"
+	var image := TextureRect.new()
+	image.custom_minimum_size = Vector2(211, 120)
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	box.add_child(image)
+	var name := Label.new()
+	box.add_child(name)
+	var row := HBoxContainer.new()
+	var mood := TextureRect.new()
+	mood.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	row.add_child(mood)
+	var bar := TextureProgressBar.new()
+	bar.texture_under = _tex("images/background/bar_bg.png")
+	bar.texture_progress = _tex("images/background/widgets/progressbar_fill.png")
+	bar.nine_patch_stretch = true
+	bar.custom_minimum_size = Vector2(100, 20)
+	bar.max_value = 100
+	bar.tooltip_text = "Happiness"
+	row.add_child(bar)
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(18, 0)
+	row.add_child(gap)
+	row.add_child(icon("icons/widgets/cityinfo/inhabitants_small.png", "Residents"))
+	var people := Label.new()
+	people.tooltip_text = "Residents"
+	people.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.add_child(people)
+	box.add_child(row)
+	box.add_child(_hr())
+	var taxes := HBoxContainer.new()
+	var tl := Label.new()
+	tl.text = "Taxes:"
+	taxes.add_child(tl)
+	var paid := Label.new()
+	paid.tooltip_text = "Paid taxes"
+	paid.mouse_filter = Control.MOUSE_FILTER_PASS
+	taxes.add_child(paid)
+	taxes.add_child(icon("icons/resources/running_costs.png", "Paid taxes"))
+	var gap2 := Control.new()
+	gap2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	taxes.add_child(gap2)
+	var rate := Label.new()
+	rate.tooltip_text = "Tax rate"
+	rate.mouse_filter = Control.MOUSE_FILTER_PASS
+	taxes.add_child(rate)
+	taxes.add_child(icon("icons/resources/running_costs.png", "Tax rate"))
+	box.add_child(taxes)
+	var slider_box := VBoxContainer.new()
+	box.add_child(slider_box)
+	box.add_child(_hr())
+	var needed_label := Label.new()
+	needed_label.text = "Needed resources:"
+	box.add_child(needed_label)
+	var needed := HBoxContainer.new()
+	box.add_child(needed)
+	var shown := [-1, ""]
+	refreshers.append(func():
+		h.text = main.sim.settlement_name
+		var level: int = o.level
+		if shown[0] != level:  # SettlerUpdate: the new tier's image, name and tax slider
+			shown[0] = level
+			image.texture = main.ui.atlas_icon(main._image(o))
+			name.text = main.ui.display_name(o)
+			for c in slider_box.get_children():
+				c.queue_free()
+			tax_slider(level, slider_box)
+		var hap: int = main.sim.happiness(o)
+		var m := happiness_icon(hap)
+		mood.texture = _tex(m[0])
+		mood.tooltip_text = m[1]
+		bar.value = hap
+		people.text = "%d/%d" % [o.inhabitants, main.sim.inhabitants_max(o)]
+		paid.text = str(int(o.get("last_tax", 0)))
+		rate.text = str(main.sim.tax_settings[level])
+		# get_currently_not_consumed_resources: needs waiting for goods
+		var wants := []
+		for p in o.lines:
+			for r in p.line.consumes:
+				if p.state != "producing" and int(o.inv.get(r, 0)) == 0 and not r in wants:
+					wants.append(r)
+		if str(wants) != shown[1]:
+			shown[1] = str(wants)
+			for c in needed.get_children():
+				c.queue_free()
+			for r in wants:
+				needed.add_child(icon("icons/resources/32/%03d.png" % int(r), res_name(r))))
+
+
+func _hr() -> TextureRect:
+	var hr := TextureRect.new()
+	hr.texture = _tex("hr.png")
+	hr.stretch_mode = TextureRect.STRETCH_KEEP
+	return hr
+
+
+# --- MainSquareSettlerLevelTab (mainsquare_inhabitants.xml) ---------------------------------------
+
+func _tier(level: int, box: Control) -> void:
+	headline(main.world.tier_names[level], box)
+	var houses := func(): return main.sim.buildings.filter(func(b): return main.sim.data(b).settler and b.level == level)
+	var taxes := HBoxContainer.new()
+	taxes.add_child(icon("icons/resources/running_costs.png", "Paid taxes"))
+	var tl := Label.new()
+	tl.text = "Taxes:"
+	taxes.add_child(tl)
+	var paid := Label.new()
+	paid.custom_minimum_size = Vector2(50, 0)
+	paid.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	taxes.add_child(paid)
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	taxes.add_child(gap)
+	taxes.add_child(icon("icons/resources/running_costs.png", "Tax rate"))
+	var rate := Label.new()
+	taxes.add_child(rate)
+	box.add_child(taxes)
+	tax_slider(level, box)
+	var up_label := Label.new()
+	box.add_child(up_label)
+	var allow := TextureButton.new()
+	allow.focus_mode = Control.FOCUS_NONE
+	allow.pressed.connect(func():
+		if level < main.sim.level_max:
+			main.sim.set_upgrade_permission(level, not main.sim.upgrade_permissions[level])
+			refresh())
+	box.add_child(allow)
+	box.add_child(_hr())
+	var hh := Label.new()
+	hh.text = "Happiness per house"
+	box.add_child(hh)
+	var moods := GridContainer.new()
+	moods.columns = 4
+	moods.add_child(Control.new())
+	for m in [["sad.png", "sad"], ["average.png", "satisfied"], ["happy.png", "happy"]]:
+		var i := icon("icons/templates/happiness/" + m[0], m[1])
+		i.custom_minimum_size = Vector2(50, 0)
+		moods.add_child(i)
+	moods.add_child(icon("icons/widgets/cityinfo/house_small.png", "Amount of houses with this happiness"))
+	var mood_counts := []
+	for k in 3:
+		var l := Label.new()
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		moods.add_child(l)
+		mood_counts.append(l)
+	box.add_child(moods)
+	var rh := Label.new()
+	rh.text = "Residents per house"
+	box.add_child(rh)
+	var table := GridContainer.new()
+	box.add_child(table)
+	var sl := Label.new()
+	sl.text = "Summary"
+	box.add_child(sl)
+	var summary := Label.new()
+	box.add_child(summary)
+	var min_i: int = 0 if level == 0 else int(main.world.tiers[level - 1][1])
+	var max_i: int = int(main.world.tiers[level][1])
+	refreshers.append(func():
+		var list: Array = houses.call()
+		var t := 0
+		for b in list:
+			t += int(b.get("last_tax", 0))
+		paid.text = str(t)
+		rate.text = str(main.sim.tax_settings[level])
+		if level >= main.sim.level_max:
+			up_label.text = "Upgrade not possible:"
+			allow.texture_normal = _tex("images/buttons/upgrade/disallow.png")
+			allow.texture_hover = null
+			allow.tooltip_text = "This is the highest playable tier for now!"
+		else:
+			up_label.text = "Upgrade permissions:"
+			var on: bool = main.sim.upgrade_permissions[level]
+			allow.texture_normal = _tex("images/buttons/upgrade/%s.png" % ("allow" if on else "disallow"))
+			allow.texture_hover = _tex("images/buttons/upgrade/%s.png" % ("hover_to_disallow" if on else "hover_to_allow"))
+			allow.tooltip_text = "Don't allow upgrades" if on else "Allow upgrades"
+		var sad: float = float(main.world.balance.happiness_inhabitants_decrease_limit)
+		var happy: float = float(main.world.balance.happiness_inhabitants_increase_requirement)
+		var counts := [0, 0, 0]
+		for b in list:
+			var hv: int = main.sim.happiness(b)
+			counts[0 if hv < sad else (1 if hv < happy else 2)] += 1
+		for k in 3:
+			mood_counts[k].text = str(counts[k])
+		# residents per house: how many houses have 1, 2, ... residents
+		var per := {}
+		for b in list:
+			per[int(b.inhabitants)] = int(per.get(int(b.inhabitants), 0)) + 1
+		var key := str(per)
+		if table.get_meta("key", "") == key:
+			return
+		table.set_meta("key", key)
+		for c in table.get_children():
+			table.remove_child(c)
+			c.queue_free()
+		var lo := maxi(min_i, 1) if min_i > 0 else 1
+		table.columns = max_i - lo + 2
+		table.add_child(icon("icons/widgets/cityinfo/inhabitants_small.png", "Number of inhabitants per house"))
+		for n in range(lo, max_i + 1):
+			var l := Label.new()
+			l.text = str(n)
+			l.custom_minimum_size = Vector2(28, 0)
+			table.add_child(l)
+		table.add_child(icon("icons/widgets/cityinfo/house_small.png", "Houses with this amount of inhabitants"))
+		var residents := 0
+		for n in range(lo, max_i + 1):
+			var l := Label.new()
+			l.text = str(int(per.get(n, 0)))
+			table.add_child(l)
+			residents += n * int(per.get(n, 0))
+		summary.text = "houses %d    residents %d" % [list.size(), residents])

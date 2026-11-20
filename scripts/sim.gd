@@ -55,6 +55,7 @@ var next_costs := 0        # tick of the next running costs (for saving)
 var settler_level := 0     # the player's highest tier so far (Player.settler_level)
 var max_tier_notified := false
 var tax_settings := []  # per tier, Settlement.make_default_tax_settings
+var upgrade_permissions := []  # per tier: may its houses upgrade (the main square's tier tabs)
 var level_max := 0       # the highest tier ported (world.tier_names)
 var ships: Array = []
 var sea: Callable          # Vector2i -> bool, where ships sail (UH world.water)
@@ -77,6 +78,7 @@ func _init(world_data: Dictionary, road_map: Dictionary) -> void:
 	level_max = world.tier_names.size() - 1
 	for i in world.tier_names.size():
 		tax_settings.append(1.0)
+		upgrade_permissions.append(true)
 	rng.seed = 1
 	trader = preload("res://scripts/trader.gd").new(self, 1)
 	animals = preload("res://scripts/animals.gd").new(self, 1)
@@ -592,7 +594,17 @@ func can_level_up(b: Dictionary) -> bool:
 ## Upgrade material is only collected while the residents are happy enough (upstream #997).
 ## Upgrading is allowed for every tier below the highest (make_default_upgrade_permissions).
 func _upgrade_should_run(b: Dictionary) -> bool:
-	return can_level_up(b) and b.level < level_max
+	return can_level_up(b) and b.level < level_max and upgrade_permissions[b.level]
+
+
+## Settlement.set_upgrade_permissions: the houses of this tier stop or start collecting
+## their upgrade material (Settler._update_upgrade_production).
+func set_upgrade_permission(level: int, allowed: bool) -> void:
+	upgrade_permissions[level] = allowed
+	for b in buildings:
+		if data(b).settler and b.level == level:
+			_check_production(b)
+	inventory_changed.emit()
 
 
 func _check_upgrade(b: Dictionary) -> void:
@@ -1268,6 +1280,7 @@ func save_state() -> Dictionary:
 	return {
 		"tick": tick, "gold": gold, "inventory": inventory, "tax": tax_settings,
 		"rng": str(rng.state), "next_unit": next_unit, "next_costs": next_costs,
+		"upgrade_permissions": upgrade_permissions,
 		"settler_level": settler_level, "max_tier_notified": max_tier_notified,
 		# collectors are saved at home; what they carry goes home with them (see load)
 		"units": units.map(func(u): return {"id": u.id, "type": u.type, "set": u.set,
@@ -1293,6 +1306,9 @@ func load_state(d: Dictionary) -> void:
 		inventory[r] = int(d.inventory[r])
 	for i in mini(d.tax.size(), tax_settings.size()):  # older saves have fewer tiers
 		tax_settings[i] = float(d.tax[i])
+	var perms: Array = d.get("upgrade_permissions", [])
+	for i in mini(perms.size(), upgrade_permissions.size()):
+		upgrade_permissions[i] = bool(perms[i])
 	rng.state = int(d.rng)
 	next_unit = int(d.next_unit)
 	next_costs = int(d.next_costs)
