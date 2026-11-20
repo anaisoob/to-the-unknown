@@ -163,12 +163,12 @@ func _build_resbar() -> void:
 	icon.tooltip_text = "Gold"
 	gold.add_child(icon)
 	gold_label = label("", "LinLibertineBI", 16)
-	gold_label.position = Vector2(0, 49)
+	gold_label.position = Vector2(0, 52)  # centred on the label like the fork
 	gold_label.size = Vector2(84, 20)
 	gold_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	gold.add_child(gold_label)
 	balance_label = label("", "LinLibertineBI", 14)
-	balance_label.position = Vector2(20, 73)
+	balance_label.position = Vector2(20, 75)
 	balance_label.size = Vector2(50, 20)
 	balance_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	balance_label.tooltip_text = "Balance: taxes minus running costs"
@@ -211,7 +211,7 @@ func _rebuild_entries(list: Array) -> void:
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		e.add_child(icon)
 		var amount := label("", "LinLibertineBI", 16)
-		amount.position = Vector2(0, 42)
+		amount.position = Vector2(0, 45)
 		amount.size = Vector2(49, 20)
 		amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		e.add_child(amount)
