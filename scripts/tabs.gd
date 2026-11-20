@@ -12,7 +12,7 @@ const PRODUCTION := ["ProductionOverviewTab", "LumberjackOverviewTab", "SmallPro
 const TIER_TABS := ["MainSquareSailorsTab", "MainSquarePioneersTab", "MainSquareSettlersTab",
 	"MainSquareCitizensTab", "MainSquareMerchantsTab", "MainSquareAristocratsTab"]
 const PORTED := PRODUCTION + ["GenericOverviewTab", "InventoryTab", "AccountTab", "MainSquareOverviewTab",
-	"SettlerOverviewTab"] + TIER_TABS
+	"SettlerOverviewTab", "TradeShipOverviewTab", "TradeTab"] + TIER_TABS
 # TabInterface.icon_path of the tab classes (icons/tabwidget/...)
 const ICONS := {
 	"InventoryTab": "icons/tabwidget/common/inventory",
@@ -34,6 +34,8 @@ const HELP := {
 var main: Main
 var refreshers: Array = []         # callables of the shown tab, called every 0.25 s
 var cogs: Array = []               # the turning cogs (animations/cogs/large)
+var exchange := 10                 # TradeTab: tons per click (1, 5, 10, 20, 50)
+var found_button: TextureButton    # the ship's "Build settlement" (tests)
 
 
 func _init(view: Main) -> void:
@@ -55,7 +57,7 @@ func hud():
 func tabs_of(o: Dictionary) -> Array:
 	var names: Array = []
 	if o.has("ticks"):
-		names = ["legacy"]  # ships: TradeShipOverviewTab, TradeTab come later
+		names = ["TradeShipOverviewTab", "TradeTab"]  # huker.yaml
 	else:
 		var d: Dictionary = main.world.buildings.get(o.kind, {})
 		for t in d.get("tabs", []):
@@ -92,6 +94,10 @@ func make(o: Dictionary, name: String) -> Control:
 		_inventory(box)
 	elif name in ["AccountTab", "MainSquareOverviewTab"]:
 		_account(o, box)
+	elif name == "TradeShipOverviewTab":
+		_ship(o, box)
+	elif name == "TradeTab":
+		_trade(o, box)
 	elif name == "SettlerOverviewTab":
 		_settler(o, box)
 	elif name in TIER_TABS:
@@ -132,7 +138,7 @@ func res_name(r: String) -> String:
 
 ## ImageFillStatusButton: the 32 px icon, the amount under it, a green bar to the right
 ## (how full the slot is) and for inputs a marker at the amount one production needs.
-func fill_button(r: String, amount: Callable, limit: Callable, marker := 0) -> Control:
+func fill_button(r: String, amount: Callable, limit: Callable, marker := 0, register := true) -> Control:
 	var c := Control.new()
 	c.custom_minimum_size = CELL
 	c.tooltip_text = res_name(r)
@@ -165,7 +171,11 @@ func fill_button(r: String, amount: Callable, limit: Callable, marker := 0) -> C
 		if marker > 0:
 			mark.position = Vector2(31, 32 - 32 * clampi(marker * 100 / lim, 0, 100) / 100)
 		l.text = str(n)
-	refreshers.append(update)
+	c.set_meta("update", update)
+	if register:
+		refreshers.append(update)
+	else:
+		update.call()
 	return c
 
 
@@ -329,7 +339,10 @@ func _inventory(box: Control) -> void:
 	var legend := Label.new()
 	box.add_child(legend)
 	var shown := [""]
+	var cells := []
 	refreshers.append(func():
+		for u in cells:
+			u.call()
 		var goods: Array = main.sim.inventory.keys().filter(func(r):
 			return int(main.sim.inventory[r]) > 0 and main.world.resources.has(r))
 		goods.sort_custom(func(a, b): return int(a) < int(b))
@@ -338,13 +351,15 @@ func _inventory(box: Control) -> void:
 			shown[0] = key
 			for ch in grid.get_children():
 				ch.queue_free()
+			cells.clear()
 			for r in goods:
 				var cell := Control.new()
 				cell.custom_minimum_size = CELL
 				var bg := icon("images/background/inv_bg.png")
 				cell.add_child(bg)
 				var fb := fill_button(r, func(): return int(main.sim.inventory.get(r, 0)),
-						func(): return main.sim.storage_limit)
+						func(): return main.sim.storage_limit, 0, false)
+				cells.append(fb.get_meta("update"))
 				fb.position = Vector2(4, 4)
 				cell.add_child(fb)
 				grid.add_child(cell)
@@ -628,3 +643,179 @@ func _tier(level: int, box: Control) -> void:
 			table.add_child(l)
 			residents += n * int(per.get(n, 0))
 		summary.text = "houses %d    residents %d" % [list.size(), residents])
+
+
+# --- ships: TradeShipOverviewTab (overview_trade_ship.xml), TradeTab (tradetab.xml) ----------------
+
+## A round msg_button with an icon on it (ImageButton path: _h hover, _d down, _bw inactive).
+func round_button(icon_base: String, tip: String, action: Callable, offset := Vector2(10, 9)) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(52, 52)
+	var bg := TextureRect.new()
+	bg.texture = _tex("images/buttons/msg_button.png")
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.add_child(bg)
+	var b := TextureButton.new()
+	b.texture_normal = _tex(icon_base + ".png")
+	b.texture_hover = _tex(icon_base + "_h.png")
+	b.texture_disabled = _tex(icon_base + "_bw.png")
+	b.position = offset
+	b.tooltip_text = tip
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(action)
+	c.add_child(b)
+	c.set_meta("button", b)
+	return c
+
+
+## Inventory: up to `slots` cells (inv_bg) with the goods; a click calls on_click(res).
+func slot_row(goods: Callable, slots: int, limit: Callable, on_click := Callable()) -> Control:
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 1)
+	grid.add_theme_constant_override("v_separation", 1)
+	refreshers.append(func():
+		var list: Array = goods.call()
+		var key := str(list) + str(slots)
+		if grid.get_meta("key", "") == key:
+			return  # the amounts are part of the key: a change rebuilds the cells
+		grid.set_meta("key", key)
+		for ch in grid.get_children():
+			grid.remove_child(ch)
+			ch.queue_free()
+		for k in maxi(slots, list.size()):
+			var cell := Control.new()
+			cell.custom_minimum_size = CELL
+			cell.add_child(icon("images/background/inv_bg.png"))
+			if k < list.size():
+				var r: String = list[k][0]
+				var fb := fill_button(r, func(): return int(list[k][1]), limit, 0, false)
+				fb.position = Vector2(4, 4)
+				cell.add_child(fb)
+				if on_click.is_valid():
+					fb.gui_input.connect(func(e):
+						if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+							on_click.call(r))
+			grid.add_child(cell))
+	return grid
+
+
+func _ship_goods(ship: Dictionary) -> Array:
+	var list := []
+	var keys: Array = ship.inv.keys()
+	keys.sort_custom(func(a, b): return int(a) < int(b))
+	for r in keys:
+		if int(ship.inv[r]) > 0:
+			list.append([r, int(ship.inv[r])])
+	return list
+
+
+func _ship(ship: Dictionary, box: Control) -> void:
+	var h := headline(str(ship.name), box)
+	h.tooltip_text = "Ship name"
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 0)
+	var trade := round_button("icons/ship/load-unload_32", "Trade", func(): main.ui._show_tab(1))
+	row.add_child(trade)
+	var found := round_button("icons/ship/anchor", "Build settlement", func():
+		main.start_building("warehouse"), Vector2(6, 5))
+	found_button = found.get_meta("button")
+	row.add_child(found)
+	var route := TextureButton.new()
+	route.texture_normal = _tex("icons/ship/traderoute_configure.png")
+	route.texture_disabled = _tex("icons/ship/traderoute_configure_onroute.png")
+	route.disabled = true  # trade routes are not ported yet
+	route.tooltip_text = "Configure trading route"
+	route.modulate = Color(1, 1, 1, 0.5)
+	route.focus_mode = Control.FOCUS_NONE
+	row.add_child(route)
+	row.add_child(round_button("icons/ship/discard_all_32", "Discard all resources",
+			func(): main.sim.discard_cargo(ship)))
+	box.add_child(row)
+	box.add_child(_hr())
+	var data: Dictionary = main.sim.ship_data(ship)
+	box.add_child(slot_row(func(): return _ship_goods(ship), int(data.slots), func(): return int(data.limit)))
+	var load := Label.new()
+	load.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	box.add_child(load)
+	var hint := Label.new()
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.custom_minimum_size = Vector2(211, 0)
+	box.add_child(hint)
+	refreshers.append(func():
+		var total := 0
+		for r in ship.inv:
+			total += int(ship.inv[r])
+		load.text = "%d/%d" % [total, int(data.limit)]
+		# found_settlement is active while there is no settlement yet
+		found_button.disabled = main.sim.warehouse() != null
+		trade.get_meta("button").disabled = not main.sim.ship_at_warehouse(ship)
+		if main.sim.warehouse() == null:
+			hint.text = "Sail to the coast and build a warehouse within %d tiles of the ship." % int(main.world.ship_build_distance)
+		elif not main.sim.ship_at_warehouse(ship):
+			hint.text = "Sail next to the warehouse to load and unload goods."
+		else:
+			hint.text = "")
+
+
+func _trade(ship: Dictionary, box: Control) -> void:
+	headline("Trade", box)
+	var top := HBoxContainer.new()
+	var sl := Label.new()
+	sl.text = "Ship:  %s" % str(ship.name)
+	sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(sl)
+	top.add_child(icon("images/tabwidget/icon_trade_ship.png"))
+	box.add_child(top)
+	var data: Dictionary = main.sim.ship_data(ship)
+	# a click on a good of the ship unloads `exchange` tons of it
+	box.add_child(slot_row(func(): return _ship_goods(ship), int(data.slots), func(): return int(data.limit),
+			func(r): main.sim.transfer(ship, r, exchange)))
+	box.add_child(_hr())
+	var ex := Label.new()
+	ex.text = "Exchange:"
+	box.add_child(ex)
+	var sizes := HBoxContainer.new()
+	sizes.add_theme_constant_override("separation", 10)
+	var size_buttons := []
+	for amount in [1, 5, 10, 20, 50]:
+		var col := VBoxContainer.new()
+		var b := TextureButton.new()
+		b.focus_mode = Control.FOCUS_NONE
+		b.texture_hover = _tex("icons/ship/smallbutton_h.png")
+		b.pressed.connect(func():
+			exchange = amount
+			refresh())
+		col.add_child(b)
+		var l := Label.new()
+		l.text = "%dt" % amount
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(l)
+		sizes.add_child(col)
+		size_buttons.append([amount, b])
+	box.add_child(sizes)
+	box.add_child(_hr())
+	var partner_row := HBoxContainer.new()
+	var pl := Label.new()
+	pl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	partner_row.add_child(pl)
+	partner_row.add_child(icon("images/tabwidget/icon_trade_settlement.png"))
+	box.add_child(partner_row)
+	# the warehouse's goods: a click loads `exchange` tons onto the ship
+	var partner := func():
+		if not main.sim.ship_at_warehouse(ship):
+			return []
+		var list := []
+		var keys: Array = main.sim.inventory.keys()
+		keys.sort_custom(func(a, b): return int(a) < int(b))
+		for r in keys:
+			if int(main.sim.inventory[r]) > 0 and main.world.resources[r].tradeable:
+				list.append([r, int(main.sim.inventory[r])])
+		return list
+	box.add_child(slot_row(partner, 0, func(): return main.sim.storage_limit,
+			func(r): main.sim.transfer(ship, r, -exchange)))
+	refreshers.append(func():
+		for e in size_buttons:
+			e[1].texture_normal = _tex("icons/ship/smallbutton%s.png" % ("_a" if e[0] == exchange else ""))
+		pl.text = "Trade partner: %s" % main.sim.settlement_name if main.sim.ship_at_warehouse(ship) \
+				else "Trade partner: none in range")

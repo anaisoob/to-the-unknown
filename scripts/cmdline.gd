@@ -838,8 +838,8 @@ func run_cmdline(args: Dictionary) -> void:
 			bm.open()
 			print("bmtest no settlement: tabs ", bm.tab_buttons.size(), " text ", bm.content.get_child_count())
 			main.ui.select(main.sim.ships[0])
-			print("bmtest ship: found button ", main.ui.found_button.visible, " menu open ", bm.is_open())
-			main.ui.found_button.button_pressed = true
+			print("bmtest ship: found button ", not main.ui.tabs.found_button.disabled, " menu open ", bm.is_open())
+			main.ui.tabs.found_button.pressed.emit()
 			print("bmtest found: build_type ", main.build_type)
 			main._cancel_tool()
 			print("bmtest cancelled: ship selected ", is_same(main.selected, main.sim.ships[0]))

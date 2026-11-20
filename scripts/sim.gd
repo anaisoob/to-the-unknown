@@ -1232,6 +1232,12 @@ func transfer(ship: Dictionary, r: String, n: int) -> void:
 	inventory_changed.emit()
 
 
+## ShipOverviewTab discard_res: everything on board goes overboard.
+func discard_cargo(ship: Dictionary) -> void:
+	ship.inv.clear()
+	inventory_changed.emit()
+
+
 ## The warehouse is paid with the player's gold and the ship's goods.
 func pay_from_ship(ship: Dictionary, costs: Dictionary) -> void:
 	for r in costs:

@@ -556,7 +556,7 @@ def main():
 		shutil.copyfile(uh / 'content/gui' / src, gui / src.rsplit('/', 1)[-1])
 	# building tabs (horizons/gui/tabs): tab icons, production line images, fill bars
 	for sub in ('icons/tabwidget', 'icons/templates/production', 'images/animations/cogs/large',
-	            'images/resbar_stats', 'icons/templates/happiness', 'images/buttons/upgrade',
+	            'images/resbar_stats', 'icons/templates/happiness', 'images/buttons/upgrade', 'icons/ship',
 	            'icons/resources/32', 'icons/resources/32/greyscale'):
 		if (uh / 'content/gui' / sub).is_dir():
 			shutil.copytree(uh / 'content/gui' / sub, gui / sub, dirs_exist_ok=True)
@@ -564,7 +564,9 @@ def main():
 	            'images/tabwidget/green_line.png', 'images/buttons/msg_button.png',
 	            'images/background/widgets/progressbar_fill.png', 'images/background/inv_bg.png',
 	            'images/background/bar_bg.png', 'icons/widgets/cityinfo/inhabitants_small.png',
-	            'icons/widgets/cityinfo/house_small.png'):
+	            'icons/widgets/cityinfo/house_small.png', 'images/tabwidget/icon_trade_ship.png',
+	            'images/tabwidget/icon_trade_settlement.png', 'images/buttons/msg_button_h.png',
+	            'images/buttons/msg_button_d.png'):
 		(gui / src).parent.mkdir(parents=True, exist_ok=True)
 		shutil.copyfile(uh / 'content/gui' / src, gui / src)
 	for font in ('LinLibertine.ttf', 'LinLibertineB.ttf', 'LinLibertineBI.ttf', 'LinLibertineC.ttf',
