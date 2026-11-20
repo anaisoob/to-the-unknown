@@ -32,8 +32,9 @@ its panel) appear in a second toolbar row once the inhabitants are pioneers;
 a farm harvests the wool of the pastures and the potatoes (food) of the potato
 fields within 3 tiles, the weaver turns it into the
 textile pioneers need; happy pioneers with 2 boards and 2 bricks become settlers (houses;
-a third toolbar row has their buildings: salt ponds on the coast; they also want
-get-together and tobacco, whose buildings are not ported yet); right click or Esc to stop, left
+a third toolbar row has their buildings: salt ponds on the coast, tobacco fields (the farm
+turns the plants into leaves) and the tobacconist; they also want get-together, whose
+buildings are not ported yet); right click or Esc to stop, left
 click on a building shows its panel; while placing a building comma / period (or the side mouse buttons) turn it
 (coast buildings face the sea by themselves); a selected building shows its range in
 yellow; while placing, white tiles show where it fits, yellow the ranges of related
@@ -46,5 +47,5 @@ itself (not while paused) and keeps the last 10 autosaves in `user://autosave/`;
 Check the simulation without a window: `godot --path . -- --autotest=300` builds a
 lumberjack, a main square with four tents and a fisherman next to the warehouse, connects
 them by trails, runs 300 game seconds and prints the stock every minute.
-`--shiptest --salt` builds salt ponds on the coast. `--clay` adds the clay pit and brickyard, `--textile` a farm with two pastures and a
+`--shiptest --salt` builds salt ponds on the coast, `--tobacco` a farm, two tobacco fields and a tobacconist. `--clay` adds the clay pit and brickyard, `--textile` a farm with two pastures and a
 weaver; headless runs keep going after the test, add `--quit-after 5` before `--`.

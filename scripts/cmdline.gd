@@ -9,12 +9,14 @@ var args_pavilion := false
 var lone_tent = null  # autotest
 var args_clay := false
 var args_textile := false
+var args_tobacco := false
 var args_clay_left := -1
 var args_trade := false
 var args_hunter := false
 var args_boat := false
 var args_salt := false
 const SALT := 29  # RES.SALT
+const TOBACCO_PRODUCTS := 32  # RES.TOBACCO_PRODUCTS
 
 
 func _init(view: Main) -> void:
@@ -71,6 +73,8 @@ func autotest(seconds: int) -> void:
 		autotest_textile(wh)
 	if args_hunter:
 		autotest_hunter(wh)
+	if args_tobacco:
+		autotest_tobacco(wh)
 	if args_trade:  # sell boards above 10, buy tools below 40 and food below 30
 		var t = main.sim.trader
 		t.set_slot(0, "4", true, 10)
@@ -94,6 +98,12 @@ func autotest(seconds: int) -> void:
 				var t = main.sim.trader
 				print("   trader ", t.ships.map(func(sh): return [sh.get("state", ""), main.sim.ship_cell(sh)]),
 						" income ", t.income, " expenses ", t.expenses, " last ", t.history.slice(-3))
+			if args_tobacco:
+				var of_kind := func(k): return main.sim.buildings.filter(func(b): return b.kind == k)
+				print("   tobacco fields ", of_kind.call("tobaccofield").map(func(b): return [b.state, b.inv]),
+						" farm ", of_kind.call("farm").map(func(b): return b.inv),
+						" tobacconist ", of_kind.call("tobacconist").map(func(b): return b.inv),
+						" tobacco products in storage ", main.sim.inventory.get("%d" % TOBACCO_PRODUCTS, 0))
 			if args_textile:
 				var of_kind := func(k): return main.sim.buildings.filter(func(b): return b.kind == k)
 				print("   potato fields ", of_kind.call("potatofield").map(func(b): return [b.state, b.inv]))
@@ -223,6 +233,33 @@ func autotest_hunter(wh: Dictionary) -> void:
 
 
 ## A farm with two pastures and a weaver near the warehouse (pioneers' textile).
+## Settlers' tobacco: a farm with two tobacco fields, a tobacconist.
+func autotest_tobacco(wh: Dictionary) -> void:
+	main.sim.settler_level = 2  # as if the settlers were there
+	main.ui.update_toolbar()
+	main.sim.inventory["4"] = 30
+	main.sim.inventory["7"] = 30
+	var farm_at = nearest_spot("farm", wh.origin + Vector2i(-8, 0), 0)
+	main.sim.pay(main.world.buildings.farm.costs)
+	main._place("farm", farm_at)
+	var farm: Dictionary = main.occupied[farm_at]
+	print("farm at ", farm_at, ", trail ", connect_by_trail(farm, wh))
+	var placed := 0
+	for dx in range(-6, 7):
+		for dy in range(-6, 7):
+			var o: Vector2i = farm_at + Vector2i(dx, dy)
+			if placed < 2 and main.can_build("tobaccofield", o) and \
+					main.sim.rects_distance2({"kind": "tobaccofield", "origin": o}, farm) <= 9:
+				main.sim.pay(main.world.buildings.tobaccofield.costs)
+				main._place("tobaccofield", o)
+				print("tobacco field at ", o)
+				placed += 1
+	var shop_at = nearest_spot("tobacconist", farm_at + Vector2i(0, 5), 0)
+	main.sim.pay(main.world.buildings.tobacconist.costs)
+	main._place("tobacconist", shop_at)
+	print("tobacconist at ", shop_at, ", trail ", connect_by_trail(main.occupied[shop_at], wh))
+
+
 func autotest_textile(wh: Dictionary) -> void:
 	main.sim.settler_level = 1  # as if the pioneers were there
 	main.ui.update_toolbar()
@@ -484,6 +521,7 @@ func run_cmdline(args: Dictionary) -> void:
 	args_pavilion = args.has("pavilion")
 	args_clay = args.has("clay")
 	args_textile = args.has("textile")
+	args_tobacco = args.has("tobacco")
 	args_trade = args.has("trade")
 	args_hunter = args.has("hunter")
 	args_boat = args.has("boat")

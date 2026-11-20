@@ -48,6 +48,8 @@ BUILDINGS = {
 	'hunter': 'hunterstent.yaml',
 	'boatbuilder': 'boatbuilder.yaml',
 	'saltponds': 'saltponds.yaml',
+	'tobaccofield': 'fields/tobaccofield.yaml',
+	'tobacconist': 'tobacconist.yaml',
 	'ruin': 'ruinedtent.yaml',
 }
 # the storage tent is drawn with its HD re-render (see storagetent.yaml), not the old image
