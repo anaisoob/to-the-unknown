@@ -65,6 +65,11 @@ func add_toolbar() -> void:
 	message_box.offset_top = -125
 	message_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.root.add_child(message_box)
+	# the panel contents live outside the tree while hidden: free them with the view
+	main.tree_exiting.connect(func():
+		for c in [info_panel, buildmenu.content]:
+			if is_instance_valid(c) and c.get_parent() == null:
+				c.free())
 	update_toolbar()
 
 
@@ -545,8 +550,8 @@ func show_ship(ship: Dictionary) -> void:
 			var label := Label.new()
 			cargo_box.add_child(label)
 			cargo_labels[r] = label
-			var row := HBoxContainer.new()
 			if docked:
+				var row := HBoxContainer.new()
 				cargo_box.add_child(row)
 				for step in [-TRANSFER_STEP, TRANSFER_STEP]:
 					var b := Button.new()
