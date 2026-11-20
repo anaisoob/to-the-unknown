@@ -61,6 +61,11 @@ func _produce(b: Dictionary, job_id: int) -> void:
 	if _still(job) == 0:
 		_finished(b)
 		return
+	if job.get("paused", false):  # Producer.set_active(False): nothing more is taken
+		job.state = "paused"
+		sim.add_call(_produce.bind(b, job_id), WAIT_TICKS)
+		sim.building_changed.emit(b)
+		return
 	var taken := 0              # removed_res
 	var taken_goods := 0        # removed_res_without_gold
 	for r in job.remaining:
@@ -156,6 +161,14 @@ func needed(b: Dictionary) -> Array:
 		if r != sim.GOLD and int(job.remaining[r]) > int(b.inv.get(r, 0)) and sim.free_space(b, r) > 0:
 			out.append(r)
 	return out
+
+
+## The toggle of the boat builder tab (the step in progress still ends).
+func toggle_pause(b: Dictionary) -> void:
+	var job = b.get("ship_job")
+	if job != null:
+		job.paused = not job.get("paused", false)
+		sim.building_changed.emit(b)
 
 
 func cancel_current(b: Dictionary) -> void:

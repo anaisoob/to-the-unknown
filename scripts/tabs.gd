@@ -13,8 +13,16 @@ const TIER_TABS := ["MainSquareSailorsTab", "MainSquarePioneersTab", "MainSquare
 	"MainSquareCitizensTab", "MainSquareMerchantsTab", "MainSquareAristocratsTab"]
 const PORTED := PRODUCTION + ["GenericOverviewTab", "InventoryTab", "AccountTab", "MainSquareOverviewTab",
 	"SettlerOverviewTab", "TradeShipOverviewTab", "TradeTab", "BuySellTab", "SignalFireOverviewTab",
-	"BuildRelatedTab"] + TIER_TABS
+	"BuildRelatedTab", "BoatbuilderTab", "BoatbuilderTradeTab", "BoatbuilderWar2Tab",
+	"BoatbuilderFisherTab", "BoatbuilderWar1Tab"] + TIER_TABS
 # TabInterface.icon_path of the tab classes (icons/tabwidget/...)
+# BoatbuilderSelectTab classes: the ships they offer (only those ported)
+const SHOWCASES := {
+	"BoatbuilderFisherTab": ["Fisher boats", "icons/tabwidget/boatbuilder/fisher", []],
+	"BoatbuilderTradeTab": ["Trade boats", "icons/tabwidget/boatbuilder/trade", ["HUKER_SHIP"]],
+	"BoatbuilderWar1Tab": ["War boats", "icons/tabwidget/boatbuilder/war1", []],
+	"BoatbuilderWar2Tab": ["War ships", "icons/tabwidget/boatbuilder/war2", ["FRIGATE"]],
+}
 const ICONS := {
 	"BuildRelatedTab": "icons/tabwidget/production/related",
 	"InventoryTab": "icons/tabwidget/common/inventory",
@@ -27,6 +35,7 @@ const ICONS := {
 }
 const HELP := {
 	"BuildRelatedTab": "Build related buildings", "SignalFireOverviewTab": "Overview",
+	"BoatbuilderTab": "Boat builder overview",
 	"ProductionOverviewTab": "Production overview", "LumberjackOverviewTab": "Production overview",
 	"SmallProductionOverviewTab": "Production overview", "GenericOverviewTab": "Overview",
 	"InventoryTab": "Settlement inventory", "AccountTab": "Account",
@@ -80,6 +89,8 @@ func tabs_of(o: Dictionary) -> Array:
 
 ## [icon base, tooltip] for the TabWidget button.
 func button_of(name: String) -> Array:
+	if SHOWCASES.has(name):
+		return [SHOWCASES[name][1], SHOWCASES[name][0]]
 	var level := TIER_TABS.find(name)
 	if level >= 0:
 		return ["icons/tabwidget/mainsquare/inhabitants%d" % level, main.world.tier_names[level]]
@@ -104,6 +115,10 @@ func make(o: Dictionary, name: String) -> Control:
 		_ship(o, box)
 	elif name == "TradeTab":
 		_trade(o, box)
+	elif name == "BoatbuilderTab":
+		_boatbuilder(o, box)
+	elif SHOWCASES.has(name):
+		_showcase(o, name, box)
 	elif name == "BuildRelatedTab":
 		_related(o, box)
 	elif name == "SignalFireOverviewTab":
@@ -978,6 +993,7 @@ func _buysell(box: Control) -> void:
 			line.add_child(ra)
 			var ri := icon("icons/resources/32/%03d.png" % int(e[1]), res_name(str(e[1])))
 			ri.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			ri.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			ri.custom_minimum_size = Vector2(20, 20)
 			line.add_child(ri)
 			var ga := Label.new()
@@ -985,6 +1001,7 @@ func _buysell(box: Control) -> void:
 			line.add_child(ga)
 			var gi := icon("icons/resources/32/001.png", "Gold")
 			gi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			gi.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			gi.custom_minimum_size = Vector2(20, 20)
 			line.add_child(gi)
 			history.add_child(line))
@@ -1046,3 +1063,196 @@ func _signalfire(o: Dictionary, box: Control) -> void:
 	text.custom_minimum_size = Vector2(145, 0)
 	row.add_child(text)
 	box.add_child(row)
+
+
+# --- boat builder: BoatbuilderTab (boatbuilder.xml), BoatbuilderSelectTab (showcase) -------------
+
+func _boatbuilder(o: Dictionary, box: Control) -> void:
+	var yard = main.sim.shipyard
+	headline("Boat builder overview", box)
+	var top := HBoxContainer.new()
+	var name := Label.new()
+	name.text = main.ui.display_name(o)
+	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(name)
+	top.add_child(icon("icons/resources/running_costs.png", "Running costs"))
+	var cost := Label.new()
+	cost.text = str(int(main.sim.data(o).running_cost))
+	top.add_child(cost)
+	box.add_child(top)
+	var inactive := Label.new()  # container_inactive
+	inactive.text = "To build a boat, click on one of the class tabs, select the desired ship and confirm the order."
+	inactive.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	inactive.custom_minimum_size = Vector2(200, 0)
+	box.add_child(inactive)
+	var active := VBoxContainer.new()  # container_active
+	box.add_child(active)
+	var current := Label.new()
+	current.text = "Currently building:"
+	active.add_child(current)
+	var unit_name: Label = hud().label("", "LinLibertineC", 18)
+	active.add_child(unit_name)
+	var row := HBoxContainer.new()
+	active.add_child(row)
+	var pic := Control.new()
+	pic.custom_minimum_size = Vector2(124, 124)
+	pic.add_child(icon("images/background/square_120.png"))
+	var unit_icon := TextureRect.new()
+	unit_icon.position = Vector2(2, 2)
+	unit_icon.mouse_filter = Control.MOUSE_FILTER_PASS
+	pic.add_child(unit_icon)
+	row.add_child(pic)
+	var toggle := TextureButton.new()
+	toggle.focus_mode = Control.FOCUS_NONE
+	toggle.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	toggle.pressed.connect(func():
+		yard.toggle_pause(o)
+		refresh())
+	row.add_child(toggle)
+	var queue_label := Label.new()
+	active.add_child(queue_label)
+	var queue := HBoxContainer.new()
+	queue.add_theme_constant_override("separation", 8)
+	active.add_child(queue)
+	var progress_box := VBoxContainer.new()  # UB_progress_container
+	box.add_child(progress_box)
+	var bar := TextureProgressBar.new()
+	bar.texture_under = _tex("images/background/bar_bg.png")
+	bar.texture_progress = _tex("images/background/widgets/progressbar_fill.png")
+	bar.nine_patch_stretch = true
+	bar.custom_minimum_size = Vector2(100, 12)
+	bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	bar.max_value = 100
+	progress_box.add_child(bar)
+	var prow := HBoxContainer.new()
+	var pl := Label.new()
+	pl.text = "Construction progress:"
+	pl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	prow.add_child(pl)
+	var perc := Label.new()
+	prow.add_child(perc)
+	progress_box.add_child(prow)
+	var nl := Label.new()
+	nl.text = "Resources still needed:"
+	progress_box.add_child(nl)
+	var needed := HBoxContainer.new()
+	needed.add_theme_constant_override("separation", 8)
+	progress_box.add_child(needed)
+	var cancel_row := HBoxContainer.new()  # UB_cancel_container
+	var cl := Label.new()
+	cl.text = "Cancel building:\n(lose all resources)"
+	cl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cancel_row.add_child(cl)
+	var cancel := TextureButton.new()
+	cancel.texture_normal = _tex("images/buttons/actions/light/close.png")
+	cancel.texture_hover = _tex("images/buttons/actions/light/close_h.png")
+	cancel.texture_pressed = _tex("images/buttons/actions/light/close_d.png")
+	cancel.tooltip_text = "Cancel all building progress"
+	cancel.focus_mode = Control.FOCUS_NONE
+	cancel.pressed.connect(func():
+		yard.cancel_current(o)
+		refresh())
+	cancel_row.add_child(cancel)
+	box.add_child(cancel_row)
+	refreshers.append(func():
+		var job = o.get("ship_job")
+		var building := job != null
+		inactive.visible = not building
+		active.visible = building
+		progress_box.visible = building
+		cancel_row.visible = building
+		if not building:
+			return
+		var unit: Dictionary = main.world.ship_units[job.unit]
+		unit_name.text = str(unit.name)
+		unit_icon.texture = _tex("images/objects/ships/116/%d.png" % int(unit.uid))
+		unit_icon.tooltip_text = str(unit.tooltip) if str(unit.tooltip) != "" else str(unit.name)
+		var paused: bool = job.get("paused", false)
+		var base := "icons/templates/production/toggle_%s" % ("inactive" if paused else "active")
+		toggle.texture_normal = _tex(base + ".png")
+		toggle.texture_hover = _tex(base + "_h.png")
+		toggle.texture_pressed = _tex(base + "_d.png")
+		toggle.tooltip_text = "Resume" if paused else "Pause"
+		var p := floori(yard.progress(o) * 100)
+		bar.value = p
+		perc.text = "%d%%" % p
+		var q: Array = o.get("queue", [])
+		queue_label.text = "Next in line:" if not q.is_empty() else ""
+		var key := str(q) + str(job.remaining)
+		if queue.get_meta("key", "") != key:  # rebuild only when it changed
+			queue.set_meta("key", key)
+			for c in queue.get_children():
+				c.queue_free()
+			for k in q.size():
+				var th := TextureButton.new()
+				var uid := int(main.world.ship_units[q[k]].uid)
+				th.texture_normal = _tex("icons/thumbnails/%d.png" % uid)
+				if th.texture_normal == null:
+					th.texture_normal = _tex("icons/thumbnails/unknown_unit.png")
+				th.tooltip_text = "%s (place in queue: %d)" % [main.world.ship_units[q[k]].name, k + 1]
+				th.focus_mode = Control.FOCUS_NONE
+				th.pressed.connect(func():  # RemoveFromQueue
+					yard.remove_from_queue(o, k)
+					refresh())
+				queue.add_child(th)
+			for c in needed.get_children():
+				c.queue_free()
+			var still: Array = job.remaining.keys().filter(func(r): return int(job.remaining[r]) > 0)
+			still.sort_custom(func(a, b): return int(job.remaining[a]) > int(job.remaining[b]))
+			for r in still:
+				var cell := HBoxContainer.new()
+				var ic := icon("icons/resources/32/%03d.png" % int(r), res_name(r))
+				ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				ic.custom_minimum_size = Vector2(16, 16)
+				cell.add_child(ic)
+				var al := Label.new()
+				al.text = "%dt" % int(job.remaining[r])
+				cell.add_child(al)
+				needed.add_child(cell))
+
+
+func _showcase(o: Dictionary, name: String, box: Control) -> void:
+	var yard = main.sim.shipyard
+	headline(SHOWCASES[name][0], box)
+	for unit_key in SHOWCASES[name][2]:
+		var line: Dictionary = yard._line(o, unit_key)
+		if line.is_empty():
+			continue
+		var unit: Dictionary = main.world.ship_units[unit_key]
+		var w := Control.new()
+		w.custom_minimum_size = Vector2(211, 90)
+		w.add_child(icon("images/background/square_80.png"))
+		var pic := icon("images/objects/ships/76/%d.png" % int(unit.uid), str(unit.tooltip) if str(unit.tooltip) != "" else str(unit.name))
+		pic.position = Vector2(2, 2)
+		pic.mouse_filter = Control.MOUSE_FILTER_PASS
+		w.add_child(pic)
+		var ok := TextureButton.new()
+		ok.texture_normal = _tex("images/buttons/actions/light/ok.png")
+		ok.texture_hover = _tex("images/buttons/actions/light/ok_h.png")
+		ok.texture_pressed = _tex("images/buttons/actions/light/ok_d.png")
+		ok.position = Vector2(60, 50)
+		ok.tooltip_text = "Build this ship!"
+		ok.focus_mode = Control.FOCUS_NONE
+		ok.pressed.connect(func():  # AddProduction, then the overview tab
+			yard.order(o, unit_key)
+			main.ui._show_tab(0))
+		w.add_child(ok)
+		var costs: Array = line.consumes.keys()
+		costs.sort_custom(func(a, b): return int(line.consumes[a]) > int(line.consumes[b]))
+		for i in costs.size():
+			var r: String = costs[i]
+			var x := 103 + (i % 2) * 55
+			var y := 20 + (i / 2) * 20
+			var ic := icon("icons/resources/32/%03d.png" % int(r), res_name(r))
+			ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			ic.size = Vector2(16, 16)
+			ic.position = Vector2(x - 20, y)
+			ic.custom_minimum_size = Vector2(16, 16)
+			w.add_child(ic)
+			var l := Label.new()
+			l.text = str(int(line.consumes[r])) if r == main.sim.GOLD else "%02dt" % int(line.consumes[r])
+			l.position = Vector2(x, y - 3)
+			w.add_child(l)
+		box.add_child(w)

@@ -384,7 +384,9 @@ def main():
 		ship_set = next(iter(ship_data['actionsets']['TIER.SAILORS']))
 		storage = components(ship_data)['StorageComponent']['PositiveTotalNumSlotsStorage']
 		unit = {'name': ship_data['name'], 'velocity': ship_data['velocity'], 'radius': ship_data['radius'],
-		        'limit': storage['limit'], 'slots': storage['slotnum'], 'actions': {}, 'masks': {}}
+		        'limit': storage['limit'], 'slots': storage['slotnum'], 'actions': {}, 'masks': {},
+		        'uid': unit_ids[ship_data['id'].removeprefix('UNITS.')],  # gui images, thumbnails
+		        'tooltip': display_name(ship_data.get('tooltip_text'))}
 		overlay = components(ship_data).get('ColorOverlayComponent', {}).get('overlays', {}).get(ship_set)
 		for action in ('idle', 'move'):
 			unit['actions'][action] = anim_rotations(ship_set, action)
@@ -567,6 +569,8 @@ def main():
 	# building tabs (horizons/gui/tabs): tab icons, production line images, fill bars
 	for sub in ('icons/tabwidget', 'icons/templates/production', 'images/animations/cogs/large',
 	            'images/resbar_stats', 'icons/templates/happiness', 'images/buttons/upgrade', 'icons/ship',
+	            'images/objects/ships/76', 'images/objects/ships/116', 'icons/thumbnails',
+	            'images/buttons/actions/light',
 	            'icons/resources/32', 'icons/resources/32/greyscale'):
 		if (uh / 'content/gui' / sub).is_dir():
 			shutil.copytree(uh / 'content/gui' / sub, gui / sub, dirs_exist_ok=True)
@@ -578,7 +582,8 @@ def main():
 	            'images/tabwidget/icon_trade_settlement.png', 'images/buttons/msg_button_h.png',
 	            'images/buttons/msg_button_d.png', 'images/tabwidget/ship_to_warehouse.png',
 	            'images/tabwidget/warehouse_to_ship.png', 'icons/resources/none_gray.png',
-	            'icons/resources/none.png'):
+	            'icons/resources/none.png', 'images/background/square_80.png',
+	            'images/background/square_120.png'):
 		(gui / src).parent.mkdir(parents=True, exist_ok=True)
 		shutil.copyfile(uh / 'content/gui' / src, gui / src)
 	for font in ('LinLibertine.ttf', 'LinLibertineB.ttf', 'LinLibertineBI.ttf', 'LinLibertineC.ttf',
