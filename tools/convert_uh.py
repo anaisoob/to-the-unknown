@@ -200,6 +200,7 @@ def building_data(data, res, units, kinds=None):
 		# the tier that unlocks it (TIER.NATURE counts as sailors)
 		'tier': TIERS.index(data['tier']) if data.get('tier') in TIERS else 0,
 		'names': [display_name(data['name'], t) for t in range(len(TIERS))],
+		'tabs': comp.get('SelectableComponent', {}).get('tabs', []),  # the tab classes
 	}
 	producer = comp.get('ProducerComponent') or {}
 	for line in producer.get('productionlines', {}).values():
@@ -250,6 +251,11 @@ class Packer:
 		self.done = {}
 
 	def add(self, path, image=None, key=None):
+		if image is None and not path.exists():
+			# the HD work renames 0.png to 0@2x.png before actionsets.json is regenerated
+			hd = path.with_name(path.stem + HD_MARK + path.suffix)
+			if hd.exists():
+				path = hd
 		key = key or path
 		if key in self.done:
 			return self.done[key]
@@ -548,6 +554,17 @@ def main():
 	            f'icons/widgets/minimap/{n}{h}.png' for n in ('speed_up', 'speed_down', 'zoom_in', 'zoom_out',
 	                                                          'captainslog', 'diplomacy') for h in ('', '_h')):
 		shutil.copyfile(uh / 'content/gui' / src, gui / src.rsplit('/', 1)[-1])
+	# building tabs (horizons/gui/tabs): tab icons, production line images, fill bars
+	for sub in ('icons/tabwidget', 'icons/templates/production', 'images/animations/cogs/large',
+	            'images/resbar_stats',
+	            'icons/resources/32', 'icons/resources/32/greyscale'):
+		if (uh / 'content/gui' / sub).is_dir():
+			shutil.copytree(uh / 'content/gui' / sub, gui / sub, dirs_exist_ok=True)
+	for src in ('icons/resources/running_costs.png', 'icons/resources/cap_util.png',
+	            'images/tabwidget/green_line.png', 'images/buttons/msg_button.png',
+	            'images/background/widgets/progressbar_fill.png', 'images/background/inv_bg.png'):
+		(gui / src).parent.mkdir(parents=True, exist_ok=True)
+		shutil.copyfile(uh / 'content/gui' / src, gui / src)
 	for font in ('LinLibertine.ttf', 'LinLibertineB.ttf', 'LinLibertineBI.ttf', 'LinLibertineC.ttf',
 	             'LinLibertineI.ttf'):
 		shutil.copyfile(uh / 'content/fonts' / font, gui / font)

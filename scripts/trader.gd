@@ -202,6 +202,20 @@ func settlement_sells(res: String, amount: int, price: int) -> bool:
 	return true
 
 
+## TradePostComponent.sell_income / buy_expenses: [income, expenses] of the last month.
+func last_month() -> Array:
+	var since: int = sim.tick - sim.MONTH
+	var sold := 0
+	var bought := 0
+	for h in history:
+		if int(h[0]) >= since:
+			if int(h[3]) > 0:
+				sold += int(h[3])
+			else:
+				bought -= int(h[3])
+	return [sold, bought]
+
+
 func _note(res: String, amount: int, gold: int) -> void:
 	history.append([sim.tick, res, amount, gold])
 	if history.size() > 20:

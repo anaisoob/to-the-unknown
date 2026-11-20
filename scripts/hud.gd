@@ -255,12 +255,13 @@ func update() -> void:
 	speed_text.text = "" if main.tick_rate == 16 else ("||" if main.tick_rate == 0 else "%sx" % str(snappedf(main.tick_rate / 16.0, 0.01)))
 
 
-## Settlement.balance: taxes of the last round minus the running costs.
+## Settlement.balance: taxes of the last round minus the running costs, plus the trade.
 func balance() -> int:
 	var b := 0
 	for building in main.sim.buildings:
 		b += int(building.get("last_tax", 0)) - int(main.sim.data(building).running_cost)
-	return b
+	var trade: Array = main.sim.trader.last_month()  # + sell income - buy expenses
+	return b + int(trade[0]) - int(trade[1])
 
 
 # --- settlement name and inhabitants (CityInfo) ----------------------------------------------

@@ -785,6 +785,8 @@ func run_cmdline(args: Dictionary) -> void:
 			print("--select: no ", args.select)
 		else:
 			main.ui.select(found[0])
+			if args.has("tab"):  # --tab=N: that tab of the selection
+				main.ui._show_tab(int(args.tab))
 	if args.has("ghost"):  # --ghost=x,y (a storage tent) or kind@x,y: the build preview there
 		var parts: PackedStringArray = args.ghost.split("@")
 		var kind := parts[0] if parts.size() > 1 else "storagetent"

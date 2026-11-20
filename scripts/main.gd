@@ -1248,6 +1248,8 @@ func _run_ticks(delta: float) -> void:
 	if _status_timer > 0.1:
 		_status_timer = 0.0
 		_update_status_icons()
+	if selected != null and ui.tab_content != null and ui.tab_content != ui.info_panel:
+		ui.tabs.refresh()  # the fork's tabs: cheap, and the cogs turn at 12 per second
 	ui.info_timer += delta
 	if ui.info_timer > 0.25 and selected != null:
 		ui.info_timer = 0.0

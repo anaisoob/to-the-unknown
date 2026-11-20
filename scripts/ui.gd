@@ -9,6 +9,10 @@ const TRANSFER_STEP := 10  # goods per click between ship and warehouse
 var buttons := {}
 var buildmenu  # buildmenu.gd
 var hud  # hud.gd: resource bar, city info, minimap ring, parchment panel
+var tabs  # tabs.gd: the fork's building tabs
+var tab_names: Array = []  # the selection's tab classes
+var tab_index := 0
+var tab_content: Control   # what the panel shows for the selection
 var found_button: Button
 var minimap: Control
 var lines_box: VBoxContainer
@@ -54,6 +58,7 @@ func add_toolbar() -> void:
 	hud = preload("res://scripts/hud.gd").new(main)
 	buildmenu = preload("res://scripts/buildmenu.gd").new(main)
 	buildmenu.build()
+	tabs = preload("res://scripts/tabs.gd").new(main)
 	add_info_panel(layer)
 	hud.build(layer)
 	# MessageWidget: the icons at the left, vertically centred, the texts beside them
@@ -362,10 +367,45 @@ func select(o) -> void:
 	main.show_range(o)
 	if o != null:
 		buildmenu.close()  # IngameGui.show_menu: the selection's tabs take the place
-		hud.show_panel(info_panel, [], func(_i): pass)
-		show_info()
+		tab_names = tabs.tabs_of(o)
+		_show_tab(0)
 	else:
-		hud.hide_panel(info_panel)
+		_drop_tab()
+
+
+## The selection's tab number i (TabWidget.show_tab).
+func _show_tab(i: int) -> void:
+	var o: Dictionary = main.selected
+	tab_index = i
+	var name: String = tab_names[i]
+	var content: Control = info_panel
+	if name != "legacy":
+		content = tabs.make(o, name)
+	var buttons := []
+	for k in tab_names.size():
+		var b: Array = tabs.button_of(tab_names[k])
+		buttons.append([b[0], b[1], k == i])
+	var old = tab_content
+	hud.show_panel(content, buttons, _show_tab)
+	if old != null and old != info_panel and old != content and is_instance_valid(old):
+		old.queue_free()
+	tab_content = content
+	if name == "legacy":
+		show_info()
+
+
+func _drop_tab() -> void:
+	if tab_content != null and is_instance_valid(tab_content):
+		hud.hide_panel(tab_content)
+		if tab_content != info_panel:
+			tab_content.queue_free()
+	tab_content = null
+
+
+## The name of a building as its tier shows it.
+func display_name(o: Dictionary) -> String:
+	var d: Dictionary = main.world.buildings[o.kind]
+	return str(d.names[mini(o.level if d.settler else int(o.get("look", 0)), d.names.size() - 1)])
 
 
 func res_line(r: String, have: int, limit: int) -> String:
@@ -374,6 +414,9 @@ func res_line(r: String, have: int, limit: int) -> String:
 
 func show_info() -> void:
 	var o: Dictionary = main.selected
+	if tab_content != info_panel:
+		tabs.refresh()
+		return
 	if o.has("ticks"):
 		show_ship(o)
 		return
