@@ -82,9 +82,9 @@ func add_toolbar() -> void:
 		tier_rows.append(HBoxContainer.new())
 		rows.add_child(tier_rows[i])
 	for t in [["warehouse", ""], ["tent", "T"], ["mainsquare", "M"], ["storagetent", "B"],
-			["lumberjack", "L"], ["fisherman", "F"], ["hunter", ""], ["pavilion", "C"], ["signalfire", ""], ["claypit", ""],
+			["lumberjack", "L"], ["fisherman", "F"], ["hunter", ""], ["pavilion", "C"], ["signalfire", ""], ["lookout", ""], ["claypit", ""],
 			["brickyard", ""], ["villageschool", ""], ["fireservice", ""], ["farm", ""], ["pasture", ""], ["potatofield", ""], ["weaver", ""], ["sugarfield", ""], ["distillery", ""], ["boatbuilder", ""],
-			["saltponds", ""], ["tobaccofield", ""], ["tobacconist", ""], ["tavern", ""], ["herbary", ""], ["doctor", ""],
+			["saltponds", ""], ["tobaccofield", ""], ["tobacconist", ""], ["tavern", ""], ["herbary", ""], ["doctor", ""], ["cattlerun", ""], ["pigsty", ""], ["butchery", ""], ["spicefield", ""], ["blender", ""],
 			["mine", ""], ["charcoalburner", ""], ["smeltery", ""], ["toolmaker", ""]]:
 		var b: Dictionary = main.world.buildings[t[0]]
 		var key: String = " (%s)" % t[1] if t[1] != "" else ""

@@ -19,8 +19,10 @@ var args_boat := false
 var args_salt := false
 var args_fire = null  # --fire[=ruin|spread]: "" puts the fire out with a fire station
 var fire_seen := ""
+var args_meat := false  # --meat: lookout, cattle run, pigsty, butchery, spice field, blender
 var args_plague = null  # --plague[=nodoctor|herbs]: black death; a doctor with herbs by default
 const SALT := 29  # RES.SALT
+const CONDIMENTS := 47  # RES.CONDIMENTS
 const TOBACCO_PRODUCTS := 32  # RES.TOBACCO_PRODUCTS
 
 
@@ -88,6 +90,8 @@ func autotest(seconds: int) -> void:
 		autotest_fire(wh)
 	if args_plague != null:
 		autotest_plague(wh)
+	if args_meat:
+		autotest_meat(wh)
 	if args_trade:  # sell boards above 10, buy tools below 40 and food below 30
 		var t = main.sim.trader
 		t.set_slot(0, "4", true, 10)
@@ -120,6 +124,15 @@ func autotest(seconds: int) -> void:
 						" smeltery ", of_kind.call("smeltery").map(func(b): return b.inv),
 						" toolmaker ", of_kind.call("toolmaker").map(func(b): return b.inv),
 						" storage ore/charcoal/ingots/tools ", ["25", "23", "26", "6"].map(func(r): return main.sim.inventory.get(r, 0)))
+			if args_meat:
+				var of_kind := func(k): return main.sim.buildings.filter(func(b): return b.kind == k)
+				print("   cattle runs ", of_kind.call("cattlerun").map(func(b): return [b.state, b.inv]),
+						" pigsties ", of_kind.call("pigsty").map(func(b): return [b.state, b.inv]),
+						" spice fields ", of_kind.call("spicefield").map(func(b): return [b.state, b.inv]),
+						" farm ", of_kind.call("farm").map(func(b): return b.inv),
+						" butchery ", of_kind.call("butchery").map(func(b): return b.inv),
+						" blender ", of_kind.call("blender").map(func(b): return b.inv),
+						" storage food/condiments ", ["5", "%d" % CONDIMENTS].map(func(r): return main.sim.inventory.get(r, 0)))
 			if args_tavern:
 				var of_kind := func(k): return main.sim.buildings.filter(func(b): return b.kind == k)
 				print("   sugar fields ", of_kind.call("sugarfield").map(func(b): return [b.state, b.inv]),
@@ -415,6 +428,46 @@ func report_fire() -> void:
 	if now != fire_seen:
 		fire_seen = now
 		print("   t=%.1fs fire: %s" % [main.sim.tick / 16.0, now])
+
+
+## A lookout at the settlement's edge (the area must grow), then a farm with a cattle run, a
+## pigsty and a spice field, a butchery and a blender.
+func autotest_meat(wh: Dictionary) -> void:
+	main.sim.settler_level = 2
+	main.ui.update_toolbar()
+	main.sim.gold += 10000
+	for r in ["4", "6", "7"]:
+		main.sim.inventory[r] = maxi(int(main.sim.inventory.get(r, 0)), 30)
+	var before: int = main.sim.area.size()
+	var edge = null
+	for c in main.sim.area:
+		if main.can_build("lookout", c) and (edge == null or
+				Vector2(c - wh.origin).length() > Vector2(edge - wh.origin).length()):
+			edge = c
+	main.sim.pay(main.world.buildings.lookout.costs)
+	main._place("lookout", edge)
+	print("lookout at ", edge, ", settlement ", before, " -> ", main.sim.area.size(), " tiles")
+	var farm_at = nearest_spot("farm", wh.origin + Vector2i(-8, 0), 0)
+	main.sim.pay(main.world.buildings.farm.costs)
+	main._place("farm", farm_at)
+	var farm: Dictionary = main.occupied[farm_at]
+	print("farm at ", farm_at, ", trail ", connect_by_trail(farm, wh))
+	for kind in ["cattlerun", "pigsty", "spicefield"]:
+		var done := false
+		for dx in range(-6, 7):
+			for dy in range(-6, 7):
+				var o: Vector2i = farm_at + Vector2i(dx, dy)
+				if not done and main.can_build(kind, o) and \
+						main.sim.rects_distance2({"kind": kind, "origin": o}, farm) <= 9:
+					main.sim.pay(main.world.buildings[kind].costs)
+					main._place(kind, o)
+					print(kind, " at ", o)
+					done = true
+	for kind in ["butchery", "blender"]:
+		var at = nearest_spot(kind, farm_at + Vector2i(0, 5), 0)
+		main.sim.pay(main.world.buildings[kind].costs)
+		main._place(kind, at)
+		print(kind, " at ", at, ", trail ", connect_by_trail(main.occupied[at], wh))
 
 
 ## Settlers' tobacco: a farm with two tobacco fields, a tobacconist.
@@ -714,6 +767,7 @@ func run_cmdline(args: Dictionary) -> void:
 	args_salt = args.has("salt")
 	args_fire = args.get("fire")
 	args_plague = args.get("plague")
+	args_meat = args.has("meat")
 	args_clay_left = int(args.get("clay-left", "-1"))
 	if args.has("autosave-every"):  # seconds, for testing the autosave
 		main.saves.autosave_seconds = float(args["autosave-every"])

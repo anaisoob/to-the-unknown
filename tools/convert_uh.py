@@ -61,6 +61,12 @@ BUILDINGS = {
 	'fireservice': 'fireservice.yaml',
 	'herbary': 'fields/herbary.yaml',
 	'doctor': 'doctor.yaml',
+	'lookout': 'lookout.yaml',
+	'butchery': 'butchery.yaml',
+	'cattlerun': 'fields/cattlerun.yaml',
+	'pigsty': 'fields/pigsty.yaml',
+	'blender': 'blender.yaml',
+	'spicefield': 'fields/spicefield.yaml',
 	'ruin': 'ruinedtent.yaml',
 }
 # the storage tent is drawn with its HD re-render (see storagetent.yaml), not the old image
@@ -181,6 +187,8 @@ def building_data(data, res, units, kinds=None):
 		'ocean': data['baseclass'] == 'unitproduction.BoatBuilder',
 		'from_ship': data['baseclass'] == 'storages.Warehouse',
 		'path': data['baseclass'] == 'storages.MainSquare',  # walkable like a trail
+		# BUILDINGS.EXPAND_RANGE: their radius makes the settlement
+		'expands': data['id'] in ('BUILDINGS.WAREHOUSE', 'BUILDINGS.STORAGE', 'BUILDINGS.LOOKOUT'),
 		'field': data['baseclass'] == 'nature.Field',
 		'fields_only': data['baseclass'] == 'production.Farm',  # Farm.get_providers
 		'status_icons': data.get('show_status_icons', True),

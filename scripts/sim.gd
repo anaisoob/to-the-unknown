@@ -162,9 +162,10 @@ func _update_area() -> void:
 	area.clear()
 	storage_limit = 0
 	for b in buildings:
-		if not is_storage(b):
+		if not data(b).expands:  # BUILDINGS.EXPAND_RANGE: warehouse, storage tent, lookout
 			continue
-		storage_limit += int(data(b).capacity)
+		if is_storage(b):
+			storage_limit += int(data(b).capacity)
 		var r: int = int(data(b).radius)
 		var s := size_of(b)
 		for x in range(b.origin.x - r, b.origin.x + s.x + r):
@@ -299,7 +300,7 @@ func add_building(b: Dictionary, grown := false, start_inv := {}) -> void:
 	if data(b).path:
 		for c in cells_of(b):
 			path_cells[c] = true
-	if is_storage(b):
+	if data(b).expands:
 		_update_area()
 	if grown:  # start_finished: every line has made its goods (a tree: wood and animal food)
 		for line in data(b).productions:
@@ -342,7 +343,7 @@ func remove_building(b: Dictionary) -> void:
 			unit_removed.emit(u)
 		elif u.job != null and is_same(u.job.target, b):
 			_cancel(u)
-	if is_storage(b):
+	if data(b).expands:
 		_update_area()
 
 
