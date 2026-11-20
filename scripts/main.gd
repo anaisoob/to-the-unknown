@@ -40,6 +40,7 @@ var constructible := {}
 var view_rot := 45
 var camera: Camera2D
 var sea: Node2D
+var depth_shade  # depthshade.gd: darker water away from the islands
 var chunks: Array = []
 var fields: Node2D      # forest litter and roads (UH LAYERS.FIELDS)
 var objects_layer: Node2D
@@ -153,6 +154,11 @@ func _ready() -> void:
 	_add_sea()
 	_add_ground()
 	_find_sea()
+	if OS.get_environment("UH_DEPTH_SHADING") != "0":  # as in the FIFE fork
+		depth_shade = preload("res://scripts/depthshade.gd").new()
+		depth_shade.z_index = -3  # over the sea images, under the island tiles
+		add_child(depth_shade)
+		depth_shade.setup(self, ground, world.sea)
 	fields = Node2D.new()
 	fields.z_index = -1
 	fields.draw.connect(_draw_fields)
@@ -277,6 +283,8 @@ func _add_ground() -> void:
 ## Everything that depends on the view rotation.
 func _refresh_view() -> void:
 	sea.queue_redraw()
+	if depth_shade != null:
+		depth_shade.rebuild()
 	chunks.sort_custom(func(a, b): return depth(a.get_meta("middle")) < depth(b.get_meta("middle")))
 	for i in chunks.size():
 		move_child(chunks[i], sea.get_index() + 1 + i)
