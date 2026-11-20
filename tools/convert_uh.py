@@ -402,6 +402,10 @@ def main():
 	colors = re.findall(r'INSERT INTO "colors" VALUES\(\'(\w+)\',\s*(\d+),\s*(\d+),\s*(\d+)',
 	                    (uh / 'content/game.sql').read_text())
 	player_color = [int(c) / 255 for c in colors[0][1:]]
+	# CityInfo owner_emblem: settlement_<colour name>.png of the player's colour
+	(out / 'gui').mkdir(exist_ok=True)
+	shutil.copyfile(uh / f'content/gui/icons/widgets/cityinfo/settlement_{colors[0][0]}.png',
+	                out / 'gui/settlement_emblem.png')
 
 	buildings = {}
 	kinds = {yaml.safe_load((objects / 'buildings' / f).read_text())['id']: name
@@ -530,8 +534,26 @@ def main():
 	            'icons/widgets/minimap/gamemenu.png', 'icons/widgets/minimap/gamemenu_h.png',
 	            'icons/widgets/minimap/rotate_left.png', 'icons/widgets/minimap/rotate_left_h.png',
 	            'icons/widgets/minimap/rotate_right.png', 'icons/widgets/minimap/rotate_right_h.png',
-	            'images/background/hr.png'):
+	            'images/background/hr.png',
+	            # the fork's HUD (minimap.xml, resource_overview_bar_*.xml, city_info.xml, TabBG)
+	            'images/background/widgets/map_bg.png', 'images/background/widgets/res_bg.png',
+	            'images/background/widgets/res_mon_bg.png', 'images/background/widgets/res_extra_bg.png',
+	            'images/background/widgets/resbar_stats_bottom.png', 'images/resbar_stats/scales_icon.png',
+	            'images/background/widgets/cityinfo_left.png', 'images/background/widgets/cityinfo_fill.png',
+	            'images/background/widgets/cityinfo_right.png', 'icons/widgets/cityinfo/inhabitants.png',
+	            'images/tabwidget/main_bg_top.png', 'images/tabwidget/main_bg_fill.png',
+	            'images/tabwidget/main_bg_bottom.png', 'images/tabwidget/tab_dark.png',
+	            'images/tabwidget/tab_active_xxl.png', 'images/buttons/glass_small.png',
+	            'images/buttons/glass_big.png') + tuple(
+	            f'icons/widgets/minimap/{n}{h}.png' for n in ('speed_up', 'speed_down', 'zoom_in', 'zoom_out',
+	                                                          'captainslog', 'diplomacy') for h in ('', '_h')):
 		shutil.copyfile(uh / 'content/gui' / src, gui / src.rsplit('/', 1)[-1])
+	for font in ('LinLibertine.ttf', 'LinLibertineB.ttf', 'LinLibertineBI.ttf', 'LinLibertineC.ttf',
+	             'LinLibertineI.ttf'):
+		shutil.copyfile(uh / 'content/fonts' / font, gui / font)
+	# player settlement names (SettlementNameComponent: citynames for_player = 1)
+	city_names = re.findall(r'INSERT INTO "citynames" VALUES\(\'((?:[^\']|\'\')+)\',\s*\d+,\s*1,',
+	                        (uh / 'content/names.sql').read_text())
 
 	road = {a: {r: still(uh, f, packer) for r, f in rots.items()}
 	        for a, rots in actionsets[ROAD_SET].items()}
@@ -571,7 +593,7 @@ def main():
 		'tiers': tiers, 'tier_names': tier_names, 'balance': balance_values, 'icons': gui_icons,
 		'ship': ship, 'ship_units': ship_units, 'ship_names': ship_names,
 		'player_color': player_color, 'trader': trader,
-		'status': status, 'messages': messages, 'build_menu': build_menu,
+		'status': status, 'messages': messages, 'build_menu': build_menu, 'city_names': city_names,
 		'ship_build_distance': 5,  # BUILDINGS.BUILD.MAX_BUILDING_SHIP_DISTANCE
 		'start': {'gold': start_gold, 'ship': {str(k): v for k, v in start.items()}},
 		'trail_costs': ids(yaml.safe_load((objects / 'buildings/trail.yaml').read_text())['buildingcosts'],

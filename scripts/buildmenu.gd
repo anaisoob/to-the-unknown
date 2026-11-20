@@ -11,10 +11,7 @@ const SLOT := Vector2(52, 52)   # buildtab.xml: 52 px icons, 44-46 px buttons on
 const TAB := Vector2(50, 50)
 
 var main: Main
-var root: HBoxContainer          # tab buttons | panel
-var tab_column: VBoxContainer
-var panel: PanelContainer
-var content: VBoxContainer
+var content: VBoxContainer       # shown in the HUD's parchment panel (hud.gd)
 var current := 0                 # BuildTab.last_active_build_tab
 var tab_buttons: Array = []
 var shown_key := ""              # rebuild only when the tabs change
@@ -35,28 +32,14 @@ static func tex(name: String) -> Texture2D:
 	return load(path) if ResourceLoader.exists(path) else null
 
 
-func build(column: VBoxContainer) -> void:
-	root = HBoxContainer.new()
-	root.size_flags_horizontal = Control.SIZE_SHRINK_END
-	root.add_theme_constant_override("separation", 0)
-	root.visible = false
-	column.add_child(root)
-	var tabs_panel := PanelContainer.new()
-	tabs_panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	root.add_child(tabs_panel)
-	tab_column = VBoxContainer.new()
-	tab_column.add_theme_constant_override("separation", 2)
-	tabs_panel.add_child(tab_column)
-	panel = PanelContainer.new()
-	panel.custom_minimum_size = Vector2(250, 0)
-	root.add_child(panel)
+func build() -> void:
 	content = VBoxContainer.new()
-	content.add_theme_constant_override("separation", 4)
-	panel.add_child(content)
+	content.add_theme_constant_override("separation", 2)
+	content.custom_minimum_size = Vector2(211, 0)
 
 
 func is_open() -> bool:
-	return root.visible
+	return content.get_parent() != null
 
 
 ## IngameGui.show_build_menu: a toggle.
@@ -70,12 +53,12 @@ func toggle() -> void:
 func open() -> void:
 	main.stop_building()
 	main.ui.select(null)  # deselect_all
-	root.visible = true
+	main.ui.hud.show_panel(content, [], _show_tab)
 	refresh(true)
 
 
 func close() -> void:
-	root.visible = false
+	main.ui.hud.hide_panel(content)
 
 
 ## A building the player may build now: its tab is reached and a settlement exists.
@@ -89,7 +72,7 @@ func _tab_count() -> int:
 
 
 func refresh(force := false) -> void:
-	if not root.visible:
+	if not is_open():
 		return
 	var settled: bool = main.sim.warehouse() != null
 	var key := "%s %d %d" % [settled, _tab_count(), current]
@@ -100,8 +83,6 @@ func refresh(force := false) -> void:
 
 
 func _rebuild(settled: bool) -> void:
-	for c in tab_column.get_children():
-		c.queue_free()
 	for c in content.get_children():
 		c.queue_free()
 	tab_buttons.clear()
@@ -116,31 +97,23 @@ func _rebuild(settled: bool) -> void:
 			var l := Label.new()
 			l.text = text
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			l.custom_minimum_size = Vector2(230, 0)
+			l.custom_minimum_size = Vector2(211, 0)
 			content.add_child(l)
+		main.ui.hud.show_panel(content, [], _show_tab)
 		return
 	current = mini(current, _tab_count() - 1)
-	for i in _tab_count():
-		var icon: String = main.world.build_menu[i].icon
-		var b := TextureButton.new()
-		b.texture_normal = tex("%s_%s.png" % [icon, "a" if i == current else "u"])
-		b.texture_hover = tex("%s_%s.png" % [icon, "a" if i == current else "h"])
-		b.custom_minimum_size = TAB
-		b.ignore_texture_size = true
-		b.stretch_mode = TextureButton.STRETCH_KEEP_CENTERED
-		b.focus_mode = Control.FOCUS_NONE
-		b.tooltip_text = main.world.tier_names[i]
-		b.pressed.connect(_show_tab.bind(i))
-		tab_column.add_child(b)
-		tab_buttons.append(b)
+	var tabs := []
+	for i in _tab_count():  # TabWidget buttons: the tier icons, the current one active
+		tabs.append([main.world.build_menu[i].icon, main.world.tier_names[i], i == current])
+	main.ui.hud.show_panel(content, tabs, _show_tab)
+	tab_buttons.clear()
+	tab_buttons.resize(tabs.size())
 	_headline(main.world.tier_names[current])  # tab_per_tier: the tier's name
 	for row in main.world.build_menu[current].rows:
 		if row.kinds.is_empty():
 			continue
-		var label := Label.new()
+		var label := Label.new()  # label_01 ... (font default)
 		label.text = row.label
-		label.add_theme_font_size_override("font_size", 14)
-		label.modulate = Color(1, 1, 1, 0.8)
 		content.add_child(label)
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation", 0)
@@ -150,10 +123,8 @@ func _rebuild(settled: bool) -> void:
 
 
 func _headline(text: String) -> void:
-	var h := Label.new()
-	h.text = text
+	var h: Label = main.ui.hud.label(text, "LinLibertineC", 18)  # font headline
 	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	h.add_theme_font_size_override("font_size", 18)
 	content.add_child(h)
 	var hr := TextureRect.new()
 	hr.texture = tex("hr.png")

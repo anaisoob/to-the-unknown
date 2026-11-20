@@ -1,0 +1,455 @@
+extends RefCounted
+## The fork's in-game HUD (To The Unknown, content/gui/xml/ingame/hud): the resource bar
+## top left (resource_overview_bar_*.xml), the settlement's name and inhabitants
+## (city_info.xml), the minimap ring with its buttons at the top right (minimap.xml) and,
+## under it, the parchment tab panel (TabWidget, TabBG) for the build menu and the selected
+## building. Positions and images as in the FIFE version; HUD_MARGIN_RIGHT 12, TOP 6.
+
+const Main := preload("res://scripts/main.gd")
+const BROWN := Color8(68, 42, 2)           # fonts default / resourcebar / headline
+const TOOLTIP_BROWN := Color8(62, 42, 16)  # font tooltip
+const MARGIN_RIGHT := 12                   # GUI.HUD_MARGIN_RIGHT
+const MARGIN_TOP := 6                      # GUI.HUD_MARGIN_TOP
+const RES_X := 100                         # ResourceOverviewBar.INITIAL_X_OFFSET
+const RES_STEP := 52                       # ENTRY_X_OFFSET
+const RES_Y := 17                          # ENTRY_Y_OFFSET
+const DEFAULT_RESOURCES := ["6", "4", "7", "5", "3", "29"]  # tools, boards, bricks, food, textile, salt
+const CONSTRUCTION_RESOURCES := [["6", "4"], ["6", "4", "7"]]  # sailors; pioneers and up
+
+var main: Main
+var root: Control              # full window, carries the theme
+var theme := Theme.new()
+var fonts := {}
+var resbar: Control
+var gold_label: Label
+var balance_label: Label
+var gold_cost: Label
+var entries := {}              # res -> [Control, amount label, cost label, cost background]
+var shown_resources: Array = []
+var city: Control
+var city_name: Label
+var city_people: Label
+var mainhud: Control
+var speed_text: Label
+var tab_buttons: VBoxContainer  # left of the panel
+var panel: PanelContainer       # the parchment TabBG
+
+
+func _init(view: Main) -> void:
+	main = view
+	for f in ["LinLibertine", "LinLibertineB", "LinLibertineBI", "LinLibertineC", "LinLibertineI"]:
+		fonts[f] = load("res://gen/gui/%s.ttf" % f)
+	_make_theme()
+
+
+static func tex(name: String) -> Texture2D:
+	return load("res://gen/gui/%s" % name)
+
+
+## libertine.xml fonts and the tooltip box (horizons/gui/widgets/textbox.py).
+func _make_theme() -> void:
+	theme.default_font = fonts.LinLibertineI
+	theme.default_font_size = 15
+	theme.set_color("font_color", "Label", BROWN)
+	theme.set_color("default_color", "RichTextLabel", BROWN)
+	theme.set_font("normal_font", "RichTextLabel", fonts.LinLibertineI)
+	theme.set_font("bold_font", "RichTextLabel", fonts.LinLibertineBI)
+	var box := _textbox_style()
+	theme.set_stylebox("panel", "TooltipPanel", box)
+	theme.set_font("font", "TooltipLabel", fonts.LinLibertine)
+	theme.set_font_size("font_size", "TooltipLabel", 17)
+	theme.set_color("font_color", "TooltipLabel", TOOLTIP_BROWN)
+	# buttons inside the parchment: brown on light, as the fork's dialogs (light theme)
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = {"normal": Color8(226, 214, 190), "hover": Color8(240, 230, 208),
+			"pressed": Color8(198, 160, 92), "disabled": Color8(214, 206, 190), "focus": Color(0, 0, 0, 0)}[state]
+		sb.border_color = Color8(140, 110, 60)
+		sb.set_border_width_all(1 if state != "focus" else 0)
+		sb.set_corner_radius_all(3)
+		sb.content_margin_left = 8
+		sb.content_margin_right = 8
+		sb.content_margin_top = 2
+		sb.content_margin_bottom = 2
+		theme.set_stylebox(state, "Button", sb)
+	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		theme.set_color(c, "Button", BROWN)
+	theme.set_color("font_disabled_color", "Button", Color(BROWN, 0.5))
+
+
+## The box of tooltips and message texts: dark edge, gold line, light body, soft shadow.
+static func _textbox_style() -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color8(240, 235, 223, 252)
+	sb.border_color = Color8(198, 160, 92)
+	sb.set_border_width_all(2)
+	sb.shadow_color = Color8(0, 0, 0, 55)
+	sb.shadow_size = 1
+	sb.shadow_offset = Vector2(3, 3)
+	sb.content_margin_left = 12   # MessageWidget.TEXT_PADDING
+	sb.content_margin_right = 12
+	sb.content_margin_top = 7
+	sb.content_margin_bottom = 7
+	return sb
+
+
+static func textbox_style() -> StyleBoxFlat:
+	return _textbox_style()
+
+
+func label(text: String, font: String, size: int, color := BROWN) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_override("font", fonts[font])
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	return l
+
+
+func image(name: String, pos: Vector2, parent: Control) -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = tex(name)
+	t.position = pos
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(t)
+	return t
+
+
+## An ImageButton (path + _h on hover) at a position.
+func image_button(name: String, pos: Vector2, tip: String, action: Callable, parent: Control) -> TextureButton:
+	var b := TextureButton.new()
+	b.texture_normal = tex(name + ".png")
+	b.texture_hover = tex(name + "_h.png")
+	b.texture_pressed = b.texture_hover
+	b.position = pos
+	b.tooltip_text = tip
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(func(): action.call(b.button_pressed))
+	parent.add_child(b)
+	return b
+
+
+func build(layer: CanvasLayer) -> void:
+	root = Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.theme = theme
+	layer.add_child(root)
+	_build_tab_area()   # under the minimap ring (TabWidget draws first, minimap_to_front)
+	_build_mainhud()
+	_build_resbar()
+	_build_city()
+	root.resized.connect(_place_city)
+
+
+# --- resource bar (ResourceOverviewBar) ----------------------------------------------------
+
+func _build_resbar() -> void:
+	resbar = Control.new()
+	resbar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(resbar)
+	var gold := Control.new()  # resbar_gold_container at (10, 10)
+	gold.position = Vector2(10, 10)
+	gold.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	resbar.add_child(gold)
+	image("resbar_stats_bottom.png", Vector2(4, 73), gold)
+	image("scales_icon.png", Vector2(9, 74), gold)
+	image("res_mon_bg.png", Vector2.ZERO, gold)
+	var icon := TextureRect.new()
+	icon.texture = main.ui.atlas_icon(main.world.resources["1"].icon)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.size = Vector2(32, 32)
+	icon.position = Vector2(27, 12)
+	icon.tooltip_text = "Gold"
+	gold.add_child(icon)
+	gold_label = label("", "LinLibertineBI", 16)
+	gold_label.position = Vector2(0, 49)
+	gold_label.size = Vector2(84, 20)
+	gold_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	gold.add_child(gold_label)
+	balance_label = label("", "LinLibertineBI", 14)
+	balance_label.position = Vector2(20, 73)
+	balance_label.size = Vector2(50, 20)
+	balance_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	balance_label.tooltip_text = "Balance: taxes minus running costs"
+	balance_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	gold.add_child(balance_label)
+	gold_cost = balance_label  # set_construction_mode: the costs take the balance's place
+
+
+func _resources_now() -> Array:
+	if main.sim.warehouse() == null and main.ui.construction_ship == null:
+		return []  # no settlement yet: only the gold (as the fork at the game start)
+	if main.ui.construction.is_empty():
+		return DEFAULT_RESOURCES
+	# set_construction_mode: the tier's construction goods and whatever else it costs
+	var list: Array = CONSTRUCTION_RESOURCES[mini(main.sim.settler_level, 1)].duplicate()
+	for r in main.ui.construction:
+		if r != "1" and not r in list:
+			list.append(r)
+	return list
+
+
+func _rebuild_entries(list: Array) -> void:
+	for r in entries:
+		entries[r][0].queue_free()
+	entries.clear()
+	for i in list.size():
+		var r: String = list[i]
+		var e := Control.new()
+		e.position = Vector2(RES_X + i * RES_STEP, RES_Y)
+		e.size = Vector2(49, 66)
+		e.tooltip_text = main.world.resources[r].name.capitalize()
+		resbar.add_child(e)
+		var bg := image("res_bg.png", Vector2.ZERO, e)
+		bg.mouse_filter = Control.MOUSE_FILTER_PASS
+		var icon := TextureRect.new()
+		icon.texture = main.ui.atlas_icon(main.world.resources[r].icon)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.size = Vector2(24, 24)
+		icon.position = Vector2(12, 12)
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		e.add_child(icon)
+		var amount := label("", "LinLibertineBI", 16)
+		amount.position = Vector2(0, 42)
+		amount.size = Vector2(49, 20)
+		amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		e.add_child(amount)
+		var cost_bg := image("res_extra_bg.png", Vector2(0, 66), e)
+		var cost := label("", "LinLibertineBI", 15)
+		cost.position = Vector2(0, 66)
+		cost.size = Vector2(49, 20)
+		cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		e.add_child(cost)
+		entries[r] = [e, amount, cost, cost_bg]
+	shown_resources = list
+
+
+## The amounts (from the ship while the warehouse is built from it), costs while placing.
+func update() -> void:
+	var list := _resources_now()
+	if list != shown_resources:
+		_rebuild_entries(list)
+	var ui = main.ui
+	gold_label.text = str(ui._have("1"))
+	if ui.construction.has("1"):
+		balance_label.text = "-%d" % int(ui.construction["1"])
+		balance_label.add_theme_color_override("font_color",
+				Color8(170, 20, 10) if ui._have("1") < int(ui.construction["1"]) else BROWN)
+	else:
+		balance_label.text = "%+d" % balance()
+		balance_label.add_theme_color_override("font_color", BROWN)
+	for r in entries:
+		var e: Array = entries[r]
+		var have: int = ui._have(r)
+		e[1].text = str(have)
+		var costs: bool = ui.construction.has(r)
+		e[2].visible = costs
+		e[3].visible = costs
+		if costs:
+			e[2].text = "-%d" % int(ui.construction[r])
+			e[2].add_theme_color_override("font_color",
+					Color8(170, 20, 10) if have < int(ui.construction[r]) else BROWN)
+	city_people.text = str(main.sim.inhabitants())
+	city.visible = main.sim.warehouse() != null
+	speed_text.text = "" if main.tick_rate == 16 else ("||" if main.tick_rate == 0 else "%sx" % str(snappedf(main.tick_rate / 16.0, 0.01)))
+
+
+## Settlement.balance: taxes of the last round minus the running costs.
+func balance() -> int:
+	var b := 0
+	for building in main.sim.buildings:
+		b += int(building.get("last_tax", 0)) - int(main.sim.data(building).running_cost)
+	return b
+
+
+# --- settlement name and inhabitants (CityInfo) ----------------------------------------------
+
+func _build_city() -> void:
+	city = Control.new()
+	city.size = Vector2(252, 40)
+	city.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(city)
+	var x := 0.0
+	image("cityinfo_left.png", Vector2(x, 10), city)
+	x += 6
+	for i in 24:  # TilingHBox amount 24
+		image("cityinfo_fill.png", Vector2(x, 10), city)
+		x += 10
+	image("cityinfo_right.png", Vector2(x, 10), city)
+	var emblem := image("settlement_emblem.png", Vector2(2, -4), city)
+	emblem.mouse_filter = Control.MOUSE_FILTER_PASS
+	emblem.tooltip_text = "Player"
+	var people := image("inhabitants.png", Vector2(180, 4), city)
+	people.mouse_filter = Control.MOUSE_FILTER_PASS
+	people.tooltip_text = "Inhabitants"
+	city_name = label(main.sim.settlement_name, "LinLibertineI", 15)
+	city_name.position = Vector2(45, 12)
+	city.add_child(city_name)
+	city_people = label("", "LinLibertineI", 15)
+	city_people.position = Vector2(206, 12)
+	city_people.size = Vector2(40, 20)
+	city_people.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT  # ' {:>4d}'
+	city.add_child(city_people)
+	_place_city()
+
+
+## CityInfo._update_position: centred between the resource bar and the minimap ring, or
+## centred below the resource bar when there is no room.
+func _place_city() -> void:
+	if city == null:
+		return
+	city_name.text = main.sim.settlement_name
+	var width: float = root.size.x
+	var resbar_w := RES_X + RES_STEP * shown_resources.size()
+	var hud_left: float = width - 230 - MARGIN_RIGHT
+	var blocked: float = city.size.x + (width - hud_left) + 10
+	if blocked < width and width < resbar_w + blocked:
+		city.position = Vector2((width - city.size.x) / 2, RES_Y + 66)
+	else:
+		city.position = Vector2(resbar_w + (width - blocked - resbar_w) / 2, 15)
+
+
+# --- minimap ring and buttons (minimap.xml) ---------------------------------------------------
+
+func _build_mainhud() -> void:
+	mainhud = Control.new()
+	mainhud.size = Vector2(230, 235)
+	mainhud.anchor_left = 1.0
+	mainhud.anchor_right = 1.0
+	mainhud.offset_left = -230 - MARGIN_RIGHT
+	mainhud.offset_right = -MARGIN_RIGHT
+	mainhud.offset_top = MARGIN_TOP
+	mainhud.offset_bottom = MARGIN_TOP + 235
+	mainhud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(mainhud)
+	var ui = main.ui
+	ui.minimap = preload("res://scripts/minimap.gd").new(main)
+	ui.minimap.position = Vector2(24, 44)
+	mainhud.add_child(ui.minimap)
+	image("map_bg.png", Vector2.ZERO, mainhud)
+	var buttons := Control.new()
+	buttons.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mainhud.add_child(buttons)
+	speed_text = label("", "LinLibertineBI", 15)
+	speed_text.position = Vector2(40, 40)
+	buttons.add_child(speed_text)
+	image_button("speed_up", Vector2(55, 23), "Increase game speed (+)", func(_on): main._change_speed(1), buttons)
+	image_button("speed_down", Vector2(20, 55), "Decrease game speed (-)", func(_on): main._change_speed(-1), buttons)
+	image_button("zoom_in", Vector2(120, 25), "Zoom in", func(_on): _zoom(1.25), buttons)
+	image_button("zoom_out", Vector2(152, 55), "Zoom out", func(_on): _zoom(0.8), buttons)
+	var below := Control.new()  # the main buttons under the minimap
+	below.position = Vector2(8, 149)
+	below.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mainhud.add_child(below)
+	image("glass_small.png", Vector2(0, 0), below)
+	image("glass_small.png", Vector2(35, 28), below)
+	image("glass_big.png", Vector2(77, 38), below)
+	image("glass_small.png", Vector2(126, 28), below)
+	image("glass_small.png", Vector2(157, 0), below)
+	var tear := image_button("tear", Vector2(3, 2), "Destroy (X)",
+			func(on): main.start_building("demolish") if on else main.stop_building(), below)
+	tear.toggle_mode = true
+	ui.buttons["demolish"] = tear
+	var logbook := image_button("captainslog", Vector2(39, 32), "Captain's log", func(_on): pass, below)
+	logbook.disabled = true  # not ported yet
+	logbook.modulate = Color(1, 1, 1, 0.5)
+	image_button("build", Vector2(82, 42), "Build menu (B)", func(_on): ui.buildmenu.toggle(), below)
+	var diplomacy := image_button("diplomacy", Vector2(130, 32), "Diplomacy", func(_on): pass, below)
+	diplomacy.disabled = true
+	diplomacy.modulate = Color(1, 1, 1, 0.5)
+	image_button("gamemenu", Vector2(160, 0), "Game menu (Esc)", func(_on): main.pause_menu.open(), below)
+	image_button("rotate_left", Vector2(53, 1), "Rotate map counterclockwise (,)", func(_on): main.rotate_view(1), below)
+	image_button("rotate_right", Vector2(107, 1), "Rotate map clockwise (.)", func(_on): main.rotate_view(-1), below)
+
+
+## The zoom buttons: one step around the middle of the screen.
+func _zoom(factor: float) -> void:
+	main._set_zoom(main.camera.zoom.x * factor, main.get_viewport_rect().size / 2)
+
+
+# --- the tab panel (TabWidget with TabBG) -----------------------------------------------------
+
+## TabWidget: tab buttons at right-(239 + 12):top+(209 + 6), the tab 11 px over their
+## right edge and 52 px higher. TabBG: main_bg_top, n x main_bg_fill, main_bg_bottom.
+func _build_tab_area() -> void:
+	tab_buttons = VBoxContainer.new()
+	tab_buttons.add_theme_constant_override("separation", 3)
+	tab_buttons.anchor_left = 1.0
+	tab_buttons.anchor_right = 1.0
+	tab_buttons.offset_left = -(239 + MARGIN_RIGHT) - 54
+	tab_buttons.offset_right = -(239 + MARGIN_RIGHT)
+	tab_buttons.offset_top = 209 + MARGIN_TOP
+	root.add_child(tab_buttons)
+	panel = PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", _tab_bg())
+	panel.anchor_left = 1.0
+	panel.anchor_right = 1.0
+	panel.offset_left = -(239 + MARGIN_RIGHT) - 11
+	panel.offset_right = panel.offset_left + 251
+	panel.offset_top = 209 + MARGIN_TOP - 52
+	panel.custom_minimum_size = Vector2(251, 60 + 7 * 50 + 88)  # TabBG amount 7
+	panel.visible = false
+	root.add_child(panel)
+	root.move_child(tab_buttons, -1)  # the tab buttons lie over the panel's edge
+
+
+## top + fill + bottom as one texture; the middle tiles (TabBG's 50 px panels).
+func _tab_bg() -> StyleBoxTexture:
+	var top := tex("main_bg_top.png").get_image()
+	var fill := tex("main_bg_fill.png").get_image()
+	var bottom := tex("main_bg_bottom.png").get_image()
+	for img in [top, fill, bottom]:
+		img.decompress()
+		img.convert(Image.FORMAT_RGBA8)
+	var w := top.get_width()
+	var whole := Image.create(w, top.get_height() + fill.get_height() + bottom.get_height(), false, Image.FORMAT_RGBA8)
+	whole.blit_rect(top, Rect2i(Vector2i.ZERO, top.get_size()), Vector2i.ZERO)
+	whole.blit_rect(fill, Rect2i(Vector2i.ZERO, fill.get_size()), Vector2i(0, top.get_height()))
+	whole.blit_rect(bottom, Rect2i(Vector2i.ZERO, bottom.get_size()), Vector2i(0, top.get_height() + fill.get_height()))
+	var sb := StyleBoxTexture.new()
+	sb.texture = ImageTexture.create_from_image(whole)
+	sb.texture_margin_top = top.get_height()
+	sb.texture_margin_bottom = bottom.get_height()
+	sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	sb.content_margin_left = 20
+	sb.content_margin_right = 20
+	sb.content_margin_top = 72
+	sb.content_margin_bottom = 75  # above the ornament of main_bg_bottom
+	return sb
+
+
+## Shows a content control in the panel with these tabs ([icon base, tooltip, active]).
+func show_panel(content: Control, tabs: Array, on_tab: Callable) -> void:
+	for c in panel.get_children():
+		panel.remove_child(c)
+	panel.add_child(content)
+	panel.visible = true
+	for c in tab_buttons.get_children():
+		c.queue_free()
+	for i in tabs.size():
+		var t: Array = tabs[i]
+		var box := Control.new()
+		box.custom_minimum_size = Vector2(50, 52)
+		var bg := TextureRect.new()
+		bg.texture = tex("tab_active_xxl.png" if t[2] else "tab_dark.png")
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(bg)
+		var b := TextureButton.new()
+		b.texture_normal = tex("%s_%s.png" % [t[0], "a" if t[2] else "u"])
+		b.texture_hover = tex("%s_%s.png" % [t[0], "a" if t[2] else "h"])
+		b.custom_minimum_size = Vector2(50, 50)
+		b.focus_mode = Control.FOCUS_NONE
+		b.tooltip_text = t[1]
+		b.pressed.connect(on_tab.bind(i))
+		box.add_child(b)
+		tab_buttons.add_child(box)
+	tab_buttons.visible = true
+
+
+func hide_panel(content: Control) -> void:
+	if content.get_parent() == panel:
+		panel.remove_child(content)
+		panel.visible = false
+		for c in tab_buttons.get_children():
+			c.queue_free()

@@ -67,6 +67,8 @@ var _storage_list = null   # _storages(), rebuilt after buildings change
 var _provided_cache := {}  # kind -> provided(), see there
 var path_cache := {}       # "moves from-id to-id" -> path, cleared by paths_changed()
 var names_used: Array = []
+var settlement_name := ""   # SettlementNameComponent, chosen with the warehouse
+var city_rng := RandomNumberGenerator.new()  # its own stream (ship names stay as they were)
 
 
 func _init(world_data: Dictionary, road_map: Dictionary) -> void:
@@ -82,6 +84,7 @@ func _init(world_data: Dictionary, road_map: Dictionary) -> void:
 	disasters = preload("res://scripts/disasters.gd").new(self, 1)
 	disasters.start()
 	name_rng.seed = 1 + 31
+	city_rng.seed = 1 + 51
 	gold = int(world.start.gold)
 	next_costs = MONTH
 	add_call(_pay_running_costs, MONTH)
@@ -307,6 +310,8 @@ func add_building(b: Dictionary, grown := false, start_inv := {}) -> void:
 	b.built_at = tick
 	buildings.append(b)
 	paths_changed()
+	if b.kind == "warehouse" and settlement_name == "":
+		settlement_name = _city_name()
 	if data(b).path:
 		for c in cells_of(b):
 			path_cells[c] = true
@@ -1090,6 +1095,12 @@ func add_ship(cell: Vector2i, cargo: Dictionary, id := -1, unit_data := {}, unit
 
 
 ## NamedComponent.get_default_name: an unused name, else a used one with a number.
+## NamedComponent.get_default_name: a random name (citynames for_player).
+func _city_name() -> String:
+	var names: Array = world.city_names
+	return names[city_rng.randi_range(0, names.size() - 1)] if not names.is_empty() else "Settlement"
+
+
 func _ship_name() -> String:
 	var names: Array = world.ship_names
 	var free := names.filter(func(n): return not n in names_used)
@@ -1265,6 +1276,7 @@ func save_state() -> Dictionary:
 				"inv": sh.inv, "target": _v(sh.target) if sh.has("target") else null,
 				"unit": sh.unit, "name": sh.name}),
 		"name_rng": str(name_rng.state),
+		"settlement_name": settlement_name, "city_rng": str(city_rng.state),
 		"trader": trader.save_state(),
 		"animals": animals.save_state(),
 		"disasters": disasters.save_state(),
@@ -1356,6 +1368,11 @@ func finish_load(d: Dictionary, by_id: Dictionary) -> void:
 			move_ship(ship, _p(ss.target))
 	if d.has("name_rng"):
 		name_rng.state = int(d.name_rng)
+	if d.has("city_rng"):
+		city_rng.state = int(d.city_rng)
+	settlement_name = str(d.get("settlement_name", ""))
+	if settlement_name == "" and warehouse() != null:  # a save from before the names
+		settlement_name = _city_name()
 	animals.load_state(d.get("animals", []))
 	disasters.load_state(d.get("disasters", {}), by_id)
 	if d.has("trader"):

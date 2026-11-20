@@ -8,9 +8,9 @@ var main: Main  # the view this belongs to
 const TRANSFER_STEP := 10  # goods per click between ship and warehouse
 var buttons := {}
 var buildmenu  # buildmenu.gd
+var hud  # hud.gd: resource bar, city info, minimap ring, parchment panel
 var found_button: Button
 var minimap: Control
-var right_column: VBoxContainer
 var lines_box: VBoxContainer
 var trade_box: VBoxContainer
 var shipyard_box: VBoxContainer
@@ -20,12 +20,9 @@ var shipyard_needs: Label  # [good menu, buy/sell button, limit slider, amount l
 var trade_hint: Label
 var trade_totals: Label
 var line_rows: Array = []   # [state label, progress bar, pause button] per line
-var cost_labels := {}       # resource -> label under its amount
 var construction := {}      # costs shown while placing
 var construction_ship = null  # the ship the warehouse is built from
-var hud_labels := {}
-var speed_label: Label
-var info_panel: PanelContainer
+var info_panel: VBoxContainer
 var info_label: RichTextLabel
 var info_timer := 0.0
 var tax_box: VBoxContainer
@@ -54,58 +51,21 @@ func add_toolbar() -> void:
 	var layer := CanvasLayer.new()
 	main.add_child(layer)
 	ui_layer = layer
-	# top left: the messages
-	var column := VBoxContainer.new()
-	column.position = Vector2(12, 12)
-	column.add_theme_constant_override("separation", 12)
-	layer.add_child(column)
-	# top right: the top bar, the minimap, its buttons, the build menu
-	right_column = VBoxContainer.new()
-	right_column.anchor_left = 1.0
-	right_column.anchor_right = 1.0
-	right_column.offset_left = -12
-	right_column.offset_right = -12
-	right_column.offset_top = 12
-	right_column.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	right_column.add_theme_constant_override("separation", 8)
-	layer.add_child(right_column)
-	add_hud(right_column)
-	add_minimap(right_column)
-	# the buttons under the minimap, as in UH's minimap.xml (no logbook, no diplomacy yet)
-	var row_panel := PanelContainer.new()
-	row_panel.size_flags_horizontal = Control.SIZE_SHRINK_END
-	right_column.add_child(row_panel)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 4)
-	row_panel.add_child(row)
-	var demolish := hud_button("tear", "Destroy (X)", func(on): main.start_building("demolish") if on else main.stop_building())
-	demolish.toggle_mode = true
-	buttons["demolish"] = demolish
-	row.add_child(demolish)
-	row.add_child(hud_button("rotate_left", "Rotate map counterclockwise (,)\nSide mouse buttons too; while placing they turn the building",
-			func(_on): main.rotate_view(1)))
-	row.add_child(hud_button("build", "Build menu (B)", func(_on): buildmenu.toggle()))
-	row.add_child(hud_button("rotate_right", "Rotate map clockwise (.)", func(_on): main.rotate_view(-1)))
-	row.add_child(hud_button("gamemenu", "Game menu (Esc)", func(_on): main.pause_menu.open()))
+	hud = preload("res://scripts/hud.gd").new(main)
 	buildmenu = preload("res://scripts/buildmenu.gd").new(main)
-	buildmenu.build(right_column)
+	buildmenu.build()
 	add_info_panel(layer)
+	hud.build(layer)
+	# MessageWidget: the icons at the left, vertically centred, the texts beside them
 	message_box = VBoxContainer.new()
 	message_box.add_theme_constant_override("separation", 6)
-	column.add_child(message_box)
+	message_box.anchor_top = 0.5
+	message_box.anchor_bottom = 0.5
+	message_box.offset_left = 5
+	message_box.offset_top = -125
+	message_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.root.add_child(message_box)
 	update_toolbar()
-
-
-## An ImageButton of UH's HUD (icons/widgets/minimap/<name>, _h on hover).
-func hud_button(name: String, tip: String, action: Callable) -> TextureButton:
-	var b := TextureButton.new()
-	b.texture_normal = load("res://gen/gui/%s.png" % name)
-	b.texture_hover = load("res://gen/gui/%s_h.png" % name)
-	b.texture_pressed = b.texture_hover
-	b.tooltip_text = tip
-	b.focus_mode = Control.FOCUS_NONE
-	b.pressed.connect(func(): action.call(b.button_pressed))
-	return b
 
 
 ## The build menu follows the settlement and the player's tier.
@@ -127,83 +87,12 @@ func cost_text(costs: Dictionary) -> String:
 
 
 ## Top right under the top bar, as UH's minimap.
-func add_minimap(column: VBoxContainer) -> void:
-	var panel := PanelContainer.new()
-	panel.size_flags_horizontal = Control.SIZE_SHRINK_END
-	column.add_child(panel)
-	minimap = preload("res://scripts/minimap.gd").new(main)
-	panel.add_child(minimap)
-
-
-func add_hud(column: VBoxContainer) -> void:
-	var panel := PanelContainer.new()
-	panel.size_flags_horizontal = Control.SIZE_SHRINK_END
-	column.add_child(panel)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	panel.add_child(row)
-	for r in ["1", "4", "5", "6", "7", "3"]:
-		var icon := TextureRect.new()
-		icon.texture = atlas_icon(main.world.resources[r].icon)
-		icon.tooltip_text = main.world.resources[r].name.capitalize()
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-		row.add_child(icon)
-		# the amount, under it the building costs while placing (construction mode)
-		var amounts := VBoxContainer.new()
-		amounts.add_theme_constant_override("separation", 0)
-		row.add_child(amounts)
-		var label := Label.new()
-		label.custom_minimum_size = Vector2(52 if r == "1" else 26, 0)
-		amounts.add_child(label)
-		hud_labels[r] = label
-		var cost := Label.new()
-		cost.add_theme_font_size_override("font_size", 13)
-		cost.visible = false
-		amounts.add_child(cost)
-		cost_labels[r] = cost
-	var people := TextureRect.new()
-	people.texture = atlas_icon(main.world.icons.inhabitants)
-	people.tooltip_text = "Inhabitants"
-	people.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	people.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	people.custom_minimum_size = Vector2(32, 32)
-	row.add_child(people)
-	var count := Label.new()
-	count.custom_minimum_size = Vector2(26, 0)
-	row.add_child(count)
-	hud_labels["people"] = count
-	speed_label = Label.new()
-	speed_label.tooltip_text = "Speed: + and -, pause: P"
-	speed_label.mouse_filter = Control.MOUSE_FILTER_PASS
-	row.add_child(speed_label)
-	update_hud()
-
-
 func update_hud() -> void:
-	_show_amounts()
+	hud.update()
 	if buildmenu != null:
 		buildmenu.refresh()
 	if main.build_type != "":
 		main._update_ghost()
-
-
-## The amounts (from the ship while building the warehouse from it) and the costs.
-func _show_amounts() -> void:
-	if hud_labels.is_empty():
-		return
-	for r in hud_labels:
-		if r == "people":
-			hud_labels[r].text = str(main.sim.inhabitants())
-			continue
-		var have := _have(r)
-		hud_labels[r].text = str(have)
-		var cost: Label = cost_labels[r]
-		cost.visible = construction.has(r)
-		if cost.visible:
-			cost.text = "-%d" % int(construction[r])
-			cost.add_theme_color_override("font_color",
-					Color(1.0, 0.45, 0.4) if have < int(construction[r]) else Color(1, 1, 1, 0.85))
-	speed_label.text = "Paused" if main.tick_rate == 0 else "x%s" % str(snappedf(main.tick_rate / 16.0, 0.01))
 
 
 func _have(r: String) -> int:
@@ -220,7 +109,7 @@ func set_construction(costs: Dictionary, ship = null) -> void:
 		return
 	construction = costs
 	construction_ship = ship
-	_show_amounts()
+	hud.update()
 
 
 func close_construction() -> void:
@@ -228,22 +117,15 @@ func close_construction() -> void:
 
 
 func add_info_panel(layer: CanvasLayer) -> void:
-	info_panel = PanelContainer.new()
-	info_panel.anchor_top = 1.0
-	info_panel.anchor_bottom = 1.0
-	info_panel.offset_left = 12
-	info_panel.offset_top = -200
-	info_panel.offset_right = 332
-	info_panel.offset_bottom = -12
-	info_panel.visible = false
-	layer.add_child(info_panel)
-	var box := VBoxContainer.new()
-	info_panel.add_child(box)
+	# the selection's tab, shown in the HUD's parchment panel (TabWidget)
+	info_panel = VBoxContainer.new()
+	info_panel.custom_minimum_size = Vector2(211, 0)
+	var box: VBoxContainer = info_panel
 	info_label = RichTextLabel.new()
 	info_label.bbcode_enabled = true
 	info_label.fit_content = true
 	info_label.scroll_active = false
-	info_label.custom_minimum_size = Vector2(300, 0)
+	info_label.custom_minimum_size = Vector2(211, 0)
 	box.add_child(info_label)
 	# ShipOverviewTab found_settlement: the big button that starts the warehouse tool
 	found_button = Button.new()
@@ -270,7 +152,7 @@ func add_info_panel(layer: CanvasLayer) -> void:
 		tax_box.add_child(row)
 		var name := Label.new()
 		name.text = "Tax, %s" % main.world.tier_names[level].to_lower()
-		name.custom_minimum_size = Vector2(150, 0)
+		name.custom_minimum_size = Vector2(100, 0)
 		row.add_child(name)
 		for step in [-1, 1]:
 			var b := Button.new()
@@ -309,7 +191,7 @@ func add_trade_box(box: VBoxContainer) -> void:
 		var pick := OptionButton.new()
 		pick.focus_mode = Control.FOCUS_NONE
 		pick.fit_to_longest_item = false
-		pick.custom_minimum_size = Vector2(110, 0)
+		pick.custom_minimum_size = Vector2(150, 0)
 		pick.add_item("—")
 		pick.set_item_metadata(0, "")
 		for r in goods:
@@ -324,9 +206,11 @@ func add_trade_box(box: VBoxContainer) -> void:
 		mode.focus_mode = Control.FOCUS_NONE
 		mode.custom_minimum_size = Vector2(44, 0)
 		row.add_child(mode)
+		row = HBoxContainer.new()  # the limit on a second line (the panel is 211 px wide)
+		trade_box.add_child(row)
 		var slider := HSlider.new()
 		slider.focus_mode = Control.FOCUS_NONE
-		slider.custom_minimum_size = Vector2(80, 0)
+		slider.custom_minimum_size = Vector2(160, 0)
 		slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		slider.min_value = 0
 		slider.step = 1
@@ -350,7 +234,7 @@ func add_trade_box(box: VBoxContainer) -> void:
 		trade_rows.append([pick, mode, slider, amount])
 	trade_hint = Label.new()
 	trade_hint.autowrap_mode = TextServer.AUTOWRAP_WORD
-	trade_hint.custom_minimum_size = Vector2(300, 0)
+	trade_hint.custom_minimum_size = Vector2(211, 0)
 	trade_hint.add_theme_font_size_override("font_size", 13)
 	trade_hint.text = "Pick a good, set buy or sell with the button, then the amount with the slider."
 	trade_box.add_child(trade_hint)
@@ -394,7 +278,7 @@ func show_shipyard(o: Dictionary) -> void:
 			shipyard_needs = Label.new()
 			shipyard_needs.add_theme_font_size_override("font_size", 13)
 			shipyard_needs.autowrap_mode = TextServer.AUTOWRAP_WORD
-			shipyard_needs.custom_minimum_size = Vector2(300, 0)
+			shipyard_needs.custom_minimum_size = Vector2(211, 0)
 			shipyard_box.add_child(shipyard_needs)
 		var queue: Array = o.get("queue", [])
 		for i in queue.size():
@@ -471,10 +355,12 @@ func select(o) -> void:
 	main.selected = o
 	main.ring_layer.queue_redraw()
 	main.show_range(o)
-	info_panel.visible = o != null
 	if o != null:
 		buildmenu.close()  # IngameGui.show_menu: the selection's tabs take the place
+		hud.show_panel(info_panel, [], func(_i): pass)
 		show_info()
+	else:
+		hud.hide_panel(info_panel)
 
 
 func res_line(r: String, have: int, limit: int) -> String:
@@ -570,8 +456,10 @@ func show_lines(o: Dictionary) -> void:
 				row.add_child(arrow)
 			for r in line.produces:
 				_res_icon(row, r, int(line.produces[r]))
+			row = HBoxContainer.new()  # progress, state and pause on a second line (211 px panel)
+			lines_box.add_child(row)
 			var progress := ProgressBar.new()
-			progress.custom_minimum_size = Vector2(70, 10)
+			progress.custom_minimum_size = Vector2(60, 10)
 			progress.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			progress.show_percentage = false
 			progress.max_value = 1.0
@@ -618,7 +506,7 @@ func _res_icon(row: HBoxContainer, r: String, amount: int) -> void:
 
 func fit_info_panel() -> void:
 	await main.get_tree().process_frame  # freed rows are gone, new ones measured
-	info_panel.offset_top = info_panel.offset_bottom - info_panel.get_combined_minimum_size().y
+	hud.panel.reset_size()
 
 
 func show_ship(ship: Dictionary) -> void:
@@ -654,13 +542,12 @@ func show_ship(ship: Dictionary) -> void:
 			head.text = "Ship / warehouse"
 			cargo_box.add_child(head)
 		for r in goods:
-			var row := HBoxContainer.new()
-			cargo_box.add_child(row)
 			var label := Label.new()
-			label.custom_minimum_size = Vector2(170, 0)
-			row.add_child(label)
+			cargo_box.add_child(label)
 			cargo_labels[r] = label
+			var row := HBoxContainer.new()
 			if docked:
+				cargo_box.add_child(row)
 				for step in [-TRANSFER_STEP, TRANSFER_STEP]:
 					var b := Button.new()
 					b.text = "Load %d" % TRANSFER_STEP if step < 0 else "Unload %d" % TRANSFER_STEP
@@ -728,13 +615,12 @@ func add_message(id: String, point = null, values := {}) -> void:
 		icon.tooltip_text = "Show"
 		icon.pressed.connect(func(): main.camera.position = main.to_screen(Vector2(point)))
 	row.add_child(icon)
-	var label := Label.new()
-	label.text = text
-	label.add_theme_color_override("font_outline_color", Color.BLACK)
-	label.add_theme_constant_override("outline_size", 5)
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD
-	label.custom_minimum_size = Vector2(360, 0)
-	row.add_child(label)
+	var box := PanelContainer.new()  # textbox.py, font tooltip
+	box.add_theme_stylebox_override("panel", hud.textbox_style())
+	box.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	var label: Label = hud.label(text, "LinLibertine", 17, hud.TOOLTIP_BROWN)
+	box.add_child(label)
+	row.add_child(box)
 	message_box.add_child(row)
 	messages_shown.append([row, now + int(float(m.visible) * 1000)])
 	while messages_shown.size() > MAX_MESSAGES:
