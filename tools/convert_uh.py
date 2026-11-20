@@ -495,9 +495,14 @@ def main():
 	kind_of = {building_ids[b['id'].removeprefix('BUILDINGS.')]: k for k, b in buildings.items()}
 	for b in buildings.values():
 		b['related'] = []
-	for owner, related in re.findall(r'INSERT INTO "related_buildings" VALUES\(\s*(\d+),\s*(\d+),', game):
+		b['related_menu'] = []  # BuildRelatedTab: show_in_menu = 1
+		b['bid'] = building_ids[b['id'].removeprefix('BUILDINGS.')]
+	for owner, related, menu in re.findall(
+			r'INSERT INTO "related_buildings" VALUES\(\s*(\d+),\s*(\d+),\s*(\d)', game):
 		if int(owner) in kind_of and int(related) in kind_of:
 			buildings[kind_of[int(owner)]]['related'].append(kind_of[int(related)])
+			if menu == '1':
+				buildings[kind_of[int(owner)]]['related_menu'].append(kind_of[int(related)])
 
 	# the build menu (horizons/gui/tabs/buildtabs.py, build_menu_per_tier.yaml): one tab per
 	# tier, rows of a headline and up to four buildings; only ported buildings (and the
@@ -534,6 +539,11 @@ def main():
 		for state in 'uah':
 			shutil.copyfile(uh / f'content/gui/icons/tabwidget/buildmenu/tier/{entry["icon"]}_{state}.png',
 			                gui / f'{entry["icon"]}_{state}.png')
+	for b in buildings.values():  # the related buildings' buttons use the build menu icons too
+		for sub, name in (('', f'{b["bid"]:03d}.png'), ('', f'{b["bid"]:03d}_h.png')):
+			src = uh / 'content/gui/icons/buildmenu' / sub / name
+			if src.exists():
+				shutil.copyfile(src, gui / sub / name)
 	for src in ('images/buttons/buildmenu_button_bg.png', 'images/buttons/buildmenu_button_bg_bw.png',
 	            'icons/widgets/minimap/build.png', 'icons/widgets/minimap/build_h.png',
 	            'icons/widgets/minimap/tear.png', 'icons/widgets/minimap/tear_h.png',

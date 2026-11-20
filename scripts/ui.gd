@@ -375,6 +375,19 @@ func select(o) -> void:
 		_drop_tab()
 
 
+## IngameGui.show_build_related_menu: jump to the related tab; with a single choice start
+## building it at once. False when the selection has no such tab.
+func show_build_related() -> bool:
+	var o = main.selected
+	if o == null or not "BuildRelatedTab" in tab_names:
+		return false
+	_show_tab(tab_names.find("BuildRelatedTab"))
+	var kinds: Array = tabs.related_kinds(o)
+	if kinds.size() == 1:
+		tabs.build_related(kinds[0])
+	return true
+
+
 ## The selection's tab number i (TabWidget.show_tab).
 func _show_tab(i: int) -> void:
 	var o: Dictionary = main.selected

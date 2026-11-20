@@ -1189,7 +1189,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_X:
 				_toggle("demolish")
 			KEY_B:
-				ui.buildmenu.toggle()
+				if not ui.show_build_related():  # the fork: a selected building's related ones first
+					ui.buildmenu.toggle()
 			KEY_R:
 				_toggle("trail")
 			KEY_L:

@@ -12,9 +12,11 @@ const PRODUCTION := ["ProductionOverviewTab", "LumberjackOverviewTab", "SmallPro
 const TIER_TABS := ["MainSquareSailorsTab", "MainSquarePioneersTab", "MainSquareSettlersTab",
 	"MainSquareCitizensTab", "MainSquareMerchantsTab", "MainSquareAristocratsTab"]
 const PORTED := PRODUCTION + ["GenericOverviewTab", "InventoryTab", "AccountTab", "MainSquareOverviewTab",
-	"SettlerOverviewTab", "TradeShipOverviewTab", "TradeTab", "BuySellTab"] + TIER_TABS
+	"SettlerOverviewTab", "TradeShipOverviewTab", "TradeTab", "BuySellTab", "SignalFireOverviewTab",
+	"BuildRelatedTab"] + TIER_TABS
 # TabInterface.icon_path of the tab classes (icons/tabwidget/...)
 const ICONS := {
+	"BuildRelatedTab": "icons/tabwidget/production/related",
 	"InventoryTab": "icons/tabwidget/common/inventory",
 	"AccountTab": "icons/tabwidget/warehouse/account",
 	"MainSquareOverviewTab": "icons/tabwidget/warehouse/account",
@@ -24,6 +26,7 @@ const ICONS := {
 	"BoatbuilderTab": "icons/tabwidget/boatbuilder/fisher",
 }
 const HELP := {
+	"BuildRelatedTab": "Build related buildings", "SignalFireOverviewTab": "Overview",
 	"ProductionOverviewTab": "Production overview", "LumberjackOverviewTab": "Production overview",
 	"SmallProductionOverviewTab": "Production overview", "GenericOverviewTab": "Overview",
 	"InventoryTab": "Settlement inventory", "AccountTab": "Account",
@@ -69,6 +72,9 @@ func tabs_of(o: Dictionary) -> Array:
 				names.append(name)
 	if names.is_empty():
 		names = ["legacy"]
+	# SelectableComponent.initialize: a tab for the related buildings (table related_buildings)
+	if not o.has("ticks") and not main.world.buildings.get(o.kind, {}).get("related_menu", []).is_empty():
+		names.append("BuildRelatedTab")
 	return names
 
 
@@ -98,6 +104,10 @@ func make(o: Dictionary, name: String) -> Control:
 		_ship(o, box)
 	elif name == "TradeTab":
 		_trade(o, box)
+	elif name == "BuildRelatedTab":
+		_related(o, box)
+	elif name == "SignalFireOverviewTab":
+		_signalfire(o, box)
 	elif name == "BuySellTab":
 		_buysell(box)
 	elif name == "SettlerOverviewTab":
@@ -978,3 +988,61 @@ func _buysell(box: Control) -> void:
 			gi.custom_minimum_size = Vector2(20, 20)
 			line.add_child(gi)
 			history.add_child(line))
+
+
+# --- BuildRelatedTab (related_buildings.xml) and SignalFireOverviewTab ------------------------------
+
+## The related buildings the player's tier allows, four per row with the build menu's look.
+func related_kinds(o: Dictionary) -> Array:
+	var list: Array = main.world.buildings[o.kind].related_menu.filter(func(k):
+		return int(main.world.buildings[k].tier) <= main.sim.settler_level)
+	list.sort_custom(func(a, b): return int(main.world.buildings[a].tier) < int(main.world.buildings[b].tier))
+	return list
+
+
+func _related(o: Dictionary, box: Control) -> void:
+	headline("Build related buildings", box)
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 0)
+	box.add_child(grid)
+	for k in related_kinds(o):
+		var d: Dictionary = main.world.buildings[k]
+		var cell := Control.new()
+		cell.custom_minimum_size = Vector2(52, 52)
+		cell.add_child(icon("buildmenu_button_bg.png"))
+		var b := TextureButton.new()
+		b.texture_normal = _tex("%03d.png" % int(d.bid))
+		b.texture_hover = _tex("%03d_h.png" % int(d.bid))
+		b.ignore_texture_size = true
+		b.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+		b.position = Vector2(3, 3)
+		b.size = Vector2(46, 46)
+		b.focus_mode = Control.FOCUS_NONE
+		b.tooltip_text = main.ui.tooltip(str(d.name), str(d.tooltip), main.ui.cost_text(d.costs))
+		b.pressed.connect(func(): build_related(k))
+		cell.add_child(b)
+		grid.add_child(cell)
+
+
+## BuildRelatedTab.build_related: deselect, then the building tool.
+func build_related(kind: String) -> void:
+	main.ui.select(null)
+	main.start_building(kind)
+
+
+func _signalfire(o: Dictionary, box: Control) -> void:
+	headline(main.ui.display_name(o), box)
+	var row := HBoxContainer.new()
+	var image := TextureRect.new()
+	image.texture = main.ui.atlas_icon(main._image(o))
+	image.custom_minimum_size = Vector2(60, 90)
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row.add_child(image)
+	var text := Label.new()
+	text.text = "The signal fire shows the free trader how to reach your settlement in case you want to buy or sell goods."
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.custom_minimum_size = Vector2(145, 0)
+	row.add_child(text)
+	box.add_child(row)
