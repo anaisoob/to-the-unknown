@@ -31,8 +31,9 @@ in the fork's own design is written down here instead of being changed in the po
 ## Combat
 
 - The health bars of the frigate and the pirate ship stand far above their masts
-  (FightingShip.health_bar_y -190, fitted to old, taller images). Only the huker's bar
-  is fitted to its HD images (unit_health_bar_y).
+  (fixed FightingShip.health_bar_y -190; not compared with the FIFE game yet). Only the
+  huker's bar is fitted to its images (unit_health_bar_y); the same fit for all ships
+  would put every bar just above the masts.
 - The port has no sound yet: cannon shots, hits, splashes, sinking and the alarm bell
   of the fork are missing.
 
