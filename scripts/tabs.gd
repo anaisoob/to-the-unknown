@@ -14,7 +14,7 @@ const TIER_TABS := ["MainSquareSailorsTab", "MainSquarePioneersTab", "MainSquare
 const PORTED := PRODUCTION + ["GenericOverviewTab", "InventoryTab", "AccountTab", "MainSquareOverviewTab",
 	"SettlerOverviewTab", "TradeShipOverviewTab", "TradeTab", "BuySellTab", "SignalFireOverviewTab",
 	"BuildRelatedTab", "BoatbuilderTab", "BoatbuilderTradeTab", "BoatbuilderWar2Tab",
-	"BoatbuilderFisherTab", "BoatbuilderWar1Tab", "FightingShipOverviewTab", "EnemyShipOverviewTab"] + TIER_TABS
+	"BoatbuilderFisherTab", "BoatbuilderWar1Tab", "FightingShipOverviewTab", "EnemyShipOverviewTab", "TowerOverviewTab"] + TIER_TABS
 # TabInterface.icon_path of the tab classes (icons/tabwidget/...)
 # BoatbuilderSelectTab classes: the ships they offer (only those ported)
 const SHOWCASES := {
@@ -44,6 +44,7 @@ const HELP := {
 	"MainSquareOverviewTab": "Main square overview", "BuySellTab": "Buy/Sell",
 	"TradeShipOverviewTab": "Ship overview", "TradeTab": "Trade",
 	"FightingShipOverviewTab": "Ship overview", "EnemyShipOverviewTab": "Ship overview",
+	"TowerOverviewTab": "Tower overview",
 }
 
 var main: Main
@@ -117,6 +118,12 @@ func make(o: Dictionary, name: String) -> Control:
 		_production(o, box, name == "SmallProductionOverviewTab")
 	elif name == "GenericOverviewTab":
 		_generic(o, box)
+	elif name == "TowerOverviewTab":  # overview_tower.xml: the settlement's name as headline
+		headline(main.sim.settlement_name, box)
+		var tower_name := Label.new()
+		tower_name.text = "Name: %s" % main.ui.display_name(o)
+		box.add_child(tower_name)
+		_running_costs_row(o, box, false)
 	elif name == "InventoryTab":
 		_inventory(box)
 	elif name in ["AccountTab", "MainSquareOverviewTab"]:

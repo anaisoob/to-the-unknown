@@ -332,6 +332,8 @@ func add_building(b: Dictionary, grown := false, start_inv := {}) -> void:
 		b.health = float(data(b).maxhealth)
 	if b.kind == "warehouse":
 		combat.init_battery(b)
+	if b.kind == "woodentower":
+		combat.init_tower(b)
 	if data(b).settler:
 		_init_settler(b)
 	_check_production(b)
@@ -1375,7 +1377,7 @@ static func _p(a: Array) -> Vector2i:
 	return Vector2i(int(a[0]), int(a[1]))
 
 
-const BUILDING_FIELDS := ["health", "inv", "level", "inhabitants", "last_tax", "extra", "upgrading",
+const BUILDING_FIELDS := ["health", "weapons", "inv", "level", "inhabitants", "last_tax", "extra", "upgrading",
 	"upgrade_at", "next_month", "connected", "queue", "ship_job", "next_job"]
 
 
@@ -1454,6 +1456,8 @@ func restore_building(b: Dictionary, d: Dictionary) -> void:
 			combat.resume_repairs(b)
 	if b.kind == "warehouse":
 		combat.init_battery(b)
+	if b.kind == "woodentower":
+		combat.init_tower(b)
 	_rebuild_lines(b)
 	for i in mini(b.lines.size(), d.lines.size()):
 		var p: Dictionary = b.lines[i]

@@ -43,8 +43,12 @@ in the fork's own design is written down here instead of being changed in the po
 - Each stance of a ship keeps its own return position in the fork (separate stance
   components, set when the ship was built and after its own moves), so after switching
   the stance a ship may sail back to an old place. The port keeps one per ship.
-- The wooden tower (coastal guns) is in the fork's code, but its build menu entry is
-  commented out ("not implemented yet"): only AI players build it. Not ported.
+- The wooden tower is in the fork's code, but its build menu entry is commented out
+  ("not implemented yet"): only AI players build it. The port lets the player build it
+  (user's wish 2026-11-21). In the fork it fires without any smoke (no act_attack for a
+  StationaryWeaponHolder), and its selection range shows 9 tiles while it fires up to
+  15. The cannon foundry (cannons for it and the frigate) is commented out the same way;
+  the player only has the 12 cannons of the start and what the free trader sells.
 - A shot-down building fades away in the fork (a copy of it under the dust); the port
   shows only the dust clouds.
 - The port has no sound yet: cannon shots, hits, splashes, sinking and the alarm bell

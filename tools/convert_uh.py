@@ -82,6 +82,7 @@ BUILDINGS = {
 	'brewery': 'brewery.yaml',
 	'ruin': 'ruinedtent.yaml',
 	'rubble': 'rubble.yaml',
+	'woodentower': 'woodentower.yaml',
 }
 # the storage tent is drawn with its HD re-render (see storagetent.yaml), not the old image
 SET_OVERRIDE = {'storagetent': 'as_storagetent_modern0'}
@@ -616,7 +617,11 @@ def main():
 	gui = out / 'gui'
 	(gui / 'greyscale').mkdir(parents=True, exist_ok=True)
 	kind_of[building_ids['TRAIL']] = 'trail'
-	menu_yaml = yaml.safe_load((objects / 'gui_buildmenu/build_menu_per_tier.yaml').read_text())
+	menu_text = (objects / 'gui_buildmenu/build_menu_per_tier.yaml').read_text()
+	# our port's choice (the user's, 2026-11-21): the player may build the wooden tower too;
+	# in the fork only computer players build it, its menu entry is commented out
+	menu_text = re.sub(r'#(\s*- BUILDINGS\.WOODEN_TOWER)\b.*', r'\1', menu_text)
+	menu_yaml = yaml.safe_load(menu_text)
 	build_menu = []
 	for tab, tabdata in sorted(menu_yaml.items()):
 		if tab == 'meta':

@@ -92,8 +92,10 @@ roads, ruins or the main square); a hit building mends itself (1 % every 2 s, 15
 the last hit), the warehouse never goes below 1 health; a building without health left is
 shot down: dust, and rubble on its tiles for 5 minutes (anything may be built on it); a
 shot-down mine gives its deposit back. Messages: enemy ships firing at the settlement, a
-building shot down, the warehouse silenced. Test: `--nopirate --shiptest --combat=shore`
-(`:SECONDS:down` also shoots the storage tent down).
+building shot down, the warehouse silenced. The wooden tower (pioneers, 500 gold, 12 boards, 3 tools,
+2 cannons; 3000 health) fires its two cannons at enemy warships within 15 tiles: in our
+fork only computer players build it, in the port the player may too (the user's wish). Test: `--nopirate --shiptest --combat=shore`
+(`:SECONDS:down` also shoots the storage tent down), `--nopirate --shiptest --combat=tower`.
 
 Check the simulation without a window: `godot --path . -- --autotest=300` builds a
 lumberjack, a main square with four tents and a fisherman next to the warehouse, connects

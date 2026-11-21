@@ -636,6 +636,70 @@ func _battery_tick(b: Dictionary) -> void:
 	battery_fired.emit(b, dest)
 
 
+# --- the wooden tower (war.Tower, a StationaryWeaponHolder) ------------------------------
+
+## Its cannons are those paid for (Tower.__init__: costs of RES.CANNON), ranges 0..15.
+func init_tower(b: Dictionary) -> void:
+	if not b.has("weapons"):
+		b.weapons = []
+		for i in int(sim.data(b).costs.get(CANNON, 0)):
+			b.weapons.append(0)
+	_tower_loop(b)
+
+
+func _tower_loop(b: Dictionary) -> void:
+	sim.add_call(func():
+		if not b.get("removed", false):
+			_tower_tick(b)
+			_tower_loop(b), TPS)
+
+
+## Tower._stance_tick + StationaryWeaponHolder.try_attack_target, once a second: the
+## nearest enemy warship in range (not trading ships), let go once out of range.
+func _tower_tick(b: Dictionary) -> void:
+	if b.weapons.is_empty():
+		return
+	var centre := _battery_center(b)
+	var reach := int(sim.world.weapons[CANNON].max_range)
+	var target = null
+	for s in all_ships():
+		if s.get("removed", false) or not is_warship(s) or not enemies("player", s.owner):
+			continue
+		var d := pos(s).distance_to(centre)
+		if d <= reach and (target == null or d < pos(target).distance_to(centre)
+				or (d == pos(target).distance_to(centre) and int(s.id) < int(target.id))):
+			target = s
+	if target == null:
+		b.erase("tower_target")
+		return
+	b.tower_target = int(target.id)
+	# fire_all_weapons(dest, rotate=True): the balls aimed pi/60 apart around the tower
+	var n := 0
+	for t in b.weapons:
+		if int(t) <= sim.tick:
+			n += 1
+	if n == 0:
+		return
+	var dest := pos(target)
+	var x := centre.x
+	var y := centre.y
+	var a := (PI / 60) * (-n / 2.0)
+	var c := cos(a)
+	var sn := sin(a)
+	var dx := (dest.x - x) * c - (dest.y - y) * sn + x
+	var dy := (dx - x) * sn + (dest.y - y) * c + y
+	c = cos(PI / 60)
+	sn = sin(PI / 60)
+	var cooldown := int(TPS * float(sim.world.weapons[CANNON].cooldown))
+	for i in b.weapons.size():
+		if int(b.weapons[i]) > sim.tick:
+			continue
+		if _launch(centre, Vector2(dx, dy), 0, reach, "player"):
+			b.weapons[i] = sim.tick + cooldown
+		dx = (dx - x) * c - (dy - y) * sn + x
+		dy = (dx - x) * sn + (dy - y) * c + y
+
+
 ## HealthComponent.deal_damage
 func deal_damage(ship: Dictionary, damage: float) -> void:
 	if ship.get("removed", false) or not ship.has("health"):

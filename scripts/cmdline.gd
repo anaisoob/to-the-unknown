@@ -749,6 +749,20 @@ func combat_test(spec: String) -> void:
 		pirate = c.pirates[0] if not c.pirates.is_empty() else {}
 	if kind == "duel":
 		frigate = main.sim.add_ship(sea_near(huker.cell, 3), {}, -1, {}, "FRIGATE")
+	if kind == "tower":  # after --shiptest: a wooden tower on the coast, a pirate ship near it
+		var wh2 = main.sim.warehouse()
+		main.sim.settler_level = maxi(main.sim.settler_level, 1)  # pioneers: the tower is unlocked
+		main.ui.update_toolbar()
+		main.sim.inventory["4"] = 30  # boards for it
+		var best = null
+		for cell in main.sim.area:
+			if main.can_build("woodentower", cell) and main.ships.ocean_near(cell, Vector2i(2, 2)) and \
+					(best == null or Vector2(cell - wh2.origin).length() > Vector2(best - wh2.origin).length()):
+				best = cell
+		main.sim.pay(main.world.buildings.woodentower.costs)
+		main._place("woodentower", best)
+		print("tower at ", best, " weapons ", main.occupied[best].weapons)
+		pirate = c.add_pirate(sea_near(best, 10))
 	if kind == "shore":  # after --shiptest: a pirate ship off the warehouse shoots at the huker
 		var wh = main.sim.warehouse()
 		var tent_at = nearest_spot("storagetent", wh.origin, 3)
@@ -767,7 +781,7 @@ func combat_test(spec: String) -> void:
 			print("rubble ", main.rubble.map(func(r): return r.origin), " tent removed ", tent.get("removed", false))
 	if kind == "far":  # out of the frigate's stance radius: only an order starts the attack
 		frigate = main.sim.add_ship(sea_near(huker.cell, 3), {}, -1, {}, "FRIGATE")
-	if kind not in ["watch", "shore"]:
+	if kind not in ["watch", "shore", "tower"]:
 		pirate = c.add_pirate(sea_near(huker.cell, 24 if kind == "far" else 14))
 	print("combat ", kind, ": huker ", huker.cell, " frigate ", frigate.cell if frigate != null else null,
 			" pirate ", pirate.get("cell"), " ", pirate.get("name"), " health ", pirate.get("health"))
@@ -779,7 +793,7 @@ func combat_test(spec: String) -> void:
 		main.sim.step()
 		if i % 80 == 79:
 			var line := "  t=%ds" % ((i + 1) / 16)
-			if kind == "shore":
+			if kind in ["shore", "tower"]:
 				for b in main.sim.buildings:
 					if b.has("health") and float(b.health) < float(main.world.buildings[b.kind].maxhealth):
 						line += "  %s %.0f" % [b.kind, float(b.health)]
