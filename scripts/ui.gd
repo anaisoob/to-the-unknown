@@ -697,7 +697,7 @@ func add_message(id: String, point = null, values := {}) -> void:
 	for k in values:
 		text = text.replace("{%s}" % k, str(values[k]))
 	if main.logbook != null:
-		main.logbook.note_message(text)  # the logbook's game message history
+		main.logbook.note_message(text, id)  # the logbook's game message history
 	var row := HBoxContainer.new()
 	var icon := TextureButton.new()
 	icon.texture_normal = main._tex(m.icon)

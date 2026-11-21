@@ -12,6 +12,7 @@ const Cmdline := preload("res://scripts/cmdline.gd")
 const Deposits := preload("res://scripts/deposits.gd")
 const BuildHints := preload("res://scripts/buildhints.gd")
 const PauseMenu := preload("res://scripts/pausemenu.gd")
+const Dialogs := preload("res://scripts/dialogs.gd")
 
 const AUTOSCROLL_WIDTH := 10.0  # VIEW.AUTOSCROLL_WIDTH
 static var pending_load := ""  # set before reloading the scene to load a game
@@ -1401,8 +1402,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				Audio.disable_current_track()
 			KEY_F:
 				_toggle("fisherman")
-			KEY_C:
-				_toggle("pavilion")
+			KEY_C:  # CHAT (the fork's key; the port had it for the pavilion)
+				Dialogs.chat(self, send_chat)
 			KEY_G:
 				_toggle("tree")
 			KEY_X:
@@ -1500,6 +1501,25 @@ func _use_player(args: Dictionary) -> void:
 			player_color_id = int(args.color)
 	var c = player_color()
 	world.player_color = c.rgb
+
+
+## IngameGui.show_change_name_dialog: a settlement or a ship (RenameObject).
+func rename(obj: Dictionary, after := Callable()) -> void:
+	Dialogs.change_name(self, str(obj.name), func(new_name: String):
+		obj.name = new_name
+		if after.is_valid():
+			after.call()
+		hud_dirty = true
+		if ui.hud.city_settlement != null:
+			ui.hud.on_hover_settlement(ui.hud.city_settlement)
+		if selected != null:
+			ui.select(selected))  # the panel shows the new name
+
+
+## Chat: MessageWidget.add_chat ("{player}: {message}"), also in the logbook's chat.
+func send_chat(text: String) -> void:
+	ui.add_message("CHAT", null, {"player": player_name, "message": text})
+	logbook.chat.append("%s: %s" % [player_name, text])
 
 
 ## The colour entry (name, id, rgb) of the player's colour.

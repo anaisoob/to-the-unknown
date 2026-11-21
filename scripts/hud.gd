@@ -331,6 +331,14 @@ func _build_city() -> void:
 	people.tooltip_text = "Inhabitants"
 	city_name = label("", "LinLibertineI", 15)
 	city_name.position = Vector2(45, 12)
+	# CityInfo: a click on the name renames the player's settlement
+	city_name.mouse_filter = Control.MOUSE_FILTER_STOP
+	city_name.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	city_name.tooltip_text = "Click to change the name of your settlement"
+	city_name.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT \
+				and city_settlement != null:
+			main.rename(city_settlement))
 	city.add_child(city_name)
 	city_people = label("", "LinLibertineI", 15)
 	city_people.position = Vector2(206, 12)

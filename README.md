@@ -25,7 +25,7 @@ Controls: arrow keys / WASD, the screen edge (only in full screen: the user's wi
 (or the arrow buttons) to rotate, L the captain's log (F2-F4 its statistics), the
 trail button (or R) to build trails by dragging, the buildings: tent T, main square (build menu),
 build menu B, lumberjack (build menu), fisherman F, hunter's tent (deer, rabbits and foxes live
-in the forests, eat from the trees and have young), pavilion C, trees G (drag an area), demolish X; the
+in the forests, eat from the trees and have young), pavilion (build menu), C chat, trees G (drag an area), demolish X; the
 pioneers' buildings (clay pit on a clay deposit, brickyard, village school, farm,
 pasture, potato field, weaver's hut, sugar cane field, distillery, boat builder: a huker or a frigate per order, from
 its panel) appear in a second toolbar row once the inhabitants are pioneers;

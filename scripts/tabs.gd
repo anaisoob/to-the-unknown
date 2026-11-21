@@ -176,6 +176,18 @@ func headline(text: String, box: Control) -> Label:
 	return h
 
 
+## A headline a click renames (the ship tab's name, the settlement's in its tabs).
+func renamable(h: Label, obj, tip: String) -> void:
+	if obj == null:
+		return
+	h.tooltip_text = tip
+	h.mouse_filter = Control.MOUSE_FILTER_STOP
+	h.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	h.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			main.rename(obj))
+
+
 func icon(path: String, tip := "") -> TextureRect:
 	var t := TextureRect.new()
 	t.texture = _tex(path)
@@ -457,6 +469,7 @@ func _inventory(box: Control) -> void:
 
 func _account(o: Dictionary, box: Control) -> void:
 	var h := headline(_st_name(), box)
+	renamable(h, st, "Click to change the name of your settlement")
 	refreshers.append(func(): h.text = _st_name())
 	var util := Label.new()
 	util.text = "---"  # collector utilization (not computed yet)
@@ -523,7 +536,7 @@ func tax_slider(level: int, box: Control) -> void:
 
 func _settler(o: Dictionary, box: Control) -> void:
 	var h := headline(_st_name(), box)
-	h.tooltip_text = "Settlement name"
+	renamable(h, st, "Click to change the name of your settlement")
 	var image := TextureRect.new()
 	image.custom_minimum_size = Vector2(211, 120)
 	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -884,7 +897,7 @@ func _stances(ship: Dictionary) -> Control:
 
 func _ship(ship: Dictionary, box: Control, fighting := false) -> void:
 	var h := headline(str(ship.name), box)
-	h.tooltip_text = "Ship name"
+	renamable(h, ship, "Click to change the name of this ship")
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 0)
 	var trade := round_button("icons/ship/load-unload_32", "Trade", func(): main.ui._show_tab(1))

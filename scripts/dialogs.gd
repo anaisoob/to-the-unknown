@@ -183,3 +183,49 @@ static func quit_session(parent: Node, title: String, on_choice: Callable) -> vo
 			if choice[1] != "":
 				on_choice.call(choice[1]))
 		row.add_child(b)
+
+
+## A text line with Cancel / OK: on_ok gets the text (Enter is OK).
+static func _text_dialog(parent: Node, title: String, lines: Array, prompt: String, on_ok: Callable) -> LineEdit:
+	var m := modal(parent, title, 420)
+	var box: VBoxContainer = m[1]
+	for l in lines:
+		box.add_child(label(l))
+	box.add_child(label(prompt))
+	var field := LineEdit.new()
+	field.add_theme_font_override("font", font(TEXT_FONT))
+	field.add_theme_font_size_override("font_size", 18)
+	box.add_child(field)
+	var row := _buttons(box)
+	var cancel := entry("Cancel", 20)
+	cancel.pressed.connect(func(): m[0].queue_free())
+	row.add_child(cancel)
+	var ok := entry("OK", 20)
+	var done := func(_t = ""):
+		m[0].queue_free()
+		on_ok.call(field.text)
+	ok.pressed.connect(done)
+	field.text_submitted.connect(done)
+	field.gui_input.connect(func(ev: InputEvent):  # Esc: Cancel (not the game's Esc)
+		if ev is InputEventKey and ev.pressed and ev.keycode == KEY_ESCAPE:
+			field.accept_event()
+			m[0].queue_free())
+	row.add_child(ok)
+	field.grab_focus.call_deferred()
+	return field
+
+
+## ChangeNameDialog: a name made only of spaces (or none) changes nothing.
+static func change_name(parent: Node, old_name: String, on_rename: Callable) -> void:
+	var f := _text_dialog(parent, "Change name", ["Old name: %s" % old_name], "Enter new name:",
+			func(text: String):
+				if text.strip_edges() != "":
+					on_rename.call(text.strip_edges()))
+	f.tooltip_text = "Apply the new name"
+
+
+## ChatDialog (C): the message goes to everybody (only the player in single player).
+static func chat(parent: Node, on_send: Callable) -> void:
+	_text_dialog(parent, "Chat", [], "Enter your message:", func(text: String):
+		if text.strip_edges() != "":
+			on_send.call(text.strip_edges()))

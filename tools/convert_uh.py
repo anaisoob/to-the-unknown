@@ -115,7 +115,7 @@ MESSAGES = ('NEW_WORLD', 'SETTLER_LEVEL_UP', 'SETTLERS_MOVED_OUT', 'NO_MAIN_SQUA
             'AUTOSAVE', 'SAVED_GAME', 'NEW_SHIP', 'BUILDING_ON_FIRE',
             'BUILDING_INFECTED_BY_BLACK_DEATH', 'SHIP_ATTACKED', 'BUILDING_SHELLED',
             'BUILDING_SHOT_DOWN', 'WAREHOUSE_SILENCED', 'NEW_SETTLEMENT', 'MOVE_OUTSIDE_OF_WORLD',
-            'ROUTE_DISABLED')
+            'ROUTE_DISABLED', 'CHAT')
 TIERS = ('TIER.SAILORS', 'TIER.PIONEERS', 'TIER.SETTLERS', 'TIER.CITIZENS')  # ported so far (0..3)
 # nature objects: name -> (yaml file, action used on a new map)
 NATURE = {
@@ -765,7 +765,9 @@ def main():
 	            # the logbook's page arrows (captains_log.xml)
 	            'images/buttons/parrow_left.png', 'images/buttons/parrow_left_h.png',
 	            'images/buttons/parrow_left_bw.png', 'images/buttons/parrow_right.png',
-	            'images/buttons/parrow_right_h.png', 'images/buttons/parrow_right_bw.png'):
+	            'images/buttons/parrow_right_h.png', 'images/buttons/parrow_right_bw.png',
+	            # RenameImageButton (the statistics lists)
+	            'images/background/rename_feather_20.png', 'images/background/rename_feather_20_h.png'):
 		(gui / src).parent.mkdir(parents=True, exist_ok=True)
 		shutil.copyfile(uh / 'content/gui' / src, gui / src)
 	for font in ('LinLibertine.ttf', 'LinLibertineB.ttf', 'LinLibertineBI.ttf', 'LinLibertineC.ttf',

@@ -219,7 +219,9 @@ func _page(items: Array, parent: VBoxContainer) -> void:
 # --- Chat (game messages and chat) --------------------------------------------------------------
 
 ## Every message the player got (MessageWidget active + archive).
-func note_message(text: String) -> void:
+func note_message(text: String, id := "") -> void:
+	if id == "CHAT":
+		return  # those are in the chat list instead
 	messages.append([main.sim.tick if main.sim != null else 0, text])
 	if messages.size() > MAX_MESSAGES:
 		messages.pop_front()
@@ -253,7 +255,7 @@ func _chat() -> void:
 			field.add_theme_font_override("font", Dialogs.font(Dialogs.TEXT_FONT))
 			field.text_submitted.connect(func(text: String):  # _send_chat_message
 				if text.strip_edges() != "":
-					chat.append("%s: %s" % [main.player_name, text.strip_edges()])
+					main.send_chat(text.strip_edges())
 					_show("chat"))
 			col.add_child(field)
 
@@ -328,6 +330,28 @@ func _players(table: GridContainer) -> void:
 		_cell(table, str(v))
 
 
+## A name (a click looks there) with the rename feather (RenameImageButton) after it.
+func _named_cell(table: GridContainer, text: String, look: Callable, obj: Dictionary, tip: String) -> void:
+	var row := HBoxContainer.new()
+	table.add_child(row)
+	var tmp := GridContainer.new()  # _cell adds to a grid; borrow one for the label
+	_cell(tmp, text, "", look)
+	var l: Control = tmp.get_child(0)
+	tmp.remove_child(l)
+	tmp.free()
+	row.add_child(l)
+	var b := TextureButton.new()
+	b.texture_normal = Tabs._tex("images/background/rename_feather_20.png")
+	b.texture_hover = Tabs._tex("images/background/rename_feather_20_h.png")
+	b.tooltip_text = tip
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(func():
+		main.rename(obj, func():
+			if is_open() and _refresh.is_valid():
+				_refresh.call()))
+	row.add_child(b)
+
+
 func _headline_row(table: GridContainer, cols: Array) -> void:
 	for e in cols:
 		var l := Dialogs.label(e[0], 16)
@@ -363,7 +387,7 @@ func _settlements(table: GridContainer) -> void:
 			if w != null:
 				_look(Vector2(w.origin))
 		_cell(table, str(n))
-		_cell(table, str(st.name), "", go)
+		_named_cell(table, str(st.name), go, st, "Click to change the name of your settlement")
 		for v in [people, tc[0], tc[1], tc[0] - tc[1]]:
 			_cell(table, str(v))
 	for v in ["", "Total", total[0], total[1], total[2], total[1] - total[2]]:
@@ -399,7 +423,8 @@ func _ships(table: GridContainer) -> void:
 		var health := "%.1f/%.1f" % [float(ship.get("health", data.get("maxhealth", 0))), float(data.get("maxhealth", 0))]
 		var st := status(ship)
 		_cell(table, str(n))
-		_cell(table, str(ship.name), "", func(): _look(Vector2(main.sim.ship_cell(ship))))
+		_named_cell(table, str(ship.name), func(): _look(Vector2(main.sim.ship_cell(ship))), ship,
+				"Click to change the name of this ship")
 		_cell(table, str(data.name))
 		_cell(table, weapons)
 		_cell(table, health)
