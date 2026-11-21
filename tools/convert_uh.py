@@ -520,6 +520,8 @@ def main():
 	# view decoration (wakes.py, seagulls.py): foam at the bows and behind the sterns, gulls
 	foam = {a: anim_rotations('as_foam0', a, trim=True) for a in actionsets['as_foam0']}
 	seagull = {a: anim_rotations('as_seagull0', a, trim=True) for a in actionsets['as_seagull0']}
+	# Ship._update_buoy: the buoy at the move target, always "as_buoy0+idle+45"
+	buoy = animation(uh, actionsets['as_buoy0']['idle']['45'], packer, trim=True)
 	pirate_ship_names = re.findall(r'INSERT INTO "shipnames" VALUES\(\'([^\']+)\',\s*\d+,\s*1,',
 	                               (uh / 'content/names.sql').read_text())
 	ship_names = re.findall(r'INSERT INTO "shipnames" VALUES\(\'([^\']+)\',\s*1,',
@@ -553,7 +555,7 @@ def main():
 		weights = yaml_action_sets(objects / 'buildings' / yaml_file)
 		if name in SET_OVERRIDE:
 			weights = {SET_OVERRIDE[name]: DEFAULT_WEIGHT}
-		set_id = next(iter(weights))
+		first_set = next(iter(weights))
 		b['weights'] = weights
 		# image sets per tier (Building.update_action_set_level); the first is the one above
 		b['level_weights'] = [weights]
@@ -565,7 +567,9 @@ def main():
 				                           for k, w in data['actionsets'][t].items()})
 			else:
 				b['level_weights'].append(b['level_weights'][-1])
-		all_sets = {k for level in b['level_weights'] for k in level}
+		# sorted: a plain set's order changes from run to run (PYTHONHASHSEED), and with it
+		# the atlas packing
+		all_sets = sorted({k for level in b['level_weights'] for k in level})
 		# BasicBuilding._health_bar_y: just below the top of the image (HD: of what is drawn)
 		b['bar_y'] = {}
 		for set_id in all_sets:
@@ -591,7 +595,7 @@ def main():
 		             if 'work' in actionsets[s] and next(iter(actionsets[s])) != 'work'}
 		# shown while its storage is full (inventory_full -> idle_full), e.g. ripe potatoes
 		b['full'] = {s: anim_rotations(s, 'idle_full') for s in all_sets if 'idle_full' in actionsets[s]}
-		b['rotations'] = {r: a['frames'][0] for r, a in b['sets'][set_id].items()}
+		b['rotations'] = {r: a['frames'][0] for r, a in b['sets'][first_set].items()}
 		overlays = components(data).get('InventoryOverlayComponent', {}).get('overlays', {})
 		b['overlays'] = {  # per image set: resource -> [[amount, image or None], ...]
 			set_name: {str(res[r.removeprefix('RES.')]): [[n, a and rotations(set_name, a)] for n, a in steps]
@@ -842,7 +846,7 @@ def main():
 		'tiers': tiers, 'tier_names': tier_names, 'balance': balance_values, 'icons': gui_icons,
 		'ship': ship, 'ship_units': ship_units, 'ship_names': ship_names, 'pirate_ship_names': pirate_ship_names,
 		'pirate_name': 'Captain Blackbeard',  # World._init: Pirate(..., "Captain Blackbeard")
-		'weapons': weapons, 'combatfx': combatfx, 'foam': foam, 'seagull': seagull,
+		'weapons': weapons, 'combatfx': combatfx, 'foam': foam, 'seagull': seagull, 'buoy': buoy,
 		'player_color': player_color, 'player_colors': player_colors, 'trader': trader,
 		'status': status, 'messages': messages, 'build_menu': build_menu, 'city_names': city_names,
 		'ship_build_distance': 5,  # BUILDINGS.BUILD.MAX_BUILDING_SHIP_DISTANCE

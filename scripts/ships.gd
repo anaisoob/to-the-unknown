@@ -6,10 +6,15 @@ const Main := preload("res://scripts/main.gd")
 var main: Main  # the view this belongs to
 
 var ship_sprites := {}  # ship id -> [ship, sprite, colour mask sprite]
+var buoy: Sprite2D  # Ship._update_buoy: the move target of the selected ship
 
 
 func _init(view: Main) -> void:
 	main = view
+	buoy = Sprite2D.new()
+	buoy.z_index = 1  # FIFE's GenericRenderer draws it over the objects
+	buoy.visible = false
+	main.add_child(buoy)
 
 
 ## The ship a warehouse at origin would be built from (within 5 tiles), or null.
@@ -189,7 +194,27 @@ func update_ships() -> void:
 		mask.modulate.a = 1.0
 	if main.selected != null and main.selected.has("ticks"):
 		main.ring_layer.queue_redraw()  # the selection ring follows the ship
+	update_buoy()
 	main.bar_layer.queue_redraw()  # health bars follow their ships
+
+
+## Ship._update_buoy: while the local player's selected ship sails, a buoy marks where it
+## goes ("as_buoy0+idle+45" in every view rotation, centred on the target tile); it goes
+## when the ship arrives, stops or is deselected.
+func update_buoy() -> void:
+	var ship = main.selected
+	if ship == null or not ship.has("ticks") or ship.get("owner") != "player" or not ship.has("target"):
+		buoy.visible = false
+		return
+	var e: Array = main.frame_at(main.world.buoy, Time.get_ticks_msec())
+	buoy.texture = main._tex(e)
+	buoy.scale = Vector2.ONE * float(e[5])
+	buoy.offset = Vector2.ZERO
+	if e.size() > 6:  # trimmed: the kept part's centre lies off the full image's centre
+		buoy.offset = Vector2(float(e[6]) + float(e[3]) / 2 - float(e[8]) / 2,
+				float(e[7]) + float(e[4]) / 2 - float(e[9]) / 2)
+	buoy.position = main.to_screen(Vector2(ship.target))
+	buoy.visible = true
 
 
 func ship_under_mouse():
