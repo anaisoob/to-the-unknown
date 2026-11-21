@@ -40,8 +40,18 @@ static func open(parent: Node) -> void:
 
 	# --- Sound -------------------------------------------------------------------------
 	sound.add_child(Dialogs.label("Sound", 22))
+	var old_music: float = Audio.volume_music
+	var old_effects: float = Audio.volume_effects
 	var music_slider := _slider(sound, "Music volume:", MUSIC_MAX, Audio.volume_music, 500.0)
 	var effects_slider := _slider(sound, "Effects volume:", EFFECTS_MAX, Audio.volume_effects, 200.0)
+	# heard while dragging (the port's addition): the music at once, the effects from the next one
+	var preview := func(_v): Audio.preview_volume(music_slider.value, effects_slider.value)
+	music_slider.value_changed.connect(preview)
+	effects_slider.value_changed.connect(preview)
+	var restore := func(): Audio.preview_volume(old_music, old_effects)
+	# how loud the effects are now: the ship's bell at gain 1 (a click plays at gain 10, at
+	# full volume whatever the slider)
+	effects_slider.drag_ended.connect(func(_changed): Audio.special("message", 1.0))
 	var enable := _check(sound, "Enable sound:", Audio.play_sounds, "")
 	var mute := _check(sound, "Mute UI sounds:", Audio.mute_ui,
 			"Mute interface hover and click sounds while keeping other sound effects")
@@ -91,7 +101,9 @@ static func open(parent: Node) -> void:
 					layer.queue_free()))
 	row.add_child(defaults)
 	var cancel := Dialogs.entry("Cancel", 20)
-	cancel.pressed.connect(func(): layer.queue_free())
+	cancel.pressed.connect(func():
+		restore.call()  # what was heard while dragging goes back
+		layer.queue_free())
 	row.add_child(cancel)
 	var ok := Dialogs.entry("OK", 20)
 	ok.pressed.connect(func():

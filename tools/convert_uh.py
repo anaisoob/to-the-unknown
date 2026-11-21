@@ -609,15 +609,16 @@ def main():
 		for f in sorted(src.glob('*.ogg')):
 			shutil.copyfile(f, audio / 'voice' / group / f.name)
 	tracks = yaml.safe_load((uh / 'content/audio/music/tracks.yaml').read_text()) or {}
-	(audio / 'tracks.json').write_text(json.dumps({
-		'ingame': sorted(f.name for f in (uh / 'content/audio/music').glob('*.ogg')),
-		'menu': sorted('menu/' + f.name for f in (uh / 'content/audio/music/menu').glob('*.ogg')),
-		'tracks': tracks}, indent=1))
 	game_sql = (uh / 'content/game.sql').read_text()
 	sound_files = {int(i): Path(f).name for i, f in
 	               re.findall(r'^INSERT INTO "sounds" VALUES\(\s*(\d+),\s*\'([^\']+)\'\);', game_sql, re.M)}
 	sounds_special = {t: sound_files[int(i)] for t, i in
 	                  re.findall(r'INSERT INTO "sounds_special" VALUES\(\'(\w+)\',\s*(\d+)\);', game_sql)}
+	(audio / 'tracks.json').write_text(json.dumps({
+		'specials': sounds_special,  # clicks in the menu too, before the world is loaded
+		'ingame': sorted(f.name for f in (uh / 'content/audio/music').glob('*.ogg')),
+		'menu': sorted('menu/' + f.name for f in (uh / 'content/audio/music/menu').glob('*.ogg')),
+		'tracks': tracks}, indent=1))
 	balance = sqlite3.connect(':memory:')
 	balance.executescript((uh / 'content/balance.sql').read_text())
 	start = dict(balance.execute('SELECT resource, amount FROM start_resources').fetchall())

@@ -81,6 +81,7 @@ func _ready() -> void:
 	if f != null:
 		var d: Dictionary = JSON.parse_string(f.get_as_text())
 		tracks = d.get("tracks", {})
+		specials = d.get("specials", {})
 		var ingame: Array = d.get("ingame", [])
 		var menu: Array = d.get("menu", [])
 		# few menu tracks: some in-game ones after them, and those count as played
@@ -245,6 +246,16 @@ func save_settings() -> void:
 	names.sort()
 	cfg.set_value("uh", "DisabledMusic", names)
 	cfg.save(SETTINGS)
+
+
+## While a volume slider is dragged: heard at once, not saved (the port's addition; the
+## fork changes the volume only on OK). Cancel calls it with the old values.
+func preview_volume(new_music: float, new_effects: float) -> void:
+	volume_music = new_music
+	volume_effects = new_effects
+	if _on() and music.playing:
+		_set_music_gain()
+	_log("preview music %.3f (%.1f dB) effects %.3f" % [volume_music, music.volume_db, volume_effects])
 
 
 ## The settings dialog's OK: new values take effect at once (set_volume_*, setup_sound).

@@ -76,7 +76,7 @@ stays black or still for a few seconds), then the game goes on and you can play.
 | `G` | The menu with its theme; a new game: the spoken "new world", clicks and hovers on buttons. |
 | `G -- --autotest=1 --pavilion` | A small town: gulls at the warehouse, the main square, the chapel bell of the pavilion, the lumberjack's axe; scroll away and they fade. |
 | `G -- --nopirate --combat=duel:0` | Cannon shots, hits, splashes, the sinking ship. |
-| `G` then Settings | The sound settings: music and effects volume, enable sound, mute UI sounds; the Music page with a tick per track. Also in the game: Esc, Settings. M: next track, N: never this track again (menu and game). |
+| `G` then Settings | The sound settings: music and effects volume (the music changes while you drag, the ship's bell rings at the new effects volume when you let go, Cancel goes back), enable sound, mute UI sounds; the Music page with a tick per track. Also in the game: Esc, Settings. M: next track, N: never this track again (menu and game). |
 | `UH_AUDIO_LOG=1 G -- ...` | Prints every sound that plays (with its volume). `UH_MUTE=1` silences the game. |
 
 ## Without a window (prints only)
