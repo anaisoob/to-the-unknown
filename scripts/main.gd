@@ -1196,11 +1196,13 @@ func _finish_road() -> void:
 	preview.queue_redraw()
 
 
+## around: the screen point that stays where it is (the cursor for the wheel, the middle
+## of the screen for the zoom buttons, as UH zoom_in/zoom_out without track_cursor).
 func _set_zoom(z: float, around: Vector2) -> void:
-	var before := get_global_mouse_position()
+	var offset := around - get_viewport_rect().size / 2
+	var before := camera.position + offset / camera.zoom
 	camera.zoom = Vector2.ONE * clampf(z, ZOOM_MIN, ZOOM_MAX)
-	# keep the map point under the cursor where it was
-	camera.position += before - (camera.position + (around - get_viewport_rect().size / 2) / camera.zoom)
+	camera.position += before - (camera.position + offset / camera.zoom)
 
 
 ## BuildingTool.on_escape: a building from the menu brings the menu back
