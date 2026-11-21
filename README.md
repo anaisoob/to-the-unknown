@@ -115,7 +115,7 @@ at 25, and come from the left or right of the screen. Volumes are the fork's def
 sound box and music page: music and effects volume, enable sound, mute UI sounds, a tick
 per music track; saved in `user://settings.cfg`; the music volume is heard at once while
 its slider is dragged, the effects volume with the ship's bell when its slider is let go,
-Cancel goes back: the port's addition, the fork changes them only on OK); M plays the next track, N never plays
+enable sound and mute UI sounds act at once too, Cancel goes back: the port's addition, the fork changes them only on OK); M plays the next track, N never plays
 the playing one again (the fork's keys; the main square has no key of its own now). No
 sound without a window, `UH_MUTE=1` silences it, `UH_AUDIO_LOG=1` prints what plays.
 

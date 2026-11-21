@@ -52,9 +52,15 @@ static func open(parent: Node) -> void:
 	# how loud the effects are now: the ship's bell at gain 1 (a click plays at gain 10, at
 	# full volume whatever the slider)
 	effects_slider.drag_ended.connect(func(_changed): Audio.special("message", 1.0))
+	var old_play: bool = Audio.play_sounds
+	var old_mute: bool = Audio.mute_ui
 	var enable := _check(sound, "Enable sound:", Audio.play_sounds, "")
 	var mute := _check(sound, "Mute UI sounds:", Audio.mute_ui,
 			"Mute interface hover and click sounds while keeping other sound effects")
+	# at once, as the volumes (the port's addition)
+	var switch := func(_on): Audio.preview_switches(enable.button_pressed, mute.button_pressed)
+	enable.toggled.connect(switch)
+	mute.toggled.connect(switch)
 
 	# --- Music -------------------------------------------------------------------------
 	var left := VBoxContainer.new()
@@ -103,6 +109,7 @@ static func open(parent: Node) -> void:
 	var cancel := Dialogs.entry("Cancel", 20)
 	cancel.pressed.connect(func():
 		restore.call()  # what was heard while dragging goes back
+		Audio.preview_switches(old_play, old_mute)
 		layer.queue_free())
 	row.add_child(cancel)
 	var ok := Dialogs.entry("OK", 20)

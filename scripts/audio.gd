@@ -258,25 +258,39 @@ func preview_volume(new_music: float, new_effects: float) -> void:
 	_log("preview music %.3f (%.1f dB) effects %.3f" % [volume_music, music.volume_db, volume_effects])
 
 
-## The settings dialog's OK: new values take effect at once (set_volume_*, setup_sound).
-func apply(new_music: float, new_effects: float, new_play: bool, new_mute_ui: bool, new_disabled: Dictionary) -> void:
-	volume_music = new_music
-	volume_effects = new_effects
+## Enable sound and Mute UI sounds while the dialog is open: at once, not saved (the
+## port's addition, like preview_volume). Cancel calls it with the old values.
+func preview_switches(new_play: bool, new_mute_ui: bool) -> void:
 	mute_ui = new_mute_ui
+	_switch_sound(new_play)
+
+
+## setup_sound: switching sound off stops everything, on starts the music again.
+func _switch_sound(new_play: bool) -> void:
 	var was_on := _on()
 	play_sounds = new_play
-	disabled_music = new_disabled
-	save_settings()
-	if was_on and not _on():  # disable_sound: everything stops
+	if was_on and not _on():
 		music.stop()
 		for p in ui_players:
 			p.stop()
 		for m in map_players:
 			m[0].stop()
-		return
-	if not was_on and _on():  # enable_sound: the music starts
+	elif not was_on and _on():
 		current_track = ""
 		play_next_track()
+	_log("sound %s, ui sounds %s" % ["on" if _on() else "off", "muted" if mute_ui else "on"])
+
+
+## The settings dialog's OK: new values take effect at once (set_volume_*, setup_sound).
+func apply(new_music: float, new_effects: float, new_play: bool, new_mute_ui: bool, new_disabled: Dictionary) -> void:
+	volume_music = new_music
+	volume_effects = new_effects
+	mute_ui = new_mute_ui
+	disabled_music = new_disabled
+	var was_on := _on()
+	_switch_sound(new_play)
+	save_settings()
+	if was_on != _on():
 		return
 	_set_music_gain()
 	if current_track != "" and disabled_music.has(current_track):
