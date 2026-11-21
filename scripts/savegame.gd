@@ -95,6 +95,7 @@ func save_game(path: String, message := "QUICKSAVE") -> bool:
 	var data := {
 		"version": SAVE_VERSION, "map": main.world.map, "sim": main.sim.save_state(), "objects": objs,
 		"player": {"name": main.player_name, "color": main.player_color_id},
+		"logbook": main.logbook.save_state(),
 		"roads": main.roads.keys().map(func(p): return [p.x, p.y]),
 		"view": {"rot": main.view_rot, "camera": [main.to_tile(main.camera.position).x, main.to_tile(main.camera.position).y],
 			"zoom": main.camera.zoom.x, "speed": main.pause_menu.speed_before() if main.pause_menu.is_open() else main.tick_rate, "next_id": main.next_id,
@@ -114,6 +115,7 @@ func load_game(path: String) -> void:
 	main.quick = false
 	main.view_rot = int(d.view.rot)
 	main.sim.load_state(d.sim)
+	main.logbook.load_state(d.get("logbook", {}))
 	var by_id := {}
 	for e in d.objects:
 		var o := main._add_object(e.kind, e.set, Vector2i(int(e.origin[0]), int(e.origin[1])), int(e.rot), int(e.id))

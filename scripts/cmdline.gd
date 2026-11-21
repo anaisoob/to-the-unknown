@@ -1054,6 +1054,9 @@ func run_cmdline(args: Dictionary) -> void:
 			_route_watch(main.sim.ships[-1])
 		if args.has("routewindow"):  # previews: its trade route window open
 			preload("res://scripts/routeconfig.gd").open(main, main.sim.ships[-1])
+	if args.has("logbook"):  # --logbook=logbook|statistics|chat[:players|ships|settlements]
+		var lb: PackedStringArray = str(args.logbook).split(":")
+		main.logbook.open(lb[0], lb[1] if lb.size() > 1 else "")
 	if args.has("saveto"):
 		main.saves.save_game(args.saveto)
 	if args.has("report"):

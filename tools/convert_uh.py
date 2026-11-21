@@ -761,7 +761,11 @@ def main():
 	            'images/background/square_120.png',
 	            # the trade route entries (route_entry.xml)
 	            'images/buttons/up_15.png', 'images/buttons/up_15_h.png', 'images/buttons/delete_small.png',
-	            'images/buttons/delete_small_h.png', 'images/buttons/down_15.png', 'images/buttons/down_15_h.png'):
+	            'images/buttons/delete_small_h.png', 'images/buttons/down_15.png', 'images/buttons/down_15_h.png',
+	            # the logbook's page arrows (captains_log.xml)
+	            'images/buttons/parrow_left.png', 'images/buttons/parrow_left_h.png',
+	            'images/buttons/parrow_left_bw.png', 'images/buttons/parrow_right.png',
+	            'images/buttons/parrow_right_h.png', 'images/buttons/parrow_right_bw.png'):
 		(gui / src).parent.mkdir(parents=True, exist_ok=True)
 		shutil.copyfile(uh / 'content/gui' / src, gui / src)
 	for font in ('LinLibertine.ttf', 'LinLibertineB.ttf', 'LinLibertineBI.ttf', 'LinLibertineC.ttf',

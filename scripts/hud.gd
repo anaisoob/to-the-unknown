@@ -396,9 +396,7 @@ func _build_mainhud() -> void:
 			func(on): main.start_building("demolish") if on else main.stop_building(), below)
 	tear.toggle_mode = true
 	ui.buttons["demolish"] = tear
-	var logbook := image_button("captainslog", Vector2(39, 32), "Captain's log", func(_on): pass, below)
-	logbook.disabled = true  # not ported yet
-	logbook.modulate = Color(1, 1, 1, 0.5)
+	image_button("captainslog", Vector2(39, 32), "Captain's log (L)", func(_on): main.logbook.toggle(), below)
 	image_button("build", Vector2(82, 42), "Build menu (B)", func(_on): ui.buildmenu.toggle(), below)
 	var diplomacy := image_button("diplomacy", Vector2(130, 32), "Diplomacy", func(_on): pass, below)
 	diplomacy.disabled = true

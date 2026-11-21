@@ -91,6 +91,7 @@ var quick := false      # previews/tests: the warehouse stands at the start, no 
 var ui: UI
 var ships: Ships
 var saves: SaveGame
+var logbook  # logbook.gd: the captain's log (entries, statistics, message history)
 var cmd: Cmdline
 var deposits: Deposits
 var hints: BuildHints
@@ -135,6 +136,7 @@ func _ready() -> void:
 	ui = UI.new(self)
 	ships = Ships.new(self)
 	saves = SaveGame.new(self)
+	logbook = preload("res://scripts/logbook.gd").new(self)
 	cmd = Cmdline.new(self)
 	deposits = Deposits.new(self)
 	hints = BuildHints.new(self)
@@ -1299,6 +1301,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 			pause_menu.close()
 		return
+	if logbook.is_open():  # the logbook waits too: Esc, L or F2-F4 close or switch it
+		if event is InputEventKey and event.pressed and not event.echo:
+			match event.keycode:
+				KEY_ESCAPE, KEY_L:
+					logbook.close()
+				KEY_F2:
+					logbook.toggle_stats("players")
+				KEY_F3:
+					logbook.toggle_stats("ships")
+				KEY_F4:
+					logbook.toggle_stats("settlements")
+		return
 	if event is InputEventMouseButton:
 		if event.pressed:
 			match event.button_index:
@@ -1398,8 +1412,14 @@ func _unhandled_input(event: InputEvent) -> void:
 					ui.buildmenu.toggle()
 			KEY_R:
 				_toggle("trail")
-			KEY_L:
-				_toggle("lumberjack")
+			KEY_L:  # LOGBOOK (the fork's key; the port had it for the lumberjack)
+				logbook.toggle()
+			KEY_F2:  # PLAYERS_OVERVIEW
+				logbook.toggle_stats("players")
+			KEY_F3:  # SHIPS_OVERVIEW
+				logbook.toggle_stats("ships")
+			KEY_F4:  # SETTLEMENTS_OVERVIEW
+				logbook.toggle_stats("settlements")
 			KEY_P, KEY_SPACE:
 				set_speed(0 if tick_rate > 0 else 16)
 			KEY_PLUS, KEY_EQUAL, KEY_KP_ADD:
