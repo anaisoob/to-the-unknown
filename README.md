@@ -76,6 +76,14 @@ or more, else he flees home and mends; a lost ship is replaced, far from the pla
 On the minimap his ship has the pirate icon. Tests: `--piratewatch=SECS` (what he does,
 every 20 s), `--peace=SECS` (his peace time from now), `--nopirate` (a game without him).
 
+Stances (the frigate's tab, stancewidget.xml): aggressive (attacks within 30 tiles, follows
+up to 25, fires at enemies it passes), hold ground (within 20, follows up to 15), passive
+(only on orders), flee (sails away from enemy warships that come within 20). A ship that
+does not fight (the huker) flees when a ball hits it or falls near it: to the warehouse if
+that lies away from the attacker, else 25 tiles straight away; 30 s after the last shot,
+with no enemy warship near or on its way, it sails on where it was going (a move order
+ends the flight). The huker is faster than a warship, so it gets away.
+
 Check the simulation without a window: `godot --path . -- --autotest=300` builds a
 lumberjack, a main square with four tents and a fisherman next to the warehouse, connects
 them by trails, runs 300 game seconds and prints the stock every minute.

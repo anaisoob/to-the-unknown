@@ -936,11 +936,10 @@ func _walk_step(u: Dictionary, path: Array, i: int, done: Callable, walk_id: int
 		u.seg = null
 		add_call(_walk_step.bind(u, path, i, done, walk_id), int(u.hold_until) - tick)
 		return
-	if i > 0 and u.has("step_check"):  # add_conditional_callback: checked on every tile
+	if i > 0 and u.get("step_check", "") == "attack":  # add_conditional_callback: every tile
 		u.cell = path[i]
 		u.seg = null
-		var check: Callable = u.step_check
-		if check.call():
+		if combat.on_step(u):
 			return  # it took over (the walk was stopped or replaced)
 	if i + 1 >= path.size():
 		u.cell = path[-1]

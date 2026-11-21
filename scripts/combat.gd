@@ -28,6 +28,16 @@ const REPAIR_SHARE := 0.02
 const REPAIR_AFTER := 10
 const PIRATE_REPAIR_SHARE := 0.01
 const ATTACK_MESSAGE_INTERVAL := 60  # Ship._tell_owner_attacked
+# ship.py: a ship that does not fight flees from the nearest hostile warship within
+# FLEE_SIGHT when a ball hits it or falls near it (see Ship.under_fire)
+const FLEE_SIGHT := 25
+const FLEE_DISTANCE := 25
+const FLEE_CHECK := 2
+const FLEE_CALM := 30
+const FLEE_SAFE := 25
+const FLEE_WAREHOUSE_RANGE := 40
+const FLEE_LOOKOUT := 20           # FleeStance.lookout_distance
+const STANCE_NAMES := ["aggressive", "hold_ground", "none", "flee"]  # stancewidget.xml order
 # stances (stancecomponent.py): [stance_radius, move_range]
 const STANCES := {"hold_ground": [5, 15], "aggressive": [15, 25]}
 
@@ -188,17 +198,24 @@ func user_attack(ship: Dictionary, target: Dictionary) -> void:
 
 ## The player orders a move (FightingShip.go): the attack ends.
 func user_move(ship: Dictionary, cell: Vector2i) -> bool:
+	_end_flight(ship, false)  # Ship.go: the player knows better
 	if is_warship(ship):
 		stop_attack(ship)
 		ship.stance_state = "user_move"
 	return sim.move_ship(ship, cell)
 
 
+## MovingWeaponHolder.set_stance: the new stance goes on from the state of the old one.
+func set_stance(ship: Dictionary, stance: String) -> void:
+	if is_warship(ship) and stance in STANCE_NAMES:
+		ship.stance = stance
+
+
 func attack(ship: Dictionary, target: Dictionary) -> void:
-	if is_same(ship.get("attack_target"), target):
+	if int(ship.get("attack_target", -1)) == int(target.id):
 		return  # already its target
 	ship.engaged = false
-	ship.attack_target = target
+	ship.attack_target = int(target.id)  # an id: two ships fighting must not hold each other
 	try_attack_target(ship)
 
 
@@ -210,7 +227,18 @@ func stop_attack(ship: Dictionary) -> void:
 
 
 func is_attacking(ship: Dictionary) -> bool:
-	return ship.get("attack_target") != null
+	return ship.has("attack_target")
+
+
+## The ship it attacks (null: none, or it is gone).
+func target_of(ship: Dictionary):
+	var id := int(ship.get("attack_target", -1))
+	if id < 0:
+		return null
+	for s in all_ships():
+		if int(s.id) == id:
+			return s
+	return null
 
 
 func _alive(ship) -> bool:
@@ -236,7 +264,7 @@ func _distance(ship: Dictionary, target: Dictionary) -> float:
 
 
 func attack_in_range(ship: Dictionary) -> bool:
-	var t = ship.get("attack_target")
+	var t = target_of(ship)
 	if not _alive(t):
 		return false
 	var d := _distance(ship, t)
@@ -244,7 +272,7 @@ func attack_in_range(ship: Dictionary) -> bool:
 
 
 func attack_in_engage_range(ship: Dictionary) -> bool:
-	var t = ship.get("attack_target")
+	var t = target_of(ship)
 	if not _alive(t):
 		return false
 	var d := _distance(ship, t)
@@ -256,11 +284,10 @@ func attack_in_engage_range(ship: Dictionary) -> bool:
 
 ## MovingWeaponHolder.try_attack_target: sail into range, or stop and fire.
 func try_attack_target(ship: Dictionary) -> void:
-	var t = ship.get("attack_target")
-	if t == null:
-		return
-	if not _alive(t):
-		stop_attack(ship)
+	var t = target_of(ship)
+	if t == null or not _alive(t):
+		if ship.has("attack_target"):
+			stop_attack(ship)  # the target is gone
 		return
 	if not attack_in_engage_range(ship):
 		var c := pos(t)
@@ -273,11 +300,7 @@ func try_attack_target(ship: Dictionary) -> void:
 		if not moved:
 			_engage_from_here(ship)
 			return
-		ship.step_check = func() -> bool:  # if the target passes near, attack
-			if attack_in_engage_range(ship):
-				try_attack_target(ship)
-				return true
-			return false
+		ship.step_check = "attack"  # if the target passes near, attack (see on_step)
 		ship.pursuit_id = int(ship.get("pursuit_id", 0)) + 1
 		var pid: int = ship.pursuit_id
 		sim.add_call(func(): _check_pursuit(ship, pid), TPS * PURSUIT_CHECK)
@@ -303,6 +326,15 @@ func try_attack_target(ship: Dictionary) -> void:
 		_schedule_try(ship, TPS)
 
 
+## add_conditional_callback(attack_in_engage_range, try_attack_target): on every tile of
+## the approach (sim._walk_step). True if it took over.
+func on_step(ship: Dictionary) -> bool:
+	if attack_in_engage_range(ship):
+		try_attack_target(ship)
+		return true
+	return false
+
+
 func _engage_from_here(ship: Dictionary) -> void:
 	if attack_in_range(ship):
 		ship.engaged = true
@@ -314,7 +346,7 @@ func _engage_from_here(ship: Dictionary) -> void:
 func _check_pursuit(ship: Dictionary, pid: int) -> void:
 	if ship.get("pursuit_id", 0) != pid or ship.get("removed", false):
 		return
-	var t = ship.get("attack_target")
+	var t = target_of(ship)
 	if not _alive(t) or ship.get("chased_from") == null or ship.seg == null:
 		return
 	if attack_in_engage_range(ship):
@@ -417,6 +449,9 @@ func on_impact(at: Vector2, damage: float, _owner: String) -> void:
 	impact.emit(at, units[0] if not units.is_empty() else null)
 	for i in units.size():
 		deal_damage(units[i], damage * (1.0 if i == 0 else SPLASH_SHARE))
+	for ship in all_ships():  # ships hit, or near where it fell, may flee
+		if not ship.get("removed", false) and pos(ship).distance_to(at) <= NEAR_MISS:
+			under_fire(ship)
 
 
 ## HealthComponent.deal_damage
@@ -452,7 +487,7 @@ func sink(ship: Dictionary) -> void:
 	sim.erase_same(sim.ships, ship)
 	sim.erase_same(pirates, ship)
 	for other in all_ships():
-		if is_same(other.get("attack_target"), ship):
+		if int(other.get("attack_target", -1)) == int(ship.id):
 			stop_attack(other)
 	sunk.emit(ship)
 
@@ -519,6 +554,9 @@ func _stance_tick(ship: Dictionary) -> void:
 				stop_attack(ship)
 				ship.stance_state = "idle"
 		return
+	if ship.stance == "flee":
+		_flee_stance_tick(ship, state)
+		return
 	var sr: int = STANCES[ship.stance][0]
 	var move_range: int = STANCES[ship.stance][1]
 	match state:
@@ -550,6 +588,9 @@ func _stance_tick(ship: Dictionary) -> void:
 				ship.stance_state = "auto_attack"
 			elif sim.ship_cell(ship) == ship.return_position:
 				ship.stance_state = "idle"
+		"flee":  # StanceComponent.act_flee (from the flee stance)
+			sim.stop_ship(ship)
+			ship.stance_state = "idle"
 		"auto_attack":
 			var home := Vector2(ship.return_position)
 			if pos(ship).distance_to(home) > move_range or not is_attacking(ship):
@@ -558,6 +599,157 @@ func _stance_tick(ship: Dictionary) -> void:
 					var r := float(sr)
 					sim.move_ship_to(ship, func(p: Vector2i): return Vector2(p).distance_to(home) <= r)
 				ship.stance_state = "move_back"
+
+
+## FleeStance: move away from enemies that could fire at it, as they come near.
+func _flee_stance_tick(ship: Dictionary, state: String) -> void:
+	match state:
+		"idle":
+			var u = _approaching(ship)
+			if u != null:
+				var c := pos(u)
+				var lo := float(max_range(u) + FLEE_LOOKOUT)
+				var ring := func(p: Vector2i) -> bool:
+					var d := Vector2(p).distance_to(c)
+					return lo <= d and d <= lo + 2
+				if sim.move_ship_to(ship, ring):
+					ship.stance_state = "flee"
+		"flee":
+			if ship.seg == null and ship.action != "move":
+				ship.stance_state = "idle"
+				_flee_stance_tick(ship, "idle")
+		"user_attack":
+			if not is_attacking(ship):
+				ship.stance_state = "idle"
+		"user_move":
+			if ship.seg == null and ship.action != "move":
+				ship.stance_state = "idle"
+		"move_back":
+			sim.stop_ship(ship)
+			ship.stance_state = "idle"
+		"auto_attack":
+			stop_attack(ship)
+			ship.stance_state = "idle"
+
+
+## FleeStance.get_approaching_unit: the enemy within the lookout that can fire soonest.
+func _approaching(ship: Dictionary):
+	var best = null
+	var best_v := INF
+	for u in health_instances(pos(ship), FLEE_LOOKOUT):
+		if enemies(u.owner, ship.owner) and is_warship(u):
+			var v := pos(ship).distance_to(pos(u)) + max_range(u)
+			if v < best_v:
+				best = u
+				best_v = v
+	return best
+
+
+# --- fleeing (Ship.under_fire, ship.py) ------------------------------------------------
+
+func _hostile_warships(ship: Dictionary, radius: float) -> Array:
+	var out := []
+	for s in all_ships():
+		if is_warship(s) and max_range(s) > 0 and enemies(s.owner, ship.owner) \
+				and pos(s).distance_to(pos(ship)) <= radius:
+			out.append(s)
+	return out
+
+
+func _attacker(ship: Dictionary):
+	var best = null
+	for s in _hostile_warships(ship, FLEE_SIGHT):
+		var d := pos(s).distance_to(pos(ship))
+		if best == null or d < pos(best).distance_to(pos(ship)) or (d == pos(best).distance_to(pos(ship)) and int(s.id) < int(best.id)):
+			best = s
+	return best
+
+
+## A ball hit this ship or fell near it: a ship that does not fight flees.
+func under_fire(ship: Dictionary) -> void:
+	if is_warship(ship) or ship.get("owner", "") == "":
+		return
+	if ship.get("flight") != null:
+		ship.flight.shot = sim.tick
+		if ship.seg == null and ship.action != "move":
+			_flee(ship)
+		return
+	if _attacker(ship) == null:
+		return
+	# the way it was on (a move order), taken up after the flight
+	var resume = ship.get("target") if ship.action == "move" else null
+	ship.flight = {"resume": resume, "shot": sim.tick, "id": int(ship.get("flight_id", 0)) + 1}
+	ship.flight_id = ship.flight.id
+	_flee(ship)
+	_schedule_flight_check(ship)
+
+
+func _schedule_flight_check(ship: Dictionary) -> void:
+	var id: int = ship.flight.id
+	sim.add_call(func():
+		if ship.get("flight") != null and int(ship.flight.id) == id and not ship.get("removed", false):
+			_flight_check(ship), TPS * FLEE_CHECK)
+
+
+## To a warehouse of its owner away from the attacker, else straight away from it.
+func _flee(ship: Dictionary) -> void:
+	var attacker = _attacker(ship)
+	if attacker == null:
+		return
+	var here := pos(ship)
+	var there := pos(attacker)
+	var w = sim.warehouse()
+	if w != null and ship.owner == "player":
+		var wc := Vector2(w.origin) + Vector2(sim.size_of(w) - Vector2i.ONE) / 2.0
+		if sqrt(sim.rect_distance2(w.origin, sim.size_of(w), Vector2i(here))) <= FLEE_WAREHOUSE_RANGE \
+				and wc.distance_to(there) > here.distance_to(there) + 3:
+			var r := float(sim.ship_data(ship).radius)
+			var near_warehouse := func(p: Vector2i) -> bool: return Vector2(p).distance_to(wc) <= r
+			if sim.move_ship_to(ship, near_warehouse):
+				return
+	var d := here - there
+	var length := d.length() if d.length() > 0 else 1.0
+	var away := Vector2(py_round(here.x + d.x / length * FLEE_DISTANCE), py_round(here.y + d.y / length * FLEE_DISTANCE))
+	var near_away := func(p: Vector2i) -> bool: return Vector2(p).distance_to(away) <= 3
+	if sim.move_ship_to(ship, near_away):
+		return
+	var ring := func(p: Vector2i) -> bool:
+		var e := Vector2(p).distance_to(there)
+		return FLEE_DISTANCE - 2 <= e and e <= FLEE_DISTANCE + 2
+	sim.move_ship_to(ship, ring)
+
+
+func _flight_check(ship: Dictionary) -> void:
+	var calm: bool = sim.tick - int(ship.flight.shot) > TPS * FLEE_CALM
+	var chased := false
+	for s in _hostile_warships(ship, FLEE_SIGHT):
+		if pos(s).distance_to(pos(ship)) <= FLEE_SAFE or int(s.get("attack_target", -1)) == int(ship.id):
+			chased = true
+	if ((calm and not chased) or _attacker(ship) == null) and _way_back_is_safe(ship):
+		_end_flight(ship, true)
+		return
+	if ship.seg == null and ship.action != "move":
+		_flee(ship)  # the attacker followed it
+	_schedule_flight_check(ship)
+
+
+func _way_back_is_safe(ship: Dictionary) -> bool:
+	var resume = ship.flight.resume
+	if resume == null:
+		return true
+	var t := Vector2(resume)
+	for s in all_ships():
+		if is_warship(s) and max_range(s) > 0 and enemies(s.owner, ship.owner) and pos(s).distance_to(t) <= FLEE_SAFE:
+			return false
+	return true
+
+
+func _end_flight(ship: Dictionary, resume: bool) -> void:
+	var flight = ship.get("flight")
+	ship.flight = null
+	if not resume or flight == null or flight.resume == null:
+		return
+	sim.move_ship(ship, flight.resume)
 
 
 ## LimitedMoveStance.get_target: the nearest enemy within radius of centre (the ship).
@@ -582,10 +774,13 @@ func save_ship(ship: Dictionary) -> Dictionary:
 		d.stance = ship.stance
 		d.stance_state = ship.get("stance_state", "idle")
 		d.return_position = [ship.return_position.x, ship.return_position.y]
-		var t = ship.get("attack_target")
+		var t = target_of(ship)
 		d.attack_target = int(t.id) if _alive(t) else -1
 	if ship.has("look"):
 		d.look = ship.look
+	if ship.get("flight") != null:  # table ship_flight
+		var r = ship.flight.resume
+		d.flight = {"shot_ago": sim.tick - int(ship.flight.shot), "resume": null if r == null else [r.x, r.y]}
 	return d
 
 
@@ -603,6 +798,12 @@ func load_ship(ship: Dictionary, d: Dictionary) -> void:
 		ship.return_position = Vector2i(int(d.return_position[0]), int(d.return_position[1]))
 	if d.has("look"):
 		ship.look = int(d.look)
+	if d.get("flight") != null:
+		var r = d.flight.resume
+		ship.flight_id = int(ship.get("flight_id", 0)) + 1
+		ship.flight = {"shot": sim.tick - int(d.flight.shot_ago), "id": ship.flight_id,
+			"resume": null if r == null else Vector2i(int(r[0]), int(r[1]))}
+		_schedule_flight_check(ship)
 
 
 ## After all ships are there: the targets (WeaponHolder.load_target).

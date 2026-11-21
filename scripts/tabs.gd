@@ -841,6 +841,30 @@ func _weapons(ship: Dictionary) -> Control:
 	return c
 
 
+## StanceWidget (stancewidget.xml): the ship's stance in colour, the others grey.
+const STANCE_HELP := {"aggressive": "Aggressive", "hold_ground": "Hold ground", "none": "Passive", "flee": "Flee"}
+
+
+func _stances(ship: Dictionary) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 0)
+	var buttons := {}
+	for name in main.sim.combat.STANCE_NAMES:
+		var b := TextureButton.new()
+		b.focus_mode = Control.FOCUS_NONE
+		b.tooltip_text = STANCE_HELP[name]
+		b.pressed.connect(func(): main.sim.combat.set_stance(ship, name))
+		row.add_child(b)
+		buttons[name] = b
+	refreshers.append(func():
+		for name in buttons:
+			var tex := _tex("icons/units/stances/%s%s.png" % [name, "" if ship.get("stance") == name else "_gr"])
+			if buttons[name].texture_normal != tex:
+				buttons[name].texture_normal = tex)
+	row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return row
+
+
 func _ship(ship: Dictionary, box: Control, fighting := false) -> void:
 	var h := headline(str(ship.name), box)
 	h.tooltip_text = "Ship name"
@@ -872,11 +896,16 @@ func _ship(ship: Dictionary, box: Control, fighting := false) -> void:
 			if r == main.sim.combat.CANNON:
 				main.sim.combat.equip(ship)
 	box.add_child(slot_row(func(): return _ship_goods(ship), int(data.slots), func(): return int(data.limit), equip))
-	if fighting:
-		box.add_child(_weapons(ship))
 	var load := Label.new()
 	load.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	box.add_child(load)
+	if fighting:  # overview_war_ship.xml: the weapon slot, then the StanceWidget
+		box.add_child(_hr())
+		var bottom := HBoxContainer.new()
+		bottom.add_theme_constant_override("separation", 6)
+		bottom.add_child(_weapons(ship))
+		bottom.add_child(_stances(ship))
+		box.add_child(bottom)
 	var hint := Label.new()
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.custom_minimum_size = Vector2(211, 0)

@@ -713,8 +713,8 @@ func pirate_watch(seconds: int) -> void:
 				var m = sh.get("mission")
 				line += "  pirate %s %s %.0f hp %s%s" % [sh.name, main.sim.ship_cell(sh), float(sh.health),
 						sh.get("pstate", "?"), "" if m == null else " (%s%s)" % [m.state, ", combat" if m.combat else ""]]
-				if sh.get("attack_target") != null:
-					line += " -> " + str(sh.attack_target.name)
+				if main.sim.combat.target_of(sh) != null:
+					line += " -> " + str(main.sim.combat.target_of(sh).name)
 			for sh in main.sim.ships:
 				line += "  %s %s %.0f hp" % [sh.name, main.sim.ship_cell(sh), float(sh.get("health", 0))]
 			print(line)
@@ -766,7 +766,7 @@ func combat_test(spec: String) -> void:
 			for sh in [huker, frigate, pirate]:
 				if sh != null and not sh.is_empty():
 					line += "  %s %s %.1f%s" % [sh.unit, main.sim.ship_cell(sh), float(sh.get("health", 0)),
-							" sunk" if sh.get("removed", false) else (" -> %s" % sh.attack_target.name if sh.get("attack_target") != null else "")]
+							" sunk" if sh.get("removed", false) else (" -> %s" % c.target_of(sh).name if c.target_of(sh) != null else "")]
 			print(line)
 	print("sunk ", sunk, " balls in the air ", c.balls.size())
 	if kind != "far" and frigate != null:

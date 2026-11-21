@@ -648,7 +648,7 @@ def main():
 	            'images/animations/cogs/small',
 	            'images/resbar_stats', 'icons/templates/happiness', 'images/buttons/upgrade', 'icons/ship',
 	            'images/objects/ships/76', 'images/objects/ships/116', 'icons/thumbnails',
-	            'images/buttons/actions/light',
+	            'images/buttons/actions/light', 'icons/units/stances',
 	            'icons/resources/32', 'icons/resources/32/greyscale'):
 		if (uh / 'content/gui' / sub).is_dir():
 			shutil.copytree(uh / 'content/gui' / sub, gui / sub, dirs_exist_ok=True)

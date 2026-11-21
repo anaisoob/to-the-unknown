@@ -211,14 +211,14 @@ func decide(pirate: Dictionary) -> Array:
 			spared.erase(id)
 	var health := _health_share(pirate)
 	var attackers := _warships_near(c.pos(pirate), COMBAT_RANGE).filter(
-			func(s): return is_same(s.get("attack_target"), pirate))
+			func(s): return int(s.get("attack_target", -1)) == int(pirate.id))
 	if not attackers.is_empty():
 		if chases.has(pirate.id):
 			_give_up(pirate, false)
 		if health >= FIGHT_HEALTH and attackers.size() == 1:
 			return ["fight", attackers[0]]
 		return ["flee", null]
-	if not chases.has(pirate.id) and pirate.get("attack_target") != null:
+	if not chases.has(pirate.id) and pirate.has("attack_target"):
 		c.stop_attack(pirate)  # answered an attack that stopped, or a loaded game: let it go
 	if chases.has(pirate.id):
 		var target: Dictionary = chases[pirate.id][0]
@@ -247,10 +247,10 @@ func _act(pirate: Dictionary, action: String, target) -> void:
 	if action == "chase":
 		if not chases.has(pirate.id):
 			chases[pirate.id] = [target, sim.tick]
-		if not is_same(pirate.get("attack_target"), target):
+		if int(pirate.get("attack_target", -1)) != int(target.id):
 			combat().attack(pirate, target)
 	elif action == "fight":
-		if not is_same(pirate.get("attack_target"), target):
+		if int(pirate.get("attack_target", -1)) != int(target.id):
 			combat().attack(pirate, target)
 
 

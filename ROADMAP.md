@@ -40,6 +40,9 @@ in the fork's own design is written down here instead of being changed in the po
 - A pirate ship that sinks the player's only ship before the warehouse is built ends the
   game in effect (no ship, no way to build); only the 10 minutes of peace protect the
   start.
+- Each stance of a ship keeps its own return position in the fork (separate stance
+  components, set when the ship was built and after its own moves), so after switching
+  the stance a ship may sail back to an old place. The port keeps one per ship.
 - The port has no sound yet: cannon shots, hits, splashes, sinking and the alarm bell
   of the fork are missing.
 
