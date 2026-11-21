@@ -1741,16 +1741,48 @@ func _draw_tile(ci: CanvasItem, p: Vector2i, color: Color) -> void:
 
 ## Young trees: they grow (the "work" animation) before a lumberjack can cut them.
 func _plant_trees(a: Vector2i, b: Vector2i) -> void:
-	var costs: Dictionary = world.buildings.tree.costs
 	for p in _rect_cells(a, b):
-		var st = sim.settlement_at(p)
-		if not _tree_ok(p) or not sim.can_afford(costs, 1, st):
-			continue
-		sim.pay(costs, st)
-		var o := _add_object("tree", sim.weighted(view_rng, world.nature.tree.weights), p,
-				45 + view_rng.randi_range(0, 3) * 90)
-		sim.add_building(o)
-		_update_sprite(o)
+		_plant_tree(p)
+
+
+## One young tree, paid by the settlement it stands in (Build with its resource check).
+func _plant_tree(p: Vector2i) -> bool:
+	var costs: Dictionary = world.buildings.tree.costs
+	var st = sim.settlement_at(p)
+	if not _tree_ok(p) or not sim.can_afford(costs, 1, st):
+		return false
+	sim.pay(costs, st)
+	var o := _add_object("tree", sim.weighted(view_rng, world.nature.tree.weights), p,
+			45 + view_rng.randi_range(0, 3) * 90)
+	sim.add_building(o)
+	_update_sprite(o)
+	return true
+
+
+## FieldBuilder.coords_in_range: the free tiles in a building's range (not its own) where
+## a tree may be planted.
+func tree_area_cells(b: Dictionary) -> Array:
+	var out := []
+	var r: int = int(world.buildings[b.kind].radius)
+	var size: Vector2i = sim.size_of(b)
+	for x in range(b.origin.x - r, b.origin.x + size.x + r):
+		for y in range(b.origin.y - r, b.origin.y + size.y + r):
+			var p := Vector2i(x, y)
+			var d2: int = sim.rect_distance2(b.origin, size, p)
+			if d2 > 0 and d2 <= r * r and _tree_ok(p):
+				out.append(p)
+	return out
+
+
+## FieldBuilder.fill_range: a tree on every such tile (each Build pays for itself).
+func fill_tree_area(b: Dictionary) -> int:
+	var n := 0
+	for p in tree_area_cells(b):
+		if _plant_tree(p):
+			n += 1
+	if n > 0:
+		Audio.special("build")
+	return n
 
 
 # --- status icons (UH StatusIconManager) ---------------------------------------------------

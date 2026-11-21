@@ -118,6 +118,8 @@ func make(o: Dictionary, name: String) -> Control:
 	box.add_theme_constant_override("separation", 4)
 	if name in PRODUCTION:
 		_production(o, box, name == "SmallProductionOverviewTab")
+		if name == "LumberjackOverviewTab":
+			_tree_area(o, box)
 	elif name == "GenericOverviewTab":
 		_generic(o, box)
 	elif name == "TowerOverviewTab":  # overview_tower.xml: the settlement's name as headline
@@ -1444,3 +1446,49 @@ func _st_trade() -> Array:
 
 func _tax(level: int) -> float:
 	return float(st.tax[level]) if st != null else 1.0
+
+
+# --- LumberjackOverviewTab: "Fill range with trees" (FieldBuilder) ---------------------------------
+
+func _tree_area(o: Dictionary, box: Control) -> void:
+	var holder := Control.new()
+	holder.custom_minimum_size = Vector2(211, 56)
+	box.add_child(holder)
+	var bg := TextureRect.new()
+	bg.position = Vector2(20, 0)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(bg)
+	var button := TextureButton.new()
+	button.focus_mode = Control.FOCUS_NONE
+	button.ignore_texture_size = true
+	button.stretch_mode = TextureButton.STRETCH_SCALE
+	button.size = Vector2(46, 46)
+	button.position = Vector2(20 + 3, 3)
+	holder.add_child(button)
+	var shown := [""]
+	var costs := func() -> Dictionary:  # FieldBuilder.total_cost
+		var n: int = main.tree_area_cells(o).size()
+		var c := {}
+		for r in main.world.buildings.tree.costs:
+			c[r] = int(main.world.buildings.tree.costs[r]) * n
+		return c
+	var update := func():  # LumberjackOverviewTab.update_data
+		var n: int = main.tree_area_cells(o).size()
+		var ok: bool = n > 0 and main.sim.can_afford(costs.call(), 1, st)
+		var key := "%d %s" % [n, ok]
+		if key == shown[0]:
+			return
+		shown[0] = key
+		bg.texture = _tex("images/buttons/buildmenu_button_bg%s.png" % ("" if ok else "_bw"))
+		var path := "icons/tabwidget/lumberjackcamp/%s" % ("tree_area_build" if ok else "no_area_build")
+		button.texture_normal = _tex(path + "_u.png")
+		button.texture_hover = _tex(path + "_h.png")
+		button.texture_pressed = _tex(path + "_d.png")
+		button.tooltip_text = "Fill range with %d trees" % n
+	button.pressed.connect(func():
+		main.fill_tree_area(o)
+		main.ui.set_construction(costs.call(), null, st))
+	button.mouse_entered.connect(func(): main.ui.set_construction(costs.call(), null, st))
+	button.mouse_exited.connect(func(): main.ui.close_construction())
+	update.call()
+	refreshers.append(update)
