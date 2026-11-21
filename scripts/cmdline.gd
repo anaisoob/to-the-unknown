@@ -1052,10 +1052,14 @@ func run_cmdline(args: Dictionary) -> void:
 		var rot: int = spot[1]
 		var ok := main.can_build(kind, o, rot)
 		if main.ghost:
-			main._set_sprite_image(main.ghost, main.world.buildings[kind].rotations[str(main.image_rotation(rot))])
+			main._set_sprite_image(main.ghost, main._ghost_image(kind, rot))
 			main.ghost.position = main.to_screen(main._middle(kind, o, rot))
 			main.ghost.modulate = main.OK_TINT if ok else main.BAD_TINT
 		main.hints.update(o, rot, ok)
+		if args.has("ghostbuild") and ok:  # --ghostbuild: build it as a click would; the looks
+			var shown: String = main.ghost_set
+			main._place(kind, o, rot, main.ghost_set)
+			print("preview look ", shown, ", built look ", main.occupied[o].set, ", tier ", main.sim.settler_level)
 		main.set_process_unhandled_input(false)
 		main.set_process(false)  # the mouse would move the preview
 	if args.has("profile"):  # --profile=SECS: the slowest scheduler calls (stutter hunting)

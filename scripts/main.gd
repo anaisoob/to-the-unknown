@@ -660,14 +660,14 @@ func _remove_object(o: Dictionary) -> void:
 
 
 ## A building; trees and ambient objects under it go away, as in UH.
-func _place(kind: String, origin: Vector2i, rot := 45) -> void:
+func _place(kind: String, origin: Vector2i, rot := 45, set := "") -> void:
 	var taken := {}  # a mine takes over the deposit's goods (Mine.get_prebuild_data)
 	for cell in _footprint(kind, origin, rot):
 		if occupied.has(cell):
 			if world.buildings[kind].mine_for != null:
 				taken = occupied[cell].inv.duplicate()
 			_remove_object(occupied[cell])
-	var o := _add_object(kind, "", origin, rot)
+	var o := _add_object(kind, set, origin, rot)
 	sim.add_building(o, false, taken)
 	start_sounds(o)
 	area_layer.queue_redraw()
@@ -1012,8 +1012,30 @@ func _origin_under_mouse(kind: String) -> Vector2i:
 	return Vector2i(roundi(t.x), roundi(t.y))
 
 
+## BuildingTool: the preview has the look the building will get (Building.get_initial_level:
+## the player's tier, a settler's house the first; one random set of that tier), and that
+## set goes to the building (buildings_action_set_ids), so the preview is what is built.
+var ghost_set := ""
+
+
+func _build_set(kind: String) -> String:
+	var d: Dictionary = world.buildings[kind]
+	if not d.has("level_weights"):
+		return ""
+	var levels: Array = d.level_weights
+	var level := 0 if d.settler else mini(sim.settler_level, levels.size() - 1)
+	return sim.weighted(view_rng, levels[level])
+
+
+func _ghost_image(kind: String, rot: int) -> Array:
+	var d: Dictionary = world.buildings[kind]
+	if ghost_set != "" and d.sets.has(ghost_set):
+		return d.sets[ghost_set][str(image_rotation(rot))].frames[0]
+	return d.rotations[str(image_rotation(rot))]
+
+
 func _new_ghost(kind: String) -> Sprite2D:
-	var g := _sprite_for(world.buildings[kind].rotations[str(image_rotation(build_rot))])
+	var g := _sprite_for(_ghost_image(kind, build_rot))
 	g.z_index = 1
 	add_child(g)
 	return g
@@ -1028,6 +1050,7 @@ func start_building(kind: String) -> void:
 	for k in ui.buttons:
 		ui.buttons[k].set_pressed_no_signal(k == kind)
 	if kind not in ["trail", "demolish", "tree"]:
+		ghost_set = _build_set(kind)
 		ghost = _new_ghost(kind)
 	hints.start(kind)
 	_update_ghost()
@@ -1095,7 +1118,7 @@ func _move_preview() -> void:
 	var spot := fuzzy_spot(build_type, _origin_under_mouse(build_type))
 	var origin: Vector2i = spot[0]
 	var rot: int = spot[1]
-	_set_sprite_image(ghost, world.buildings[build_type].rotations[str(image_rotation(rot))])
+	_set_sprite_image(ghost, _ghost_image(build_type, rot))
 	ghost.position = to_screen(_middle(build_type, origin, rot))
 	var ok := can_build(build_type, origin, rot)
 	ghost.modulate = OK_TINT if ok else BAD_TINT
@@ -1237,14 +1260,15 @@ func _unhandled_input(event: InputEvent) -> void:
 							if world.buildings[build_type].from_ship:
 								sim.pay_from_ship(ships.building_ship(origin, _size(build_type, rot)),
 										world.buildings[build_type].costs)
-								_place(build_type, origin, rot)
+								_place(build_type, origin, rot, ghost_set)
 								stop_building()
 								ui.update_toolbar()
 								# Settlement founded (ingamegui._on_new_settlement), with its speech
 								ui.add_message("NEW_SETTLEMENT", origin, {"player": PLAYER_NAME})
 							else:
 								sim.pay(world.buildings[build_type].costs)
-								_place(build_type, origin, rot)
+								_place(build_type, origin, rot, ghost_set)
+								ghost_set = _build_set(build_type)  # the next preview: a new look
 								hints.refresh()
 							_update_ghost()
 				MOUSE_BUTTON_RIGHT:
