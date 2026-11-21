@@ -346,11 +346,9 @@ func message(id: String) -> void:
 	if SPEECH.has(id):
 		var dir := "res://gen/audio/voice/%s" % SPEECH[id]
 		var files := []
-		var d := DirAccess.open(dir)
-		if d != null:
-			for f in d.get_files():
-				if f.ends_with(".ogg"):
-					files.append(f)
+		for f in ResourceLoader.list_directory(dir):  # works in an exported game too
+			if f.ends_with(".ogg"):
+				files.append(f)
 		if not files.is_empty():
 			play_ui(files[rng.randi_range(0, files.size() - 1)], 1.0 / volume_effects, "voice/" + SPEECH[id])
 			return

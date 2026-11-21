@@ -90,3 +90,9 @@ Add `--headless --quit-after 5` before `--`, e.g.
 prints the stock every minute. Also `--combat=duel:120` (health every 5 s),
 `--piratewatch=600 --peace=0` (what the pirate does, every 20 s), `--saveto=/path.json`
 (save at the end) and `--combat=watch:60` in a loaded game.
+
+## Builds for other computers
+
+`dist/godot-ttu/tools/export.sh` makes `dist/godot-ttu-export/linux/ToTheUnknown.x86_64`
+and `dist/godot-ttu-export/windows/ToTheUnknown.exe` (each with its `.pck` beside it).
+Try the Windows one on Windows, or with `wine dist/godot-ttu-export/windows/ToTheUnknown.exe`.

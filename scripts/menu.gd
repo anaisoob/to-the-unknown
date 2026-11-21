@@ -104,7 +104,7 @@ func _ready() -> void:
 ## Background: the pictures in order, the last session's first (LatestBackground).
 func _load_backgrounds() -> void:
 	var dir := "res://gen/menu"
-	for f in DirAccess.get_files_at(dir):
+	for f in ResourceLoader.list_directory(dir):  # works in an exported game too
 		if f.begins_with("bg_") and f.ends_with(".png"):
 			backgrounds.append(dir.path_join(f))
 	backgrounds.sort()

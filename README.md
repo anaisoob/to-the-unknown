@@ -131,3 +131,13 @@ lumberjack, a main square with four tents and a fisherman next to the warehouse,
 them by trails, runs 300 game seconds and prints the stock every minute.
 `--shiptest --salt` builds salt ponds on the coast, `--tobacco` a farm, two tobacco fields and a tobacconist, `--tavern` a farm, two sugar fields, a distillery and a tavern, `--iron` storage tents out to the mountain, the mine, charcoal burner, smeltery and toolmaker. `--clay` adds the clay pit and brickyard, `--textile` a farm with two pastures and a
 weaver; headless runs keep going after the test, add `--quit-after 5` before `--`.
+
+## Linux and Windows builds
+
+`tools/export.sh` exports both from Linux into `dist/godot-ttu-export/linux` and
+`dist/godot-ttu-export/windows` (the program and its `.pck`; copy the whole folder). It
+needs the official export templates of Godot 4.7.2: from
+`Godot_v4.7.2-stable_export_templates.tpz` (a zip) only `templates/linux_release.x86_64`
+and `templates/windows_release_x86_64.exe`, put into `external/godot-4.7.2-templates/` of
+the UH checkout. The Windows program keeps Godot's icon (setting our own needs rcedit with
+Wine) and is not signed, so Windows asks once before it runs it.
