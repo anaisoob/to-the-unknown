@@ -216,7 +216,22 @@ func user_move(ship: Dictionary, cell: Vector2i) -> bool:
 	if is_warship(ship):
 		stop_attack(ship)
 		ship.stance_state = "user_move"
-	return sim.move_ship(ship, cell)
+	if sim.move_ship(ship, cell):
+		return true
+	# CommandableComponent.go: else the nearest reachable tile within 1, 2, 3, 4 tiles
+	for r in range(1, 5):
+		var any_sea := false
+		for dx in range(-r, r + 1):
+			for dy in range(-r, r + 1):
+				if dx * dx + dy * dy <= r * r and sim.sea.call(cell + Vector2i(dx, dy)):
+					any_sea = true
+		if not any_sea:
+			continue  # nothing to sail to there: no search over the whole sea
+		var radius := float(r)
+		var near := func(p: Vector2i) -> bool: return Vector2(p - cell).length() <= radius
+		if sim.move_ship_to(ship, near):
+			return true
+	return false
 
 
 ## MovingWeaponHolder.set_stance: the new stance goes on from the state of the old one.

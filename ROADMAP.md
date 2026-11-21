@@ -57,6 +57,14 @@ in the fork's own design is written down here instead of being changed in the po
 - The port's early build keys clash with the fork's hotkeys: T (fork: translucency),
   C (chat), G (grid), L (logbook), F. M was the main square, it is NEXT_TRACK now.
 
+## Map
+
+- Ships may sail only 10 tiles past the outermost islands (MAP.PADDING); 30 more tiles of
+  sea are drawn around that (MAP.BORDER, against the black void) with nothing to tell
+  them apart, so a click there that looks like open sea is refused ("Your crew refuses
+  to leave this map."). The user ran into it 2026-11-21. Ideas: a faint edge line or a
+  darker unusable border.
+
 ## Earlier ideas the user postponed
 
 - Buildings turn to face an adjacent trail by themselves (user idea 2026-11-19).

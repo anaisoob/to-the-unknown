@@ -133,8 +133,9 @@ func _gui_input(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
 			var ship = main.selected
 			if ship != null and ship.has("ticks") and ship.get("owner") == "player":
-				if not main.sim.combat.user_move(ship, minimap_to_world(event.position)):
-					main.ui.add_message("MOVE_INVALID_LOCATION")
+				var cell: Vector2i = minimap_to_world(event.position)
+				if not main.sim.combat.user_move(ship, cell):
+					main.ui.add_message(main.move_failed_message(cell), cell)
 		accept_event()
 	elif event is InputEventMouseMotion and _dragging:
 		_look_at(event.position)

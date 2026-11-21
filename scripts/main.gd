@@ -1250,7 +1250,7 @@ func _unhandled_input(event: InputEvent) -> void:
 							sim.combat.user_attack(selected, enemy)  # AttackingTool: attack what is clicked
 							Audio.play_at("attack_order.ogg")  # the order is heard: a horn call
 						elif not sim.combat.user_move(selected, _tile_under_mouse()):  # sail
-							ui.add_message("MOVE_INVALID_LOCATION")
+							ui.add_message(move_failed_message(_tile_under_mouse()), _tile_under_mouse())
 					else:
 						_cancel_tool()
 		elif event.button_index == MOUSE_BUTTON_LEFT and road_start != null:
@@ -1334,6 +1334,14 @@ const PLAYER_NAME := "Unnamed Traveler"  # settings-template.xml Nickname
 func start_sounds(o: Dictionary, loaded := false) -> void:
 	for f in world.buildings.get(o.kind, {}).get("sounds", []):
 		Audio.add_loop(o.id, f, _middle(o.kind, o.origin, o.rot), loaded)
+
+
+## CommandableComponent.go: outside the world the crew refuses, else the place is unreachable.
+func move_failed_message(cell: Vector2i) -> String:
+	var b: Array = world.bounds
+	if cell.x < int(b[0]) or cell.y < int(b[1]) or cell.x >= int(b[2]) or cell.y >= int(b[3]):
+		return "MOVE_OUTSIDE_OF_WORLD"
+	return "MOVE_INVALID_LOCATION"
 
 
 ## Sound.set_listener: the map point at the screen centre, the screen's right on the map.
