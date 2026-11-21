@@ -81,6 +81,21 @@ static func open(parent: Node) -> void:
 	var count := _steps(game, "Number of autosaves:", 1.0, 30.0, 1.0,
 			float(cfg.get_value("uh", "AutosaveMaxCount", DEFAULT_AUTOSAVE_COUNT)),
 			func(v): return "%d" % int(v))
+	# Miscellaneous: the loading screen's quotes (QuotesType: tips, quotes, mixed)
+	game.add_child(Dialogs.label("Miscellaneous", 22))
+	var ql := Dialogs.label("Choose a quote type:")
+	ql.tooltip_text = "What kind of quote to display while loading a game"
+	ql.mouse_filter = Control.MOUSE_FILTER_PASS
+	game.add_child(ql)
+	var quotes := ItemList.new()
+	for q in ["Gameplay Tips", "Quotes", "Mixed"]:
+		quotes.add_item(q)
+	quotes.auto_height = true
+	quotes.custom_minimum_size = Vector2(200, 0)
+	quotes.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	quotes.focus_mode = Control.FOCUS_NONE
+	quotes.select(clampi(int(cfg.get_value("uh", "QuotesType", 0)), 0, 2))
+	game.add_child(quotes)
 
 	# --- Graphics (only the full screen of the fork's page) ------------------------------
 	graphics.add_child(Dialogs.label("Graphics", 22))
@@ -183,6 +198,10 @@ static func open(parent: Node) -> void:
 		Audio.apply(music_slider.value, effects_slider.value, enable.button_pressed, mute.button_pressed, disabled)
 		save_fullscreen(full.button_pressed)
 		save_autosave(interval.value, count.value)
+		var c2 := ConfigFile.new()
+		c2.load(Audio.SETTINGS)
+		c2.set_value("uh", "QuotesType", quotes.get_selected_items()[0] if quotes.is_anything_selected() else 0)
+		c2.save(Audio.SETTINGS)
 		layer.queue_free())
 
 

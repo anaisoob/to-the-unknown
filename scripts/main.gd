@@ -93,6 +93,7 @@ var ui: UI
 var ships: Ships
 var saves: SaveGame
 var logbook  # logbook.gd: the captain's log (entries, statistics, message history)
+var loading = null  # loading.gd while the game is being made (the player's games only)
 var cmd: Cmdline
 var deposits: Deposits
 var hints: BuildHints
@@ -142,14 +143,19 @@ func _ready() -> void:
 	deposits = Deposits.new(self)
 	hints = BuildHints.new(self)
 	pause_menu = PauseMenu.new(self)
+	get_tree().set_auto_accept_quit(false)  # closing the window asks first (_ask_quit)
 	var text := FileAccess.get_file_as_string("res://gen/world.json")
 	world = JSON.parse_string(text)
+	if OS.get_cmdline_user_args().is_empty():  # a player's game (not a test): the loading screen
+		loading = preload("res://scripts/loading.gd").new(self, world.tier_names.size())
+	await _stage("session_create_world")
 	for i in int(world.pages):  # every page loads when first needed (each map uses only its tiles)
 		pages.append(null)
 	for g in world.constructible:
 		constructible[int(g)] = true
 	var args := cmd.cmdline()
 	_new_game_options(args)
+	await _stage("load_objects")
 	_use_map(args)
 	_use_player(args)
 	if args.has("rot"):
@@ -187,7 +193,9 @@ func _ready() -> void:
 	sim.player_level_changed.connect(_on_player_level)
 	sim.sea = func(p): return sea_cells.has(p)
 
+	await _stage("world_init_water")
 	_add_sea()
+	await _stage("world_load_map")
 	_add_ground()
 	_find_sea()
 	var islands: Array = deposits.find_islands()  # a settlement per island
@@ -199,6 +207,7 @@ func _ready() -> void:
 		depth_shade.z_index = -3  # over the sea images, under the island tiles
 		add_child(depth_shade)
 		depth_shade.setup(self, ground, world.sea)
+	await _stage("world_load_buildings")
 	wakes = preload("res://scripts/wakes.gd").new(self)  # foam on the open sea, under the islands
 	fields = Node2D.new()
 	fields.z_index = -1
@@ -243,9 +252,14 @@ func _ready() -> void:
 	if pending_load != "":
 		var path := pending_load
 		pending_load = ""
+		await _stage("world_load_stuff")
 		saves.load_game(path)
+		await _stage("session_load_gui")
+		await _stage("session_finish")
+		_loading_done()
 		cmd.run_cmdline(args)
 		return
+	await _stage("world_load_stuff")
 	if not (args.has("seed") and args.seed == "none"):
 		var seed := int(args.get("seed", "1"))
 		var density := float(args.get("density", "1"))  # natural_resource_multiplier
@@ -262,12 +276,14 @@ func _ready() -> void:
 						_update_sprite(o),
 				func(p): return world.coastline.has(float(ground[p])),
 				_fish_fits, world.buildings.fishdeposit.weights, density)
+	await _stage("world_load_units")
 	if not args.has("notrader"):  # MapSettingsFreeTraderEnabled: his ships appear on a new map
 		sim.trader.start()
 	if not args.has("nopirate"):  # MapSettingsPirateEnabled (on by default)
 		sim.pirate.start()
 	sim.disasters.enabled = not args.has("nodisasters")  # MapSettingsDisastersEnabled
 	quick = args.has("autotest") or args.has("quickstart")
+	await _stage("session_load_gui")
 	if quick:
 		# as if the warehouse had been built from the ship, which then unloaded its goods
 		var start := _find_spot("warehouse")
@@ -285,10 +301,67 @@ func _ready() -> void:
 		ui.add_message("NEW_WORLD")
 	if quick:
 		ui.add_toolbar()
+	await _stage("session_finish")
 	_refresh_view()
 	Audio.start_game_music()  # Sound.check_music(refresh_playlist): in-game tracks next
 	_update_listener()
+	_loading_done()
 	cmd.run_cmdline(args)
+
+
+## MainListener._may_quit: closing the window during a game asks whether to save first
+## (QuitSessionDialog "Quit Game"); the game waits meanwhile.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_ask_quit()
+
+
+var _quitting := false
+
+
+func _ask_quit() -> void:
+	if loading != null or sim == null or _quitting:
+		get_tree().quit()
+		return
+	_quitting = true
+	var speed := tick_rate
+	set_speed(0)
+	Dialogs.quit_session(self, "Quit Game", _quit_choice.bind(speed))
+
+
+func _quit_choice(choice: String, speed: int) -> void:
+	if choice == "save":
+		if not saves.save_game(saves.SAVE_PATH, "SAVED_GAME"):
+			Dialogs.popup(self, "Error", "Failed to save.")
+			_quitting = false
+			set_speed(speed)
+			return
+		await get_tree().create_timer(1.5).timeout  # "Your game has been saved." is seen
+		get_tree().quit()
+	elif choice == "discard":
+		get_tree().quit()
+	else:
+		_quitting = false
+		set_speed(speed)
+
+
+## LoadingProgress.broadcast: the loading screen shows the stage and a frame is drawn
+## (only with the loading screen; tests and previews load in one go as before).
+func _stage(name: String) -> void:
+	if loading == null:
+		return
+	loading.next(name)
+	await get_tree().process_frame
+
+
+## The game is there: the loading screen goes after the first frame of it.
+func _loading_done() -> void:
+	if loading == null:
+		return
+	var l = loading
+	loading = null
+	await get_tree().process_frame
+	l.finish()
 
 
 ## One image from an atlas page, placed like UH's place_image: centred on the anchor,
@@ -1264,6 +1337,8 @@ func _toggle(kind: String) -> void:
 ## Dragging the map with the middle button: handled before the GUI, so moving across a
 ## panel or releasing over one does not stop or stick the drag.
 func _input(event: InputEvent) -> void:
+	if loading != null or sim == null:
+		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_MIDDLE:
 		dragging = event.pressed
 	elif event is InputEventMouseButton and event.pressed and \
@@ -1303,6 +1378,8 @@ func _edge_scroll() -> Vector2:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if loading != null or sim == null:
+		return
 	if pause_menu.is_open():  # the game waits; Esc goes back to it
 		if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 			pause_menu.close()
@@ -1439,6 +1516,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	if loading != null or sim == null:
+		return  # still loading
 	_run_ticks(delta)
 	_update_cursor()
 	_update_hover_settlement()

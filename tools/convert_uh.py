@@ -861,6 +861,9 @@ def main():
 	menu.mkdir(exist_ok=True)
 	for src in sorted((uh / 'content/gui/images/background/mainmenu').glob('bg_*.png')) + [
 			uh / 'content/gui/images/background/mainmenu/menu_panel.png', uh / 'content/gfx/ttu.png',
+			# the loading screen (loadingscreen.xml)
+			uh / 'content/gui/images/background/mainmenu/loading.png',
+			uh / 'content/gui/images/background/mainmenu/quotearea.png',
 			uh / 'content/fonts/LinLibertine.ttf', uh / 'content/fonts/LinLibertineC.ttf',
 			uh / 'content/fonts/LinLibertineI.ttf']:
 		shutil.copyfile(src, menu / src.name)

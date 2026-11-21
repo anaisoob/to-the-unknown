@@ -28,7 +28,11 @@ var version: Label
 var change: Button
 
 
+static var notice := ""  # shown once when the menu comes up (a game was saved on leaving it)
+
+
 func _ready() -> void:
+	get_tree().set_auto_accept_quit(true)  # the game asks before the window closes, not the menu
 	preload("res://scripts/cursors.gd").install()
 	preload("res://scripts/settings.gd").apply_display()
 	Audio.start_menu_music()
@@ -94,11 +98,16 @@ func _ready() -> void:
 	_load_backgrounds()
 	get_viewport().size_changed.connect(_layout)
 	_layout()
+	if notice != "":
+		_show_notice(notice)
+		notice = ""
 	for a in args:
 		if a.begins_with("--theme="):  # previews: the menu theme for this run
 			preload("res://scripts/menutheme.gd").preview(a.trim_prefix("--theme="))
 		if a == "--newgame":  # previews: the new game window open
 			_new_game()
+		if a == "--savednotice":  # previews: the note after "save and quit"
+			_show_notice("Your game has been saved.")
 		if a == "--loaddialog":
 			_load()
 		if a == "--settingsdialog":
@@ -205,3 +214,33 @@ func _shot(path: String) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(path)
 	get_tree().quit()
+
+
+## A short note at the bottom of the menu ("Your game has been saved."), fading out.
+func _show_notice(text: String) -> void:
+	var holder := CenterContainer.new()
+	holder.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	holder.offset_top = -100
+	holder.offset_bottom = -40
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(holder)
+	var panel := PanelContainer.new()
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0, 0, 0, 0.6)
+	st.set_corner_radius_all(4)
+	st.content_margin_left = 22
+	st.content_margin_right = 22
+	st.content_margin_top = 6
+	st.content_margin_bottom = 8
+	panel.add_theme_stylebox_override("panel", st)
+	holder.add_child(panel)
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_override("font", load("res://gen/menu/LinLibertineI.ttf"))
+	l.add_theme_font_size_override("font_size", 22)
+	l.add_theme_color_override("font_color", Color8(238, 229, 208))
+	panel.add_child(l)
+	var t := create_tween()
+	t.tween_interval(4.0)
+	t.tween_property(holder, "modulate:a", 0.0, 1.0)
+	t.tween_callback(holder.queue_free)

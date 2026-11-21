@@ -6,6 +6,7 @@ extends RefCounted
 const Main := preload("res://scripts/main.gd")
 const Dialogs := preload("res://scripts/dialogs.gd")
 const MenuTheme := preload("res://scripts/menutheme.gd")
+const Menu := preload("res://scripts/menu.gd")
 const MENU_SCENE := "res://scenes/menu.tscn"
 
 var main: Main
@@ -156,6 +157,11 @@ func _load() -> void:
 ## confirm_quit_session: saved like a quicksave, so "Continue" picks it up.
 func _cancel() -> void:
 	Dialogs.quit_session(main, "Cancel game", func(choice):
-		if choice == "save" and not main.saves.save_game(main.saves.SAVE_PATH, "QUICKSAVE"):
+		if choice == "":
 			return
+		if choice == "save":
+			if not main.saves.save_game(main.saves.SAVE_PATH, "QUICKSAVE"):
+				Dialogs.popup(main, "Error", "Failed to save.")
+				return
+			Menu.notice = "Your game has been saved."  # SAVED_GAME, shown in the main menu
 		main.get_tree().change_scene_to_file(MENU_SCENE))

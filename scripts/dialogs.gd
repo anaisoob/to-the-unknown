@@ -284,7 +284,8 @@ static func save_name(parent: Node, on_save: Callable) -> void:
 	edit.grab_focus.call_deferred()
 
 
-## QuitSessionDialog: ✓ save and quit, the bin: quit without saving, ✕ back to the game.
+## QuitSessionDialog: ✓ save and quit ("save"), the bin: quit without saving ("discard"),
+## ✕ back to the game (""); on_choice gets one of them.
 static func quit_session(parent: Node, title: String, on_choice: Callable) -> void:
 	var m := modal(parent, title, 472, "290")
 	var box: VBoxContainer = m[1]
@@ -293,10 +294,9 @@ static func quit_session(parent: Node, title: String, on_choice: Callable) -> vo
 	box.add_child(t)
 	var row := HBoxContainer.new()  # ✕ at the left, the bin in the middle, ✓ at the right
 	box.add_child(row)
-	var close := func(choice: String):
+	var close := func(choice: String):  # "" = back to the game
 		m[0].queue_free()
-		if choice != "":
-			on_choice.call(choice)
+		on_choice.call(choice)
 	cancel_button(row, "Return to game", close.bind(""))
 	var s1 := Control.new()
 	s1.size_flags_horizontal = Control.SIZE_EXPAND_FILL

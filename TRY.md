@@ -106,3 +106,13 @@ prints the stock every minute. Also `--combat=duel:120` (health every 5 s),
 `dist/godot-ttu/tools/export.sh` makes `dist/godot-ttu-export/linux/ToTheUnknown.x86_64`
 and `dist/godot-ttu-export/windows/ToTheUnknown.exe` (each with its `.pck` beside it).
 Try the Windows one on Windows, or with `wine dist/godot-ttu-export/windows/ToTheUnknown.exe`.
+
+## Look and leaving the game
+
+| Command | What to look at |
+|---|---|
+| `G` then Settings, Graphics: Menu theme | Light or Dark (the fork's MenuTheme): every dialog on the fork's cards with its OK / Cancel / bin buttons, at once; OK keeps it, Cancel goes back. Previews: `G -- --quickstart --theme=dark --dialog=pause` (pause, save, load, quit, rename, chat, popup, settings). |
+| `G` then Singleplayer, OK | The loading screen: the menu picture, "Loading…" with its bar moving stage by stage, the stage at the bottom left, a gameplay tip or a quote at the right (Settings, Game: Choose a quote type). Only for games started from the menu, not with command line options. |
+| In a game: Esc, Cancel game, the tick | Saved; the main menu shows "Your game has been saved." for a few seconds. The bin quits without saving, the cross goes back. |
+| In a game: close the window | "Quit Game": save and quit (the game shows "Your game has been saved." and closes), quit without saving, or back. Test: `G -- --quickstart --askquit`. |
+

@@ -1069,6 +1069,8 @@ func run_cmdline(args: Dictionary) -> void:
 		var f := FileAccess.open(str(args.randomdump), FileAccess.WRITE)
 		f.store_string(JSON.stringify(out))
 		f.close()
+	if args.has("askquit"):  # tests: as if the window were closed (MainListener._may_quit)
+		main._ask_quit.call_deferred()
 	if args.has("theme"):  # --theme=light|dark: the menu theme for this run (previews)
 		preload("res://scripts/menutheme.gd").preview(str(args.theme))
 	if args.has("dialog"):  # previews: one dialog open
