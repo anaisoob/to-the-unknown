@@ -95,6 +95,8 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 	for a in args:
+		if a == "--newgame":  # previews: the new game window open
+			_new_game()
 		if a.begins_with("--menushot="):
 			_shot(a.trim_prefix("--menushot="))
 
@@ -152,8 +154,11 @@ func _continue() -> void:
 		_start(path)
 
 
+## "Singleplayer": the new game window; OK starts the chosen map with its settings.
 func _new_game() -> void:
-	_start("")
+	preload("res://scripts/newgame.gd").open(self, func(choice: Dictionary):
+		Main.next_game = choice
+		_start(""))
 
 
 func _load() -> void:

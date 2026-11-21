@@ -51,15 +51,16 @@ const KINDS := {
 }
 
 
-## UH worldutils.add_resource_deposits: clay deposits, mountains, stone deposits.
-func place_resource_deposits(seed: int) -> void:
+## UH worldutils.add_resource_deposits: clay deposits, mountains, stone deposits;
+## multiplier = the new game's resource density (MapResourceDensity) scales their numbers.
+func place_resource_deposits(seed: int, multiplier := 1.0) -> void:
 	var islands := find_islands()
 	var values := []  # per island: tile -> value
 	for island in islands:
 		values.append(_tile_values(island))
 	for kind in KINDS:
 		if main.world.buildings.has(kind):
-			_place_kind(kind, seed, islands, values)
+			_place_kind(kind, seed, islands, values, multiplier)
 
 
 ## Manhattan distance to the sea; tiles further inland are worth more ((d + 5)^2).
@@ -92,7 +93,7 @@ func _tile_values(island: Array) -> Dictionary:
 	return usable
 
 
-func _place_kind(kind: String, seed: int, islands: Array, values: Array) -> void:
+func _place_kind(kind: String, seed: int, islands: Array, values: Array, multiplier: float) -> void:
 	var k: Dictionary = KINDS[kind]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed + int(k.seed)
@@ -119,12 +120,21 @@ func _place_kind(kind: String, seed: int, islands: Array, values: Array) -> void
 		all.append_array(locations)
 		var l: Array = k.local
 		var base: float = l[0] + pow(locations.size(), l[1]) / l[2]
-		var n := int(maxf(0, minf(l[3], base + absf(rng.randfn(0, l[4])))))
+		var n := int(maxf(0, multiplier * minf(l[3], base + absf(rng.randfn(0, l[4])))))
 		place_deposits(rng, locations, n, kind)
 	var e: Array = k.extra
 	var extra_base: float = pow(all.size(), e[0]) / e[1]
-	var extra := roundi(maxf(1, minf(minf(e[2], islands.size() * e[3] + e[4]), extra_base + absf(rng.randfn(0, e[5])))))
+	var extra := round_half_even(maxf(1, multiplier * minf(minf(e[2], islands.size() * e[3] + e[4]),
+			extra_base + absf(rng.randfn(0, e[5])))))
 	place_deposits(rng, all, extra, kind)
+
+
+## Python's round(): a half goes to the even number (0.5 * 5 islands = 2.5 -> 2).
+static func round_half_even(x: float) -> int:
+	var r := roundi(x)
+	if absf(x - floorf(x) - 0.5) < 1e-9 and r % 2 != 0:
+		r -= 1 if x > 0 else -1
+	return r
 
 
 ## Weighted by value, up to 7 tries per deposit (place_objects).

@@ -31,7 +31,7 @@ static func weighted(rng: RandomNumberGenerator, weights: Dictionary) -> String:
 ## Calls place(kind, set, cell, rotation) for every object, in UH's order.
 ## coastline(cell) tells coast tiles, fish_ok(cell) whether a fish deposit fits there.
 static func generate(ground: Dictionary, nature: Dictionary, seed: int, place: Callable,
-		coastline: Callable, fish_ok: Callable, fish_weights: Dictionary) -> void:
+		coastline: Callable, fish_ok: Callable, fish_weights: Dictionary, multiplier := 1.0) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
 	var cells: Array = ground.keys()
@@ -40,8 +40,9 @@ static func generate(ground: Dictionary, nature: Dictionary, seed: int, place: C
 	var taken := {}
 	for p in cells:
 		_trees(rng, ground, nature, p, trees, taken, place)
-		# fish: from a coast tile go in a random direction twice (natural resource multiplier 1)
-		if coastline.call(p) and rng.randf() < 1.0 / 4.0:
+		# fish: from a coast tile go in a random direction twice; more often with a higher
+		# resource density (natural_resource_multiplier)
+		if coastline.call(p) and rng.randf() < multiplier / 4.0:
 			var dirs := NEIGHBOURS.duplicate()
 			for k in 2:  # random.sample(fish_directions, 2)
 				var d: Vector2i = dirs.pop_at(rng.randi_range(0, dirs.size() - 1))

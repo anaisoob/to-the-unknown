@@ -141,6 +141,7 @@ func _ready() -> void:
 	for g in world.constructible:
 		constructible[int(g)] = true
 	var args := cmd.cmdline()
+	_new_game_options(args)
 	_use_map(args)
 	if args.has("rot"):
 		view_rot = int(args.rot)
@@ -231,7 +232,8 @@ func _ready() -> void:
 		return
 	if not (args.has("seed") and args.seed == "none"):
 		var seed := int(args.get("seed", "1"))
-		deposits.place_resource_deposits(seed)
+		var density := float(args.get("density", "1"))  # natural_resource_multiplier
+		deposits.place_resource_deposits(seed, density)
 		preload("res://scripts/nature.gd").generate(ground, world.nature, seed,
 				func(kind, set, cell, rot):
 					if kind != "fishdeposit" and occupied.has(cell):
@@ -243,10 +245,12 @@ func _ready() -> void:
 							sim.animals.on_new_tree(o)  # an animal at every ~16th tree
 						_update_sprite(o),
 				func(p): return world.coastline.has(float(ground[p])),
-				_fish_fits, world.buildings.fishdeposit.weights)
-	sim.trader.start()  # World: the free trader's ships appear on a new map
+				_fish_fits, world.buildings.fishdeposit.weights, density)
+	if not args.has("notrader"):  # MapSettingsFreeTraderEnabled: his ships appear on a new map
+		sim.trader.start()
 	if not args.has("nopirate"):  # MapSettingsPirateEnabled (on by default)
 		sim.pirate.start()
+	sim.disasters.enabled = not args.has("nodisasters")  # MapSettingsDisastersEnabled
 	quick = args.has("autotest") or args.has("quickstart")
 	if quick:
 		# as if the warehouse had been built from the ship, which then unloaded its goods
@@ -1040,12 +1044,25 @@ func _ghost_image(kind: String, rot: int) -> Array:
 static var next_game := {}  # the menu's choice for the next new game: map, trader, pirates, ...
 
 
+## A new game started from the menu (not a loaded one): its choices as the command line
+## options the tests use (--map, --seed, --density, --notrader, --nopirate, --nodisasters).
+func _new_game_options(args: Dictionary) -> void:
+	if next_game.is_empty() or pending_load != "" or args.has("loadfrom"):
+		return
+	var g := next_game
+	next_game = {}
+	args.map = g.map
+	args.seed = str(g.seed)
+	args.density = str(g.density)
+	for e in [["trader", "notrader"], ["pirates", "nopirate"], ["disasters", "nodisasters"]]:
+		if not g[e[0]]:
+			args[e[1]] = ""
+
+
 func _use_map(args: Dictionary) -> void:
 	var name := str(world.map)
 	if args.has("map"):
 		name = str(args.map)
-	elif next_game.has("map") and pending_load == "" and not args.has("loadfrom"):
-		name = str(next_game.map)
 	var save_path: String = args.get("loadfrom", pending_load)
 	if save_path != "" and FileAccess.file_exists(save_path):
 		var d = JSON.parse_string(FileAccess.get_file_as_string(save_path))
