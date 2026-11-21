@@ -172,7 +172,8 @@ func _tooltip(kind: String) -> String:
 	var keys := {"tent": "T", "mainsquare": "M", "lumberjack": "L", "fisherman": "F", "pavilion": "C", "trail": "R"}
 	var key: String = " (%s)" % keys[kind] if keys.has(kind) else ""
 	if kind == "trail":
-		return main.ui.tooltip("Trail" + key, main.world.trail_tooltip,
+		var names: Array = main.world.trail_names
+		return main.ui.tooltip(str(names[mini(main.sim.settler_level, names.size() - 1)]) + key, main.world.trail_tooltip,
 				main.ui.cost_text(main.world.trail_costs) + " per tile")
 	var b: Dictionary = main.world.buildings[kind]
 	return main.ui.tooltip(str(b.names[mini(main.sim.settler_level, b.names.size() - 1)]) + key,

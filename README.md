@@ -36,7 +36,9 @@ a third toolbar row has their buildings: salt ponds on the coast, tobacco fields
 turns the plants into leaves), the tobacconist and the tavern (get-together from the
 liquor of the pioneers' distillery, which takes the sugar a farm makes from sugar cane
 fields), and the tools chain: an iron mine on a mountain, a charcoal burner (boards ->
-charcoal), a smeltery (ore and charcoal -> iron) and a toolmaker); new maps have
+charcoal), a smeltery (ore and charcoal -> iron) and a toolmaker); happy settlers with
+2 boards and 2 bricks become citizens (stone houses; roads, main square and warehouse
+take each tier's look: trail, gravel path, cobblestone street); new maps have
 mountains like UH's (add_resource_deposits); right click or Esc to stop, left
 click on a building shows its panel; while placing a building comma / period (or the side mouse buttons) turn it
 (coast buildings face the sea by themselves); a selected building shows its range in

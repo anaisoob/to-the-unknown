@@ -97,7 +97,7 @@ MESSAGES = ('NEW_WORLD', 'SETTLER_LEVEL_UP', 'SETTLERS_MOVED_OUT', 'NO_MAIN_SQUA
             'FIELD_NEEDS_FARM', 'MINE_EMPTY', 'WAREHOUSE_NOT_TEARABLE', 'DRAG_ROADS_HINT',
             'AUTOSAVE', 'SAVED_GAME', 'NEW_SHIP', 'BUILDING_ON_FIRE',
             'BUILDING_INFECTED_BY_BLACK_DEATH')
-TIERS = ('TIER.SAILORS', 'TIER.PIONEERS', 'TIER.SETTLERS')  # the tiers ported so far (0, 1, 2)
+TIERS = ('TIER.SAILORS', 'TIER.PIONEERS', 'TIER.SETTLERS', 'TIER.CITIZENS')  # ported so far (0..3)
 # nature objects: name -> (yaml file, action used on a new map)
 NATURE = {
 	'tree': ('tree.yaml', ('idle_full', 'work')),  # grown, growing
@@ -429,9 +429,13 @@ def main():
 		# image sets per tier (Building.update_action_set_level); the first is the one above
 		b['level_weights'] = [weights]
 		for t in TIERS[1:]:
+			# a tier without own images keeps the look of the one before (update_action_set_level
+			# with exact_level: no change)
 			if t in data.get('actionsets', {}):
 				b['level_weights'].append({k: DEFAULT_WEIGHT if w is None else w
 				                           for k, w in data['actionsets'][t].items()})
+			else:
+				b['level_weights'].append(b['level_weights'][-1])
 		all_sets = {k for level in b['level_weights'] for k in level}
 		# idle, or work for the main square
 		b['sets'] = {s: anim_rotations(s, next(iter(actionsets[s]))) for s in all_sets}
@@ -593,8 +597,15 @@ def main():
 	city_names = re.findall(r'INSERT INTO "citynames" VALUES\(\'((?:[^\']|\'\')+)\',\s*\d+,\s*1,',
 	                        (uh / 'content/names.sql').read_text())
 
-	road = {a: {r: still(uh, f, packer) for r, f in rots.items()}
-	        for a, rots in actionsets[ROAD_SET].items()}
+	# roads are buildings too: each tier with own images gives them its look (trail, gravel
+	# path, stone path); a tier without them keeps the one before
+	trail_sets = yaml.safe_load((objects / 'buildings/trail.yaml').read_text())['actionsets']
+	road_levels, road_set = [], ROAD_SET
+	for t in TIERS:
+		road_set = next(iter(trail_sets[t])) if t in trail_sets else road_set
+		road_levels.append({a: {r: still(uh, f, packer) for r, f in rots.items()}
+		                    for a, rots in actionsets[road_set].items()})
+	road = road_levels[0]
 	litter = rotations(LITTER_SET, 'idle')
 
 	status = {name: animation(uh, actionsets[set_id]['idle']['45'], packer)
@@ -626,7 +637,7 @@ def main():
 		'bounds': [min_x, min_y, max_x, max_y],
 		'pages': len(packer.pages), 'tiles': tiles, 'ground': ground, 'sea': sea,
 		'sea_tile': sea_key, 'constructible': constructible, 'coastline': coastline,
-		'buildings': buildings, 'nature': nature, 'road': road, 'litter': litter,
+		'buildings': buildings, 'nature': nature, 'road': road, 'road_levels': road_levels, 'litter': litter,
 		'units': units, 'resources': resources,
 		'tiers': tiers, 'tier_names': tier_names, 'balance': balance_values, 'icons': gui_icons,
 		'ship': ship, 'ship_units': ship_units, 'ship_names': ship_names,
@@ -637,6 +648,8 @@ def main():
 		'trail_costs': ids(yaml.safe_load((objects / 'buildings/trail.yaml').read_text())['buildingcosts'],
 		                   res, 'RES.'),
 		'trail_tooltip': display_name(yaml.safe_load((objects / 'buildings/trail.yaml').read_text())['tooltip_text']),
+		'trail_names': [display_name(yaml.safe_load((objects / 'buildings/trail.yaml').read_text())['name'], t)
+		                for t in range(len(TIERS))],
 	}
 	(out / 'world.json').write_text(json.dumps(world, separators=(',', ':')))
 

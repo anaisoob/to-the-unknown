@@ -632,13 +632,17 @@ func _on_settler_level(b: Dictionary) -> void:
 ## UH Settlement.level_upgrade: the other buildings take the new tier's look.
 func _on_player_level(level: int) -> void:
 	ui.update_toolbar()
+	fields.queue_redraw()  # the roads' new look
 	for o in objects:
 		var d: Dictionary = world.buildings.get(o.kind, {})
 		if d.is_empty() or d.settler or not d.has("level_weights") or not o.has("lines"):
 			continue
 		var levels: Array = d.level_weights
 		if level < levels.size() and int(o.get("look", 0)) < level:
+			var same: bool = levels[level] == levels[int(o.get("look", 0))]
 			o.look = level
+			if same:  # no own images for this tier: the look stays (exact_level)
+				continue
 			o.set = sim.weighted(view_rng, levels[level])
 			if animated.has(o.id) or d.sets[o.set]["45"].frames.size() > 1:
 				animated[o.id] = o
@@ -677,8 +681,10 @@ func _draw_fields() -> void:
 		draw_image(fields, _road_image(roads[p]), to_screen(Vector2(p)))
 
 
+## Roads take the look of the player's tier (Road is a building: Settlement.level_upgrade).
 func _road_image(action: String) -> Array:
-	return world.road[action][str(image_rotation(45))]
+	var levels: Array = world.road_levels
+	return levels[mini(sim.settler_level, levels.size() - 1)][action][str(image_rotation(45))]
 
 
 ## UH tile_orientation.get_tile_alignment_action.
