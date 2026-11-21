@@ -70,6 +70,8 @@ var selected = null     # object shown in the panel
 var ring_layer: Node2D
 var bar_layer: Node2D   # health bars (Unit.draw_health)
 var combatfx            # combatfx.gd: smoke, splashes, hits, ships going under
+var wakes               # wakes.gd: foam at the bows and behind the sterns
+var seagulls            # seagulls.gd: a flock now and then
 var range_layer: Node2D  # tiles in range of the selected building
 var range_cells := {}    # Vector2i -> true
 var range_tinted := []   # sprites of the objects in that range
@@ -177,6 +179,7 @@ func _ready() -> void:
 		depth_shade.z_index = -3  # over the sea images, under the island tiles
 		add_child(depth_shade)
 		depth_shade.setup(self, ground, world.sea)
+	wakes = preload("res://scripts/wakes.gd").new(self)  # foam on the open sea, under the islands
 	fields = Node2D.new()
 	fields.z_index = -1
 	fields.draw.connect(_draw_fields)
@@ -211,6 +214,7 @@ func _ready() -> void:
 	bar_layer.draw.connect(ships.draw_health)
 	add_child(bar_layer)
 	combatfx = preload("res://scripts/combatfx.gd").new(self)
+	seagulls = preload("res://scripts/seagulls.gd").new(self)
 
 	camera = Camera2D.new()
 	add_child(camera)
@@ -1389,6 +1393,8 @@ func _run_ticks(delta: float) -> void:
 	_update_units()
 	ships.update_ships()
 	combatfx.update(delta, tick_rate / 16.0)
+	wakes.update(delta, tick_rate / 16.0)
+	seagulls.update(delta, tick_rate == 0)
 	if not rubble.is_empty():
 		_clear_rubble()
 	_anim_timer += delta

@@ -52,8 +52,7 @@ in the fork's own design is written down here instead of being changed in the po
   FIFE fork as well if wanted.
 - A shot-down building fades away in the fork (a copy of it under the dust); the port
   shows only the dust clouds.
-- Sound is ported with its settings, but not yet: the seagull flocks with their calls,
-  voices in other languages than English, the other pages of the settings (graphics,
+- Sound is ported with its settings, but not yet: voices in other languages than English, the other pages of the settings (graphics,
   hotkeys, game).
 - The port's early build keys clash with the fork's hotkeys: T (fork: translucency),
   C (chat), G (grid), L (logbook), F. M was the main square, it is NEXT_TRACK now.

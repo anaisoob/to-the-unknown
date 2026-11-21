@@ -486,6 +486,9 @@ def main():
 		weapons[f[0]] = {'type': f[1], 'damage': float(f[2]), 'min_range': int(f[3]), 'max_range': int(f[4]),
 		                 'cooldown': float(f[5]), 'speed': float(f[6]), 'radius': int(f[7]), 'stackable': f[8] == '1'}
 	combatfx = {a: anim_rotations('as_combatfx0', a, trim=True) for a in actionsets['as_combatfx0']}
+	# view decoration (wakes.py, seagulls.py): foam at the bows and behind the sterns, gulls
+	foam = {a: anim_rotations('as_foam0', a, trim=True) for a in actionsets['as_foam0']}
+	seagull = {a: anim_rotations('as_seagull0', a, trim=True) for a in actionsets['as_seagull0']}
 	pirate_ship_names = re.findall(r'INSERT INTO "shipnames" VALUES\(\'([^\']+)\',\s*\d+,\s*1,',
 	                               (uh / 'content/names.sql').read_text())
 	ship_names = re.findall(r'INSERT INTO "shipnames" VALUES\(\'([^\']+)\',\s*1,',
@@ -783,7 +786,7 @@ def main():
 		'tiers': tiers, 'tier_names': tier_names, 'balance': balance_values, 'icons': gui_icons,
 		'ship': ship, 'ship_units': ship_units, 'ship_names': ship_names, 'pirate_ship_names': pirate_ship_names,
 		'pirate_name': 'Captain Blackbeard',  # World._init: Pirate(..., "Captain Blackbeard")
-		'weapons': weapons, 'combatfx': combatfx,
+		'weapons': weapons, 'combatfx': combatfx, 'foam': foam, 'seagull': seagull,
 		'player_color': player_color, 'trader': trader,
 		'status': status, 'messages': messages, 'build_menu': build_menu, 'city_names': city_names,
 		'ship_build_distance': 5,  # BUILDINGS.BUILD.MAX_BUILDING_SHIP_DISTANCE

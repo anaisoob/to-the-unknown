@@ -114,6 +114,14 @@ func _stream(path: String) -> AudioStream:
 	return _streams[path]
 
 
+func _exit_tree() -> void:
+	preload("res://scripts/cursors.gd").release()
+	for p in [music] + ui_players + map_players.map(func(m): return m[0]):
+		p.stop()
+		p.stream = null
+	_streams.clear()
+
+
 ## Gui: a click on any button (click), the mouse over one (refresh, quieter).
 func _on_node_added(node: Node) -> void:
 	if node is BaseButton:

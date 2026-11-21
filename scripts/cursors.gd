@@ -42,3 +42,11 @@ static func show(which: String) -> void:
 	Input.set_custom_mouse_cursor(tex, Input.CURSOR_ARROW, Vector2.ZERO)
 	if OS.has_environment("UH_CURSOR_LOG"):  # tests: which cursor shows
 		print("cursor ", which)
+
+
+## At exit: Input lets go of the images, the cache empties (else they leak at exit).
+static func release() -> void:
+	Input.set_custom_mouse_cursor(null, Input.CURSOR_ARROW)
+	Input.set_custom_mouse_cursor(null, Input.CURSOR_IBEAM)
+	_textures.clear()
+	_shown = ""

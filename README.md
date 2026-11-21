@@ -117,6 +117,12 @@ per music track; saved in `user://settings.cfg`); M plays the next track, N neve
 the playing one again (the fork's keys; the main square has no key of its own now). No
 sound without a window, `UH_MUTE=1` silences it, `UH_AUDIO_LOG=1` prints what plays.
 
+Decoration of the view, as in our fork (wakes.py, seagulls.py): sailing ships push foam
+aside at the bow and leave a short trail that fades (`UH_SHIP_FOAM=0` turns it off);
+every minute or so a small flock of seagulls flies over the sea in view, flapping and
+gliding, and calls once (the gull images carry their shadow on the water). Neither has
+HD images in the fork (foam 80x40, gulls 128x128 rendered from a model).
+
 Check the simulation without a window: `godot --path . -- --autotest=300` builds a
 lumberjack, a main square with four tents and a fisherman next to the warehouse, connects
 them by trails, runs 300 game seconds and prints the stock every minute.

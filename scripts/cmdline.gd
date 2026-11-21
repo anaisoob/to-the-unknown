@@ -1022,6 +1022,8 @@ func run_cmdline(args: Dictionary) -> void:
 		ship_test()
 	if args.has("combat"):  # --combat=duel|hunt[:seconds]
 		combat_test(args.combat)
+	if args.has("gulls"):  # --gulls: the first flock of seagulls at once
+		main.seagulls.next_flock = 0.5
 	if args.has("peace"):  # --peace=SECS: the pirate's peace time from now
 		main.sim.pirate.peace_until = main.sim.tick + int(args.peace) * 16
 	if args.has("piratewatch"):  # --piratewatch=SECS: what the pirate does, every 20 s
@@ -1121,6 +1123,10 @@ func run_cmdline(args: Dictionary) -> void:
 			await main.get_tree().process_frame
 		if args.has("wait"):  # --wait=SECS: the game runs on (real time) before the shot
 			await main.get_tree().create_timer(float(args.wait)).timeout
+		if args.has("gulls"):  # where the seagulls are on the screen
+			var xf: Transform2D = main.get_viewport().get_canvas_transform()
+			for f in main.seagulls.flocks:
+				print("gulls on screen ", f.gulls.map(func(g): return xf * g.sprite.position))
 		main._update_status_icons()
 		if args.has("at"):
 			main.camera.position = main.to_screen(Vector2(point(args.at)))

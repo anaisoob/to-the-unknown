@@ -61,6 +61,13 @@ stays black or still for a few seconds), then the game goes on and you can play.
 | `G -- --nopirate --shiptest --combat=tower:0` | A wooden tower on the coast fires at a pirate ship (smoke on the tower). Click it: its range of 15 tiles. The tower is in the build menu (pioneers, Services), the cannon foundry on the citizens' tab (Military). |
 | `G -- --nopirate --combat=far:0` then X | The demolish tool: the tearing cursor over the map, the normal one over the panels. |
 
+## Foam and seagulls
+
+| Command | What it shows |
+|---|---|
+| `G -- --nopirate --combat=hunt:0 --gulls` | The huker flees and the pirate ship chases it: foam at their bows and a fading trail behind; a flock of seagulls flies over soon (without `--gulls` the first comes after 15-40 s, only over the sea). |
+| `UH_SHIP_FOAM=0 G -- ...` | The same without the foam (to compare). |
+
 ## Sound
 
 | Command | What it shows |
