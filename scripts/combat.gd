@@ -15,6 +15,7 @@ signal building_hit(b: Dictionary)                              # health bar for
 signal shot_down(b: Dictionary)                                 # the view puts rubble there
 signal battery_fired(b: Dictionary, dest: Vector2)              # smoke on the warehouse
 signal shot(origin: Vector2)                                    # a cannon fired (its sound)
+signal tower_fired(b: Dictionary, dest: Vector2)                # smoke on the tower (port addition)
 
 const TPS := 16                    # GAME_SPEED.TICKS_PER_SECOND
 const CANNON := "40"               # WEAPONS.CANNON = RES.CANNON
@@ -693,13 +694,17 @@ func _tower_tick(b: Dictionary) -> void:
 	c = cos(PI / 60)
 	sn = sin(PI / 60)
 	var cooldown := int(TPS * float(sim.world.weapons[CANNON].cooldown))
+	var fired := 0
 	for i in b.weapons.size():
 		if int(b.weapons[i]) > sim.tick:
 			continue
 		if _launch(centre, Vector2(dx, dy), 0, reach, "player"):
 			b.weapons[i] = sim.tick + cooldown
+			fired += 1
 		dx = (dx - x) * c - (dy - y) * sn + x
 		dy = (dx - x) * sn + (dy - y) * c + y
+	if fired > 0:  # the fork shows nothing here; the port puts smoke on it (user's wish)
+		tower_fired.emit(b, dest)
 
 
 ## HealthComponent.deal_damage

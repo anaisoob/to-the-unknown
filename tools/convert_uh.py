@@ -83,6 +83,7 @@ BUILDINGS = {
 	'ruin': 'ruinedtent.yaml',
 	'rubble': 'rubble.yaml',
 	'woodentower': 'woodentower.yaml',
+	'cannonfoundry': 'cannonfoundry.yaml',
 }
 # the storage tent is drawn with its HD re-render (see storagetent.yaml), not the old image
 SET_OVERRIDE = {'storagetent': 'as_storagetent_modern0'}
@@ -571,6 +572,10 @@ def main():
 			'sets': {s: {a: anim_rotations(s, a) for a in actions} for s in weights},
 		}
 
+	# the wooden tower's selection shows where it fires (its cannons reach 15), not its
+	# radius of 9 (our port's choice, the user's wish 2026-11-21)
+	if 'woodentower' in buildings:
+		buildings['woodentower']['radius'] = 15
 	resources = {}
 	for m in re.finditer(r'INSERT INTO "resource" VALUES\(\s*(\d+), \'([^\']+)\',\s*([^,]+),\s*(\d)',
 	                     (uh / 'content/game.sql').read_text()):
@@ -649,6 +654,8 @@ def main():
 	# our port's choice (the user's, 2026-11-21): the player may build the wooden tower too;
 	# in the fork only computer players build it, its menu entry is commented out
 	menu_text = re.sub(r'#(\s*- BUILDINGS\.WOODEN_TOWER)\b.*', r'\1', menu_text)
+	# and the cannon foundry, which makes the cannons for it and the frigate (same wish)
+	menu_text = re.sub(r'#(\s*- BUILDINGS\.CANNON_FOUNDRY)\b.*', r'\1', menu_text)
 	menu_yaml = yaml.safe_load(menu_text)
 	build_menu = []
 	for tab, tabdata in sorted(menu_yaml.items()):

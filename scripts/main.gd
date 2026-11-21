@@ -164,6 +164,7 @@ func _ready() -> void:
 	sim.combat.shot_down.connect(_on_shot_down)
 	sim.combat.building_hit.connect(func(b): b.bar_until = Time.get_ticks_msec() + ships.HEALTH_DISPLAY_MS)
 	sim.combat.battery_fired.connect(func(b, dest): combatfx.battery(b, dest))
+	sim.combat.tower_fired.connect(func(b, dest): combatfx.battery(b, dest))
 	sim.message.connect(ui.add_message)
 	sim.player_level_changed.connect(_on_player_level)
 	sim.sea = func(p): return sea_cells.has(p)

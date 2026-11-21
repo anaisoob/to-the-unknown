@@ -29,6 +29,7 @@ stays black or still for a few seconds), then the game goes on and you can play.
 | `G -- --autotest=900 --pavilion --clay` | As above with a pavilion, clay pit and brickyard: huts become settlers' houses. |
 | `G -- --autotest=900 --pavilion --clay --tavern --textile` | Also a tavern chain and a weaver: two houses become citizens' stone houses (stone main square, cobblestone streets). |
 | `G -- --autotest=900 --iron` | Storage tents out to the mountain, iron mine, charcoal burner, smeltery, toolmaker. |
+| `G -- --autotest=900 --iron --cannons` | The iron chain and a cannon foundry (citizens): cannons in storage grow from the 12 of the start. |
 | `G -- --autotest=900 --stone` | Citizens: a stone pit on a stone deposit and a stonemason. |
 | `G -- --autotest=900 --chains=bread,wine,pastry,beer` | Citizens' farm chains: corn fields, windmill, bakery; vineyards, winery; cocoa, alvearies, pastry shop; hops, brewery. Click a farm: its tab lists only the lines it has fields for. |
 | `G -- --autotest=600 --tobacco` | Tobacco fields and a tobacconist. |
@@ -57,7 +58,7 @@ stays black or still for a few seconds), then the game goes on and you can play.
 | `G -- --nopirate --combat=hunt:0` | A pirate ship attacks the huker: the huker flees (it is faster). |
 | `G -- --peace=0` | A normal start without the pirate's peace time: his ship roams and may hunt your huker. |
 | `G -- --nopirate --shiptest --combat=shore:0` | A pirate ship by the warehouse shoots at the huker: the warehouse's cannons fire back, stray balls hit the buildings (health bars, messages). `--combat=shore:0:down` also shoots a storage tent down (dust, rubble for 5 minutes). |
-| `G -- --nopirate --shiptest --combat=tower:0` | A wooden tower on the coast fires at a pirate ship. The tower is in the build menu (pioneers, Services) for you to build too. |
+| `G -- --nopirate --shiptest --combat=tower:0` | A wooden tower on the coast fires at a pirate ship (smoke on the tower). Click it: its range of 15 tiles. The tower is in the build menu (pioneers, Services), the cannon foundry on the citizens' tab (Military). |
 | `G -- --nopirate --combat=far:0` then X | The demolish tool: the tearing cursor over the map, the normal one over the panels. |
 
 ## Sound

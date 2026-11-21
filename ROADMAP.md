@@ -47,8 +47,9 @@ in the fork's own design is written down here instead of being changed in the po
   ("not implemented yet"): only AI players build it. The port lets the player build it
   (user's wish 2026-11-21). In the fork it fires without any smoke (no act_attack for a
   StationaryWeaponHolder), and its selection range shows 9 tiles while it fires up to
-  15. The cannon foundry (cannons for it and the frigate) is commented out the same way;
-  the player only has the 12 cannons of the start and what the free trader sells.
+  15: the port shows smoke and the range of 15 (user's wish). The cannon foundry is
+  commented out the same way; the port unlocks it for the player too. To bring into the
+  FIFE fork as well if wanted.
 - A shot-down building fades away in the fork (a copy of it under the dust); the port
   shows only the dust clouds.
 - Sound is ported, but not yet: the settings for the volumes and the music (the fork's

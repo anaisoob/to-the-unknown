@@ -12,6 +12,7 @@ var args_textile := false
 var args_tobacco := false
 var args_tavern := false
 var args_iron := false
+var args_cannons := false  # --cannons (with --iron): a cannon foundry by the smeltery
 var args_stone := false  # --stone: stone pit on a stone deposit, stonemason (citizens)
 var args_chains: Array = []  # --chains=bread,wine,pastry,beer: the citizens' farm chains
 var args_clay_left := -1
@@ -88,6 +89,16 @@ func autotest(seconds: int) -> void:
 		autotest_tavern(wh)
 	if args_iron:
 		autotest_iron(wh)
+		if args_cannons:
+			main.sim.settler_level = 3
+			main.ui.update_toolbar()
+			var sm: Array = main.sim.buildings.filter(func(b): return b.kind == "smeltery")
+			var near: Vector2i = sm[0].origin if not sm.is_empty() else wh.origin
+			var at = nearest_spot("cannonfoundry", near, 3)
+			if at != null:
+				main.sim.pay(main.world.buildings.cannonfoundry.costs)
+				main._place("cannonfoundry", at)
+				print("cannon foundry at ", at, ", trail ", connect_by_trail(main.occupied[at], wh))
 	if args_stone:
 		autotest_stone(wh)
 	for i in args_chains.size():
@@ -129,7 +140,8 @@ func autotest(seconds: int) -> void:
 						" charcoal ", of_kind.call("charcoalburner").map(func(b): return b.inv),
 						" smeltery ", of_kind.call("smeltery").map(func(b): return b.inv),
 						" toolmaker ", of_kind.call("toolmaker").map(func(b): return b.inv),
-						" storage ore/charcoal/ingots/tools ", ["25", "23", "26", "6"].map(func(r): return main.sim.inventory.get(r, 0)))
+						" storage ore/charcoal/ingots/tools ", ["25", "23", "26", "6"].map(func(r): return main.sim.inventory.get(r, 0)),
+						" foundry ", of_kind.call("cannonfoundry").map(func(b): return b.inv), " cannons ", main.sim.inventory.get("40", 0))
 			for chain in args_chains:
 				var c: Dictionary = CHAINS[chain]
 				var line := "   %s:" % chain
@@ -988,6 +1000,7 @@ func run_cmdline(args: Dictionary) -> void:
 	args_tavern = args.has("tavern")
 	args_iron = args.has("iron")
 	args_stone = args.has("stone")
+	args_cannons = args.has("cannons")
 	if args.has("chains"):
 		args_chains = Array(args.chains.split(","))
 	args_trade = args.has("trade")

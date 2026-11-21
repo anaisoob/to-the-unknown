@@ -94,7 +94,12 @@ shot down: dust, and rubble on its tiles for 5 minutes (anything may be built on
 shot-down mine gives its deposit back. Messages: enemy ships firing at the settlement, a
 building shot down, the warehouse silenced. The wooden tower (pioneers, 500 gold, 12 boards, 3 tools,
 2 cannons; 3000 health) fires its two cannons at enemy warships within 15 tiles: in our
-fork only computer players build it, in the port the player may too (the user's wish). Test: `--nopirate --shiptest --combat=shore`
+fork only computer players build it, in the port the player may too (the user's wish),
+and as further port additions powder smoke shows on the tower when it fires and its
+selection shows its firing range (15 tiles, the fork shows its radius of 9). The cannon
+foundry (citizens: boards, charcoal and iron -> 2 cannons in 30 s), commented out in the
+fork's build menu as well, is unlocked for the player too (test: `--autotest=900 --iron
+--cannons`). Test: `--nopirate --shiptest --combat=shore`
 (`:SECONDS:down` also shoots the storage tent down), `--nopirate --shiptest --combat=tower`.
 
 Sound (our fork's sound.py and ambientsoundcomponent.py, scripts/audio.gd, an autoload):
