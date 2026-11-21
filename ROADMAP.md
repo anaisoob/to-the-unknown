@@ -1,0 +1,38 @@
+# Later: things to rethink after the 1:1 port
+
+The port follows our fork (To The Unknown) 1:1. What looks illogical or unfinished
+in the fork's own design is written down here instead of being changed in the port.
+
+## Citizens tier
+
+- Citizens have no needs of their own: a stone house wants the same goods as a
+  settler's house (tent.yaml lines stop at the settlers' needs). Upgrading only
+  changes the look and the number of inhabitants. A new need, e.g. bread or
+  wine, would give the tier a purpose.
+- The bakery makes plain food, the same as the fisherman, hunter and farm. Bread
+  is not a good of its own, so the windmill and bakery chain is only a second
+  way to make food.
+- Nobody uses beer: the brewery and hop fields make a good that only goes into
+  storage, in the fork too.
+- Confectionery and candles (pastry shop) are not tradeable (game.sql), so the
+  warehouse never collects them. They stay in the pastry shop until it is full,
+  and no building needs them (they were meant for the merchants).
+- The brewery's yaml says tier PIONEERS, but its build menu entry is on the
+  settlers' tab and its hop fields only come with the citizens. A pioneer-tier
+  brewery has nothing to brew.
+- The stone pit's tooltip says "Gets stone from a mountain", but it stands on a
+  stone deposit.
+- In the citizens' build menu tab the second row "Fields" also holds the stone
+  pit, the stonemason and the pigsty, which are not fields.
+- The stonemason is a second source of bricks besides the clay pit and brickyard.
+  Without a storage upgrade, bricks fill the storage limit (30) quickly and both
+  chains stop.
+
+## Earlier ideas the user postponed
+
+- Buildings turn to face an adjacent trail by themselves (user idea 2026-11-19).
+  The fork has a random start rotation; it would need our own per-building
+  "front" table.
+- Swaying tree leaves: a vertex shear shader on the tree sprites (about 1 day).
+  Real leaf flutter needs a leaf mask rendered from the tree .blend files (a few
+  days).
