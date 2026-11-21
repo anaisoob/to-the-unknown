@@ -64,6 +64,7 @@ var animals                # animals.gd: wild animals and the hunters
 var shipyard               # shipyard.gd: the boat builder's orders
 var disasters              # disasters.gd: fire breaking out, spreading, put out
 var combat                 # combat.gd: cannons, health, the pirate's ships
+var pirate                 # pirate.gd: the pirate (his ships are in combat.pirates)
 var name_rng := RandomNumberGenerator.new()  # ship names (own stream)
 var _storage_list = null   # _storages(), rebuilt after buildings change
 var _provided_cache := {}  # kind -> provided(), see there
@@ -85,6 +86,8 @@ func _init(world_data: Dictionary, road_map: Dictionary) -> void:
 	animals = preload("res://scripts/animals.gd").new(self, 1)
 	shipyard = preload("res://scripts/shipyard.gd").new(self)
 	combat = preload("res://scripts/combat.gd").new(self, 1)
+	pirate = preload("res://scripts/pirate.gd").new(self, 1)
+	combat.sunk.connect(pirate.on_sunk)  # a bound method: no reference cycle through a lambda
 	disasters = preload("res://scripts/disasters.gd").new(self, 1)
 	disasters.start()
 	name_rng.seed = 1 + 31
@@ -1397,6 +1400,7 @@ func save_state() -> Dictionary:
 				"inv": sh.inv, "target": _v(sh.target) if sh.has("target") else null,
 				"unit": sh.unit, "name": sh.name, "combat": combat.save_ship(sh)}),
 		"combat": combat.save_state(),
+		"pirate": pirate.save_state(),
 		"name_rng": str(name_rng.state),
 		"settlement_name": settlement_name, "city_rng": str(city_rng.state),
 		"trader": trader.save_state(),
@@ -1493,6 +1497,7 @@ func finish_load(d: Dictionary, by_id: Dictionary) -> void:
 		if ss.target != null:
 			move_ship(ship, _p(ss.target))
 	combat.load_state(d.get("combat", {}))
+	pirate.load_state(d.get("pirate", {}))
 	combat.finish_load(d.ships + d.get("combat", {}).get("pirates", []))
 	if d.has("name_rng"):
 		name_rng.state = int(d.name_rng)

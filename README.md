@@ -67,6 +67,15 @@ their own, loaded the first time one is shown. Test: `--combat=duel` (a frigate 
 pirate ship), `--combat=hunt` (the pirate ship attacks the huker), `--combat=far` (only
 an order starts the attack), `:SECONDS` after the name, `--combat=watch` in a loaded game.
 
+The pirate (Captain Blackbeard, our fork's pirate.py and PirateCombatManager): his home is
+on a coast, his ship sails to random points away from the settlements and back home, again
+and again; after the first 10 minutes he chases lone trading ships (none within 15 tiles
+of a warehouse or near a warship of the player) for at most a minute, then spares that
+ship for two; he fights a warship back only while it is alone and he is at half health
+or more, else he flees home and mends; a lost ship is replaced, far from the player.
+On the minimap his ship has the pirate icon. Tests: `--piratewatch=SECS` (what he does,
+every 20 s), `--peace=SECS` (his peace time from now), `--nopirate` (a game without him).
+
 Check the simulation without a window: `godot --path . -- --autotest=300` builds a
 lumberjack, a main square with four tents and a fisherman next to the warehouse, connects
 them by trails, runs 300 game seconds and prints the stock every minute.

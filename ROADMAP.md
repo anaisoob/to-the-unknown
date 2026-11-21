@@ -34,6 +34,12 @@ in the fork's own design is written down here instead of being changed in the po
   (fixed FightingShip.health_bar_y -190; not compared with the FIFE game yet). Only the
   huker's bar is fitted to its images (unit_health_bar_y); the same fit for all ships
   would put every bar just above the masts.
+- Fork bug: after loading, Pirate._load schedules tick_long with tick_interval (32
+  ticks instead of 128), so a loaded pirate plans his missions four times as often as
+  in a new game. The port keeps 128.
+- A pirate ship that sinks the player's only ship before the warehouse is built ends the
+  game in effect (no ship, no way to build); only the 10 minutes of peace protect the
+  start.
 - The port has no sound yet: cannon shots, hits, splashes, sinking and the alarm bell
   of the fork are missing.
 

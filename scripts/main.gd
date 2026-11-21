@@ -228,6 +228,8 @@ func _ready() -> void:
 				func(p): return world.coastline.has(float(ground[p])),
 				_fish_fits, world.buildings.fishdeposit.weights)
 	sim.trader.start()  # World: the free trader's ships appear on a new map
+	if not args.has("nopirate"):  # MapSettingsPirateEnabled (on by default)
+		sim.pirate.start()
 	quick = args.has("autotest") or args.has("quickstart")
 	if quick:
 		# as if the warehouse had been built from the ship, which then unloaded its goods

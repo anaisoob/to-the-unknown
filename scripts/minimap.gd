@@ -103,6 +103,8 @@ func _draw() -> void:
 				draw_rect(Rect2(m + o, Vector2.ONE), own)
 	for ship in main.sim.trader.ships:  # the free trader: the ship, no flag
 		_draw_icon("minimap_ship", world_to_minimap(Vector2(ship.cell)))
+	for ship in main.sim.combat.pirates:  # SHIP_PIRATE, no flag (not a regular player)
+		_draw_icon("minimap_pirate", world_to_minimap(Vector2(ship.cell)))
 	# update_cam: the corners of the screen
 	var view := main.get_viewport_rect().size
 	var corners := []
@@ -130,8 +132,8 @@ func _gui_input(event: InputEvent) -> void:
 				_look_at(event.position)
 		elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
 			var ship = main.selected
-			if ship != null and ship.has("ticks"):
-				if not main.sim.move_ship(ship, minimap_to_world(event.position)):
+			if ship != null and ship.has("ticks") and ship.get("owner") == "player":
+				if not main.sim.combat.user_move(ship, minimap_to_world(event.position)):
 					main.ui.add_message("MOVE_INVALID_LOCATION")
 		accept_event()
 	elif event is InputEventMouseMotion and _dragging:

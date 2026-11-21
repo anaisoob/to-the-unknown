@@ -700,6 +700,27 @@ func report(seconds: int) -> void:
 
 
 ## The start: sail to the nearest warehouse spot, build it from the ship, unload.
+func pirate_watch(seconds: int) -> void:
+	var p = main.sim.pirate
+	print("pirate home ", p.home, " peace until ", p.peace_until / 16.0, " s")
+	var events := []
+	main.sim.combat.sunk.connect(func(sh): events.append("%s sunk at %.1f s" % [sh.name, main.sim.tick / 16.0]))
+	for i in seconds * 16:
+		main.sim.step()
+		if i % 320 == 319:
+			var line := "  t=%ds" % ((i + 1) / 16)
+			for sh in main.sim.combat.pirates:
+				var m = sh.get("mission")
+				line += "  pirate %s %s %.0f hp %s%s" % [sh.name, main.sim.ship_cell(sh), float(sh.health),
+						sh.get("pstate", "?"), "" if m == null else " (%s%s)" % [m.state, ", combat" if m.combat else ""]]
+				if sh.get("attack_target") != null:
+					line += " -> " + str(sh.attack_target.name)
+			for sh in main.sim.ships:
+				line += "  %s %s %.0f hp" % [sh.name, main.sim.ship_cell(sh), float(sh.get("health", 0))]
+			print(line)
+	print("events ", events, " chases ", p.chases.keys(), " spared ", p.spared)
+
+
 ## A free sea tile near p (at least `away` tiles from it).
 func sea_near(p: Vector2i, away: int) -> Vector2i:
 	for r in range(away, away + 20):
@@ -952,6 +973,10 @@ func run_cmdline(args: Dictionary) -> void:
 		ship_test()
 	if args.has("combat"):  # --combat=duel|hunt[:seconds]
 		combat_test(args.combat)
+	if args.has("peace"):  # --peace=SECS: the pirate's peace time from now
+		main.sim.pirate.peace_until = main.sim.tick + int(args.peace) * 16
+	if args.has("piratewatch"):  # --piratewatch=SECS: what the pirate does, every 20 s
+		pirate_watch(int(args.piratewatch))
 	if args.has("saveto"):
 		main.saves.save_game(args.saveto)
 	if args.has("report"):

@@ -95,6 +95,7 @@ GUI_ICONS = {
 	'demolish': 'content/gui/icons/widgets/minimap/tear.png',
 	'minimap_warehouse': 'content/gui/icons/minimap/warehouse.png',
 	'minimap_ship': 'content/gui/icons/minimap/ship_neutral.png',
+	'minimap_pirate': 'content/gui/icons/minimap/pirate.png',
 }
 # horizons/world/status.py: the icon of each status
 STATUS_ICONS = {
