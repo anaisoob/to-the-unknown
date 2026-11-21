@@ -9,8 +9,9 @@ extends Node
 ## Nothing here belongs to the simulation; it uses its own random numbers.
 
 const MUSIC_TARGET_LUFS := -14.0
-const VOLUME_MUSIC := 0.2          # settings-template.xml VolumeMusic
-const VOLUME_EFFECTS := 0.5        # VolumeEffects
+const DEFAULT_MUSIC := 0.2         # settings-template.xml VolumeMusic
+const DEFAULT_EFFECTS := 0.5       # VolumeEffects
+const SETTINGS := "user://settings.cfg"
 const LISTENER_HEIGHT := 20.0
 const AUDIBLE_FULL := 4.0
 const AUDIBLE_MAX := 25.0
@@ -32,7 +33,12 @@ const AMBIENT := {
 # messages with spoken text (horizons/i18n/voice.py), the others ring the ship's bell
 const SPEECH := {"NEW_WORLD": "new_world", "NEW_SETTLEMENT": "new_settlement"}
 
-var muted := false                 # PlaySounds; also the headless tests
+var muted := false                 # no sound at all: the headless tests
+var play_sounds := true            # PlaySounds (Enable sound)
+var mute_ui := false               # MuteUISounds: no hover and click sounds
+var volume_music := DEFAULT_MUSIC  # VolumeMusic (0..0.2, shown as 0..100 %)
+var volume_effects := DEFAULT_EFFECTS  # VolumeEffects (0..0.5, shown as 0..100 %)
+var disabled_music := {}           # DisabledMusic: track names never played
 var rng := RandomNumberGenerator.new()
 var music: AudioStreamPlayer
 var music_list: Array = []         # the playlist (paths below gen/audio/music)
@@ -52,6 +58,7 @@ var _streams := {}
 func _ready() -> void:
 	rng.randomize()
 	muted = DisplayServer.get_name() == "headless" or OS.has_environment("UH_MUTE")
+	load_settings()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	music = AudioStreamPlayer.new()
 	add_child(music)
@@ -110,9 +117,11 @@ func _stream(path: String) -> AudioStream:
 ## Gui: a click on any button (click), the mouse over one (refresh, quieter).
 func _on_node_added(node: Node) -> void:
 	if node is BaseButton:
-		node.pressed.connect(func(): special("click"))
+		node.pressed.connect(func():
+			if not mute_ui:
+				special("click"))
 		node.mouse_entered.connect(func():
-			if not node.disabled:
+			if not node.disabled and not mute_ui:
 				special("refresh", 1.0))
 
 
@@ -120,7 +129,7 @@ func _on_node_added(node: Node) -> void:
 
 ## The menu: its tracks first (check_music with play_menu_tracks).
 func start_menu_music() -> void:
-	if muted or music.playing:
+	if not _on() or music.playing:
 		return
 	music_list = _menu_order.duplicate()
 	play_next_track()
@@ -128,7 +137,7 @@ func start_menu_music() -> void:
 
 ## A game was started or loaded: after the playing track the in-game tracks follow.
 func start_game_music() -> void:
-	if muted:
+	if not _on():
 		return
 	music_list = _ingame.duplicate()
 	if not music.playing:
@@ -136,12 +145,18 @@ func start_game_music() -> void:
 
 
 func play_next_track() -> void:
-	if muted or music_list.is_empty():
+	if not _on() or music_list.is_empty():
 		return
-	var fresh := music_list.filter(func(t): return not t in last_tracks and t != current_track)
-	var candidates := fresh if not fresh.is_empty() else music_list.filter(func(t): return t != current_track)
+	# _next_track: an enabled track, not one played very recently
+	var enabled := music_list.filter(func(t): return not disabled_music.has(t))
+	if enabled.is_empty():
+		music.stop()
+		current_track = ""
+		return
+	var fresh := enabled.filter(func(t): return not t in last_tracks and t != current_track)
+	var candidates := fresh if not fresh.is_empty() else enabled.filter(func(t): return t != current_track)
 	if candidates.is_empty():
-		candidates = music_list
+		candidates = enabled
 	var track: String = candidates[rng.randi_range(0, candidates.size() - 1)]
 	var stream := _stream("res://gen/audio/music/%s" % track)
 	if stream == null:
@@ -151,11 +166,102 @@ func play_next_track() -> void:
 	while last_tracks.size() > 3:
 		last_tracks.pop_front()
 	music.stream = stream
-	var loudness = tracks.get(track, {}).get("loudness")
-	var gain := VOLUME_MUSIC if loudness == null else minf(1.0, VOLUME_MUSIC * pow(10.0, (MUSIC_TARGET_LUFS - float(loudness)) / 20.0))
-	music.volume_db = linear_to_db(gain)
+	_set_music_gain()
 	music.play()
 	_log("music %s %.1f dB" % [track, music.volume_db])
+
+
+## music_gain: the track evened out to MUSIC_TARGET_LUFS by its measured loudness.
+func _set_music_gain() -> void:
+	var loudness = tracks.get(current_track, {}).get("loudness")
+	var gain := volume_music if loudness == null else minf(1.0, volume_music * pow(10.0, (MUSIC_TARGET_LUFS - float(loudness)) / 20.0))
+	music.volume_db = linear_to_db(maxf(gain, 0.00001))
+
+
+func _on() -> bool:
+	return play_sounds and not muted
+
+
+## NEXT_TRACK (M): the next track now.
+func next_track() -> void:
+	if _on():
+		play_next_track()
+
+
+## MUTE_TRACK (N): never play the playing track again, the next one now.
+func disable_current_track() -> void:
+	if current_track == "" or not _on():
+		return
+	disabled_music[current_track] = true
+	save_settings()
+	play_next_track()
+
+
+## The title shown for a track (tracks.yaml, else its file name).
+func track_title(name: String) -> String:
+	var t = tracks.get(name, {}).get("title")
+	return str(t) if t != null else name.get_file().get_basename()
+
+
+## (name, title) of every track: in-game tracks first, each group sorted by title.
+func all_tracks() -> Array:
+	var out := []
+	for group in [_ingame, _menu_order.filter(func(t): return t.begins_with("menu/"))]:
+		var g: Array = group.duplicate()
+		g.sort_custom(func(a, b): return track_title(a) < track_title(b))
+		for t in g:
+			out.append([t, track_title(t)])
+	return out
+
+
+func load_settings() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS)
+	volume_music = float(cfg.get_value("uh", "VolumeMusic", DEFAULT_MUSIC))
+	volume_effects = float(cfg.get_value("uh", "VolumeEffects", DEFAULT_EFFECTS))
+	play_sounds = bool(cfg.get_value("fife", "PlaySounds", true))
+	mute_ui = bool(cfg.get_value("uh", "MuteUISounds", false))
+	disabled_music = {}
+	for t in cfg.get_value("uh", "DisabledMusic", []):
+		disabled_music[str(t)] = true
+
+
+func save_settings() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS)  # other settings (the menu background) stay
+	cfg.set_value("uh", "VolumeMusic", volume_music)
+	cfg.set_value("uh", "VolumeEffects", volume_effects)
+	cfg.set_value("fife", "PlaySounds", play_sounds)
+	cfg.set_value("uh", "MuteUISounds", mute_ui)
+	var names := disabled_music.keys()
+	names.sort()
+	cfg.set_value("uh", "DisabledMusic", names)
+	cfg.save(SETTINGS)
+
+
+## The settings dialog's OK: new values take effect at once (set_volume_*, setup_sound).
+func apply(new_music: float, new_effects: float, new_play: bool, new_mute_ui: bool, new_disabled: Dictionary) -> void:
+	volume_music = new_music
+	volume_effects = new_effects
+	mute_ui = new_mute_ui
+	var was_on := _on()
+	play_sounds = new_play
+	disabled_music = new_disabled
+	save_settings()
+	if was_on and not _on():  # disable_sound: everything stops
+		music.stop()
+		for p in ui_players:
+			p.stop()
+		for m in map_players:
+			m[0].stop()
+		return
+	if not was_on and _on():  # enable_sound: the music starts
+		current_track = ""
+		play_next_track()
+		return
+	_set_music_gain()
+	if current_track != "" and disabled_music.has(current_track):
+		play_next_track()  # set_disabled_music: the playing track was switched off
 
 
 ## Tests: UH_AUDIO_LOG=1 prints what plays.
@@ -178,7 +284,7 @@ func _played_recently(file: String) -> bool:
 ## A sound at the listener (interface, messages), gain like AmbientSoundComponent.play_special:
 ## emitter gain = effects volume * gain, at most 1.
 func play_ui(file: String, gain := 10.0, dir := "sounds") -> void:
-	if muted:
+	if not _on():
 		return
 	var stream := _stream("res://gen/audio/%s/%s" % [dir, file])
 	if stream == null:
@@ -189,7 +295,7 @@ func play_ui(file: String, gain := 10.0, dir := "sounds") -> void:
 			p = q
 			break
 	p.stream = stream
-	p.volume_db = linear_to_db(minf(1.0, VOLUME_EFFECTS * gain))
+	p.volume_db = linear_to_db(minf(1.0, volume_effects * gain))
 	p.play()
 	_log("ui %s/%s %.1f dB" % [dir, file, p.volume_db])
 
@@ -202,7 +308,7 @@ func special(type: String, gain := 10.0) -> void:
 
 ## A message: its speech if it has one (en), else the ship's bell.
 func message(id: String) -> void:
-	if muted:
+	if not _on():
 		return
 	if SPEECH.has(id):
 		var dir := "res://gen/audio/voice/%s" % SPEECH[id]
@@ -213,7 +319,7 @@ func message(id: String) -> void:
 				if f.ends_with(".ogg"):
 					files.append(f)
 		if not files.is_empty():
-			play_ui(files[rng.randi_range(0, files.size() - 1)], 1.0 / VOLUME_EFFECTS, "voice/" + SPEECH[id])
+			play_ui(files[rng.randi_range(0, files.size() - 1)], 1.0 / volume_effects, "voice/" + SPEECH[id])
 			return
 	special("message")
 
@@ -221,7 +327,7 @@ func message(id: String) -> void:
 ## play_ambient_once: a sound file once, at map position `at` (null: at the listener),
 ## unless the same file played less than its min_gap ago.
 func play_at(file: String, at = null) -> void:
-	if muted or _played_recently(file):
+	if not _on() or _played_recently(file):
 		return
 	if at != null and _distance_gain(at) <= 0.0:
 		return  # out of earshot: the fork's emitter would be silent there too
@@ -238,7 +344,7 @@ func play_at(file: String, at = null) -> void:
 	last_played[file] = Time.get_ticks_msec() / 1000.0
 	slot[0].stream = stream
 	slot[1] = at
-	slot[2] = minf(1.0, VOLUME_EFFECTS * 2.0 * float(_ambient(file)[0]))
+	slot[2] = minf(1.0, volume_effects * 2.0 * float(_ambient(file)[0]))
 	_place(slot)
 	slot[0].play()
 	_log("map %s at %s %.1f dB" % [file, at, slot[0].volume_db])

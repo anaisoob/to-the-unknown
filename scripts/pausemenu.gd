@@ -31,7 +31,8 @@ func open() -> void:
 	var brand := Dialogs.label("TO THE UNKNOWN", 14)
 	box.add_child(brand)
 	box.move_child(brand, 0)
-	for e in [["Return to game", close], ["Save game", _save], ["Load game", _load], ["Cancel game", _cancel]]:
+	for e in [["Return to game", close], ["Save game", _save], ["Load game", _load],
+			["Settings", func(): preload("res://scripts/settings.gd").open(main)], ["Cancel game", _cancel]]:
 		var b := Dialogs.entry(e[0], 24)
 		b.pressed.connect(e[1])
 		box.add_child(b)

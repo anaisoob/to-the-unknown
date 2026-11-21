@@ -23,7 +23,7 @@ ship's panel (it also loads goods from the warehouse). `-- --quickstart` starts 
 
 Controls: arrow keys / WASD, the window edge or middle mouse to scroll, wheel to zoom, comma / period
 (or the arrow buttons) to rotate, the tent button (or B) to build a storage tent, the
-trail button (or R) to build trails by dragging, the buildings: tent T, main square M,
+trail button (or R) to build trails by dragging, the buildings: tent T, main square (build menu),
 storage tent B, lumberjack L, fisherman F, hunter's tent (deer, rabbits and foxes live
 in the forests, eat from the trees and have young), pavilion C, trees G (drag an area), demolish X; the
 pioneers' buildings (clay pit on a clay deposit, brickyard, village school, farm,
@@ -111,8 +111,11 @@ square, the chapel bell of the pavilion, the smith, sheep, tavern, windmill, sto
 the lumberjack's axe, cannon shots, hits, splashes, sinking, collapses, the alarm bell and
 the attack horn. Sounds on the map are full within 4 tiles of the screen centre, silent
 at 25, and come from the left or right of the screen. Volumes are the fork's defaults
-(music 0.2, effects 0.5); no sound without a window, `UH_MUTE=1` silences it,
-`UH_AUDIO_LOG=1` prints what plays.
+(music 0.2, effects 0.5), changed under Settings (main menu and pause menu: the fork's
+sound box and music page: music and effects volume, enable sound, mute UI sounds, a tick
+per music track; saved in `user://settings.cfg`); M plays the next track, N never plays
+the playing one again (the fork's keys; the main square has no key of its own now). No
+sound without a window, `UH_MUTE=1` silences it, `UH_AUDIO_LOG=1` prints what plays.
 
 Check the simulation without a window: `godot --path . -- --autotest=300` builds a
 lumberjack, a main square with four tents and a fisherman next to the warehouse, connects

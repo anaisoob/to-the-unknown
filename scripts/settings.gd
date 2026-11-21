@@ -1,0 +1,160 @@
+extends RefCounted
+## The sound parts of our fork's settings dialog (horizons/gui/modules/settings.py,
+## content/gui/xml/mainmenu/settings.xml): the "Sound" box of its graphics page (music
+## and effects volume, enable sound, mute UI sounds) and its "Music" page (a check box per
+## track, ticked tracks are played). Default, Cancel and OK as there; OK applies and saves.
+## The other pages of the fork's dialog (graphics, hotkeys, game) are not ported.
+
+const Dialogs := preload("res://scripts/dialogs.gd")
+# _on_slider_changed: what the slider values are shown as
+const MUSIC_MAX := 0.2      # settings.xml scale_end of volume_music
+const EFFECTS_MAX := 0.5    # of volume_effects
+
+
+static func open(parent: Node) -> void:
+	var m := Dialogs.modal(parent, "Settings", 700)
+	var layer: CanvasLayer = m[0]
+	var box: VBoxContainer = m[1]
+	# the pickbelts: one button per page
+	var belts := HBoxContainer.new()
+	box.add_child(belts)
+	var pages := Control.new()
+	pages.custom_minimum_size = Vector2(640, 360)
+	box.add_child(pages)
+	var sound := VBoxContainer.new()
+	sound.add_theme_constant_override("separation", 10)
+	sound.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pages.add_child(sound)
+	var music := HBoxContainer.new()
+	music.add_theme_constant_override("separation", 20)
+	music.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pages.add_child(music)
+	for e in [["Sound", sound], ["Music", music]]:
+		var b := Dialogs.entry(e[0], 22)
+		var page: Control = e[1]
+		b.pressed.connect(func():
+			sound.visible = page == sound
+			music.visible = page == music)
+		belts.add_child(b)
+	music.visible = false
+
+	# --- Sound -------------------------------------------------------------------------
+	sound.add_child(Dialogs.label("Sound", 22))
+	var music_slider := _slider(sound, "Music volume:", MUSIC_MAX, Audio.volume_music, 500.0)
+	var effects_slider := _slider(sound, "Effects volume:", EFFECTS_MAX, Audio.volume_effects, 200.0)
+	var enable := _check(sound, "Enable sound:", Audio.play_sounds, "")
+	var mute := _check(sound, "Mute UI sounds:", Audio.mute_ui,
+			"Mute interface hover and click sounds while keeping other sound effects")
+
+	# --- Music -------------------------------------------------------------------------
+	var left := VBoxContainer.new()
+	left.custom_minimum_size = Vector2(330, 0)
+	music.add_child(left)
+	left.add_child(Dialogs.label("Music tracks", 22))
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(330, 300)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	left.add_child(scroll)
+	var list := VBoxContainer.new()
+	scroll.add_child(list)
+	var boxes := []  # [track name, CheckBox]
+	for t in Audio.all_tracks():
+		var c := CheckBox.new()
+		c.text = t[1]
+		c.button_pressed = not Audio.disabled_music.has(t[0])
+		c.focus_mode = Control.FOCUS_NONE
+		style_check(c)
+		c.add_theme_font_override("font", Dialogs.font(Dialogs.TEXT_FONT))
+		c.add_theme_font_size_override("font_size", 17)
+		c.add_theme_color_override("font_color", Dialogs.TEXT_COLOR)
+		c.add_theme_color_override("font_hover_color", Dialogs.TEXT_COLOR)
+		c.add_theme_color_override("font_pressed_color", Dialogs.TEXT_COLOR)
+		list.add_child(c)
+		boxes.append([t[0], c])
+	var right := VBoxContainer.new()
+	right.custom_minimum_size = Vector2(280, 0)
+	music.add_child(right)
+	right.add_child(Dialogs.label("Your selection", 22))
+	right.add_child(Dialogs.label(
+			"In the game and in the menu, M plays the next track and N switches off the playing track.", 17))
+
+	# --- Default, Cancel, OK -----------------------------------------------------------
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_END
+	box.add_child(row)
+	var defaults := Dialogs.entry("Default", 20)
+	defaults.pressed.connect(func():
+		Dialogs.confirm(parent, "Restore default settings",
+				"Restoring the default settings will delete all changes to the settings you made so far. Do you want to continue?",
+				func():
+					Audio.apply(Audio.DEFAULT_MUSIC, Audio.DEFAULT_EFFECTS, true, false, {})
+					layer.queue_free()))
+	row.add_child(defaults)
+	var cancel := Dialogs.entry("Cancel", 20)
+	cancel.pressed.connect(func(): layer.queue_free())
+	row.add_child(cancel)
+	var ok := Dialogs.entry("OK", 20)
+	ok.pressed.connect(func():
+		var disabled := {}
+		for b in boxes:
+			if not b[1].button_pressed:
+				disabled[b[0]] = true
+		Audio.apply(music_slider.value, effects_slider.value, enable.button_pressed, mute.button_pressed, disabled)
+		layer.queue_free())
+	row.add_child(ok)
+
+
+## A label with the value shown as a percentage and a slider under it.
+static func _slider(parent: Control, text: String, top: float, value: float, percent: float) -> HSlider:
+	var head := HBoxContainer.new()
+	var l := Dialogs.label(text, 18)
+	l.custom_minimum_size = Vector2(250, 0)
+	head.add_child(l)
+	var shown := Dialogs.label("", 18)
+	head.add_child(shown)
+	parent.add_child(head)
+	var s := HSlider.new()
+	s.min_value = 0.0
+	s.max_value = top
+	s.step = top / 100.0
+	s.value = value
+	s.custom_minimum_size = Vector2(300, 20)
+	s.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	s.focus_mode = Control.FOCUS_NONE
+	var show := func(v: float): shown.text = "%d%%" % int(percent * v + 0.001)
+	show.call(value)
+	s.value_changed.connect(show)
+	parent.add_child(s)
+	return s
+
+
+## Check box icons that show on the dark panel: a light frame, filled when ticked.
+static func style_check(c: CheckBox) -> void:
+	var size := 18
+	for ticked in [false, true]:
+		var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+		for x in size:
+			for y in size:
+				var edge := x < 2 or y < 2 or x >= size - 2 or y >= size - 2
+				var inner := x >= 5 and y >= 5 and x < size - 5 and y < size - 5
+				if edge or (ticked and inner):
+					img.set_pixel(x, y, Dialogs.TEXT_COLOR)
+		var tex := ImageTexture.create_from_image(img)
+		for name in (["checked", "checked_disabled"] if ticked else ["unchecked", "unchecked_disabled"]):
+			c.add_theme_icon_override(name, tex)
+
+
+static func _check(parent: Control, text: String, on: bool, tip: String) -> CheckBox:
+	var row := HBoxContainer.new()
+	var l := Dialogs.label(text, 18)
+	l.custom_minimum_size = Vector2(256, 0)
+	l.tooltip_text = tip
+	l.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.add_child(l)
+	var c := CheckBox.new()
+	c.button_pressed = on
+	c.focus_mode = Control.FOCUS_NONE
+	style_check(c)
+	row.add_child(c)
+	parent.add_child(row)
+	return c

@@ -1276,8 +1276,10 @@ func _unhandled_input(event: InputEvent) -> void:
 					ui.show_toast("No saved game")
 			KEY_T:
 				_toggle("tent")
-			KEY_M:
-				_toggle("mainsquare")
+			KEY_M:  # NEXT_TRACK (the fork's key; the main square is in the build menu)
+				Audio.next_track()
+			KEY_N:  # MUTE_TRACK: never play this track again
+				Audio.disable_current_track()
 			KEY_F:
 				_toggle("fisherman")
 			KEY_C:

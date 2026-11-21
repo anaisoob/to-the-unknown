@@ -57,7 +57,7 @@ func _ready() -> void:
 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	add_child(logo)
 	for e in [["Continue", _continue], ["Singleplayer", _new_game], ["Load game", _load],
-			["Quit", _quit]]:
+			["Settings", _settings], ["Quit", _quit]]:
 		var b := Dialogs.entry(e[0], 28)
 		b.custom_minimum_size = ENTRY_SIZE
 		b.size = ENTRY_SIZE
@@ -171,8 +171,18 @@ func _quit() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		_quit()  # MainMenu.on_escape
+	if event is InputEventKey and event.pressed and not event.echo:
+		match event.keycode:
+			KEY_ESCAPE:
+				_quit()  # MainMenu.on_escape
+			KEY_M:  # NEXT_TRACK, in the menu too
+				Audio.next_track()
+			KEY_N:  # MUTE_TRACK
+				Audio.disable_current_track()
+
+
+func _settings() -> void:
+	preload("res://scripts/settings.gd").open(self)
 
 
 func _shot(path: String) -> void:
