@@ -46,7 +46,7 @@ func _init(view: Main) -> void:
 
 func atlas_icon(e: Array) -> AtlasTexture:
 	var tex := AtlasTexture.new()
-	tex.atlas = main.pages[int(e[0])]
+	tex.atlas = main.page(int(e[0]))
 	tex.region = Rect2(e[1], e[2], e[3], e[4])
 	return tex
 

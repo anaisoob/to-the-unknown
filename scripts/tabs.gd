@@ -14,7 +14,7 @@ const TIER_TABS := ["MainSquareSailorsTab", "MainSquarePioneersTab", "MainSquare
 const PORTED := PRODUCTION + ["GenericOverviewTab", "InventoryTab", "AccountTab", "MainSquareOverviewTab",
 	"SettlerOverviewTab", "TradeShipOverviewTab", "TradeTab", "BuySellTab", "SignalFireOverviewTab",
 	"BuildRelatedTab", "BoatbuilderTab", "BoatbuilderTradeTab", "BoatbuilderWar2Tab",
-	"BoatbuilderFisherTab", "BoatbuilderWar1Tab"] + TIER_TABS
+	"BoatbuilderFisherTab", "BoatbuilderWar1Tab", "FightingShipOverviewTab", "EnemyShipOverviewTab"] + TIER_TABS
 # TabInterface.icon_path of the tab classes (icons/tabwidget/...)
 # BoatbuilderSelectTab classes: the ships they offer (only those ported)
 const SHOWCASES := {
@@ -31,6 +31,8 @@ const ICONS := {
 	"BuySellTab": "icons/tabwidget/warehouse/buysell",
 	"TradeTab": "icons/tabwidget/warehouse/buysell",
 	"TradeShipOverviewTab": "icons/tabwidget/ship/ship_inv",
+	"FightingShipOverviewTab": "icons/tabwidget/ship/ship_inv",
+	"EnemyShipOverviewTab": "icons/tabwidget/ship/ship_inv",
 	"BoatbuilderTab": "icons/tabwidget/boatbuilder/fisher",
 }
 const HELP := {
@@ -41,6 +43,7 @@ const HELP := {
 	"InventoryTab": "Settlement inventory", "AccountTab": "Account",
 	"MainSquareOverviewTab": "Main square overview", "BuySellTab": "Buy/Sell",
 	"TradeShipOverviewTab": "Ship overview", "TradeTab": "Trade",
+	"FightingShipOverviewTab": "Ship overview", "EnemyShipOverviewTab": "Ship overview",
 }
 
 var main: Main
@@ -71,7 +74,12 @@ func hud():
 func tabs_of(o: Dictionary) -> Array:
 	var names: Array = []
 	if o.has("ticks"):
-		names = ["TradeShipOverviewTab", "TradeTab"]  # huker.yaml
+		if o.get("owner") == "pirate":
+			names = ["EnemyShipOverviewTab"]  # enemy_tabs
+		elif o.has("weapons"):
+			names = ["FightingShipOverviewTab", "TradeTab"]  # frigate.yaml
+		else:
+			names = ["TradeShipOverviewTab", "TradeTab"]  # huker.yaml
 	else:
 		var d: Dictionary = main.world.buildings.get(o.kind, {})
 		for t in d.get("tabs", []):
@@ -115,6 +123,10 @@ func make(o: Dictionary, name: String) -> Control:
 		_account(o, box)
 	elif name == "TradeShipOverviewTab":
 		_ship(o, box)
+	elif name == "FightingShipOverviewTab":
+		_ship(o, box, true)
+	elif name == "EnemyShipOverviewTab":
+		_enemy_ship(o, box)
 	elif name == "TradeTab":
 		_trade(o, box)
 	elif name == "BoatbuilderTab":
@@ -773,7 +785,63 @@ func _ship_goods(ship: Dictionary) -> Array:
 	return list
 
 
-func _ship(ship: Dictionary, box: Control) -> void:
+## EnemyShipOverviewTab (overview_enemyunit.xml): the owner, the ship's name, its health.
+func _enemy_ship(ship: Dictionary, box: Control) -> void:
+	headline(main.world.pirate_name if ship.get("owner") == "pirate" else str(ship.name), box)
+	var name := Label.new()
+	name.text = str(ship.name)
+	box.add_child(name)
+	box.add_child(health_widget(ship))
+
+
+## HealthWidget (healthwidget.xml): "health/max" over a bar.
+func health_widget(ship: Dictionary) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(60, 36)
+	var l := Label.new()
+	c.add_child(l)
+	var bg := TextureRect.new()
+	bg.texture = _tex("images/background/bar_bg.png")
+	bg.position = Vector2(0, 16)
+	bg.size = Vector2(60, 20)
+	bg.stretch_mode = TextureRect.STRETCH_SCALE
+	c.add_child(bg)
+	var bar := TextureRect.new()
+	bar.texture = _tex("images/background/widgets/progressbar_fill.png")
+	bar.stretch_mode = TextureRect.STRETCH_SCALE
+	bar.position = Vector2(1, 17)
+	c.add_child(bar)
+	var max_health := float(main.sim.ship_data(ship).maxhealth)
+	refreshers.append(func():
+		l.text = "%d/%d" % [int(ship.get("health", 0)), int(max_health)]
+		bar.size = Vector2(47 * clampf(float(ship.get("health", 0)) / max_health, 0, 1), 12))
+	return c
+
+
+## FightingShipOverviewTab's weapon inventory: the cannons on board, a click takes one
+## back into the hold (unequip); a click on cannons in the hold mounts one (equip).
+func _weapons(ship: Dictionary) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = CELL
+	var bg := TextureRect.new()
+	bg.texture = _tex("images/background/inv_bg.png")
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.add_child(bg)
+	var b := TextureButton.new()
+	b.texture_normal = _tex("icons/resources/32/%03d.png" % int(main.sim.combat.CANNON))
+	b.position = Vector2(9, 3)
+	b.tooltip_text = "Unequip weapon"
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(func(): main.sim.combat.unequip(ship))
+	c.add_child(b)
+	var n := Label.new()
+	n.position = Vector2(26, 30)
+	c.add_child(n)
+	refreshers.append(func(): n.text = str(ship.weapons.size()))
+	return c
+
+
+func _ship(ship: Dictionary, box: Control, fighting := false) -> void:
 	var h := headline(str(ship.name), box)
 	h.tooltip_text = "Ship name"
 	var row := HBoxContainer.new()
@@ -792,12 +860,20 @@ func _ship(ship: Dictionary, box: Control) -> void:
 	route.modulate = Color(1, 1, 1, 0.5)
 	route.focus_mode = Control.FOCUS_NONE
 	row.add_child(route)
-	row.add_child(round_button("icons/ship/discard_all_32", "Discard all resources",
-			func(): main.sim.discard_cargo(ship)))
+	if not fighting:  # overview_war_ship.xml has no discard button
+		row.add_child(round_button("icons/ship/discard_all_32", "Discard all resources",
+				func(): main.sim.discard_cargo(ship)))
 	box.add_child(row)
 	box.add_child(_hr())
 	var data: Dictionary = main.sim.ship_data(ship)
-	box.add_child(slot_row(func(): return _ship_goods(ship), int(data.slots), func(): return int(data.limit)))
+	var equip := Callable()
+	if fighting:
+		equip = func(r):
+			if r == main.sim.combat.CANNON:
+				main.sim.combat.equip(ship)
+	box.add_child(slot_row(func(): return _ship_goods(ship), int(data.slots), func(): return int(data.limit), equip))
+	if fighting:
+		box.add_child(_weapons(ship))
 	var load := Label.new()
 	load.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	box.add_child(load)

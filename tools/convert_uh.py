@@ -109,7 +109,7 @@ MESSAGES = ('NEW_WORLD', 'SETTLER_LEVEL_UP', 'SETTLERS_MOVED_OUT', 'NO_MAIN_SQUA
             'MAX_TIER_REACHED', 'QUICKSAVE', 'NEED_MORE_RES', 'MOVE_INVALID_LOCATION',
             'FIELD_NEEDS_FARM', 'MINE_EMPTY', 'WAREHOUSE_NOT_TEARABLE', 'DRAG_ROADS_HINT',
             'AUTOSAVE', 'SAVED_GAME', 'NEW_SHIP', 'BUILDING_ON_FIRE',
-            'BUILDING_INFECTED_BY_BLACK_DEATH')
+            'BUILDING_INFECTED_BY_BLACK_DEATH', 'SHIP_ATTACKED')
 TIERS = ('TIER.SAILORS', 'TIER.PIONEERS', 'TIER.SETTLERS', 'TIER.CITIZENS')  # ported so far (0..3)
 # nature objects: name -> (yaml file, action used on a new map)
 NATURE = {
@@ -260,10 +260,17 @@ class Packer:
 
 	def __init__(self):
 		self.pages = [Image.new('RGBA', (PAGE, PAGE))]
-		self.x = self.y = self.shelf = 0
+		# per group the page it fills and where: [page, x, y, shelf]. Trimmed images (rare
+		# animations: sinking, broadsides, cannon fire effects) get pages of their own, which
+		# the game loads only when one of them is first shown.
+		self.cursors = {'common': [0, 0, 0, 0]}
+		self.rare = []  # the pages of the trimmed images
 		self.done = {}
 
-	def add(self, path, image=None, key=None):
+	def add(self, path, image=None, key=None, trim=False):
+		"""[page, x, y, w, h, scale]; with *trim* the transparent border is left out:
+		[page, x, y, w, h, scale, left, top, full width, full height] (big animations,
+		e.g. a ship sinking, are mostly empty)."""
 		if image is None and not path.exists():
 			# the HD work renames 0.png to 0@2x.png before actionsets.json is regenerated
 			hd = path.with_name(path.stem + HD_MARK + path.suffix)
@@ -273,24 +280,34 @@ class Packer:
 		if key in self.done:
 			return self.done[key]
 		img = image or Image.open(path).convert('RGBA')
+		crop = None
+		if trim:
+			full = img.size
+			box = img.getchannel('A').getbbox() or (0, 0, 1, 1)
+			img = img.crop(box)
+			crop = [box[0], box[1], full[0], full[1]]
 		w, h = img.size
-		if self.x + w + 1 > PAGE:
-			self.x, self.y, self.shelf = 0, self.y + self.shelf + 1, 0
-		if self.y + h + 1 > PAGE:
+		group = 'rare' if trim else 'common'
+		c = self.cursors.get(group)
+		if c is not None and c[1] + w + 1 > PAGE:
+			c[1], c[2], c[3] = 0, c[2] + c[3] + 1, 0
+		if c is None or c[2] + h + 1 > PAGE:
 			self.pages.append(Image.new('RGBA', (PAGE, PAGE)))
-			self.x = self.y = self.shelf = 0
-		self.pages[-1].paste(img, (self.x, self.y))
-		entry = [len(self.pages) - 1, self.x, self.y, w, h, 0.5 if HD_MARK in path.name else 1.0]
-		self.x += w + 1
-		self.shelf = max(self.shelf, h)
+			c = self.cursors[group] = [len(self.pages) - 1, 0, 0, 0]
+			if trim:
+				self.rare.append(c[0])
+		self.pages[c[0]].paste(img, (c[1], c[2]))
+		entry = [c[0], c[1], c[2], w, h, 0.5 if HD_MARK in path.name else 1.0] + (crop or [])
+		c[1] += w + 1
+		c[3] = max(c[3], h)
 		self.done[key] = entry
 		return entry
 
 
-def animation(uh, frames, packer):
+def animation(uh, frames, packer, trim=False):
 	"""{'frames': [[page, x, y, w, h, scale], ...], 'ends': [ms, ...]} in play order."""
 	ordered = sorted(frames.items(), key=lambda item: float(item[1][0]))
-	images = [packer.add(uh / f) for f, _ in ordered]
+	images = [packer.add(uh / f, trim=trim) for f, _ in ordered]
 	ends = [int(float(v[0]) * 1000) for _, v in ordered]
 	return {'frames': images, 'ends': ends if len(images) > 1 else []}
 
@@ -348,8 +365,8 @@ def main():
 	unit_ids = read_constants(uh / 'horizons/constants.py', 'UNITS')
 	objects = uh / 'content/objects'
 
-	def anim_rotations(set_id, action):
-		return {r: animation(uh, f, packer) for r, f in actionsets[set_id][action].items()}
+	def anim_rotations(set_id, action, trim=False):
+		return {r: animation(uh, f, packer, trim) for r, f in actionsets[set_id][action].items()}
 
 	units, unit_names = {}, {}
 	for yaml_file in UNITS:
@@ -396,11 +413,22 @@ def main():
 		ship_data = yaml.safe_load((objects / 'units/ships' / yaml_file).read_text())
 		ship_set = next(iter(ship_data['actionsets']['TIER.SAILORS']))
 		storage = components(ship_data)['StorageComponent']['PositiveTotalNumSlotsStorage']
+		health = components(ship_data).get('HealthComponent', {})
 		unit = {'name': ship_data['name'], 'velocity': ship_data['velocity'], 'radius': ship_data['radius'],
+		        'maxhealth': health.get('maxhealth') if isinstance(health, dict) else None,
+		        'fighting': ship_data['baseclass'] in ('fightingship.FightingShip', 'pirateship.PirateShip'),
 		        'limit': storage['limit'], 'slots': storage['slotnum'], 'actions': {}, 'masks': {},
 		        'uid': unit_ids[ship_data['id'].removeprefix('UNITS.')],  # gui images, thumbnails
 		        'tooltip': display_name(ship_data.get('tooltip_text'))}
 		overlay = components(ship_data).get('ColorOverlayComponent', {}).get('overlays', {}).get(ship_set)
+		# the destroyed ship going under and the frigate's broadsides (combat)
+		for action in ('sink', 'fire_left', 'fire_right'):
+			if action in actionsets[ship_set]:
+				unit['actions'][action] = anim_rotations(ship_set, action, trim=True)
+		# the pirate has two looks (as_pirate0, as_pirate1), one picked per ship
+		unit['looks'] = [{a: anim_rotations(other, a, trim=a == 'sink') for a in ('idle', 'move', 'sink')
+		                  if a in actionsets[other]}
+		                 for other in list(ship_data['actionsets']['TIER.SAILORS'])[1:]]
 		for action in ('idle', 'move'):
 			unit['actions'][action] = anim_rotations(ship_set, action)
 			if overlay:
@@ -411,8 +439,39 @@ def main():
 					for r, f in actionsets[ship_set][mask_action].items()}
 		return unit
 
+	def bar_y(set_id, fallback):
+		"""Ship._health_bar_y (healthbar.unit_health_bar_y): above the visible hull of the
+		huker's HD images, the class value (Ship -150, FightingShip -190) for the others."""
+		if set_id != 'as_huker0':
+			return fallback
+		heights = []
+		for action in ('idle', 'color_idle'):
+			for frames in actionsets[set_id].get(action, {}).values():
+				for f in frames:
+					path = uh / f
+					scale = 0.5 if HD_MARK in path.name else 1.0
+					with Image.open(path) as image:
+						bounds = image.getchannel('A').point(lambda a: 255 if a > 32 else 0).getbbox()
+						if bounds:
+							heights.append(round(image.width * scale) // 4 - round(image.height * scale)
+							               + round(bounds[1] * scale) - 4)
+		return min(heights) if heights else fallback
+
 	ship = ship_unit('huker.yaml')
-	ship_units = {'HUKER_SHIP': ship, 'FRIGATE': ship_unit('frigate.yaml')}
+	ship_units = {'HUKER_SHIP': ship, 'FRIGATE': ship_unit('frigate.yaml'), 'PIRATE_SHIP': ship_unit('pirate.yaml')}
+	for u in ship_units.values():
+		set_id = next(iter(yaml.safe_load((objects / 'units/ships' / {'Huker': 'huker.yaml', 'Frigate': 'frigate.yaml',
+		                                   'Pirate': 'pirate.yaml'}[u['name']]).read_text())['actionsets']['TIER.SAILORS']))
+		u['bar_y'] = bar_y(set_id, -190 if u['fighting'] else -150)
+	# weapons (game.sql table weapon) and the effects of cannon fire (CombatEffects)
+	weapons = {}
+	for m in re.finditer(r'INSERT INTO "weapon" VALUES\(([^)]*)\);', (uh / 'content/game.sql').read_text()):
+		f = [v.strip().strip("'") for v in m[1].split(',')]
+		weapons[f[0]] = {'type': f[1], 'damage': float(f[2]), 'min_range': int(f[3]), 'max_range': int(f[4]),
+		                 'cooldown': float(f[5]), 'speed': float(f[6]), 'radius': int(f[7]), 'stackable': f[8] == '1'}
+	combatfx = {a: anim_rotations('as_combatfx0', a, trim=True) for a in actionsets['as_combatfx0']}
+	pirate_ship_names = re.findall(r'INSERT INTO "shipnames" VALUES\(\'([^\']+)\',\s*\d+,\s*1,',
+	                               (uh / 'content/names.sql').read_text())
 	ship_names = re.findall(r'INSERT INTO "shipnames" VALUES\(\'([^\']+)\',\s*1,',
 	                        (uh / 'content/names.sql').read_text())
 	# the free trader's ship (UNITS.TRADER_SHIP), no owner colour
@@ -649,12 +708,14 @@ def main():
 	world = {
 		'map': map_name,
 		'bounds': [min_x, min_y, max_x, max_y],
-		'pages': len(packer.pages), 'tiles': tiles, 'ground': ground, 'sea': sea,
+		'pages': len(packer.pages), 'rare_pages': packer.rare, 'tiles': tiles, 'ground': ground, 'sea': sea,
 		'sea_tile': sea_key, 'constructible': constructible, 'coastline': coastline,
 		'buildings': buildings, 'nature': nature, 'road': road, 'road_levels': road_levels, 'litter': litter,
 		'units': units, 'resources': resources,
 		'tiers': tiers, 'tier_names': tier_names, 'balance': balance_values, 'icons': gui_icons,
-		'ship': ship, 'ship_units': ship_units, 'ship_names': ship_names,
+		'ship': ship, 'ship_units': ship_units, 'ship_names': ship_names, 'pirate_ship_names': pirate_ship_names,
+		'pirate_name': 'Captain Blackbeard',  # World._init: Pirate(..., "Captain Blackbeard")
+		'weapons': weapons, 'combatfx': combatfx,
 		'player_color': player_color, 'trader': trader,
 		'status': status, 'messages': messages, 'build_menu': build_menu, 'city_names': city_names,
 		'ship_build_distance': 5,  # BUILDINGS.BUILD.MAX_BUILDING_SHIP_DISTANCE

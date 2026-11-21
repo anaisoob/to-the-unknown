@@ -67,6 +67,77 @@ func on_ship_added(ship: Dictionary) -> void:
 	ship_sprites[ship.id] = [ship, sprite, mask]
 
 
+## The pirate's ships: no owner colour; they can be selected (EnemyShipOverviewTab).
+func on_pirate_added(ship: Dictionary) -> void:
+	on_trader_added(ship)
+
+
+## The actions of a ship's look (the pirate has two).
+func actions_of(ship: Dictionary) -> Dictionary:
+	var unit: Dictionary = main.sim.ship_data(ship)
+	var look := int(ship.get("look", 0))
+	return unit.looks[look - 1] if look > 0 and look <= unit.looks.size() else unit.actions
+
+
+## Where the ship is drawn now (map coordinates, between two tiles while it sails).
+func ship_position(ship: Dictionary) -> Vector2:
+	var p := Vector2(ship.cell)
+	if ship.seg != null:
+		var t := clampf((main.sim.tick + main.tick_acc - float(ship.seg[2])) / float(ship.seg[3]), 0.0, 1.0)
+		p = Vector2(ship.seg[0]).lerp(Vector2(ship.seg[1]), t)
+	return p
+
+
+func _angle(ship: Dictionary) -> String:
+	return str(posmod(roundi((int(ship.facing) + main.view_rot) / 45.0) * 45, 360))
+
+
+## FightingShip.act_attack: the broadside animation once (the frigate), else only smoke.
+func on_fired(ship: Dictionary, dest: Vector2, side: String) -> void:
+	var actions := actions_of(ship)
+	if actions.has("fire_" + side):
+		ship.fire_anim = ["fire_" + side, Time.get_ticks_msec()]
+	else:
+		main.combatfx.broadside(ship, dest)
+
+
+## A ship was destroyed: its sprite goes, the wreck sinks (CombatEffects.sink).
+func on_sunk(ship: Dictionary) -> void:
+	main.combatfx.sink(ship, actions_of(ship), _angle(ship))
+	if ship_sprites.has(ship.id):
+		ship_sprites[ship.id][1].queue_free()
+		ship_sprites.erase(ship.id)
+	if main.selected != null and is_same(main.selected, ship):
+		main.ui.select(null)
+	main.bar_layer.queue_redraw()
+
+
+## Unit.draw_health: the bar over the selected ship, and for AUTOMATIC_HEALTH_DISPLAY_TIMEOUT
+## seconds over a ship that was hit.
+const HEALTH_DISPLAY_MS := 10000
+
+
+func on_damaged(ship: Dictionary) -> void:
+	ship.bar_until = Time.get_ticks_msec() + HEALTH_DISPLAY_MS
+
+
+func draw_health() -> void:
+	var now := Time.get_ticks_msec()
+	for entry in ship_sprites.values():
+		var ship: Dictionary = entry[0]
+		if not ship.has("health"):
+			continue
+		var shown: bool = (main.selected != null and is_same(main.selected, ship)) or int(ship.get("bar_until", 0)) > now
+		if not shown:
+			continue
+		var unit: Dictionary = main.sim.ship_data(ship)
+		var share := clampf(float(ship.health) / float(unit.maxhealth), 0.0, 1.0)
+		var at: Vector2 = entry[1].position + Vector2(-25, float(unit.bar_y) - 5)
+		main.bar_layer.draw_rect(Rect2(at, Vector2(50 * share, 5)), Color(0, 1, 0))
+		if share < 1.0:
+			main.bar_layer.draw_rect(Rect2(at + Vector2(50 * share, 0), Vector2(50 * (1 - share), 5)), Color(1, 0, 0))
+
+
 ## The free trader's ships: no owner colour (Trader has no ColorOverlay).
 func on_trader_added(ship: Dictionary) -> void:
 	var sprite := Sprite2D.new()
@@ -78,15 +149,21 @@ func update_ships() -> void:
 	for entry in ship_sprites.values():
 		var ship: Dictionary = entry[0]
 		var sprite: Sprite2D = entry[1]
-		var p := Vector2(ship.cell)
-		if ship.seg != null:
-			var t := clampf((main.sim.tick + main.tick_acc - float(ship.seg[2])) / float(ship.seg[3]), 0.0, 1.0)
-			p = Vector2(ship.seg[0]).lerp(Vector2(ship.seg[1]), t)
-		sprite.position = main.to_screen(p)
-		var angle := str(posmod(roundi((int(ship.facing) + main.view_rot) / 45.0) * 45, 360))
+		sprite.position = main.to_screen(ship_position(ship))
+		var angle := _angle(ship)
 		var action: String = "move" if ship.seg != null else "idle"
 		var unit: Dictionary = main.sim.ship_data(ship)
-		main._set_sprite_image(sprite, main.frame_at(unit.actions[action][angle], Time.get_ticks_msec()))
+		var actions := actions_of(ship)
+		var frame: Array = main.frame_at(actions[action][angle], Time.get_ticks_msec())
+		if ship.has("fire_anim"):  # a broadside, played once
+			var anim: Dictionary = actions[ship.fire_anim[0]][angle]
+			var ms: int = Time.get_ticks_msec() - int(ship.fire_anim[1])
+			if anim.ends.is_empty() or ms >= int(anim.ends[-1]):
+				ship.erase("fire_anim")
+			else:
+				frame = main.frame_at(anim, ms)
+				action = "idle"
+		main._set_sprite_image(sprite, frame)
 		var mask = entry[2]
 		if mask == null:
 			continue
@@ -98,12 +175,13 @@ func update_ships() -> void:
 		mask.modulate.a = 1.0
 	if main.selected != null and main.selected.has("ticks"):
 		main.ring_layer.queue_redraw()  # the selection ring follows the ship
+	main.bar_layer.queue_redraw()  # health bars follow their ships
 
 
 func ship_under_mouse():
 	var m := main.get_global_mouse_position()
 	for entry in ship_sprites.values():
-		if entry[0].get("trader", false):
+		if entry[0].get("unit", "") == "TRADER_SHIP":
 			continue  # the free trader's ships are not the player's to command
 		if entry[1].position.distance_to(m + Vector2(0, 20)) < 48:
 			return entry[0]

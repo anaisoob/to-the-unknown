@@ -67,6 +67,8 @@ var fish_layer: Node2D  # fish deposits swim below the ships (UH LAYERS.FIELDS)
 var hover = null        # object under the demolish tool
 var selected = null     # object shown in the panel
 var ring_layer: Node2D
+var bar_layer: Node2D   # health bars (Unit.draw_health)
+var combatfx            # combatfx.gd: smoke, splashes, hits, ships going under
 var range_layer: Node2D  # tiles in range of the selected building
 var range_cells := {}    # Vector2i -> true
 var range_tinted := []   # sprites of the objects in that range
@@ -127,8 +129,8 @@ func _ready() -> void:
 	pause_menu = PauseMenu.new(self)
 	var text := FileAccess.get_file_as_string("res://gen/world.json")
 	world = JSON.parse_string(text)
-	for i in int(world.pages):
-		pages.append(load("res://gen/atlas_%d.png" % i))
+	for i in int(world.pages):  # the rare pages (sinking, cannon fire) load when first needed
+		pages.append(null if float(i) in world.get("rare_pages", []) else load("res://gen/atlas_%d.png" % i))
 	for g in world.constructible:
 		constructible[int(g)] = true
 	var args := cmd.cmdline()
@@ -148,6 +150,11 @@ func _ready() -> void:
 	sim.inventory_changed.connect(func(): hud_dirty = true)  # drawn once per frame
 	sim.ship_added.connect(ships.on_ship_added)
 	sim.trader_added.connect(ships.on_trader_added)
+	sim.combat.pirate_added.connect(ships.on_pirate_added)
+	sim.combat.fired.connect(ships.on_fired)
+	sim.combat.impact.connect(func(p, hit): combatfx.impact(p, hit))
+	sim.combat.damaged.connect(ships.on_damaged)
+	sim.combat.sunk.connect(ships.on_sunk)
 	sim.message.connect(ui.add_message)
 	sim.player_level_changed.connect(_on_player_level)
 	sim.sea = func(p): return sea_cells.has(p)
@@ -189,6 +196,11 @@ func _ready() -> void:
 	area_layer.z_index = -1
 	area_layer.draw.connect(_draw_area)
 	add_child(area_layer)
+	bar_layer = Node2D.new()  # health bars over the ships
+	bar_layer.z_index = 2
+	bar_layer.draw.connect(ships.draw_health)
+	add_child(bar_layer)
+	combatfx = preload("res://scripts/combatfx.gd").new(self)
 
 	camera = Camera2D.new()
 	add_child(camera)
@@ -242,11 +254,22 @@ func _ready() -> void:
 ## shifted up so the anchor is the middle of the footprint. HD images count half.
 func draw_image(ci: CanvasItem, e: Array, anchor: Vector2, tint := Color.WHITE) -> void:
 	var s: float = e[5]
-	var w := roundf(e[3] * s)
-	var h := roundf(e[4] * s)
+	var w := roundf(_full_w(e) * s)
+	var h := roundf(_full_h(e) * s)
 	var center := anchor + Vector2(0, int(w) / 4 - int(h) / 2)
-	ci.draw_texture_rect_region(pages[int(e[0])], Rect2(center - Vector2(w, h) / 2, Vector2(w, h)),
-			Rect2(e[1], e[2], e[3], e[4]), tint)
+	var rect := Rect2(center - Vector2(w, h) / 2, Vector2(w, h))
+	if e.size() > 6:  # trimmed: only the part of the image that is not transparent
+		rect = Rect2(rect.position + Vector2(e[6], e[7]) * s, Vector2(e[3], e[4]) * s)
+	ci.draw_texture_rect_region(page(int(e[0])), rect, Rect2(e[1], e[2], e[3], e[4]), tint)
+
+
+## The size of the image before its transparent border was trimmed (Packer trim).
+static func _full_w(e: Array) -> float:
+	return float(e[8]) if e.size() > 6 else float(e[3])
+
+
+static func _full_h(e: Array) -> float:
+	return float(e[9]) if e.size() > 6 else float(e[4])
 
 
 func _add_sea() -> void:
@@ -495,13 +518,20 @@ func _sprite_for(e: Array) -> Sprite2D:
 	return sprite
 
 
+## An atlas page, loaded the first time it is needed.
+func page(i: int) -> Texture2D:
+	if pages[i] == null:
+		pages[i] = load("res://gen/atlas_%d.png" % i)
+	return pages[i]
+
+
 ## One AtlasTexture per atlas region, so changing frames creates no new resources.
 func _tex(e: Array) -> AtlasTexture:
 	var key := Vector4i(int(e[0]), int(e[1]), int(e[2]), int(e[3]))
 	var tex: AtlasTexture = tex_cache.get(key)
 	if tex == null:
 		tex = AtlasTexture.new()
-		tex.atlas = pages[int(e[0])]
+		tex.atlas = page(int(e[0]))
 		tex.region = Rect2(e[1], e[2], e[3], e[4])
 		tex_cache[key] = tex
 	return tex
@@ -510,11 +540,14 @@ func _tex(e: Array) -> AtlasTexture:
 func _set_sprite_image(sprite: Sprite2D, e: Array) -> void:
 	var tex := _tex(e)
 	var s: float = e[5]
-	var w := roundf(e[3] * s)
-	var h := roundf(e[4] * s)
+	var w := roundf(_full_w(e) * s)
+	var h := roundf(_full_h(e) * s)
 	sprite.texture = tex
 	sprite.scale = Vector2(s, s)
 	sprite.offset = Vector2(0, int(w) / 4 - int(h) / 2) / s
+	if e.size() > 6:  # trimmed: the kept part's centre lies off the full image's centre
+		sprite.offset += Vector2(float(e[6]) + float(e[3]) / 2 - float(e[8]) / 2,
+				float(e[7]) + float(e[4]) / 2 - float(e[9]) / 2)
 
 
 func _update_sprite(o: Dictionary) -> void:
@@ -1152,8 +1185,12 @@ func _unhandled_input(event: InputEvent) -> void:
 								hints.refresh()
 							_update_ghost()
 				MOUSE_BUTTON_RIGHT:
-					if build_type == "" and selected != null and selected.has("ticks"):
-						if not sim.move_ship(selected, _tile_under_mouse()):  # a ship is selected: sail
+					if build_type == "" and selected != null and selected.has("ticks") and selected.get("owner") == "player":
+						var enemy = ships.ship_under_mouse()
+						if enemy != null and sim.combat.is_warship(selected) and \
+								sim.combat.enemies(selected.owner, enemy.get("owner", "")):
+							sim.combat.user_attack(selected, enemy)  # SelectionTool: attack what is clicked
+						elif not sim.combat.user_move(selected, _tile_under_mouse()):  # sail
 							ui.add_message("MOVE_INVALID_LOCATION")
 					else:
 						_cancel_tool()
@@ -1240,6 +1277,7 @@ func _run_ticks(delta: float) -> void:
 		tick_acc = 0.0
 	_update_units()
 	ships.update_ships()
+	combatfx.update(delta, tick_rate / 16.0)
 	_anim_timer += delta
 	if _anim_timer > 0.5:
 		_anim_timer = 0.0

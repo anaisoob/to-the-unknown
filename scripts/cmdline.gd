@@ -700,6 +700,68 @@ func report(seconds: int) -> void:
 
 
 ## The start: sail to the nearest warehouse spot, build it from the ship, unload.
+## A free sea tile near p (at least `away` tiles from it).
+func sea_near(p: Vector2i, away: int) -> Vector2i:
+	for r in range(away, away + 20):
+		for dx in range(-r, r + 1):
+			for dy in [-r, r]:
+				for c in [p + Vector2i(dx, dy), p + Vector2i(dy, dx)]:
+					if main.sea_cells.has(c) and Vector2(c - p).length() >= away:
+						return c
+	return p
+
+
+## duel: a frigate (HoldGroundStance) next to the player's huker, a pirate ship 14 tiles
+## away doing nothing; the frigate attacks it by itself. hunt: the pirate ship attacks the
+## huker. Prints the health every 5 s.
+func combat_test(spec: String) -> void:
+	var parts := spec.split(":")
+	var kind := parts[0]
+	var seconds := int(parts[1]) if parts.size() > 1 else 120
+	var c = main.sim.combat
+	var huker: Dictionary = main.sim.ships[0]
+	var frigate = null
+	var pirate: Dictionary
+	if kind == "watch":  # a loaded game: the ships that are there
+		var f: Array = main.sim.ships.filter(func(sh): return sh.unit == "FRIGATE")
+		frigate = f[0] if not f.is_empty() else null
+		pirate = c.pirates[0] if not c.pirates.is_empty() else {}
+	if kind == "duel":
+		frigate = main.sim.add_ship(sea_near(huker.cell, 3), {}, -1, {}, "FRIGATE")
+	if kind == "far":  # out of the frigate's stance radius: only an order starts the attack
+		frigate = main.sim.add_ship(sea_near(huker.cell, 3), {}, -1, {}, "FRIGATE")
+	if kind != "watch":
+		pirate = c.add_pirate(sea_near(huker.cell, 24 if kind == "far" else 14))
+	print("combat ", kind, ": huker ", huker.cell, " frigate ", frigate.cell if frigate != null else null,
+			" pirate ", pirate.get("cell"), " ", pirate.get("name"), " health ", pirate.get("health"))
+	if kind == "hunt":
+		c.attack(pirate, huker)
+	var sunk := []
+	c.sunk.connect(func(sh): sunk.append([sh.name, main.sim.tick / 16.0]))
+	for i in seconds * 16:
+		main.sim.step()
+		if i % 80 == 79:
+			var line := "  t=%ds" % ((i + 1) / 16)
+			for sh in [huker, frigate, pirate]:
+				if sh != null and not sh.is_empty():
+					line += "  %s %s %.1f%s" % [sh.unit, main.sim.ship_cell(sh), float(sh.get("health", 0)),
+							" sunk" if sh.get("removed", false) else (" -> %s" % sh.attack_target.name if sh.get("attack_target") != null else "")]
+			print(line)
+	print("sunk ", sunk, " balls in the air ", c.balls.size())
+	if kind != "far" and frigate != null:
+		main.ui.select(frigate)
+	_print_ship_screens.call_deferred()
+
+
+## Where the ships are on the screen (for real mouse clicks in tests).
+func _print_ship_screens() -> void:
+	for i in 3:
+		await main.get_tree().process_frame
+	var xf: Transform2D = main.get_viewport().get_canvas_transform()
+	for e in main.ships.ship_sprites.values():
+		print("ship screen ", e[0].unit, " ", xf * e[1].position)
+
+
 func ship_test() -> void:
 	var ship: Dictionary = main.sim.ships[0]
 	var best = null
@@ -888,6 +950,8 @@ func run_cmdline(args: Dictionary) -> void:
 			main.camera.position = main.to_screen(Vector2(point(args.at)))
 	if args.has("shiptest"):
 		ship_test()
+	if args.has("combat"):  # --combat=duel|hunt[:seconds]
+		combat_test(args.combat)
 	if args.has("saveto"):
 		main.saves.save_game(args.saveto)
 	if args.has("report"):
@@ -981,6 +1045,8 @@ func run_cmdline(args: Dictionary) -> void:
 	if args.has("shot"):
 		for i in 10:
 			await main.get_tree().process_frame
+		if args.has("wait"):  # --wait=SECS: the game runs on (real time) before the shot
+			await main.get_tree().create_timer(float(args.wait)).timeout
 		main._update_status_icons()
 		if args.has("at"):
 			main.camera.position = main.to_screen(Vector2(point(args.at)))

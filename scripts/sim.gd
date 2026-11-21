@@ -63,6 +63,7 @@ var trader                 # trader.gd: the free trader and the warehouse's trad
 var animals                # animals.gd: wild animals and the hunters
 var shipyard               # shipyard.gd: the boat builder's orders
 var disasters              # disasters.gd: fire breaking out, spreading, put out
+var combat                 # combat.gd: cannons, health, the pirate's ships
 var name_rng := RandomNumberGenerator.new()  # ship names (own stream)
 var _storage_list = null   # _storages(), rebuilt after buildings change
 var _provided_cache := {}  # kind -> provided(), see there
@@ -83,6 +84,7 @@ func _init(world_data: Dictionary, road_map: Dictionary) -> void:
 	trader = preload("res://scripts/trader.gd").new(self, 1)
 	animals = preload("res://scripts/animals.gd").new(self, 1)
 	shipyard = preload("res://scripts/shipyard.gd").new(self)
+	combat = preload("res://scripts/combat.gd").new(self, 1)
 	disasters = preload("res://scripts/disasters.gd").new(self, 1)
 	disasters.start()
 	name_rng.seed = 1 + 31
@@ -926,6 +928,17 @@ func _walk(u: Dictionary, path: Array, action: String, done: Callable) -> void:
 func _walk_step(u: Dictionary, path: Array, i: int, done: Callable, walk_id: int) -> void:
 	if u.walk_id != walk_id or u.get("removed", false):
 		return
+	if int(u.get("hold_until", 0)) > tick:  # MovingWeaponHolder.stop_for: firing, it waits
+		u.cell = path[i]
+		u.seg = null
+		add_call(_walk_step.bind(u, path, i, done, walk_id), int(u.hold_until) - tick)
+		return
+	if i > 0 and u.has("step_check"):  # add_conditional_callback: checked on every tile
+		u.cell = path[i]
+		u.seg = null
+		var check: Callable = u.step_check
+		if check.call():
+			return  # it took over (the walk was stopped or replaced)
 	if i + 1 >= path.size():
 		u.cell = path[-1]
 		u.seg = null
@@ -1087,6 +1100,7 @@ static func _heap_pop(heap: Array) -> Array:
 func add_ship(cell: Vector2i, cargo: Dictionary, id := -1, unit_data := {}, unit := "HUKER_SHIP",
 		name := "") -> Dictionary:
 	var own := unit_data.is_empty()
+	var pirate := unit == "PIRATE_SHIP"  # combat.add_pirate keeps it
 	if own:
 		unit_data = world.ship_units[unit]
 	next_unit += 1
@@ -1094,14 +1108,15 @@ func add_ship(cell: Vector2i, cargo: Dictionary, id := -1, unit_data := {}, unit
 	# Ship.get_unit_velocity: ticks per straight tile from the yaml, the diagonal sqrt(2) longer
 	var ship := {"id": next_unit if id < 0 else id, "cell": cell, "inv": cargo.duplicate(), "seg": null,
 		"facing": 0, "action": "idle", "ticks": [int(v), roundi(v * 17 / 12)], "visible": true,
-		"unit": unit if own else "TRADER_SHIP", "name": name if name != "" else _ship_name()}
+		"unit": unit if own or pirate else "TRADER_SHIP", "name": name if name != "" else _ship_name()}
 	names_used.append(ship.name)
 	for r in ship.inv:
 		ship.inv[r] = int(ship.inv[r])
 	if own:
+		combat.init_ship(ship, "player")
 		ships.append(ship)
 		ship_added.emit(ship)
-	else:
+	elif not pirate:
 		trader_added.emit(ship)
 	return ship
 
@@ -1138,6 +1153,7 @@ func move_ship(ship: Dictionary, target: Vector2i, arrived := Callable()) -> boo
 	var path := sea_path(ship_cell(ship), target)
 	if path.is_empty():
 		return false
+	ship.erase("step_check")
 	ship.action = "move"
 	ship.target = target
 	var done := func():
@@ -1154,6 +1170,92 @@ func move_ship(ship: Dictionary, target: Vector2i, arrived := Callable()) -> boo
 	var remaining: int = int(ship.seg[2]) + int(ship.seg[3]) - tick
 	add_call(_walk_step.bind(ship, path, 0, done, ship.walk_id), remaining)
 	return true
+
+
+## Ship.stop: it ends the step it is on and lies still there.
+func stop_ship(ship: Dictionary) -> void:
+	ship.walk_id = int(ship.get("walk_id", 0)) + 1
+	ship.erase("step_check")
+	ship.erase("target")
+	ship.action = "idle"
+	if ship.seg == null:
+		return
+	var walk: int = ship.walk_id
+	var end: Vector2i = ship.seg[1]
+	add_call(func():
+		if ship.walk_id == walk and ship.seg != null:
+			ship.cell = end
+			ship.seg = null, int(ship.seg[2]) + int(ship.seg[3]) - tick)
+
+
+## Move to the nearest sea tile for which goal(tile) holds (UH: a move to a Circle or an
+## Annulus). False if there is none within reach (MoveNotPossible).
+func move_ship_to(ship: Dictionary, goal: Callable, arrived := Callable()) -> bool:
+	var path := sea_path_to(ship_cell(ship), goal)
+	if path.is_empty():
+		return false
+	return move_ship_path(ship, path, arrived)
+
+
+## move_ship with a path already found.
+func move_ship_path(ship: Dictionary, path: Array, arrived := Callable()) -> bool:
+	ship.action = "move"
+	ship.target = path[-1]
+	var done := func():
+		ship.action = "idle"
+		ship.erase("target")
+		ship.erase("step_check")
+		if arrived.is_valid():
+			arrived.call()
+	if ship.seg == null:
+		_walk(ship, path, "move", done)
+		return true
+	ship.walk_id = int(ship.get("walk_id", 0)) + 1
+	var remaining: int = int(ship.seg[2]) + int(ship.seg[3]) - tick
+	add_call(_walk_step.bind(ship, path, 0, done, ship.walk_id), remaining)
+	return true
+
+
+## Dijkstra over the sea from a to the nearest tile where goal holds (at most `limit` tiles
+## looked at).
+func sea_path_to(a: Vector2i, goal: Callable, limit := 40000) -> Array:
+	var dirs := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
+		Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]
+	var prev := {a: null}
+	var cost := {a: 0}
+	var heap := []
+	_heap_push(heap, [0, a, 0])
+	var found = null
+	var seen := 0
+	while not heap.is_empty() and seen < limit:
+		var item: Array = _heap_pop(heap)
+		var c: Vector2i = item[1]
+		if item[2] > cost[c]:
+			continue
+		seen += 1
+		if goal.call(c):
+			found = c
+			break
+		for d in dirs:
+			var n: Vector2i = c + d
+			if not sea.call(n):
+				continue
+			if d.x != 0 and d.y != 0 and not (sea.call(c + Vector2i(d.x, 0)) and sea.call(c + Vector2i(0, d.y))):
+				continue
+			var nc: int = item[2] + (17 if d.x != 0 and d.y != 0 else 12)
+			if not cost.has(n) or cost[n] > nc:
+				cost[n] = nc
+				prev[n] = c
+				_heap_push(heap, [nc, n, nc])
+	if found == null:
+		return []
+	var path := []
+	var p = found
+	while p != null:
+		path.append(p)
+		p = prev[p]
+	path.reverse()
+	return path
 
 
 ## 8 directions over the sea, no corner cutting past land.
@@ -1293,7 +1395,8 @@ func save_state() -> Dictionary:
 				"home": u.home.id, "inv": u.inv}),
 		"ships": ships.map(func(sh): return {"id": sh.id, "cell": _v(ship_cell(sh)),
 				"inv": sh.inv, "target": _v(sh.target) if sh.has("target") else null,
-				"unit": sh.unit, "name": sh.name}),
+				"unit": sh.unit, "name": sh.name, "combat": combat.save_ship(sh)}),
+		"combat": combat.save_state(),
 		"name_rng": str(name_rng.state),
 		"settlement_name": settlement_name, "city_rng": str(city_rng.state),
 		"trader": trader.save_state(),
@@ -1386,8 +1489,11 @@ func finish_load(d: Dictionary, by_id: Dictionary) -> void:
 		var ship := add_ship(_p(ss.cell), {}, int(ss.id), {}, ss.get("unit", "HUKER_SHIP"), ss.get("name", ""))
 		for r in ss.inv:
 			ship.inv[r] = int(ss.inv[r])
+		combat.load_ship(ship, ss.get("combat", {}))
 		if ss.target != null:
 			move_ship(ship, _p(ss.target))
+	combat.load_state(d.get("combat", {}))
+	combat.finish_load(d.ships + d.get("combat", {}).get("pirates", []))
 	if d.has("name_rng"):
 		name_rng.state = int(d.name_rng)
 	if d.has("city_rng"):

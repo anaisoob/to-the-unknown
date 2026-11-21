@@ -1,0 +1,642 @@
+extends RefCounted
+## Combat at sea, as in our fork: horizons/world/units/weapon.py (cannons, where a ball
+## falls, what it hits), weaponholder.py (MovingWeaponHolder: sail up to the target, fire,
+## follow it), fightingship.py (broadsides), component/healthcomponent.py,
+## component/stancecomponent.py (HoldGroundStance, NoneStance) and the health parts of
+## units/ship.py (slower when damaged, repairs at a warehouse of the owner, sinking).
+## The pirate's ships are kept here (pirates), the player's in sim.ships.
+
+signal fired(ship: Dictionary, dest: Vector2, side: String)   # a broadside: smoke, animation
+signal impact(position: Vector2, hit)                           # a ball fell (hit: the unit it hit or null)
+signal damaged(ship: Dictionary)                                # health changed (bar)
+signal sunk(ship: Dictionary)                                   # destroyed: it goes under
+signal pirate_added(ship: Dictionary)
+
+const TPS := 16                    # GAME_SPEED.TICKS_PER_SECOND
+const CANNON := "40"               # WEAPONS.CANNON = RES.CANNON
+const DEFAULT_WEAPONS := 7         # WEAPONS.DEFAULT_FIGHTING_SHIP_WEAPONS_NUM
+const MAX_WEAPONS := 30            # WeaponHolder.total_number_of_weapons
+const SPLASH_SHARE := 0.3          # weapon.py: what the units near the one hit take
+const NEAR_MISS := 4               # a ship this near a falling ball knows it is shot at
+const SPREAD := 0.25               # tiles a ball may fall off per tile of distance
+const ENGAGE_RANGE := 9            # MovingWeaponHolder: sail this near before the first shot
+const PURSUIT_CHECK := 2           # seconds between looks at a target that sails away
+const PURSUIT_DRIFT := 3           # tiles it may move before a new course is set
+const SLOWEST_SPEED := 0.5         # ship.py: speed with no health left
+const REPAIR_INTERVAL := 2
+const REPAIR_SHARE := 0.02
+const REPAIR_AFTER := 10
+const PIRATE_REPAIR_SHARE := 0.01
+const ATTACK_MESSAGE_INTERVAL := 60  # Ship._tell_owner_attacked
+# stances (stancecomponent.py): [stance_radius, move_range]
+const STANCES := {"hold_ground": [5, 15], "aggressive": [15, 25]}
+
+var sim:  # held weakly: the simulation owns this (no reference cycle)
+	get:
+		return _sim.get_ref()
+var _sim: WeakRef
+var rng := RandomNumberGenerator.new()  # where the balls fall (own stream)
+var pirates: Array = []                 # the pirate's ships
+var balls: Array = []                   # balls in the air: {"at", "dest", "damage", "weapon", "owner", "id"}
+var next_ball := 0
+
+
+func _init(simulation, seed: int) -> void:
+	_sim = weakref(simulation)
+	rng.seed = seed + 61
+
+
+# --- ships with health and weapons ---------------------------------------------------
+
+## Called for every new ship: health (HealthComponent), the default cannons of a warship,
+## its stance.
+func init_ship(ship: Dictionary, owner: String) -> void:
+	var data: Dictionary = sim.ship_data(ship)
+	ship.owner = owner
+	if data.get("maxhealth") != null:
+		ship.health = float(data.maxhealth)
+	if data.get("fighting", false):
+		ship.weapons = []  # one cannon each: the tick it is ready again
+		for i in DEFAULT_WEAPONS:
+			ship.weapons.append(0)
+		ship.stance = "none" if owner == "pirate" else "hold_ground"
+		ship.stance_state = "idle"
+		ship.return_position = ship.cell
+		_schedule_stance(ship, 2)
+
+
+func is_warship(ship: Dictionary) -> bool:
+	return ship.has("weapons")
+
+
+## Every ship that can be shot at: the player's and the pirate's (the trader's have no health).
+func all_ships() -> Array:
+	var out: Array = []
+	for s in sim.ships:
+		if s.has("health"):
+			out.append(s)
+	out.append_array(pirates)
+	return out
+
+
+func pos(ship: Dictionary) -> Vector2:
+	return Vector2(sim.ship_cell(ship))
+
+
+## Diplomacy: the pirate is at war with everybody, players are not at war with each other.
+static func enemies(a: String, b: String) -> bool:
+	return a != b and (a == "pirate" or b == "pirate")
+
+
+## World.get_health_instances
+func health_instances(at: Vector2, radius: float) -> Array:
+	return all_ships().filter(func(s): return pos(s).distance_to(at) <= radius)
+
+
+func min_range(ship: Dictionary) -> int:
+	return int(sim.world.weapons[CANNON].min_range) if not ship.get("weapons", []).is_empty() else 0
+
+
+func max_range(ship: Dictionary) -> int:
+	return int(sim.world.weapons[CANNON].max_range) if not ship.get("weapons", []).is_empty() else 0
+
+
+func fireable(ship: Dictionary) -> int:
+	var n := 0
+	for ready in ship.get("weapons", []):
+		if int(ready) <= sim.tick:
+			n += 1
+	return n
+
+
+## Ship.get_unit_velocity: a damaged ship sails slower.
+func update_speed(ship: Dictionary) -> void:
+	var v: float = float(sim.ship_data(ship).velocity)
+	var straight := int(v)
+	var diagonal := py_round(v * 17 / 12)
+	var share := health_share(ship)
+	if share < 1.0:
+		var speed := SLOWEST_SPEED + (1 - SLOWEST_SPEED) * share
+		straight = py_round(straight / speed)
+		diagonal = py_round(diagonal / speed)
+	ship.ticks = [straight, diagonal]
+
+
+func health_share(ship: Dictionary) -> float:
+	if not ship.has("health"):
+		return 1.0
+	return float(ship.health) / float(sim.ship_data(ship).maxhealth)
+
+
+## Python's round: halves go to the even number.
+static func py_round(x: float) -> int:
+	var f := floorf(x)
+	if is_equal_approx(x - f, 0.5):
+		return int(f) if int(f) % 2 == 0 else int(f) + 1
+	return roundi(x)
+
+
+## WeaponHolder.equip_from_inventory: a cannon from the hold onto the deck.
+func equip(ship: Dictionary) -> bool:
+	if int(ship.inv.get(CANNON, 0)) <= 0 or ship.weapons.size() >= MAX_WEAPONS:
+		return false
+	ship.inv[CANNON] = int(ship.inv[CANNON]) - 1
+	if int(ship.inv[CANNON]) == 0:
+		ship.inv.erase(CANNON)
+	ship.weapons.append(0)
+	sim.inventory_changed.emit()
+	return true
+
+
+## unequip_to_inventory: one back into the hold, if there is room for it.
+func unequip(ship: Dictionary) -> bool:
+	if ship.weapons.is_empty():
+		return false
+	var data: Dictionary = sim.ship_data(ship)
+	var slots: int = ship.inv.keys().filter(func(k): return int(ship.inv[k]) > 0).size()
+	if not ship.inv.has(CANNON) and slots >= int(data.slots):
+		return false
+	if int(ship.inv.get(CANNON, 0)) >= int(data.limit):
+		return false
+	ship.weapons.pop_back()
+	ship.inv[CANNON] = int(ship.inv.get(CANNON, 0)) + 1
+	sim.inventory_changed.emit()
+	return true
+
+
+# --- the pirate's ships ----------------------------------------------------------------
+
+func add_pirate(cell: Vector2i, id := -1, name := "") -> Dictionary:
+	if name == "":  # PirateShipNameComponent
+		var names: Array = sim.world.pirate_ship_names
+		name = names[rng.randi_range(0, names.size() - 1)] if not names.is_empty() else "Pirate"
+	var ship: Dictionary = sim.add_ship(cell, {}, id, sim.world.ship_units.PIRATE_SHIP, "PIRATE_SHIP", name)
+	ship.look = rng.randi_range(0, sim.world.ship_units.PIRATE_SHIP.looks.size())
+	init_ship(ship, "pirate")
+	pirates.append(ship)
+	pirate_added.emit(ship)
+	return ship
+
+
+# --- attacking (WeaponHolder, MovingWeaponHolder) -------------------------------------
+
+## The player orders an attack (user_attack): the stance knows it.
+func user_attack(ship: Dictionary, target: Dictionary) -> void:
+	attack(ship, target)
+	ship.stance_state = "user_attack"
+
+
+## The player orders a move (FightingShip.go): the attack ends.
+func user_move(ship: Dictionary, cell: Vector2i) -> bool:
+	if is_warship(ship):
+		stop_attack(ship)
+		ship.stance_state = "user_move"
+	return sim.move_ship(ship, cell)
+
+
+func attack(ship: Dictionary, target: Dictionary) -> void:
+	if is_same(ship.get("attack_target"), target):
+		return  # already its target
+	ship.engaged = false
+	ship.attack_target = target
+	try_attack_target(ship)
+
+
+func stop_attack(ship: Dictionary) -> void:
+	ship.engaged = false
+	ship.erase("attack_target")
+	ship.erase("chased_from")
+	ship.try_id = int(ship.get("try_id", 0)) + 1  # its pending attack calls end
+
+
+func is_attacking(ship: Dictionary) -> bool:
+	return ship.get("attack_target") != null
+
+
+func _alive(ship) -> bool:
+	return ship is Dictionary and not ship.get("removed", false)
+
+
+func _schedule_try(ship: Dictionary, ticks: int) -> void:
+	ship.try_id = int(ship.get("try_id", 0)) + 1
+	var id: int = ship.try_id
+	sim.add_call(func():
+		if ship.try_id == id and not ship.get("removed", false):
+			try_attack_target(ship), ticks)
+
+
+func _engage_range(ship: Dictionary) -> int:
+	if ship.get("engaged", false):
+		return max_range(ship)
+	return mini(max_range(ship), maxi(min_range(ship), ENGAGE_RANGE))
+
+
+func _distance(ship: Dictionary, target: Dictionary) -> float:
+	return pos(ship).distance_to(pos(target))
+
+
+func attack_in_range(ship: Dictionary) -> bool:
+	var t = ship.get("attack_target")
+	if not _alive(t):
+		return false
+	var d := _distance(ship, t)
+	return min_range(ship) <= d and d <= max_range(ship)
+
+
+func attack_in_engage_range(ship: Dictionary) -> bool:
+	var t = ship.get("attack_target")
+	if not _alive(t):
+		return false
+	var d := _distance(ship, t)
+	var in_range := min_range(ship) <= d and d <= _engage_range(ship)
+	if not in_range and d > max_range(ship):
+		ship.engaged = false  # it got away: approach it again
+	return in_range
+
+
+## MovingWeaponHolder.try_attack_target: sail into range, or stop and fire.
+func try_attack_target(ship: Dictionary) -> void:
+	var t = ship.get("attack_target")
+	if t == null:
+		return
+	if not _alive(t):
+		stop_attack(ship)
+		return
+	if not attack_in_engage_range(ship):
+		var c := pos(t)
+		var lo := float(min_range(ship))
+		var hi := float(_engage_range(ship))
+		ship.chased_from = c
+		var moved: bool = sim.move_ship_to(ship, func(p: Vector2i):
+				var d := Vector2(p).distance_to(c)
+				return lo <= d and d <= hi, func(): try_attack_target(ship))
+		if not moved:
+			_engage_from_here(ship)
+			return
+		ship.step_check = func() -> bool:  # if the target passes near, attack
+			if attack_in_engage_range(ship):
+				try_attack_target(ship)
+				return true
+			return false
+		ship.pursuit_id = int(ship.get("pursuit_id", 0)) + 1
+		var pid: int = ship.pursuit_id
+		sim.add_call(func(): _check_pursuit(ship, pid), TPS * PURSUIT_CHECK)
+		return
+	if ship.seg != null or ship.action == "move":
+		if fireable(ship) > 0:
+			sim.stop_ship(ship)  # stop to shoot
+	var dest: Vector2 = pos(t)
+	var before := fireable(ship)
+	var fired := fire_all_weapons(ship, dest)
+	if fired > 0:
+		ship.engaged = true
+	var move_closer := false
+	if fired == 0 and before != 0:
+		# nothing fired though it could: it lies in the dead range, move closer
+		move_closer = _distance(ship, t) < min_range(ship) or _distance(ship, t) > max_range(ship)
+	if move_closer:
+		var c2 := pos(t)
+		var r := float(min_range(ship))
+		sim.move_ship_to(ship, func(p: Vector2i): return absf(Vector2(p).distance_to(c2) - r) <= 0.5,
+				func(): try_attack_target(ship))
+	else:
+		_schedule_try(ship, TPS)
+
+
+func _engage_from_here(ship: Dictionary) -> void:
+	if attack_in_range(ship):
+		ship.engaged = true
+		_schedule_try(ship, TPS)
+	else:
+		stop_attack(ship)
+
+
+func _check_pursuit(ship: Dictionary, pid: int) -> void:
+	if ship.get("pursuit_id", 0) != pid or ship.get("removed", false):
+		return
+	var t = ship.get("attack_target")
+	if not _alive(t) or ship.get("chased_from") == null or ship.seg == null:
+		return
+	if attack_in_engage_range(ship):
+		return
+	if pos(t).distance_to(ship.chased_from) > PURSUIT_DRIFT:
+		try_attack_target(ship)
+	else:
+		sim.add_call(func(): _check_pursuit(ship, pid), TPS * PURSUIT_CHECK)
+
+
+## WeaponHolder.fire_all_weapons with rotated=True (FightingShip): the balls of a
+## broadside are aimed at points turned pi/60 apart around the ship. Returns how many fired.
+func fire_all_weapons(ship: Dictionary, dest: Vector2) -> int:
+	var n := fireable(ship)
+	if n == 0:
+		return 0
+	var here := pos(ship)
+	var d := here.distance_to(dest)
+	if d < min_range(ship) or d > max_range(ship):
+		return 0
+	var x := here.x
+	var y := here.y
+	var angle := (PI / 60) * (-n / 2.0)
+	var c := cos(angle)
+	var s := sin(angle)
+	var dx := dest.x
+	var dy := dest.y
+	dx = (dx - x) * c - (dy - y) * s + x
+	dy = (dx - x) * s + (dy - y) * c + y  # (UH uses the new x here too)
+	c = cos(PI / 60)
+	s = sin(PI / 60)
+	var fired := 0
+	for i in ship.weapons.size():
+		if int(ship.weapons[i]) > sim.tick:
+			continue
+		if _fire(ship, i, Vector2(dx, dy)):
+			fired += 1
+		dx = (dx - x) * c - (dy - y) * s + x
+		dy = (dx - x) * s + (dy - y) * c + y
+	if fired > 0:
+		_act_attack(ship, dest)
+	return fired
+
+
+## Weapon.fire: the ball falls somewhere around the point aimed at.
+func _fire(ship: Dictionary, i: int, dest: Vector2) -> bool:
+	var w: Dictionary = sim.world.weapons[CANNON]
+	var distance := py_round(pos(ship).distance_to(dest))
+	if distance < int(w.min_range) or distance > int(w.max_range):
+		return false
+	if w.type == "ranged":
+		var radius := SPREAD * distance * sqrt(rng.randf())
+		var a := TAU * rng.randf()
+		dest = Vector2(py_round(dest.x + radius * cos(a)), py_round(dest.y + radius * sin(a)))
+	var ticks := int(TPS * distance / float(w.speed))
+	next_ball += 1
+	var ball := {"id": next_ball, "at": sim.tick + maxi(ticks, 1), "dest": dest,
+		"damage": float(w.damage), "owner": ship.owner}
+	balls.append(ball)
+	_schedule_ball(ball)
+	ship.weapons[i] = sim.tick + int(TPS * float(w.cooldown))
+	return true
+
+
+func _schedule_ball(ball: Dictionary) -> void:
+	sim.add_call(func():
+		sim.erase_same(balls, ball)
+		on_impact(ball.dest, float(ball.damage), str(ball.owner)), int(ball.at) - sim.tick)
+
+
+## FightingShip.act_attack: it waits 2 s and turns its side to the target.
+func _act_attack(ship: Dictionary, dest: Vector2) -> void:
+	ship.hold_until = sim.tick + TPS * 2
+	var here := pos(ship)
+	var facing := Vector2(cos(deg_to_rad(float(ship.facing))), -sin(deg_to_rad(float(ship.facing))))
+	var x3 := here.x + facing.x
+	var y3 := here.y + facing.y
+	var side_v := (dest.x - here.x) * (y3 - here.y) - (dest.y - here.y) * (x3 - here.x)
+	var to := Vector2.ZERO
+	var side := "right"
+	if side_v > 0:
+		to = Vector2(here.y - dest.y, dest.x - here.x)
+		side = "left"
+	else:
+		to = Vector2(dest.y - here.y, here.x - dest.x)
+	if to != Vector2.ZERO:
+		ship.facing = posmod(roundi(rad_to_deg(atan2(-to.y, to.x))), 360)
+	fired.emit(ship, dest, side)
+
+
+## Weapon.on_impact: the unit nearest to where the ball fell takes the whole damage, the
+## others within the attack radius SPLASH_SHARE of it; ships near it are shot at.
+func on_impact(at: Vector2, damage: float, _owner: String) -> void:
+	var radius := float(sim.world.weapons[CANNON].radius)
+	var units := health_instances(at, radius)
+	units.sort_custom(func(a, b):
+		var da := pos(a).distance_to(at)
+		var db := pos(b).distance_to(at)
+		return da < db or (da == db and int(a.id) < int(b.id)))
+	impact.emit(at, units[0] if not units.is_empty() else null)
+	for i in units.size():
+		deal_damage(units[i], damage * (1.0 if i == 0 else SPLASH_SHARE))
+
+
+## HealthComponent.deal_damage
+func deal_damage(ship: Dictionary, damage: float) -> void:
+	if ship.get("removed", false) or not ship.has("health"):
+		return
+	ship.health = maxf(0.0, float(ship.health) - damage)
+	ship.last_hit = sim.tick
+	update_speed(ship)
+	damaged.emit(ship)
+	if ship.health <= 0:
+		sink(ship)
+		return
+	_tell_owner_attacked(ship)
+	start_repairs(ship)
+
+
+func _tell_owner_attacked(ship: Dictionary) -> void:
+	if ship.owner != "player":
+		return
+	var last = ship.get("attack_message")
+	if last != null and sim.tick - int(last) < TPS * ATTACK_MESSAGE_INTERVAL:
+		return
+	ship.attack_message = sim.tick
+	sim.message.emit("SHIP_ATTACKED", sim.ship_cell(ship), {"name": ship.name})
+
+
+## The ship is destroyed: it goes under, whoever shot at it lets it go.
+func sink(ship: Dictionary) -> void:
+	ship.removed = true
+	ship.walk_id = int(ship.get("walk_id", 0)) + 1
+	stop_attack(ship)
+	sim.erase_same(sim.ships, ship)
+	sim.erase_same(pirates, ship)
+	for other in all_ships():
+		if is_same(other.get("attack_target"), ship):
+			stop_attack(other)
+	sunk.emit(ship)
+
+
+# --- repairs (ship.py) ---------------------------------------------------------------
+
+func start_repairs(ship: Dictionary) -> void:
+	if not ship.get("repairing", false):
+		ship.repairing = true
+		sim.add_call(func(): _repair_tick(ship), TPS * REPAIR_INTERVAL)
+
+
+func _repair_tick(ship: Dictionary) -> void:
+	if ship.get("removed", false):
+		return
+	var max_health := float(sim.ship_data(ship).maxhealth)
+	if float(ship.health) >= max_health:
+		ship.repairing = false
+		return
+	sim.add_call(func(): _repair_tick(ship), TPS * REPAIR_INTERVAL)
+	var hit = ship.get("last_hit")
+	if hit != null and sim.tick - int(hit) < TPS * REPAIR_AFTER:
+		return  # still under fire
+	if ship.owner == "pirate":
+		if is_attacking(ship):
+			return
+		_repair(ship, PIRATE_REPAIR_SHARE * max_health)
+		return
+	var w = sim.warehouse()
+	if w == null or sim.ship_distance(ship, w.origin, sim.size_of(w)) > float(sim.ship_data(ship).radius):
+		return
+	_repair(ship, REPAIR_SHARE * max_health)
+
+
+func _repair(ship: Dictionary, amount: float) -> void:
+	ship.health = minf(float(sim.ship_data(ship).maxhealth), float(ship.health) + amount)
+	update_speed(ship)
+	damaged.emit(ship)
+
+
+# --- stances (StanceComponent: HoldGroundStance, NoneStance) ---------------------------
+
+func _schedule_stance(ship: Dictionary, ticks: int) -> void:
+	sim.add_call(func():
+		if not ship.get("removed", false):
+			_stance_tick(ship)
+			_schedule_stance(ship, TPS), ticks)
+
+
+func _stance_tick(ship: Dictionary) -> void:
+	var state: String = ship.get("stance_state", "idle")
+	if ship.stance == "none":
+		match state:
+			"user_attack":
+				if not is_attacking(ship):
+					ship.stance_state = "idle"
+			"user_move":
+				if ship.seg == null:
+					ship.stance_state = "idle"
+			"move_back", "flee":
+				sim.stop_ship(ship)
+				ship.stance_state = "idle"
+			"auto_attack":
+				stop_attack(ship)
+				ship.stance_state = "idle"
+		return
+	var sr: int = STANCES[ship.stance][0]
+	var move_range: int = STANCES[ship.stance][1]
+	match state:
+		"idle":
+			var t = get_target(ship, sr + max_range(ship))
+			if t != null:
+				attack(ship, t)
+				ship.stance_state = "auto_attack"
+		"user_move":
+			if ship.seg == null and ship.action != "move":
+				ship.stance_state = "idle"
+				ship.return_position = sim.ship_cell(ship)
+			if ship.stance == "aggressive":
+				var t2 = get_target(ship, max_range(ship))
+				if t2 != null:
+					fire_all_weapons(ship, pos(t2))
+		"user_attack":
+			if not is_attacking(ship):
+				ship.stance_state = "idle"
+				ship.return_position = sim.ship_cell(ship)
+			if ship.stance == "aggressive":
+				var t3 = get_target(ship, max_range(ship))
+				if t3 != null:
+					fire_all_weapons(ship, pos(t3))
+		"move_back":
+			var t4 = get_target(ship, sr + max_range(ship), Vector2(ship.return_position))
+			if t4 != null:
+				attack(ship, t4)
+				ship.stance_state = "auto_attack"
+			elif sim.ship_cell(ship) == ship.return_position:
+				ship.stance_state = "idle"
+		"auto_attack":
+			var home := Vector2(ship.return_position)
+			if pos(ship).distance_to(home) > move_range or not is_attacking(ship):
+				stop_attack(ship)
+				if not sim.move_ship(ship, ship.return_position):
+					var r := float(sr)
+					sim.move_ship_to(ship, func(p: Vector2i): return Vector2(p).distance_to(home) <= r)
+				ship.stance_state = "move_back"
+
+
+## LimitedMoveStance.get_target: the nearest enemy within radius of centre (the ship).
+func get_target(ship: Dictionary, radius: float, centre = null):
+	var c: Vector2 = pos(ship) if centre == null else centre
+	var best = null
+	for u in health_instances(c, radius):
+		if enemies(u.owner, ship.owner) and (best == null or pos(ship).distance_to(pos(u)) < pos(ship).distance_to(pos(best))):
+			best = u
+	return best
+
+
+# --- saving -------------------------------------------------------------------------
+
+## The combat state of a ship (added to its saved entry).
+func save_ship(ship: Dictionary) -> Dictionary:
+	var d := {}
+	if ship.has("health"):
+		d.health = ship.health
+	if ship.has("weapons"):
+		d.weapons = ship.weapons.map(func(t): return maxi(0, int(t) - sim.tick))
+		d.stance = ship.stance
+		d.stance_state = ship.get("stance_state", "idle")
+		d.return_position = [ship.return_position.x, ship.return_position.y]
+		var t = ship.get("attack_target")
+		d.attack_target = int(t.id) if _alive(t) else -1
+	if ship.has("look"):
+		d.look = ship.look
+	return d
+
+
+func load_ship(ship: Dictionary, d: Dictionary) -> void:
+	if d.has("health"):
+		ship.health = float(d.health)
+		update_speed(ship)
+		if ship.health < float(sim.ship_data(ship).maxhealth):
+			ship.last_hit = sim.tick  # not saved: counts as just hit (HealthComponent.load)
+			start_repairs(ship)
+	if d.has("weapons"):
+		ship.weapons = d.weapons.map(func(t): return sim.tick + int(t))
+		ship.stance = str(d.stance)
+		ship.stance_state = str(d.stance_state)
+		ship.return_position = Vector2i(int(d.return_position[0]), int(d.return_position[1]))
+	if d.has("look"):
+		ship.look = int(d.look)
+
+
+## After all ships are there: the targets (WeaponHolder.load_target).
+func finish_load(saved: Array) -> void:
+	var by_id := {}
+	for s in all_ships():
+		by_id[int(s.id)] = s
+	for d in saved:
+		var t := int(d.get("combat", {}).get("attack_target", -1))
+		if t >= 0 and by_id.has(int(d.id)) and by_id.has(t):
+			attack(by_id[int(d.id)], by_id[t])
+
+
+func save_state() -> Dictionary:
+	return {"rng": str(rng.state), "next_ball": next_ball,
+		"balls": balls.map(func(b): return {"in": int(b.at) - sim.tick, "dest": [b.dest.x, b.dest.y],
+				"damage": b.damage, "owner": b.owner}),
+		"pirates": pirates.map(func(sh): return {"id": sh.id, "cell": [sim.ship_cell(sh).x, sim.ship_cell(sh).y],
+				"name": sh.name, "target": [sh.target.x, sh.target.y] if sh.has("target") else null,
+				"combat": save_ship(sh)})}
+
+
+func load_state(d: Dictionary) -> void:
+	if d.is_empty():
+		return
+	rng.state = int(d.rng)
+	next_ball = int(d.next_ball)
+	for b in d.balls:
+		var ball := {"id": 0, "at": sim.tick + int(b.in), "dest": Vector2(float(b.dest[0]), float(b.dest[1])),
+			"damage": float(b.damage), "owner": str(b.owner)}
+		balls.append(ball)
+		_schedule_ball(ball)
+	for p in d.pirates:
+		var ship := add_pirate(Vector2i(int(p.cell[0]), int(p.cell[1])), int(p.id), str(p.name))
+		load_ship(ship, p.combat)
+		if p.target != null:
+			sim.move_ship(ship, Vector2i(int(p.target[0]), int(p.target[1])))

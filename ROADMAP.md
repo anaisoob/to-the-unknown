@@ -28,6 +28,14 @@ in the fork's own design is written down here instead of being changed in the po
   Without a storage upgrade, bricks fill the storage limit (30) quickly and both
   chains stop.
 
+## Combat
+
+- The health bars of the frigate and the pirate ship stand far above their masts
+  (FightingShip.health_bar_y -190, fitted to old, taller images). Only the huker's bar
+  is fitted to its HD images (unit_health_bar_y).
+- The port has no sound yet: cannon shots, hits, splashes, sinking and the alarm bell
+  of the fork are missing.
+
 ## Earlier ideas the user postponed
 
 - Buildings turn to face an adjacent trail by themselves (user idea 2026-11-19).

@@ -53,6 +53,20 @@ sends the selected ship on a right click; the free trader's ship sails the sea a
 slots (a good, buy or sell, and the stock limit); F5 saves, F9 loads (one quick save); every 10 minutes the game saves
 itself (not while paused) and keeps the last 10 autosaves in `user://autosave/`; P or space pauses, + and - change the speed.
 
+Combat at sea (our fork's weapon.py, weaponholder.py, fightingship.py): a frigate carries
+7 cannons (more from its hold: click the cannons in its cargo, fewer: click its weapon
+slot); with the frigate selected a right click on an enemy ship attacks it: it sails up
+to 9 tiles, turns its side to it and fires a broadside every 3 s (each ball falls
+somewhere around the point aimed at, the ship nearest to where it falls takes the
+damage, those around it a third). By itself (hold ground) it attacks enemies within 20
+tiles and sails back afterwards. Damaged ships sail slower and are mended next to the
+owner's warehouse, the pirate's at sea; a destroyed ship goes under (in real time).
+Smoke, splashes, hits and health bars (over the selected ship and for 10 s over one
+that was hit). Rare animations (sinking, broadsides, cannon fire) are on atlas pages of
+their own, loaded the first time one is shown. Test: `--combat=duel` (a frigate and a
+pirate ship), `--combat=hunt` (the pirate ship attacks the huker), `--combat=far` (only
+an order starts the attack), `:SECONDS` after the name, `--combat=watch` in a loaded game.
+
 Check the simulation without a window: `godot --path . -- --autotest=300` builds a
 lumberjack, a main square with four tents and a fisherman next to the warehouse, connects
 them by trails, runs 300 game seconds and prints the stock every minute.
