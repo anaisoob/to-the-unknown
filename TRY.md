@@ -1,0 +1,69 @@
+# Trying things out
+
+Commands to try the port by hand, each with what it shows. Run them from the root of the
+UH checkout (`~/workspace/python/unknown-horizons`). `G` below stands for
+
+    external/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 --path dist/godot-ttu
+
+so `G -- --combat=far:0` means
+`external/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 --path dist/godot-ttu -- --combat=far:0`.
+
+Anything after `--` skips the main menu and starts a game on the `development` map.
+Options can be combined. A test that "runs N seconds" computes them first (the window
+stays black or still for a few seconds), then the game goes on and you can play.
+`--nopirate` leaves the pirate out of the game, `--peace=0` ends his 10 minutes of peace.
+
+## The game
+
+| Command | What it shows |
+|---|---|
+| `G` | The main menu: Continue, Singleplayer, Load game, Quit. A normal game: the ship with its goods, the pirate (he attacks only after 10 minutes). |
+| `G -- --quickstart` | A game that starts with the warehouse already built. |
+| `G -- --loadfrom=/path/save.json` | Loads a saved game (also autosaves from `~/.local/share/godot/app_userdata/...`). |
+
+## Settlement and tiers
+
+| Command | What it shows |
+|---|---|
+| `G -- --autotest=900` | A lumberjack, main square, four tents and a fisherman by the warehouse, 15 minutes later. |
+| `G -- --autotest=900 --pavilion --clay` | As above with a pavilion, clay pit and brickyard: huts become settlers' houses. |
+| `G -- --autotest=900 --pavilion --clay --tavern --textile` | Also a tavern chain and a weaver: two houses become citizens' stone houses (stone main square, cobblestone streets). |
+| `G -- --autotest=900 --iron` | Storage tents out to the mountain, iron mine, charcoal burner, smeltery, toolmaker. |
+| `G -- --autotest=900 --stone` | Citizens: a stone pit on a stone deposit and a stonemason. |
+| `G -- --autotest=900 --chains=bread,wine,pastry,beer` | Citizens' farm chains: corn fields, windmill, bakery; vineyards, winery; cocoa, alvearies, pastry shop; hops, brewery. Click a farm: its tab lists only the lines it has fields for. |
+| `G -- --autotest=600 --tobacco` | Tobacco fields and a tobacconist. |
+| `G -- --autotest=900 --hunter` | A hunter's tent among the deer, rabbits and foxes. |
+| `G -- --autotest=900 --meat` | A lookout, cattle run, pigsty, spice field, butchery and blender. |
+| `G -- --autotest=1 --fire` | A fire breaks out in a tent as the game opens; the fire station by the main square puts it out. `--fire=ruin`: no station, the tent burns down after 30 s. `--fire=spread`: no station, it spreads to the neighbours. |
+| `G -- --autotest=1 --plague` | Black death in a tent as the game opens, healed by the doctor. `--plague=nodoctor`: no doctor. `--plague=herbs`: the doctor gets herbs from a farm with herbaries. |
+| `G -- --autotest=300 --buildmenu=3` | The build menu open on the citizens' tab (0 sailors ... 3 citizens). |
+
+## Ships and trade
+
+| Command | What it shows |
+|---|---|
+| `G -- --shiptest` | The ship sails, builds the warehouse on the coast and unloads. |
+| `G -- --shiptest --trade` | The free trader's ships visit the warehouse (its trade slots are set). |
+| `G -- --shiptest --boat` | A boat builder builds a huker, then a frigate is ordered. |
+| `G -- --shiptest --salt` | Salt ponds on the coast. |
+
+## Combat
+
+| Command | What it shows |
+|---|---|
+| `G -- --nopirate --combat=far:0` | A frigate and a passive pirate ship far away. Select the frigate (left click): its tab shows the cannons and the four stance buttons. Hover the pirate ship: the cursor becomes a sword; right click: the frigate attacks (broadsides, smoke, splashes, health bars, the pirate sinks). |
+| `G -- --nopirate --combat=duel:0` | A frigate next to a passive pirate ship: the frigate attacks by itself (hold ground) and sails back afterwards. |
+| `G -- --combat=duel:0 --peace=0` | The same with the real pirate: he fights back, below half health he flees home and mends. |
+| `G -- --nopirate --combat=hunt:0` | A pirate ship attacks the huker: the huker flees (it is faster). |
+| `G -- --peace=0` | A normal start without the pirate's peace time: his ship roams and may hunt your huker. |
+| `G -- --nopirate --shiptest --combat=shore:0` | A pirate ship by the warehouse shoots at the huker: the warehouse's cannons fire back, stray balls hit the buildings (health bars, messages). `--combat=shore:0:down` also shoots a storage tent down (dust, rubble for 5 minutes). |
+| `G -- --nopirate --shiptest --combat=tower:0` | A wooden tower on the coast fires at a pirate ship. The tower is in the build menu (pioneers, Services) for you to build too. |
+| `G -- --nopirate --combat=far:0` then X | The demolish tool: the tearing cursor over the map, the normal one over the panels. |
+
+## Without a window (prints only)
+
+Add `--headless --quit-after 5` before `--`, e.g.
+`external/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 --headless --path dist/godot-ttu --quit-after 5 -- --autotest=900 --pavilion --clay`
+prints the stock every minute. Also `--combat=duel:120` (health every 5 s),
+`--piratewatch=600 --peace=0` (what the pirate does, every 20 s), `--saveto=/path.json`
+(save at the end) and `--combat=watch:60` in a loaded game.
