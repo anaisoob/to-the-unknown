@@ -12,6 +12,7 @@ var args_textile := false
 var args_tobacco := false
 var args_tavern := false
 var args_iron := false
+var args_stone := false  # --stone: stone pit on a stone deposit, stonemason (citizens)
 var args_clay_left := -1
 var args_trade := false
 var args_hunter := false
@@ -86,6 +87,8 @@ func autotest(seconds: int) -> void:
 		autotest_tavern(wh)
 	if args_iron:
 		autotest_iron(wh)
+	if args_stone:
+		autotest_stone(wh)
 	if args_fire != null:
 		autotest_fire(wh)
 	if args_plague != null:
@@ -124,6 +127,11 @@ func autotest(seconds: int) -> void:
 						" smeltery ", of_kind.call("smeltery").map(func(b): return b.inv),
 						" toolmaker ", of_kind.call("toolmaker").map(func(b): return b.inv),
 						" storage ore/charcoal/ingots/tools ", ["25", "23", "26", "6"].map(func(r): return main.sim.inventory.get(r, 0)))
+			if args_stone:
+				var of_kind := func(k): return main.sim.buildings.filter(func(b): return b.kind == k)
+				print("   stone pit ", of_kind.call("stonepit").map(func(b): return b.inv),
+						" stonemason ", of_kind.call("stonemason").map(func(b): return b.inv),
+						" storage stone/bricks ", ["52", "7"].map(func(r): return main.sim.inventory.get(r, 0)))
 			if args_meat:
 				var of_kind := func(k): return main.sim.buildings.filter(func(b): return b.kind == k)
 				print("   cattle runs ", of_kind.call("cattlerun").map(func(b): return [b.state, b.inv]),
@@ -318,6 +326,51 @@ func autotest_iron(wh: Dictionary) -> void:
 		main.sim.pay(main.world.buildings[kind].costs)
 		main._place(kind, spot)
 		print(kind, " at ", spot, ", trail ", connect_by_trail(main.occupied[spot], wh))
+
+
+## Citizens' bricks from stone: storage tents out to the nearest stone deposit, a stone pit
+## on it and a stonemason next to it.
+func autotest_stone(wh: Dictionary) -> void:
+	main.sim.settler_level = 3  # as if the citizens were there
+	main.ui.update_toolbar()
+	main.sim.gold += 20000
+	for r in ["4", "6", "7"]:
+		main.sim.inventory[r] = 30
+	var deposits: Array = main.sim.buildings.filter(func(b): return b.kind == "stonedeposit")
+	if deposits.is_empty():
+		print("no stone deposit")
+		return
+	deposits.sort_custom(func(a, b): return Vector2(a.origin - wh.origin).length() < Vector2(b.origin - wh.origin).length())
+	var dep: Dictionary = deposits[0]
+	print("stone deposit at ", dep.origin, " with ", dep.inv)
+	var target := Vector2(dep.origin) + Vector2(1.5, 1.5)
+	for i in 8:  # storage tents towards the deposit until the pit fits
+		if main.can_build("stonepit", dep.origin):
+			break
+		var best = null
+		for c in main.sim.area:
+			if main.can_build("storagetent", c) and (best == null or
+					Vector2(c).distance_to(target) < Vector2(best).distance_to(target)):
+				best = c
+		if best == null:
+			break
+		main.sim.pay(main.world.buildings.storagetent.costs)
+		main._place("storagetent", best)
+		print("storage tent at ", best, ", trail ", connect_by_trail(main.occupied[best], wh))
+	if not main.can_build("stonepit", dep.origin):
+		print("the stone pit does not fit")
+		return
+	main.sim.pay(main.world.buildings.stonepit.costs)
+	main._place("stonepit", dep.origin, main.placing_rotation("stonepit", dep.origin))
+	var pit: Dictionary = main.occupied[dep.origin]
+	print("stone pit at ", pit.origin, " with ", pit.inv, ", trail ", connect_by_trail(pit, wh))
+	var spot = nearest_spot("stonemason", pit.origin + Vector2i(1, 1), 4)
+	if spot == null:
+		print("no spot for the stonemason")
+		return
+	main.sim.pay(main.world.buildings.stonemason.costs)
+	main._place("stonemason", spot)
+	print("stonemason at ", spot, ", trail ", connect_by_trail(main.occupied[spot], wh))
 
 
 ## Settlers' get-together: a farm with two sugar fields, a distillery, a tavern by the main square.
@@ -761,6 +814,7 @@ func run_cmdline(args: Dictionary) -> void:
 	args_tobacco = args.has("tobacco")
 	args_tavern = args.has("tavern")
 	args_iron = args.has("iron")
+	args_stone = args.has("stone")
 	args_trade = args.has("trade")
 	args_hunter = args.has("hunter")
 	args_boat = args.has("boat")

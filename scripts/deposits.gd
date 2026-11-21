@@ -1,6 +1,6 @@
 extends RefCounted
-## Clay deposits and mountains on a new map (UH worldutils.add_resource_deposits; no
-## stone deposits yet, they belong to the citizens).
+## Clay deposits, mountains and stone deposits on a new map (UH
+## worldutils.add_resource_deposits).
 
 const Main := preload("res://scripts/main.gd")
 
@@ -46,10 +46,12 @@ func deposit_fits(kind: String, origin: Vector2i) -> bool:
 const KINDS := {
 	"claydeposit": {"seed": 7, "local": [0.3, 0.7, 60.0, 3, 0.7], "extra": [0.8, 400.0, 7, 1.0, 2, 1.0]},
 	"mountain": {"seed": 11, "local": [0.1, 0.5, 120.0, 2, 0.8], "extra": [0.8, 700.0, 4, 0.5, 2, 0.7]},
+	# placed last, so the clay deposits and mountains stay where they were before it came
+	"stonedeposit": {"seed": 17, "local": [0.3, 0.7, 60.0, 3, 0.7], "extra": [0.8, 400.0, 7, 1.0, 2, 1.0]},
 }
 
 
-## UH worldutils.add_resource_deposits: clay deposits, then mountains.
+## UH worldutils.add_resource_deposits: clay deposits, mountains, stone deposits.
 func place_resource_deposits(seed: int) -> void:
 	var islands := find_islands()
 	var values := []  # per island: tile -> value

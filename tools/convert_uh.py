@@ -67,6 +67,9 @@ BUILDINGS = {
 	'pigsty': 'fields/pigsty.yaml',
 	'blender': 'blender.yaml',
 	'spicefield': 'fields/spicefield.yaml',
+	'stonedeposit': 'stonedeposit.yaml',
+	'stonepit': 'stonepit.yaml',
+	'stonemason': 'stonemason.yaml',
 	'ruin': 'ruinedtent.yaml',
 }
 # the storage tent is drawn with its HD re-render (see storagetent.yaml), not the old image

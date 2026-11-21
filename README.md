@@ -38,8 +38,9 @@ liquor of the pioneers' distillery, which takes the sugar a farm makes from suga
 fields), and the tools chain: an iron mine on a mountain, a charcoal burner (boards ->
 charcoal), a smeltery (ore and charcoal -> iron) and a toolmaker); happy settlers with
 2 boards and 2 bricks become citizens (stone houses; roads, main square and warehouse
-take each tier's look: trail, gravel path, cobblestone street); new maps have
-mountains like UH's (add_resource_deposits); right click or Esc to stop, left
+take each tier's look: trail, gravel path, cobblestone street); citizens' buildings: a
+stone pit on a stone deposit and a stonemason (stone tops -> bricks); new maps have
+mountains and stone deposits like UH's (add_resource_deposits); right click or Esc to stop, left
 click on a building shows its panel; while placing a building comma / period (or the side mouse buttons) turn it
 (coast buildings face the sea by themselves); a selected building shows its range in
 yellow; while placing, white tiles show where it fits, yellow the ranges of related
