@@ -122,6 +122,7 @@ func image_rotation(instance_rot: int) -> int:
 
 func _ready() -> void:
 	Cursors.install()
+	Audio.clear_loops()
 	ui = UI.new(self)
 	ships = Ships.new(self)
 	saves = SaveGame.new(self)
@@ -152,6 +153,9 @@ func _ready() -> void:
 	sim.inventory_changed.connect(func(): hud_dirty = true)  # drawn once per frame
 	sim.ship_added.connect(ships.on_ship_added)
 	sim.trader_added.connect(ships.on_trader_added)
+	Audio.specials = world.sounds_special
+	sim.unit_working.connect(_on_unit_working)
+	sim.combat.shot.connect(_on_shot)
 	sim.combat.pirate_added.connect(ships.on_pirate_added)
 	sim.combat.fired.connect(ships.on_fired)
 	sim.combat.impact.connect(func(p, hit): combatfx.impact(p, hit))
@@ -254,6 +258,8 @@ func _ready() -> void:
 	if quick:
 		ui.add_toolbar()
 	_refresh_view()
+	Audio.start_game_music()  # Sound.check_music(refresh_playlist): in-game tracks next
+	_update_listener()
 	cmd.run_cmdline(args)
 
 
@@ -627,6 +633,7 @@ func _add_object(kind: String, set: String, origin: Vector2i, rot: int, id := -1
 
 
 func _remove_object(o: Dictionary) -> void:
+	Audio.remove_loop(o.id)
 	if o.has("lines"):
 		sim.remove_building(o)
 	growing.erase(o.id)
@@ -655,6 +662,7 @@ func _place(kind: String, origin: Vector2i, rot := 45) -> void:
 			_remove_object(occupied[cell])
 	var o := _add_object(kind, "", origin, rot)
 	sim.add_building(o, false, taken)
+	start_sounds(o)
 	area_layer.queue_redraw()
 	if world.buildings[kind].path:  # trails next to the main square join it
 		for c in sim.cells_of(o):
@@ -1099,10 +1107,14 @@ func _finish_road() -> void:
 			ui.add_message("DRAG_ROADS_HINT")
 			_single_trails.clear()
 		_single_trails = _single_trails.slice(-3)
+	var built := false
 	for p in road_path:
 		if not roads.has(p) and _road_buildable(p) and sim.can_afford(world.trail_costs):
 			sim.pay(world.trail_costs)
 			_place_road(p)
+			built = true
+	if built:
+		Audio.special("build")
 	road_start = null
 	road_path = []
 	hints.refresh()
@@ -1212,12 +1224,15 @@ func _unhandled_input(event: InputEvent) -> void:
 						var rot: int = spot[1]
 						ui.explain_missing(build_type)
 						if can_build(build_type, origin, rot):
+							Audio.special("build")  # BuildingTool: PlaySound("build")
 							if world.buildings[build_type].from_ship:
 								sim.pay_from_ship(ships.building_ship(origin, _size(build_type, rot)),
 										world.buildings[build_type].costs)
 								_place(build_type, origin, rot)
 								stop_building()
 								ui.update_toolbar()
+								# Settlement founded (ingamegui._on_new_settlement), with its speech
+								ui.add_message("NEW_SETTLEMENT", origin, {"player": PLAYER_NAME})
 							else:
 								sim.pay(world.buildings[build_type].costs)
 								_place(build_type, origin, rot)
@@ -1228,6 +1243,7 @@ func _unhandled_input(event: InputEvent) -> void:
 						var enemy = attackable_under_mouse()
 						if enemy != null:
 							sim.combat.user_attack(selected, enemy)  # AttackingTool: attack what is clicked
+							Audio.play_at("attack_order.ogg")  # the order is heard: a horn call
 						elif not sim.combat.user_move(selected, _tile_under_mouse()):  # sail
 							ui.add_message("MOVE_INVALID_LOCATION")
 					else:
@@ -1291,6 +1307,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	_run_ticks(delta)
 	_update_cursor()
+	_update_listener()
 	saves.tick(delta)
 	var dir := Vector2(
 		Input.get_axis("ui_left", "ui_right") + float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
@@ -1301,6 +1318,34 @@ func _process(delta: float) -> void:
 	if dir != Vector2.ZERO:
 		camera.position += dir.limit_length(1.0) * SCROLL_SPEED * delta / camera.zoom.x
 		_update_ghost()
+
+
+const PLAYER_NAME := "Unnamed Traveler"  # settings-template.xml Nickname
+
+
+## AmbientSoundComponent of a building: its sound now and then at its middle.
+func start_sounds(o: Dictionary, loaded := false) -> void:
+	for f in world.buildings.get(o.kind, {}).get("sounds", []):
+		Audio.add_loop(o.id, f, _middle(o.kind, o.origin, o.rot), loaded)
+
+
+## Sound.set_listener: the map point at the screen centre, the screen's right on the map.
+func _update_listener() -> void:
+	var centre := to_tile(camera.position)
+	Audio.set_listener(centre, to_tile(camera.position + Vector2(32, 0)) - centre)
+
+
+## Weapon._play_shot: one of the cannon sounds, only for shots near the view.
+func _on_shot(at: Vector2) -> void:
+	if combatfx.near_view(at):
+		Audio.play_at("cannon%d.ogg" % randi_range(0, 2), at)
+
+
+## Collector.begin_working: the lumberjack's axe.
+func _on_unit_working(u: Dictionary) -> void:
+	var sounds: Array = world.units.get(u.type, {}).get("sounds", [])
+	if not sounds.is_empty() and combatfx.near_view(Vector2(u.cell)):
+		Audio.play_at(sounds[0], Vector2(u.cell))
 
 
 ## The mouse tool's cursor over the map (TearingTool, AttackingTool.mouseMoved), the
@@ -1373,6 +1418,9 @@ func set_speed(rate: int) -> void:
 
 
 func _change_speed(step: int) -> void:
+	if tick_rate == 0:
+		Audio.special("error")  # Session.speed_up/down while paused
+		return
 	var rates: Array = sim.TICK_RATES
 	var i := rates.find(tick_rate)
 	if i < 0:

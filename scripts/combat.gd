@@ -14,6 +14,7 @@ signal pirate_added(ship: Dictionary)
 signal building_hit(b: Dictionary)                              # health bar for a while
 signal shot_down(b: Dictionary)                                 # the view puts rubble there
 signal battery_fired(b: Dictionary, dest: Vector2)              # smoke on the warehouse
+signal shot(origin: Vector2)                                    # a cannon fired (its sound)
 
 const TPS := 16                    # GAME_SPEED.TICKS_PER_SECOND
 const CANNON := "40"               # WEAPONS.CANNON = RES.CANNON
@@ -428,6 +429,7 @@ func _launch(origin: Vector2, dest: Vector2, lo: int, hi: int, owner: String) ->
 		"damage": float(w.damage), "owner": owner}
 	balls.append(ball)
 	_schedule_ball(ball)
+	shot.emit(origin)  # Weapon._play_shot
 	return true
 
 

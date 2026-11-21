@@ -13,6 +13,7 @@ signal ship_added(ship: Dictionary)
 signal trader_added(ship: Dictionary)
 signal message(id: String, point: Vector2i, values: Dictionary)
 signal player_level_changed(level: int)
+signal unit_working(u: Dictionary)   # a collector begins working (its sound)
 
 const TICKS_PER_SECOND := 16             # GAME_SPEED.TICKS_PER_SECOND
 const TICK_RATES := [8, 16, 32, 48, 64, 96, 128, 176, 320]  # GAME_SPEED.TICK_RATES
@@ -863,6 +864,7 @@ func _sort_jobs(u: Dictionary, jobs: Array) -> void:
 
 func _begin_working(u: Dictionary) -> void:
 	u.action = "work"
+	unit_working.emit(u)
 	add_call(_finish_working.bind(u), WORK_DURATION)
 
 

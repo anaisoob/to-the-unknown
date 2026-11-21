@@ -60,6 +60,15 @@ stays black or still for a few seconds), then the game goes on and you can play.
 | `G -- --nopirate --shiptest --combat=tower:0` | A wooden tower on the coast fires at a pirate ship. The tower is in the build menu (pioneers, Services) for you to build too. |
 | `G -- --nopirate --combat=far:0` then X | The demolish tool: the tearing cursor over the map, the normal one over the panels. |
 
+## Sound
+
+| Command | What it shows |
+|---|---|
+| `G` | The menu with its theme; a new game: the spoken "new world", clicks and hovers on buttons. |
+| `G -- --autotest=1 --pavilion` | A small town: gulls at the warehouse, the main square, the chapel bell of the pavilion, the lumberjack's axe; scroll away and they fade. |
+| `G -- --nopirate --combat=duel:0` | Cannon shots, hits, splashes, the sinking ship. |
+| `UH_AUDIO_LOG=1 G -- ...` | Prints every sound that plays (with its volume). `UH_MUTE=1` silences the game. |
+
 ## Without a window (prints only)
 
 Add `--headless --quit-after 5` before `--`, e.g.

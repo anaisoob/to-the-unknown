@@ -7,6 +7,10 @@ config/name="To The Unknown (Godot proof)"
 run/main_scene="res://scenes/menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
+[autoload]
+
+Audio="*res://scripts/audio.gd"
+
 [display]
 
 window/size/viewport_width=1280

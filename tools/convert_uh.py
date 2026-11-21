@@ -113,7 +113,7 @@ MESSAGES = ('NEW_WORLD', 'SETTLER_LEVEL_UP', 'SETTLERS_MOVED_OUT', 'NO_MAIN_SQUA
             'FIELD_NEEDS_FARM', 'MINE_EMPTY', 'WAREHOUSE_NOT_TEARABLE', 'DRAG_ROADS_HINT',
             'AUTOSAVE', 'SAVED_GAME', 'NEW_SHIP', 'BUILDING_ON_FIRE',
             'BUILDING_INFECTED_BY_BLACK_DEATH', 'SHIP_ATTACKED', 'BUILDING_SHELLED',
-            'BUILDING_SHOT_DOWN', 'WAREHOUSE_SILENCED')
+            'BUILDING_SHOT_DOWN', 'WAREHOUSE_SILENCED', 'NEW_SETTLEMENT')
 TIERS = ('TIER.SAILORS', 'TIER.PIONEERS', 'TIER.SETTLERS', 'TIER.CITIZENS')  # ported so far (0..3)
 # nature objects: name -> (yaml file, action used on a new map)
 NATURE = {
@@ -212,6 +212,8 @@ def building_data(data, res, units, kinds=None):
 		# SelectableBuildingComponent: the range covers the sea too (signal fire)
 		'range_everywhere': not comp.get('SelectableComponent', {}).get('range_applies_only_on_island', True),
 		'inhabitants': data.get('inhabitants', 0),
+		# AmbientSoundComponent: played now and then at the building (file names in gen/audio)
+		'sounds': [Path(f).name for f in ((comp.get('AmbientSoundComponent') or {}).get('soundfiles') or [])],
 		# combat (HealthComponent, BasicBuilding.takes_cannon_fire, shot_down)
 		'maxhealth': (comp.get('HealthComponent') or {}).get('maxhealth'),
 		'shootable': not data['baseclass'].startswith('nature.') and data['baseclass'] != 'nature.Fish',
@@ -404,6 +406,8 @@ def main():
 			             ('idle', 'idle_full', 'move', 'move_full', 'work', 'move_full_rabbit', 'idle_full_rabbit')}
 			         for s in sets},
 			'hunts': base == 'HunterCollector',
+			# Collector.begin_working plays the first one at the collector
+			'sounds': [Path(f).name for f in ((components(data).get('AmbientSoundComponent') or {}).get('soundfiles') or [])],
 			'velocity': data.get('velocity'),
 		}
 		if base == 'WildAnimal':  # a species: its food, meat, speed and lifespan
@@ -582,6 +586,30 @@ def main():
 		path = uh / f'content/gui/icons/resources/32/{r:03d}.png'
 		if path.exists():
 			resources[str(r)]['icon'] = packer.add(path)
+	# sound (horizons/engine/sound.py, ambientsoundcomponent.py): the effects, the music with
+	# its measured loudness, the message speech (en); gen/audio/tracks.json is read by the
+	# menu too (before the world)
+	audio = out / 'audio'
+	for sub in ('sounds', 'sounds/events', 'music', 'music/menu'):
+		(audio / sub).mkdir(parents=True, exist_ok=True)
+		for f in sorted((uh / 'content/audio' / sub).glob('*.ogg')):
+			if not (audio / sub / f.name).exists() or (audio / sub / f.name).stat().st_size != f.stat().st_size:
+				shutil.copyfile(f, audio / sub / f.name)
+	for group in ('new_world', 'new_settlement'):
+		src = uh / 'content/audio/voice/en/0' / group
+		(audio / 'voice' / group).mkdir(parents=True, exist_ok=True)
+		for f in sorted(src.glob('*.ogg')):
+			shutil.copyfile(f, audio / 'voice' / group / f.name)
+	tracks = yaml.safe_load((uh / 'content/audio/music/tracks.yaml').read_text()) or {}
+	(audio / 'tracks.json').write_text(json.dumps({
+		'ingame': sorted(f.name for f in (uh / 'content/audio/music').glob('*.ogg')),
+		'menu': sorted('menu/' + f.name for f in (uh / 'content/audio/music/menu').glob('*.ogg')),
+		'tracks': tracks}, indent=1))
+	game_sql = (uh / 'content/game.sql').read_text()
+	sound_files = {int(i): Path(f).name for i, f in
+	               re.findall(r'^INSERT INTO "sounds" VALUES\(\s*(\d+),\s*\'([^\']+)\'\);', game_sql, re.M)}
+	sounds_special = {t: sound_files[int(i)] for t, i in
+	                  re.findall(r'INSERT INTO "sounds_special" VALUES\(\'(\w+)\',\s*(\d+)\);', game_sql)}
 	balance = sqlite3.connect(':memory:')
 	balance.executescript((uh / 'content/balance.sql').read_text())
 	start = dict(balance.execute('SELECT resource, amount FROM start_resources').fetchall())
@@ -744,7 +772,7 @@ def main():
 		'pages': len(packer.pages), 'rare_pages': packer.rare, 'tiles': tiles, 'ground': ground, 'sea': sea,
 		'sea_tile': sea_key, 'constructible': constructible, 'coastline': coastline,
 		'buildings': buildings, 'nature': nature, 'road': road, 'road_levels': road_levels, 'litter': litter,
-		'units': units, 'resources': resources,
+		'units': units, 'resources': resources, 'sounds_special': sounds_special,
 		'tiers': tiers, 'tier_names': tier_names, 'balance': balance_values, 'icons': gui_icons,
 		'ship': ship, 'ship_units': ship_units, 'ship_names': ship_names, 'pirate_ship_names': pirate_ship_names,
 		'pirate_name': 'Captain Blackbeard',  # World._init: Pirate(..., "Captain Blackbeard")

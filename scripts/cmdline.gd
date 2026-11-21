@@ -1001,6 +1001,7 @@ func run_cmdline(args: Dictionary) -> void:
 	if args.has("autosave-every"):  # seconds, for testing the autosave
 		main.saves.autosave_seconds = float(args["autosave-every"])
 	if args.has("autotest"):
+		main._update_listener()
 		autotest(int(args.autotest))
 		if args.has("at"):  # the autotest looks at the lumberjack in the end
 			main.camera.position = main.to_screen(Vector2(point(args.at)))

@@ -97,6 +97,18 @@ building shot down, the warehouse silenced. The wooden tower (pioneers, 500 gold
 fork only computer players build it, in the port the player may too (the user's wish). Test: `--nopirate --shiptest --combat=shore`
 (`:SECONDS:down` also shoots the storage tent down), `--nopirate --shiptest --combat=tower`.
 
+Sound (our fork's sound.py and ambientsoundcomponent.py, scripts/audio.gd, an autoload):
+music (the menu theme first, then random in-game tracks, none of the last three again,
+each evened out by its measured loudness), clicks and hovers on buttons, the building
+sound, the ship's bell for messages (spoken text for a new world and a new settlement),
+the buildings' own sounds now and then (gulls at the warehouse and fisherman, the main
+square, the chapel bell of the pavilion, the smith, sheep, tavern, windmill, stonemason),
+the lumberjack's axe, cannon shots, hits, splashes, sinking, collapses, the alarm bell and
+the attack horn. Sounds on the map are full within 4 tiles of the screen centre, silent
+at 25, and come from the left or right of the screen. Volumes are the fork's defaults
+(music 0.2, effects 0.5); no sound without a window, `UH_MUTE=1` silences it,
+`UH_AUDIO_LOG=1` prints what plays.
+
 Check the simulation without a window: `godot --path . -- --autotest=300` builds a
 lumberjack, a main square with four tents and a fisherman next to the warehouse, connects
 them by trails, runs 300 game seconds and prints the stock every minute.

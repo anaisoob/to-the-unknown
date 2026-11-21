@@ -80,6 +80,7 @@ func collapse(b: Dictionary) -> void:
 	if not near_view(centre):
 		return
 	show("collapse", centre, true)
+	Audio.play_at("building_collapse.ogg", centre)
 	if maxi(s.x, s.y) > 2:
 		for o in [Vector2(-0.8, 0), Vector2(0.8, 0), Vector2(0, -0.8), Vector2(0, 0.8)]:
 			show("collapse", centre + o, true)
@@ -95,13 +96,17 @@ func impact(p: Vector2, hit) -> void:
 		var c := Vector2(hit.origin) + Vector2(s - Vector2i.ONE) / 2.0
 		var q := Vector2(clampf(p.x, hit.origin.x, hit.origin.x + s.x - 1), clampf(p.y, hit.origin.y, hit.origin.y + s.y - 1))
 		show("building_hit", (q + c) / 2.0)
+		Audio.play_at("cannon_hit.ogg", p)  # buildings are wooden: as a ship
 	elif hit != null and hit.has("ticks") and main.ships.ship_position(hit).distance_to(p) <= HIT_DISTANCE:
 		show("hit", main.ships.ship_position(hit) + Vector2(rng.randf_range(-0.4, 0.4), rng.randf_range(-0.4, 0.4)))
+		Audio.play_at("cannon_hit.ogg", p)
 	elif not main.sea_cells.has(Vector2i(roundi(p.x), roundi(p.y))) and main.ground.has(Vector2i(roundi(p.x), roundi(p.y))):
 		show("ground_hit", p)  # earth, not a column of water
+		Audio.play_at("ground_hit.ogg", p)
 	else:
 		var a := rng.randf_range(0, TAU)
 		show("splash", p + Vector2(cos(a), sin(a)) * rng.randf_range(0.3, SPLASH_SPREAD))
+		Audio.play_at("cannon_splash.ogg", p)
 
 
 ## The destroyed ship goes under where it was, with splashes around it.
@@ -117,6 +122,7 @@ func sink(ship: Dictionary, look: Dictionary, angle: String) -> void:
 	for i in 4:
 		var a := rng.randf_range(0, TAU)
 		show("splash", at + Vector2(cos(a), sin(a)) * rng.randf_range(0.4, 1.4), true)
+	Audio.play_at("ship_sinking.ogg", at)
 
 
 func _frame(e: Array) -> void:

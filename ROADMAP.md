@@ -51,8 +51,9 @@ in the fork's own design is written down here instead of being changed in the po
   the player only has the 12 cannons of the start and what the free trader sells.
 - A shot-down building fades away in the fork (a copy of it under the dust); the port
   shows only the dust clouds.
-- The port has no sound yet: cannon shots, hits, splashes, sinking and the alarm bell
-  of the fork are missing.
+- Sound is ported, but not yet: the settings for the volumes and the music (the fork's
+  sound settings and its "never play this track again"), the seagull flocks with their
+  calls, voices in other languages than English.
 
 ## Earlier ideas the user postponed
 

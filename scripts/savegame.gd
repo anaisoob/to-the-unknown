@@ -123,6 +123,10 @@ func load_game(path: String) -> void:
 	main.sim.finish_load(d.sim, by_id)
 	for o in main.objects:
 		if o.has("lines"):
+			main.start_sounds(o, true)
+	Audio.start_game_music()
+	for o in main.objects:
+		if o.has("lines"):
 			main._on_building_changed(o)
 	main.next_id = int(d.view.next_id)
 	main.view_rng.state = int(d.view.rng)

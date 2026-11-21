@@ -666,6 +666,9 @@ func add_message(id: String, point = null, values := {}) -> void:
 			return
 	if point != null:
 		last_message[id] = [now, point]
+	Audio.message(id)  # MessageWidget: its speech, else the ship's bell
+	if id in ["SHIP_ATTACKED", "BUILDING_SHELLED"]:
+		Audio.play_at("alarm_bell.ogg")  # CombatEffects.alarm: heard wherever the player looks
 	var m: Dictionary = main.world.messages[id]
 	var text: String = m.text
 	for k in values:

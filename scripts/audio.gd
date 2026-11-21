@@ -1,0 +1,309 @@
+extends Node
+## Sound, as in our fork: horizons/engine/sound.py (music: menu tracks first, then random
+## in-game tracks, not one of the last three again, evened out to MUSIC_TARGET_LUFS by
+## the loudness measured in tracks.yaml), horizons/component/ambientsoundcomponent.py
+## (sounds on the map: full within AUDIBLE_FULL tiles of the screen centre, silent at
+## AUDIBLE_MAX, heard from LISTENER_HEIGHT above the map; per file a gain, a pause between
+## the plays of a building and a min_gap between any two plays) and the special sounds
+## (clicks, messages, building). An autoload: the music goes on from the menu into the game.
+## Nothing here belongs to the simulation; it uses its own random numbers.
+
+const MUSIC_TARGET_LUFS := -14.0
+const VOLUME_MUSIC := 0.2          # settings-template.xml VolumeMusic
+const VOLUME_EFFECTS := 0.5        # VolumeEffects
+const LISTENER_HEIGHT := 20.0
+const AUDIBLE_FULL := 4.0
+const AUDIBLE_MAX := 25.0
+const MAP_PLAYERS := 16            # sounds on the map at the same time
+const UI_PLAYERS := 6
+# AMBIENT_SOUNDS: [gain, interval min, interval max, min_gap]; others: DEFAULT
+const DEFAULT_AMBIENT := [1.0, 20, 35, 0.0]
+const AMBIENT := {
+	"warehouse.ogg": [0.35, 60, 120, 45.0],
+	"cannon0.ogg": [0.5, 0, 0, 0.25], "cannon1.ogg": [0.5, 0, 0, 0.25], "cannon2.ogg": [0.5, 0, 0, 0.25],
+	"cannon_hit.ogg": [0.3, 0, 0, 0.35],
+	"cannon_splash.ogg": [0.25, 0, 0, 0.6],
+	"ship_sinking.ogg": [0.6, 0, 0, 1.0],
+	"ground_hit.ogg": [0.25, 0, 0, 0.6],
+	"building_collapse.ogg": [0.6, 0, 0, 1.0],
+	"attack_order.ogg": [0.6, 0, 0, 3.0],
+	"alarm_bell.ogg": [0.6, 0, 0, 20.0],
+}
+# messages with spoken text (horizons/i18n/voice.py), the others ring the ship's bell
+const SPEECH := {"NEW_WORLD": "new_world", "NEW_SETTLEMENT": "new_settlement"}
+
+var muted := false                 # PlaySounds; also the headless tests
+var rng := RandomNumberGenerator.new()
+var music: AudioStreamPlayer
+var music_list: Array = []         # the playlist (paths below gen/audio/music)
+var tracks := {}                   # tracks.json
+var last_tracks: Array = []        # the last ones played (at most 3)
+var current_track := ""
+var ui_players: Array = []
+var map_players: Array = []        # [player, map position or null, gain]
+var last_played := {}              # file -> Time in s (min_gap)
+var listener := Vector2.ZERO       # the map point at the screen centre
+var listener_right := Vector2(1, 1).normalized()  # the screen's right on the map
+var specials := {}                 # sounds_special: type -> file
+var loops: Array = []              # [object, file, interval, next play (s)]
+var _streams := {}
+
+
+func _ready() -> void:
+	rng.randomize()
+	muted = DisplayServer.get_name() == "headless" or OS.has_environment("UH_MUTE")
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	music = AudioStreamPlayer.new()
+	add_child(music)
+	music.finished.connect(play_next_track)
+	for i in UI_PLAYERS:
+		var p := AudioStreamPlayer.new()
+		add_child(p)
+		ui_players.append(p)
+	for i in MAP_PLAYERS:  # each on a bus of its own with a panner: left/right on the screen
+		var bus := AudioServer.bus_count
+		AudioServer.add_bus(bus)
+		AudioServer.set_bus_name(bus, "map%d" % i)
+		AudioServer.add_bus_effect(bus, AudioEffectPanner.new())
+		var p := AudioStreamPlayer.new()
+		p.bus = "map%d" % i
+		add_child(p)
+		map_players.append([p, null, 0.0])
+	get_tree().node_added.connect(_on_node_added)
+	var f := FileAccess.open("res://gen/audio/tracks.json", FileAccess.READ)
+	if f != null:
+		var d: Dictionary = JSON.parse_string(f.get_as_text())
+		tracks = d.get("tracks", {})
+		var ingame: Array = d.get("ingame", [])
+		var menu: Array = d.get("menu", [])
+		# few menu tracks: some in-game ones after them, and those count as played
+		var playlist := menu.duplicate()
+		if menu.size() <= 1 and ingame.size() > 1:
+			var extra := ingame.duplicate()
+			_shuffle(extra)
+			extra = extra.slice(0, mini(3, ingame.size() - 1))
+			playlist.append_array(extra)
+			last_tracks = extra.duplicate()
+		music_list = playlist
+		_menu_order = playlist.duplicate()
+		_ingame = ingame
+
+
+var _menu_order: Array = []
+var _ingame: Array = []
+
+
+func _shuffle(a: Array) -> void:
+	for i in range(a.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var t = a[i]
+		a[i] = a[j]
+		a[j] = t
+
+
+func _stream(path: String) -> AudioStream:
+	if not _streams.has(path):
+		_streams[path] = load(path) if ResourceLoader.exists(path) else null
+	return _streams[path]
+
+
+## Gui: a click on any button (click), the mouse over one (refresh, quieter).
+func _on_node_added(node: Node) -> void:
+	if node is BaseButton:
+		node.pressed.connect(func(): special("click"))
+		node.mouse_entered.connect(func():
+			if not node.disabled:
+				special("refresh", 1.0))
+
+
+# --- music -----------------------------------------------------------------------------
+
+## The menu: its tracks first (check_music with play_menu_tracks).
+func start_menu_music() -> void:
+	if muted or music.playing:
+		return
+	music_list = _menu_order.duplicate()
+	play_next_track()
+
+
+## A game was started or loaded: after the playing track the in-game tracks follow.
+func start_game_music() -> void:
+	if muted:
+		return
+	music_list = _ingame.duplicate()
+	if not music.playing:
+		play_next_track()
+
+
+func play_next_track() -> void:
+	if muted or music_list.is_empty():
+		return
+	var fresh := music_list.filter(func(t): return not t in last_tracks and t != current_track)
+	var candidates := fresh if not fresh.is_empty() else music_list.filter(func(t): return t != current_track)
+	if candidates.is_empty():
+		candidates = music_list
+	var track: String = candidates[rng.randi_range(0, candidates.size() - 1)]
+	var stream := _stream("res://gen/audio/music/%s" % track)
+	if stream == null:
+		return
+	current_track = track
+	last_tracks.append(track)
+	while last_tracks.size() > 3:
+		last_tracks.pop_front()
+	music.stream = stream
+	var loudness = tracks.get(track, {}).get("loudness")
+	var gain := VOLUME_MUSIC if loudness == null else minf(1.0, VOLUME_MUSIC * pow(10.0, (MUSIC_TARGET_LUFS - float(loudness)) / 20.0))
+	music.volume_db = linear_to_db(gain)
+	music.play()
+	_log("music %s %.1f dB" % [track, music.volume_db])
+
+
+## Tests: UH_AUDIO_LOG=1 prints what plays.
+func _log(text: String) -> void:
+	if OS.has_environment("UH_AUDIO_LOG"):
+		print("audio ", text)
+
+
+# --- sounds --------------------------------------------------------------------------------
+
+func _ambient(file: String) -> Array:
+	return AMBIENT.get(file, DEFAULT_AMBIENT)
+
+
+func _played_recently(file: String) -> bool:
+	var last = last_played.get(file)
+	return last != null and Time.get_ticks_msec() / 1000.0 - float(last) < float(_ambient(file)[3])
+
+
+## A sound at the listener (interface, messages), gain like AmbientSoundComponent.play_special:
+## emitter gain = effects volume * gain, at most 1.
+func play_ui(file: String, gain := 10.0, dir := "sounds") -> void:
+	if muted:
+		return
+	var stream := _stream("res://gen/audio/%s/%s" % [dir, file])
+	if stream == null:
+		return
+	var p: AudioStreamPlayer = ui_players[0]
+	for q in ui_players:
+		if not q.playing:
+			p = q
+			break
+	p.stream = stream
+	p.volume_db = linear_to_db(minf(1.0, VOLUME_EFFECTS * gain))
+	p.play()
+	_log("ui %s/%s %.1f dB" % [dir, file, p.volume_db])
+
+
+## play_special: a sound of the sounds_special table (click, error, message, build, ...).
+func special(type: String, gain := 10.0) -> void:
+	if specials.has(type):
+		play_ui(specials[type], gain)
+
+
+## A message: its speech if it has one (en), else the ship's bell.
+func message(id: String) -> void:
+	if muted:
+		return
+	if SPEECH.has(id):
+		var dir := "res://gen/audio/voice/%s" % SPEECH[id]
+		var files := []
+		var d := DirAccess.open(dir)
+		if d != null:
+			for f in d.get_files():
+				if f.ends_with(".ogg"):
+					files.append(f)
+		if not files.is_empty():
+			play_ui(files[rng.randi_range(0, files.size() - 1)], 1.0 / VOLUME_EFFECTS, "voice/" + SPEECH[id])
+			return
+	special("message")
+
+
+## play_ambient_once: a sound file once, at map position `at` (null: at the listener),
+## unless the same file played less than its min_gap ago.
+func play_at(file: String, at = null) -> void:
+	if muted or _played_recently(file):
+		return
+	if at != null and _distance_gain(at) <= 0.0:
+		return  # out of earshot: the fork's emitter would be silent there too
+	var stream := _stream("res://gen/audio/sounds/%s" % file)
+	if stream == null:
+		return
+	var slot = null
+	for m in map_players:
+		if not m[0].playing:
+			slot = m
+			break
+	if slot == null:
+		return
+	last_played[file] = Time.get_ticks_msec() / 1000.0
+	slot[0].stream = stream
+	slot[1] = at
+	slot[2] = minf(1.0, VOLUME_EFFECTS * 2.0 * float(_ambient(file)[0]))
+	_place(slot)
+	slot[0].play()
+	_log("map %s at %s %.1f dB" % [file, at, slot[0].volume_db])
+
+
+## AL_LINEAR_DISTANCE_CLAMPED: full up to the reference distance, silent at the maximum.
+func _distance_gain(at: Vector2) -> float:
+	var d := sqrt(listener.distance_squared_to(at) + LISTENER_HEIGHT * LISTENER_HEIGHT)
+	var ref := Vector2(AUDIBLE_FULL, LISTENER_HEIGHT).length()
+	var far := Vector2(AUDIBLE_MAX, LISTENER_HEIGHT).length()
+	return clampf(1.0 - (d - ref) / (far - ref), 0.0, 1.0)
+
+
+func _place(slot: Array) -> void:
+	var p: AudioStreamPlayer = slot[0]
+	var bus := AudioServer.get_bus_index(p.bus)
+	var panner := AudioServer.get_bus_effect(bus, 0) as AudioEffectPanner
+	if slot[1] == null:
+		p.volume_db = linear_to_db(slot[2])
+		panner.pan = 0.0
+		return
+	var at: Vector2 = slot[1]
+	p.volume_db = linear_to_db(maxf(0.0001, slot[2] * _distance_gain(at)))
+	var rel := at - listener
+	var d := sqrt(rel.length_squared() + LISTENER_HEIGHT * LISTENER_HEIGHT)
+	panner.pan = clampf(rel.dot(listener_right) / d, -1.0, 1.0)
+
+
+## The view: the map point at the screen centre and the screen's right on the map.
+func set_listener(at: Vector2, right: Vector2) -> void:
+	listener = at
+	listener_right = right.normalized()
+
+
+## AmbientSoundComponent of a building: its sound now and then (interval + its length).
+## A new building plays at once (its first play waits only for the min_gap), one of a
+## loaded game after a random part of its longest pause (they must not start together).
+func add_loop(key, file: String, at: Vector2, loaded := false) -> void:
+	if muted:
+		return
+	var a := _ambient(file)
+	loops.append({"key": key, "file": file, "at": at, "interval": rng.randi_range(int(a[1]), int(a[2])),
+		"next": Time.get_ticks_msec() / 1000.0 + (rng.randf_range(0.0, float(a[2])) if loaded else 0.0)})
+
+
+func remove_loop(key) -> void:
+	for i in range(loops.size() - 1, -1, -1):
+		if loops[i].key == key:
+			loops.remove_at(i)
+
+
+func clear_loops() -> void:
+	loops.clear()
+
+
+func _process(_delta: float) -> void:
+	for m in map_players:
+		if m[0].playing:
+			_place(m)
+	if loops.is_empty() or get_tree().paused:
+		return
+	var now := Time.get_ticks_msec() / 1000.0
+	for l in loops:
+		if now >= float(l.next):
+			var stream := _stream("res://gen/audio/sounds/%s" % l.file)
+			var length := stream.get_length() if stream != null else 0.0
+			l.next = now + float(l.interval) + length
+			play_at(l.file, l.at)
