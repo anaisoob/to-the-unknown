@@ -26,6 +26,7 @@ var content: VBoxContainer
 var _speed := 16
 var _refresh: Callable
 var _timer := 0.0
+var _belts := {}               # section -> its pickbelt button
 
 
 func _init(view: Main) -> void:
@@ -71,24 +72,27 @@ func close() -> void:
 
 
 func _build() -> void:
-	var m := Dialogs.modal(main, "Captain's log", 960)
+	var m := Dialogs.modal(main, "", 960, "logbook")
 	layer = m[0]
 	var box: VBoxContainer = m[1]
 	var belts := HBoxContainer.new()  # the pickbelts
 	box.add_child(belts)
+	var group := ButtonGroup.new()  # the pickbelts: the open one stays marked
 	for e in SECTIONS:
-		var b := Dialogs.entry(e[1], 22)
+		var b := Button.new()
+		b.text = e[1]
+		b.toggle_mode = true
+		b.button_group = group
+		b.focus_mode = Control.FOCUS_NONE
 		var id: String = e[0]
 		b.pressed.connect(func(): _show(id))
 		belts.add_child(b)
+		_belts[id] = b
 	content = VBoxContainer.new()
 	content.custom_minimum_size = Vector2(900, 500)
 	box.add_child(content)
 	var row := Dialogs._buttons(box)
-	var ok := Dialogs.entry("OK", 20)
-	ok.tooltip_text = "Return to game"
-	ok.pressed.connect(close)
-	row.add_child(ok)
+	Dialogs.ok_button(row, "Return to game", close)
 	# a timer node for the statistics refresh (StatsWidget refreshes itself)
 	var t := Timer.new()
 	t.wait_time = STATS_SECONDS
@@ -101,6 +105,8 @@ func _build() -> void:
 
 func _show(which: String) -> void:
 	section = which
+	if _belts.has(which):
+		_belts[which].set_pressed_no_signal(true)
 	_refresh = Callable()
 	for ch in content.get_children():
 		ch.queue_free()
@@ -204,7 +210,7 @@ func _page(items: Array, parent: VBoxContainer) -> void:
 				_headline(str(value), parent)
 			"BoldLabel":
 				var l := _label(str(value))
-				l.add_theme_font_override("font", Dialogs.font("res://gen/gui/LinLibertineB.ttf"))
+				l.add_theme_font_override("font", Dialogs.font("res://gen/gui/LinLibertineBI.ttf"))
 				parent.add_child(l)
 			"Image":
 				var t := TextureRect.new()
@@ -238,7 +244,6 @@ func _chat() -> void:
 		_headline(side, col)
 		var list := ItemList.new()
 		list.custom_minimum_size = Vector2(420, 360)
-		list.add_theme_font_override("font", Dialogs.font(Dialogs.TEXT_FONT))
 		list.add_theme_font_size_override("font_size", 15)
 		list.focus_mode = Control.FOCUS_NONE
 		col.add_child(list)
@@ -252,7 +257,6 @@ func _chat() -> void:
 		if side == "Chat":
 			var field := LineEdit.new()
 			field.placeholder_text = "Enter your message here"
-			field.add_theme_font_override("font", Dialogs.font(Dialogs.TEXT_FONT))
 			field.text_submitted.connect(func(text: String):  # _send_chat_message
 				if text.strip_edges() != "":
 					main.send_chat(text.strip_edges())
@@ -267,7 +271,11 @@ func _statistics() -> void:
 	var buttons := HBoxContainer.new()
 	content.add_child(buttons)
 	for e in [["players", "Players"], ["ships", "My ships"], ["settlements", "My settlements"]]:
-		var b := Dialogs.entry(e[1], 18)
+		var b := Button.new()
+		b.text = e[1]
+		b.toggle_mode = true
+		b.button_pressed = e[0] == stats_widget
+		b.focus_mode = Control.FOCUS_NONE
 		var w: String = e[0]
 		b.pressed.connect(func():
 			stats_widget = w
@@ -356,7 +364,7 @@ func _headline_row(table: GridContainer, cols: Array) -> void:
 	for e in cols:
 		var l := Dialogs.label(e[0], 16)
 		l.autowrap_mode = TextServer.AUTOWRAP_OFF
-		l.add_theme_font_override("font", Dialogs.font("res://gen/gui/LinLibertineB.ttf"))
+		l.add_theme_font_override("font", Dialogs.font("res://gen/gui/LinLibertineBI.ttf"))
 		l.tooltip_text = e[1]
 		l.mouse_filter = Control.MOUSE_FILTER_PASS
 		table.add_child(l)

@@ -6,21 +6,33 @@ extends RefCounted
 ## The other pages of the fork's dialog (graphics, hotkeys, game) are not ported.
 
 const Dialogs := preload("res://scripts/dialogs.gd")
+const MenuTheme := preload("res://scripts/menutheme.gd")
 # _on_slider_changed: what the slider values are shown as
 const MUSIC_MAX := 0.2      # settings.xml scale_end of volume_music
 const EFFECTS_MAX := 0.5    # of volume_effects
 
 
 static func open(parent: Node) -> void:
-	var m := Dialogs.modal(parent, "Settings", 700)
+	var m := Dialogs.modal(parent, "", 760, "book")
 	var layer: CanvasLayer = m[0]
 	var box: VBoxContainer = m[1]
-	# the pickbelts: one button per page
-	var belts := HBoxContainer.new()
-	box.add_child(belts)
+	# settings.xml: the sections in a column at the left, a line, the page
+	var main_row := HBoxContainer.new()
+	main_row.add_theme_constant_override("separation", 14)
+	box.add_child(main_row)
+	var belts := VBoxContainer.new()
+	belts.custom_minimum_size = Vector2(120, 0)
+	main_row.add_child(belts)
+	var line := ColorRect.new()
+	line.custom_minimum_size = Vector2(1, 0)
+	line.color = Color(MenuTheme.colour("headline"), 0.5)
+	main_row.add_child(line)
+	MenuTheme.on_change(func():
+		if is_instance_valid(line):
+			line.color = Color(MenuTheme.colour("headline"), 0.5))
 	var pages := Control.new()
-	pages.custom_minimum_size = Vector2(640, 360)
-	box.add_child(pages)
+	pages.custom_minimum_size = Vector2(580, 420)
+	main_row.add_child(pages)
 	# the graphics page (settings.xml graphics_settings): Graphics left, the Sound box right
 	var graphics_page := HBoxContainer.new()
 	graphics_page.add_theme_constant_override("separation", 30)
@@ -42,8 +54,14 @@ static func open(parent: Node) -> void:
 	music.set_anchors_preset(Control.PRESET_FULL_RECT)
 	pages.add_child(music)
 	var all_pages := [graphics_page, game, music]
+	var group := ButtonGroup.new()
 	for e in [["Graphics", graphics_page], ["Game", game], ["Music", music]]:
-		var b := Dialogs.entry(e[0], 22)
+		var b := Button.new()
+		b.text = e[0]
+		b.toggle_mode = true
+		b.button_group = group
+		b.focus_mode = Control.FOCUS_NONE
+		b.button_pressed = e[0] == "Graphics"
 		var page: Control = e[1]
 		b.pressed.connect(func():
 			for p in all_pages:
@@ -71,6 +89,20 @@ static func open(parent: Node) -> void:
 	# at once (the fork needs a restart for it); the map scrolls at the screen's edge only
 	# in full screen (the user's wish)
 	full.toggled.connect(func(on): set_fullscreen(on))
+	# Appearance: Menu theme (Light / Dark), shown at once, kept with OK
+	graphics.add_child(Dialogs.label("Appearance", 22))
+	graphics.add_child(Dialogs.label("Menu theme:"))
+	var themes := ItemList.new()
+	themes.add_item("Light")
+	themes.add_item("Dark")
+	themes.auto_height = true
+	themes.custom_minimum_size = Vector2(200, 0)
+	themes.focus_mode = Control.FOCUS_NONE
+	themes.tooltip_text = "The look of the menus and dialogs"
+	var old_theme := MenuTheme.current()
+	themes.select(1 if old_theme == "dark" else 0)
+	themes.item_selected.connect(func(i): MenuTheme.preview("dark" if i == 1 else "light"))
+	graphics.add_child(themes)
 
 	# --- Sound -------------------------------------------------------------------------
 	sound.add_child(Dialogs.label("Sound", 22))
@@ -113,12 +145,6 @@ static func open(parent: Node) -> void:
 		c.text = t[1]
 		c.button_pressed = not Audio.disabled_music.has(t[0])
 		c.focus_mode = Control.FOCUS_NONE
-		style_check(c)
-		c.add_theme_font_override("font", Dialogs.font(Dialogs.TEXT_FONT))
-		c.add_theme_font_size_override("font_size", 17)
-		c.add_theme_color_override("font_color", Dialogs.TEXT_COLOR)
-		c.add_theme_color_override("font_hover_color", Dialogs.TEXT_COLOR)
-		c.add_theme_color_override("font_pressed_color", Dialogs.TEXT_COLOR)
 		list.add_child(c)
 		boxes.append([t[0], c])
 	var right := VBoxContainer.new()
@@ -128,11 +154,10 @@ static func open(parent: Node) -> void:
 	right.add_child(Dialogs.label(
 			"In the game and in the menu, M plays the next track and N switches off the playing track.", 17))
 
-	# --- Default, Cancel, OK -----------------------------------------------------------
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_END
-	box.add_child(row)
-	var defaults := Dialogs.entry("Default", 20)
+	# --- reset (left), Cancel, OK ------------------------------------------------------
+	var row := Dialogs._buttons(box)
+	var defaults := MenuTheme.action_button("reset", "Reset to default settings")
+	Dialogs.add_left(row, defaults)
 	defaults.pressed.connect(func():
 		Dialogs.confirm(parent, "Restore default settings",
 				"Restoring the default settings will delete all changes to the settings you made so far. Do you want to continue?",
@@ -141,17 +166,16 @@ static func open(parent: Node) -> void:
 					set_fullscreen(false)  # settings-template.xml FullScreen False
 					save_fullscreen(false)
 					save_autosave(DEFAULT_AUTOSAVE_INTERVAL, DEFAULT_AUTOSAVE_COUNT)
+					MenuTheme.save("light")  # settings-template.xml MenuTheme
 					layer.queue_free()))
-	row.add_child(defaults)
-	var cancel := Dialogs.entry("Cancel", 20)
-	cancel.pressed.connect(func():
+	Dialogs.cancel_button(row, "Cancel", func():
 		restore.call()  # what was heard while dragging goes back
 		set_fullscreen(old_full)
 		Audio.preview_switches(old_play, old_mute)
+		MenuTheme.preview("")  # the theme that was saved
 		layer.queue_free())
-	row.add_child(cancel)
-	var ok := Dialogs.entry("OK", 20)
-	ok.pressed.connect(func():
+	Dialogs.ok_button(row, "OK", func():
+		MenuTheme.save("dark" if themes.is_selected(1) else "light")
 		var disabled := {}
 		for b in boxes:
 			if not b[1].button_pressed:
@@ -160,7 +184,6 @@ static func open(parent: Node) -> void:
 		save_fullscreen(full.button_pressed)
 		save_autosave(interval.value, count.value)
 		layer.queue_free())
-	row.add_child(ok)
 
 
 const DEFAULT_AUTOSAVE_INTERVAL := 10.0  # settings-template.xml AutosaveInterval
@@ -266,20 +289,9 @@ static func _slider(parent: Control, text: String, top: float, value: float, per
 	return s
 
 
-## Check box icons that show on the dark panel: a light frame, filled when ticked.
-static func style_check(c: CheckBox) -> void:
-	var size := 18
-	for ticked in [false, true]:
-		var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
-		for x in size:
-			for y in size:
-				var edge := x < 2 or y < 2 or x >= size - 2 or y >= size - 2
-				var inner := x >= 5 and y >= 5 and x < size - 5 and y < size - 5
-				if edge or (ticked and inner):
-					img.set_pixel(x, y, Dialogs.TEXT_COLOR)
-		var tex := ImageTexture.create_from_image(img)
-		for name in (["checked", "checked_disabled"] if ticked else ["unchecked", "unchecked_disabled"]):
-			c.add_theme_icon_override(name, tex)
+## The check boxes look comes from the menu theme now (kept for older callers).
+static func style_check(_c: CheckBox) -> void:
+	pass
 
 
 static func _check(parent: Control, text: String, on: bool, tip: String) -> CheckBox:

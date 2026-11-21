@@ -1069,6 +1069,27 @@ func run_cmdline(args: Dictionary) -> void:
 		var f := FileAccess.open(str(args.randomdump), FileAccess.WRITE)
 		f.store_string(JSON.stringify(out))
 		f.close()
+	if args.has("theme"):  # --theme=light|dark: the menu theme for this run (previews)
+		preload("res://scripts/menutheme.gd").preview(str(args.theme))
+	if args.has("dialog"):  # previews: one dialog open
+		var D = preload("res://scripts/dialogs.gd")
+		match str(args.dialog):
+			"pause":
+				main.pause_menu.open()
+			"save":
+				D.save_name(main, func(_p): pass)
+			"load":
+				D.load_game(main, func(_p): pass)
+			"quit":
+				D.quit_session(main, "Cancel game", func(_c): pass)
+			"rename":
+				main.rename(main.sim.settlements[0] if main.sim.ships.is_empty() else main.sim.ships[0])
+			"chat":
+				D.chat(main, func(_t): pass)
+			"popup":
+				D.popup(main, "Need at least two settlements", "You need at least two different settlements in your route.")
+			"settings":
+				preload("res://scripts/settings.gd").open(main)
 	if args.has("logbook"):  # --logbook=logbook|statistics|chat[:players|ships|settlements]
 		var lb: PackedStringArray = str(args.logbook).split(":")
 		main.logbook.open(lb[0], lb[1] if lb.size() > 1 else "")

@@ -5,6 +5,7 @@ extends RefCounted
 
 const Main := preload("res://scripts/main.gd")
 const Dialogs := preload("res://scripts/dialogs.gd")
+const MenuTheme := preload("res://scripts/menutheme.gd")
 const MENU_SCENE := "res://scenes/menu.tscn"
 
 var main: Main
@@ -25,19 +26,107 @@ func open() -> void:
 		return
 	_speed = main.tick_rate if main.tick_rate > 0 else 16
 	main.set_speed(0)  # PauseCommand
-	var m := Dialogs.modal(main, "Game paused", 340)
-	layer = m[0]
-	var box: VBoxContainer = m[1]
-	var brand := Dialogs.label("TO THE UNKNOWN", 14)
+	layer = CanvasLayer.new()
+	layer.layer = 20
+	main.add_child(layer)
+	var block := ColorRect.new()
+	block.color = Color(0, 0, 0, 0)
+	block.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(block)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(center)
+	# ingamemenu.xml: a 380 x 558 card, pause_frame (123, 104, 70) around pause_surface
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(380, 0)
+	MenuTheme.apply(panel)
+	center.add_child(panel)
+	var style := func():
+		var st := StyleBoxFlat.new()
+		st.bg_color = (Color8(17, 24, 29) if MenuTheme.dark() else Color8(238, 233, 221))
+		st.border_color = Color8(123, 104, 70)
+		st.set_border_width_all(1)
+		st.shadow_color = Color(0, 0, 0, 0.31)
+		st.shadow_size = 6
+		st.shadow_offset = Vector2(6, 8)
+		st.content_margin_left = 32
+		st.content_margin_right = 32
+		st.content_margin_top = 22
+		st.content_margin_bottom = 20
+		panel.add_theme_stylebox_override("panel", st)
+	style.call()
+	MenuTheme.on_change(func():
+		if is_instance_valid(panel):
+			style.call())
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	panel.add_child(box)
+	var brand := Label.new()
+	brand.text = "TO THE UNKNOWN"
+	brand.theme_type_variation = "Small"
 	box.add_child(brand)
-	box.move_child(brand, 0)
-	for e in [["Return to game", close], ["Save game", _save], ["Load game", _load],
-			["Settings", func(): preload("res://scripts/settings.gd").open(main)], ["Cancel game", _cancel]]:
-		var b := Dialogs.entry(e[0], 24)
-		b.pressed.connect(e[1])
-		box.add_child(b)
-	var hint := Dialogs.label("Esc  /  Return to game", 14)
+	var title := Label.new()
+	title.text = "Game paused"
+	title.theme_type_variation = "Headline"
+	title.add_theme_font_size_override("font_size", 34)  # pause_title
+	box.add_child(title)
+	var accent := ColorRect.new()  # the short gold line under the title
+	accent.color = MenuTheme.MENU_GOLD
+	accent.custom_minimum_size = Vector2(40, 2)
+	accent.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	box.add_child(accent)
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 14)
+	box.add_child(gap)
+	# the rows (icon + text; under the mouse: a warm bar with a gold accent at the left)
+	for e in [["compass", "Return to game", close], ["save", "Save game", _save], ["load", "Load game", _load],
+			["-", "", null], ["gears", "Settings", func(): preload("res://scripts/settings.gd").open(main)],
+			["-", "", null], ["door", "Cancel game", _cancel]]:
+		if e[0] == "-":
+			var sep := ColorRect.new()
+			sep.color = Color(MenuTheme.MENU_GOLD, 44.0 / 255.0)
+			sep.custom_minimum_size = Vector2(316, 1)
+			box.add_child(sep)
+			continue
+		box.add_child(_row(e[0], e[1], e[2]))
+	var hint := Label.new()
+	hint.text = "Esc  /  Return to game"
+	hint.theme_type_variation = "Small"
 	box.add_child(hint)
+
+
+## One pause entry: the icon (MainmenuButton: greyscale, coloured under the mouse) and the
+## text in pause_entry (LinLibertineC 22).
+func _row(icon: String, text: String, action: Callable) -> Button:
+	var b := Button.new()
+	b.text = "  " + text
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(316, 50)
+	b.add_theme_font_size_override("font_size", 22)
+	b.add_theme_constant_override("icon_max_width", 32)
+	var bw: Texture2D = load("res://gen/gui/icons/mainmenu/%s_bw.png" % icon)
+	var colour: Texture2D = load("res://gen/gui/icons/mainmenu/%s.png" % icon)
+	b.icon = bw
+	var hover := func():
+		var st := StyleBoxFlat.new()
+		st.bg_color = Color8(45, 42, 34) if MenuTheme.dark() else Color8(226, 208, 170)
+		st.border_color = MenuTheme.MENU_GOLD
+		st.border_width_left = 2
+		st.set_content_margin_all(8)
+		b.add_theme_stylebox_override("hover", st)
+		b.add_theme_stylebox_override("pressed", st)
+		var normal := StyleBoxEmpty.new()
+		normal.set_content_margin_all(8)
+		b.add_theme_stylebox_override("normal", normal)
+	hover.call()
+	MenuTheme.on_change(func():
+		if is_instance_valid(b):
+			hover.call())
+	b.mouse_entered.connect(func(): b.icon = colour)
+	b.mouse_exited.connect(func(): b.icon = bw)
+	b.pressed.connect(action)
+	return b
 
 
 ## The speed the game had before the menu paused it (saved games keep running).

@@ -1,15 +1,15 @@
 extends RefCounted
-## Dialogs of the main menu and the pause menu: load a game (SavegameManager list),
-## a yes/no question, a save name, and "save before quitting?" (quitsession.py).
-## Each is a modal panel over the window, in the main menu's colours and fonts.
+## Dialogs of the main menu and the game, on the fork's cards in its menu theme
+## (menutheme.gd): a question (popup), load and save (select_savegame.xml), "save before
+## quitting?" (quit_session.xml), change name (change_name.xml) and chat (chat.xml).
+## Headline with a line under it, the action buttons ✕ / ✓ (and the bin) at the bottom.
 
 const SaveGame := preload("res://scripts/savegame.gd")
+const MenuTheme := preload("res://scripts/menutheme.gd")
 const ENTRY_FONT := "res://gen/menu/LinLibertineC.ttf"
-const TEXT_FONT := "res://gen/menu/LinLibertine.ttf"
-const TEXT_COLOR := Color8(238, 229, 208)          # mainmenu_entry
+const TEXT_FONT := "res://gen/gui/LinLibertineI.ttf"
+const TEXT_COLOR := Color8(238, 229, 208)          # mainmenu_entry (the main menu's own look)
 const HOVER_COLOR := Color8(198, 160, 92, 90)       # MainMenu.ENTRY_BACKGROUND_COLOR hover
-const PANEL_COLOR := Color(0.07, 0.06, 0.05, 0.94)
-const DIM_COLOR := Color8(0, 0, 0, 120)              # Background.DIM_COLOR
 
 
 static func font(path: String) -> Font:
@@ -43,174 +43,294 @@ static func entry(text: String, size := 22) -> Button:
 	return b
 
 
-static func label(text: String, size := 18) -> Label:
+## A text in a themed dialog: from size 20 on a headline (small caps), else the body text.
+static func label(text: String, size := 16) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_override("font", font(TEXT_FONT))
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", TEXT_COLOR)
+	if size >= 20:
+		l.theme_type_variation = "Headline"
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD
 	return l
 
 
-## A dimmed full-window layer with a centred panel; returns [layer, content box].
-static func modal(parent: Node, title: String, width := 460) -> Array:
+## A section headline with the line under it (Label font headline + <hr />).
+static func headline(text: String, parent: Control) -> Label:
+	var h := label(text, 22)
+	h.autowrap_mode = TextServer.AUTOWRAP_OFF
+	parent.add_child(h)
+	hr(parent)
+	return h
+
+
+static func hr(parent: Control) -> void:
+	var t := TextureRect.new()
+	t.texture = load("res://gen/gui/hr.png")
+	t.stretch_mode = TextureRect.STRETCH_KEEP
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(t)
+
+
+## A centred card over everything (it blocks the mouse); returns [layer, content box].
+## card: the fork's card size ("230", "290", "350", "book").
+static func modal(parent: Node, title: String, width := 460, card := "") -> Array:
+	if card == "":
+		card = "230" if width <= 380 else ("290" if width <= 480 else ("350" if width <= 580 else "book"))
 	var layer := CanvasLayer.new()
 	layer.layer = 20
 	parent.add_child(layer)
-	var dim := ColorRect.new()
-	dim.color = DIM_COLOR
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	layer.add_child(dim)
+	var block := ColorRect.new()
+	block.color = Color(0, 0, 0, 0)
+	block.set_anchors_preset(Control.PRESET_FULL_RECT)
+	block.mouse_filter = Control.MOUSE_FILTER_STOP
+	layer.add_child(block)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(center)
 	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = PANEL_COLOR
-	style.set_content_margin_all(24)
-	style.set_corner_radius_all(4)
-	panel.add_theme_stylebox_override("panel", style)
 	panel.custom_minimum_size = Vector2(width, 0)
+	MenuTheme.apply(panel, card)
 	center.add_child(panel)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
+	box.add_theme_constant_override("separation", 8)
 	panel.add_child(box)
-	box.add_child(label(title, 26))
+	if title != "":
+		headline(title, box)
 	return [layer, box]
 
 
+## The row of action buttons at the bottom; the first child (a spacer) pushes the
+## following buttons to the right, add_left() puts one at the left edge.
 static func _buttons(box: VBoxContainer) -> HBoxContainer:
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 6)
+	box.add_child(gap)
 	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_END
+	row.add_theme_constant_override("separation", 10)
 	box.add_child(row)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(spacer)
 	return row
 
 
-## open_popup with a cancel button: on_yes runs only for "Yes".
-static func confirm(parent: Node, title: String, text: String, on_yes: Callable) -> void:
-	var m := modal(parent, title)
+static func add_left(row: HBoxContainer, b: Control) -> void:
+	row.add_child(b)
+	row.move_child(b, 0)
+
+
+## OkButton / CancelButton / DeleteButton of the theme.
+static func ok_button(row: HBoxContainer, tip: String, action: Callable) -> TextureButton:
+	var b := MenuTheme.action_button("ok", tip)
+	b.pressed.connect(action)
+	row.add_child(b)
+	return b
+
+
+static func cancel_button(row: HBoxContainer, tip: String, action: Callable) -> TextureButton:
+	var b := MenuTheme.action_button("close", tip)
+	b.pressed.connect(action)
+	row.add_child(b)
+	return b
+
+
+static func delete_button(row: HBoxContainer, tip: String, action: Callable) -> TextureButton:
+	var b := MenuTheme.action_button("delete", tip)
+	b.pressed.connect(action)
+	add_left(row, b)
+	return b
+
+
+## open_popup with a cancel button: on_yes runs only for ✓.
+static func confirm(parent: Node, title: String, text: String, on_yes: Callable, show_cancel := true) -> void:
+	var m := modal(parent, title, 472, "290")
 	var box: VBoxContainer = m[1]
-	box.add_child(label(text))
+	var t := label(text)
+	t.custom_minimum_size = Vector2(400, 90)
+	box.add_child(t)
 	var row := _buttons(box)
-	var no := entry("Cancel", 20)
-	no.pressed.connect(func(): m[0].queue_free())
-	row.add_child(no)
-	var yes := entry("OK", 20)
-	yes.pressed.connect(func():
+	if show_cancel:
+		cancel_button(row, "Cancel", func(): m[0].queue_free())
+	ok_button(row, "OK", func():
 		m[0].queue_free()
 		on_yes.call())
-	row.add_child(yes)
 
 
-## The load dialog: the saved games, newest first; on_load gets the chosen path.
+## open_popup: a message with ✓ only.
+static func popup(parent: Node, title: String, text: String) -> void:
+	confirm(parent, title, text, func(): pass, false)
+
+
+## The saved games on the left (select_savegame.xml "Your saved games:").
+static func _save_list(box: Control, saves: Array) -> ItemList:
+	box.add_child(label("Your saved games:", 20))
+	var list := ItemList.new()
+	list.custom_minimum_size = Vector2(320, 300)
+	list.focus_mode = Control.FOCUS_NONE
+	for s in saves:
+		list.add_item(str(s.name))
+	box.add_child(list)
+	return list
+
+
+static func _when(s: Dictionary) -> String:
+	return Time.get_datetime_string_from_unix_time(int(s.time) + _utc_offset(), true)
+
+
+## The load dialog: the saved games (newest first), their details; the bin deletes one.
 static func load_game(parent: Node, on_load: Callable) -> void:
-	var m := modal(parent, "Load game", 520)
+	var m := modal(parent, "Load game", 760, "book")
 	var box: VBoxContainer = m[1]
 	var saves := SaveGame.list_saves()
-	var list := ItemList.new()
-	list.custom_minimum_size = Vector2(0, 280)
-	list.add_theme_font_override("font", font(TEXT_FONT))
-	list.add_theme_font_size_override("font_size", 18)
-	for s in saves:
-		var when := Time.get_datetime_string_from_unix_time(int(s.time) + _utc_offset(), true)
-		list.add_item("%s   %s" % [s.name, when])
-	if saves.is_empty():
-		box.add_child(label("There are no saved games yet."))
-	else:
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 30)
+	box.add_child(cols)
+	var left := VBoxContainer.new()
+	cols.add_child(left)
+	var list := _save_list(left, saves)
+	var right := VBoxContainer.new()
+	right.custom_minimum_size = Vector2(300, 0)
+	cols.add_child(right)
+	right.add_child(label("Details:", 20))
+	var details := label("")
+	right.add_child(details)
+	var show := func(i: int):
+		if i < 0 or i >= saves.size():
+			details.text = "There are no saved games yet." if saves.is_empty() else ""
+			return
+		details.text = "Saved at %s" % _when(saves[i])
+	list.item_selected.connect(show)
+	if not saves.is_empty():
 		list.select(0)
-		box.add_child(list)
+	show.call(0 if not saves.is_empty() else -1)
 	var row := _buttons(box)
-	var cancel := entry("Cancel", 20)
-	cancel.pressed.connect(func(): m[0].queue_free())
-	row.add_child(cancel)
-	var ok := entry("Load", 20)
-	ok.disabled = saves.is_empty()
 	var choose := func():
 		var picked := list.get_selected_items()
 		if picked.is_empty():
 			return
 		m[0].queue_free()
 		on_load.call(saves[picked[0]].path)
-	ok.pressed.connect(choose)
+	delete_button(row, "Delete selected savegame", func():
+		var picked := list.get_selected_items()
+		if picked.is_empty():
+			return
+		var s: Dictionary = saves[picked[0]]
+		confirm(parent, "Confirm deletion", "Do you really want to delete the savegame \"%s\"?" % s.name, func():
+			DirAccess.remove_absolute(s.path)
+			saves.remove_at(picked[0])
+			list.remove_item(picked[0])
+			if not saves.is_empty():
+				list.select(0)
+			show.call(0 if not saves.is_empty() else -1)))
+	cancel_button(row, "Cancel", func(): m[0].queue_free())
+	ok_button(row, "Load", choose)
 	list.item_activated.connect(func(_i): choose.call())
-	row.add_child(ok)
 
 
 static func _utc_offset() -> int:
 	return int(Time.get_time_zone_from_system().bias) * 60
 
 
-## Save under a name (the pause menu's "Save game"); on_save gets the path.
+## Save under a name (the pause menu's "Save game"): the saved games on the left (a
+## click takes the name), "Enter filename:" on the right; on_save gets the path.
 static func save_name(parent: Node, on_save: Callable) -> void:
-	var m := modal(parent, "Save game")
+	var m := modal(parent, "Save game", 760, "book")
 	var box: VBoxContainer = m[1]
-	box.add_child(label("Name of the saved game:"))
+	var saves := SaveGame.list_saves().filter(func(s): return str(s.path).begins_with(SaveGame.SAVE_DIR))
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 30)
+	box.add_child(cols)
+	var left := VBoxContainer.new()
+	cols.add_child(left)
+	var list := _save_list(left, saves)
+	var right := VBoxContainer.new()
+	cols.add_child(right)
+	right.add_child(label("Enter filename:"))
 	var edit := LineEdit.new()
+	edit.custom_minimum_size = Vector2(260, 0)
 	edit.text = Time.get_datetime_string_from_system().replace("T", " ").replace(":", "-")
-	edit.add_theme_font_override("font", font(TEXT_FONT))
-	edit.add_theme_font_size_override("font_size", 18)
-	box.add_child(edit)
+	right.add_child(edit)
+	list.item_selected.connect(func(i): edit.text = str(saves[i].name))
 	var row := _buttons(box)
-	var cancel := entry("Cancel", 20)
-	cancel.pressed.connect(func(): m[0].queue_free())
-	row.add_child(cancel)
-	var ok := entry("Save", 20)
 	var save := func():
 		var name := edit.text.strip_edges().validate_filename()
 		if name == "":
 			return
-		m[0].queue_free()
-		DirAccess.make_dir_recursive_absolute(SaveGame.SAVE_DIR)
-		on_save.call(SaveGame.SAVE_DIR.path_join(name + ".json"))
-	ok.pressed.connect(save)
+		var path := SaveGame.SAVE_DIR.path_join(name + ".json")
+		var go := func():
+			m[0].queue_free()
+			DirAccess.make_dir_recursive_absolute(SaveGame.SAVE_DIR)
+			on_save.call(path)
+		if FileAccess.file_exists(path):  # the fork asks before overwriting
+			confirm(parent, "Confirmation for overwriting",
+					"A savegame with the name '%s' already exists. Overwrite it?" % name, go)
+		else:
+			go.call()
+	delete_button(row, "Delete selected savegame", func():
+		var picked := list.get_selected_items()
+		if picked.is_empty():
+			return
+		var s: Dictionary = saves[picked[0]]
+		confirm(parent, "Confirm deletion", "Do you really want to delete the savegame \"%s\"?" % s.name, func():
+			DirAccess.remove_absolute(s.path)
+			saves.remove_at(picked[0])
+			list.remove_item(picked[0])))
+	cancel_button(row, "Cancel", func(): m[0].queue_free())
+	ok_button(row, "Save", save)
 	edit.text_submitted.connect(func(_t): save.call())
-	row.add_child(ok)
+	edit.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventKey and ev.pressed and ev.keycode == KEY_ESCAPE:
+			edit.accept_event()
+			m[0].queue_free())
 	edit.grab_focus.call_deferred()
 
 
-## QuitSessionDialog: "save", "discard" or nothing (back to the game).
+## QuitSessionDialog: ✓ save and quit, the bin: quit without saving, ✕ back to the game.
 static func quit_session(parent: Node, title: String, on_choice: Callable) -> void:
-	var m := modal(parent, title)
+	var m := modal(parent, title, 472, "290")
 	var box: VBoxContainer = m[1]
-	box.add_child(label("Save the game before quitting? You can continue it later from the main menu."))
-	var row := _buttons(box)
-	for choice in [["Return to game", ""], ["Quit without saving", "discard"], ["Save and quit", "save"]]:
-		var b := entry(choice[0], 20)
-		b.pressed.connect(func():
-			m[0].queue_free()
-			if choice[1] != "":
-				on_choice.call(choice[1]))
-		row.add_child(b)
+	var t := label("Save the game before quitting? You can continue it later from the main menu.")
+	t.custom_minimum_size = Vector2(400, 90)
+	box.add_child(t)
+	var row := HBoxContainer.new()  # ✕ at the left, the bin in the middle, ✓ at the right
+	box.add_child(row)
+	var close := func(choice: String):
+		m[0].queue_free()
+		if choice != "":
+			on_choice.call(choice)
+	cancel_button(row, "Return to game", close.bind(""))
+	var s1 := Control.new()
+	s1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(s1)
+	var bin := MenuTheme.action_button("delete", "Quit without saving")
+	bin.pressed.connect(close.bind("discard"))
+	row.add_child(bin)
+	var s2 := Control.new()
+	s2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(s2)
+	ok_button(row, "Save and quit", close.bind("save"))
 
 
-## A text line with Cancel / OK: on_ok gets the text (Enter is OK).
-static func _text_dialog(parent: Node, title: String, lines: Array, prompt: String, on_ok: Callable) -> LineEdit:
-	var m := modal(parent, title, 420)
+## A text line with ✕ / ✓: on_ok gets the text (Enter is ✓, Esc is ✕).
+static func _text_dialog(parent: Node, title: String, lines: Array, prompt: String, on_ok: Callable,
+		card := "290") -> LineEdit:
+	var m := modal(parent, title, 374 if card == "230" else 472, card)
 	var box: VBoxContainer = m[1]
 	for l in lines:
 		box.add_child(label(l))
 	box.add_child(label(prompt))
 	var field := LineEdit.new()
-	field.add_theme_font_override("font", font(TEXT_FONT))
-	field.add_theme_font_size_override("font_size", 18)
 	box.add_child(field)
 	var row := _buttons(box)
-	var cancel := entry("Cancel", 20)
-	cancel.pressed.connect(func(): m[0].queue_free())
-	row.add_child(cancel)
-	var ok := entry("OK", 20)
 	var done := func(_t = ""):
 		m[0].queue_free()
 		on_ok.call(field.text)
-	ok.pressed.connect(done)
+	cancel_button(row, "Cancel", func(): m[0].queue_free())
+	ok_button(row, "OK", done)
 	field.text_submitted.connect(done)
 	field.gui_input.connect(func(ev: InputEvent):  # Esc: Cancel (not the game's Esc)
 		if ev is InputEventKey and ev.pressed and ev.keycode == KEY_ESCAPE:
 			field.accept_event()
 			m[0].queue_free())
-	row.add_child(ok)
 	field.grab_focus.call_deferred()
 	return field
 
@@ -220,7 +340,7 @@ static func change_name(parent: Node, old_name: String, on_rename: Callable) -> 
 	var f := _text_dialog(parent, "Change name", ["Old name: %s" % old_name], "Enter new name:",
 			func(text: String):
 				if text.strip_edges() != "":
-					on_rename.call(text.strip_edges()))
+					on_rename.call(text.strip_edges()), "230")
 	f.tooltip_text = "Apply the new name"
 
 

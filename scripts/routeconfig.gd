@@ -40,7 +40,7 @@ func _build(view: Main, s: Dictionary) -> void:
 	ship = s
 	routes = main.sim.routes
 	routes.route(ship)  # CreateRoute
-	var m := Dialogs.modal(main, "Trade route", 820)
+	var m := Dialogs.modal(main, "Trade route", 820, "logbook")
 	layer = m[0]
 	var box: VBoxContainer = m[1]
 	box.get_child(0).text = "Trade route: %s" % str(ship.name)
@@ -108,10 +108,7 @@ func _build(view: Main, s: Dictionary) -> void:
 	start_button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 	start_button.pressed.connect(_toggle_route)
 	row.add_child(start_button)
-	var ok := Dialogs.entry("OK", 20)
-	ok.tooltip_text = "Exit"
-	ok.pressed.connect(close)
-	row.add_child(ok)
+	Dialogs.ok_button(row, "Exit", close)
 
 	for wp in r.waypoints:
 		var w = routes.warehouse(wp)
@@ -152,8 +149,8 @@ func _toggle_route() -> void:
 	elif routes.can_enable(ship):
 		routes.enable(ship)
 	else:
-		Dialogs.confirm(main, "Need at least two settlements",
-				"You need at least two different settlements in your route.", func(): pass)
+		Dialogs.popup(main, "Need at least two settlements",
+				"You need at least two different settlements in your route.")
 	_update_start()
 
 

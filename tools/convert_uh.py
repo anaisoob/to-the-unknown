@@ -778,10 +778,16 @@ def main():
 	            'images/buttons/parrow_left.png', 'images/buttons/parrow_left_h.png',
 	            'images/buttons/parrow_left_bw.png', 'images/buttons/parrow_right.png',
 	            'images/buttons/parrow_right_h.png', 'images/buttons/parrow_right_bw.png',
+	            # the logbook's leather book (light menu theme)
+	            'images/background/book.png',
 	            # RenameImageButton (the statistics lists)
 	            'images/background/rename_feather_20.png', 'images/background/rename_feather_20_h.png'):
 		(gui / src).parent.mkdir(parents=True, exist_ok=True)
 		shutil.copyfile(uh / 'content/gui' / src, gui / src)
+	# the menu theme (horizons/gui/style.py): dialog cards light and dark, the action buttons
+	# (OkButton, CancelButton, DeleteButton, reset) per theme, the pause menu's icons
+	for sub in ('images/background/cards', 'images/buttons/actions', 'icons/mainmenu'):
+		shutil.copytree(uh / 'content/gui' / sub, gui / sub, dirs_exist_ok=True)
 	for font in ('LinLibertine.ttf', 'LinLibertineB.ttf', 'LinLibertineBI.ttf', 'LinLibertineC.ttf',
 	             'LinLibertineI.ttf'):
 		shutil.copyfile(uh / 'content/fonts' / font, gui / font)

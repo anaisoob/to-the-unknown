@@ -95,8 +95,16 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 	for a in args:
+		if a.begins_with("--theme="):  # previews: the menu theme for this run
+			preload("res://scripts/menutheme.gd").preview(a.trim_prefix("--theme="))
 		if a == "--newgame":  # previews: the new game window open
 			_new_game()
+		if a == "--loaddialog":
+			_load()
+		if a == "--settingsdialog":
+			_settings()
+		if a == "--quitdialog":
+			_quit()
 		if a.begins_with("--menushot="):
 			_shot(a.trim_prefix("--menushot="))
 

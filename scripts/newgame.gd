@@ -18,6 +18,7 @@ const DEFAULTS := {"MapResourceDensity": 2.0, "MapSettingsFreeTraderEnabled": tr
 	"Nickname": "Unnamed Traveler", "ColorID": 1}
 const DEFAULT_NAME := "Unnamed Traveler"
 const RandomMap := preload("res://scripts/randommap.gd")
+const MenuTheme := preload("res://scripts/menutheme.gd")
 # RandomMapWidget (sp_random.xml): [parameter, label, setting, steps, default step value]
 # (the settings' defaults 2.0 / 3.0 are step indices in the fork: 150, 50, 50, 50, 20)
 const RANDOM_PARAMS := [
@@ -50,7 +51,7 @@ static func playable_maps() -> Array:
 
 ## on_start gets the choices: {map, seed, density, trader, pirates, disasters}.
 static func open(parent: Node, on_start: Callable) -> void:
-	var m := Dialogs.modal(parent, "New game - Singleplayer", 640)
+	var m := Dialogs.modal(parent, "New game - Singleplayer", 760, "book")
 	var layer: CanvasLayer = m[0]
 	var box: VBoxContainer = m[1]
 	var maps := playable_maps()
@@ -83,8 +84,6 @@ static func open(parent: Node, on_start: Callable) -> void:
 	free_box.add_child(row)
 	var list := ItemList.new()
 	list.custom_minimum_size = Vector2(300, 190)
-	list.add_theme_font_override("font", Dialogs.font(Dialogs.TEXT_FONT))
-	list.add_theme_font_size_override("font_size", 18)
 	list.focus_mode = Control.FOCUS_NONE
 	for e in maps:
 		list.add_item(str(e.name))
@@ -127,12 +126,7 @@ static func open(parent: Node, on_start: Callable) -> void:
 		checks[e[0]] = c
 
 	var buttons := Dialogs._buttons(box)
-	var cancel := Dialogs.entry("Cancel", 20)
-	cancel.tooltip_text = "Exit to main menu"
-	cancel.pressed.connect(func(): layer.queue_free())
-	buttons.add_child(cancel)
-	var ok := Dialogs.entry("OK", 20)
-	ok.tooltip_text = "Start game"
+	Dialogs.cancel_button(buttons, "Exit to main menu", func(): layer.queue_free())
 
 	var start := func():
 		var picked := list.get_selected_items()
@@ -140,7 +134,7 @@ static func open(parent: Node, on_start: Callable) -> void:
 			return
 		var name: String = player.name_field.text.strip_edges()
 		if name == "":  # SingleplayerMenu.act
-			Dialogs.confirm(parent, "Invalid player name", "You entered an invalid playername.", func(): pass)
+			Dialogs.popup(parent, "Invalid player name", "You entered an invalid playername.")
 			return
 		save_setting("Nickname", name)  # PlayerDataSelection.save_settings
 		save_setting("ColorID", int(player.color[0]))
@@ -152,9 +146,8 @@ static func open(parent: Node, on_start: Callable) -> void:
 			"player_name": name, "color_id": int(player.color[0]),
 			"density": DENSITY_STEPS[int(slider.value)], "trader": checks.trader.button_pressed,
 			"pirates": checks.pirates.button_pressed, "disasters": checks.disasters.button_pressed})
-	ok.pressed.connect(start)
+	Dialogs.ok_button(buttons, "Start game", start)
 	list.item_activated.connect(func(_i): start.call())
-	buttons.add_child(ok)
 
 
 ## 0.5 -> "0.5", 1.0 -> "1", as Python prints the step values.
@@ -204,8 +197,6 @@ static func _player_data(box: VBoxContainer, colors: Array) -> Dictionary:
 	field.text = str(setting("Nickname"))
 	field.custom_minimum_size = Vector2(240, 0)
 	field.max_length = 40
-	field.add_theme_font_override("font", Dialogs.font(Dialogs.TEXT_FONT))
-	field.add_theme_font_size_override("font_size", 18)
 	field.gui_input.connect(func(ev: InputEvent):  # a click clears the default name
 		if ev is InputEventMouseButton and ev.pressed and field.text == DEFAULT_NAME:
 			field.text = "")
@@ -237,7 +228,7 @@ static func _player_data(box: VBoxContainer, colors: Array) -> Dictionary:
 		var st := StyleBoxFlat.new()
 		st.bg_color = Color(c.rgb[0], c.rgb[1], c.rgb[2])
 		st.set_border_width_all(2)
-		st.border_color = Dialogs.TEXT_COLOR
+		st.border_color = MenuTheme.colour()
 		chosen.add_theme_stylebox_override("panel", st)
 	for e in colors:
 		var b := Button.new()
@@ -248,7 +239,7 @@ static func _player_data(box: VBoxContainer, colors: Array) -> Dictionary:
 		st.bg_color = Color(e.rgb[0], e.rgb[1], e.rgb[2])
 		var hover := st.duplicate()
 		hover.set_border_width_all(2)
-		hover.border_color = Dialogs.TEXT_COLOR
+		hover.border_color = MenuTheme.colour()
 		for state in ["normal", "pressed", "focus"]:
 			b.add_theme_stylebox_override(state, st)
 		b.add_theme_stylebox_override("hover", hover)
@@ -264,14 +255,6 @@ static func _radio(parent: Control, text: String, group: ButtonGroup) -> CheckBo
 	c.text = text
 	c.button_group = group
 	c.focus_mode = Control.FOCUS_NONE
-	c.add_theme_font_override("font", Dialogs.font(Dialogs.TEXT_FONT))
-	c.add_theme_font_size_override("font_size", 20)
-	c.add_theme_color_override("font_color", Dialogs.TEXT_COLOR)
-	c.add_theme_color_override("font_pressed_color", Dialogs.TEXT_COLOR)
-	c.add_theme_color_override("font_hover_color", Dialogs.TEXT_COLOR)
-	Settings.style_check(c)
-	for e in [["radio_checked", "checked"], ["radio_unchecked", "unchecked"]]:
-		c.add_theme_icon_override(e[0], c.get_theme_icon(e[1]))
 	parent.add_child(c)
 	return c
 
@@ -296,8 +279,6 @@ static func _random_page(parent: Control, sets: Dictionary) -> Dictionary:
 	seed_row.add_child(sl)
 	var seed_field := LineEdit.new()
 	seed_field.custom_minimum_size = Vector2(200, 0)
-	seed_field.add_theme_font_override("font", Dialogs.font(Dialogs.TEXT_FONT))
-	seed_field.add_theme_font_size_override("font_size", 18)
 	seed_field.text = new_seed()
 	seed_row.add_child(seed_field)
 	var values := {}
