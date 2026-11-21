@@ -61,7 +61,8 @@ somewhere around the point aimed at, the ship nearest to where it falls takes th
 damage, those around it a third). By itself (hold ground) it attacks enemies within 20
 tiles and sails back afterwards. Damaged ships sail slower and are mended next to the
 owner's warehouse, the pirate's at sea; a destroyed ship goes under (in real time).
-Smoke, splashes, hits and health bars (over the selected ship and for 10 s over one
+The fork's cursors: the sword over an enemy ship while a warship is selected, the tearing
+cursor with the demolish tool, the normal one over the GUI. Smoke, splashes, hits and health bars (over the selected ship and for 10 s over one
 that was hit). Rare animations (sinking, broadsides, cannon fire) are on atlas pages of
 their own, loaded the first time one is shown. Test: `--combat=duel` (a frigate and a
 pirate ship), `--combat=hunt` (the pirate ship attacks the huker), `--combat=far` (only

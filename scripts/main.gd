@@ -4,6 +4,7 @@ extends Node2D
 ## the ships in ships.gd, saving in savegame.gd, the test options in cmdline.gd.
 
 const UI := preload("res://scripts/ui.gd")
+const Cursors := preload("res://scripts/cursors.gd")
 const Ships := preload("res://scripts/ships.gd")
 const SaveGame := preload("res://scripts/savegame.gd")
 const Cmdline := preload("res://scripts/cmdline.gd")
@@ -120,6 +121,7 @@ func image_rotation(instance_rot: int) -> int:
 
 
 func _ready() -> void:
+	Cursors.install()
 	ui = UI.new(self)
 	ships = Ships.new(self)
 	saves = SaveGame.new(self)
@@ -1223,10 +1225,9 @@ func _unhandled_input(event: InputEvent) -> void:
 							_update_ghost()
 				MOUSE_BUTTON_RIGHT:
 					if build_type == "" and selected != null and selected.has("ticks") and selected.get("owner") == "player":
-						var enemy = ships.ship_under_mouse()
-						if enemy != null and sim.combat.is_warship(selected) and \
-								sim.combat.enemies(selected.owner, enemy.get("owner", "")):
-							sim.combat.user_attack(selected, enemy)  # SelectionTool: attack what is clicked
+						var enemy = attackable_under_mouse()
+						if enemy != null:
+							sim.combat.user_attack(selected, enemy)  # AttackingTool: attack what is clicked
 						elif not sim.combat.user_move(selected, _tile_under_mouse()):  # sail
 							ui.add_message("MOVE_INVALID_LOCATION")
 					else:
@@ -1289,6 +1290,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	_run_ticks(delta)
+	_update_cursor()
 	saves.tick(delta)
 	var dir := Vector2(
 		Input.get_axis("ui_left", "ui_right") + float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
@@ -1299,6 +1301,30 @@ func _process(delta: float) -> void:
 	if dir != Vector2.ZERO:
 		camera.position += dir.limit_length(1.0) * SCROLL_SPEED * delta / camera.zoom.x
 		_update_ghost()
+
+
+## The mouse tool's cursor over the map (TearingTool, AttackingTool.mouseMoved), the
+## normal one over the GUI.
+func _update_cursor() -> void:
+	var which := "default"
+	if get_viewport().gui_get_hovered_control() == null:
+		if build_type == "demolish":
+			which = "tearing"
+		elif attackable_under_mouse() != null:
+			which = "attacking"
+	Cursors.show(which)
+
+
+## AttackingTool._get_attackable_instance: an enemy ship with health under the mouse,
+## while an own warship is selected.
+func attackable_under_mouse():
+	if selected == null or not selected.has("ticks") or selected.get("owner") != "player" \
+			or not sim.combat.is_warship(selected):
+		return null
+	var enemy = ships.ship_under_mouse()
+	if enemy != null and enemy.has("health") and sim.combat.enemies("player", enemy.get("owner", "")):
+		return enemy
+	return null
 
 
 # --- simulation in the view -------------------------------------------------------------
