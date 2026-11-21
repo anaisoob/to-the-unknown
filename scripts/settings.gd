@@ -33,18 +33,36 @@ static func open(parent: Node) -> void:
 	var sound := VBoxContainer.new()
 	sound.add_theme_constant_override("separation", 10)
 	graphics_page.add_child(sound)
+	var game := VBoxContainer.new()  # settings.xml game_settings: the Saving box
+	game.add_theme_constant_override("separation", 10)
+	game.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pages.add_child(game)
 	var music := HBoxContainer.new()
 	music.add_theme_constant_override("separation", 20)
 	music.set_anchors_preset(Control.PRESET_FULL_RECT)
 	pages.add_child(music)
-	for e in [["Graphics", graphics_page], ["Music", music]]:
+	var all_pages := [graphics_page, game, music]
+	for e in [["Graphics", graphics_page], ["Game", game], ["Music", music]]:
 		var b := Dialogs.entry(e[0], 22)
 		var page: Control = e[1]
 		b.pressed.connect(func():
-			graphics_page.visible = page == graphics_page
-			music.visible = page == music)
+			for p in all_pages:
+				p.visible = p == page)
 		belts.add_child(b)
+	game.visible = false
 	music.visible = false
+
+	# --- Game: Saving (AutosaveInterval 0..60 minutes in steps of 2, 0 = no autosave;
+	# AutosaveMaxCount 1..30; the fork's quicksave count is left out: the port keeps one)
+	game.add_child(Dialogs.label("Saving", 22))
+	var cfg := ConfigFile.new()
+	cfg.load(Audio.SETTINGS)
+	var interval := _steps(game, "Autosave interval in minutes:", 0.0, 60.0, 2.0,
+			float(cfg.get_value("uh", "AutosaveInterval", DEFAULT_AUTOSAVE_INTERVAL)),
+			func(v): return "off" if v < 1.0 else "%d" % int(v))
+	var count := _steps(game, "Number of autosaves:", 1.0, 30.0, 1.0,
+			float(cfg.get_value("uh", "AutosaveMaxCount", DEFAULT_AUTOSAVE_COUNT)),
+			func(v): return "%d" % int(v))
 
 	# --- Graphics (only the full screen of the fork's page) ------------------------------
 	graphics.add_child(Dialogs.label("Graphics", 22))
@@ -122,6 +140,7 @@ static func open(parent: Node) -> void:
 					Audio.apply(Audio.DEFAULT_MUSIC, Audio.DEFAULT_EFFECTS, true, false, {})
 					set_fullscreen(false)  # settings-template.xml FullScreen False
 					save_fullscreen(false)
+					save_autosave(DEFAULT_AUTOSAVE_INTERVAL, DEFAULT_AUTOSAVE_COUNT)
 					layer.queue_free()))
 	row.add_child(defaults)
 	var cancel := Dialogs.entry("Cancel", 20)
@@ -139,8 +158,60 @@ static func open(parent: Node) -> void:
 				disabled[b[0]] = true
 		Audio.apply(music_slider.value, effects_slider.value, enable.button_pressed, mute.button_pressed, disabled)
 		save_fullscreen(full.button_pressed)
+		save_autosave(interval.value, count.value)
 		layer.queue_free())
 	row.add_child(ok)
+
+
+const DEFAULT_AUTOSAVE_INTERVAL := 10.0  # settings-template.xml AutosaveInterval
+const DEFAULT_AUTOSAVE_COUNT := 10.0     # AutosaveMaxCount
+
+
+static var _autosave := []  # the saved values, read once
+
+
+static func save_autosave(interval: float, count: float) -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(Audio.SETTINGS)
+	cfg.set_value("uh", "AutosaveInterval", interval)
+	cfg.set_value("uh", "AutosaveMaxCount", count)
+	cfg.save(Audio.SETTINGS)
+	_autosave = [interval, int(count)]
+
+
+## [minutes between autosaves (0: none), autosaves kept].
+static func autosave_settings() -> Array:
+	if _autosave.is_empty():
+		var cfg := ConfigFile.new()
+		cfg.load(Audio.SETTINGS)
+		_autosave = [float(cfg.get_value("uh", "AutosaveInterval", DEFAULT_AUTOSAVE_INTERVAL)),
+			int(cfg.get_value("uh", "AutosaveMaxCount", DEFAULT_AUTOSAVE_COUNT))]
+	return _autosave
+
+
+## A label with the value as shown(value) and a slider in steps under it.
+static func _steps(parent: Control, text: String, lo: float, hi: float, step: float, value: float,
+		shown: Callable) -> HSlider:
+	var head := HBoxContainer.new()
+	var l := Dialogs.label(text, 18)
+	l.custom_minimum_size = Vector2(275, 0)
+	head.add_child(l)
+	var v := Dialogs.label("", 18)
+	head.add_child(v)
+	parent.add_child(head)
+	var s := HSlider.new()
+	s.min_value = lo
+	s.max_value = hi
+	s.step = step
+	s.value = value
+	s.custom_minimum_size = Vector2(300, 20)
+	s.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	s.focus_mode = Control.FOCUS_NONE
+	var show := func(x: float): v.text = shown.call(x)
+	show.call(value)
+	s.value_changed.connect(show)
+	parent.add_child(s)
+	return s
 
 
 ## FullScreen (fife): the window covers the screen.

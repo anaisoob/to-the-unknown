@@ -10,9 +10,8 @@ const SAVE_PATH := "user://quicksave.json"
 const SAVE_VERSION := 1
 const AUTOSAVE_DIR := "user://autosave"
 const SAVE_DIR := "user://saves"      # games saved with a name (pause menu)
-const AUTOSAVE_MAX_COUNT := 10
 
-var autosave_seconds := 10.0 * 60  # real time, as UH's ExtScheduler; --autosave-every=S
+var autosave_seconds := -1.0  # real time, as UH's ExtScheduler; -1: the setting; --autosave-every=S
 var _autosave_timer := 0.0
 var _autosave_failure_reported := false
 
@@ -51,8 +50,16 @@ static func newest_save() -> String:
 
 ## Called every frame with the real time passed.
 func tick(delta: float) -> void:
+	# Session.reset_autosave: AutosaveInterval minutes, 0 = no autosave (read each frame: a
+	# change in the settings applies at once)
+	var every := autosave_seconds
+	if every < 0:
+		every = float(preload("res://scripts/settings.gd").autosave_settings()[0]) * 60.0
+	if every <= 0:
+		_autosave_timer = 0.0
+		return
 	_autosave_timer += delta
-	if _autosave_timer >= autosave_seconds:
+	if _autosave_timer >= every:
 		_autosave_timer = 0.0
 		autosave()
 
@@ -67,7 +74,8 @@ func autosave() -> void:
 		var files := Array(DirAccess.get_files_at(AUTOSAVE_DIR)).filter(
 				func(f): return f.begins_with("autosave-") and f.ends_with(".json"))
 		files.sort()
-		for f in files.slice(0, maxi(0, files.size() - AUTOSAVE_MAX_COUNT)):
+		var keep: int = preload("res://scripts/settings.gd").autosave_settings()[1]  # AutosaveMaxCount
+		for f in files.slice(0, maxi(0, files.size() - keep)):
 			DirAccess.remove_absolute(AUTOSAVE_DIR.path_join(f))
 	elif not _autosave_failure_reported:
 		_autosave_failure_reported = true  # tell once per game, not every interval

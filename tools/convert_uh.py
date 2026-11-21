@@ -350,27 +350,45 @@ def main():
 				tiles[f'{key}+{r}'] = animation(uh, tilesets[set_id][action][r], packer)
 		return key
 
-	db = sqlite3.connect(uh / 'content/maps' / f'{map_name}.sqlite')
-	ground = []
-	min_x = min_y = 10 ** 9
-	max_x = max_y = -10 ** 9
-	for x, y, gid, action, rotation in db.execute(
-			'SELECT x, y, ground_id, action_id, rotation FROM ground ORDER BY x, y'):
-		if gid in (3, 4):
-			set_id = habitat_set(x, y, coast=gid == 4, rotation=rotation)
-		else:
-			set_id = tile_sets[gid][0]  # the other grounds have a single set
-		ground.append([x, y, gid, tile_key(set_id, action), rotation])
-		min_x, min_y = min(min_x, x), min(min_y, y)
-		max_x, max_y = max(max_x, x + 1), max(max_y, y + 1)
+	def read_map(name):
+		"""(ground, sea blocks, bounds) of a map in content/maps."""
+		db = sqlite3.connect(uh / 'content/maps' / f'{name}.sqlite')
+		ground = []
+		min_x = min_y = 10 ** 9
+		max_x = max_y = -10 ** 9
+		for x, y, gid, action, rotation in db.execute(
+				'SELECT x, y, ground_id, action_id, rotation FROM ground ORDER BY x, y'):
+			if gid in (3, 4):
+				set_id = habitat_set(x, y, coast=gid == 4, rotation=rotation)
+			else:
+				set_id = tile_sets[gid][0]  # the other grounds have a single set
+			ground.append([x, y, gid, tile_key(set_id, action), rotation])
+			min_x, min_y = min(min_x, x), min(min_y, y)
+			max_x, max_y = max(max_x, x + 1), max(max_y, y + 1)
+		# The open sea, as in World._init_water: one big image per 10x10 block.
+		min_x, min_y = min_x - MAP_PADDING, min_y - MAP_PADDING
+		max_x, max_y = max_x + MAP_PADDING, max_y + MAP_PADDING
+		sea = [[x - 1, y + WATER_TILE - 1]
+		       for x in range(min_x - MAP_BORDER, max_x + MAP_BORDER, WATER_TILE)
+		       for y in range(min_y - MAP_BORDER, max_y + MAP_BORDER, WATER_TILE)]
+		props = dict(db.execute('SELECT name, value FROM properties').fetchall()) \
+			if db.execute("SELECT name FROM sqlite_master WHERE name = 'properties'").fetchone() else {}
+		islands = len({r[0] for r in db.execute('SELECT DISTINCT island_id FROM ground')})
+		return ground, sea, [min_x, min_y, max_x, max_y], props, islands
 
-	# The open sea, as in World._init_water: one big image per 10x10 block.
-	min_x, min_y = min_x - MAP_PADDING, min_y - MAP_PADDING
-	max_x, max_y = max_x + MAP_PADDING, max_y + MAP_PADDING
+	ground, sea, (min_x, min_y, max_x, max_y), _props, _islands = read_map(map_name)
 	sea_key = tile_key(tile_sets[0][0], 'straight')
-	sea = [[x - 1, y + WATER_TILE - 1]
-	       for x in range(min_x - MAP_BORDER, max_x + MAP_BORDER, WATER_TILE)
-	       for y in range(min_y - MAP_BORDER, max_y + MAP_BORDER, WATER_TILE)]
+	# every map of content/maps for a new game (FreeMapsWidget; the development ones are hidden
+	# there, but the tests use 'development'): gen/maps/<name>.json, their tiles in the atlas
+	maps_out = out / 'maps'
+	maps_out.mkdir(exist_ok=True)
+	map_list = []
+	for f in sorted((uh / 'content/maps').glob('*.sqlite')):
+		g, sb, bounds, props, islands = read_map(f.stem)
+		(maps_out / f'{f.stem}.json').write_text(json.dumps(
+			{'map': f.stem, 'ground': g, 'sea': sb, 'bounds': bounds}, separators=(',', ':')))
+		map_list.append({'name': f.stem, 'players': props.get('players_recommended', ''),
+		                 'islands': islands, 'hidden': f.stem in ('development', 'mp-dev', 'test-map-tiny')})
 
 	def rotations(set_id, action):
 		return {r: still(uh, f, packer) for r, f in actionsets[set_id][action].items()}
@@ -780,6 +798,7 @@ def main():
 	world = {
 		'map': map_name,
 		'bounds': [min_x, min_y, max_x, max_y],
+		'maps': map_list,
 		'pages': len(packer.pages), 'rare_pages': packer.rare, 'tiles': tiles, 'ground': ground, 'sea': sea,
 		'sea_tile': sea_key, 'constructible': constructible, 'coastline': coastline,
 		'buildings': buildings, 'nature': nature, 'road': road, 'road_levels': road_levels, 'litter': litter,

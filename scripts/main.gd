@@ -136,11 +136,12 @@ func _ready() -> void:
 	pause_menu = PauseMenu.new(self)
 	var text := FileAccess.get_file_as_string("res://gen/world.json")
 	world = JSON.parse_string(text)
-	for i in int(world.pages):  # the rare pages (sinking, cannon fire) load when first needed
-		pages.append(null if float(i) in world.get("rare_pages", []) else load("res://gen/atlas_%d.png" % i))
+	for i in int(world.pages):  # every page loads when first needed (each map uses only its tiles)
+		pages.append(null)
 	for g in world.constructible:
 		constructible[int(g)] = true
 	var args := cmd.cmdline()
+	_use_map(args)
 	if args.has("rot"):
 		view_rot = int(args.rot)
 
@@ -1032,6 +1033,33 @@ func _ghost_image(kind: String, rot: int) -> Array:
 	if ghost_set != "" and d.sets.has(ghost_set):
 		return d.sets[ghost_set][str(image_rotation(rot))].frames[0]
 	return d.rotations[str(image_rotation(rot))]
+
+
+## The map of this game: --map=name, the new game's choice (menu), or a saved game's map;
+## world.json carries 'development', the others are in gen/maps/<name>.json.
+static var next_game := {}  # the menu's choice for the next new game: map, trader, pirates, ...
+
+
+func _use_map(args: Dictionary) -> void:
+	var name := str(world.map)
+	if args.has("map"):
+		name = str(args.map)
+	elif next_game.has("map") and pending_load == "" and not args.has("loadfrom"):
+		name = str(next_game.map)
+	var save_path: String = args.get("loadfrom", pending_load)
+	if save_path != "" and FileAccess.file_exists(save_path):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+		if d is Dictionary and d.has("map"):
+			name = str(d.map)
+	if name == str(world.map):
+		return
+	var path := "res://gen/maps/%s.json" % name
+	if not FileAccess.file_exists(path):
+		push_warning("no map %s" % name)
+		return
+	var m: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	for k in ["map", "ground", "sea", "bounds"]:
+		world[k] = m[k]
 
 
 func _new_ghost(kind: String) -> Sprite2D:

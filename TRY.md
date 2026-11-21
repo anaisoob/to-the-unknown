@@ -77,6 +77,8 @@ stays black or still for a few seconds), then the game goes on and you can play.
 | `G -- --autotest=1 --pavilion` | A small town: gulls at the warehouse, the main square, the chapel bell of the pavilion, the lumberjack's axe; scroll away and they fade. |
 | `G -- --nopirate --combat=duel:0` | Cannon shots, hits, splashes, the sinking ship. |
 | `G` then Settings, Graphics: Full screen | The window covers the screen at once (OK keeps it for the next start). Only in full screen the map scrolls when the mouse touches the screen's edge; in a window it does not. |
+| `G` then Settings, Game | Autosave interval in minutes (all the way left = off) and the number of autosaves kept. |
+| `G -- --map=triple` | Another map of the fork (triple, quattro, full-house, rouver, singularity40, fight-for-res); the new-game menu to choose it comes next. |
 | `G` then Settings | The sound settings: music and effects volume (the music changes while you drag, the ship's bell rings at the new effects volume when you let go, Cancel goes back), enable sound and mute UI sounds (at once too); the Music page with a tick per track. Also in the game: Esc, Settings. M: next track, N: never this track again (menu and game). |
 | `UH_AUDIO_LOG=1 G -- ...` | Prints every sound that plays (with its volume). `UH_MUTE=1` silences the game. |
 
