@@ -21,7 +21,7 @@ The game starts with the ship and its goods: sail to the coast (select the ship,
 click on the sea) and build the warehouse from it (W), then unload the goods in the
 ship's panel (it also loads goods from the warehouse). `-- --quickstart` starts with the warehouse instead.
 
-Controls: arrow keys / WASD, the window edge or middle mouse to scroll, wheel to zoom, comma / period
+Controls: arrow keys / WASD, the screen edge (only in full screen: the user's wish) or middle mouse to scroll, wheel to zoom, comma / period
 (or the arrow buttons) to rotate, the tent button (or B) to build a storage tent, the
 trail button (or R) to build trails by dragging, the buildings: tent T, main square (build menu),
 storage tent B, lumberjack L, fisherman F, hunter's tent (deer, rabbits and foxes live
@@ -115,7 +115,8 @@ at 25, and come from the left or right of the screen. Volumes are the fork's def
 sound box and music page: music and effects volume, enable sound, mute UI sounds, a tick
 per music track; saved in `user://settings.cfg`; the music volume is heard at once while
 its slider is dragged, the effects volume with the ship's bell when its slider is let go,
-enable sound and mute UI sounds act at once too, Cancel goes back: the port's addition, the fork changes them only on OK); M plays the next track, N never plays
+enable sound and mute UI sounds act at once too, so does Full screen (the fork's graphics
+page, there it needs a restart; saved as fife/FullScreen), Cancel goes back: the port's addition, the fork changes them only on OK); M plays the next track, N never plays
 the playing one again (the fork's keys; the main square has no key of its own now). No
 sound without a window, `UH_MUTE=1` silences it, `UH_AUDIO_LOG=1` prints what plays.
 

@@ -21,22 +21,38 @@ static func open(parent: Node) -> void:
 	var pages := Control.new()
 	pages.custom_minimum_size = Vector2(640, 360)
 	box.add_child(pages)
+	# the graphics page (settings.xml graphics_settings): Graphics left, the Sound box right
+	var graphics_page := HBoxContainer.new()
+	graphics_page.add_theme_constant_override("separation", 30)
+	graphics_page.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pages.add_child(graphics_page)
+	var graphics := VBoxContainer.new()
+	graphics.add_theme_constant_override("separation", 10)
+	graphics.custom_minimum_size = Vector2(280, 0)
+	graphics_page.add_child(graphics)
 	var sound := VBoxContainer.new()
 	sound.add_theme_constant_override("separation", 10)
-	sound.set_anchors_preset(Control.PRESET_FULL_RECT)
-	pages.add_child(sound)
+	graphics_page.add_child(sound)
 	var music := HBoxContainer.new()
 	music.add_theme_constant_override("separation", 20)
 	music.set_anchors_preset(Control.PRESET_FULL_RECT)
 	pages.add_child(music)
-	for e in [["Sound", sound], ["Music", music]]:
+	for e in [["Graphics", graphics_page], ["Music", music]]:
 		var b := Dialogs.entry(e[0], 22)
 		var page: Control = e[1]
 		b.pressed.connect(func():
-			sound.visible = page == sound
+			graphics_page.visible = page == graphics_page
 			music.visible = page == music)
 		belts.add_child(b)
 	music.visible = false
+
+	# --- Graphics (only the full screen of the fork's page) ------------------------------
+	graphics.add_child(Dialogs.label("Graphics", 22))
+	var old_full := is_fullscreen()
+	var full := _check(graphics, "Full screen:", old_full, "")
+	# at once (the fork needs a restart for it); the map scrolls at the screen's edge only
+	# in full screen (the user's wish)
+	full.toggled.connect(func(on): set_fullscreen(on))
 
 	# --- Sound -------------------------------------------------------------------------
 	sound.add_child(Dialogs.label("Sound", 22))
@@ -104,11 +120,14 @@ static func open(parent: Node) -> void:
 				"Restoring the default settings will delete all changes to the settings you made so far. Do you want to continue?",
 				func():
 					Audio.apply(Audio.DEFAULT_MUSIC, Audio.DEFAULT_EFFECTS, true, false, {})
+					set_fullscreen(false)  # settings-template.xml FullScreen False
+					save_fullscreen(false)
 					layer.queue_free()))
 	row.add_child(defaults)
 	var cancel := Dialogs.entry("Cancel", 20)
 	cancel.pressed.connect(func():
 		restore.call()  # what was heard while dragging goes back
+		set_fullscreen(old_full)
 		Audio.preview_switches(old_play, old_mute)
 		layer.queue_free())
 	row.add_child(cancel)
@@ -119,8 +138,37 @@ static func open(parent: Node) -> void:
 			if not b[1].button_pressed:
 				disabled[b[0]] = true
 		Audio.apply(music_slider.value, effects_slider.value, enable.button_pressed, mute.button_pressed, disabled)
+		save_fullscreen(full.button_pressed)
 		layer.queue_free())
 	row.add_child(ok)
+
+
+## FullScreen (fife): the window covers the screen.
+static func is_fullscreen() -> bool:
+	var mode := DisplayServer.window_get_mode()
+	return mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+
+
+static func set_fullscreen(on: bool) -> void:
+	if DisplayServer.get_name() == "headless" or on == is_fullscreen():
+		return
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED)
+	if OS.has_environment("UH_AUDIO_LOG"):  # tests
+		print("display full screen ", is_fullscreen())
+
+
+static func save_fullscreen(on: bool) -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(Audio.SETTINGS)
+	cfg.set_value("fife", "FullScreen", on)
+	cfg.save(Audio.SETTINGS)
+
+
+## At the start (menu, or a game started with options): the saved window mode.
+static func apply_display() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(Audio.SETTINGS)
+	set_fullscreen(bool(cfg.get_value("fife", "FullScreen", false)))
 
 
 ## A label with the value shown as a percentage and a slider under it.

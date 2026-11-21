@@ -30,6 +30,7 @@ var change: Button
 
 func _ready() -> void:
 	preload("res://scripts/cursors.gd").install()
+	preload("res://scripts/settings.gd").apply_display()
 	Audio.start_menu_music()
 	# the headless tests and previews go straight into the game with their options
 	var args := Array(OS.get_cmdline_user_args())

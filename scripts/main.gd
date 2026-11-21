@@ -5,6 +5,7 @@ extends Node2D
 
 const UI := preload("res://scripts/ui.gd")
 const Cursors := preload("res://scripts/cursors.gd")
+const Settings := preload("res://scripts/settings.gd")
 const Ships := preload("res://scripts/ships.gd")
 const SaveGame := preload("res://scripts/savegame.gd")
 const Cmdline := preload("res://scripts/cmdline.gd")
@@ -124,6 +125,7 @@ func image_rotation(instance_rot: int) -> int:
 
 func _ready() -> void:
 	Cursors.install()
+	Settings.apply_display()
 	Audio.clear_loops()
 	ui = UI.new(self)
 	ships = Ships.new(self)
@@ -1175,8 +1177,10 @@ func _input(event: InputEvent) -> void:
 
 ## UH NavigationTool: the map scrolls while the mouse is within 10 px of the window's
 ## edge, faster the closer it is.
+## Scrolling at the screen's edge: only in full screen (the user's wish: in a window the
+## mouse leaves it at the edge, and the map must not run away then).
 func _edge_scroll() -> Vector2:
-	if dragging or not DisplayServer.window_is_focused():
+	if dragging or not DisplayServer.window_is_focused() or not Settings.is_fullscreen():
 		return Vector2.ZERO
 	var m := get_viewport().get_mouse_position()
 	var size := get_viewport_rect().size

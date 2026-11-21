@@ -57,6 +57,12 @@ in the fork's own design is written down here instead of being changed in the po
 - The port's early build keys clash with the fork's hotkeys: T (fork: translucency),
   C (chat), G (grid), L (logbook), F. M was the main square, it is NEXT_TRACK now.
 
+## Settings
+
+- The fork has a "Scroll at map edge" setting (EdgeScrolling, on by default). The port
+  scrolls at the edge only in full screen, as the user wished (in a window the mouse
+  leaves it at the edge). Full screen needs a restart in the fork, not in the port.
+
 ## Map
 
 - Ships may sail only 10 tiles past the outermost islands (MAP.PADDING); 30 more tiles of
