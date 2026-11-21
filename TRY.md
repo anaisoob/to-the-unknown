@@ -57,6 +57,8 @@ stays black or still for a few seconds), then the game goes on and you can play.
 | `G -- --nopirate --combat=duel:0` | A frigate next to a passive pirate ship: the frigate attacks by itself (hold ground) and sails back afterwards. |
 | `G -- --combat=duel:0 --peace=0` | The same with the real pirate: he fights back, below half health he flees home and mends. |
 | `G -- --nopirate --combat=hunt:0` | A pirate ship attacks the huker: the huker flees (it is faster). |
+| `G -- --nopirate --combat=scare:0` | The pirate fires at the huker for 8 s, then sails away: the huker flees and afterwards sails back to where it was. With `--shiptest` (a warehouse) the damaged huker goes to the warehouse instead and is repaired there. |
+| `G -- --nopirate --shiptest --combat=battery:0` | A pirate ship off the warehouse: the warehouse fires at it, the huker beside it stays (own balls do not scare it). |
 | `G -- --peace=0` | A normal start without the pirate's peace time: his ship roams and may hunt your huker. |
 | `G -- --nopirate --shiptest --combat=shore:0` | A pirate ship by the warehouse shoots at the huker: the warehouse's cannons fire back, stray balls hit the buildings (health bars, messages). `--combat=shore:0:down` also shoots a storage tent down (dust, rubble for 5 minutes). |
 | `G -- --nopirate --shiptest --combat=tower:0` | A wooden tower on the coast fires at a pirate ship (smoke on the tower). Click it: its range of 15 tiles. The tower is in the build menu (pioneers, Services), the cannon foundry on the citizens' tab (Military). |

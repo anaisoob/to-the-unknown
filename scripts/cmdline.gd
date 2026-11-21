@@ -793,18 +793,30 @@ func combat_test(spec: String) -> void:
 			print("rubble ", main.rubble.map(func(r): return r.origin), " tent removed ", tent.get("removed", false))
 	if kind == "far":  # out of the frigate's stance radius: only an order starts the attack
 		frigate = main.sim.add_ship(sea_near(huker.cell, 3), {}, -1, {}, "FRIGATE")
-	if kind not in ["watch", "shore", "tower"]:
+	if kind == "battery":  # after --shiptest: a pirate ship off the warehouse, the huker idle there
+		var wh3 = main.sim.warehouse()
+		pirate = c.add_pirate(sea_near(wh3.origin + Vector2i(1, 1), 6))
+		print("huker at ", main.sim.ship_cell(huker), " (should stay: only enemy balls scare it)")
+	if kind not in ["watch", "shore", "tower", "battery"]:
 		pirate = c.add_pirate(sea_near(huker.cell, 24 if kind == "far" else 14))
 	print("combat ", kind, ": huker ", huker.cell, " frigate ", frigate.cell if frigate != null else null,
 			" pirate ", pirate.get("cell"), " ", pirate.get("name"), " health ", pirate.get("health"))
-	if kind == "hunt":
+	if kind in ["hunt", "scare"]:
 		c.attack(pirate, huker)
+	if kind == "scare":  # :scare: 8 s of shots, then the pirate sails far away
+		var start: Vector2i = main.sim.ship_cell(huker)
+		print("huker start ", start)
+		main.sim.add_call(func():
+			c.stop_attack(pirate)
+			main.sim.move_ship(pirate, sea_near(start + Vector2i(-60, 60), 2)), 8 * 16)
 	var sunk := []
 	c.sunk.connect(func(sh): sunk.append([sh.name, main.sim.tick / 16.0]))
 	for i in seconds * 16:
 		main.sim.step()
 		if i % 80 == 79:
 			var line := "  t=%ds" % ((i + 1) / 16)
+			if kind in ["scare", "battery"]:
+				line += "  flight %s" % ("yes" if huker.get("flight") != null else "no")
 			if kind in ["shore", "tower"]:
 				for b in main.sim.buildings:
 					if b.has("health") and float(b.health) < float(main.world.buildings[b.kind].maxhealth):

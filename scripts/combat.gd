@@ -491,8 +491,11 @@ func on_impact(at: Vector2, damage: float, owner: String) -> void:
 			deal_damage(units[i], damage * (1.0 if i == 0 else SPLASH_SHARE))
 		else:
 			damage_building(units[i], damage * (1.0 if i == 0 else SPLASH_SHARE))
-	for ship in all_ships():  # ships hit, or near where it fell, may flee
-		if not ship.get("removed", false) and pos(ship).distance_to(at) <= NEAR_MISS:
+	# ships hit, or near where it fell, may flee; our change: only from an enemy's ball
+	# (the fork also scared them with their own battery's balls); "" = a ball of an old save
+	for ship in all_ships():
+		if not ship.get("removed", false) and pos(ship).distance_to(at) <= NEAR_MISS \
+				and (owner == "" or enemies(owner, ship.get("owner", ""))):
 			under_fire(ship)
 
 
@@ -944,9 +947,12 @@ func under_fire(ship: Dictionary) -> void:
 		return
 	if _attacker(ship) == null:
 		return
-	# the way it was on (a move order), taken up after the flight
-	var resume = ship.get("target") if ship.action == "move" else null
-	ship.flight = {"resume": resume, "shot": sim.tick, "id": int(ship.get("flight_id", 0)) + 1}
+	# the way it was on (a move order), taken up after the flight; our change: a ship that
+	# stood still comes back to its place afterwards (back), or goes for repairs
+	var moving: bool = ship.action == "move" and ship.get("target") != null
+	var resume = ship.target if moving else sim.ship_cell(ship)
+	ship.flight = {"resume": resume, "back": not moving, "shot": sim.tick,
+		"id": int(ship.get("flight_id", 0)) + 1}
 	ship.flight_id = ship.flight.id
 	_flee(ship)
 	_schedule_flight_check(ship)
@@ -1017,7 +1023,28 @@ func _end_flight(ship: Dictionary, resume: bool) -> void:
 	ship.flight = null
 	if not resume or flight == null or flight.resume == null:
 		return
+	# our change: a damaged ship that had no orders sails to the nearest own warehouse,
+	# where it is repaired (the fork left it where it had fled to)
+	if flight.get("back", false) and health_share(ship) < 1.0 and ship.get("owner") == "player":
+		var w = _nearest_warehouse(pos(ship))
+		if w != null:
+			var wc := Vector2(w.origin) + Vector2(sim.size_of(w) - Vector2i.ONE) / 2.0
+			var r := float(sim.ship_data(ship).radius)
+			if sim.move_ship_to(ship, func(p: Vector2i) -> bool: return Vector2(p).distance_to(wc) <= r):
+				return
 	sim.move_ship(ship, flight.resume)
+
+
+func _nearest_warehouse(at: Vector2):
+	var best = null
+	var best_d := INF
+	for b in sim.buildings:
+		if b.kind == "warehouse":
+			var d := sqrt(float(sim.rect_distance2(b.origin, sim.size_of(b), Vector2i(at))))
+			if d < best_d:
+				best = b
+				best_d = d
+	return best
 
 
 ## LimitedMoveStance.get_target: the nearest enemy within radius of centre (the ship).
@@ -1048,7 +1075,8 @@ func save_ship(ship: Dictionary) -> Dictionary:
 		d.look = ship.look
 	if ship.get("flight") != null:  # table ship_flight
 		var r = ship.flight.resume
-		d.flight = {"shot_ago": sim.tick - int(ship.flight.shot), "resume": null if r == null else [r.x, r.y]}
+		d.flight = {"shot_ago": sim.tick - int(ship.flight.shot), "resume": null if r == null else [r.x, r.y],
+			"back": ship.flight.get("back", false)}
 	return d
 
 
@@ -1070,7 +1098,8 @@ func load_ship(ship: Dictionary, d: Dictionary) -> void:
 		var r = d.flight.resume
 		ship.flight_id = int(ship.get("flight_id", 0)) + 1
 		ship.flight = {"shot": sim.tick - int(d.flight.shot_ago), "id": ship.flight_id,
-			"resume": null if r == null else Vector2i(int(r[0]), int(r[1]))}
+			"resume": null if r == null else Vector2i(int(r[0]), int(r[1])),
+			"back": bool(d.flight.get("back", false))}
 		_schedule_flight_check(ship)
 
 
