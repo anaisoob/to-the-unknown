@@ -46,6 +46,7 @@ const HELP := {
 var main: Main
 var refreshers: Array = []         # callables of the shown tab, called every 0.25 s
 var cogs: Array = []               # the turning cogs (animations/cogs/large)
+var small_cogs: Array = []         # the farm's (animations/cogs/small)
 var exchange := 10                 # TradeTab: tons per click (1, 5, 10, 20, 50)
 var found_button: TextureButton    # the ship's "Build settlement" (tests)
 
@@ -54,6 +55,7 @@ func _init(view: Main) -> void:
 	main = view
 	for i in 12:
 		cogs.append(_tex("images/animations/cogs/large/%d.png" % i))
+		small_cogs.append(_tex("images/animations/cogs/small/%d.png" % i))
 
 
 static func _tex(path: String) -> Texture2D:
@@ -104,7 +106,7 @@ func make(o: Dictionary, name: String) -> Control:
 	box.custom_minimum_size = Vector2(211, 0)
 	box.add_theme_constant_override("separation", 4)
 	if name in PRODUCTION:
-		_production(o, box)
+		_production(o, box, name == "SmallProductionOverviewTab")
 	elif name == "GenericOverviewTab":
 		_generic(o, box)
 	elif name == "InventoryTab":
@@ -251,15 +253,47 @@ func _running_costs_row(o: Dictionary, box: Control, utilization := true) -> voi
 	box.add_child(row)
 
 
-func _production(o: Dictionary, box: Control) -> void:
+func _production(o: Dictionary, box: Control, small := false) -> void:
 	headline(main.ui.display_name(o), box)
 	_running_costs_row(o, box)
+	if not small:
+		for i in o.lines.size():
+			box.add_child(_line(o, i))
+		return
+	# SmallProductionOverviewTab (overview_farm.xml): only the lines with a field in range
+	# that provides what they take, small toggles, in a 210x320 scroll area
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(210, 320)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var lines := VBoxContainer.new()
+	lines.add_theme_constant_override("separation", 4)
+	scroll.add_child(lines)
+	box.add_child(scroll)
+	for i in _displayed_lines(o):
+		lines.add_child(_line(o, i, true))
+
+
+## get_displayed_productions: the lines (by line id) that consume what the fields in the
+## building's range provide.
+func _displayed_lines(o: Dictionary) -> Array:
+	var possible := {}
+	var r := int(main.sim.data(o).radius)
+	for f in main.sim.buildings:
+		if main.sim.data(f).field and main.sim.rects_distance2(o, f) <= r * r:
+			for res in main.sim.provided(f):
+				possible[str(res)] = true
+	var out := []
 	for i in o.lines.size():
-		box.add_child(_line(o, i))
+		for res in o.lines[i].line.consumes:
+			if possible.has(str(res)):
+				out.append(i)
+				break
+	return out
 
 
-## overview_productionline.xml: inputs, arrows, the toggle (cogs while producing), outputs.
-func _line(o: Dictionary, i: int) -> Control:
+## overview_productionline.xml: inputs, arrows, the toggle (cogs while producing), outputs;
+## small: overview_farmproductionline.xml (44 px toggle and cogs).
+func _line(o: Dictionary, i: int, small := false) -> Control:
 	var p: Dictionary = o.lines[i]
 	var line: Dictionary = p.line
 	var ins: Array = line.consumes.keys()
@@ -294,8 +328,8 @@ func _line(o: Dictionary, i: int) -> Control:
 		n.position = Vector2(142, out_y + k * ICON_HEIGHT + 15)
 		c.add_child(n)
 	var bg := TextureRect.new()  # msg_button behind the cogs while producing
-	bg.texture = _tex("images/buttons/msg_button.png")
-	bg.position = Vector2(80, center_y + ICON_HEIGHT / 2 - 22 - 2)
+	bg.texture = _tex("images/buttons/msg_button%s.png" % ("_small" if small else ""))
+	bg.position = Vector2(82 if small else 80, center_y + ICON_HEIGHT / 2 - 22 - 2)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	c.add_child(bg)
 	var toggle := TextureButton.new()
@@ -308,10 +342,11 @@ func _line(o: Dictionary, i: int) -> Control:
 	refreshers.append(func():
 		var paused: bool = p.get("paused", false)
 		var producing: bool = p.state == "producing" and not paused
-		var base := "icons/templates/production/toggle_%s" % ("inactive" if paused else "active")
+		var base := "icons/templates/production/toggle_%s%s" % ["small_" if small else "", "inactive" if paused else "active"]
 		bg.visible = producing
 		if producing:  # PychanAnimation at 12 frames per second
-			toggle.texture_normal = cogs[(Time.get_ticks_msec() / 83) % cogs.size()]
+			var frames: Array = small_cogs if small else cogs
+			toggle.texture_normal = frames[(Time.get_ticks_msec() / 83) % frames.size()]
 			toggle.texture_hover = toggle.texture_normal
 		else:
 			toggle.texture_normal = _tex(base + ".png")

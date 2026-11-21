@@ -13,6 +13,7 @@ var args_tobacco := false
 var args_tavern := false
 var args_iron := false
 var args_stone := false  # --stone: stone pit on a stone deposit, stonemason (citizens)
+var args_chains: Array = []  # --chains=bread,wine,pastry,beer: the citizens' farm chains
 var args_clay_left := -1
 var args_trade := false
 var args_hunter := false
@@ -89,6 +90,8 @@ func autotest(seconds: int) -> void:
 		autotest_iron(wh)
 	if args_stone:
 		autotest_stone(wh)
+	for i in args_chains.size():
+		autotest_chain(wh, args_chains[i], i)
 	if args_fire != null:
 		autotest_fire(wh)
 	if args_plague != null:
@@ -127,6 +130,13 @@ func autotest(seconds: int) -> void:
 						" smeltery ", of_kind.call("smeltery").map(func(b): return b.inv),
 						" toolmaker ", of_kind.call("toolmaker").map(func(b): return b.inv),
 						" storage ore/charcoal/ingots/tools ", ["25", "23", "26", "6"].map(func(r): return main.sim.inventory.get(r, 0)))
+			for chain in args_chains:
+				var c: Dictionary = CHAINS[chain]
+				var line := "   %s:" % chain
+				for k in c.fields + c.makers:
+					line += " %s %s" % [k, str(main.sim.buildings.filter(func(b): return b.kind == k).map(
+							func(b): return b.inv if not main.world.buildings[k].field else b.state))]
+				print(line, " storage ", c.goods.map(func(r): return main.sim.inventory.get(r, 0)))
 			if args_stone:
 				var of_kind := func(k): return main.sim.buildings.filter(func(b): return b.kind == k)
 				print("   stone pit ", of_kind.call("stonepit").map(func(b): return b.inv),
@@ -371,6 +381,51 @@ func autotest_stone(wh: Dictionary) -> void:
 	main.sim.pay(main.world.buildings.stonemason.costs)
 	main._place("stonemason", spot)
 	print("stonemason at ", spot, ", trail ", connect_by_trail(main.occupied[spot], wh))
+
+
+## The citizens' farm chains: fields around a farm, then what makes the end product.
+const CHAINS := {
+	"bread": {"fields": ["cornfield", "cornfield"], "makers": ["windmill", "bakery"], "goods": ["44", "5"]},
+	"wine": {"fields": ["vineyard", "vineyard"], "makers": ["winery"], "goods": ["58", "22"]},
+	"pastry": {"fields": ["cocoafield", "alvearies"], "makers": ["pastryshop"], "goods": ["54", "18", "55", "56"]},
+	"beer": {"fields": ["hopfield"], "makers": ["brewery"], "goods": ["90", "91"]},
+}
+
+
+## A farm (each chain further from the warehouse), its fields and the makers next to it.
+func autotest_chain(wh: Dictionary, chain: String, index: int) -> void:
+	var c: Dictionary = CHAINS[chain]
+	main.sim.settler_level = 3  # as if the citizens were there
+	main.ui.update_toolbar()
+	main.sim.gold += 5000
+	for r in ["4", "6", "7"]:
+		main.sim.inventory[r] = maxi(int(main.sim.inventory.get(r, 0)), 25)
+	var dirs := [Vector2i(-9, 0), Vector2i(9, 0), Vector2i(0, -9), Vector2i(0, 9)]
+	var farm_at = nearest_spot("farm", wh.origin + dirs[index % 4], 0)
+	if farm_at == null:
+		print(chain, ": no spot for the farm")
+		return
+	main.sim.pay(main.world.buildings.farm.costs)
+	main._place("farm", farm_at)
+	var farm: Dictionary = main.occupied[farm_at]
+	print(chain, ": farm at ", farm_at, ", trail ", connect_by_trail(farm, wh))
+	var todo: Array = c.fields.duplicate()
+	for dx in range(-6, 7):
+		for dy in range(-6, 7):
+			var o: Vector2i = farm_at + Vector2i(dx, dy)
+			if not todo.is_empty() and main.can_build(todo[0], o) and \
+					main.sim.rects_distance2({"kind": todo[0], "origin": o}, farm) <= 9:
+				main.sim.pay(main.world.buildings[todo[0]].costs)
+				main._place(todo[0], o)
+				print(chain, ": ", todo.pop_front(), " at ", o)
+	for k in c.makers:
+		var at = nearest_spot(k, farm_at + Vector2i(1, 1), 3)
+		if at == null:
+			print(chain, ": no spot for ", k)
+			continue
+		main.sim.pay(main.world.buildings[k].costs)
+		main._place(k, at)
+		print(chain, ": ", k, " at ", at, ", trail ", connect_by_trail(main.occupied[at], wh))
 
 
 ## Settlers' get-together: a farm with two sugar fields, a distillery, a tavern by the main square.
@@ -815,6 +870,8 @@ func run_cmdline(args: Dictionary) -> void:
 	args_tavern = args.has("tavern")
 	args_iron = args.has("iron")
 	args_stone = args.has("stone")
+	if args.has("chains"):
+		args_chains = Array(args.chains.split(","))
 	args_trade = args.has("trade")
 	args_hunter = args.has("hunter")
 	args_boat = args.has("boat")

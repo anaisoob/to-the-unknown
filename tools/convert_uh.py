@@ -70,6 +70,16 @@ BUILDINGS = {
 	'stonedeposit': 'stonedeposit.yaml',
 	'stonepit': 'stonepit.yaml',
 	'stonemason': 'stonemason.yaml',
+	'cornfield': 'fields/cornfield.yaml',
+	'windmill': 'windmill.yaml',
+	'bakery': 'bakery.yaml',
+	'vineyard': 'fields/vineyard.yaml',
+	'winery': 'winery.yaml',
+	'cocoafield': 'fields/cocoafield.yaml',
+	'alvearies': 'fields/alvearies.yaml',
+	'pastryshop': 'pastryshop.yaml',
+	'hopfield': 'fields/hopfield.yaml',
+	'brewery': 'brewery.yaml',
 	'ruin': 'ruinedtent.yaml',
 }
 # the storage tent is drawn with its HD re-render (see storagetent.yaml), not the old image
@@ -575,6 +585,7 @@ def main():
 		shutil.copyfile(uh / 'content/gui' / src, gui / src.rsplit('/', 1)[-1])
 	# building tabs (horizons/gui/tabs): tab icons, production line images, fill bars
 	for sub in ('icons/tabwidget', 'icons/templates/production', 'images/animations/cogs/large',
+	            'images/animations/cogs/small',
 	            'images/resbar_stats', 'icons/templates/happiness', 'images/buttons/upgrade', 'icons/ship',
 	            'images/objects/ships/76', 'images/objects/ships/116', 'icons/thumbnails',
 	            'images/buttons/actions/light',
@@ -587,7 +598,7 @@ def main():
 	            'images/background/bar_bg.png', 'icons/widgets/cityinfo/inhabitants_small.png',
 	            'icons/widgets/cityinfo/house_small.png', 'images/tabwidget/icon_trade_ship.png',
 	            'images/tabwidget/icon_trade_settlement.png', 'images/buttons/msg_button_h.png',
-	            'images/buttons/msg_button_d.png', 'images/tabwidget/ship_to_warehouse.png',
+	            'images/buttons/msg_button_d.png', 'images/buttons/msg_button_small.png', 'images/tabwidget/ship_to_warehouse.png',
 	            'images/tabwidget/warehouse_to_ship.png', 'icons/resources/none_gray.png',
 	            'icons/resources/none.png', 'images/background/square_80.png',
 	            'images/background/square_120.png'):

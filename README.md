@@ -39,7 +39,10 @@ fields), and the tools chain: an iron mine on a mountain, a charcoal burner (boa
 charcoal), a smeltery (ore and charcoal -> iron) and a toolmaker); happy settlers with
 2 boards and 2 bricks become citizens (stone houses; roads, main square and warehouse
 take each tier's look: trail, gravel path, cobblestone street); citizens' buildings: a
-stone pit on a stone deposit and a stonemason (stone tops -> bricks); new maps have
+stone pit on a stone deposit and a stonemason (stone tops -> bricks), corn fields, a
+windmill and a bakery (food), vineyards and a winery (liquor), cocoa fields, alvearies and
+a pastry shop (confectionery, candles), hop fields and a brewery (beer); the farm's tab
+lists only the lines it has fields for; new maps have
 mountains and stone deposits like UH's (add_resource_deposits); right click or Esc to stop, left
 click on a building shows its panel; while placing a building comma / period (or the side mouse buttons) turn it
 (coast buildings face the sea by themselves); a selected building shows its range in
