@@ -391,6 +391,18 @@ def main():
 		map_list.append({'name': f.stem, 'players': props.get('players_recommended', ''),
 		                 'islands': islands, 'hidden': f.stem in ('development', 'mp-dev', 'test-map-tiny')})
 
+	# random maps (scripts/randommap.gd) may use any edge of any ground: pack them all
+	for gid in (1, 2, 5, 6):
+		for action in ('straight', 'curve_in', 'curve_out'):
+			if action in tilesets[tile_sets[gid][0]]:
+				tile_key(tile_sets[gid][0], action)
+	for i in range(144):
+		tile_key(f'ts_habitat{i}', 'straight')
+		for r in (45, 135, 225, 315):
+			for action in ('straight', 'curve_in', 'curve_out'):
+				tile_key(f'ts_habitatcoast{i}_r{r}', action)
+	ground_sets = {str(gid): tile_sets[gid][0] for gid in (0, 1, 2, 5, 6)}
+
 	def rotations(set_id, action):
 		return {r: still(uh, f, packer) for r, f in actionsets[set_id][action].items()}
 
@@ -817,6 +829,7 @@ def main():
 		'bounds': [min_x, min_y, max_x, max_y],
 		'maps': map_list,
 		'pages': len(packer.pages), 'rare_pages': packer.rare, 'tiles': tiles, 'ground': ground, 'sea': sea,
+		'ground_sets': ground_sets,
 		'sea_tile': sea_key, 'constructible': constructible, 'coastline': coastline,
 		'buildings': buildings, 'nature': nature, 'road': road, 'road_levels': road_levels, 'litter': litter,
 		'units': units, 'resources': resources, 'sounds_special': sounds_special,

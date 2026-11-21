@@ -1063,7 +1063,8 @@ func _ghost_image(kind: String, rot: int) -> Array:
 
 
 ## The map of this game: --map=name, the new game's choice (menu), or a saved game's map;
-## world.json carries 'development', the others are in gen/maps/<name>.json.
+## world.json carries 'development', the others are in gen/maps/<name>.json, random ones
+## ("random:<seed>:<size>:<water>:<max>:<preferred>:<deviation>") are made by randommap.gd.
 static var next_game := {}  # the menu's choice for the next new game: map, trader, pirates, ...
 
 
@@ -1096,11 +1097,15 @@ func _use_map(args: Dictionary) -> void:
 			name = str(d.map)
 	if name == str(world.map):
 		return
-	var path := "res://gen/maps/%s.json" % name
-	if not FileAccess.file_exists(path):
-		push_warning("no map %s" % name)
-		return
-	var m: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var m: Dictionary
+	if name.begins_with("random:"):  # a random map: made again from its seed and parameters
+		m = preload("res://scripts/randommap.gd").make(name, world.ground_sets)
+	else:
+		var path := "res://gen/maps/%s.json" % name
+		if not FileAccess.file_exists(path):
+			push_warning("no map %s" % name)
+			return
+		m = JSON.parse_string(FileAccess.get_file_as_string(path))
 	for k in ["map", "ground", "sea", "bounds"]:
 		world[k] = m[k]
 

@@ -1054,6 +1054,21 @@ func run_cmdline(args: Dictionary) -> void:
 			_route_watch(main.sim.ships[-1])
 		if args.has("routewindow"):  # previews: its trade route window open
 			preload("res://scripts/routeconfig.gd").open(main, main.sim.ships[-1])
+	if args.has("randomdump"):  # --randomdump=PATH --rseed=S --rparams=150,50,70,70,30: compare with the fork
+		var RM = preload("res://scripts/randommap.gd")
+		var p: PackedStringArray = str(args.get("rparams", "150,50,70,70,30")).split(",")
+		var t0 := Time.get_ticks_msec()
+		var isl: Array = RM.islands(str(args.get("rseed", "hello")), int(p[0]), int(p[1]), int(p[2]), int(p[3]), int(p[4]))
+		var tiles := {}
+		for island in isl:
+			RM.island_tiles(island, tiles)
+		var out := {"islands": isl.map(func(i): return "random:2:%d:%d:%d:%d:%d" % [i[1], i[2], i[0], i[3], i[4]]), "tiles": {}}
+		for c in tiles:
+			out.tiles["%d,%d" % [c.x, c.y]] = tiles[c]
+		print("random map made in ", Time.get_ticks_msec() - t0, " ms")
+		var f := FileAccess.open(str(args.randomdump), FileAccess.WRITE)
+		f.store_string(JSON.stringify(out))
+		f.close()
 	if args.has("logbook"):  # --logbook=logbook|statistics|chat[:players|ships|settlements]
 		var lb: PackedStringArray = str(args.logbook).split(":")
 		main.logbook.open(lb[0], lb[1] if lb.size() > 1 else "")

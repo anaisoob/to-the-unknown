@@ -17,12 +17,22 @@ const DEFAULTS := {"MapResourceDensity": 2.0, "MapSettingsFreeTraderEnabled": tr
 	"MapSettingsPirateEnabled": true, "MapSettingsDisastersEnabled": true,
 	"Nickname": "Unnamed Traveler", "ColorID": 1}
 const DEFAULT_NAME := "Unnamed Traveler"
+const RandomMap := preload("res://scripts/randommap.gd")
+# RandomMapWidget (sp_random.xml): [parameter, label, setting, steps, default step value]
+# (the settings' defaults 2.0 / 3.0 are step indices in the fork: 150, 50, 50, 50, 20)
+const RANDOM_PARAMS := [
+	["map_size", "Map size:", "RandomMapSize", [50, 100, 150, 200, 250], 150],
+	["water_percent", "Water:", "RandomMapWaterPercent", [20, 30, 40, 50, 60, 70, 80], 50],
+	["max_island_size", "Max island size:", "RandomMapMaxIslandSize", [30, 40, 50, 60, 70, 80], 50],
+	["preferred_island_size", "Preferred island size:", "RandomMapPreferredIslandSize", [30, 40, 50, 60, 70, 80], 50],
+	["island_size_deviation", "Island size deviation:", "RandomMapIslandSizeDeviation", [5, 10, 20, 30, 40], 20],
+]
 
 
-static func setting(name: String):
+static func setting(name: String, default = null):
 	var cfg := ConfigFile.new()
 	cfg.load(Audio.SETTINGS)
-	return cfg.get_value("uh", name, DEFAULTS[name])
+	return cfg.get_value("uh", name, DEFAULTS[name] if default == null else default)
 
 
 static func save_setting(name: String, value) -> void:
@@ -46,12 +56,33 @@ static func open(parent: Node, on_start: Callable) -> void:
 	var maps := playable_maps()
 	var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://gen/world.json"))
 	var player := _player_data(box, world.get("player_colors", []))
-	box.add_child(Dialogs.label("Choose a map to play:", 20))
+	# the game types (Scenario is not ported yet): Random map, Free play
+	var modes := HBoxContainer.new()
+	modes.add_theme_constant_override("separation", 30)
+	box.add_child(modes)
+	var group := ButtonGroup.new()
+	var mode_random := _radio(modes, "Random map", group)
+	var mode_free := _radio(modes, "Free play", group)
+	var pages := Control.new()
+	pages.custom_minimum_size = Vector2(600, 250)
+	box.add_child(pages)
+	var free_box := VBoxContainer.new()
+	free_box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pages.add_child(free_box)
+	var random := _random_page(pages, world.get("ground_sets", {}))
+	random.box.visible = false
+	mode_free.button_pressed = true
+	mode_random.toggled.connect(func(on: bool):
+		random.box.visible = on
+		free_box.visible = not on
+		if on:
+			random.update.call())
+	free_box.add_child(Dialogs.label("Choose a map to play:", 20))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
-	box.add_child(row)
+	free_box.add_child(row)
 	var list := ItemList.new()
-	list.custom_minimum_size = Vector2(300, 200)
+	list.custom_minimum_size = Vector2(300, 190)
 	list.add_theme_font_override("font", Dialogs.font(Dialogs.TEXT_FONT))
 	list.add_theme_font_size_override("font_size", 18)
 	list.focus_mode = Control.FOCUS_NONE
@@ -102,10 +133,10 @@ static func open(parent: Node, on_start: Callable) -> void:
 	buttons.add_child(cancel)
 	var ok := Dialogs.entry("OK", 20)
 	ok.tooltip_text = "Start game"
-	ok.disabled = maps.is_empty()
+
 	var start := func():
 		var picked := list.get_selected_items()
-		if picked.is_empty():
+		if picked.is_empty() and not mode_random.button_pressed:
 			return
 		var name: String = player.name_field.text.strip_edges()
 		if name == "":  # SingleplayerMenu.act
@@ -114,7 +145,10 @@ static func open(parent: Node, on_start: Callable) -> void:
 		save_setting("Nickname", name)  # PlayerDataSelection.save_settings
 		save_setting("ColorID", int(player.color[0]))
 		layer.queue_free()
-		on_start.call({"map": str(maps[picked[0]].name), "seed": randi() % 1000000000,
+		var map_name: String = random.map_id.call() if mode_random.button_pressed else str(maps[picked[0]].name)
+		if mode_random.button_pressed:
+			random.save.call()
+		on_start.call({"map": map_name, "seed": randi() % 1000000000,
 			"player_name": name, "color_id": int(player.color[0]),
 			"density": DENSITY_STEPS[int(slider.value)], "trader": checks.trader.button_pressed,
 			"pirates": checks.pirates.button_pressed, "disasters": checks.disasters.button_pressed})
@@ -131,12 +165,16 @@ static func _density_text(d: float) -> String:
 ## The map preview (Minimap with preview=True, use_rotation=False): every pixel of the
 ## square takes the colour of the map cell under it, island or water.
 static func preview_image(map_name: String) -> Image:
-	var img := Image.create(PREVIEW_SIZE.x, PREVIEW_SIZE.y, false, Image.FORMAT_RGBA8)
 	var path := "res://gen/maps/%s.json" % map_name
 	if not FileAccess.file_exists(path):
+		var img := Image.create(PREVIEW_SIZE.x, PREVIEW_SIZE.y, false, Image.FORMAT_RGBA8)
 		img.fill(WATER)
 		return img
-	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return preview_of(JSON.parse_string(FileAccess.get_file_as_string(path)))
+
+
+static func preview_of(d: Dictionary) -> Image:
+	var img := Image.create(PREVIEW_SIZE.x, PREVIEW_SIZE.y, false, Image.FORMAT_RGBA8)
 	var land := {}
 	for g in d.ground:
 		if int(g[2]) > 0:  # tile.id <= 0 is water
@@ -219,3 +257,125 @@ static func _player_data(box: VBoxContainer, colors: Array) -> Dictionary:
 		grid.add_child(b)
 	show.call(picked[0])
 	return {"name_field": field, "color": picked}
+
+
+static func _radio(parent: Control, text: String, group: ButtonGroup) -> CheckBox:
+	var c := CheckBox.new()
+	c.text = text
+	c.button_group = group
+	c.focus_mode = Control.FOCUS_NONE
+	c.add_theme_font_override("font", Dialogs.font(Dialogs.TEXT_FONT))
+	c.add_theme_font_size_override("font_size", 20)
+	c.add_theme_color_override("font_color", Dialogs.TEXT_COLOR)
+	c.add_theme_color_override("font_pressed_color", Dialogs.TEXT_COLOR)
+	c.add_theme_color_override("font_hover_color", Dialogs.TEXT_COLOR)
+	Settings.style_check(c)
+	for e in [["radio_checked", "checked"], ["radio_unchecked", "unchecked"]]:
+		c.add_theme_icon_override(e[0], c.get_theme_icon(e[1]))
+	parent.add_child(c)
+	return c
+
+
+## RandomMapWidget: seed, the five map parameters (each remembered), the preview (a click
+## on it: another seed). Returns {box, update, map_id, save}.
+static func _random_page(parent: Control, sets: Dictionary) -> Dictionary:
+	var box := HBoxContainer.new()
+	box.add_theme_constant_override("separation", 24)
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	parent.add_child(box)
+	var left := VBoxContainer.new()
+	left.custom_minimum_size = Vector2(360, 0)
+	box.add_child(left)
+	left.add_child(Dialogs.label("Map settings:", 20))
+	var seed_row := HBoxContainer.new()
+	left.add_child(seed_row)
+	var sl := Dialogs.label("Seed:", 18)
+	sl.custom_minimum_size = Vector2(150, 0)
+	sl.tooltip_text = "String to initialize random number generator with"
+	sl.mouse_filter = Control.MOUSE_FILTER_PASS
+	seed_row.add_child(sl)
+	var seed_field := LineEdit.new()
+	seed_field.custom_minimum_size = Vector2(200, 0)
+	seed_field.add_theme_font_override("font", Dialogs.font(Dialogs.TEXT_FONT))
+	seed_field.add_theme_font_size_override("font_size", 18)
+	seed_field.text = new_seed()
+	seed_row.add_child(seed_field)
+	var values := {}
+	var sliders := []
+	for e in RANDOM_PARAMS:
+		var steps: Array = e[3]
+		var value := int(float(setting(e[2], e[4])))
+		var index := steps.find(value)
+		if index < 0:
+			index = steps.find(e[4])
+		values[e[0]] = steps[index]
+		var row := HBoxContainer.new()
+		left.add_child(row)
+		var l := Dialogs.label("", 18)
+		l.custom_minimum_size = Vector2(240, 0)
+		l.autowrap_mode = TextServer.AUTOWRAP_OFF
+		row.add_child(l)
+		var s := HSlider.new()
+		s.min_value = 0
+		s.max_value = steps.size() - 1
+		s.step = 1
+		s.value = index
+		s.custom_minimum_size = Vector2(160, 20)
+		s.focus_mode = Control.FOCUS_NONE
+		row.add_child(s)
+		var text: String = e[1]
+		var param: String = e[0]
+		l.text = "%s %d" % [text, steps[index]]
+		sliders.append([e, s])
+		s.value_changed.connect(func(v: float):
+			values[param] = steps[int(v)]
+			l.text = "%s %d" % [text, steps[int(v)]])
+	var right := VBoxContainer.new()
+	box.add_child(right)
+	var preview := TextureRect.new()
+	preview.custom_minimum_size = Vector2(PREVIEW_SIZE)
+	preview.stretch_mode = TextureRect.STRETCH_KEEP
+	preview.tooltip_text = "Click to generate a different random map"
+	right.add_child(preview)
+	var status := Dialogs.label("", 15)
+	right.add_child(status)
+	var map_id := func() -> String: return RandomMap.map_id(seed_field.text, values)
+	var shown := [""]
+	var update := func():  # _update_map_preview: only when something changed
+		var id: String = map_id.call()
+		if id == shown[0] or not box.is_visible_in_tree():
+			return
+		shown[0] = id
+		preview.texture = ImageTexture.create_from_image(preview_of(RandomMap.make(id, sets)))
+	seed_field.text_changed.connect(func(_t): update.call())
+	for e in sliders:
+		e[1].value_changed.connect(func(_v): update.call())
+	preview.gui_input.connect(func(ev: InputEvent):  # _on_preview_click: another seed
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			seed_field.text = new_seed()
+			update.call())
+	var save := func():
+		for e in sliders:
+			save_setting(e[0][2], values[e[0][0]])
+	return {"box": box, "update": update, "map_id": map_id, "save": save}
+
+
+## generate_random_seed: a few letters (with a dash from four on) or numbers like 12345 or
+## 47-1234. (The fork derives it from the previous seed; here from Godot's generator.)
+static func new_seed() -> String:
+	if randi_range(0, 1) == 0:
+		var seq := ""
+		for i in randi_range(1, 5):
+			seq += char(97 + randi_range(0, 25))
+		if seq.length() > 3:
+			var split := randi_range(2, seq.length() - 2)
+			seq = seq.substr(0, split) + "-" + seq.substr(split)
+		return seq
+	var fields := randi_range(1, 3)
+	if fields == 1:
+		return str(randi_range(10000, 99999))
+	var parts := []
+	for i in fields:
+		var power := randi_range(1, 3)
+		parts.append(str(randi_range(int(pow(10, power)), int(pow(10, power + 1)) - 1)))
+	return "-".join(parts)
