@@ -68,6 +68,11 @@ var animated := {}      # buildings with animated images (main square, fish): id
 var fish_layer: Node2D  # fish deposits swim below the ships (UH LAYERS.FIELDS)
 var hover = null        # object under the demolish tool
 var selected = null     # object shown in the panel
+# LastActivePlayerSettlementManager: the settlement under the mouse (any) and the last of
+# the player's the mouse was over (a new one counts at once); was_none: off it now
+var hover_settlement = null
+var last_settlement = null
+var hovered_was_none := true
 var ring_layer: Node2D
 var bar_layer: Node2D   # health bars (Unit.draw_health)
 var combatfx            # combatfx.gd: smoke, splashes, hits, ships going under
@@ -153,6 +158,9 @@ func _ready() -> void:
 	sim.beach_edge = func(p): return ground.get(p, -1) == 5  # GROUND.COAST_SOUTH
 	sim.settler_ruined.connect(_on_settler_ruined)
 	sim.settler_level_changed.connect(_on_settler_level)
+	sim.settlement_founded.connect(func(st):  # _on_new_settlement_created
+		last_settlement = st
+		hovered_was_none = false)
 	sim.unit_removed.connect(_on_unit_removed)
 	sim.building_changed.connect(_on_building_changed)
 	sim.unit_added.connect(_on_unit_added)
@@ -178,6 +186,10 @@ func _ready() -> void:
 	_add_sea()
 	_add_ground()
 	_find_sea()
+	var islands: Array = deposits.find_islands()  # a settlement per island
+	for i in islands.size():
+		for c in islands[i]:
+			sim.island_of[c] = i
 	if OS.get_environment("UH_DEPTH_SHADING") != "0":  # as in the FIFE fork
 		depth_shade = preload("res://scripts/depthshade.gd").new()
 		depth_shade.z_index = -3  # over the sea images, under the island tiles
@@ -439,14 +451,21 @@ func can_build(kind: String, origin: Vector2i, rot := 45, check_costs := true) -
 	var d: Dictionary = world.buildings[kind]
 	if d.from_ship and quick and sim.warehouse() == null:
 		return _quick_warehouse_ok(origin)
+	var st = sim.settlement_at(origin)  # where it is built: the goods come from there
 	if d.from_ship:
-		# UH BuildableSingleFromShip: one warehouse, near the ship, ocean within 3 tiles
+		# UH BuildableSingleFromShip: near the ship, ocean within 3 tiles, no settlement on
+		# its tiles and none of the player's on the island yet (ISLAND_ALREADY_SETTLED)
 		var ship = ships.building_ship(origin, _size(kind, rot))
-		if sim.warehouse() != null or ship == null or (check_costs and not sim.ship_can_afford(ship, d.costs)):
+		if ship == null or (check_costs and not sim.ship_can_afford(ship, d.costs)):
 			return false
+		if sim.settlement_on(sim.island_of.get(origin, -1)) != null:
+			return false
+		for cell in _footprint(kind, origin, rot):
+			if sim.settlement_at(cell) != null:
+				return false
 		if not ships.ocean_near(origin, _size(kind, rot)):
 			return false
-	elif check_costs and not sim.can_afford(d.costs):
+	elif st == null or (check_costs and not sim.can_afford(d.costs, 1, st)):
 		return false
 	if d.get("ocean", false) and not ships.ocean_near(origin, _size(kind, rot)):
 		return false  # BuildableSingleOnOcean: the open sea within 3 tiles
@@ -456,7 +475,7 @@ func can_build(kind: String, origin: Vector2i, rot := 45, check_costs := true) -
 		if dep == null or dep.kind != d.mine_for or dep.origin != origin:
 			return false
 		for cell in _footprint(kind, origin, rot):
-			if not sim.area.has(cell) or not is_same(occupied.get(cell), dep):
+			if not is_same(sim.settlement_at(cell), st) or not is_same(occupied.get(cell), dep):
 				return false
 		return true
 	# UH BuildableSingleOnCoast: coast or flat land, at least one of each
@@ -471,8 +490,8 @@ func can_build(kind: String, origin: Vector2i, rot := 45, check_costs := true) -
 			return false
 		if roads.has(cell):
 			return false
-		if not d.from_ship and not sim.area.has(cell):
-			return false
+		if not d.from_ship and not is_same(sim.settlement_at(cell), st):
+			return false  # _check_settlement: one settlement of the player under all tiles
 		if occupied.has(cell) and not _buildable_upon(occupied[cell]):
 			return false
 	if world.buildings[kind].coast:
@@ -926,7 +945,7 @@ func _draw_preview() -> void:
 	if cells.is_empty():
 		var p := _tile_under_mouse()
 		var image := _road_image(road_action(p, _is_road))
-		var ok: bool = _road_ok(p) and _road_buildable(p) and sim.can_afford(world.trail_costs)
+		var ok: bool = _road_ok(p) and _road_buildable(p) and sim.can_afford(world.trail_costs, 1, sim.settlement_at(p))
 		draw_image(preview, image, to_screen(Vector2(p)), OK_TINT if ok else BAD_TINT)
 		return
 	var in_path := {}
@@ -1145,7 +1164,9 @@ func _update_construction() -> void:
 	var total := {}
 	for r in costs:
 		total[r] = int(costs[r]) * n
-	ui.set_construction(total, ship)
+	# BuildingTool: the settlement where the preview stands (else the last one)
+	var at := _tile_under_mouse() if build_type in ["trail", "tree"] else _origin_under_mouse(build_type)
+	ui.set_construction(total, ship, sim.settlement_at(at))
 
 
 func _move_preview() -> void:
@@ -1184,8 +1205,9 @@ func _finish_road() -> void:
 		_single_trails = _single_trails.slice(-3)
 	var built := false
 	for p in road_path:
-		if not roads.has(p) and _road_buildable(p) and sim.can_afford(world.trail_costs):
-			sim.pay(world.trail_costs)
+		var st = sim.settlement_at(p)
+		if not roads.has(p) and _road_buildable(p) and sim.can_afford(world.trail_costs, 1, st):
+			sim.pay(world.trail_costs, st)
 			_place_road(p)
 			built = true
 	if built:
@@ -1313,7 +1335,7 @@ func _unhandled_input(event: InputEvent) -> void:
 								# Settlement founded (ingamegui._on_new_settlement), with its speech
 								ui.add_message("NEW_SETTLEMENT", origin, {"player": PLAYER_NAME})
 							else:
-								sim.pay(world.buildings[build_type].costs)
+								sim.pay(world.buildings[build_type].costs, sim.settlement_at(origin))
 								_place(build_type, origin, rot, ghost_set)
 								ghost_set = _build_set(build_type)  # the next preview: a new look
 								hints.refresh()
@@ -1389,6 +1411,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	_run_ticks(delta)
 	_update_cursor()
+	_update_hover_settlement()
 	_update_listener()
 	saves.tick(delta)
 	var dir := Vector2(
@@ -1400,6 +1423,37 @@ func _process(delta: float) -> void:
 	if dir != Vector2.ZERO:
 		camera.position += dir.limit_length(1.0) * SCROLL_SPEED * delta / camera.zoom.x
 		_update_ghost()
+
+
+## LastActivePlayerSettlementManager.update: what the mouse is over on the map (not over
+## the interface, as NavigationTool.mouseMoved).
+func _update_hover_settlement() -> void:
+	if ui.hud != null and ui.hud.city_hide_at > 0 and Time.get_ticks_msec() >= ui.hud.city_hide_at:
+		ui.hud.city_hide_at = -1  # CityInfo: hidden now
+		hud_dirty = true
+	if get_viewport().gui_get_hovered_control() != null or sim == null:
+		return
+	var st = sim.settlement_at(_tile_under_mouse())
+	if not is_same(st, hover_settlement):
+		hover_settlement = st
+		ui.hud.on_hover_settlement(st)  # CityInfo
+		hud_dirty = true
+	if st != null and not is_same(st, last_settlement):
+		last_settlement = st
+		hud_dirty = true
+	if hovered_was_none != (st == null):
+		hovered_was_none = st == null
+		hud_dirty = true
+
+
+## LastActivePlayerSettlementManager.get: the last settlement the mouse was over;
+## current_pos: null while the mouse is off the player's settlements.
+func current_settlement(current_pos := false):
+	if current_pos and hovered_was_none:
+		return null
+	if last_settlement != null and not sim.settlements.has(last_settlement):
+		last_settlement = null
+	return last_settlement
 
 
 const PLAYER_NAME := "Unnamed Traveler"  # settings-template.xml Nickname
@@ -1689,9 +1743,10 @@ func _draw_tile(ci: CanvasItem, p: Vector2i, color: Color) -> void:
 func _plant_trees(a: Vector2i, b: Vector2i) -> void:
 	var costs: Dictionary = world.buildings.tree.costs
 	for p in _rect_cells(a, b):
-		if not _tree_ok(p) or not sim.can_afford(costs):
+		var st = sim.settlement_at(p)
+		if not _tree_ok(p) or not sim.can_afford(costs, 1, st):
 			continue
-		sim.pay(costs)
+		sim.pay(costs, st)
 		var o := _add_object("tree", sim.weighted(view_rng, world.nature.tree.weights), p,
 				45 + view_rng.randi_range(0, 3) * 90)
 		sim.add_building(o)

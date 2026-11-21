@@ -136,8 +136,7 @@ func _distance_to_players(p: Vector2i):
 	for s in sim.ships:
 		var d := Vector2(p).distance_to(Vector2(sim.ship_cell(s)))
 		best = d if best == null else minf(best, d)
-	var w = sim.warehouse()
-	if w != null:
+	for w in sim.warehouses():
 		var d2 := sqrt(sim.rect_distance2(w.origin, sim.size_of(w), p))
 		best = d2 if best == null else minf(best, d2)
 	return best
@@ -178,7 +177,7 @@ func in_peace_time() -> bool:
 
 
 func in_safe_zone(at: Vector2) -> bool:
-	var w = sim.warehouse()
+	var w = sim.nearest_warehouse(Vector2i(roundi(at.x), roundi(at.y)))
 	return w != null and sqrt(sim.rect_distance2(w.origin, sim.size_of(w), Vector2i(roundi(at.x), roundi(at.y)))) <= SAFE_ZONE
 
 
@@ -316,7 +315,7 @@ func _random_target() -> Vector2i:
 	var p := _random_ship_position()
 	for i in TARGET_TRIES:
 		p = _random_ship_position()
-		var w = sim.warehouse()
+		var w = sim.nearest_warehouse(p)
 		if w == null or sqrt(sim.rect_distance2(w.origin, sim.size_of(w), p)) > SETTLEMENT_DISTANCE:
 			break
 	return p

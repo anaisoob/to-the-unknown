@@ -21,18 +21,53 @@ var sim:  # held weakly: the simulation owns the trader (no reference cycle)
 var _sim: WeakRef
 var rng := RandomNumberGenerator.new()  # own stream: the trader does not shift the others
 var ships: Array = []              # ship dictionaries like the player's, "trader": true
-var slots: Array = []              # null or {"res": String, "selling": bool, "limit": int}
 var allured := {}                  # ship id -> true: just came for a signal fire
 var lured := 0                    # how often a signal fire called a ship (tests)
-var income := 0                    # total_income / total_expenses of the trade post
-var expenses := 0
-var history: Array = []            # [tick, res, amount (+ bought / - sold), gold]
+
+# Each settlement has its trade post (TradePostComponent): {"slots": [null or {"res",
+# "selling", "limit"}], "income", "expenses" (total_income / total_expenses),
+# "history": [tick, res, amount (+ bought / - sold), gold]}. Tests: the first one's.
+var slots: Array:
+	get:
+		return _first_post().slots
+var income: int:
+	get:
+		return int(_first_post().income)
+var expenses: int:
+	get:
+		return int(_first_post().expenses)
+var history: Array:
+	get:
+		return _first_post().history
 
 
 func _init(simulation, seed: int) -> void:
 	_sim = weakref(simulation)
 	rng.seed = seed + 13
-	slots.resize(SLOTS)
+
+
+func new_post() -> Dictionary:
+	var s := []
+	s.resize(SLOTS)
+	return {"slots": s, "income": 0, "expenses": 0, "history": []}
+
+
+func _first_post() -> Dictionary:
+	return sim.settlements[0].trade if not sim.settlements.is_empty() else new_post()
+
+
+func save_post(post: Dictionary) -> Dictionary:
+	return {"slots": post.slots, "income": post.income, "expenses": post.expenses, "history": post.history}
+
+
+func load_post(post: Dictionary, d: Dictionary) -> void:
+	post.slots = []
+	for s in d.slots:
+		post.slots.append(null if s == null else {"res": str(s.res), "selling": bool(s.selling),
+			"limit": int(s.limit)})
+	post.income = int(d.income)
+	post.expenses = int(d.expenses)
+	post.history = d.get("history", [])
 
 
 ## Trader.__init__: ships placed at random spots on the sea.
@@ -89,13 +124,19 @@ func send_random(ship: Dictionary) -> void:
 	sim.add_call(_look_for_signal_fire.bind(ship, int(ship.walk_id)), CHECK_TICKS)
 
 
-## send_ship_random_warehouse: a place within the ship's radius of the warehouse.
+## send_ship_random_warehouse: a place within the ship's radius of a random warehouse
+## (one draw only when there is a choice), remembered for the trading.
 func send_to_warehouse(ship: Dictionary, wh = null) -> void:
 	if wh == null:
-		wh = sim.warehouse()
+		var all: Array = sim.warehouses()
+		if all.size() == 1:
+			wh = all[0]
+		elif all.size() > 1:
+			wh = all[rng.randi_range(0, all.size() - 1)]
 	if wh == null:  # no warehouse: sail around
 		send_random(ship)
 		return
+	ship.trade_with = wh.id
 	var center: Vector2 = Vector2(wh.origin) + Vector2(sim.size_of(wh)) / 2.0
 	var r: int = int(sim.world.trader.radius)
 	var spots := []
@@ -125,7 +166,7 @@ func _look_for_signal_fire(ship: Dictionary, walk_id: int) -> void:
 		for f in sim.buildings:
 			if f.kind != "signalfire" or sim.rect_distance2(f.origin, sim.size_of(f), here) > r * r:
 				continue
-			var wh = sim.warehouse()
+			var wh = sim.nearest_warehouse(f.origin)
 			var fr: int = int(sim.data(f).radius)
 			if wh != null and sim.rects_distance2(wh, f) <= fr * fr:
 				allured[ship.id] = true
@@ -141,16 +182,20 @@ func reached_warehouse(ship: Dictionary) -> void:
 	if ship.get("removed", false):
 		return
 	ship.state = "reached_warehouse"
-	if sim.warehouse() != null:
-		for res in _sorted_slots(false):  # the settlement buys
+	var st = null
+	for w in sim.warehouses():
+		if int(w.id) == int(ship.get("trade_with", -1)):
+			st = sim.settlement_of(w)
+	if st != null:
+		for res in _sorted_slots(st.trade, false):  # the settlement buys
 			var amount := rng.randi_range(AMOUNT_MIN, AMOUNT_MAX)
 			for n in range(amount, 0, -1):
-				if settlement_buys(res, n, int(_value(res) * PRICE_MODIFIER * n)):
+				if settlement_buys(st, res, n, int(_value(res) * PRICE_MODIFIER * n)):
 					break
-		for res in _sorted_slots(true):  # the settlement sells
+		for res in _sorted_slots(st.trade, true):  # the settlement sells
 			var amount := rng.randi_range(AMOUNT_MIN, AMOUNT_MAX)
 			for n in range(amount, 0, -1):
-				if settlement_sells(res, n, int(_value(res) * PRICE_MODIFIER * n)):
+				if settlement_sells(st, res, n, int(_value(res) * PRICE_MODIFIER * n)):
 					break
 	sim.add_call(ship_idle.bind(ship), TRADING_SECONDS * sim.TICKS_PER_SECOND)
 
@@ -159,55 +204,55 @@ func _value(res: String) -> float:
 	return float(sim.world.resources[res].value)
 
 
-func _sorted_slots(selling: bool) -> Array:
+func _sorted_slots(post: Dictionary, selling: bool) -> Array:
 	var out := []
-	for s in slots:
+	for s in post.slots:
 		if s != null and bool(s.selling) == selling:
 			out.append(s.res)
 	out.sort_custom(func(a, b): return int(a) < int(b))
 	return out
 
 
-func _slot_of(res: String):
-	for s in slots:
+func _slot_of(post: Dictionary, res: String):
+	for s in post.slots:
 		if s != null and s.res == res:
 			return s
 	return null
 
 
 ## TradePostComponent.buy: the settlement buys while it has less than the limit.
-func settlement_buys(res: String, amount: int, price: int) -> bool:
-	var s = _slot_of(res)
-	var have := int(sim.inventory.get(res, 0))
-	if s == null or s.selling or sim.gold < price or sim.storage_limit - have < amount \
+func settlement_buys(st: Dictionary, res: String, amount: int, price: int) -> bool:
+	var s = _slot_of(st.trade, res)
+	var have := int(st.inventory.get(res, 0))
+	if s == null or s.selling or sim.gold < price or int(st.limit) - have < amount \
 			or amount + have > int(s.limit):
 		return false
 	sim.gold -= price
-	sim.inventory[res] = have + amount
-	expenses += price
-	_note(res, amount, -price)
+	st.inventory[res] = have + amount
+	st.trade.expenses += price
+	_note(st.trade, res, amount, -price)
 	return true
 
 
 ## TradePostComponent.sell: the settlement sells while it has more than the limit.
-func settlement_sells(res: String, amount: int, price: int) -> bool:
-	var s = _slot_of(res)
-	var have := int(sim.inventory.get(res, 0))
+func settlement_sells(st: Dictionary, res: String, amount: int, price: int) -> bool:
+	var s = _slot_of(st.trade, res)
+	var have := int(st.inventory.get(res, 0))
 	if s == null or not s.selling or have < amount or have - amount < int(s.limit):
 		return false
 	sim.gold += price
-	sim.inventory[res] = have - amount
-	income += price
-	_note(res, -amount, price)
+	st.inventory[res] = have - amount
+	st.trade.income += price
+	_note(st.trade, res, -amount, price)
 	return true
 
 
 ## TradePostComponent.sell_income / buy_expenses: [income, expenses] of the last month.
-func last_month() -> Array:
+func last_month(post: Dictionary) -> Array:
 	var since: int = sim.tick - sim.MONTH
 	var sold := 0
 	var bought := 0
-	for h in history:
+	for h in post.history:
 		if int(h[0]) >= since:
 			if int(h[3]) > 0:
 				sold += int(h[3])
@@ -216,41 +261,37 @@ func last_month() -> Array:
 	return [sold, bought]
 
 
-func _note(res: String, amount: int, gold: int) -> void:
-	history.append([sim.tick, res, amount, gold])
-	if history.size() > 20:
-		history.pop_front()
+func _note(post: Dictionary, res: String, amount: int, gold: int) -> void:
+	post.history.append([sim.tick, res, amount, gold])
+	if post.history.size() > 20:
+		post.history.pop_front()
 	sim.inventory_changed.emit()
 
 
 ## SetTradeSlot / ClearTradeSlot (a good may be in one slot only).
-func set_slot(i: int, res: String, selling: bool, limit: int) -> void:
+func set_slot(post: Dictionary, i: int, res: String, selling: bool, limit: int) -> void:
+	var s: Array = post.slots
 	for j in SLOTS:
-		if j != i and slots[j] != null and slots[j].res == res:
-			slots[j] = null
-	slots[i] = {"res": res, "selling": selling, "limit": limit}
+		if j != i and s[j] != null and s[j].res == res:
+			s[j] = null
+	s[i] = {"res": res, "selling": selling, "limit": limit}
 
 
-func clear_slot(i: int) -> void:
-	slots[i] = null
+func clear_slot(post: Dictionary, i: int) -> void:
+	post.slots[i] = null
 
 
+## The trade posts are saved with their settlements.
 func save_state() -> Dictionary:
-	return {"rng": str(rng.state), "slots": slots, "income": income, "expenses": expenses,
-		"history": history,
+	return {"rng": str(rng.state),
 		"ships": ships.map(func(sh): return {"id": sh.id, "cell": [sim.ship_cell(sh).x, sim.ship_cell(sh).y]})}
 
 
 ## The ships start anew from where they were (as idle), like the trader's load.
 func load_state(d: Dictionary) -> void:
 	rng.state = int(d.rng)
-	slots = []
-	for s in d.slots:
-		slots.append(null if s == null else {"res": str(s.res), "selling": bool(s.selling),
-			"limit": int(s.limit)})
-	income = int(d.income)
-	expenses = int(d.expenses)
-	history = d.get("history", [])
+	if d.has("slots") and not sim.settlements.is_empty():  # an old save: the one trade post
+		load_post(sim.settlements[0].trade, d)
 	for sh in d.ships:
 		var ship := create_ship(Vector2i(int(sh.cell[0]), int(sh.cell[1])), int(sh.id))
 		sim.add_call(ship_idle.bind(ship), 1)

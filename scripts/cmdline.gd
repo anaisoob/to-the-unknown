@@ -111,9 +111,9 @@ func autotest(seconds: int) -> void:
 		autotest_meat(wh)
 	if args_trade:  # sell boards above 10, buy tools below 40 and food below 30
 		var t = main.sim.trader
-		t.set_slot(0, "4", true, 10)
-		t.set_slot(1, "6", false, 40)
-		t.set_slot(2, "5", false, 30)
+		t.set_slot(main.sim.settlements[0].trade, 0, "4", true, 10)
+		t.set_slot(main.sim.settlements[0].trade, 1, "6", false, 40)
+		t.set_slot(main.sim.settlements[0].trade, 2, "5", false, 30)
 		print("trade slots ", t.slots, " trader ships ", t.ships.map(func(sh): return sh.cell))
 	print("start: gold ", main.sim.gold, " boards ", main.sim.inventory.get("4", 0))
 	for i in seconds * main.sim.TICKS_PER_SECOND:
@@ -947,9 +947,9 @@ func ship_test() -> void:
 			print("salt: ponds ", ponds.inv, " storage ", main.sim.inventory.get("%d" % SALT, 0))
 	if args_trade:  # the free trader at a warehouse on the coast
 		var t = main.sim.trader
-		t.set_slot(0, "4", true, 10)   # sell boards above 10
-		t.set_slot(1, "6", false, 40)  # buy tools below 40
-		t.set_slot(2, "7", false, 20)  # buy bricks below 20
+		t.set_slot(main.sim.settlements[0].trade, 0, "4", true, 10)   # sell boards above 10
+		t.set_slot(main.sim.settlements[0].trade, 1, "6", false, 40)  # buy tools below 40
+		t.set_slot(main.sim.settlements[0].trade, 2, "7", false, 20)  # buy bricks below 20
 		var fire = nearest_spot("signalfire", best + Vector2i(1, 1), 2)
 		if fire != null:
 			main.sim.pay(main.world.buildings.signalfire.costs)
@@ -1040,6 +1040,10 @@ func run_cmdline(args: Dictionary) -> void:
 		main.sim.pirate.peace_until = main.sim.tick + int(args.peace) * 16
 	if args.has("piratewatch"):  # --piratewatch=SECS: what the pirate does, every 20 s
 		pirate_watch(int(args.piratewatch))
+	if args.has("twosettlements"):  # --twosettlements=SECS (with --quickstart, a map of islands)
+		two_settlements(int(args.twosettlements))
+		if args.has("look2"):  # previews: the camera on the second settlement's warehouse
+			main.camera.position = main.to_screen(Vector2(main.sim.warehouses()[1].origin))
 	if args.has("saveto"):
 		main.saves.save_game(args.saveto)
 	if args.has("report"):
@@ -1151,3 +1155,71 @@ func run_cmdline(args: Dictionary) -> void:
 		await RenderingServer.frame_post_draw
 		main.get_viewport().get_texture().get_image().save_png(args.shot)
 		main.get_tree().quit()
+
+
+## Several settlements: a second warehouse built from a ship on another island; each has
+## its own storage, costs, collectors, ship trade and trade post.
+func two_settlements(seconds: int) -> void:
+	var sim = main.sim
+	var wh1: Dictionary = sim.warehouse()
+	var st1: Dictionary = sim.settlement_of(wh1)
+	var home: int = sim.island_of[wh1.origin]
+	# the same island again: not allowed (ISLAND_ALREADY_SETTLED)
+	var ship1: Dictionary = sim.add_ship(sea_near(wh1.origin, 3), {"4": 30, "6": 20})
+	var again = null
+	for c in sim.island_of:
+		if sim.island_of[c] == home and main.can_build("warehouse", c):
+			again = c
+	print("second warehouse on the first island: ", again)
+	# another island: the nearest coast spot a ship can reach
+	var spot = null
+	var best := INF
+	var cells: Array = sim.island_of.keys()
+	cells.sort_custom(func(a, b): return a.x < b.x or (a.x == b.x and a.y < b.y))
+	for c in cells:
+		if sim.island_of[c] == home or not main._quick_warehouse_ok(c) or not main.ships.ocean_near(c, Vector2i(2, 2)):
+			continue
+		var d := Vector2(c - wh1.origin).length()
+		if d < best:
+			best = d
+			spot = c
+	var ship: Dictionary = sim.add_ship(sea_near(spot, 2), {"4": 40, "5": 10, "6": 30})
+	for i in 32:
+		sim.step()
+	print("ship at ", sim.ship_cell(ship), " can found: ", sim.found_settlement_state(ship))
+	spot = nearest_spot("warehouse", spot)  # coast and flat land, near the ship
+	if spot == null:
+		print("no warehouse spot near the ship")
+		return
+	var ok: bool = main.can_build("warehouse", spot)
+	print("warehouse from the ship at ", spot, " island ", sim.island_of[spot], ": ", ok)
+	if not ok:
+		return
+	sim.pay_from_ship(ship, main.world.buildings.warehouse.costs)
+	main._place("warehouse", spot)
+	var wh2: Dictionary = main.occupied[spot]
+	var st2: Dictionary = sim.settlement_of(wh2)
+	print("settlements: ", sim.settlements.map(func(st): return [st.id, st.name, st.island, st.area.size(), st.limit]))
+	print("can found now: ", sim.found_settlement_state(ship))
+	# unloading goes to the warehouse the ship is at
+	for r in ship.inv.keys():
+		sim.transfer(ship, r, int(ship.inv[r]))
+	print("after unloading: st1 ", st1.inventory, " st2 ", st2.inventory, " ship ", ship.inv)
+	# building pays from the settlement where it stands
+	var lj = nearest_spot("lumberjack", wh2.origin, 3)
+	var before1: Dictionary = st1.inventory.duplicate()
+	main.sim.pay(main.world.buildings.lumberjack.costs, sim.settlement_at(lj))
+	main._place("lumberjack", lj)
+	print("lumberjack at ", lj, " trail ", connect_by_trail(main.occupied[lj], wh2),
+		" st1 unchanged: ", st1.inventory == before1, " st2 ", st2.inventory)
+	var t = sim.trader
+	t.set_slot(st2.trade, 0, "4", true, 5)  # the second settlement sells boards above 5
+	t.set_slot(st1.trade, 0, "6", true, 5)  # the first one tools above 5
+	for i in seconds * sim.TICKS_PER_SECOND:
+		sim.step()
+		if i % (60 * 16) == 60 * 16 - 1:
+			print("  t=%ds st1 boards %d tools %d | st2 boards %d tools %d | gold %d | trade st1 %s st2 %s" % [
+				sim.tick / 16, int(st1.inventory.get("4", 0)), int(st1.inventory.get("6", 0)),
+				int(st2.inventory.get("4", 0)), int(st2.inventory.get("6", 0)), sim.gold,
+				t.last_month(st1.trade), t.last_month(st2.trade)])
+	print("history st1 ", st1.trade.history.slice(-3), " st2 ", st2.trade.history.slice(-3))

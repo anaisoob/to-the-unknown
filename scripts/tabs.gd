@@ -53,6 +53,7 @@ var cogs: Array = []               # the turning cogs (animations/cogs/large)
 var small_cogs: Array = []         # the farm's (animations/cogs/small)
 var exchange := 10                 # TradeTab: tons per click (1, 5, 10, 20, 50)
 var found_button: TextureButton    # the ship's "Build settlement" (tests)
+var st = null                      # the settlement of the shown building (instance.settlement)
 
 
 func _init(view: Main) -> void:
@@ -111,6 +112,7 @@ func button_of(name: String) -> Array:
 ## A new content control for the tab (211 px wide, in the parchment panel).
 func make(o: Dictionary, name: String) -> Control:
 	refreshers.clear()
+	st = main.sim.settlement_of(o) if o.has("origin") else null
 	var box := VBoxContainer.new()
 	box.custom_minimum_size = Vector2(211, 0)
 	box.add_theme_constant_override("separation", 4)
@@ -119,7 +121,7 @@ func make(o: Dictionary, name: String) -> Control:
 	elif name == "GenericOverviewTab":
 		_generic(o, box)
 	elif name == "TowerOverviewTab":  # overview_tower.xml: the settlement's name as headline
-		headline(main.sim.settlement_name, box)
+		headline(_st_name(), box)
 		var tower_name := Label.new()
 		tower_name.text = "Name: %s" % main.ui.display_name(o)
 		box.add_child(tower_name)
@@ -425,8 +427,9 @@ func _inventory(box: Control) -> void:
 	refreshers.append(func():
 		for u in cells:
 			u.call()
-		var goods: Array = main.sim.inventory.keys().filter(func(r):
-			return int(main.sim.inventory[r]) > 0 and main.world.resources.has(r))
+		var inv: Dictionary = _st_inv()
+		var goods: Array = inv.keys().filter(func(r):
+			return int(inv[r]) > 0 and main.world.resources.has(r))
 		goods.sort_custom(func(a, b): return int(a) < int(b))
 		var key := str(goods)
 		if key != shown[0]:  # Inventory._draw: only the goods there are
@@ -439,20 +442,20 @@ func _inventory(box: Control) -> void:
 				cell.custom_minimum_size = CELL
 				var bg := icon("images/background/inv_bg.png")
 				cell.add_child(bg)
-				var fb := fill_button(r, func(): return int(main.sim.inventory.get(r, 0)),
-						func(): return main.sim.storage_limit, 0, false)
+				var fb := fill_button(r, func(): return int(_st_inv().get(r, 0)),
+						func(): return _st_limit(), 0, false)
 				cells.append(fb.get_meta("update"))
 				fb.position = Vector2(4, 4)
 				cell.add_child(fb)
 				grid.add_child(cell)
-		legend.text = "Limit: %dt per slot" % main.sim.storage_limit)
+		legend.text = "Limit: %dt per slot" % _st_limit())
 
 
 # --- AccountTab --------------------------------------------------------------------------------
 
 func _account(o: Dictionary, box: Control) -> void:
-	var h := headline(main.sim.settlement_name, box)
-	refreshers.append(func(): h.text = main.sim.settlement_name)
+	var h := headline(_st_name(), box)
+	refreshers.append(func(): h.text = _st_name())
 	var util := Label.new()
 	util.text = "---"  # collector utilization (not computed yet)
 	var u := HBoxContainer.new()
@@ -462,25 +465,26 @@ func _account(o: Dictionary, box: Control) -> void:
 	var income := Label.new()
 	income.text = "Income:"
 	box.add_child(income)
+	# Settlement.cumulative_taxes / cumulative_running_costs / balance: this settlement's
 	var taxes := func():
 		var t := 0
-		for b in main.sim.buildings:
+		for b in _st_buildings():
 			t += int(b.get("last_tax", 0))
 		return t
 	var costs := func():
 		var t := 0
-		for b in main.sim.buildings:
+		for b in _st_buildings():
 			t += int(main.sim.data(b).running_cost)
 		return t
 	value_row("images/resbar_stats/income.png", "Taxes", taxes, box)
-	value_row("images/resbar_stats/sell.png", "Sale", func(): return main.sim.trader.last_month()[0], box)
+	value_row("images/resbar_stats/sell.png", "Sale", func(): return _st_trade()[0], box)
 	var expenses := Label.new()
 	expenses.text = "Expenses:"
 	box.add_child(expenses)
 	value_row("images/resbar_stats/expense.png", "Running costs", costs, box)
-	value_row("images/resbar_stats/buy.png", "Buying", func(): return main.sim.trader.last_month()[1], box)
+	value_row("images/resbar_stats/buy.png", "Buying", func(): return _st_trade()[1], box)
 	value_row("scales_icon.png", "Balance:", func():
-		var b: int = hud().balance()
+		var b: int = int(taxes.call()) - int(costs.call()) + int(_st_trade()[0]) - int(_st_trade()[1])
 		return ("+ " if b >= 0 else "- ") + str(absi(b)), box)
 
 
@@ -504,16 +508,19 @@ func tax_slider(level: int, box: Control) -> void:
 	slider.step = main.sim.TAX_STEP
 	slider.focus_mode = Control.FOCUS_NONE
 	slider.custom_minimum_size = Vector2(200, 20)
-	slider.value = main.sim.tax_settings[level]
-	slider.value_changed.connect(func(v): main.sim.set_tax(level, v))
+	var s0 = st
+	slider.value = _tax(level)
+	slider.value_changed.connect(func(v):
+		if s0 != null:
+			main.sim.set_tax(s0, level, v))
 	box.add_child(slider)
 	refreshers.append(func():
-		if not is_equal_approx(slider.value, main.sim.tax_settings[level]):
-			slider.set_value_no_signal(main.sim.tax_settings[level]))
+		if not is_equal_approx(slider.value, _tax(level)):
+			slider.set_value_no_signal(_tax(level)))
 
 
 func _settler(o: Dictionary, box: Control) -> void:
-	var h := headline(main.sim.settlement_name, box)
+	var h := headline(_st_name(), box)
 	h.tooltip_text = "Settlement name"
 	var image := TextureRect.new()
 	image.custom_minimum_size = Vector2(211, 120)
@@ -572,7 +579,7 @@ func _settler(o: Dictionary, box: Control) -> void:
 	box.add_child(needed)
 	var shown := [-1, ""]
 	refreshers.append(func():
-		h.text = main.sim.settlement_name
+		h.text = _st_name()
 		var level: int = o.level
 		if shown[0] != level:  # SettlerUpdate: the new tier's image, name and tax slider
 			shown[0] = level
@@ -588,7 +595,7 @@ func _settler(o: Dictionary, box: Control) -> void:
 		bar.value = hap
 		people.text = "%d/%d" % [o.inhabitants, main.sim.inhabitants_max(o)]
 		paid.text = str(int(o.get("last_tax", 0)))
-		rate.text = str(main.sim.tax_settings[level])
+		rate.text = str(_tax(level))
 		# get_currently_not_consumed_resources: needs waiting for goods
 		var wants := []
 		for p in o.lines:
@@ -614,7 +621,7 @@ func _hr() -> TextureRect:
 
 func _tier(level: int, box: Control) -> void:
 	headline(main.world.tier_names[level], box)
-	var houses := func(): return main.sim.buildings.filter(func(b): return main.sim.data(b).settler and b.level == level)
+	var houses := func(): return _st_buildings().filter(func(b): return main.sim.data(b).settler and b.level == level)
 	var taxes := HBoxContainer.new()
 	taxes.add_child(icon("icons/resources/running_costs.png", "Paid taxes"))
 	var tl := Label.new()
@@ -638,7 +645,8 @@ func _tier(level: int, box: Control) -> void:
 	allow.focus_mode = Control.FOCUS_NONE
 	allow.pressed.connect(func():
 		if level < main.sim.level_max:
-			main.sim.set_upgrade_permission(level, not main.sim.upgrade_permissions[level])
+			if st != null:
+				main.sim.set_upgrade_permission(st, level, not st.perms[level])
 			refresh())
 	box.add_child(allow)
 	box.add_child(_hr())
@@ -678,7 +686,7 @@ func _tier(level: int, box: Control) -> void:
 		for b in list:
 			t += int(b.get("last_tax", 0))
 		paid.text = str(t)
-		rate.text = str(main.sim.tax_settings[level])
+		rate.text = str(_tax(level))
 		if level >= main.sim.level_max:
 			up_label.text = "Upgrade not possible:"
 			allow.texture_normal = _tex("images/buttons/upgrade/disallow.png")
@@ -686,7 +694,7 @@ func _tier(level: int, box: Control) -> void:
 			allow.tooltip_text = "This is the highest playable tier for now!"
 		else:
 			up_label.text = "Upgrade permissions:"
-			var on: bool = main.sim.upgrade_permissions[level]
+			var on: bool = st != null and st.perms[level]
 			allow.texture_normal = _tex("images/buttons/upgrade/%s.png" % ("allow" if on else "disallow"))
 			allow.texture_hover = _tex("images/buttons/upgrade/%s.png" % ("hover_to_disallow" if on else "hover_to_allow"))
 			allow.tooltip_text = "Don't allow upgrades" if on else "Allow upgrades"
@@ -922,13 +930,15 @@ func _ship(ship: Dictionary, box: Control, fighting := false) -> void:
 		for r in ship.inv:
 			total += int(ship.inv[r])
 		load.text = "%d/%d" % [total, int(data.limit)]
-		# found_settlement is active while there is no settlement yet
-		found_button.disabled = main.sim.warehouse() != null
+		# found_settlement: active near an island without a settlement of the player
+		var can_found: Array = main.sim.found_settlement_state(ship)
+		found_button.disabled = not can_found[0]
+		found_button.tooltip_text = can_found[1]
 		trade.get_meta("button").disabled = not main.sim.ship_at_warehouse(ship)
 		if main.sim.warehouse() == null:
 			hint.text = "Sail to the coast and build a warehouse within %d tiles of the ship." % int(main.world.ship_build_distance)
 		elif not main.sim.ship_at_warehouse(ship):
-			hint.text = "Sail next to the warehouse to load and unload goods."
+			hint.text = "Sail next to a warehouse to load and unload goods."
 		else:
 			hint.text = "")
 
@@ -978,28 +988,32 @@ func _trade(ship: Dictionary, box: Control) -> void:
 	box.add_child(partner_row)
 	# the warehouse's goods: a click loads `exchange` tons onto the ship
 	var partner := func():
-		if not main.sim.ship_at_warehouse(ship):
+		var ps = main.sim.ship_settlement(ship)  # the warehouse the ship is at
+		if ps == null:
 			return []
 		var list := []
-		var keys: Array = main.sim.inventory.keys()
+		var keys: Array = ps.inventory.keys()
 		keys.sort_custom(func(a, b): return int(a) < int(b))
 		for r in keys:
-			if int(main.sim.inventory[r]) > 0 and main.world.resources[r].tradeable:
-				list.append([r, int(main.sim.inventory[r])])
+			if int(ps.inventory[r]) > 0 and main.world.resources[r].tradeable:
+				list.append([r, int(ps.inventory[r])])
 		return list
-	box.add_child(slot_row(partner, 0, func(): return main.sim.storage_limit,
+	box.add_child(slot_row(partner, 0, func():
+			var ps = main.sim.ship_settlement(ship)
+			return int(ps.limit) if ps != null else 0,
 			func(r): main.sim.transfer(ship, r, -exchange)))
 	refreshers.append(func():
 		for e in size_buttons:
 			e[1].texture_normal = _tex("icons/ship/smallbutton%s.png" % ("_a" if e[0] == exchange else ""))
-		pl.text = "Trade partner: %s" % main.sim.settlement_name if main.sim.ship_at_warehouse(ship) \
-				else "Trade partner: none in range")
+		var ps = main.sim.ship_settlement(ship)
+		pl.text = "Trade partner: %s" % ps.name if ps != null else "Trade partner: none in range")
 
 
 # --- BuySellTab (buysellmenu.xml, trade_single_slot.xml) ------------------------------------------
 
 func _buysell(box: Control) -> void:
 	var t = main.sim.trader
+	var post: Dictionary = st.trade if st != null else t.new_post()  # the settlement's trade post
 	headline("Buy or sell resources", box)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
@@ -1021,7 +1035,7 @@ func _buysell(box: Control) -> void:
 	var history := VBoxContainer.new()
 	box.add_child(history)
 	var hint_for := func(i: int) -> String:
-		var s = t.slots[i]
+		var s = post.slots[i]
 		if s == null:
 			return "Click on one of the resource slots to add a trade offer."
 		var price: float = float(main.world.resources[s.res].value) * float(t.PRICE_MODIFIER)
@@ -1057,15 +1071,15 @@ func _buysell(box: Control) -> void:
 		slider.focus_mode = Control.FOCUS_NONE
 		slot.add_child(slider)
 		mode.pressed.connect(func():  # toggle_buysell
-			var s = t.slots[i]
+			var s = post.slots[i]
 			if s != null:
-				t.set_slot(i, s.res, not s.selling, int(s.limit))
+				t.set_slot(post, i, s.res, not s.selling, int(s.limit))
 				hint.text = hint_for.call(i)
 				refresh())
 		slider.value_changed.connect(func(v):  # slider_adjust
-			var s = t.slots[i]
+			var s = post.slots[i]
 			if s != null:
-				t.set_slot(i, s.res, s.selling, int(v))
+				t.set_slot(post, i, s.res, s.selling, int(v))
 				hint.text = hint_for.call(i))
 		res_button.pressed.connect(func():  # show_resource_menu
 			for c in picker.get_children():
@@ -1074,29 +1088,29 @@ func _buysell(box: Control) -> void:
 			none.texture_normal = _tex("icons/resources/none.png")
 			none.tooltip_text = "None"
 			none.pressed.connect(func():
-				t.clear_slot(i)
+				t.clear_slot(post, i)
 				picker.visible = false
 				hint.text = hint_for.call(i)
 				refresh())
 			picker.add_child(none)
 			var goods: Array = main.world.resources.keys().filter(func(r):
-				return main.world.resources[r].tradeable and t._slot_of(r) == null)
+				return main.world.resources[r].tradeable and t._slot_of(post, r) == null)
 			goods.sort_custom(func(a, b): return int(a) < int(b))
 			for r in goods:
 				var b := TextureButton.new()
 				b.texture_normal = _tex("icons/resources/32/%03d.png" % int(r))
 				b.tooltip_text = res_name(r)
 				b.pressed.connect(func():
-					var old = t.slots[i]
-					t.set_slot(i, r, false if old == null else old.selling, 0 if old == null else int(old.limit))
+					var old = post.slots[i]
+					t.set_slot(post, i, r, false if old == null else old.selling, 0 if old == null else int(old.limit))
 					picker.visible = false
 					hint.text = "Set to buy or sell by clicking on that label, then adjust the amount via the slider to the right."
 					refresh())
 				picker.add_child(b)
 			picker.visible = true)
 		refreshers.append(func():
-			var s = t.slots[i]
-			slider.max_value = mini(main.sim.storage_limit, t.ITEMS_PER_TRADE_SLOT)
+			var s = post.slots[i]
+			slider.max_value = mini(_st_limit(), t.ITEMS_PER_TRADE_SLOT)
 			if s == null:
 				mode.texture_normal = null
 				res_button.texture_normal = _tex("icons/resources/none_gray.png")
@@ -1114,14 +1128,14 @@ func _buysell(box: Control) -> void:
 			slider.editable = true
 			if int(slider.value) != int(s.limit):
 				slider.set_value_no_signal(int(s.limit))
-			var have := int(main.sim.inventory.get(s.res, 0))
-			var h := 32 * clampi(have * 100 / maxi(1, main.sim.storage_limit), 0, 100) / 100
+			var have := int(_st_inv().get(s.res, 0))
+			var h := 32 * clampi(have * 100 / maxi(1, _st_limit()), 0, 100) / 100
 			bar.size = Vector2(3, h)
 			bar.position = Vector2(37, 46 - h))
 	# BuySellTab.refresh: the first hint only while there are no offers
-	hint.text = "" if t.slots.any(func(x): return x != null) else "Click on one of the resource slots to add a trade offer."
+	hint.text = "" if post.slots.any(func(x): return x != null) else "Click on one of the resource slots to add a trade offer."
 	refreshers.append(func():  # the last four trades
-		var last: Array = t.history.slice(-4)
+		var last: Array = post.history.slice(-4)
 		var key := str(last)
 		if history.get_meta("key", "") == key:
 			return
@@ -1403,3 +1417,30 @@ func _showcase(o: Dictionary, name: String, box: Control) -> void:
 			l.position = Vector2(x, y - 3)
 			w.add_child(l)
 		box.add_child(w)
+
+
+# --- the shown settlement ----------------------------------------------------------------------
+
+func _st_name() -> String:
+	return str(st.name) if st != null else ""
+
+
+func _st_inv() -> Dictionary:
+	return st.inventory if st != null else {}
+
+
+func _st_limit() -> int:
+	return int(st.limit) if st != null else 0
+
+
+func _st_buildings() -> Array:
+	return main.sim.buildings.filter(func(b): return is_same(main.sim.settlement_of(b), st))
+
+
+## [sale, buying] of the settlement's trade post in the last month.
+func _st_trade() -> Array:
+	return main.sim.trader.last_month(st.trade) if st != null else [0, 0]
+
+
+func _tax(level: int) -> float:
+	return float(st.tax[level]) if st != null else 1.0

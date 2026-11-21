@@ -29,6 +29,9 @@ var shown_resources: Array = []
 var city: Control
 var city_name: Label
 var city_people: Label
+var city_settlement = null   # CityInfo._settlement: the settlement under the mouse
+var city_hide_at := -1       # ms: hidden then (GUI.CITYINFO_UPDATE_DELAY after leaving it)
+const CITYINFO_UPDATE_DELAY := 2000
 var mainhud: Control
 var speed_text: Label
 var tab_buttons: VBoxContainer  # left of the panel
@@ -200,8 +203,8 @@ func _build_resbar() -> void:
 
 
 func _resources_now() -> Array:
-	if main.sim.warehouse() == null and main.ui.construction_ship == null:
-		return []  # no settlement yet: only the gold (as the fork at the game start)
+	if main.ui.bar_settlement() == null and main.ui.construction_ship == null:
+		return []  # no settlement (yet, or the mouse is off them): only the gold
 	if main.ui.construction.is_empty():
 		return DEFAULT_RESOURCES
 	# set_construction_mode: the tier's construction goods and whatever else it costs
@@ -272,8 +275,10 @@ func update() -> void:
 			e[2].text = "-%d" % int(ui.construction[r])
 			e[2].add_theme_color_override("font_color",
 					Color8(170, 20, 10) if have < int(ui.construction[r]) else BROWN)
-	city_people.text = str(main.sim.inhabitants())
-	city.visible = main.sim.warehouse() != null
+	if city_settlement != null:
+		city_people.text = str(main.sim.inhabitants(city_settlement))
+		city_name.text = city_settlement.name
+	city.visible = city_settlement != null or (city_hide_at > 0 and Time.get_ticks_msec() < city_hide_at)
 	speed_text.text = "" if main.tick_rate == 16 else ("||" if main.tick_rate == 0 else "%sx" % str(snappedf(main.tick_rate / 16.0, 0.01)))
 
 
@@ -282,8 +287,23 @@ func balance() -> int:
 	var b := 0
 	for building in main.sim.buildings:
 		b += int(building.get("last_tax", 0)) - int(main.sim.data(building).running_cost)
-	var trade: Array = main.sim.trader.last_month()  # + sell income - buy expenses
-	return b + int(trade[0]) - int(trade[1])
+	for st in main.sim.settlements:  # + sell income - buy expenses of every trade post
+		var trade: Array = main.sim.trader.last_month(st.trade)
+		b += int(trade[0]) - int(trade[1])
+	return b
+
+
+## CityInfo.set_settlement: shown for the settlement under the mouse; hidden a little
+## later after leaving it (players moving the mouse up to it from the island).
+func on_hover_settlement(st) -> void:
+	if st != null:
+		city_settlement = st
+		city_hide_at = -1
+		city_name.text = st.name
+		_place_city()
+	else:
+		city_settlement = null
+		city_hide_at = Time.get_ticks_msec() + CITYINFO_UPDATE_DELAY
 
 
 # --- settlement name and inhabitants (CityInfo) ----------------------------------------------
@@ -306,7 +326,7 @@ func _build_city() -> void:
 	var people := image("inhabitants.png", Vector2(180, 4), city)
 	people.mouse_filter = Control.MOUSE_FILTER_PASS
 	people.tooltip_text = "Inhabitants"
-	city_name = label(main.sim.settlement_name, "LinLibertineI", 15)
+	city_name = label("", "LinLibertineI", 15)
 	city_name.position = Vector2(45, 12)
 	city.add_child(city_name)
 	city_people = label("", "LinLibertineI", 15)
@@ -322,7 +342,6 @@ func _build_city() -> void:
 func _place_city() -> void:
 	if city == null:
 		return
-	city_name.text = main.sim.settlement_name
 	var width: float = root.size.x
 	var resbar_w := RES_X + RES_STEP * shown_resources.size()
 	var hud_left: float = width - 230 - MARGIN_RIGHT

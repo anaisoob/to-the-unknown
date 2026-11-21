@@ -82,6 +82,7 @@ stays black or still for a few seconds), then the game goes on and you can play.
 | `G` then Singleplayer | The new game window: choose a map (preview and recommended players), resource density, Free Trader, Pirates, Disasters (remembered for the next time); OK starts it. Each new game has other trees and deposits. |
 | `G` then Settings, Game | Autosave interval in minutes (all the way left = off) and the number of autosaves kept. |
 | `G -- --map=triple` | Another map of the fork (triple, quattro, full-house, rouver, singularity40, fight-for-res). Options: `--density=0.5` (0.5, 0.7, 1, 1.4, 2: clay, stone, mountains, fish), `--notrader`, `--nopirate`, `--nodisasters`, `--seed=N`. |
+| `G -- --map=triple --quickstart --twosettlements=2` | Two settlements: the second warehouse is built from a ship on the next island. Move the mouse over each island: the resource bar and the town name show that settlement; over the sea only the gold. Click a warehouse: its own goods, taxes and trade slots. In a normal game: sail the ship to another island, "Build settlement" in the ship's panel. |
 | `G` then Settings | The sound settings: music and effects volume (the music changes while you drag, the ship's bell rings at the new effects volume when you let go, Cancel goes back), enable sound and mute UI sounds (at once too); the Music page with a tick per track. Also in the game: Esc, Settings. M: next track, N: never this track again (menu and game). |
 | `UH_AUDIO_LOG=1 G -- ...` | Prints every sound that plays (with its volume). `UH_MUTE=1` silences the game. |
 

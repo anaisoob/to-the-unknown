@@ -26,6 +26,7 @@ var trade_totals: Label
 var line_rows: Array = []   # [state label, progress bar, pause button] per line
 var construction := {}      # costs shown while placing
 var construction_ship = null  # the ship the warehouse is built from
+var construction_settlement = null  # the settlement where the preview stands
 var info_panel: VBoxContainer
 var info_label: RichTextLabel
 var info_timer := 0.0
@@ -112,15 +113,25 @@ func _have(r: String) -> int:
 		return main.sim.gold
 	if construction_ship != null:
 		return int(construction_ship.inv.get(r, 0))
-	return int(main.sim.inventory.get(r, 0))
+	var st = bar_settlement()
+	return int(st.inventory.get(r, 0)) if st != null else 0
+
+
+## The settlement the resource bar shows (ResourceOverviewBar.current_instance): while
+## placing, where the preview stands (else the last one); otherwise the one under the mouse.
+func bar_settlement():
+	if not construction.is_empty():
+		return construction_settlement if construction_settlement != null else main.current_settlement()
+	return main.current_settlement(true)
 
 
 ## ResourceOverviewBar.set_construction_mode: what placing this costs, under the amounts.
-func set_construction(costs: Dictionary, ship = null) -> void:
-	if costs == construction and is_same(ship, construction_ship):
+func set_construction(costs: Dictionary, ship = null, st = null) -> void:
+	if costs == construction and is_same(ship, construction_ship) and is_same(st, construction_settlement):
 		return
 	construction = costs
 	construction_ship = ship
+	construction_settlement = st
 	hud.update()
 
 
@@ -159,7 +170,7 @@ func add_info_panel(layer: CanvasLayer) -> void:
 	box.add_child(cargo_box)
 	tax_box = VBoxContainer.new()
 	box.add_child(tax_box)
-	for level in main.sim.tax_settings.size():
+	for level in main.world.tier_names.size():
 		var row := HBoxContainer.new()
 		tax_box.add_child(row)
 		var name := Label.new()
@@ -172,7 +183,9 @@ func add_info_panel(layer: CanvasLayer) -> void:
 			b.focus_mode = Control.FOCUS_NONE
 			b.custom_minimum_size = Vector2(32, 0)
 			b.pressed.connect(func():
-				main.sim.set_tax(level, main.sim.tax_settings[level] + step * main.sim.TAX_STEP)
+				var lst = _legacy_st()
+				if lst != null:
+					main.sim.set_tax(lst, level, float(lst.tax[level]) + step * main.sim.TAX_STEP)
 				show_info())
 			if step < 0:
 				row.add_child(b)
@@ -232,11 +245,14 @@ func add_trade_box(box: VBoxContainer) -> void:
 		row.add_child(amount)
 		var apply := func():
 			var r: String = pick.get_item_metadata(pick.selected)
+			var lst = _legacy_st()
+			if lst == null:
+				return
 			if r == "":
-				main.sim.trader.clear_slot(i)
+				main.sim.trader.clear_slot(lst.trade, i)
 			else:
-				main.sim.trader.set_slot(i, r, mode.get_meta("selling", false), int(slider.value))
-				trade_hint.text = _trade_hint(main.sim.trader.slots[i])
+				main.sim.trader.set_slot(lst.trade, i, r, mode.get_meta("selling", false), int(slider.value))
+				trade_hint.text = _trade_hint(lst.trade.slots[i])
 			show_info()
 		pick.item_selected.connect(func(_index): apply.call())
 		mode.pressed.connect(func():
@@ -338,10 +354,13 @@ func _trade_hint(slot: Dictionary) -> String:
 
 ## The slots as the trader has them (rows kept, so the controls keep their state).
 func show_trade() -> void:
-	var limit := mini(main.sim.storage_limit, main.sim.trader.ITEMS_PER_TRADE_SLOT)
+	var lst = _legacy_st()
+	if lst == null:
+		return
+	var limit := mini(int(lst.limit), main.sim.trader.ITEMS_PER_TRADE_SLOT)
 	for i in trade_rows.size():
 		var row: Array = trade_rows[i]
-		var slot = main.sim.trader.slots[i]
+		var slot = lst.trade.slots[i]
 		var pick: OptionButton = row[0]
 		var mode: Button = row[1]
 		var slider: HSlider = row[2]
@@ -452,7 +471,8 @@ func show_info() -> void:
 	if shipyard_box.visible:
 		show_shipyard(o)
 	for i in tax_labels.size():
-		tax_labels[i].text = "%.1f" % main.sim.tax_settings[i]
+		var lst = _legacy_st()
+		tax_labels[i].text = "%.1f" % (float(lst.tax[i]) if lst != null else 1.0)
 	var lines := ["[b]%s[/b]" % d.names[o.level if d.settler else int(o.get("look", 0))]]
 	if d.settler:
 		lines.append("Inhabitants: %d / %d" % [o.inhabitants, main.sim.inhabitants_max(o)])
@@ -471,7 +491,8 @@ func show_info() -> void:
 			lines.append("Needs: " + ", ".join(wants))
 	elif main.sim.is_storage(o):
 		for r in ["4", "5", "6", "7", "3"]:
-			lines.append(res_line(r, int(main.sim.inventory.get(r, 0)), main.sim.storage_limit))
+			var lst = _legacy_st()
+			lines.append(res_line(r, int(lst.inventory.get(r, 0)) if lst != null else 0, int(lst.limit) if lst != null else 0))
 	else:
 		# the goods of its production lines (a farm has slots for every crop of UH)
 		var used := {}
@@ -578,20 +599,21 @@ func show_ship(ship: Dictionary) -> void:
 	trade_box.visible = false
 	lines_box.visible = false
 	cargo_box.visible = true
-	found_button.visible = main.sim.warehouse() == null
+	found_button.visible = main.sim.found_settlement_state(ship)[0]
 	var lines := ["[b]%s[/b] (%s)" % [ship.name, main.sim.ship_data(ship).name]]
 	var docked: bool = main.sim.ship_at_warehouse(ship)
 	if main.sim.warehouse() == null:
 		lines.append("Sail to the coast and build a warehouse within %d tiles of the ship." % int(main.world.ship_build_distance))
 	elif not docked:
-		lines.append("Sail next to the warehouse to load and unload goods.")
+		lines.append("Sail next to a warehouse to load and unload goods.")
 	lines.append("Right click on the sea: sail there.")
 	info_label.text = "\n".join(lines)
 	# goods on the ship, and when docked also those in the warehouse that could be loaded
 	var goods: Array = ship.inv.keys()
-	if docked:
-		for r in main.sim.inventory:
-			if main.world.resources[r].tradeable and int(main.sim.inventory[r]) > 0 and not r in goods:
+	var ps = main.sim.ship_settlement(ship)
+	if docked and ps != null:
+		for r in ps.inventory:
+			if main.world.resources[r].tradeable and int(ps.inventory[r]) > 0 and not r in goods:
 				goods.append(r)
 	goods.sort_custom(func(a, b): return int(a) < int(b))
 	var key := "%s %s" % [docked, goods]
@@ -622,7 +644,7 @@ func show_ship(ship: Dictionary) -> void:
 	for r in cargo_labels:
 		var name: String = main.world.resources[r].name.capitalize()
 		if docked:
-			cargo_labels[r].text = "%s: %d / %d" % [name, int(ship.inv.get(r, 0)), int(main.sim.inventory.get(r, 0))]
+			cargo_labels[r].text = "%s: %d / %d" % [name, int(ship.inv.get(r, 0)), int(ps.inventory.get(r, 0)) if ps != null else 0]
 		else:
 			cargo_labels[r].text = "%s: %d" % [name, int(ship.inv.get(r, 0))]
 	fit_info_panel.call_deferred()
@@ -712,7 +734,16 @@ func explain_missing(kind: String) -> void:
 		elif ship != null:
 			have = int(ship.inv.get(r, 0))
 		else:
-			have = int(main.sim.inventory.get(r, 0))
+			var st = main.sim.settlement_at(main._origin_under_mouse(kind))
+			have = int(st.inventory.get(r, 0)) if st != null else 0
 		if have < int(d.costs[r]):
 			add_message("NEED_MORE_RES", null, {"resource": main.world.resources[r].name})
 			return
+
+
+## The settlement of the selected building for the old panel (null: none).
+func _legacy_st():
+	var o = main.selected
+	if o is Dictionary and o.has("origin") and not o.has("ticks"):
+		return main.sim.settlement_of(o)
+	return null

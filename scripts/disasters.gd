@@ -40,10 +40,15 @@ var _sim: WeakRef
 var rng := RandomNumberGenerator.new()  # own stream: disasters do not shift the others
 var enabled := true                 # world property disasters_enabled (start option)
 var next_run := CALL_EVERY          # tick of the next DisasterManager.run
-var active = null                   # the settlement's disaster: {"kind", "affected", "next_expand",
-                                    # "healed"} (healed: black death, by building id, not saved as in UH)
+# DisasterManager._active_disaster: settlement id -> {"st", "kind", "affected",
+# "next_expand", "healed" (black death, by building id, not saved as in UH), "epoch"}
+var actives := {}
 var epoch := 0                      # stops the expansion calls of a disaster that ended
 var spread_override := -1.0         # tests: the chance per tile when spreading
+## Tests: the first disaster going on, or null.
+var active:
+	get:
+		return actives.values()[0] if not actives.is_empty() else null
 
 
 func _init(simulation, seed: int) -> void:
@@ -55,86 +60,99 @@ func start() -> void:
 	sim.add_call(run, next_run - sim.tick)
 
 
-## DisasterManager.run: per settlement and disaster type one chance, if nothing is going on.
+## DisasterManager.run: per settlement and disaster type one chance, if nothing is going on
+## in that settlement.
 func run() -> void:
 	next_run = sim.tick + CALL_EVERY
 	sim.add_call(run, CALL_EVERY)
 	if not enabled:
 		return
-	for kind in KINDS:
-		if active == null and rng.randf() <= float(kind.seed_chance) and can_breakout(kind):
-			breakout(kind)
+	for st in sim.settlements:
+		for kind in KINDS:
+			if not actives.has(st.id) and rng.randf() <= float(kind.seed_chance) and can_breakout(st, kind):
+				breakout(kind, null, st)
 
 
-func residences() -> Array:
-	return sim.buildings.filter(func(b): return sim.data(b).settler)
+## The residences of a settlement (all of them without one: tests).
+func residences(st = null) -> Array:
+	return sim.buildings.filter(func(b): return sim.data(b).settler and (st == null or is_same(sim.settlement_of(b), st)))
 
 
 ## BuildingInfluencingDisaster.can_breakout: the player is pioneer or higher and the
 ## settlement has more than MIN_INHABITANTS_FOR_BREAKOUT residences.
-func can_breakout(kind: Dictionary) -> bool:
-	return sim.settler_level >= int(kind.min_tier) and residences().size() > int(kind.min_residences)
+func can_breakout(st: Dictionary, kind: Dictionary) -> bool:
+	return sim.settler_level >= int(kind.min_tier) and residences(st).size() > int(kind.min_residences)
 
 
 ## Disaster.breakout + BuildingInfluencingDisaster.breakout: a random residence first.
-func breakout(kind: Dictionary, building = null) -> void:
+func breakout(kind: Dictionary, building = null, st = null) -> void:
+	if st == null:
+		st = sim.settlement_of(building)
 	epoch += 1
-	active = {"kind": kind, "affected": [], "next_expand": sim.tick + EXPANSION_TIME, "healed": {}}
-	sim.add_call(expand.bind(epoch), EXPANSION_TIME)
+	var d := {"st": st, "kind": kind, "affected": [], "next_expand": sim.tick + EXPANSION_TIME,
+		"healed": {}, "epoch": epoch}
+	actives[st.id] = d
+	sim.add_call(expand.bind(d, epoch), EXPANSION_TIME)
 	if building == null:
-		var possible := residences()
+		var possible := residences(st)
 		building = possible[rng.randi_range(0, possible.size() - 1)]
-	infect(building)
+	infect(d, building)
 
 
 func burning(b: Dictionary) -> bool:
 	return b.has("disaster_ends")
 
 
-func infect(b: Dictionary, havoc_in := TIME_BEFORE_HAVOC) -> void:
-	var kind: Dictionary = active.kind
-	if active.healed.has(b.id):
+## The disaster going on where the building is, or null.
+func _of(b: Dictionary):
+	var st = sim.settlement_of(b)
+	return actives.get(st.id) if st != null else null
+
+
+func infect(d: Dictionary, b: Dictionary, havoc_in := TIME_BEFORE_HAVOC) -> void:
+	var kind: Dictionary = d.kind
+	if d.healed.has(b.id):
 		return  # BlackDeathDisaster.infect: healed ones stay healthy
 	b.disaster_ends = sim.tick + havoc_in
-	active.affected.append(b)
+	d.affected.append(b)
 	sim.alter(b, kind.res, 1)
 	sim.add_call(wreak_havoc.bind(b, int(b.disaster_ends)), havoc_in)
-	if active.affected.size() == 1:  # IngameGui._on_new_disaster: only for the first one
+	if d.affected.size() == 1:  # IngameGui._on_new_disaster: only for the first one
 		sim.message.emit(kind.message, b.origin, {})
 	sim.building_changed.emit(b)
 
 
 ## BuildingInfluencingDisaster.expand: from every affected building, each residence tile
 ## within the radius gets one chance; the first hit catches it and the round ends.
-func expand(for_epoch: int) -> void:
-	if for_epoch != epoch or active == null:
+func expand(d: Dictionary, for_epoch: int) -> void:
+	if for_epoch != int(d.epoch) or not is_same(actives.get(d.st.id), d):
 		return
-	if active.affected.is_empty():
-		end()
+	if d.affected.is_empty():
+		end(d)
 		return
-	active.next_expand = sim.tick + EXPANSION_TIME
-	sim.add_call(expand.bind(epoch), EXPANSION_TIME)
-	var kind: Dictionary = active.kind
+	d.next_expand = sim.tick + EXPANSION_TIME
+	sim.add_call(expand.bind(d, for_epoch), EXPANSION_TIME)
+	var kind: Dictionary = d.kind
 	var r: int = int(kind.expansion_radius)
 	var at := {}  # tile -> residence
-	for s in residences():
+	for s in residences(d.st):
 		for c in sim.cells_of(s):
 			at[c] = s
-	for b in active.affected.duplicate():
+	for b in d.affected.duplicate():
 		var size: Vector2i = sim.size_of(b)
 		for y in range(b.origin.y - r, b.origin.y + size.y + r):
 			for x in range(b.origin.x - r, b.origin.x + size.x + r):
 				var c := Vector2i(x, y)
 				var d2: int = sim.rect_distance2(b.origin, size, c)
 				# Rect.get_radius_coordinates without its own tiles; only the settlement's ground
-				if d2 == 0 or d2 > r * r or not sim.area.has(c):
+				if d2 == 0 or d2 > r * r or not d.st.area.has(c):
 					continue
 				var o = at.get(c)
 				if o == null or burning(o):
 					continue
 				var chance: float = spread_override if spread_override >= 0 else float(kind.seed_chance)
 				if rng.randf() <= chance:
-					infect(o)
+					infect(d, o)
 					return
 
 
@@ -143,19 +161,25 @@ func recover(b: Dictionary) -> void:
 	if not burning(b):
 		return
 	b.erase("disaster_ends")
-	var res: String = active.kind.res
+	var d = _of(b)
+	if d == null:
+		return
+	var res: String = d.kind.res
 	if int(b.inv.get(res, 0)) > 0:
 		b.inv[res] = 0
-	sim.erase_same(active.affected, b)
-	if active.kind.type == "black_death":
-		active.healed[b.id] = true  # BlackDeathDisaster.recover
+	sim.erase_same(d.affected, b)
+	if d.kind.type == "black_death":
+		d.healed[b.id] = true  # BlackDeathDisaster.recover
 	sim.building_changed.emit(b)
 
 
 func wreak_havoc(b: Dictionary, ends: int) -> void:
 	if b.get("removed", false) or int(b.get("disaster_ends", -1)) != ends:
 		return  # put out, torn down or caught it again since
-	if active.kind.type == "black_death":
+	var d = _of(b)
+	if d == null:
+		return
+	if d.kind.type == "black_death":
 		# BlackDeathDisaster.wreak_havoc: 1..all of them die (randint), again in 30 s;
 		# with one left the house counts as healed. It stays affected meanwhile.
 		if int(b.inhabitants) > 1:
@@ -169,14 +193,14 @@ func wreak_havoc(b: Dictionary, ends: int) -> void:
 		return
 	# FireDisaster.wreak_havoc: the building burns down to a ruin
 	b.erase("disaster_ends")
-	sim.erase_same(active.affected, b)
+	sim.erase_same(d.affected, b)
 	sim.settler_ruined.emit(b)  # Settler.make_ruin
 
 
 ## DisasterManager.end_disaster
-func end() -> void:
+func end(d: Dictionary) -> void:
 	epoch += 1
-	active = null
+	actives.erase(d.st.id)
 
 
 ## Fire, black death: only a DisasterRecoveryCollector may take them out of a house.
@@ -187,44 +211,57 @@ func is_disaster_res(r: String) -> bool:
 	return false
 
 
-func affects_settlement() -> bool:
-	return active != null
+## DisasterManager.is_affected
+func affects_settlement(st) -> bool:
+	return st != null and actives.has(st.id)
 
 
 func status_of(b: Dictionary) -> String:
-	return str(active.kind.status) if active != null and burning(b) else ""
+	var d = _of(b)
+	return str(d.kind.status) if d != null and burning(b) else ""
 
 
 # --- saving (DisasterManager.save / Disaster.save / building_influencing_disaster) ----------
 
 func save_state() -> Dictionary:
-	var out := {"rng": str(rng.state), "enabled": enabled, "next_run": next_run}
-	if active != null:
-		out.active = {"type": active.kind.type, "next_expand": active.next_expand,
-			"affected": active.affected.map(func(b): return [b.id, int(b.disaster_ends)])}
+	var out := {"rng": str(rng.state), "enabled": enabled, "next_run": next_run, "actives": []}
+	for d in actives.values():
+		out.actives.append({"settlement": d.st.id, "type": d.kind.type, "next_expand": d.next_expand,
+			"affected": d.affected.map(func(b): return [b.id, int(b.disaster_ends)])})
 	return out
 
 
 ## After the buildings; an older save without disasters starts the clock now.
-func load_state(d: Dictionary, by_id: Dictionary) -> void:
-	active = null
+func load_state(data: Dictionary, by_id: Dictionary) -> void:
+	actives = {}
 	epoch += 1
-	if d.is_empty():
+	if data.is_empty():
 		next_run = sim.tick + CALL_EVERY
 		start()
 		return
-	rng.state = int(d.rng)
-	enabled = bool(d.get("enabled", true))
-	next_run = int(d.next_run)
+	rng.state = int(data.rng)
+	enabled = bool(data.get("enabled", true))
+	next_run = int(data.next_run)
 	start()
-	if d.has("active"):
-		var a: Dictionary = d.active
+	var saved: Array = data.get("actives", [])
+	if data.has("active"):  # a save from before several settlements: the first one's
+		var a: Dictionary = data.active.duplicate()
+		if not sim.settlements.is_empty():
+			a.settlement = sim.settlements[0].id
+			saved = [a]
+	for a in saved:
+		var st = sim.settlement_by_id(int(a.settlement))
+		if st == null:
+			continue
 		var kind: Dictionary = KINDS.filter(func(k): return k.type == a.type)[0]
-		active = {"kind": kind, "affected": [], "next_expand": int(a.next_expand), "healed": {}}
-		sim.add_call(expand.bind(epoch), int(a.next_expand) - sim.tick)
+		epoch += 1
+		var d := {"st": st, "kind": kind, "affected": [], "next_expand": int(a.next_expand),
+			"healed": {}, "epoch": epoch}
+		actives[st.id] = d
+		sim.add_call(expand.bind(d, epoch), int(a.next_expand) - sim.tick)
 		for e in a.affected:
 			var b: Dictionary = by_id[int(e[0])]
 			# Disaster.infect with load: the resource came back with the storage
 			b.disaster_ends = int(e[1])
-			active.affected.append(b)
+			d.affected.append(b)
 			sim.add_call(wreak_havoc.bind(b, int(b.disaster_ends)), int(b.disaster_ends) - sim.tick)

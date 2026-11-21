@@ -591,7 +591,8 @@ func _tell_owner(b: Dictionary, id: String, force := false) -> void:
 	if not force and last_shelling_message != null and sim.tick - int(last_shelling_message) < TPS * SHELLING_MESSAGE_INTERVAL:
 		return
 	last_shelling_message = sim.tick
-	sim.message.emit(id, b.origin, {"settlement": sim.settlement_name})
+	var st = sim.settlement_of(b)
+	sim.message.emit(id, b.origin, {"settlement": st.name if st != null else ""})
 
 
 # --- the warehouse's cannons (battery.py) -------------------------------------------------
@@ -787,7 +788,7 @@ func _repair_tick(ship: Dictionary) -> void:
 			return
 		_repair(ship, PIRATE_REPAIR_SHARE * max_health)
 		return
-	var w = sim.warehouse()
+	var w = sim.nearest_warehouse(sim.ship_cell(ship))
 	if w == null or sim.ship_distance(ship, w.origin, sim.size_of(w)) > float(sim.ship_data(ship).radius):
 		return
 	_repair(ship, REPAIR_SHARE * max_health)
@@ -972,11 +973,18 @@ func _flee(ship: Dictionary) -> void:
 		return
 	var here := pos(ship)
 	var there := pos(attacker)
-	var w = sim.warehouse()
-	if w != null and ship.owner == "player":
+	# its own warehouses within FLEE_WAREHOUSE_RANGE, the nearest first, not towards the attacker
+	var near: Array = []
+	if ship.owner == "player":
+		for w in sim.warehouses():
+			var dw := sqrt(float(sim.rect_distance2(w.origin, sim.size_of(w), Vector2i(here))))
+			if dw <= FLEE_WAREHOUSE_RANGE:
+				near.append([dw, int(w.id), w])
+	near.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+	for e in near:
+		var w: Dictionary = e[2]
 		var wc := Vector2(w.origin) + Vector2(sim.size_of(w) - Vector2i.ONE) / 2.0
-		if sqrt(sim.rect_distance2(w.origin, sim.size_of(w), Vector2i(here))) <= FLEE_WAREHOUSE_RANGE \
-				and wc.distance_to(there) > here.distance_to(there) + 3:
+		if wc.distance_to(there) > here.distance_to(there) + 3:
 			var r := float(sim.ship_data(ship).radius)
 			var near_warehouse := func(p: Vector2i) -> bool: return Vector2(p).distance_to(wc) <= r
 			if sim.move_ship_to(ship, near_warehouse):
@@ -1026,25 +1034,13 @@ func _end_flight(ship: Dictionary, resume: bool) -> void:
 	# our change: a damaged ship that had no orders sails to the nearest own warehouse,
 	# where it is repaired (the fork left it where it had fled to)
 	if flight.get("back", false) and health_share(ship) < 1.0 and ship.get("owner") == "player":
-		var w = _nearest_warehouse(pos(ship))
+		var w = sim.nearest_warehouse(Vector2i(pos(ship)))
 		if w != null:
 			var wc := Vector2(w.origin) + Vector2(sim.size_of(w) - Vector2i.ONE) / 2.0
 			var r := float(sim.ship_data(ship).radius)
 			if sim.move_ship_to(ship, func(p: Vector2i) -> bool: return Vector2(p).distance_to(wc) <= r):
 				return
 	sim.move_ship(ship, flight.resume)
-
-
-func _nearest_warehouse(at: Vector2):
-	var best = null
-	var best_d := INF
-	for b in sim.buildings:
-		if b.kind == "warehouse":
-			var d := sqrt(float(sim.rect_distance2(b.origin, sim.size_of(b), Vector2i(at))))
-			if d < best_d:
-				best = b
-				best_d = d
-	return best
 
 
 ## LimitedMoveStance.get_target: the nearest enemy within radius of centre (the ship).

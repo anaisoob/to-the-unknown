@@ -63,7 +63,7 @@ func close() -> void:
 
 ## A building the player may build now: its tab is reached and a settlement exists.
 func available(kind: String) -> bool:
-	return main.sim.warehouse() != null and kinds.has(kind) and int(kinds[kind]) <= main.sim.settler_level
+	return main.current_settlement() != null and kinds.has(kind) and int(kinds[kind]) <= main.sim.settler_level
 
 
 func _tab_count() -> int:
@@ -74,7 +74,7 @@ func _tab_count() -> int:
 func refresh(force := false) -> void:
 	if not is_open():
 		return
-	var settled: bool = main.sim.warehouse() != null
+	var settled: bool = main.current_settlement() != null  # BuildTab: LastActivePlayerSettlementManager
 	var key := "%s %d %d" % [settled, _tab_count(), current]
 	if force or key != shown_key:
 		shown_key = key
@@ -190,7 +190,8 @@ func _choose(kind: String) -> void:
 func _update_affordable() -> void:
 	for kind in slots:
 		var s: Array = slots[kind]
-		var ok: bool = main.sim.can_afford(_costs(kind))
+		var st = main.current_settlement()
+		var ok: bool = st != null and main.sim.can_afford(_costs(kind), 1, st)
 		if s[2] == ok:
 			continue
 		s[2] = ok

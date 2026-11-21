@@ -4,6 +4,7 @@ extends RefCounted
 ## taxes, inhabitants) and collectors. No drawing here; the view listens to the signals.
 
 signal inventory_changed
+signal settlement_founded(st: Dictionary)
 signal building_changed(b: Dictionary)
 signal unit_added(u: Dictionary)
 signal unit_removed(u: Dictionary)
@@ -40,9 +41,24 @@ var tick := 0
 var calls := {}            # tick -> Array of Callables
 var rng := RandomNumberGenerator.new()
 var gold := 0
-var inventory := {}        # settlement storage: res id (String) -> amount
-var storage_limit := 0     # per resource, sum of the storage buildings' capacity
-var area := {}             # Vector2i -> true, the settlement
+# Settlements (horizons/world/settlement.py), one per island (BuildableSingleFromShip:
+# ISLAND_ALREADY_SETTLED; only the local player builds in the port): {"id", "island",
+# "name", "inventory" (res -> amount), "limit" (per resource, sum of its storages'
+# capacity), "area" (Vector2i -> true), "tax" and "perms" (per tier), "trade" (the trade
+# post: slots, income, expenses, history)}, in founding order.
+var settlements: Array = []
+var island_of := {}        # Vector2i -> island index (set by the view)
+var area := {}             # Vector2i -> true: the tiles of all settlements (the player's land)
+var _by_island := {}       # island index -> settlement
+var next_settlement := 0
+var NO_SETTLEMENT := {"inventory": {}, "limit": 0}  # a storage outside every settlement (should not be)
+## Tests and code written for one settlement: the first settlement's storage.
+var inventory: Dictionary:
+	get:
+		return settlements[0].inventory if not settlements.is_empty() else NO_SETTLEMENT.inventory
+var storage_limit: int:
+	get:
+		return int(settlements[0].limit) if not settlements.is_empty() else 0
 var buildings: Array = []  # dictionaries shared with the view (kind, origin, ...)
 var units: Array = []
 var roads: Dictionary      # the view's Vector2i -> road action
@@ -55,8 +71,6 @@ var next_unit := 0
 var next_costs := 0        # tick of the next running costs (for saving)
 var settler_level := 0     # the player's highest tier so far (Player.settler_level)
 var max_tier_notified := false
-var tax_settings := []  # per tier, Settlement.make_default_tax_settings
-var upgrade_permissions := []  # per tier: may its houses upgrade (the main square's tier tabs)
 var level_max := 0       # the highest tier ported (world.tier_names)
 var ships: Array = []
 var sea: Callable          # Vector2i -> bool, where ships sail (UH world.water)
@@ -71,7 +85,6 @@ var _storage_list = null   # _storages(), rebuilt after buildings change
 var _provided_cache := {}  # kind -> provided(), see there
 var path_cache := {}       # "moves from-id to-id" -> path, cleared by paths_changed()
 var names_used: Array = []
-var settlement_name := ""   # SettlementNameComponent, chosen with the warehouse
 var city_rng := RandomNumberGenerator.new()  # its own stream (ship names stay as they were)
 
 
@@ -79,9 +92,6 @@ func _init(world_data: Dictionary, road_map: Dictionary) -> void:
 	world = world_data
 	roads = road_map
 	level_max = world.tier_names.size() - 1
-	for i in world.tier_names.size():
-		tax_settings.append(1.0)
-		upgrade_permissions.append(true)
 	rng.seed = 1
 	trader = preload("res://scripts/trader.gd").new(self, 1)
 	animals = preload("res://scripts/animals.gd").new(self, 1)
@@ -171,40 +181,120 @@ func rects_distance2(a: Dictionary, b: Dictionary) -> int:
 	return dx * dx + dy * dy
 
 
-## Island tiles within the radius of the storage buildings form the settlement.
+## Island tiles within the radius of the storage buildings form the settlement
+## (Island.assign_settlement: only tiles of its own island).
 func _update_area() -> void:
 	area.clear()
-	storage_limit = 0
+	for st in settlements:
+		st.area = {}
+		st.limit = 0
 	for b in buildings:
 		if not data(b).expands:  # BUILDINGS.EXPAND_RANGE: warehouse, storage tent, lookout
 			continue
+		var st = _by_island.get(island_of.get(b.origin, -1))
+		if st == null:
+			continue
 		if is_storage(b):
-			storage_limit += int(data(b).capacity)
+			st.limit += int(data(b).capacity)
 		var r: int = int(data(b).radius)
 		var s := size_of(b)
 		for x in range(b.origin.x - r, b.origin.x + s.x + r):
 			for y in range(b.origin.y - r, b.origin.y + s.y + r):
 				var p := Vector2i(x, y)
-				if rect_distance2(b.origin, s, p) <= r * r and land.call(p):
+				if rect_distance2(b.origin, s, p) <= r * r and land.call(p) \
+						and island_of.get(p, -1) == st.island:
 					area[p] = true
+					st.area[p] = true
 	inventory_changed.emit()
 
 
-func can_afford(costs: Dictionary, times := 1) -> bool:
+## Island.add_settlement: a new settlement on the warehouse's island.
+func found_settlement(island: int) -> Dictionary:
+	var tax := []
+	var perms := []
+	for i in world.tier_names.size():
+		tax.append(1.0)          # Settlement.make_default_tax_settings
+		perms.append(true)
+	next_settlement += 1
+	var st := {"id": next_settlement, "island": island, "name": _city_name(), "inventory": {},
+		"limit": 0, "area": {}, "tax": tax, "perms": perms, "trade": trader.new_post()}
+	settlements.append(st)
+	_by_island[island] = st
+	settlement_founded.emit(st)
+	return st
+
+
+## The settlement a tile belongs to (World.get_settlement), or null.
+func settlement_at(p: Vector2i):
+	if not area.has(p):
+		return null
+	return _by_island.get(island_of.get(p, -1))
+
+
+## The settlement of a building (null for trees outside, fish, deposits ...).
+func settlement_of(b: Dictionary):
+	return settlement_at(b.origin)
+
+
+## World.get_islands_in_radius: the islands with land within the radius of a point.
+func islands_near(p: Vector2i, radius: float) -> Array:
+	var out := []
+	var r := int(ceil(radius))
+	for dx in range(-r, r + 1):
+		for dy in range(-r, r + 1):
+			var c := p + Vector2i(dx, dy)
+			if island_of.has(c) and not int(island_of[c]) in out and Vector2(dx, dy).length() <= radius:
+				out.append(int(island_of[c]))
+	return out
+
+
+## ShipOverviewTab._refresh_found_settlement_button: [can found, help text].
+func found_settlement_state(ship: Dictionary) -> Array:
+	var text := "The ship needs to be close to an island to found a settlement."
+	for island in islands_near(ship_cell(ship), float(ship_data(ship).radius)):
+		if settlement_on(island) == null:
+			return [true, "Build settlement"]
+		text = "You already have a settlement on this island."
+	return [false, text]
+
+
+## The settlement on an island, or null.
+func settlement_on(island: int):
+	return _by_island.get(island)
+
+
+func settlement_by_id(id: int):
+	for st in settlements:
+		if int(st.id) == id:
+			return st
+	return null
+
+
+## Gold from the player, goods from the settlement (st null: the first one, for tests;
+## no settlement at all: only gold can be paid).
+func can_afford(costs: Dictionary, times := 1, st = null) -> bool:
+	var inv: Dictionary = _inv(st)
 	for r in costs:
 		var need: int = int(costs[r]) * times
-		if (gold if r == GOLD else int(inventory.get(r, 0))) < need:
+		if (gold if r == GOLD else int(inv.get(r, 0))) < need:
 			return false
 	return true
 
 
-func pay(costs: Dictionary) -> void:
+func pay(costs: Dictionary, st = null) -> void:
+	var inv: Dictionary = _inv(st)
 	for r in costs:
 		if r == GOLD:
 			gold -= int(costs[r])
 		else:
-			inventory[r] = int(inventory.get(r, 0)) - int(costs[r])
+			inv[r] = int(inv.get(r, 0)) - int(costs[r])
 	inventory_changed.emit()
+
+
+func _inv(st) -> Dictionary:
+	if st != null:
+		return st.inventory
+	return inventory
 
 
 func _pay_running_costs() -> void:
@@ -215,15 +305,16 @@ func _pay_running_costs() -> void:
 	add_call(_pay_running_costs, MONTH)
 
 
-func set_tax(level: int, value: float) -> void:
-	tax_settings[level] = snappedf(clampf(value, TAX_MIN, TAX_MAX), TAX_STEP)
+func set_tax(st: Dictionary, level: int, value: float) -> void:
+	st.tax[level] = snappedf(clampf(value, TAX_MIN, TAX_MAX), TAX_STEP)
 	inventory_changed.emit()
 
 
-func inhabitants() -> int:
+## Of one settlement (Settlement.inhabitants), or of all of them.
+func inhabitants(st = null) -> int:
 	var n := 0
 	for b in buildings:
-		if data(b).settler:
+		if data(b).settler and (st == null or is_same(settlement_of(b), st)):
 			n += int(b.inhabitants)
 	return n
 
@@ -234,22 +325,30 @@ func is_storage(b: Dictionary) -> bool:
 	return str(data(b).storage) == "settlement"
 
 
+## A storage building's settlement (its storage is the settlement's).
+func _store(b: Dictionary) -> Dictionary:
+	var st = settlement_of(b)
+	return st if st != null else NO_SETTLEMENT
+
+
 func amount(b: Dictionary, r: String) -> int:
-	return int(inventory.get(r, 0)) if is_storage(b) else int(b.inv.get(r, 0))
+	return int(_store(b).inventory.get(r, 0)) if is_storage(b) else int(b.inv.get(r, 0))
 
 
 func limit(b: Dictionary, r: String) -> int:
 	if is_storage(b):
-		return storage_limit
+		return int(_store(b).limit)
 	return int(data(b).storage.get(r, 0)) + int(b.get("extra", {}).get(r, 0))
 
 
 func alter(b: Dictionary, r: String, n: int) -> void:
 	if is_storage(b):
-		inventory[r] = clampi(int(inventory.get(r, 0)) + n, 0, storage_limit)
+		var st := _store(b)
+		st.inventory[r] = clampi(int(st.inventory.get(r, 0)) + n, 0, int(st.limit))
 		inventory_changed.emit()
 		for s in _storages():  # the warehouse's own lines (community) use this storage
-			_check_production(s)
+			if is_same(settlement_of(s), st):
+				_check_production(s)
 	else:
 		b.inv[r] = clampi(int(b.inv.get(r, 0)) + n, 0, limit(b, r))
 		_check_production(b)
@@ -316,10 +415,10 @@ func add_building(b: Dictionary, grown := false, start_inv := {}) -> void:
 	b.state = "idle"
 	b.started = tick
 	b.built_at = tick
+	if b.kind == "warehouse" and settlement_on(island_of.get(b.origin, -1)) == null:
+		found_settlement(island_of.get(b.origin, -1))
 	buildings.append(b)
 	paths_changed()
-	if b.kind == "warehouse" and settlement_name == "":
-		settlement_name = _city_name()
 	if data(b).path:
 		for c in cells_of(b):
 			path_cells[c] = true
@@ -435,7 +534,8 @@ func _check_production(b: Dictionary) -> void:
 
 func _take(b: Dictionary, r: String, n: int) -> void:
 	if is_storage(b):
-		inventory[r] = int(inventory.get(r, 0)) - n
+		var st := _store(b)
+		st.inventory[r] = int(st.inventory.get(r, 0)) - n
 		inventory_changed.emit()
 	else:
 		b.inv[r] = int(b.inv.get(r, 0)) - n
@@ -443,7 +543,8 @@ func _take(b: Dictionary, r: String, n: int) -> void:
 
 func _put(b: Dictionary, r: String, n: int) -> void:
 	if is_storage(b):
-		inventory[r] = mini(int(inventory.get(r, 0)) + n, storage_limit)
+		var st := _store(b)
+		st.inventory[r] = mini(int(st.inventory.get(r, 0)) + n, int(st.limit))
 		inventory_changed.emit()
 	else:
 		b.inv[r] = mini(int(b.inv.get(r, 0)) + n, limit(b, r))
@@ -606,15 +707,16 @@ func can_level_up(b: Dictionary) -> bool:
 ## Upgrade material is only collected while the residents are happy enough (upstream #997).
 ## Upgrading is allowed for every tier below the highest (make_default_upgrade_permissions).
 func _upgrade_should_run(b: Dictionary) -> bool:
-	return can_level_up(b) and b.level < level_max and upgrade_permissions[b.level]
+	var st = settlement_of(b)
+	return can_level_up(b) and b.level < level_max and st != null and st.perms[b.level]
 
 
 ## Settlement.set_upgrade_permissions: the houses of this tier stop or start collecting
 ## their upgrade material (Settler._update_upgrade_production).
-func set_upgrade_permission(level: int, allowed: bool) -> void:
-	upgrade_permissions[level] = allowed
+func set_upgrade_permission(st: Dictionary, level: int, allowed: bool) -> void:
+	st.perms[level] = allowed
 	for b in buildings:
-		if data(b).settler and b.level == level:
+		if data(b).settler and b.level == level and is_same(settlement_of(b), st):
 			_check_production(b)
 	inventory_changed.emit()
 
@@ -677,7 +779,8 @@ func _settler_month(b: Dictionary) -> void:
 func _pay_tax(b: Dictionary) -> void:
 	var happiness_modifier := 0.5 + happiness(b) / 70.0
 	var inhabitants_modifier := float(b.inhabitants) / inhabitants_max(b)
-	var setting: float = tax_settings[b.level]
+	var st = settlement_of(b)
+	var setting: float = st.tax[b.level] if st != null else 1.0
 	var taxes: float = float(world.tiers[b.level][0]) * setting * happiness_modifier * inhabitants_modifier
 	b.last_tax = roundi(taxes)
 	gold += b.last_tax
@@ -743,7 +846,7 @@ func _unit_data(u: Dictionary) -> Dictionary:
 func _colleagues(u: Dictionary) -> Array:
 	# collectors filling the same inventory
 	return units.filter(func(o): return not is_same(o, u) and o.job != null and (is_same(o.home, u.home) or
-			(is_storage(o.home) and is_storage(u.home))))
+			(is_storage(o.home) and is_storage(u.home) and is_same(settlement_of(o.home), settlement_of(u.home)))))
 
 
 func _available(target: Dictionary, r: String, u: Dictionary) -> int:
@@ -779,12 +882,16 @@ func _job_amount(u: Dictionary, target: Dictionary, r: String, registered_by = n
 func _in_range(u: Dictionary, target: Dictionary) -> bool:
 	if is_same(target, u.home) or target.get("removed", false):
 		return false
+	var home_st = settlement_of(u.home)
+	var target_st = settlement_at(target.origin)
+	if target_st != null and not is_same(target_st, home_st):
+		return false  # another settlement's building (its providers are its own)
 	if is_storage(target) and is_storage(u.home):
 		return false  # same inventory
 	var allowed = _unit_data(u).allowed
 	if allowed != null and not data(target).id in allowed:
 		return false  # RestrictedPickup
-	if target.kind == "tree" and not area.has(target.origin):
+	if target.kind == "tree" and target_st == null:
 		return false  # only the settlement's trees belong to the player
 	if data(u.home).fields_only and not data(target).field:
 		return false  # Farm.get_providers: only its fields
@@ -798,7 +905,7 @@ func _search_job(u: Dictionary) -> void:
 	if _unit_data(u).get("hunts", false):  # HunterCollector: animals, not buildings
 		animals.hunter_search(u)
 		return
-	if _unit_data(u).recovers and not disasters.affects_settlement():
+	if _unit_data(u).recovers and not disasters.affects_settlement(settlement_of(u.home)):
 		add_call(_search_job.bind(u), WAIT_TICKS)  # DisasterRecoveryCollector: nothing to do
 		return
 	var wanted := needed(u.home)
@@ -1312,6 +1419,7 @@ func ship_distance(ship: Dictionary, origin: Vector2i, size: Vector2i) -> float:
 	return sqrt(rect_distance2(origin, size, ship_cell(ship)))
 
 
+## The first warehouse (whether the player has settled at all), or null.
 func warehouse():
 	for b in buildings:
 		if b.kind == "warehouse":
@@ -1319,28 +1427,61 @@ func warehouse():
 	return null
 
 
-## Ships trade with their own warehouse when it is within the ship's radius.
+## Every warehouse, in founding order (World.get_warehouses).
+func warehouses() -> Array:
+	return buildings.filter(func(b): return b.kind == "warehouse")
+
+
+## The warehouse nearest to a point, or null.
+func nearest_warehouse(p: Vector2i):
+	var best = null
+	var best_d := 0
+	for w in warehouses():
+		var d := rect_distance2(w.origin, size_of(w), p)
+		if best == null or d < best_d:
+			best = w
+			best_d = d
+	return best
+
+
+## Ship.get_tradeable_warehouses: an own warehouse within the ship's radius (the nearest),
+## while the ship is not moving; null if none.
+func warehouse_near(ship: Dictionary):
+	if ship.seg != null:
+		return null
+	var w = nearest_warehouse(ship_cell(ship))
+	if w != null and ship_distance(ship, w.origin, size_of(w)) <= float(ship_data(ship).radius):
+		return w
+	return null
+
+
 func ship_at_warehouse(ship: Dictionary) -> bool:
-	var w = warehouse()
-	return w != null and ship.seg == null and \
-			ship_distance(ship, w.origin, size_of(w)) <= float(ship_data(ship).radius)
+	return warehouse_near(ship) != null
+
+
+## The settlement a ship trades with (its warehouse near), or null.
+func ship_settlement(ship: Dictionary):
+	var w = warehouse_near(ship)
+	return settlement_of(w) if w != null else null
 
 
 ## Ship -> settlement storage (n < 0: the other way), as much as fits.
 func transfer(ship: Dictionary, r: String, n: int) -> void:
-	if not ship_at_warehouse(ship):
+	var st = ship_settlement(ship)
+	if st == null:
 		return
+	var inv: Dictionary = st.inventory
 	if n > 0:
-		n = mini(n, mini(int(ship.inv.get(r, 0)), storage_limit - int(inventory.get(r, 0))))
+		n = mini(n, mini(int(ship.inv.get(r, 0)), int(st.limit) - int(inv.get(r, 0))))
 	else:
 		var slots: int = ship.inv.keys().filter(func(k): return int(ship.inv[k]) > 0).size()
 		if not ship.inv.has(r) and slots >= int(ship_data(ship).slots):
 			return
-		n = -mini(-n, mini(int(inventory.get(r, 0)), int(ship_data(ship).limit) - int(ship.inv.get(r, 0))))
+		n = -mini(-n, mini(int(inv.get(r, 0)), int(ship_data(ship).limit) - int(ship.inv.get(r, 0))))
 	ship.inv[r] = int(ship.inv.get(r, 0)) - n
 	if int(ship.inv[r]) == 0:
 		ship.inv.erase(r)
-	inventory[r] = int(inventory.get(r, 0)) + n
+	inv[r] = int(inv.get(r, 0)) + n
 	inventory_changed.emit()
 
 
@@ -1396,9 +1537,13 @@ func save_building(b: Dictionary) -> Dictionary:
 
 func save_state() -> Dictionary:
 	return {
-		"tick": tick, "gold": gold, "inventory": inventory, "tax": tax_settings,
+		"tick": tick, "gold": gold, "tiers": level_max + 1,
 		"rng": str(rng.state), "next_unit": next_unit, "next_costs": next_costs,
-		"upgrade_permissions": upgrade_permissions,
+		# a settlement is found again by a tile of its island (its warehouse's)
+		"settlements": settlements.map(func(st): return {"id": st.id, "name": st.name,
+				"cell": _v(_settlement_cell(st)), "inventory": st.inventory, "tax": st.tax,
+				"perms": st.perms, "trade": trader.save_post(st.trade)}),
+		"next_settlement": next_settlement,
 		"settler_level": settler_level, "max_tier_notified": max_tier_notified,
 		# collectors are saved at home; what they carry goes home with them (see load)
 		"units": units.map(func(u): return {"id": u.id, "type": u.type, "set": u.set,
@@ -1409,11 +1554,42 @@ func save_state() -> Dictionary:
 		"combat": combat.save_state(),
 		"pirate": pirate.save_state(),
 		"name_rng": str(name_rng.state),
-		"settlement_name": settlement_name, "city_rng": str(city_rng.state),
+		"city_rng": str(city_rng.state),
 		"trader": trader.save_state(),
 		"animals": animals.save_state(),
 		"disasters": disasters.save_state(),
 	}
+
+
+func _settlement_cell(st: Dictionary) -> Vector2i:
+	for w in warehouses():
+		if island_of.get(w.origin, -1) == st.island:
+			return w.origin
+	for p in island_of:
+		if island_of[p] == st.island:
+			return p
+	return Vector2i.ZERO
+
+
+## A saved settlement (or one made from an old save's single storage).
+func _load_settlement(e: Dictionary, island: int) -> Dictionary:
+	var st := {"id": int(e.get("id", 1)), "island": island, "name": str(e.get("name", "")),
+		"inventory": {}, "limit": 0, "area": {}, "tax": [], "perms": [], "trade": trader.new_post()}
+	for r in e.get("inventory", {}):
+		st.inventory[r] = int(e.inventory[r])
+	var tax: Array = e.get("tax", [])
+	var perms: Array = e.get("perms", [])
+	for i in world.tier_names.size():  # older saves have fewer tiers
+		st.tax.append(float(tax[i]) if i < tax.size() else 1.0)
+		st.perms.append(bool(perms[i]) if i < perms.size() else true)
+	if e.has("trade"):
+		trader.load_post(st.trade, e.trade)
+	settlements.append(st)
+	_by_island[island] = st
+	return st
+
+
+var _legacy_settlement = null  # an old save's storage, made a settlement after its buildings
 
 
 ## Before the buildings: clock, money, storage.
@@ -1421,20 +1597,23 @@ func load_state(d: Dictionary) -> void:
 	calls.clear()
 	tick = int(d.tick)
 	gold = int(d.gold)
-	inventory = {}
-	for r in d.inventory:
-		inventory[r] = int(d.inventory[r])
-	for i in mini(d.tax.size(), tax_settings.size()):  # older saves have fewer tiers
-		tax_settings[i] = float(d.tax[i])
-	var perms: Array = d.get("upgrade_permissions", [])
-	for i in mini(perms.size(), upgrade_permissions.size()):
-		upgrade_permissions[i] = bool(perms[i])
+	settlements = []
+	_by_island = {}
+	_legacy_settlement = null
+	if d.has("settlements"):
+		for e in d.settlements:
+			_load_settlement(e, int(island_of.get(_p(e.cell), -1)))
+		next_settlement = int(d.next_settlement)
+	else:  # a save from before several settlements: its one storage
+		_legacy_settlement = {"id": 1, "name": str(d.get("settlement_name", "")),
+			"inventory": d.inventory, "tax": d.tax, "perms": d.get("upgrade_permissions", [])}
 	rng.state = int(d.rng)
 	next_unit = int(d.next_unit)
 	next_costs = int(d.next_costs)
 	settler_level = int(d.get("settler_level", 0))
 	# a save from before a tier was ported has not reached the new highest tier
-	max_tier_notified = bool(d.get("max_tier_notified", false)) and d.tax.size() == tax_settings.size()
+	var tiers: int = int(d.get("tiers", d.get("tax", []).size()))
+	max_tier_notified = bool(d.get("max_tier_notified", false)) and tiers == level_max + 1
 	add_call(_pay_running_costs, next_costs - tick)
 
 
@@ -1490,6 +1669,13 @@ func restore_building(b: Dictionary, d: Dictionary) -> void:
 
 ## After all buildings: the settlement, the collectors, the ships.
 func finish_load(d: Dictionary, by_id: Dictionary) -> void:
+	var w = warehouse()
+	if _legacy_settlement != null and w != null:
+		var st := _load_settlement(_legacy_settlement, int(island_of.get(w.origin, -1)))
+		if st.name == "":  # a save from before the names
+			st.name = _city_name()
+		next_settlement = 1
+	_legacy_settlement = null
 	_update_area()
 	for b in buildings:
 		_check_production(b)
@@ -1518,9 +1704,6 @@ func finish_load(d: Dictionary, by_id: Dictionary) -> void:
 		name_rng.state = int(d.name_rng)
 	if d.has("city_rng"):
 		city_rng.state = int(d.city_rng)
-	settlement_name = str(d.get("settlement_name", ""))
-	if settlement_name == "" and warehouse() != null:  # a save from before the names
-		settlement_name = _city_name()
 	animals.load_state(d.get("animals", []))
 	disasters.load_state(d.get("disasters", {}), by_id)
 	if d.has("trader"):

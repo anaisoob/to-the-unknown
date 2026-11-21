@@ -83,8 +83,7 @@ func _recalculate() -> void:
 
 func _draw() -> void:
 	draw_texture(texture, Vector2.ZERO)
-	var wh = main.sim.warehouse()
-	if wh != null:
+	for wh in main.sim.warehouses():
 		_draw_icon("minimap_warehouse", world_to_minimap(Vector2(wh.origin) + Vector2(main.sim.size_of(wh)) / 2))
 	var c: Array = main.world.player_color
 	var own := Color(c[0], c[1], c[2])
