@@ -27,6 +27,7 @@ var line_rows: Array = []   # [state label, progress bar, pause button] per line
 var construction := {}      # costs shown while placing
 var construction_ship = null  # the ship the warehouse is built from
 var construction_settlement = null  # the settlement where the preview stands
+var route_window = null     # routeconfig.gd while the trade route window is open
 var info_panel: VBoxContainer
 var info_label: RichTextLabel
 var info_timer := 0.0

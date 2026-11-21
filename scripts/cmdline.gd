@@ -1040,10 +1040,20 @@ func run_cmdline(args: Dictionary) -> void:
 		main.sim.pirate.peace_until = main.sim.tick + int(args.peace) * 16
 	if args.has("piratewatch"):  # --piratewatch=SECS: what the pirate does, every 20 s
 		pirate_watch(int(args.piratewatch))
+	if args.has("routetest"):  # --routetest=SECS (with --quickstart --map=triple)
+		args_scare = args.has("scare")
+		route_test(int(args.routetest), args.has("wait"))
 	if args.has("twosettlements"):  # --twosettlements=SECS (with --quickstart, a map of islands)
 		two_settlements(int(args.twosettlements))
 		if args.has("look2"):  # previews: the camera on the second settlement's warehouse
 			main.camera.position = main.to_screen(Vector2(main.sim.warehouses()[1].origin))
+		if args.has("selectship"):  # the ship at the second warehouse, its panel open
+			main.ui.select(main.sim.ships[-1])
+			main.camera.position = main.to_screen(Vector2(main.sim.ship_cell(main.sim.ships[-1])))
+		if args.has("routewatch"):  # tests with clicks: the route of that ship every 5 s (real time)
+			_route_watch(main.sim.ships[-1])
+		if args.has("routewindow"):  # previews: its trade route window open
+			preload("res://scripts/routeconfig.gd").open(main, main.sim.ships[-1])
 	if args.has("saveto"):
 		main.saves.save_game(args.saveto)
 	if args.has("report"):
@@ -1223,3 +1233,52 @@ func two_settlements(seconds: int) -> void:
 				int(st2.inventory.get("4", 0)), int(st2.inventory.get("6", 0)), sim.gold,
 				t.last_month(st1.trade), t.last_month(st2.trade)])
 	print("history st1 ", st1.trade.history.slice(-3), " st2 ", st2.trade.history.slice(-3))
+
+
+## A trade route between two settlements: load tools at the first, unload them at the
+## second (--wait: wait at load until all 20 t are on board).
+var args_scare := false
+
+
+func route_test(seconds: int, wait: bool) -> void:
+	two_settlements(0)
+	var sim = main.sim
+	var whs: Array = sim.warehouses()
+	var st1: Dictionary = sim.settlement_of(whs[0])
+	var st2: Dictionary = sim.settlement_of(whs[1])
+	var ship: Dictionary = sim.add_ship(sea_near(whs[0].origin, 3), {})
+	var routes = sim.routes
+	routes.append(ship, whs[0].id)
+	routes.append(ship, whs[1].id)
+	routes.add_to_resource_list(ship, 0, "6", 20)    # load 20 tools
+	routes.add_to_resource_list(ship, 1, "6", -20)   # unload them
+	routes.set_wait_at_load(ship, wait)
+	st1.inventory["6"] = 12
+	print("route enabled: ", routes.enable(ship), " st1 tools ", st1.inventory.get("6"), " st2 tools ", st2.inventory.get("6"))
+	var pirate = null
+	for i in seconds * sim.TICKS_PER_SECOND:
+		sim.step()
+		if i == 40 * 16:
+			st1.inventory["6"] = int(st1.inventory.get("6", 0)) + 15  # more tools come
+		if args_scare and i == 15 * 16:  # --scare: a pirate shoots at it for 8 s, then leaves
+			pirate = sim.combat.add_pirate(sea_near(sim.ship_cell(ship), 8))
+			sim.combat.attack(pirate, ship)
+			print("  pirate attacks at t=15s")
+		if pirate != null and i == 23 * 16:
+			sim.combat.stop_attack(pirate)
+			sim.move_ship(pirate, sea_near(sim.ship_cell(pirate) + Vector2i(0, -60), 2))
+		if i % (16 * 2) == 0 and pirate != null and i < 70 * 16:
+			print("    t=%ds flight %s route on %s at %s %s" % [i / 16, ship.get("flight") != null,
+				routes.enabled(ship), sim.ship_cell(ship), routes.status_text(ship)])
+		if i % (10 * 16) == 10 * 16 - 1:
+			print("  t=%ds %s  ship %s  st1 tools %d  st2 tools %d" % [i / 16 + 1, routes.status_text(ship),
+				ship.inv, int(st1.inventory.get("6", 0)), int(st2.inventory.get("6", 0))])
+
+
+func _route_watch(ship: Dictionary) -> void:
+	while true:
+		await main.get_tree().create_timer(5.0).timeout
+		var r = ship.get("route")
+		print("ROUTE ", "none" if r == null else "%s enabled %s wait %s/%s at %s %s ship %s" % [
+			r.waypoints, r.enabled, r.wait_load, r.wait_unload, main.sim.ship_cell(ship),
+			main.sim.routes.status_text(ship), ship.inv])

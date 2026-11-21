@@ -114,7 +114,8 @@ MESSAGES = ('NEW_WORLD', 'SETTLER_LEVEL_UP', 'SETTLERS_MOVED_OUT', 'NO_MAIN_SQUA
             'FIELD_NEEDS_FARM', 'MINE_EMPTY', 'WAREHOUSE_NOT_TEARABLE', 'DRAG_ROADS_HINT',
             'AUTOSAVE', 'SAVED_GAME', 'NEW_SHIP', 'BUILDING_ON_FIRE',
             'BUILDING_INFECTED_BY_BLACK_DEATH', 'SHIP_ATTACKED', 'BUILDING_SHELLED',
-            'BUILDING_SHOT_DOWN', 'WAREHOUSE_SILENCED', 'NEW_SETTLEMENT', 'MOVE_OUTSIDE_OF_WORLD')
+            'BUILDING_SHOT_DOWN', 'WAREHOUSE_SILENCED', 'NEW_SETTLEMENT', 'MOVE_OUTSIDE_OF_WORLD',
+            'ROUTE_DISABLED')
 TIERS = ('TIER.SAILORS', 'TIER.PIONEERS', 'TIER.SETTLERS', 'TIER.CITIZENS')  # ported so far (0..3)
 # nature objects: name -> (yaml file, action used on a new map)
 NATURE = {
@@ -750,7 +751,10 @@ def main():
 	            'images/buttons/msg_button_d.png', 'images/buttons/msg_button_small.png', 'images/tabwidget/ship_to_warehouse.png',
 	            'images/tabwidget/warehouse_to_ship.png', 'icons/resources/none_gray.png',
 	            'icons/resources/none.png', 'images/background/square_80.png',
-	            'images/background/square_120.png'):
+	            'images/background/square_120.png',
+	            # the trade route entries (route_entry.xml)
+	            'images/buttons/up_15.png', 'images/buttons/up_15_h.png', 'images/buttons/delete_small.png',
+	            'images/buttons/delete_small_h.png', 'images/buttons/down_15.png', 'images/buttons/down_15_h.png'):
 		(gui / src).parent.mkdir(parents=True, exist_ok=True)
 		shutil.copyfile(uh / 'content/gui' / src, gui / src)
 	for font in ('LinLibertine.ttf', 'LinLibertineB.ttf', 'LinLibertineBI.ttf', 'LinLibertineC.ttf',

@@ -895,12 +895,18 @@ func _ship(ship: Dictionary, box: Control, fighting := false) -> void:
 	row.add_child(found)
 	var route := TextureButton.new()
 	route.texture_normal = _tex("icons/ship/traderoute_configure.png")
+	route.texture_hover = _tex("icons/ship/traderoute_configure_hover.png")
+	route.texture_pressed = _tex("icons/ship/traderoute_configure_pressed.png")
 	route.texture_disabled = _tex("icons/ship/traderoute_configure_onroute.png")
-	route.disabled = true  # trade routes are not ported yet
-	route.tooltip_text = "Configure trading route"
-	route.modulate = Color(1, 1, 1, 0.5)
 	route.focus_mode = Control.FOCUS_NONE
+	route.pressed.connect(func(): preload("res://scripts/routeconfig.gd").open(main, ship))
 	row.add_child(route)
+	# _refresh_traderoute_config_button: only with more than one settlement to sail to
+	refreshers.append(func():
+		var possible: bool = main.sim.settlements.size() > 1
+		if route.disabled == possible:
+			route.disabled = not possible
+			route.tooltip_text = "Configure trade route" if possible else "No available destinations for a trade route")
 	if not fighting:  # overview_war_ship.xml has no discard button
 		row.add_child(round_button("icons/ship/discard_all_32", "Discard all resources",
 				func(): main.sim.discard_cargo(ship)))

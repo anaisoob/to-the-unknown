@@ -80,6 +80,7 @@ var shipyard               # shipyard.gd: the boat builder's orders
 var disasters              # disasters.gd: fire breaking out, spreading, put out
 var combat                 # combat.gd: cannons, health, the pirate's ships
 var pirate                 # pirate.gd: the pirate (his ships are in combat.pirates)
+var routes                 # traderoute.gd: the ships' trade routes
 var name_rng := RandomNumberGenerator.new()  # ship names (own stream)
 var _storage_list = null   # _storages(), rebuilt after buildings change
 var _provided_cache := {}  # kind -> provided(), see there
@@ -99,6 +100,7 @@ func _init(world_data: Dictionary, road_map: Dictionary) -> void:
 	combat = preload("res://scripts/combat.gd").new(self, 1)
 	pirate = preload("res://scripts/pirate.gd").new(self, 1)
 	combat.sunk.connect(pirate.on_sunk)  # a bound method: no reference cycle through a lambda
+	routes = preload("res://scripts/traderoute.gd").new(self)
 	disasters = preload("res://scripts/disasters.gd").new(self, 1)
 	disasters.start()
 	name_rng.seed = 1 + 31
@@ -1468,21 +1470,30 @@ func ship_settlement(ship: Dictionary):
 ## Ship -> settlement storage (n < 0: the other way), as much as fits.
 func transfer(ship: Dictionary, r: String, n: int) -> void:
 	var st = ship_settlement(ship)
-	if st == null:
-		return
+	if st != null:
+		transfer_with(ship, st, r, n)
+
+
+## transfer_to_storageholder between a ship and a settlement: n > 0 unloads, n < 0
+## loads, as much as there is and fits (the ship's slots and its limit per slot).
+## Returns the tons moved (positive either way).
+func transfer_with(ship: Dictionary, st: Dictionary, r: String, n: int) -> int:
 	var inv: Dictionary = st.inventory
 	if n > 0:
 		n = mini(n, mini(int(ship.inv.get(r, 0)), int(st.limit) - int(inv.get(r, 0))))
 	else:
 		var slots: int = ship.inv.keys().filter(func(k): return int(ship.inv[k]) > 0).size()
-		if not ship.inv.has(r) and slots >= int(ship_data(ship).slots):
-			return
+		if int(ship.inv.get(r, 0)) <= 0 and slots >= int(ship_data(ship).slots):
+			return 0
 		n = -mini(-n, mini(int(inv.get(r, 0)), int(ship_data(ship).limit) - int(ship.inv.get(r, 0))))
+	if n == 0:
+		return 0
 	ship.inv[r] = int(ship.inv.get(r, 0)) - n
-	if int(ship.inv[r]) == 0:
+	if int(ship.inv[r]) <= 0:
 		ship.inv.erase(r)
 	inv[r] = int(inv.get(r, 0)) + n
 	inventory_changed.emit()
+	return absi(n)
 
 
 ## ShipOverviewTab discard_res: everything on board goes overboard.
@@ -1550,7 +1561,8 @@ func save_state() -> Dictionary:
 				"home": u.home.id, "inv": u.inv}),
 		"ships": ships.map(func(sh): return {"id": sh.id, "cell": _v(ship_cell(sh)),
 				"inv": sh.inv, "target": _v(sh.target) if sh.has("target") else null,
-				"unit": sh.unit, "name": sh.name, "combat": combat.save_ship(sh)}),
+				"unit": sh.unit, "name": sh.name, "combat": combat.save_ship(sh),
+				"route": routes.save_route(sh)}),
 		"combat": combat.save_state(),
 		"pirate": pirate.save_state(),
 		"name_rng": str(name_rng.state),
@@ -1697,6 +1709,7 @@ func finish_load(d: Dictionary, by_id: Dictionary) -> void:
 		combat.load_ship(ship, ss.get("combat", {}))
 		if ss.target != null:
 			move_ship(ship, _p(ss.target))
+		routes.load_route(ship, ss.get("route"))
 	combat.load_state(d.get("combat", {}))
 	pirate.load_state(d.get("pirate", {}))
 	combat.finish_load(d.ships + d.get("combat", {}).get("pirates", []))

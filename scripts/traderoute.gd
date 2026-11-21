@@ -1,0 +1,292 @@
+extends RefCounted
+## Trade routes (horizons/world/traderoute.py): a ship sails from warehouse to warehouse
+## and loads (amount > 0) or unloads (amount < 0) goods at each. With "wait at load" /
+## "wait at unload" it stays until everything could be moved. Only the player's own
+## settlements in the port (no foreign trade posts).
+##
+## ship.route = {"waypoints": [{"wh": warehouse id, "res": {res: amount}}], "current",
+## "enabled", "wait_load", "wait_unload", "transfer" (null or what is still to move while
+## waiting), "epoch" (stops scheduled calls of an older start)}
+
+const MAX_ENTRIES := 5        # RouteConfig.MAX_ENTRIES
+const SLOTS_PER_ENTRY := 4    # RouteConfig.SLOTS_PER_ENTRY
+const RETRY := 16             # on_route_warehouse_reached again after a second
+const BLOCKED_RETRY := 5 * 16  # MoveNotPossible: again in 5 seconds
+
+var sim:  # held weakly: the simulation owns this (no reference cycle)
+	get:
+		return _sim.get_ref()
+var _sim: WeakRef
+
+
+func _init(simulation) -> void:
+	_sim = weakref(simulation)
+
+
+## CreateRoute: the ship's route, made empty the first time.
+func route(ship: Dictionary) -> Dictionary:
+	if ship.get("route") == null:
+		ship.route = {"waypoints": [], "current": -1, "enabled": false, "wait_load": false,
+			"wait_unload": false, "transfer": null, "epoch": 0}
+	return ship.route
+
+
+func enabled(ship: Dictionary) -> bool:
+	return ship.get("route") != null and bool(ship.route.enabled)
+
+
+func warehouse(wp: Dictionary):
+	for w in sim.warehouses():
+		if int(w.id) == int(wp.wh):
+			return w
+	return null
+
+
+# --- editing (RouteConfigCommand) -------------------------------------------------------------
+
+func append(ship: Dictionary, warehouse_id: int) -> void:
+	route(ship).waypoints.append({"wh": warehouse_id, "res": {}})
+
+
+func move_waypoint(ship: Dictionary, position: int, direction: String) -> void:
+	var r := route(ship)
+	var was_enabled: bool = r.enabled
+	if was_enabled:
+		disable(ship)
+	var n: int = r.waypoints.size()
+	if (position >= n - 1 and direction == "down") or (position == 0 and direction == "up"):
+		if was_enabled:
+			enable(ship)
+		return
+	var new_pos := position - 1 if direction == "up" else position + 1
+	r.waypoints.insert(new_pos, r.waypoints.pop_at(position))
+	if was_enabled:
+		enable(ship)
+
+
+func remove_waypoint(ship: Dictionary, position: int) -> void:
+	var r := route(ship)
+	var was_enabled: bool = r.enabled
+	if was_enabled:
+		disable(ship)
+	if position < r.waypoints.size():
+		r.waypoints.remove_at(position)
+	if was_enabled:
+		enable(ship)  # may fail with too few waypoints now
+
+
+func toggle_load_unload(ship: Dictionary, position: int, res: String) -> void:
+	var list: Dictionary = route(ship).waypoints[position].res
+	if list.has(res):
+		list[res] = -int(list[res])
+
+
+func add_to_resource_list(ship: Dictionary, position: int, res: String, amount: int) -> void:
+	route(ship).waypoints[position].res[res] = amount
+
+
+func remove_from_resource_list(ship: Dictionary, position: int, res: String) -> void:
+	route(ship).waypoints[position].res.erase(res)
+
+
+func set_wait_at_load(ship: Dictionary, flag: bool) -> void:
+	route(ship).wait_load = flag
+
+
+func set_wait_at_unload(ship: Dictionary, flag: bool) -> void:
+	route(ship).wait_unload = flag
+
+
+# --- sailing ------------------------------------------------------------------------------------
+
+func can_enable(ship: Dictionary) -> bool:
+	var seen := {}
+	for wp in route(ship).waypoints:
+		seen[int(wp.wh)] = true
+	return seen.size() > 1
+
+
+func enable(ship: Dictionary) -> bool:
+	if not can_enable(ship):
+		return false
+	var r := route(ship)
+	r.enabled = true
+	r.epoch = int(r.epoch) + 1
+	move_to_next(ship)
+	return true
+
+
+func disable(ship: Dictionary) -> void:
+	var r := route(ship)
+	r.enabled = false
+	r.epoch = int(r.epoch) + 1
+	sim.stop_ship(ship)
+
+
+## Stops the route's waiting and retries without disabling it (a flight takes over).
+func pause(ship: Dictionary) -> void:
+	if ship.get("route") != null:
+		ship.route.epoch = int(ship.route.epoch) + 1
+
+
+func next_destination(ship: Dictionary, advance: bool):
+	var r := route(ship)
+	if not r.enabled or r.waypoints.size() < 2:
+		return null
+	if advance:
+		r.current = posmod(int(r.current) + 1, r.waypoints.size())
+	return r.waypoints[int(r.current)]
+
+
+func _centre(w: Dictionary) -> Vector2:
+	return Vector2(w.origin) + Vector2(sim.size_of(w) - Vector2i.ONE) / 2.0
+
+
+## move_to_next_route_warehouse
+func move_to_next(ship: Dictionary, advance := true) -> void:
+	var wp = next_destination(ship, advance)
+	if wp == null:
+		return
+	var w = warehouse(wp)
+	if w == null:  # the warehouse is gone (shot down): the route cannot go on
+		disable(ship)
+		return
+	var epoch: int = ship.route.epoch
+	var c := _centre(w)
+	var radius := float(sim.ship_data(ship).radius)
+	if Vector2(sim.ship_cell(ship)).distance_to(c) <= radius and ship.seg == null:
+		on_reached(ship, epoch)
+		return
+	var goal := func(p: Vector2i) -> bool: return Vector2(p).distance_to(c) <= radius
+	if not sim.move_ship_to(ship, goal, on_reached.bind(ship, epoch)):
+		sim.add_call(func():
+			if _current(ship, epoch):
+				move_to_next(ship, false), BLOCKED_RETRY)
+
+
+func _current(ship: Dictionary, epoch: int) -> bool:
+	return not ship.get("removed", false) and ship.get("route") != null \
+			and bool(ship.route.enabled) and int(ship.route.epoch) == epoch
+
+
+## on_route_warehouse_reached: move the goods, wait if asked to, then sail on.
+func on_reached(ship: Dictionary, epoch: int) -> void:
+	if not _current(ship, epoch):
+		return
+	var r := route(ship)
+	var wp: Dictionary = r.waypoints[int(r.current)]
+	var w = warehouse(wp)
+	var st = sim.settlement_of(w) if w != null else null
+	if st == null:
+		disable(ship)
+		return
+	var list: Dictionary = wp.res
+	if r.transfer != null:
+		for res in r.transfer.keys():
+			# the decision about this good changed meanwhile: do not keep trying
+			var cur: int = int(r.transfer[res])
+			var stock: int = int(list.get(res, 0))
+			if cur == 0 or stock == 0 or (cur < 0) != (stock < 0):
+				r.transfer.erase(res)
+	var todo: Dictionary = r.transfer if r.transfer != null and not r.transfer.is_empty() else list
+	var status := _transfer(ship, st, todo, list)
+	if (not status.space and r.wait_unload) or (not status.goods and r.wait_load):
+		r.transfer = status.remaining
+		sim.add_call(on_reached.bind(ship, epoch), RETRY)
+	else:
+		r.transfer = null
+		move_to_next(ship)
+
+
+## _transfer_resources for the player's own settlement: {goods (the settlement had all
+## to load), space (it took all to unload), remaining}.
+func _transfer(ship: Dictionary, st: Dictionary, todo: Dictionary, list: Dictionary) -> Dictionary:
+	var status := {"goods": true, "space": true, "remaining": todo.duplicate()}
+	var keys: Array = todo.keys()
+	keys.sort_custom(func(a, b): return int(a) < int(b))
+	for res in keys:
+		var amount: int = int(todo[res])
+		if amount == 0:
+			continue
+		var wanted: int = int(list.get(res, 0))
+		if amount > 0:  # load from the settlement onto the ship
+			amount = mini(amount, int(st.inventory.get(res, 0)))
+			# goods still on board count: load only up to the route's amount
+			if int(ship.inv.get(res, 0)) + amount > wanted:
+				amount = maxi(0, wanted - int(ship.inv.get(res, 0)))
+			var moved: int = sim.transfer_with(ship, st, res, -amount) if amount > 0 else 0
+			if moved < int(status.remaining[res]) and _ship_free_for(ship, res) > 0 \
+					and int(ship.inv.get(res, 0)) < wanted:
+				status.goods = false
+			status.remaining[res] = int(status.remaining[res]) - moved
+		else:  # unload from the ship into the settlement
+			amount = mini(-amount, int(ship.inv.get(res, 0)))
+			amount = mini(amount, int(st.limit) - int(st.inventory.get(res, 0)))
+			var moved: int = sim.transfer_with(ship, st, res, amount) if amount > 0 else 0
+			if moved < -int(status.remaining[res]) and int(ship.inv.get(res, 0)) > 0:
+				status.space = false
+			status.remaining[res] = int(status.remaining[res]) + moved
+	return status
+
+
+## Inventory.get_free_space_for on a ship: its slot of that good, or a free slot.
+func _ship_free_for(ship: Dictionary, res: String) -> int:
+	var limit: int = int(sim.ship_data(ship).limit)
+	if int(ship.inv.get(res, 0)) > 0:
+		return limit - int(ship.inv[res])
+	var used: int = ship.inv.keys().filter(func(k): return int(ship.inv[k]) > 0).size()
+	return limit if used < int(sim.ship_data(ship).slots) else 0
+
+
+## Ship.get_status with a route: "Trade route: going to / waiting at <settlement>".
+func status_text(ship: Dictionary) -> String:
+	var r := route(ship)
+	var wp = r.waypoints[int(r.current)] if int(r.current) >= 0 and int(r.current) < r.waypoints.size() else null
+	var w = warehouse(wp) if wp != null else null
+	var st = sim.settlement_of(w) if w != null else null
+	var where: String = st.name if st != null else "?"
+	if ship.get("action", "") == "move":
+		return "Trade route: going to %s" % where
+	return "Trade route: waiting at %s" % where
+
+
+# --- saving (TradeRoute.save / load) ---------------------------------------------------------
+
+func save_route(ship: Dictionary):
+	if ship.get("route") == null:
+		return null
+	var r: Dictionary = ship.route
+	return {"waypoints": r.waypoints, "current": r.current, "enabled": r.enabled,
+		"wait_load": r.wait_load, "wait_unload": r.wait_unload, "transfer": r.transfer}
+
+
+## After the ships and buildings are there; fleeing: the flight takes the route up again.
+func load_route(ship: Dictionary, d) -> void:
+	if d == null:
+		return
+	var r := route(ship)
+	r.waypoints = []
+	for wp in d.waypoints:
+		var res := {}
+		for k in wp.res:
+			res[str(k)] = int(wp.res[k])
+		r.waypoints.append({"wh": int(wp.wh), "res": res})
+	r.current = int(d.current)
+	r.wait_load = bool(d.wait_load)
+	r.wait_unload = bool(d.wait_unload)
+	r.transfer = null
+	if d.transfer != null:
+		r.transfer = {}
+		for k in d.transfer:
+			r.transfer[str(k)] = int(d.transfer[k])
+	var on: bool = bool(d.enabled)
+	var flight = ship.get("flight")
+	if on and flight != null and str(flight.get("resume_kind", "")) == "route":
+		r.enabled = true  # Ship._end_flight takes it up again
+	elif on and r.transfer != null:
+		r.enabled = true  # waiting at a warehouse: try the transfer again
+		r.epoch = int(r.epoch) + 1
+		sim.add_call(on_reached.bind(ship, int(r.epoch)), RETRY)
+	elif on:
+		r.current = int(r.current) - 1
+		enable(ship)

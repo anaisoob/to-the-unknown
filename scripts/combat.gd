@@ -213,6 +213,8 @@ func user_attack(ship: Dictionary, target: Dictionary) -> void:
 ## The player orders a move (FightingShip.go): the attack ends.
 func user_move(ship: Dictionary, cell: Vector2i) -> bool:
 	_end_flight(ship, false)  # Ship.go: the player knows better
+	if sim.routes.enabled(ship):
+		sim.routes.disable(ship)  # direct commands overwrite automated ones
 	if is_warship(ship):
 		stop_attack(ship)
 		ship.stance_state = "user_move"
@@ -954,6 +956,12 @@ func under_fire(ship: Dictionary) -> void:
 	var resume = ship.target if moving else sim.ship_cell(ship)
 	ship.flight = {"resume": resume, "back": not moving, "shot": sim.tick,
 		"id": int(ship.get("flight_id", 0)) + 1}
+	if sim.routes.enabled(ship):
+		# the route goes on from where it was after the flight (its waiting and retries stop)
+		ship.flight.resume = null
+		ship.flight.back = false
+		ship.flight.resume_kind = "route"
+		sim.routes.pause(ship)
 	ship.flight_id = ship.flight.id
 	_flee(ship)
 	_schedule_flight_check(ship)
@@ -1017,6 +1025,12 @@ func _flight_check(ship: Dictionary) -> void:
 
 func _way_back_is_safe(ship: Dictionary) -> bool:
 	var resume = ship.flight.resume
+	if ship.flight.get("resume_kind", "") == "route":
+		var wp = sim.routes.next_destination(ship, false)
+		var w = sim.routes.warehouse(wp) if wp != null else null
+		if w == null:
+			return true
+		resume = Vector2i(Vector2(w.origin) + Vector2(sim.size_of(w) - Vector2i.ONE) / 2.0)
 	if resume == null:
 		return true
 	var t := Vector2(resume)
@@ -1029,6 +1043,10 @@ func _way_back_is_safe(ship: Dictionary) -> bool:
 func _end_flight(ship: Dictionary, resume: bool) -> void:
 	var flight = ship.get("flight")
 	ship.flight = null
+	if resume and flight != null and flight.get("resume_kind", "") == "route":
+		if sim.routes.enabled(ship):
+			sim.routes.move_to_next(ship, false)
+		return
 	if not resume or flight == null or flight.resume == null:
 		return
 	# our change: a damaged ship that had no orders sails to the nearest own warehouse,
@@ -1072,7 +1090,7 @@ func save_ship(ship: Dictionary) -> Dictionary:
 	if ship.get("flight") != null:  # table ship_flight
 		var r = ship.flight.resume
 		d.flight = {"shot_ago": sim.tick - int(ship.flight.shot), "resume": null if r == null else [r.x, r.y],
-			"back": ship.flight.get("back", false)}
+			"back": ship.flight.get("back", false), "resume_kind": ship.flight.get("resume_kind", "")}
 	return d
 
 
@@ -1095,7 +1113,7 @@ func load_ship(ship: Dictionary, d: Dictionary) -> void:
 		ship.flight_id = int(ship.get("flight_id", 0)) + 1
 		ship.flight = {"shot": sim.tick - int(d.flight.shot_ago), "id": ship.flight_id,
 			"resume": null if r == null else Vector2i(int(r[0]), int(r[1])),
-			"back": bool(d.flight.get("back", false))}
+			"back": bool(d.flight.get("back", false)), "resume_kind": str(d.flight.get("resume_kind", ""))}
 		_schedule_flight_check(ship)
 
 
