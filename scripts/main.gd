@@ -155,6 +155,9 @@ func _ready() -> void:
 	sim.combat.impact.connect(func(p, hit): combatfx.impact(p, hit))
 	sim.combat.damaged.connect(ships.on_damaged)
 	sim.combat.sunk.connect(ships.on_sunk)
+	sim.combat.shot_down.connect(_on_shot_down)
+	sim.combat.building_hit.connect(func(b): b.bar_until = Time.get_ticks_msec() + ships.HEALTH_DISPLAY_MS)
+	sim.combat.battery_fired.connect(func(b, dest): combatfx.battery(b, dest))
 	sim.message.connect(ui.add_message)
 	sim.player_level_changed.connect(_on_player_level)
 	sim.sea = func(p): return sea_cells.has(p)
@@ -375,7 +378,7 @@ func _middle(kind: String, origin: Vector2i, rot := 45) -> Vector2:
 
 
 static func _buildable_upon(o) -> bool:
-	return o != null and o.kind in ["tree", "ambient", "ruin"]
+	return o != null and o.kind in ["tree", "ambient", "ruin", "rubble"]
 
 
 func _coast(cell: Vector2i) -> bool:
@@ -682,6 +685,38 @@ func _on_player_level(level: int) -> void:
 			if animated.has(o.id) or d.sets[o.set]["45"].frames.size() > 1:
 				animated[o.id] = o
 			_update_sprite(o)
+
+
+## BasicBuilding._replace_by_rubble: cannon balls took its last health. It goes (dust,
+## see CombatEffects.collapse), and on each of its tiles of the settlement rubble lies
+## for Rubble.LIFETIME (a mine gives its deposit back instead).
+const RUBBLE_LIFETIME := 5 * 60
+var rubble: Array = []  # rubble objects, each with its vanish_at tick
+
+
+func _on_shot_down(b: Dictionary) -> void:
+	combatfx.collapse(b)
+	var cells := _footprint(b.kind, b.origin, b.rot)
+	_tear_down(b)
+	if not world.buildings[b.kind].get("leaves_rubble", true):
+		return
+	cells.sort()
+	for c in cells:
+		if occupied.has(c) or not sim.area.has(c):
+			continue  # the land went with the building (a storage tent's range held it)
+		var r := _add_object("rubble", "", c, 45)
+		r.vanish_at = sim.tick + RUBBLE_LIFETIME * 16
+		rubble.append(r)
+
+
+## Rubble goes after its lifetime.
+func _clear_rubble() -> void:
+	for r in rubble.duplicate():
+		if r.get("removed_view", false) or not objects.has(r):
+			sim.erase_same(rubble, r)
+		elif sim.tick >= int(r.vanish_at):
+			sim.erase_same(rubble, r)
+			_remove_object(r)
 
 
 func _on_settler_ruined(b: Dictionary) -> void:
@@ -1280,6 +1315,8 @@ func _run_ticks(delta: float) -> void:
 	_update_units()
 	ships.update_ships()
 	combatfx.update(delta, tick_rate / 16.0)
+	if not rubble.is_empty():
+		_clear_rubble()
 	_anim_timer += delta
 	if _anim_timer > 0.5:
 		_anim_timer = 0.0
@@ -1428,25 +1465,30 @@ func _update_hover() -> void:
 	preview.queue_redraw()
 
 
+## A building goes (torn down or shot down): a mine gives its deposit back.
+func _tear_down(o: Dictionary) -> void:
+	_remove_object(o)
+	var mine_for = world.buildings.get(o.kind, {}).get("mine_for")
+	if mine_for != null:  # Mine.remove: the deposit comes back with what is left
+		var dep := _add_object(mine_for, "", o.origin, o.rot)
+		sim.add_building(dep)
+		for r in world.buildings[mine_for].deposit:
+			dep.inv[r] = int(o.inv.get(r, 0))
+	if world.buildings.has(o.kind) and world.buildings[o.kind].path:
+		for c in _footprint(o.kind, o.origin, o.rot):
+			for e in ROAD_OFFSETS:
+				_recalc_road(c + e[1])
+	area_layer.queue_redraw()
+	fields.queue_redraw()
+
+
 ## UH tear tool: buildings, nature and trails go; the warehouse stays. No refund.
 func _demolish(p: Vector2i) -> void:
 	var o = occupied.get(p)
 	if o != null and o.kind == "warehouse":  # TearingTool: the settlement needs it
 		ui.add_message("WAREHOUSE_NOT_TEARABLE", o.origin)
 	if _demolishable(o):
-		_remove_object(o)
-		var mine_for = world.buildings.get(o.kind, {}).get("mine_for")
-		if mine_for != null:  # Mine.remove: the deposit comes back with what is left
-			var dep := _add_object(mine_for, "", o.origin, o.rot)
-			sim.add_building(dep)
-			for r in world.buildings[mine_for].deposit:
-				dep.inv[r] = int(o.inv.get(r, 0))
-		if world.buildings.has(o.kind) and world.buildings[o.kind].path:
-			for c in _footprint(o.kind, o.origin, o.rot):
-				for e in ROAD_OFFSETS:
-					_recalc_road(c + e[1])
-		area_layer.queue_redraw()
-		fields.queue_redraw()
+		_tear_down(o)
 	elif roads.has(p):
 		roads.erase(p)
 		sim.paths_changed()

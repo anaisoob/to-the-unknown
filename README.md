@@ -84,6 +84,16 @@ that lies away from the attacker, else 25 tiles straight away; 30 s after the la
 with no enemy warship near or on its way, it sails on where it was going (a move order
 ends the flight). The huker is faster than a warship, so it gets away.
 
+Shore defence (battery.py, building.py): the warehouse has two cannons of its own that
+fire at enemy warships within 12 tiles (silent below 30 % of its health, until mended);
+the pirate's balls damage the player's buildings where they fall (not fields, trees,
+roads, ruins or the main square); a hit building mends itself (1 % every 2 s, 15 s after
+the last hit), the warehouse never goes below 1 health; a building without health left is
+shot down: dust, and rubble on its tiles for 5 minutes (anything may be built on it); a
+shot-down mine gives its deposit back. Messages: enemy ships firing at the settlement, a
+building shot down, the warehouse silenced. Test: `--nopirate --shiptest --combat=shore`
+(`:SECONDS:down` also shoots the storage tent down).
+
 Check the simulation without a window: `godot --path . -- --autotest=300` builds a
 lumberjack, a main square with four tents and a fisherman next to the warehouse, connects
 them by trails, runs 300 game seconds and prints the stock every minute.

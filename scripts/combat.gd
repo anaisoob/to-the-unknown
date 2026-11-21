@@ -11,6 +11,9 @@ signal impact(position: Vector2, hit)                           # a ball fell (h
 signal damaged(ship: Dictionary)                                # health changed (bar)
 signal sunk(ship: Dictionary)                                   # destroyed: it goes under
 signal pirate_added(ship: Dictionary)
+signal building_hit(b: Dictionary)                              # health bar for a while
+signal shot_down(b: Dictionary)                                 # the view puts rubble there
+signal battery_fired(b: Dictionary, dest: Vector2)              # smoke on the warehouse
 
 const TPS := 16                    # GAME_SPEED.TICKS_PER_SECOND
 const CANNON := "40"               # WEAPONS.CANNON = RES.CANNON
@@ -38,6 +41,14 @@ const FLEE_SAFE := 25
 const FLEE_WAREHOUSE_RANGE := 40
 const FLEE_LOOKOUT := 20           # FleeStance.lookout_distance
 const STANCE_NAMES := ["aggressive", "hold_ground", "none", "flee"]  # stancewidget.xml order
+# buildings (building.py, battery.py)
+const BUILDING_REPAIR_INTERVAL := 2
+const BUILDING_REPAIR_SHARE := 0.01
+const BUILDING_REPAIR_AFTER := 15
+const SHELLING_MESSAGE_INTERVAL := 60
+const BATTERY_CANNONS := 2
+const BATTERY_RANGE := 12
+const SILENT_BELOW := 0.3
 # stances (stancecomponent.py): [stance_radius, move_range]
 const STANCES := {"hold_ground": [5, 15], "aggressive": [15, 25]}
 
@@ -49,6 +60,7 @@ var rng := RandomNumberGenerator.new()  # where the balls fall (own stream)
 var pirates: Array = []                 # the pirate's ships
 var balls: Array = []                   # balls in the air: {"at", "dest", "damage", "weapon", "owner", "id"}
 var next_ball := 0
+var last_shelling_message = null       # Settlement._last_shelling_message (one settlement)
 
 
 func _init(simulation, seed: int) -> void:
@@ -394,8 +406,17 @@ func fire_all_weapons(ship: Dictionary, dest: Vector2) -> int:
 ## Weapon.fire: the ball falls somewhere around the point aimed at.
 func _fire(ship: Dictionary, i: int, dest: Vector2) -> bool:
 	var w: Dictionary = sim.world.weapons[CANNON]
-	var distance := py_round(pos(ship).distance_to(dest))
-	if distance < int(w.min_range) or distance > int(w.max_range):
+	if not _launch(pos(ship), dest, int(w.min_range), int(w.max_range), ship.owner):
+		return false
+	ship.weapons[i] = sim.tick + int(TPS * float(w.cooldown))
+	return true
+
+
+## Weapon.fire from origin: in range, the ball flies and falls somewhere around dest.
+func _launch(origin: Vector2, dest: Vector2, lo: int, hi: int, owner: String) -> bool:
+	var w: Dictionary = sim.world.weapons[CANNON]
+	var distance := py_round(origin.distance_to(dest))
+	if distance < lo or distance > hi:
 		return false
 	if w.type == "ranged":
 		var radius := SPREAD * distance * sqrt(rng.randf())
@@ -404,10 +425,9 @@ func _fire(ship: Dictionary, i: int, dest: Vector2) -> bool:
 	var ticks := int(TPS * distance / float(w.speed))
 	next_ball += 1
 	var ball := {"id": next_ball, "at": sim.tick + maxi(ticks, 1), "dest": dest,
-		"damage": float(w.damage), "owner": ship.owner}
+		"damage": float(w.damage), "owner": owner}
 	balls.append(ball)
 	_schedule_ball(ball)
-	ship.weapons[i] = sim.tick + int(TPS * float(w.cooldown))
 	return true
 
 
@@ -439,19 +459,181 @@ func _act_attack(ship: Dictionary, dest: Vector2) -> void:
 
 ## Weapon.on_impact: the unit nearest to where the ball fell takes the whole damage, the
 ## others within the attack radius SPLASH_SHARE of it; ships near it are shot at.
-func on_impact(at: Vector2, damage: float, _owner: String) -> void:
+func on_impact(at: Vector2, damage: float, owner: String) -> void:
 	var radius := float(sim.world.weapons[CANNON].radius)
 	var units := health_instances(at, radius)
+	units.append_array(_buildings_hit(at, radius, owner))
 	units.sort_custom(func(a, b):
-		var da := pos(a).distance_to(at)
-		var db := pos(b).distance_to(at)
+		var da := _distance_to(a, at)
+		var db := _distance_to(b, at)
 		return da < db or (da == db and int(a.id) < int(b.id)))
 	impact.emit(at, units[0] if not units.is_empty() else null)
 	for i in units.size():
-		deal_damage(units[i], damage * (1.0 if i == 0 else SPLASH_SHARE))
+		if units[i].has("ticks"):
+			deal_damage(units[i], damage * (1.0 if i == 0 else SPLASH_SHARE))
+		else:
+			damage_building(units[i], damage * (1.0 if i == 0 else SPLASH_SHARE))
 	for ship in all_ships():  # ships hit, or near where it fell, may flee
 		if not ship.get("removed", false) and pos(ship).distance_to(at) <= NEAR_MISS:
 			under_fire(ship)
+
+
+## A ship's or a building's distance to a point (Rect.distance: 0 inside it).
+func _distance_to(u: Dictionary, at: Vector2) -> float:
+	if u.has("ticks"):
+		return pos(u).distance_to(at)
+	var s: Vector2i = sim.size_of(u)
+	var dx := maxf(maxf(u.origin.x - at.x, 0.0), at.x - (u.origin.x + s.x - 1))
+	var dy := maxf(maxf(u.origin.y - at.y, 0.0), at.y - (u.origin.y + s.y - 1))
+	return sqrt(dx * dx + dy * dy)
+
+
+## BasicBuilding.takes_cannon_fire: not nature, roads, ruins and squares, only with health.
+func takes_cannon_fire(b: Dictionary) -> bool:
+	var d: Dictionary = sim.data(b)
+	return d.get("shootable", false) and not d.get("walkable", false) and d.get("maxhealth") != null \
+			and not b.get("removed", false)
+
+
+## Weapon._buildings_hit: within radius of where the ball fell, of players at war with the
+## shooter (the player's buildings for the pirate's balls).
+func _buildings_hit(at: Vector2, radius: float, owner: String) -> Array:
+	if not enemies(owner, "player"):
+		return []
+	var out := []
+	for b in sim.buildings:
+		if not takes_cannon_fire(b):
+			continue
+		for c in sim.cells_of(b):
+			if Vector2(c).distance_to(at) <= radius:
+				out.append(b)
+				break
+	out.sort_custom(func(a, b): return int(a.id) < int(b.id))
+	return out
+
+
+func building_health_share(b: Dictionary) -> float:
+	var m = sim.data(b).get("maxhealth")
+	return 1.0 if m == null else float(b.get("health", m)) / float(m)
+
+
+## HealthComponent.deal_damage on a building: never below the floor (the warehouse).
+func damage_building(b: Dictionary, damage: float) -> void:
+	if b.get("removed", false) or b.get("shot_down", false):
+		return
+	var max_health := float(sim.data(b).maxhealth)
+	var floor_health := float(sim.data(b).get("health_floor", 0))
+	b.health = maxf(float(b.get("health", max_health)) - damage, floor_health)
+	b.last_hit = sim.tick
+	if b.health <= 0:
+		_shot_down(b)
+		return
+	_tell_owner(b, "BUILDING_SHELLED")
+	building_hit.emit(b)
+	if not b.get("repairing", false):
+		b.repairing = true
+		sim.add_call(func(): _building_repair_tick(b), TPS * BUILDING_REPAIR_INTERVAL)
+
+
+## A damaged building in a loaded game: it counts as just hit and mends afterwards.
+func resume_repairs(b: Dictionary) -> void:
+	b.last_hit = sim.tick
+	b.repairing = true
+	sim.add_call(func(): _building_repair_tick(b), TPS * BUILDING_REPAIR_INTERVAL)
+
+
+func _building_repair_tick(b: Dictionary) -> void:
+	if b.get("removed", false):
+		return
+	var max_health := float(sim.data(b).maxhealth)
+	if float(b.health) >= max_health:
+		b.repairing = false
+		return
+	sim.add_call(func(): _building_repair_tick(b), TPS * BUILDING_REPAIR_INTERVAL)
+	if sim.tick - int(b.get("last_hit", -100000)) < TPS * BUILDING_REPAIR_AFTER:
+		return  # still under fire
+	b.health = minf(max_health, float(b.health) + max_health * BUILDING_REPAIR_SHARE)
+	building_hit.emit(b)
+
+
+## BasicBuilding.shot_down: the building goes, rubble lies where it stood (the view).
+func _shot_down(b: Dictionary) -> void:
+	b.shot_down = true
+	_tell_owner(b, "BUILDING_SHOT_DOWN", true)
+	sim.add_call(func():
+		if not b.get("removed", false):
+			shot_down.emit(b), 1)
+
+
+## BasicBuilding._tell_owner: hits once per SHELLING_MESSAGE_INTERVAL seconds.
+func _tell_owner(b: Dictionary, id: String, force := false) -> void:
+	if not force and last_shelling_message != null and sim.tick - int(last_shelling_message) < TPS * SHELLING_MESSAGE_INTERVAL:
+		return
+	last_shelling_message = sim.tick
+	sim.message.emit(id, b.origin, {"settlement": sim.settlement_name})
+
+
+# --- the warehouse's cannons (battery.py) -------------------------------------------------
+
+## Battery.init_battery: two cannons (0..RANGE tiles), a look every second.
+func init_battery(b: Dictionary) -> void:
+	b.battery = [0, 0]
+	b.battery_was_silent = building_health_share(b) < SILENT_BELOW
+	_battery_loop(b)
+
+
+func _battery_loop(b: Dictionary) -> void:
+	sim.add_call(func():
+		if not b.get("removed", false):
+			_battery_tick(b)
+			_battery_loop(b), TPS)
+
+
+func _battery_center(b: Dictionary) -> Vector2:
+	var s: Vector2i = sim.size_of(b)
+	return Vector2(b.origin.x + (s.x - 1) / 2, b.origin.y + (s.y - 1) / 2)
+
+
+func _is_battery_target(ship: Dictionary) -> bool:
+	return is_warship(ship) and ship.has("health") and enemies("player", ship.owner) and not ship.get("removed", false)
+
+
+func _battery_tick(b: Dictionary) -> void:
+	var silent := building_health_share(b) < SILENT_BELOW
+	if silent and not b.battery_was_silent:
+		_tell_owner(b, "WAREHOUSE_SILENCED", true)
+	b.battery_was_silent = silent
+	if silent:
+		b.erase("battery_target")
+		return
+	var ready := []
+	for i in b.battery.size():
+		if int(b.battery[i]) <= sim.tick:
+			ready.append(i)
+	if ready.is_empty():
+		return
+	var centre := _battery_center(b)
+	var target = null
+	var tid := int(b.get("battery_target", -1))
+	for s in all_ships():
+		if int(s.id) == tid:
+			target = s
+	if target == null or pos(target).distance_to(centre) > BATTERY_RANGE or not _is_battery_target(target):
+		target = null
+		for s in all_ships():
+			if _is_battery_target(s) and pos(s).distance_to(centre) <= BATTERY_RANGE and (target == null
+					or pos(s).distance_to(centre) < pos(target).distance_to(centre)
+					or (pos(s).distance_to(centre) == pos(target).distance_to(centre) and int(s.id) < int(target.id))):
+				target = s
+		b.battery_target = int(target.id) if target != null else -1
+	if target == null:
+		return
+	var dest := pos(target)
+	var cooldown := int(TPS * float(sim.world.weapons[CANNON].cooldown))
+	for i in ready:
+		if _launch(centre, dest, 0, BATTERY_RANGE, "player"):
+			b.battery[i] = sim.tick + cooldown
+	battery_fired.emit(b, dest)
 
 
 ## HealthComponent.deal_damage

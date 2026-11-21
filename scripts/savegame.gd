@@ -81,6 +81,8 @@ func save_game(path: String, message := "QUICKSAVE") -> bool:
 			"rot": o.rot, "look": o.get("look", 0)}
 		if o.has("lines"):
 			entry.sim = main.sim.save_building(o)
+		if o.has("vanish_at"):  # rubble (Rubble.save: its remaining ticks)
+			entry.vanish_at = o.vanish_at
 		objs.append(entry)
 	var data := {
 		"version": SAVE_VERSION, "map": main.world.map, "sim": main.sim.save_state(), "objects": objs,
@@ -108,6 +110,9 @@ func load_game(path: String) -> void:
 		var o := main._add_object(e.kind, e.set, Vector2i(int(e.origin[0]), int(e.origin[1])), int(e.rot), int(e.id))
 		o.look = int(e.get("look", 0))
 		by_id[o.id] = o
+		if e.has("vanish_at"):
+			o.vanish_at = int(e.vanish_at)
+			main.rubble.append(o)
 		if e.has("sim"):
 			main.sim.restore_building(o, e.sim)
 	for r in d.roads:

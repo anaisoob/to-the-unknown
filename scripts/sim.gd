@@ -328,6 +328,10 @@ func add_building(b: Dictionary, grown := false, start_inv := {}) -> void:
 		for line in data(b).productions:
 			for r in line.produces:
 				b.inv[r] = int(line.produces[r])
+	if data(b).get("maxhealth") != null:
+		b.health = float(data(b).maxhealth)
+	if b.kind == "warehouse":
+		combat.init_battery(b)
 	if data(b).settler:
 		_init_settler(b)
 	_check_production(b)
@@ -1371,7 +1375,7 @@ static func _p(a: Array) -> Vector2i:
 	return Vector2i(int(a[0]), int(a[1]))
 
 
-const BUILDING_FIELDS := ["inv", "level", "inhabitants", "last_tax", "extra", "upgrading",
+const BUILDING_FIELDS := ["health", "inv", "level", "inhabitants", "last_tax", "extra", "upgrading",
 	"upgrade_at", "next_month", "connected", "queue", "ship_job", "next_job"]
 
 
@@ -1444,6 +1448,12 @@ func restore_building(b: Dictionary, d: Dictionary) -> void:
 	b.incoming = []
 	b.lines = []
 	b.built_at = tick  # the statistics start again: no low-productivity icon at once
+	if data(b).get("maxhealth") != null:
+		b.health = float(b.get("health", data(b).maxhealth))
+		if b.health < float(data(b).maxhealth):  # HealthComponent.load: counts as just hit
+			combat.resume_repairs(b)
+	if b.kind == "warehouse":
+		combat.init_battery(b)
 	_rebuild_lines(b)
 	for i in mini(b.lines.size(), d.lines.size()):
 		var p: Dictionary = b.lines[i]

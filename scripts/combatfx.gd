@@ -60,11 +60,42 @@ func broadside(ship: Dictionary, dest: Vector2) -> void:
 		show("smoke", at + d + Vector2(-d.y, d.x) * (along + j))
 
 
+## The warehouse's cannons fired: smoke on its side that faces dest (CombatEffects.battery).
+func battery(b: Dictionary, dest: Vector2) -> void:
+	var s: Vector2i = main.sim.size_of(b)
+	var centre := Vector2(b.origin) + Vector2(s - Vector2i.ONE) / 2.0
+	if not near_view(centre):
+		return
+	var d := (dest - centre).normalized()
+	var edge := maxf(s.x, s.y) / 2.0
+	for along in [-0.6, 0.6]:
+		var j := rng.randf_range(-0.15, 0.15)
+		show("smoke", centre + d * edge + Vector2(-d.y, d.x) * (along + j))
+
+
+## A building was shot down: dust where it stood (more clouds for a big one), in real time.
+func collapse(b: Dictionary) -> void:
+	var s: Vector2i = main.sim.size_of(b)
+	var centre := Vector2(b.origin) + Vector2(s - Vector2i.ONE) / 2.0
+	if not near_view(centre):
+		return
+	show("collapse", centre, true)
+	if maxi(s.x, s.y) > 2:
+		for o in [Vector2(-0.8, 0), Vector2(0.8, 0), Vector2(0, -0.8), Vector2(0, 0.8)]:
+			show("collapse", centre + o, true)
+
+
 ## A ball fell at p; hit: the ship that took its whole damage, or null.
 func impact(p: Vector2, hit) -> void:
 	if not near_view(p):
 		return
-	if hit != null and main.ships.ship_position(hit).distance_to(p) <= HIT_DISTANCE:
+	if hit != null and not hit.has("ticks") and main.sim.combat._distance_to(hit, p) <= HIT_DISTANCE:
+		# a building: the side hit, drawn slightly inward onto the visible wall
+		var s: Vector2i = main.sim.size_of(hit)
+		var c := Vector2(hit.origin) + Vector2(s - Vector2i.ONE) / 2.0
+		var q := Vector2(clampf(p.x, hit.origin.x, hit.origin.x + s.x - 1), clampf(p.y, hit.origin.y, hit.origin.y + s.y - 1))
+		show("building_hit", (q + c) / 2.0)
+	elif hit != null and hit.has("ticks") and main.ships.ship_position(hit).distance_to(p) <= HIT_DISTANCE:
 		show("hit", main.ships.ship_position(hit) + Vector2(rng.randf_range(-0.4, 0.4), rng.randf_range(-0.4, 0.4)))
 	elif not main.sea_cells.has(Vector2i(roundi(p.x), roundi(p.y))) and main.ground.has(Vector2i(roundi(p.x), roundi(p.y))):
 		show("ground_hit", p)  # earth, not a column of water

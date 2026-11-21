@@ -123,6 +123,20 @@ func on_damaged(ship: Dictionary) -> void:
 
 func draw_health() -> void:
 	var now := Time.get_ticks_msec()
+	# buildings (BasicBuilding.health_bar_shown): selected and damaged, or hit lately
+	for b in main.sim.buildings:
+		if not b.has("health") or not b.has("sprite"):
+			continue
+		var max_health := float(main.world.buildings[b.kind].maxhealth)
+		var selected: bool = main.selected != null and is_same(main.selected, b)
+		if not ((selected and float(b.health) < max_health) or int(b.get("bar_until", 0)) > now):
+			continue
+		var share := clampf(float(b.health) / max_health, 0.0, 1.0)
+		var ys: Dictionary = main.world.buildings[b.kind].get("bar_y", {})
+		var at: Vector2 = b.sprite.position + Vector2(-25, float(ys.get(b.set, -60)) - 5)
+		main.bar_layer.draw_rect(Rect2(at, Vector2(50 * share, 5)), Color(0, 1, 0))
+		if share < 1.0:
+			main.bar_layer.draw_rect(Rect2(at + Vector2(50 * share, 0), Vector2(50 * (1 - share), 5)), Color(1, 0, 0))
 	for entry in ship_sprites.values():
 		var ship: Dictionary = entry[0]
 		if not ship.has("health"):

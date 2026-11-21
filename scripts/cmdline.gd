@@ -749,9 +749,25 @@ func combat_test(spec: String) -> void:
 		pirate = c.pirates[0] if not c.pirates.is_empty() else {}
 	if kind == "duel":
 		frigate = main.sim.add_ship(sea_near(huker.cell, 3), {}, -1, {}, "FRIGATE")
+	if kind == "shore":  # after --shiptest: a pirate ship off the warehouse shoots at the huker
+		var wh = main.sim.warehouse()
+		var tent_at = nearest_spot("storagetent", wh.origin, 3)
+		if tent_at != null:
+			main._place("storagetent", tent_at)
+			print("storage tent at ", tent_at)
+		pirate = c.add_pirate(sea_near(wh.origin + Vector2i(1, 1), 8))
+		c.attack(pirate, huker)
+		if tent_at != null and parts.size() > 2 and parts[2] == "down":  # :down: balls on the tent
+			var tent: Dictionary = main.occupied[tent_at]
+			for i in 6:
+				c.on_impact(Vector2(tent.origin) + Vector2(0.5, 0.5), 200.0, "pirate")
+			print("tent health ", tent.get("health"), " shot down ", tent.get("shot_down", false))
+			main.sim.step()
+			main.sim.step()
+			print("rubble ", main.rubble.map(func(r): return r.origin), " tent removed ", tent.get("removed", false))
 	if kind == "far":  # out of the frigate's stance radius: only an order starts the attack
 		frigate = main.sim.add_ship(sea_near(huker.cell, 3), {}, -1, {}, "FRIGATE")
-	if kind != "watch":
+	if kind not in ["watch", "shore"]:
 		pirate = c.add_pirate(sea_near(huker.cell, 24 if kind == "far" else 14))
 	print("combat ", kind, ": huker ", huker.cell, " frigate ", frigate.cell if frigate != null else null,
 			" pirate ", pirate.get("cell"), " ", pirate.get("name"), " health ", pirate.get("health"))
@@ -763,6 +779,11 @@ func combat_test(spec: String) -> void:
 		main.sim.step()
 		if i % 80 == 79:
 			var line := "  t=%ds" % ((i + 1) / 16)
+			if kind == "shore":
+				for b in main.sim.buildings:
+					if b.has("health") and float(b.health) < float(main.world.buildings[b.kind].maxhealth):
+						line += "  %s %.0f" % [b.kind, float(b.health)]
+				line += "  rubble %d" % main.rubble.size()
 			for sh in [huker, frigate, pirate]:
 				if sh != null and not sh.is_empty():
 					line += "  %s %s %.1f%s" % [sh.unit, main.sim.ship_cell(sh), float(sh.get("health", 0)),

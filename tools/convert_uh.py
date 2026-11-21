@@ -81,6 +81,7 @@ BUILDINGS = {
 	'hopfield': 'fields/hopfield.yaml',
 	'brewery': 'brewery.yaml',
 	'ruin': 'ruinedtent.yaml',
+	'rubble': 'rubble.yaml',
 }
 # the storage tent is drawn with its HD re-render (see storagetent.yaml), not the old image
 SET_OVERRIDE = {'storagetent': 'as_storagetent_modern0'}
@@ -110,7 +111,8 @@ MESSAGES = ('NEW_WORLD', 'SETTLER_LEVEL_UP', 'SETTLERS_MOVED_OUT', 'NO_MAIN_SQUA
             'MAX_TIER_REACHED', 'QUICKSAVE', 'NEED_MORE_RES', 'MOVE_INVALID_LOCATION',
             'FIELD_NEEDS_FARM', 'MINE_EMPTY', 'WAREHOUSE_NOT_TEARABLE', 'DRAG_ROADS_HINT',
             'AUTOSAVE', 'SAVED_GAME', 'NEW_SHIP', 'BUILDING_ON_FIRE',
-            'BUILDING_INFECTED_BY_BLACK_DEATH', 'SHIP_ATTACKED')
+            'BUILDING_INFECTED_BY_BLACK_DEATH', 'SHIP_ATTACKED', 'BUILDING_SHELLED',
+            'BUILDING_SHOT_DOWN', 'WAREHOUSE_SILENCED')
 TIERS = ('TIER.SAILORS', 'TIER.PIONEERS', 'TIER.SETTLERS', 'TIER.CITIZENS')  # ported so far (0..3)
 # nature objects: name -> (yaml file, action used on a new map)
 NATURE = {
@@ -209,6 +211,13 @@ def building_data(data, res, units, kinds=None):
 		# SelectableBuildingComponent: the range covers the sea too (signal fire)
 		'range_everywhere': not comp.get('SelectableComponent', {}).get('range_applies_only_on_island', True),
 		'inhabitants': data.get('inhabitants', 0),
+		# combat (HealthComponent, BasicBuilding.takes_cannon_fire, shot_down)
+		'maxhealth': (comp.get('HealthComponent') or {}).get('maxhealth'),
+		'shootable': not data['baseclass'].startswith('nature.') and data['baseclass'] != 'nature.Fish',
+		'walkable': data['baseclass'].startswith('nature.') or data['baseclass'] in (
+			'path.Road', 'storages.MainSquare', 'settler.SettlerRuin', 'rubble.Rubble'),
+		'health_floor': 1 if data['baseclass'] == 'storages.Warehouse' else 0,
+		'leaves_rubble': data['baseclass'] != 'production.Mine',
 		'name': display_name(data['name']),
 		'tooltip': display_name(data.get('tooltip_text')),  # build menu: "{building}: {description}"
 		# the tier that unlocks it (TIER.NATURE counts as sailors)
@@ -510,6 +519,24 @@ def main():
 			else:
 				b['level_weights'].append(b['level_weights'][-1])
 		all_sets = {k for level in b['level_weights'] for k in level}
+		# BasicBuilding._health_bar_y: just below the top of the image (HD: of what is drawn)
+		b['bar_y'] = {}
+		for set_id in all_sets:
+			acts = actionsets[set_id]
+			frames = acts.get('idle') or next(iter(acts.values()))
+			first = frames['45'] if '45' in frames else next(iter(frames.values()))
+			path = uh / min(first, key=lambda f: float(first[f][0]))
+			if not path.exists():
+				path = path.with_name(path.stem + HD_MARK + path.suffix)
+			scale = 0.5 if HD_MARK in path.name else 1.0
+			with Image.open(path) as image:
+				y = round(image.width * scale) // 4 - round(image.height * scale)
+				if scale == 1.0:
+					y += 12
+				else:
+					bounds = image.getchannel('A').point(lambda a: 255 if a > 32 else 0).getbbox()
+					y = y + round(bounds[1] * scale) - 4 if bounds else y + 12
+			b['bar_y'][set_id] = y
 		# idle, or work for the main square
 		b['sets'] = {s: anim_rotations(s, next(iter(actionsets[s]))) for s in all_sets}
 		# shown while producing (Producer._on_production_change), e.g. the sheep on a pasture
