@@ -524,6 +524,13 @@ def main():
 	(out / 'gui').mkdir(exist_ok=True)
 	shutil.copyfile(uh / f'content/gui/icons/widgets/cityinfo/settlement_{colors[0][0]}.png',
 	                out / 'gui/settlement_emblem.png')
+	# PlayerDataSelection: every colour (name, id, rgb) and its emblem
+	player_colors = []
+	(out / 'gui/emblems').mkdir(exist_ok=True)
+	for name, r, g, b in colors:
+		player_colors.append({'name': name, 'id': len(player_colors) + 1, 'rgb': [int(r) / 255, int(g) / 255, int(b) / 255]})
+		shutil.copyfile(uh / f'content/gui/icons/widgets/cityinfo/settlement_{name}.png',
+		                out / f'gui/emblems/settlement_{name}.png')
 
 	buildings = {}
 	kinds = {yaml.safe_load((objects / 'buildings' / f).read_text())['id']: name
@@ -811,7 +818,7 @@ def main():
 		'ship': ship, 'ship_units': ship_units, 'ship_names': ship_names, 'pirate_ship_names': pirate_ship_names,
 		'pirate_name': 'Captain Blackbeard',  # World._init: Pirate(..., "Captain Blackbeard")
 		'weapons': weapons, 'combatfx': combatfx, 'foam': foam, 'seagull': seagull,
-		'player_color': player_color, 'trader': trader,
+		'player_color': player_color, 'player_colors': player_colors, 'trader': trader,
 		'status': status, 'messages': messages, 'build_menu': build_menu, 'city_names': city_names,
 		'ship_build_distance': 5,  # BUILDINGS.BUILD.MAX_BUILDING_SHIP_DISTANCE
 		'start': {'gold': start_gold, 'ship': {str(k): v for k, v in start.items()}},

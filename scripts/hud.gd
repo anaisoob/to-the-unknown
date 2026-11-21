@@ -320,9 +320,12 @@ func _build_city() -> void:
 		image("cityinfo_fill.png", Vector2(x, 10), city)
 		x += 10
 	image("cityinfo_right.png", Vector2(x, 10), city)
-	var emblem := image("settlement_emblem.png", Vector2(2, -4), city)
+	# CityInfo owner_emblem: settlement_<colour>.png of the owner (only the player's for now)
+	var emblem_file := "emblems/settlement_%s.png" % main.player_color().name
+	var emblem := image(emblem_file if ResourceLoader.exists("res://gen/gui/" + emblem_file) \
+			else "settlement_emblem.png", Vector2(2, -4), city)
 	emblem.mouse_filter = Control.MOUSE_FILTER_PASS
-	emblem.tooltip_text = "Player"
+	emblem.tooltip_text = main.player_name
 	var people := image("inhabitants.png", Vector2(180, 4), city)
 	people.mouse_filter = Control.MOUSE_FILTER_PASS
 	people.tooltip_text = "Inhabitants"

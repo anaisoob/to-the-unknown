@@ -195,7 +195,7 @@ func _add_entry(w: Dictionary, resource_list: Dictionary) -> void:
 	nl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	nl.position = Vector2(0, 0)
 	c.add_child(nl)
-	var player: String = main.PLAYER_NAME
+	var player: String = main.player_name
 	if player.length() > PLAYER_CHARS:
 		player = player.substr(0, PLAYER_CHARS) + "..."
 	var pl := Dialogs.label(player, 16)

@@ -3,7 +3,8 @@ extends RefCounted
 ## free play page (FreeMapsWidget, sp_free_maps.xml): the maps (the development ones
 ## hidden), the recommended number of players, a preview of the map and the game settings
 ## (GameSettingsWidget, game_settings.xml), which are saved as soon as they change.
-## Scenarios, random maps, the player's name and colour and AI players are not ported yet.
+## Above them the player's name and colour (PlayerDataSelection, playerdataselection.xml).
+## Scenarios, random maps and AI players are not ported yet.
 
 const Dialogs := preload("res://scripts/dialogs.gd")
 const Settings := preload("res://scripts/settings.gd")
@@ -13,7 +14,9 @@ const ISLAND := Color8(137, 117, 87)                # Minimap.COLORS
 const WATER := Color8(198, 188, 165)
 # settings-template.xml
 const DEFAULTS := {"MapResourceDensity": 2.0, "MapSettingsFreeTraderEnabled": true,
-	"MapSettingsPirateEnabled": true, "MapSettingsDisastersEnabled": true}
+	"MapSettingsPirateEnabled": true, "MapSettingsDisastersEnabled": true,
+	"Nickname": "Unnamed Traveler", "ColorID": 1}
+const DEFAULT_NAME := "Unnamed Traveler"
 
 
 static func setting(name: String):
@@ -41,6 +44,8 @@ static func open(parent: Node, on_start: Callable) -> void:
 	var layer: CanvasLayer = m[0]
 	var box: VBoxContainer = m[1]
 	var maps := playable_maps()
+	var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://gen/world.json"))
+	var player := _player_data(box, world.get("player_colors", []))
 	box.add_child(Dialogs.label("Choose a map to play:", 20))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
@@ -102,8 +107,15 @@ static func open(parent: Node, on_start: Callable) -> void:
 		var picked := list.get_selected_items()
 		if picked.is_empty():
 			return
+		var name: String = player.name_field.text.strip_edges()
+		if name == "":  # SingleplayerMenu.act
+			Dialogs.confirm(parent, "Invalid player name", "You entered an invalid playername.", func(): pass)
+			return
+		save_setting("Nickname", name)  # PlayerDataSelection.save_settings
+		save_setting("ColorID", int(player.color[0]))
 		layer.queue_free()
 		on_start.call({"map": str(maps[picked[0]].name), "seed": randi() % 1000000000,
+			"player_name": name, "color_id": int(player.color[0]),
 			"density": DENSITY_STEPS[int(slider.value)], "trader": checks.trader.button_pressed,
 			"pirates": checks.pirates.button_pressed, "disasters": checks.disasters.button_pressed})
 	ok.pressed.connect(start)
@@ -139,3 +151,71 @@ static func preview_image(map_name: String) -> Image:
 			var p := Vector2i(int(c.x), int(c.y))  # python int(): towards zero
 			img.set_pixel(x, y, ISLAND if land.has(p) else WATER)
 	return img
+
+
+## PlayerDataSelection: "Player name:" and "Color:" (the chosen one large, the 14 colours
+## in rows of five). Returns {"name_field", "color": [id]}.
+static func _player_data(box: VBoxContainer, colors: Array) -> Dictionary:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	box.add_child(row)
+	var left := VBoxContainer.new()
+	row.add_child(left)
+	left.add_child(Dialogs.label("Player name:", 18))
+	var field := LineEdit.new()
+	field.text = str(setting("Nickname"))
+	field.custom_minimum_size = Vector2(240, 0)
+	field.max_length = 40
+	field.add_theme_font_override("font", Dialogs.font(Dialogs.TEXT_FONT))
+	field.add_theme_font_size_override("font_size", 18)
+	field.gui_input.connect(func(ev: InputEvent):  # a click clears the default name
+		if ev is InputEventMouseButton and ev.pressed and field.text == DEFAULT_NAME:
+			field.text = "")
+	left.add_child(field)
+	var right := VBoxContainer.new()
+	row.add_child(right)
+	right.add_child(Dialogs.label("Color:", 18))
+	var colours := HBoxContainer.new()
+	colours.add_theme_constant_override("separation", 12)
+	right.add_child(colours)
+	var chosen := Panel.new()  # selectedcolor
+	chosen.custom_minimum_size = Vector2(50, 50)
+	chosen.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	colours.add_child(chosen)
+	var grid := GridContainer.new()
+	grid.columns = 5
+	grid.add_theme_constant_override("h_separation", 4)
+	grid.add_theme_constant_override("v_separation", 4)
+	colours.add_child(grid)
+	var picked := [int(setting("ColorID"))]
+	var show := func(id: int):  # set_color (an unknown id becomes 1)
+		var c = null
+		for e in colors:
+			if int(e.id) == id:
+				c = e
+		if c == null:
+			c = colors[0] if not colors.is_empty() else {"id": 1, "rgb": [1.0, 0.04, 0.04]}
+		picked[0] = int(c.id)
+		var st := StyleBoxFlat.new()
+		st.bg_color = Color(c.rgb[0], c.rgb[1], c.rgb[2])
+		st.set_border_width_all(2)
+		st.border_color = Dialogs.TEXT_COLOR
+		chosen.add_theme_stylebox_override("panel", st)
+	for e in colors:
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(20, 20)
+		b.focus_mode = Control.FOCUS_NONE
+		b.tooltip_text = str(e.name)
+		var st := StyleBoxFlat.new()
+		st.bg_color = Color(e.rgb[0], e.rgb[1], e.rgb[2])
+		var hover := st.duplicate()
+		hover.set_border_width_all(2)
+		hover.border_color = Dialogs.TEXT_COLOR
+		for state in ["normal", "pressed", "focus"]:
+			b.add_theme_stylebox_override(state, st)
+		b.add_theme_stylebox_override("hover", hover)
+		var id: int = int(e.id)
+		b.pressed.connect(func(): show.call(id))
+		grid.add_child(b)
+	show.call(picked[0])
+	return {"name_field": field, "color": picked}

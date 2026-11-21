@@ -148,6 +148,7 @@ func _ready() -> void:
 	var args := cmd.cmdline()
 	_new_game_options(args)
 	_use_map(args)
+	_use_player(args)
 	if args.has("rot"):
 		view_rot = int(args.rot)
 
@@ -1072,6 +1073,9 @@ func _new_game_options(args: Dictionary) -> void:
 	next_game = {}
 	args.map = g.map
 	args.seed = str(g.seed)
+	if g.has("player_name"):
+		args.name = str(g.player_name)
+		args.color = str(g.color_id)
 	args.density = str(g.density)
 	for e in [["trader", "notrader"], ["pirates", "nopirate"], ["disasters", "nodisasters"]]:
 		if not g[e[0]]:
@@ -1333,7 +1337,7 @@ func _unhandled_input(event: InputEvent) -> void:
 								stop_building()
 								ui.update_toolbar()
 								# Settlement founded (ingamegui._on_new_settlement), with its speech
-								ui.add_message("NEW_SETTLEMENT", origin, {"player": PLAYER_NAME})
+								ui.add_message("NEW_SETTLEMENT", origin, {"player": player_name})
 							else:
 								sim.pay(world.buildings[build_type].costs, sim.settlement_at(origin))
 								_place(build_type, origin, rot, ghost_set)
@@ -1457,6 +1461,33 @@ func current_settlement(current_pos := false):
 
 
 const PLAYER_NAME := "Unnamed Traveler"  # settings-template.xml Nickname
+var player_name := PLAYER_NAME   # the human player's name and colour (Player.name / color)
+var player_color_id := 1         # colors table id (1 = red, ColorID)
+
+
+## The player of this game: a new game's choice (--name, --color), else a saved game's.
+func _use_player(args: Dictionary) -> void:
+	var save_path: String = args.get("loadfrom", pending_load)
+	if save_path != "" and FileAccess.file_exists(save_path):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+		if d is Dictionary and d.has("player"):
+			player_name = str(d.player.name)
+			player_color_id = int(d.player.color)
+	else:
+		if args.has("name") and str(args.name) != "":
+			player_name = str(args.name)
+		if args.has("color"):
+			player_color_id = int(args.color)
+	var c = player_color()
+	world.player_color = c.rgb
+
+
+## The colour entry (name, id, rgb) of the player's colour.
+func player_color() -> Dictionary:
+	for c in world.get("player_colors", []):
+		if int(c.id) == player_color_id:
+			return c
+	return {"name": "red", "id": 1, "rgb": world.player_color}
 
 
 ## AmbientSoundComponent of a building: its sound now and then at its middle.
