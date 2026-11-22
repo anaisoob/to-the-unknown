@@ -82,6 +82,12 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   a texture array or a strip); then the CPU does nothing for the animation. Also for the
   other animated ground tiles.
 - [port] Settings, Graphics: "Show FPS" (the port's own; the fork has no such switch).
+- [port] Fast speeds (2026-11-22): the simulation gets at most 10 ms of a frame; at 20x
+  on a big map with an AI the game then runs slower than 20x instead of freezing (the
+  fork catches up every tick). The simulation costs ~3 ms a tick there (20 game minutes
+  in 59 s headless); most of it is path searches of collectors and wild animals
+  (GDScript Dijkstra; FIFE's is C++). [idea] Godot's AStarGrid2D or a cheaper search
+  with the same tie-breaking.
 
 ## Economy and tiers
 
