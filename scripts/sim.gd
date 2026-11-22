@@ -15,6 +15,7 @@ signal trader_added(ship: Dictionary)
 signal message(id: String, point: Vector2i, values: Dictionary)
 signal player_level_changed(level: int)
 signal unit_working(u: Dictionary)   # a collector begins working (its sound)
+signal resource_produced(b: Dictionary, produced: Dictionary)  # ResourceProduced
 
 const TICKS_PER_SECOND := 16             # GAME_SPEED.TICKS_PER_SECOND
 const TICK_RATES := [8, 16, 32, 48, 64, 96, 128, 176, 320]  # GAME_SPEED.TICK_RATES
@@ -619,6 +620,7 @@ func _finish_production(b: Dictionary, p: Dictionary) -> void:
 	if not data(b).settler:
 		for r in p.line.produces:
 			_put(b, r, int(p.line.produces[r]))
+		resource_produced.emit(b, p.line.produces)
 	p.state = "idle"
 	_record(p, "idle")
 	_check_production(b)

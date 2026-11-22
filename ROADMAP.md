@@ -54,10 +54,10 @@ in the fork's own design is written down here instead of being changed in the po
   shows only the dust clouds.
 - Settings (2026-11-22): the fork's four pages are ported. Left out because the port
   has no such thing yet: frame limit, mouse sensitivity (FIFE's), quicksave count (one
-  quicksave), language, logging, production indicators (the resource icon over a building
-  that finished), network port. Voices in other languages than English are not ported.
-- The port's early build keys clash with the fork's hotkeys: T (fork: translucency),
-  C (chat), G (grid), L (logbook), F. M was the main square, it is NEXT_TRACK now.
+  quicksave), language, logging, network port. Voices in other languages than English are not ported.
+- The port's early build keys clashed with the fork's hotkeys; T and G are the fork's
+  TRANSLUCENCY and GRID now (2026-11-22), the tent and trees are in the build menu. F
+  (fisherman) is still the port's own key.
 
 ## Settings
 

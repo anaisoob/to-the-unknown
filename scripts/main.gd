@@ -84,6 +84,8 @@ var range_layer: Node2D  # tiles in range of the selected building
 var range_cells := {}    # Vector2i -> true
 var range_tinted := []   # sprites of the objects in that range
 var status_layer: Node2D
+var grid_layer: Node2D
+var translucent: Array = []  # TRANSLUCENCY: the buildings made translucent (T again undoes it)
 var _status_timer := 0.0
 var tex_cache := {}       # atlas region -> AtlasTexture, made once
 var status_sprites := {}  # building id -> Sprite2D of its status icon
@@ -181,6 +183,7 @@ func _ready() -> void:
 	sim.trader_added.connect(ships.on_trader_added)
 	Audio.specials = world.sounds_special
 	sim.unit_working.connect(_on_unit_working)
+	sim.resource_produced.connect(_on_resource_produced)
 	sim.combat.shot.connect(_on_shot)
 	sim.combat.pirate_added.connect(ships.on_pirate_added)
 	sim.combat.fired.connect(ships.on_fired)
@@ -215,6 +218,11 @@ func _ready() -> void:
 	fields.z_index = -1
 	fields.draw.connect(_draw_fields)
 	add_child(fields)
+	grid_layer = Node2D.new()  # GRID (G): the fork's GridRenderer on the ground layer
+	grid_layer.z_index = -1
+	grid_layer.visible = false
+	grid_layer.draw.connect(_draw_grid)
+	add_child(grid_layer)
 	fish_layer = Node2D.new()
 	fish_layer.z_index = -1
 	add_child(fish_layer)
@@ -1550,16 +1558,16 @@ func _unhandled_input(event: InputEvent) -> void:
 				_set_zoom(camera.zoom.x * 1.25, get_viewport_rect().size / 2)
 			"ZOOM_OUT":
 				_set_zoom(camera.zoom.x / 1.25, get_viewport_rect().size / 2)
+			"TRANSLUCENCY":
+				toggle_translucency()
+			"GRID":
+				grid_layer.visible = not grid_layer.visible
 			"LEFT", "RIGHT", "UP", "DOWN":
 				pass  # held: _process
 			_:
-				match event.keycode:  # the port's early build keys and Space
-					KEY_T:
-						_toggle("tent")
+				match event.keycode:  # the port's early build key and Space
 					KEY_F:
 						_toggle("fisherman")
-					KEY_G:
-						_toggle("tree")
 					KEY_SPACE:
 						set_speed(0 if tick_rate > 0 else 16)
 					KEY_PLUS:
@@ -1772,6 +1780,9 @@ func _run_ticks(delta: float) -> void:
 		_status_timer = 0.0
 		_update_status_icons()
 		_update_status_tip()
+	_update_produced_icons()
+	if grid_layer.visible:
+		grid_layer.queue_redraw()
 	if selected != null and ui.tab_content != null and ui.tab_content != ui.info_panel:
 		ui.tabs.refresh()  # the fork's tabs: cheap, and the cogs turn at 12 per second
 	ui.info_timer += delta
@@ -2040,6 +2051,101 @@ func _update_status_tip() -> void:
 						text = STATUS_HELP.get(sim.status_of(b), "")
 				break
 	ui.hud.show_status_tip(text, mouse)
+
+
+# --- TRANSLUCENCY and GRID ----------------------------------------------------------------
+
+## worldutils.toggle_translucency: the buildings of the translucent kinds there are now
+## (trees, mountains, mines, ambient) become see-through (TRANSPARENCY_VALUE 180 of 255);
+## the next T makes them solid again.
+func toggle_translucency() -> void:
+	if translucent.is_empty():
+		for o in objects:
+			if world.buildings.get(o.kind, {}).get("translucent", false) and o.has("sprite"):
+				o.sprite.modulate.a = (255.0 - 180.0) / 255.0
+				translucent.append(o)
+		return
+	for o in translucent:
+		if o.has("sprite") and is_instance_valid(o.sprite):
+			o.sprite.modulate.a = 1.0
+	translucent.clear()
+
+
+## GridRenderer: the outline of every tile on the screen.
+func _draw_grid() -> void:
+	var rect := get_viewport_rect()
+	var inv := get_canvas_transform().affine_inverse()
+	var corners := [inv * rect.position, inv * Vector2(rect.end.x, rect.position.y), inv * rect.end,
+		inv * Vector2(rect.position.x, rect.end.y)]
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for c in corners:
+		var t := to_tile(c)
+		lo = Vector2(minf(lo.x, t.x), minf(lo.y, t.y))
+		hi = Vector2(maxf(hi.x, t.x), maxf(hi.y, t.y))
+	var lines := PackedVector2Array()
+	for x in range(floori(lo.x) - 1, ceili(hi.x) + 2):
+		lines.append(to_screen(Vector2(x - 0.5, lo.y - 1.5)))
+		lines.append(to_screen(Vector2(x - 0.5, hi.y + 1.5)))
+	for y in range(floori(lo.y) - 1, ceili(hi.y) + 2):
+		lines.append(to_screen(Vector2(lo.x - 1.5, y - 0.5)))
+		lines.append(to_screen(Vector2(hi.x + 1.5, y - 0.5)))
+	grid_layer.draw_multiline(lines, Color(1, 1, 1, 0.5), 1.0 / camera.zoom.x)
+
+
+# --- ProductionFinishedIconManager ---------------------------------------------------------
+
+const PRODUCED_STEPS := 20  # animation_duration: 20 steps of 1 px, one per tick at normal speed
+var produced_icons: Array = []  # [node, building, start (s), offset]
+
+
+## ResourceProduced: the good's icon and the building's stock rise above it for a moment.
+## Only tradeable goods shown in inventories; one after another if there are several. The
+## animation keeps the normal game speed's pace whatever the speed (as the fork's).
+func _on_resource_produced(b: Dictionary, produced: Dictionary) -> void:
+	if not Settings.option("ShowResourceIcons") or not b.has("sprite"):
+		return
+	var delay: float = 1.0 / sim.TICKS_PER_SECOND
+	for r in produced:
+		var res: Dictionary = world.resources.get(r, {})
+		var n: int = sim.amount(b, r)
+		if not res.get("tradeable", false) or not res.get("inventory", true) or n <= 0:
+			continue
+		var node := Node2D.new()
+		var bg := Sprite2D.new()
+		bg.texture = load("res://gen/gui/images/background/produced_notification.png")
+		node.add_child(bg)
+		var ic := Sprite2D.new()
+		ic.texture = load("res://gen/gui/icons/resources/32/%03d.png" % int(r))
+		ic.scale = Vector2.ONE * 24.0 / 32.0
+		ic.position = Vector2(-14, 0)
+		node.add_child(ic)
+		var l := Label.new()
+		l.text = str(n)
+		l.add_theme_font_override("font", load("res://gen/menu/LinLibertine.ttf"))
+		l.add_theme_font_size_override("font_size", 15)
+		l.add_theme_color_override("font_color", Color.BLACK)
+		l.position = Vector2(2, -11)
+		node.add_child(l)
+		node.visible = false
+		status_layer.add_child(node)
+		produced_icons.append([node, b, Time.get_ticks_msec() / 1000.0 + delay])
+		delay += float(PRODUCED_STEPS) / sim.TICKS_PER_SECOND
+
+
+func _update_produced_icons() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	for e in produced_icons.duplicate():
+		var node: Node2D = e[0]
+		var step := int((now - float(e[2])) * sim.TICKS_PER_SECOND)
+		if step >= PRODUCED_STEPS or e[1].get("removed", false):
+			node.queue_free()
+			produced_icons.erase(e)
+			continue
+		node.visible = step >= 0
+		var size := Vector2(_size(e[1].kind, e[1].rot))
+		node.position = to_screen(Vector2(e[1].origin) + size / 4.0) + Vector2(0, -50 - maxi(step, 0)) / camera.zoom
+		node.scale = Vector2.ONE / camera.zoom
 
 
 ## Above the building (origin + size / 4, as UH), 30 px higher, the same size at every zoom.

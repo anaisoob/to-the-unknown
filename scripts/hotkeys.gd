@@ -2,8 +2,8 @@ extends RefCounted
 ## The fork's key bindings (KeyConfig, settings-template.xml module "keys"): actions with a
 ## primary and a secondary key, changed on the Hotkeys page of the settings and saved in
 ## settings.cfg [keys]. Only the actions the port does are listed, in the fork's order.
-## The port's own keys (T tent, F fisherman, G trees, Space pause, W/A/S/D scrolling) stay
-## fixed; an action bound to one of these letters goes first.
+## The port's own keys (F fisherman, Space pause, W/A/S/D scrolling) stay fixed; an action
+## bound to one of these letters goes first.
 
 # KeyConfig._Actions order; the defaults of settings-template.xml
 const ACTIONS := [
@@ -14,7 +14,8 @@ const ACTIONS := [
 	["BUILD_TOOL", [KEY_B]], ["DESTROY_TOOL", [KEY_X]], ["ROAD_TOOL", [KEY_R]],
 	["PLAYERS_OVERVIEW", [KEY_F2]], ["SETTLEMENTS_OVERVIEW", [KEY_F4]], ["SHIPS_OVERVIEW", [KEY_F3]],
 	["LOGBOOK", [KEY_L]], ["CHAT", [KEY_C]], ["QUICKSAVE", [KEY_F5]], ["QUICKLOAD", [KEY_F9]],
-	["HELP", [KEY_F1]], ["NEXT_TRACK", [KEY_M]], ["MUTE_TRACK", [KEY_N]],
+	["TRANSLUCENCY", [KEY_T]], ["HELP", [KEY_F1]], ["GRID", [KEY_G]],
+	["NEXT_TRACK", [KEY_M]], ["MUTE_TRACK", [KEY_N]],
 ]
 const SETTINGS := "user://settings.cfg"
 const UNASSIGNED := 0

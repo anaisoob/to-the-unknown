@@ -43,8 +43,7 @@ const FUN_QUOTES := [
 	"Take it easy, the shore is near.",
 	"Come on, let's discover new land.",
 ]
-# GAMEPLAY_TIPS of the fork without those about what the port does not have yet (T for
-# transparent trees, AI players)
+# GAMEPLAY_TIPS of the fork without those about what the port does not have yet (AI players)
 const GAMEPLAY_TIPS := [
 	"Press 'ESC' to access Game Menu.",
 	"Use 'SHIFT' to place multiple buildings.",
@@ -56,6 +55,7 @@ const GAMEPLAY_TIPS := [
 	"Build fire stations and doctors to protect your inhabitants from fire and disease.",
 	"Build storage tents to increase your storage capacity.",
 	"Make sure every house is in range of a marketplace.",
+	"Press 'T' to make trees transparent.",
 	"Build storage tents and lookouts to expand your settlement range.",
 	"Want funny quotes only? Change the quote types shown here in the settings menu on the game page.",
 	"A marketplace links your buildings like a road.",

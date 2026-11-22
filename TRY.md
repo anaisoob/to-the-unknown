@@ -94,6 +94,7 @@ stays black or still for a few seconds), then the game goes on and you can play.
 | `G -- --autotest=1 --select=lumberjack` | The lumberjack's panel: the tree button under the production ("Fill range with N trees"). Mouse over it: the costs in the top bar; a click plants a young tree on every free tile in its range (grey when there is no room or not enough gold). |
 | `G` then Settings | The sound settings: music and effects volume (the music changes while you drag, the ship's bell rings at the new effects volume when you let go, Cancel goes back), enable sound and mute UI sounds (at once too); the Music page with a tick per track. Also in the game: Esc, Settings. M: next track, N: never this track again (menu and game). |
 | `G -- --quickstart --select=claydeposit` (or `mountain`, `stonedeposit`) | The deposit's tab as in the fork: "Resource deposit", what it still holds (also a left click on a deposit). Fields, trees, ruins and rubble are not selectable, as in the fork. |
+| `G -- --autotest=200`, then watch the lumberjack; T; G | When a building finishes a good, its icon and the stock rise above it for a moment (Settings, Game: Production indicators). T makes the trees, mountains and mines there are see-through (T again: solid). G shows the grid of the tiles. |
 | `UH_AUDIO_LOG=1 G -- ...` | Prints every sound that plays (with its volume). `UH_MUTE=1` silences the game. |
 
 ## Without a window (prints only)

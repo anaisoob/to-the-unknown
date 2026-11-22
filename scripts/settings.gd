@@ -3,8 +3,7 @@ extends RefCounted
 ## hotkeys_settings.py): Graphics (window size, full screen, menu theme; sound; mouse),
 ## Hotkeys, Game (saving; uninterrupted building, auto-unload, scroll delay, quotes) and
 ## Music. Default, Cancel and OK as there; OK applies and saves. Left out (not in the port):
-## frame limit, mouse sensitivity, quicksave count, language, logging, production
-## indicators, network port.
+## frame limit, mouse sensitivity, quicksave count, language, logging, network port.
 
 const Dialogs := preload("res://scripts/dialogs.gd")
 const Hotkeys := preload("res://scripts/hotkeys.gd")
@@ -228,6 +227,8 @@ static func open(parent: Node, first_page := 0) -> void:
 			"When enabled, do not exit the build mode after successful construction")
 	var unload := _check(general, "Auto-unload ship:", option("AutoUnload"),
 			"Whether to unload the ship after founding a settlement")
+	var indicators := _check(general, "Production indicators:", option("ShowResourceIcons"),
+			"Whether to show resource icons over buildings whenever they finish production")
 	var speed := _steps(general, "Scroll delay:", 0.1, 2.0, 0.05, float(option("ScrollSpeed")),
 			func(v): return "%.1f" % v)
 	speed.tooltip_text = "Higher values slow down scrolling."
@@ -322,6 +323,7 @@ static func open(parent: Node, first_page := 0) -> void:
 		c2.set_value("uh", "UninterruptedBuilding", uninterrupted.button_pressed)
 		c2.set_value("uh", "AutoUnload", unload.button_pressed)
 		c2.set_value("uh", "ScrollSpeed", speed.value)
+		c2.set_value("uh", "ShowResourceIcons", indicators.button_pressed)
 		c2.save(Audio.SETTINGS)
 		_options = {}
 		Hotkeys.save(keys)
@@ -361,7 +363,7 @@ static func _page_columns(pages: Control) -> Array:
 # --- the fork's switches (settings-template.xml) ------------------------------------------
 
 const OPTION_DEFAULTS := {"EdgeScrolling": true, "CursorCenteredZoom": true, "MiddleMousePan": true,
-	"UninterruptedBuilding": false, "AutoUnload": true, "ScrollSpeed": 0.7}
+	"UninterruptedBuilding": false, "AutoUnload": true, "ScrollSpeed": 0.7, "ShowResourceIcons": true}
 static var _options := {}
 
 

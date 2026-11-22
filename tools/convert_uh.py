@@ -229,6 +229,7 @@ def building_data(data, res, units, kinds=None):
 		'tier': TIERS.index(data['tier']) if data.get('tier') in TIERS else 0,
 		'names': [display_name(data['name'], t) for t in range(len(TIERS))],
 		'tabs': comp.get('SelectableComponent', {}).get('tabs', []),  # the tab classes
+		'translucent': bool(data.get('translucent', False)),  # TRANSLUCENCY (T): trees, mountains, mines
 	}
 	producer = comp.get('ProducerComponent') or {}
 	for line in producer.get('productionlines', {}).values():
@@ -621,11 +622,12 @@ def main():
 	if 'woodentower' in buildings:
 		buildings['woodentower']['radius'] = 15
 	resources = {}
-	for m in re.finditer(r'INSERT INTO "resource" VALUES\(\s*(\d+), \'([^\']+)\',\s*([^,]+),\s*(\d)',
+	for m in re.finditer(r'INSERT INTO "resource" VALUES\(\s*(\d+), \'([^\']+)\',\s*([^,]+),\s*(\d),\s*(\d)',
 	                     (uh / 'content/game.sql').read_text()):
 		# value: gold per ton when trading (db.get_res_value)
 		value = 0.0 if m[3].strip() == 'NULL' else float(m[3])
-		resources[m[1]] = {'name': m[2], 'tradeable': m[4] == '1', 'value': value}
+		resources[m[1]] = {'name': m[2], 'tradeable': m[4] == '1', 'value': value,
+		                   'inventory': m[5] == '1'}  # shown_in_inventory
 	gui_icons = {name: packer.add(uh / path) for name, path in GUI_ICONS.items()}
 	# the top bar's icons and those of every good the ported production lines use (panel)
 	used = {int(r) for b in buildings.values() for p in b['productions']
@@ -783,6 +785,8 @@ def main():
 	            'images/buttons/parrow_right_h.png', 'images/buttons/parrow_right_bw.png',
 	            # the logbook's leather book (light menu theme)
 	            'images/background/book.png',
+	            # ProductionFinishedIconManager: under the produced good's icon
+	            'images/background/produced_notification.png',
 	            # RenameImageButton (the statistics lists)
 	            'images/background/rename_feather_20.png', 'images/background/rename_feather_20_h.png'):
 		(gui / src).parent.mkdir(parents=True, exist_ok=True)

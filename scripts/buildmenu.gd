@@ -169,7 +169,7 @@ func _costs(kind: String) -> Dictionary:
 
 
 func _tooltip(kind: String) -> String:
-	var keys := {"tent": "T", "fisherman": "F", "trail": "R"}
+	var keys := {"fisherman": "F", "trail": "R"}
 	var key: String = " (%s)" % keys[kind] if keys.has(kind) else ""
 	if kind == "trail":
 		var names: Array = main.world.trail_names
