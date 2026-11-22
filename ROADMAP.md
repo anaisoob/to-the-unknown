@@ -1,111 +1,175 @@
-# Later: things to rethink after the 1:1 port
+# Roadmap: what to change after the 1:1 port
 
-The port follows our fork (To The Unknown) 1:1. What looks illogical or unfinished
-in the fork's own design is written down here instead of being changed in the port.
+The port follows our fork (To The Unknown) 1:1. What looks illogical, broken or
+unfinished - in the fork's own design or in the port - is written down here instead of
+being changed on the way. Each entry is marked:
 
-## Citizens tier
+- **[fork]** the fork's design does not make sense or is unfinished (the port copies it);
+- **[fork bug]** a bug of the fork (the port fixes it only where noted);
+- **[port]** the port lacks it or does it differently;
+- **[idea]** an improvement nobody has asked for yet.
 
-- Citizens have no needs of their own: a stone house wants the same goods as a
-  settler's house (tent.yaml lines stop at the settlers' needs). Upgrading only
-  changes the look and the number of inhabitants. A new need, e.g. bread or
-  wine, would give the tier a purpose.
-- The bakery makes plain food, the same as the fisherman, hunter and farm. Bread
-  is not a good of its own, so the windmill and bakery chain is only a second
-  way to make food.
-- Nobody uses beer: the brewery and hop fields make a good that only goes into
-  storage, in the fork too.
-- Confectionery and candles (pastry shop) are not tradeable (game.sql), so the
-  warehouse never collects them. They stay in the pastry shop until it is full,
-  and no building needs them (they were meant for the merchants).
-- The brewery's yaml says tier PIONEERS, but its build menu entry is on the
-  settlers' tab and its hop fields only come with the citizens. A pioneer-tier
-  brewery has nothing to brew.
-- The stone pit's tooltip says "Gets stone from a mountain", but it stands on a
+Last full review: 2026-11-22.
+
+## AI players: difficulty levels (user's direction 2026-11-22)
+
+The AI is being ported 1:1 first (branch ai-players); the fork's AI is the yardstick
+(same map, compared minute by minute). After that, three levels:
+
+1. **Easy** - the fork's AI as it is (1:1). Its weaknesses (below) make it easy: it
+   stalls on big islands and depends on the free trader.
+2. **Standard** - progresses steadily but not too fast, and mirrors the player: it
+   watches the player's progress (tier reached, inhabitants, settlements, ships, the
+   PlayerStats score of the statistics page) and keeps itself near it, a little behind
+   or ahead. Proposal: each AI tick compare its score with the player's; while it is
+   ahead by more than a margin it slows down (builds less often, keeps taxes low,
+   delays upgrades); while behind it gets the fixes below (budget, food cap, bricks
+   priority) and builds at the fork's pace. No cheating (no free goods).
+3. **Hard** - for a player who has become good: every fix below, no slowing down,
+   earlier expansion to more islands, active trade with the player and the trader,
+   better use of warships (escorts, attacks on undefended settlements) and diplomacy
+   that reacts to the player's strength.
+
+How to measure: the same maps (e.g. --map=random:6:150:50:70:70:30 --seed=6) at
+fixed minutes: tier reached, inhabitants, gold, buildings, settlements; and for
+Standard a test with a scripted "player" of known pace that the AI must stay near.
+
+## AI: weaknesses of the fork's AI (kept 1:1 for now)
+
+- [fork] No budget: it builds while it can pay the building itself, whatever the
+  running costs and the monthly balance; on big islands it sits at zero gold for half
+  an hour (development map: minutes 20-50).
+- [fork] On a big island the village outgrows the food: the village area is a share of
+  the island, the food chain then needs ~48 potato fields and eats the gold.
+- [fork] Bricks (priority 350) come after food (800): while food is never enough it
+  does not reach the bricks, so no school, so no upgrades - stuck at pioneers.
+- [fork] Without the free trader it has no tools (tools need iron, a settlers' chain)
+  and stays at sailors.
+- [fork] It overbuilds fishermen on shared fish and storage tents for collector
+  coverage (13 vs the fork's 5 on the same map in the port - the port finds fewer good
+  fish spots, so its food and coverage differ a little).
+
+## AI: what is not ported yet (branch ai-players)
+
+- [port] Settlers' and citizens' chains: distillery and sugar cane, tavern, salt ponds,
+  tobacco field and tobacconist, iron (mine, charcoal burner, smeltery), toolmaker,
+  cannon foundry, doctor, fire station; boat builder and the ships it orders.
+- [port] Several settlements per AI player: feeder islands, the ResourceManager quotas
+  between settlements, domestic trade missions, PrepareFoundationShip.
+- [port] Trade with other players (the player's ships at the AI's warehouse and the
+  other way round), the international trade manager.
+- [port] Diplomacy (war, peace, alliance) and the behaviour profiles.
+- [port] Navy and combat: NavyPlanner, fleets, CombatManager, coastal towers.
+- [port] AI buildings do not change their look on the AI's tier-ups (the look change on
+  a tier-up is the local player's only); buildings have no owner colour (only ships).
+- [port] Speed: an hour of one AI player takes the port ~5x as long to compute as the
+  fork (2026-11-22: ~320 s vs 80 s headless, map seed 6). The village and collector
+  checks are recomputed often; caches like the fork's (buildability caches, the
+  collector area per plan change) are the likely fix. Check at game speed 20x.
+
+## Economy and tiers
+
+- [fork] Citizens have no needs of their own: a stone house wants the same goods as a
+  settler's house (tent.yaml lines stop at the settlers' needs). Upgrading only changes
+  the look and the number of inhabitants. A new need, e.g. bread or wine, would give the
+  tier a purpose.
+- [fork] The bakery makes plain food, the same as the fisherman, hunter and farm. Bread
+  is not a good of its own, so the windmill and bakery chain is only a second way to
+  make food.
+- [fork] Nobody uses beer: the brewery and hop fields make a good that only goes into
+  storage.
+- [fork] Confectionery and candles (pastry shop) are not tradeable (game.sql), so the
+  warehouse never collects them; they stay in the pastry shop until it is full, and no
+  building needs them (they were meant for the merchants).
+- [fork] The brewery's yaml says tier PIONEERS, but its build menu entry is on the
+  settlers' tab and its hop fields only come with the citizens: a pioneer brewery has
+  nothing to brew.
+- [fork] The stonemason is a second source of bricks besides the clay pit and
+  brickyard. Without a storage upgrade, bricks fill the storage limit (30) quickly and
+  both chains stop.
+- [fork] The player's gold can run out: running costs that cannot be paid are simply
+  not taken (the gold is a PositiveStorage); nothing tells the player, and nothing
+  happens. [idea] A warning when the monthly balance is negative, and buildings that
+  stop when they are not paid.
+- [fork] Food: sailors, pioneers and settlers eat the same "food" whatever makes it;
+  fish, potatoes, meat and bread are interchangeable.
+
+## Build menu and texts
+
+- [fork] The stone pit's tooltip says "Gets stone from a mountain", but it stands on a
   stone deposit.
-- In the citizens' build menu tab the second row "Fields" also holds the stone
+- [fork] In the citizens' build menu tab the second row "Fields" also holds the stone
   pit, the stonemason and the pigsty, which are not fields.
-- The stonemason is a second source of bricks besides the clay pit and brickyard.
-  Without a storage upgrade, bricks fill the storage limit (30) quickly and both
-  chains stop.
+- [port] The port's own build key F (fisherman) is not one of the fork's hotkeys; T and
+  G are the fork's TRANSLUCENCY and GRID since 2026-11-22 (tent and trees are in the
+  build menu).
 
 ## Combat
 
-- The health bars of the frigate and the pirate ship stand far above their masts in the
-  fork (fixed FightingShip.health_bar_y -190); only the huker's bar is fitted to its images
-  (unit_health_bar_y). The port fits every ship (2026-11-22: huker -116, frigate -162,
-  pirate -141); the same one-line change would fix the fork (Ship._health_bar_y).
-- Fork bug: after loading, Pirate._load schedules tick_long with tick_interval (32
-  ticks instead of 128), so a loaded pirate plans his missions four times as often as
-  in a new game. The port keeps 128.
-- A pirate ship that sinks the player's only ship before the warehouse is built ends the
-  game in effect (no ship, no way to build); only the 10 minutes of peace protect the
-  start.
-- Each stance of a ship keeps its own return position in the fork (separate stance
-  components, set when the ship was built and after its own moves), so after switching
-  the stance a ship may sail back to an old place. The port keeps one per ship.
-- The wooden tower is in the fork's code, but its build menu entry is commented out
-  ("not implemented yet"): only AI players build it. The port lets the player build it
-  (user's wish 2026-11-21). In the fork it fires without any smoke (no act_attack for a
-  StationaryWeaponHolder), and its selection range shows 9 tiles while it fires up to
-  15: the port shows smoke and the range of 15 (user's wish). The cannon foundry is
-  commented out the same way; the port unlocks it for the player too. To bring into the
-  FIFE fork as well if wanted.
-- A shot-down building fades away in the fork (a copy of it under the dust); the port
+- [fork] The health bars of the frigate and the pirate ship stand far above their masts
+  (fixed FightingShip.health_bar_y -190); only the huker's bar is fitted to its images.
+  The port fits every ship (huker -116, frigate -162, pirate -141); the same one-line
+  change would fix the fork (Ship._health_bar_y).
+- [fork bug] After loading, Pirate._load schedules tick_long with tick_interval (32
+  ticks instead of 128): a loaded pirate plans four times as often. The port keeps 128.
+- [fork] A pirate ship that sinks the player's only ship before the warehouse is built
+  ends the game in effect (no ship, no way to build); only the 10 minutes of peace
+  protect the start. [idea] A new ship from the "home port" after a while, or a
+  message that the game is lost.
+- [fork] Each stance of a ship keeps its own return position (separate stance
+  components), so after switching the stance a ship may sail back to an old place. The
+  port keeps one per ship.
+- [fork] The wooden tower and the cannon foundry are in the fork's code, but their
+  build menu entries are commented out ("not implemented yet"): only AI players build
+  towers. The port lets the player build both (user's wish 2026-11-21). In the fork the
+  tower fires without smoke and its range shows 9 tiles while it fires up to 15: the
+  port shows smoke and 15 (user's wish). To bring into the fork as well if wanted.
+- [port] A shot-down building fades away in the fork (a copy under the dust); the port
   shows only the dust clouds.
-- Settings (2026-11-22): the fork's four pages are ported. Left out because the port
-  has no such thing yet: frame limit, mouse sensitivity (FIFE's), quicksave count (one
-  quicksave), language, logging, network port. Voices in other languages than English are not ported.
-- The port's early build keys clashed with the fork's hotkeys; T and G are the fork's
-  TRANSLUCENCY and GRID now (2026-11-22), the tent and trees are in the build menu. F
-  (fisherman) is still the port's own key.
 
-## Settings
+## Map and world
 
-- The fork has a "Scroll at map edge" setting (EdgeScrolling, on by default). The port
-  scrolls at the edge only in full screen, as the user wished (in a window the mouse
-  leaves it at the edge). Full screen needs a restart in the fork, not in the port.
+- [fork] Ships may sail only 10 tiles past the outermost islands (MAP.PADDING); 30 more
+  tiles of sea are drawn around that with nothing to tell them apart, so a click there
+  that looks like open sea is refused ("Your crew refuses to leave this map."); the
+  user ran into it 2026-11-21. [idea] A faint edge line or a darker border.
+- [fork] The development map's island is much bigger than the random ones: an AI on it
+  builds a huge village and goes broke (see AI weaknesses).
 
-## Map
+## Interface and settings
 
-- Ships may sail only 10 tiles past the outermost islands (MAP.PADDING); 30 more tiles of
-  sea are drawn around that (MAP.BORDER, against the black void) with nothing to tell
-  them apart, so a click there that looks like open sea is refused ("Your crew refuses
-  to leave this map."). The user ran into it 2026-11-21. Ideas: a faint edge line or a
-  darker unusable border.
-
-## Earlier ideas the user postponed
-
-- Buildings turn to face an adjacent trail by themselves (user idea 2026-11-19).
-  The fork has a random start rotation; it would need our own per-building
-  "front" table.
-- Swaying tree leaves: a vertex shear shader on the tree sprites (about 1 day).
-  Real leaf flutter needs a leaf mask rendered from the tree .blend files (a few
-  days).
-- The fork's own icons are small: content/packages/to-the-unknown.ico stops at 48 px
-  and the window icon is 32 px (development/make_logo.py). The port cuts a 256 px icon
-  from the logo instead; the fork's FIFE build could do the same.
+- [port] Not ported: multiplayer (estimate 5-7 sessions, after the AI), the map editor,
+  scenarios and the tutorials, diplomacy (comes with the AI), translations (later: only
+  German and English, from the fork's .po files).
+- [port] Settings left out because the port has no such thing yet: frame limit, mouse
+  sensitivity (FIFE's), quicksave count (one quicksave), language, logging, network
+  port. Voices in other languages than English are not ported.
+- [port] The port scrolls at the screen's edge only in full screen (user's wish: in a
+  window the mouse leaves it at the edge); the fork scrolls in a window too. Full screen
+  needs a restart in the fork, not in the port.
+- [port] The window size list offers common sizes that fit the screen (the fork lists
+  the display's modes); the default is the port's 1280x800 (the fork's 1024x768).
+- [port] Godot prints "Attempt to disconnect a nonexistent connection from
+  'root:<Window>' ... focus_entered / tree_exited" a few times after starting on the
+  user's desktop (Wayland), with nothing done; not from our scripts and not seen on
+  X11/Xvfb. Harmless engine messages so far; to check whether --display-driver x11
+  makes them go away, and with a newer Godot.
 
 ## Saving
 
-- A loaded game goes on exactly as if it had not been saved (2026-11-22): the free
-  trader's ships keep their voyage and next step, and the production lines keep their
-  state history (productivity, the AI's coverage goals). The fork's trader starts anew
-  after loading and its production statistics restart; the same could be done there.
+- [port] A loaded game goes on exactly as if it had not been saved (2026-11-22): the
+  free trader's ships keep their voyage and next step, the production lines their state
+  history, collectors their job and path. The fork's trader starts anew after loading
+  and its production statistics restart; the same could be done there.
+- [fork] Old saves of the port (before several players) load as one player; old saves
+  of the fork cannot be loaded by the port (different format) - [idea] an importer.
 
-## AI
+## Postponed ideas of the user
 
-- The fork's AI has weaknesses the port keeps for now (1:1; compared on the same maps,
-  2026-11-22). To improve after the whole AI is ported, each measured against the fork
-  (time to each tier, gold, people), perhaps as a harder difficulty level:
-  - no budget: it builds while it can pay the building, whatever the running costs and
-    the monthly balance, and sits at zero gold on big islands for half an hour;
-  - on a big island the village outgrows the food (48 potato fields on the development
-    map) and eats the gold;
-  - bricks (priority 350) come after food (800): while food is never enough it does not
-    reach the bricks and stays at pioneers (development map: until minute 50);
-  - without the free trader it has no tools and stays at sailors.
-
-- Speed: an hour of one AI player (fork's map seed 6) takes the port about 5 times as
-  long to compute as the fork (2026-11-22: ~320 s vs 80 s headless). The village and
-  collector checks recompute much per tick; caches like the fork's (buildability,
-  collector area per change) are the likely fix.
+- Buildings turn to face an adjacent trail by themselves (2026-11-19). The fork has a
+  random start rotation; it would need our own per-building "front" table.
+- Swaying tree leaves: a vertex shear shader on the tree sprites (about 1 day). Real
+  leaf flutter needs a leaf mask rendered from the tree .blend files (a few days).
+- The fork's own icons are small: content/packages/to-the-unknown.ico stops at 48 px
+  and the window icon is 32 px (development/make_logo.py). The port cuts a 256 px icon
+  from the logo instead; the fork's FIFE build could do the same.
