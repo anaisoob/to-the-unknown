@@ -1160,7 +1160,9 @@ func _walk(u: Dictionary, path: Array, action: String, done: Callable) -> void:
 		u.job.path = path
 	u.action = action
 	u.walk_id = int(u.get("walk_id", 0)) + 1
-	u.walk_done = done
+	# only the name (for saving): the callable, bound to this very dictionary, would make
+	# a reference cycle that is never freed
+	u.walk_done = done.get_method()
 	_walk_step(u, path, 0, done, u.walk_id)
 
 
@@ -1446,7 +1448,7 @@ func load_voyage(ship: Dictionary, e: Dictionary, arrived: Callable) -> void:
 			arrived.call()
 	var path: Array = e.path.map(_p)
 	ship.walk_id = int(ship.get("walk_id", 0)) + 1
-	ship.walk_done = done
+	ship.walk_done = done.get_method()
 	_remember_step(ship, path, int(e.i), int(e.at))
 	add_call(_walk_step.bind(ship, path, int(e.i), done, ship.walk_id), int(e.at))
 
@@ -1872,7 +1874,7 @@ func _save_unit(u: Dictionary) -> Dictionary:
 	var hunter: bool = _unit_data(u).get("hunts", false)
 	var done := ""
 	if u.get("walk_path") != null and u.has("walk_done"):
-		done = (u.walk_done as Callable).get_method()
+		done = str(u.walk_done)
 	if u.job == null:
 		if u.has("search_at"):
 			e.phase = "wait"
@@ -1947,7 +1949,7 @@ func _load_unit(u: Dictionary, su: Dictionary, by_id: Dictionary) -> void:
 			var path: Array = su.path.map(_p)
 			var done := Callable(self, su.done).bind(u)
 			u.walk_id = 1
-			u.walk_done = done
+			u.walk_done = done.get_method()
 			_remember_step(u, path, int(su.i), int(su.at))
 			add_call(_walk_step.bind(u, path, int(su.i), done, 1), int(su.at))
 		_:  # what it carries goes home with it

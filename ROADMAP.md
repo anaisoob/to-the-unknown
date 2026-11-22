@@ -155,12 +155,13 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   scripts: Popup._deinitialize_visible_parents disconnecting the parent window's
   focus_entered / tree_exited, most likely for a tooltip panel hidden before it was
   set up. Harmless engine messages; to look at again with a newer Godot.
-- [port] At exit Godot reports leaked objects (14 without AI, ~50 with an AI player:
-  the whole simulation and the AI stay referenced, plus two audio streams). Harmless
-  when the program ends, but going back to the menu and starting another game keeps
-  the old simulation in memory. To find what holds it (clearing sim.calls and the AI
-  list on exit did not help, 2026-11-22) - e.g. lambdas capturing objects in signal
-  connections or static variables.
+- [port] Fixed 2026-11-22: the simulation, the pirate and the AI players stayed in
+  memory after a game (going back to the menu and starting another kept the old one):
+  walking units and ships kept their arrival callable, bound to their own dictionary (a
+  cycle never freed - also for every unit removed during a game), and the AI held the
+  simulation strongly. Now only the callable's name is kept, and main._exit_tree empties
+  the simulation's and the AI's lists and references. Left at exit: the menu music the
+  Audio autoload is still playing (lives as long as the program).
 
 ## Saving
 

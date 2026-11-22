@@ -330,6 +330,41 @@ func _notification(what: int) -> void:
 		_ask_quit()
 
 
+## The game ends (quit, back to the menu, another game): the simulation, its parts and
+## the AI players keep each other alive through lambdas and bound callables in their
+## lists (scheduled calls, walks, units); empty them all so nothing stays in memory.
+func _exit_tree() -> void:
+	if sim == null:
+		return
+	var parts: Array = [sim, sim.trader, sim.animals, sim.shipyard, sim.disasters, sim.combat, sim.pirate, sim.routes]
+	for ai in ais:
+		parts.append(ai)
+		parts.append_array(ai.settlement_managers)
+		for sm in ai.settlement_managers:
+			parts.append_array([sm.village_builder, sm.production_builder, sm.production, sm.resource_manager, sm.production.chains])
+		parts.append_array(ai.islands.values())
+	# computed properties (getters over other parts) are not touched
+	var computed := ["gold", "inventory", "storage_limit", "settler_level", "max_tier_notified", "sim",
+		"slots", "income", "expenses", "history"]
+	for o in parts:
+		if o == null:
+			continue
+		for prop in o.get_property_list():
+			if not (prop.usage & PROPERTY_USAGE_SCRIPT_VARIABLE) or prop.name in computed:
+				continue
+			var v = o.get(prop.name)
+			if v is Array:
+				v.clear()
+			elif v is Dictionary and not v.is_read_only():
+				v.clear()
+			elif v is RefCounted:
+				o.set(prop.name, null)
+	for ai in ais:  # their sim is a plain reference (the parts' are weak getters)
+		ai.sim = null
+	ais.clear()
+	sim = null
+
+
 var _quitting := false
 
 
