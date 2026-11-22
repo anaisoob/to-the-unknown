@@ -1989,13 +1989,24 @@ func attackable_under_mouse():
 
 # --- simulation in the view -------------------------------------------------------------
 
+## The simulation's share of a frame on screen: when it cannot keep up (e.g. at 20x), the
+## game runs a little slower than asked instead of the picture freezing for half a
+## second. Headless runs (tests, reports) keep up to 200 ticks a frame as before.
+const TICK_BUDGET_USEC := 10000
+var _headless := DisplayServer.get_name() == "headless"
+
+
 func _run_ticks(delta: float) -> void:
 	tick_acc += delta * tick_rate
 	var steps := 0
+	var started := Time.get_ticks_usec()
 	while tick_acc >= 1.0 and steps < 200:
 		sim.step()
 		tick_acc -= 1.0
 		steps += 1
+		if not _headless and Time.get_ticks_usec() - started > TICK_BUDGET_USEC:
+			tick_acc = minf(tick_acc, 0.999)  # what is left over is dropped
+			break
 	if steps == 200:
 		tick_acc = 0.0
 	_update_units()

@@ -269,6 +269,8 @@ func _update_area() -> void:
 
 
 func _claim(st: Dictionary) -> void:
+	change_id += 1  # the settlement's land changes: what belongs to it, collectors' reach
+	_range_cache.clear()
 	for b in buildings:
 		if not data(b).expands or int(b.get("st_id", -1)) != int(st.id):
 			continue  # BUILDINGS.EXPAND_RANGE: warehouse, storage tent, lookout
@@ -514,6 +516,7 @@ func add_building(b: Dictionary, grown := false, start_inv := {}) -> void:
 		if st != null:
 			b.st_id = int(st.id)
 	buildings.append(b)
+	_range_added(b)
 	paths_changed()
 	if data(b).path:
 		for c in cells_of(b):
@@ -554,6 +557,7 @@ func _check_covered_by_farm(b: Dictionary) -> void:
 func remove_building(b: Dictionary) -> void:
 	disasters.recover(b)  # Building.remove: a torn down building stops burning
 	erase_same(buildings, b)
+	_range_removed(b)
 	paths_changed()
 	b.removed = true
 	if data(b).path:
@@ -991,6 +995,69 @@ func _job_amount(u: Dictionary, target: Dictionary, r: String, registered_by = n
 	return maxi(0, mini(available, mini(home_free, own_free)))
 
 
+var _range_cache := {}  # "home id|unit type" -> [a collector of it, buildings in range, in order]
+
+
+## The buildings a collector may go to (_in_range), kept up to date as buildings come and
+## go and made anew when a settlement grows (the fork keeps its providers in range so).
+func _targets_in_range(u: Dictionary) -> Array:
+	var key := "%d|%s" % [int(u.home.id), str(u.type)]
+	var c = _range_cache.get(key)
+	if c != null:
+		return c[1]
+	var out := buildings.filter(func(t): return _in_range(u, t))
+	_range_cache[key] = [u, out]
+	return out
+
+
+func _range_added(b: Dictionary) -> void:
+	for key in _range_cache:  # a new building comes last in buildings, so last in the lists
+		var c: Array = _range_cache[key]
+		if c[0].home.get("removed", false):
+			continue
+		if _in_range(c[0], b):
+			c[1].append(b)
+
+
+func _range_removed(b: Dictionary) -> void:
+	for key in _range_cache.keys():
+		var c: Array = _range_cache[key]
+		if is_same(c[0].home, b):
+			_range_cache.erase(key)
+		else:
+			erase_same(c[1], b)
+
+
+var _tree_grid = null  # [change_id, trees in the order of buildings, cell bucket -> indices]
+const TREE_BUCKET := 16
+
+
+## The trees whose origin lies within r of c, in the order of buildings (as a walk through
+## all buildings would find them), from a grid of buckets.
+func trees_near(c: Vector2i, r: int) -> Array:
+	if _tree_grid == null or _tree_grid[0] != change_id:
+		var trees := buildings.filter(func(b): return b.kind == "tree")
+		var grid := {}
+		for i in trees.size():
+			var k := Vector2i(floori(trees[i].origin.x / float(TREE_BUCKET)), floori(trees[i].origin.y / float(TREE_BUCKET)))
+			if not grid.has(k):
+				grid[k] = []
+			grid[k].append(i)
+		_tree_grid = [change_id, trees, grid]
+	var trees: Array = _tree_grid[1]
+	var grid: Dictionary = _tree_grid[2]
+	var lo := Vector2i(floori((c.x - r) / float(TREE_BUCKET)), floori((c.y - r) / float(TREE_BUCKET)))
+	var hi := Vector2i(floori((c.x + r) / float(TREE_BUCKET)), floori((c.y + r) / float(TREE_BUCKET)))
+	var found := []
+	for bx in range(lo.x, hi.x + 1):
+		for by in range(lo.y, hi.y + 1):
+			for i in grid.get(Vector2i(bx, by), []):
+				if Vector2(trees[i].origin).distance_squared_to(Vector2(c)) <= r * r:
+					found.append(i)
+	found.sort()
+	return found.map(func(i): return trees[i])
+
+
 func _in_range(u: Dictionary, target: Dictionary) -> bool:
 	if is_same(target, u.home) or target.get("removed", false):
 		return false
@@ -1028,11 +1095,11 @@ func _search_job(u: Dictionary) -> void:
 			for r in c.job.res:
 				registered[r] = int(registered.get(r, 0)) + int(c.job.res[r])
 		var offers := {}  # kind -> provides one of the wanted goods (most buildings are trees)
-		for target in buildings:
+		for target in _targets_in_range(u):
 			var kind: String = target.kind
 			if not offers.has(kind):
 				offers[kind] = provided(target).any(func(r): return r in wanted)
-			if not offers[kind] or not _in_range(u, target):
+			if not offers[kind]:
 				continue
 			var res := {}
 			for r in wanted:
@@ -1248,13 +1315,21 @@ func _search_path(u: Dictionary, from: Dictionary, to: Dictionary) -> Array:
 	var dirs := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 	if moves != "roads":
 		dirs += [Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]
+	var known := {}  # cell -> passable, each cell asked once per search
 	var passable := func(n: Vector2i) -> bool:
+		var k = known.get(n)
+		if k != null:
+			return k
+		var ok: bool
 		match moves:
 			"roads":
-				return roads.has(n) or path_cells.has(n)
+				ok = roads.has(n) or path_cells.has(n)
 			"water":
-				return water.call(n)
-		return walkable.call(n)
+				ok = water.call(n)
+			_:
+				ok = walkable.call(n)
+		known[n] = ok
+		return ok
 	var start_set := {}
 	for s in starts:
 		start_set[s] = true
@@ -1907,6 +1982,7 @@ func restore_building(b: Dictionary, d: Dictionary) -> void:
 	b.state = b.lines[0].state if not b.lines.is_empty() else "idle"
 	b.started = b.lines[0].started if not b.lines.is_empty() else tick
 	buildings.append(b)
+	_range_added(b)
 	paths_changed()
 	if data(b).path:
 		for c in cells_of(b):

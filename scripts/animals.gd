@@ -132,10 +132,7 @@ func _get_job(a: Dictionary):
 	if not _needs_food(a):
 		return null
 	var r: int = int(species(a).radius)
-	var trees := []
-	for b in sim.buildings:
-		if b.kind == "tree" and b.origin != a.cell and Vector2(b.origin).distance_squared_to(Vector2(a.cell)) <= r * r:
-			trees.append(b)
+	var trees: Array = sim.trees_near(a.cell, r).filter(func(b): return b.origin != a.cell)
 	for i in mini(5, trees.size()):
 		var t: Dictionary = trees[rng.randi_range(0, trees.size() - 1)]
 		if sim._available(t, FOOD, a) <= 0:
