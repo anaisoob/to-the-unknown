@@ -167,7 +167,8 @@ func execute_goal(name: String) -> String:
 			result = village_builder.build_village_building("village_school")
 		"TentGoal":
 			result = village_builder.build_tent()
-		"BoardsGoal", "FoodGoal", "SignalFireGoal", "BricksGoal", "ClayDepositCoverageGoal":
+		"BoardsGoal", "FoodGoal", "SignalFireGoal", "BricksGoal", "ClayDepositCoverageGoal",\
+				"EnlargeCollectorAreaGoal", "ImproveCollectorCoverageGoal":
 			result = production.execute(name)
 	match result:  # Goal._translate_build_result
 		"ok":
@@ -179,7 +180,13 @@ func execute_goal(name: String) -> String:
 
 func tick(goals: Array) -> void:
 	need_materials = false
+	production.manage_production()  # _start_general_tick
 	add_goals(goals)
+
+
+## The settlement's storage as a building for sim.free_space (its common inventory).
+func settlement_storage() -> Dictionary:
+	return warehouse()
 
 
 func save_state() -> Dictionary:

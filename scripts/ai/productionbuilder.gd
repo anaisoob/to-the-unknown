@@ -8,10 +8,14 @@ const Geom := preload("res://scripts/ai/geom.gd")
 
 var sm
 var plan := {}  # Vector2i -> purpose ("none", "reserved", "warehouse", "storage", ...)
+var last_collector_improvement_storage := 0
+var last_collector_improvement_road := 0
 
 
 func _init(settlement_manager, create := true) -> void:
 	sm = settlement_manager
+	last_collector_improvement_storage = sm.ai.sim.tick
+	last_collector_improvement_road = sm.ai.sim.tick
 	for c in sm.land_manager.production:
 		plan[c] = "none"
 	if create:
@@ -358,7 +362,8 @@ func save_state() -> Dictionary:
 	for c in plan:
 		if plan[c] != "none":
 			used.append([c.x, c.y, plan[c]])
-	return {"plan": used}
+	return {"plan": used, "last_storage": last_collector_improvement_storage,
+		"last_road": last_collector_improvement_road}
 
 
 func load_state(d: Dictionary) -> void:
@@ -366,3 +371,5 @@ func load_state(d: Dictionary) -> void:
 		plan[c] = "none"
 	for e in d.get("plan", []):
 		plan[Vector2i(int(e[0]), int(e[1]))] = str(e[2])
+	last_collector_improvement_storage = int(d.get("last_storage", 0))
+	last_collector_improvement_road = int(d.get("last_road", 0))

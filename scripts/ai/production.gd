@@ -49,6 +49,7 @@ const FOOD := "5"
 const MOVES := [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(0, 1), Vector2i(1, 0)]
 
 var sm
+var _problems: Array = []  # ImproveCollectorCoverageGoal: the buildings found in update
 
 
 func _init(settlement_manager) -> void:
@@ -110,7 +111,8 @@ func production(res: String) -> float:
 
 
 func add_goals(goals: Array, tents: int) -> void:
-	for g in [BOARDS_GOAL, SIGNAL_FIRE_GOAL, CLAY_DEPOSIT_COVERAGE_GOAL, BRICKS_GOAL, FOOD_GOAL]:
+	_problems = []
+	for g in [BOARDS_GOAL, SIGNAL_FIRE_GOAL, ENLARGE_GOAL, IMPROVE_GOAL, CLAY_DEPOSIT_COVERAGE_GOAL, BRICKS_GOAL, FOOD_GOAL]:
 		if int(sm.ai.player.settler_level) < int(g[3]) or int(g[2]) > tents:
 			continue
 		var active := false
@@ -125,6 +127,12 @@ func add_goals(goals: Array, tents: int) -> void:
 				active = production(BRICKS) + 1e-7 <= requirement(BRICKS) * PRODUCTION_LEVEL_MULTIPLIER
 			"ClayDepositCoverageGoal":  # DepositCoverageGoal
 				active = not have_deposit(RAW_CLAY) and not _free_deposits(RAW_CLAY).is_empty()
+			"EnlargeCollectorAreaGoal":
+				active = enlarge_active()
+			"ImproveCollectorCoverageGoal":
+				if sm.production_builder.last_collector_improvement_road + COLLECTOR_IMPROVEMENT_ROAD_EXPIRES <= sm.ai.sim.tick:
+					_problems = problematic_buildings()
+					active = not _problems.is_empty()
 		if active:
 			goals.append([int(g[1]), goals.size(), sm, str(g[0])])
 
@@ -141,6 +149,10 @@ func execute(name: String) -> String:
 			return _build_bricks()
 		"ClayDepositCoverageGoal":
 			return _improve_deposit_coverage(RAW_CLAY)
+		"EnlargeCollectorAreaGoal":
+			return enlarge_collector_area()
+		"ImproveCollectorCoverageGoal":
+			return improve_collector_coverage(_problems)
 	return "skip"
 
 
@@ -487,3 +499,345 @@ func _signal_fire_options() -> Array:
 		var outline := outline_of([c])
 		options.append([sea + alignment(outline) * SF_ALIGNMENT_IMPORTANCE, c, false])
 	return options
+
+
+# --- ProductionBuilder.manage_production -------------------------------------------------
+
+## The settlement's production buildings (not houses, fields, trees, deposits, storages).
+func production_buildings() -> Array:
+	var out := []
+	for b in sm.ai.sim.buildings:
+		if b.kind in ["tent", "tree", "warehouse", "storagetent", "mainsquare"] or not b.has("lines"):
+			continue
+		var d := data(b.kind)
+		if d.get("field", false) or b.kind.ends_with("deposit") or b.kind in ["mountain", "ambient", "ruin", "rubble"]:
+			continue  # nature regrows by itself; fields are their farm's
+		if not is_same(sm.ai.sim.settlement_of(b), sm.settlement):
+			continue
+		if d.get("productions", []).any(func(l): return not l.produces.is_empty()):
+			out.append(b)
+	return out
+
+
+## manage_production: a line rests while its goods and its inputs fill the building (a
+## mine only its goods), and goes on when there is room again.
+func manage_production() -> void:
+	var sim = sm.ai.sim
+	for b in production_buildings():
+		for i in b.lines.size():
+			var p: Dictionary = b.lines[i]
+			if p.line.produces.is_empty():
+				continue
+			var all_full := true
+			for r in p.line.produces:
+				if sim.free_space(b, r) >= int(p.line.produces[r]):
+					all_full = false
+					break
+			if all_full and data(b.kind).get("mine_for") == null:
+				for r in p.line.consumes:
+					if sim.free_space(b, r) > 0:
+						all_full = false
+						break
+			if all_full != bool(p.get("paused", false)):
+				sim.toggle_line(b, i)
+
+
+# --- collector coverage: EnlargeCollectorAreaGoal, ImproveCollectorCoverageGoal ----------
+
+const ENLARGE_GOAL := ["EnlargeCollectorAreaGoal", 850, 0, 0]
+const IMPROVE_GOAL := ["ImproveCollectorCoverageGoal", 1000, 0, 0]
+const ENLARGE_ALIGNMENT_COEFFICIENT := 3.0
+const MAX_INTERESTING_COLLECTOR_AREA := 100
+const MAX_COLLECTOR_AREA_UNREACHABLE := 10
+const OVERLAP_PRECISION := 0.2
+const MIN_BAD_COLLECTOR_COVERAGE := 0.5
+const MIN_FREE_SPACE := 20
+const MAX_REASONABLY_SERVED_BUILDINGS := 3
+const COLLECTOR_EXTRA_DISTANCE := 6.0
+const IMPROVE_ALIGNMENT_COEFFICIENT := 0.001
+const COLLECTOR_IMPROVEMENT_ROAD_EXPIRES := 1500
+const COLLECTOR_IMPROVEMENT_STORAGE_EXPIRES := 4000
+const STATISTICAL_WINDOW := 1000
+
+
+## get_collector_area: the free tiles a collector of the warehouse or a storage tent can
+## walk to within its reach (over roads and free tiles).
+func collector_area() -> Dictionary:
+	var pb = sm.production_builder
+	var coast: Dictionary = sm.land_manager.coast_cells()
+	var area := {}
+	for b in pb.collector_buildings():
+		var r := Rect2i(b.origin, sm.ai.sim.size_of(b))
+		var cover := {}
+		for c in radius_cells(r, int(data(b.kind).radius), true):
+			cover[c] = true
+		var reached := {}
+		var queue := Geom.cells(r)
+		for c in queue:
+			reached[c] = true
+		var i := 0
+		while i < queue.size():
+			var c: Vector2i = queue[i]
+			i += 1
+			for m in MOVES:
+				var t: Vector2i = c + m
+				if reached.has(t) or not cover.has(t):
+					continue
+				if sm.land_manager.roads.has(t) or (pb.plan.get(t, "") == "none" and not coast.has(t)):
+					reached[t] = true
+					queue.append(t)
+					if pb.plan.get(t, "") == "none":
+						area[t] = true
+	return area
+
+
+## count_available_squares: free size x size squares (up to max_num) and those of them
+## that collectors reach.
+func count_available_squares(size: int, max_num: int) -> Array:
+	var pb = sm.production_builder
+	var area := collector_area()
+	var available := 0
+	var total := 0
+	for c in pb.plan:
+		var ok := true
+		var accessible := false
+		for dx in size:
+			for dy in size:
+				var t: Vector2i = c + Vector2i(dx, dy)
+				if pb.plan.get(t, "") != "none":
+					ok = false
+					break
+				if area.has(t):
+					accessible = true
+			if not ok:
+				break
+		if ok:
+			total += 1
+			if total >= max_num:
+				break
+			if accessible:
+				available += 1
+	return [available, total]
+
+
+func enlarge_active() -> bool:
+	var counts := count_available_squares(3, MAX_INTERESTING_COLLECTOR_AREA)
+	return int(counts[0]) < mini(MAX_INTERESTING_COLLECTOR_AREA, int(counts[1]) - MAX_COLLECTOR_AREA_UNREACHABLE)
+
+
+## _enlarge_collector_area: a storage tent where its reach covers most free land that no
+## collector reaches yet, in the same area of free land.
+func enlarge_collector_area() -> String:
+	if not sm.have_resources("storagetent"):
+		return "need_resources"
+	var pb = sm.production_builder
+	var coast: Dictionary = sm.land_manager.coast_cells()
+	var covered := collector_area()
+	var label := {}
+	for c in sm.land_manager.roads:
+		label[c] = null
+	for c in pb.plan:
+		if not coast.has(c) and pb.plan[c] == "none":
+			label[c] = null
+	var areas := 0
+	for c in covered:
+		if label.has(c) and label[c] != null:
+			continue
+		var queue := [c]
+		var i := 0
+		while i < queue.size():
+			var cur: Vector2i = queue[i]
+			i += 1
+			for m in MOVES:
+				var t: Vector2i = cur + m
+				if label.has(t) and label[t] == null:
+					label[t] = areas
+					queue.append(t)
+		areas += 1
+	var by_area := {}
+	for c in label:
+		if pb.plan.get(c, "") == "none" and not covered.has(c):
+			if not by_area.has(label[c]):
+				by_area[label[c]] = {}
+			by_area[label[c]][c] = true
+	var size := size_of("storagetent")
+	var offsets := radius_cells(Rect2i(Vector2i.ZERO, size), int(data("storagetent").radius))
+	var picked := []
+	var pool := offsets.duplicate()
+	for k in int(offsets.size() * OVERLAP_PRECISION):
+		var j: int = sm.ai.rng.randi_range(0, pool.size() - 1)
+		picked.append(pool[j])
+		pool.remove_at(j)
+	var best = null
+	var best_value := 0.0
+	for c in _spots("storagetent", false):
+		if not label.has(c):
+			continue
+		var useful := 0
+		var set: Dictionary = by_area.get(label[c], {})
+		for o in picked:
+			if set.has(c + o):
+				useful += 1
+		if useful == 0:
+			continue
+		var align := 1
+		for t in pb._surrounding(c, size):
+			if coast.has(t) or not pb.plan.has(t) or pb.plan[t] != "none":
+				align += 1
+		var value := useful + align * ENLARGE_ALIGNMENT_COEFFICIENT
+		if best == null or value > best_value:
+			best = c
+			best_value = value
+	return _build_storage(best)
+
+
+func _build_storage(c) -> String:
+	if c == null:
+		return "impossible"
+	if not sm.build("storagetent", c):
+		return "unknown_error"
+	var pb = sm.production_builder
+	pb.register(Geom.cells(Rect2i(c, size_of("storagetent"))), "reserved")
+	pb.register([c], "storage")
+	return "ok"
+
+
+## The share of the last STATISTICAL_WINDOW ticks a line was full or paused.
+func _stopped_share(p: Dictionary) -> float:
+	var sim = sm.ai.sim
+	var first: int = sim.tick - mini(STATISTICAL_WINDOW, sim.tick - int(p.created))
+	var total := 0
+	var stopped := 0
+	for i in p.history.size():
+		var start := maxi(int(p.history[i][0]), first)
+		var end: int = sim.tick if i + 1 == p.history.size() else mini(int(p.history[i + 1][0]), sim.tick)
+		if end <= start:
+			continue
+		total += end - start
+		if p.history[i][1] in ["full", "paused"]:
+			stopped += end - start
+	return 0.0 if total == 0 else float(stopped) / total
+
+
+## _get_problematic_collector_coverage_buildings: stopped half of the time although the
+## settlement has room for their goods (the collectors do not come often enough).
+func problematic_buildings() -> Array:
+	var sim = sm.ai.sim
+	var out := []
+	for b in production_buildings():
+		for p in b.lines:
+			if sim.tick - int(p.created) < 1.5 * STATISTICAL_WINDOW:
+				continue
+			if _stopped_share(p) < MIN_BAD_COLLECTOR_COVERAGE:
+				continue
+			for r in p.line.produces:
+				if sim.free_space(sm.settlement_storage(), r) > MIN_FREE_SPACE and not out.has(b):
+					out.append(b)
+	return out
+
+
+## ImproveCollectorCoverageGoal.execute: an extra road from a collector building to one,
+## else (not more often than every 4000 ticks) an extra storage tent near them.
+func improve_collector_coverage(problems: Array) -> String:
+	var pb = sm.production_builder
+	var sim = sm.ai.sim
+	var options := []
+	for b in problems:
+		var r := Rect2i(b.origin, sim.size_of(b))
+		for cb in pb.collector_buildings():
+			var cr := Rect2i(cb.origin, sim.size_of(cb))
+			var d := Geom.distance_rect_rect(r, cr)
+			if d <= float(data(cb.kind).radius):
+				options.append([d, b, cb])
+	options.sort_custom(func(a, b): return a[0] < b[0])
+	for o in options:
+		var r := Rect2i(o[1].origin, sim.size_of(o[1]))
+		var cr := Rect2i(o[2].origin, sim.size_of(o[2]))
+		var targets := {}
+		for c in pb._possible_road_cells(r, r):
+			targets[c] = true
+		var path = pb.road_planner(pb._possible_road_cells(cr, cr), targets,
+				Rect2i(r.position - Vector2i.ONE, r.size + Vector2i(2, 2)), pb.path_nodes(), {})
+		if path == null:
+			continue
+		var new_tiles: int = path.filter(func(c): return not sm.ai.main.roads.has(c)).size()
+		var costs := {}
+		for k in world().trail_costs:
+			costs[k] = int(world().trail_costs[k]) * new_tiles
+		if not sim.can_afford(costs, 1, sm.settlement):
+			return "need_resources"
+		if pb.build_road(path):
+			pb.last_collector_improvement_road = sim.tick
+			return "ok"
+		return "unknown_error"
+	if pb.last_collector_improvement_storage + COLLECTOR_IMPROVEMENT_STORAGE_EXPIRES > sim.tick:
+		return "impossible"
+	var result := _extra_storage(problems)
+	if result == "ok":
+		pb.last_collector_improvement_storage = sim.tick
+	return result
+
+
+## _build_extra_storage: a storage tent whose tiles the problem buildings reach soonest.
+func _extra_storage(problems: Array) -> String:
+	if not sm.have_resources("storagetent"):
+		return "need_resources"
+	var pb = sm.production_builder
+	var sim = sm.ai.sim
+	var reachable := {}
+	for c in sm.land_manager.roads:
+		reachable[c] = []
+	for c in pb.plan:
+		if pb.plan[c] == "none":
+			reachable[c] = []
+	var storage_radius := float(data("storagetent").radius)
+	for b in problems:
+		var r := Rect2i(b.origin, sim.size_of(b))
+		var dist := {}
+		var queue := []
+		for c in pb._possible_road_cells(r, r):
+			if reachable.has(c):
+				dist[c] = 0
+				queue.append(c)
+		var i := 0
+		while i < queue.size():
+			var c: Vector2i = queue[i]
+			i += 1
+			for m in MOVES:
+				var t: Vector2i = c + m
+				if reachable.has(t) and not dist.has(t):
+					dist[t] = int(dist[c]) + 1
+					queue.append(t)
+		for c in dist:
+			if Geom.distance_rect_tuple(r, Vector2(c)) <= storage_radius:
+				reachable[c].append([b.id, dist[c]])
+	var size := size_of("storagetent")
+	var spots := {}
+	for c in _spots("storagetent", false):
+		spots[c] = true
+	var best = null
+	var best_value := 0.0
+	var keys := reachable.keys()
+	keys.sort()
+	for c in keys:
+		if not spots.has(c):
+			continue
+		var actual := {}
+		for t in Geom.cells(Rect2i(c, size)):
+			for e in reachable.get(t, []):
+				if not actual.has(e[0]) or int(actual[e[0]]) > int(e[1]):
+					actual[e[0]] = e[1]
+		if actual.is_empty():
+			continue
+		var usefulness := float(mini(actual.size(), MAX_REASONABLY_SERVED_BUILDINGS))
+		for d in actual.values():
+			usefulness += 1.0 / (float(d) + COLLECTOR_EXTRA_DISTANCE)
+		var align := 1
+		for t in outline_of(Geom.cells(Rect2i(c, size))):
+			if not pb.plan.has(t) or pb.plan[t] != "none":
+				align += 1
+		var value := usefulness + align * IMPROVE_ALIGNMENT_COEFFICIENT
+		if best == null or value > best_value:
+			best = c
+			best_value = value
+	return _build_storage(best)
