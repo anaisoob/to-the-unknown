@@ -289,7 +289,7 @@ func hunter_search(u: Dictionary) -> void:
 			best.hunter = u  # AnimalCollector.stop_animal: it stops after its meal
 			u.state = "waiting_for_animal_to_stop"
 			return
-	sim.add_call(sim._search_job.bind(u), sim.WAIT_TICKS)
+	sim.schedule_search(u, sim.WAIT_TICKS)
 
 
 ## pickup_animal: the animal stopped; walk to it.
@@ -301,7 +301,7 @@ func _hunter_pickup(u: Dictionary) -> void:
 		a.state = "idle"
 		sim.add_call(search_job.bind(a), 1)
 		u.job = null
-		sim.add_call(sim._search_job.bind(u), sim.WAIT_TICKS)
+		sim.schedule_search(u, sim.WAIT_TICKS)
 		return
 	u.job.path = path
 	u.visible = true

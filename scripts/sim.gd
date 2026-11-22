@@ -838,7 +838,7 @@ func _add_collector(unit_type: String, home: Dictionary) -> void:
 		"set": weighted(rng, world.units[unit_type].weights)}
 	units.append(u)
 	unit_added.emit(u)
-	add_call(_search_job.bind(u), 1)
+	schedule_search(u, 1)
 
 
 func _unit_data(u: Dictionary) -> Dictionary:
@@ -908,7 +908,7 @@ func _search_job(u: Dictionary) -> void:
 		animals.hunter_search(u)
 		return
 	if _unit_data(u).recovers and not disasters.affects_settlement(settlement_of(u.home)):
-		add_call(_search_job.bind(u), WAIT_TICKS)  # DisasterRecoveryCollector: nothing to do
+		schedule_search(u, WAIT_TICKS)  # DisasterRecoveryCollector: nothing to do
 		return
 	var wanted := needed(u.home)
 	var jobs := []
@@ -940,7 +940,7 @@ func _search_job(u: Dictionary) -> void:
 			u.visible = true
 			_walk(u, path, "move", _begin_working.bind(u))
 			return
-	add_call(_search_job.bind(u), WAIT_TICKS)
+	schedule_search(u, WAIT_TICKS)
 
 
 func _sort_jobs(u: Dictionary, jobs: Array) -> void:
@@ -971,9 +971,16 @@ func _sort_jobs(u: Dictionary, jobs: Array) -> void:
 		return false)
 
 
+## The next job search of a collector; its tick is saved.
+func schedule_search(u: Dictionary, run_in: int) -> void:
+	u.search_at = tick + maxi(run_in, 1)
+	add_call(_search_job.bind(u), run_in)
+
+
 func _begin_working(u: Dictionary) -> void:
 	u.action = "work"
 	unit_working.emit(u)
+	u.work_at = tick + WORK_DURATION
 	add_call(_finish_working.bind(u), WORK_DURATION)
 
 
@@ -1024,7 +1031,7 @@ func _end_job(u: Dictionary) -> void:
 	u.seg = null
 	u.cell = u.home.origin
 	u.action = "idle"
-	add_call(_search_job.bind(u), WAIT_TICKS)
+	schedule_search(u, WAIT_TICKS)
 
 
 ## The target went away: back home at once.
@@ -1042,6 +1049,7 @@ func _walk(u: Dictionary, path: Array, action: String, done: Callable) -> void:
 		u.job.path = path
 	u.action = action
 	u.walk_id = int(u.get("walk_id", 0)) + 1
+	u.walk_done = done
 	_walk_step(u, path, 0, done, u.walk_id)
 
 
@@ -1051,6 +1059,7 @@ func _walk_step(u: Dictionary, path: Array, i: int, done: Callable, walk_id: int
 	if int(u.get("hold_until", 0)) > tick:  # MovingWeaponHolder.stop_for: firing, it waits
 		u.cell = path[i]
 		u.seg = null
+		_remember_step(u, path, i, int(u.hold_until) - tick)
 		add_call(_walk_step.bind(u, path, i, done, walk_id), int(u.hold_until) - tick)
 		return
 	if i > 0 and u.get("step_check", "") == "attack":  # add_conditional_callback: every tile
@@ -1061,6 +1070,7 @@ func _walk_step(u: Dictionary, path: Array, i: int, done: Callable, walk_id: int
 	if i + 1 >= path.size():
 		u.cell = path[-1]
 		u.seg = null
+		u.walk_path = null
 		done.call()
 		return
 	var a: Vector2i = path[i]
@@ -1071,7 +1081,15 @@ func _walk_step(u: Dictionary, path: Array, i: int, done: Callable, walk_id: int
 	u.seg = [a, b, tick, ticks]
 	# FIFE getAngleBetween: atan2(-dy, dx) on map coordinates
 	u.facing = posmod(roundi(rad_to_deg(atan2(-(b.y - a.y), b.x - a.x))), 360)
+	_remember_step(u, path, i + 1, ticks)
 	add_call(_walk_step.bind(u, path, i + 1, done, walk_id), ticks)
+
+
+## Where a walk goes on, for saving: the path, the next step and its tick.
+func _remember_step(u: Dictionary, path: Array, i: int, run_in: int) -> void:
+	u.walk_path = path
+	u.walk_i = i
+	u.walk_at = tick + maxi(run_in, 1)
 
 
 ## Storage and settler collectors use trails (and the main square) from building to
@@ -1556,9 +1574,7 @@ func save_state() -> Dictionary:
 				"perms": st.perms, "trade": trader.save_post(st.trade)}),
 		"next_settlement": next_settlement,
 		"settler_level": settler_level, "max_tier_notified": max_tier_notified,
-		# collectors are saved at home; what they carry goes home with them (see load)
-		"units": units.map(func(u): return {"id": u.id, "type": u.type, "set": u.set,
-				"home": u.home.id, "inv": u.inv}),
+		"units": units.map(_save_unit),
 		"ships": ships.map(func(sh): return {"id": sh.id, "cell": _v(ship_cell(sh)),
 				"inv": sh.inv, "target": _v(sh.target) if sh.has("target") else null,
 				"unit": sh.unit, "name": sh.name, "combat": combat.save_ship(sh),
@@ -1679,6 +1695,99 @@ func restore_building(b: Dictionary, d: Dictionary) -> void:
 			add_call(_level_up.bind(b), int(b.upgrade_at) - tick)
 
 
+## A collector as UH saves it (Collector.save, MovingObject.save): waiting for its next
+## search, walking out or home (path, next step, cargo), or working at the target.
+## A hunter out for an animal is saved at home (the animals reload without their hunter).
+func _save_unit(u: Dictionary) -> Dictionary:
+	var e := {"id": u.id, "type": u.type, "set": u.set, "home": u.home.id, "inv": u.inv,
+		"phase": "home"}
+	var hunter: bool = _unit_data(u).get("hunts", false)
+	var done := ""
+	if u.get("walk_path") != null and u.has("walk_done"):
+		done = (u.walk_done as Callable).get_method()
+	if u.job == null:
+		if u.has("search_at"):
+			e.phase = "wait"
+			e.at = int(u.search_at) - tick
+	elif u.action == "work" and not hunter and u.has("work_at"):
+		e.phase = "work"
+		e.at = int(u.work_at) - tick
+	elif done == "_reached_home" or (done == "_begin_working" and not hunter):
+		e.phase = "walk"
+		e.done = done
+		e.path = u.walk_path.map(_v)
+		e.i = u.walk_i
+		e.at = int(u.walk_at) - tick
+		e.cell = _v(u.cell)
+		e.facing = u.facing
+		e.action = u.action
+		if u.seg != null:
+			e.seg = [_v(u.seg[0]), _v(u.seg[1]), int(u.seg[2]) - tick, u.seg[3]]
+	if e.phase in ["work", "walk"]:
+		# the hunter's animal is gone once he walks home: nothing to find again
+		e.job = {"target": -1 if hunter else u.job.target.id, "res": u.job.res,
+			"path": u.job.get("path", []).map(_v)}
+	return e
+
+
+func _load_unit(u: Dictionary, su: Dictionary, by_id: Dictionary) -> void:
+	var phase: String = su.get("phase", "home")  # older saves: everybody at home
+	var job = null
+	if su.has("job"):
+		var tid := int(su.job.target)
+		var target = null
+		if tid == -1:
+			target = {"kind": "", "origin": Vector2i.ZERO, "incoming": [], "removed": true}
+		elif by_id.has(tid) and not by_id[tid].get("removed", false):
+			target = by_id[tid]
+		if target == null:
+			phase = "home"
+		else:
+			var res := {}
+			for r in su.job.res:
+				res[r] = int(su.job.res[r])
+			job = {"target": target, "res": res, "path": su.job.path.map(_p)}
+	var inv := {}
+	for r in su.inv:
+		if int(su.inv[r]) > 0:
+			inv[r] = int(su.inv[r])
+	match phase:
+		"wait":
+			u.search_at = tick + maxi(int(su.at), 1)
+			add_call(_search_job.bind(u), int(su.at))
+		"work":
+			u.job = job
+			job.target.incoming.append(u)
+			u.inv = inv
+			u.visible = true
+			if not job.path.is_empty():
+				u.cell = job.path[-1]
+			u.action = "work"
+			u.work_at = tick + maxi(int(su.at), 1)
+			add_call(_finish_working.bind(u), int(su.at))
+		"walk":
+			u.job = job
+			if su.done == "_begin_working":
+				job.target.incoming.append(u)
+			u.inv = inv
+			u.visible = true
+			u.cell = _p(su.cell)
+			u.facing = int(su.facing)
+			u.action = su.action
+			if su.has("seg"):
+				u.seg = [_p(su.seg[0]), _p(su.seg[1]), tick + int(su.seg[2]), int(su.seg[3])]
+			var path: Array = su.path.map(_p)
+			var done := Callable(self, su.done).bind(u)
+			u.walk_id = 1
+			u.walk_done = done
+			_remember_step(u, path, int(su.i), int(su.at))
+			add_call(_walk_step.bind(u, path, int(su.i), done, 1), int(su.at))
+		_:  # what it carries goes home with it
+			for r in inv:
+				alter(u.home, r, mini(inv[r], free_space(u.home, r)))
+			schedule_search(u, WAIT_TICKS)
+
+
 ## After all buildings: the settlement, the collectors, the ships.
 func finish_load(d: Dictionary, by_id: Dictionary) -> void:
 	var w = warehouse()
@@ -1697,11 +1806,8 @@ func finish_load(d: Dictionary, by_id: Dictionary) -> void:
 			"job": null, "inv": {}, "visible": false, "seg": null, "action": "idle", "facing": 0,
 			"set": su.set}
 		units.append(u)
+		_load_unit(u, su, by_id)
 		unit_added.emit(u)
-		for r in su.inv:
-			if int(su.inv[r]) > 0:
-				alter(home, r, mini(int(su.inv[r]), free_space(home, r)))
-		add_call(_search_job.bind(u), WAIT_TICKS)
 	for ss in d.ships:
 		var ship := add_ship(_p(ss.cell), {}, int(ss.id), {}, ss.get("unit", "HUKER_SHIP"), ss.get("name", ""))
 		for r in ss.inv:
