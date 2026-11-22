@@ -6,6 +6,7 @@ extends RefCounted
 ## next (SettlementManager).
 
 const LandManager := preload("res://scripts/ai/landmanager.gd")
+const SettlementManager := preload("res://scripts/ai/settlementmanager.gd")
 const TICK_INTERVAL := 32        # AIPlayer.tick_interval
 const TICK_LONG_INTERVAL := 128  # AIPlayer.tick_long_interval
 const BUILD_DISTANCE := 5        # BUILDINGS.BUILD.MAX_BUILDING_SHIP_DISTANCE
@@ -49,6 +50,7 @@ var rng := RandomNumberGenerator.new()
 var ship_states := {}     # ship id -> "idle" / "on_a_mission"
 var islands := {}         # island index -> LandManager (islands it has or is founding on)
 var missions: Array = []  # {"type": "found_settlement", "ship": id, "island": i, "coords": Vector2i}
+var settlement_managers: Array = []
 
 
 func _init(view, p: Dictionary, seed: int) -> void:
@@ -88,6 +90,31 @@ func tick() -> void:
 	sim.add_call(tick, TICK_INTERVAL)
 	refresh_ships()
 	settlement_founder_tick()
+	handle_settlements()
+
+
+## handle_settlements: every settlement's goals by priority; the first that builds
+## something ends the tick (the AI must not look too fast); a goal short of goods blocks
+## its settlement's other goals.
+func handle_settlements() -> void:
+	var goals := []
+	for sm in settlement_managers:
+		sm.tick(goals)
+	# sort(reverse=True) by (priority, sequence number)
+	goals.sort_custom(func(a, b): return a[0] > b[0] or (a[0] == b[0] and a[1] > b[1]))
+	var blocked := {}
+	for g in goals:
+		var sm = g[2]
+		if blocked.has(sm):
+			continue
+		var result: String = sm.execute_goal(g[3])
+		if result == "skip":
+			continue
+		if result == "block_settlement":
+			blocked[sm] = true
+			sm.need_materials = true
+			continue
+		break
 
 
 # --- SettlementFounder -------------------------------------------------------------------
@@ -298,6 +325,8 @@ func _reached_destination_area(m: Dictionary) -> void:
 			sim.transfer_with(ship, st, r, int(ship.inv[r]))
 	missions.erase(m)
 	ship_states[ship.id] = "idle"
+	if st != null:  # report_success: the settlement gets its manager
+		settlement_managers.append(SettlementManager.new(self, islands[int(m.island)]))
 
 
 func _mission_failed(m: Dictionary) -> void:
@@ -312,6 +341,7 @@ func _mission_failed(m: Dictionary) -> void:
 func save_state() -> Dictionary:
 	return {"player": player.id, "rng": str(rng.state), "ships": ship_states.duplicate(),
 		"islands": islands.values().map(func(lm): return lm.save_state()),
+		"settlements": settlement_managers.map(func(sm): return sm.save_state()),
 		"missions": missions.map(func(m): return {"type": m.type, "ship": m.ship,
 			"island": m.island, "coords": [m.coords.x, m.coords.y]})}
 
@@ -324,6 +354,13 @@ func load_state(d: Dictionary) -> void:
 	for e in d.get("islands", []):
 		var lm = LandManager.from_state(self, e)
 		islands[lm.island] = lm
+	for e in d.get("settlements", []):
+		var lm = islands.get(int(e.island))
+		if lm == null or lm.settlement == null:
+			continue
+		var sm = SettlementManager.new(self, lm, false)
+		sm.load_state(e)
+		settlement_managers.append(sm)
 	for e in d.get("missions", []):
 		var m := {"type": str(e.type), "ship": int(e.ship), "island": int(e.island),
 			"coords": Vector2i(int(e.coords[0]), int(e.coords[1]))}

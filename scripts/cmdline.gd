@@ -713,13 +713,23 @@ func report(seconds: int) -> void:
 		print("ai: ", ai_summary())
 
 
+func _kind_counts(st: Dictionary) -> Dictionary:
+	var out := {}
+	for b in main.sim.buildings:
+		if is_same(main.sim.settlement_of(b), st) and b.kind not in ["tree", "fishdeposit"]:
+			out[b.kind] = int(out.get(b.kind, 0)) + 1
+	return out
+
+
 ## Each AI player: name, gold, settlements (name, island, storage), ships (cell, cargo), missions.
 func ai_summary() -> String:
 	var out := []
 	for ai in main.ais:
 		var sts: Array = main.sim.settlements.filter(func(st): return st.owner == ai.player.id)
 		out.append("%s gold %d settlements %s ships %s missions %s" % [ai.player.name, ai.player.gold,
-			sts.map(func(st): return "%s@%d %s" % [st.name, st.island, st.inventory]),
+			sts.map(func(st): return "%s@%d %s %s roads %d people %d" % [st.name, st.island, st.inventory,
+				_kind_counts(st), main.roads.keys().filter(func(p): return st.area.has(p)).size(),
+				main.sim.inhabitants(st)]),
 			ai.own_ships().map(func(sh): return "%s %s" % [main.sim.ship_cell(sh), sh.inv]),
 			ai.missions.map(func(m): return "%s island %d at %s" % [m.type, m.island, m.coords])])
 	return " | ".join(out)

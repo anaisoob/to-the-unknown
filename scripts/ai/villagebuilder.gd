@@ -1,0 +1,687 @@
+extends RefCounted
+## VillageBuilder (horizons/ai/aiplayer/villagebuilder.py): the plan of the village area -
+## sections with a main square, a road grid and tent spots, some tent spots given to the
+## pavilion, school, tavern, fire station and doctor - and building it: the roads, the
+## next tent in a pleasing order, the planned special buildings.
+## plan: Vector2i -> [purpose, section, seq_no] (seq_no: the tent's place in the queue).
+
+const Geom := preload("res://scripts/ai/geom.gd")
+
+# personality/default.py VillageBuilder
+const MAX_VILLAGE_SECTION_SIZE := 22
+const TENT_VALUE := 10
+const BAD_ROAD_PENALTY := 1
+const DOUBLE_ROAD_PENALTY := 30
+const MAX_COVERAGE_BUILDING_CAPACITY := 22
+const NORMAL_COVERAGE_BUILDING_CAPACITY := 20
+const MAX_FIRE_STATION_CAPACITY := 40
+const NORMAL_FIRE_STATION_CAPACITY := 30
+const MAX_DOCTOR_CAPACITY := 40
+const NORMAL_DOCTOR_CAPACITY := 30
+const MIN_COVERAGE_BUILDING_OPTIONS := 10
+const COVERAGE_BUILDING_OPTION_RATIO := 0.4
+
+# BUILDING_PURPOSE and its buildings (the port's kinds)
+const KIND := {"main_square": "mainsquare", "residence": "tent", "pavilion": "pavilion",
+	"village_school": "villageschool", "tavern": "tavern", "fire_station": "fireservice",
+	"doctor": "doctor", "road": "trail"}
+const TENT_SQUARES := [Vector2i(0, 0), Vector2i(0, 1), Vector2i(1, 0), Vector2i(1, 1)]
+const ROAD_CONNECTIONS := [Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, -1), Vector2i(0, 2),
+	Vector2i(1, -1), Vector2i(1, 2), Vector2i(2, 0), Vector2i(2, 1)]
+const MOVES := [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(0, 1), Vector2i(1, 0)]
+
+var sm                    # the settlement manager
+var plan := {}
+var tent_queue: Array = []
+var num_sections := 0
+var current_section := 0
+var roads_built := false
+var special_building_assignments := {}  # purpose -> {producer origin: [residence origins]}
+
+
+func _init(settlement_manager, create := true) -> void:
+	sm = settlement_manager
+	if create and not sm.land_manager.feeder_island:
+		_create_plan()
+
+
+func main():
+	return sm.ai.main
+
+
+func size_of(purpose: String) -> Vector2i:
+	var s: Array = main().world.buildings[KIND[purpose]].size
+	return Vector2i(int(s[0]), int(s[1]))
+
+
+func radius_of(kind: String) -> int:
+	return int(main().world.buildings[kind].radius)
+
+
+func _position(c: Vector2i, purpose: String) -> Rect2i:
+	return Rect2i(c, size_of(purpose))
+
+
+# --- the plan ----------------------------------------------------------------------------
+
+func _section_coordinates(start: Vector2i, width: int, height: int) -> Dictionary:
+	var lm = sm.land_manager
+	var wh = sm.warehouse()
+	var wh_cells := {}
+	if wh != null:
+		for c in sm.ai.sim.cells_of(wh):
+			wh_cells[c] = true
+	var out := {}
+	for dx in width:
+		for dy in height:
+			var c := start + Vector2i(dx, dy)
+			if lm.village.has(c) and lm.coords_usable(c) and not wh_cells.has(c):
+				out[c] = true
+	return out
+
+
+func _create_plan() -> void:
+	var lm = sm.land_manager
+	if lm.village.is_empty():
+		return
+	var xs := {}
+	var ys := {}
+	for c in lm.village:
+		xs[c.x] = true
+		ys[c.y] = true
+	var min_x: int = xs.keys().min()
+	var max_x: int = xs.keys().max()
+	var min_y: int = ys.keys().min()
+	var max_y_all: int = ys.keys().max()
+	var width := max_x - min_x + 1
+	var height := max_y_all - min_y + 1
+	var horizontal_sections := ceili(float(width) / MAX_VILLAGE_SECTION_SIZE)
+	var vertical_sections := ceili(float(height) / MAX_VILLAGE_SECTION_SIZE)
+	var vertical_roads := {}
+	var horizontal_roads := {}
+	var start_y := min_y
+	var section_width := width / horizontal_sections
+	var section_height := height / vertical_sections
+	var section_sets := []
+	for i in vertical_sections:
+		var bottom_road := 1 if i + 1 < vertical_sections else 0
+		var max_y := mini(max_y_all, start_y + section_height)
+		var current_height := max_y - start_y + 1
+		var start_x := min_x
+		for j in horizontal_sections:
+			var right_road := 1 if j + 1 < horizontal_sections else 0
+			var mx := mini(max_x, start_x + section_width)
+			var current_width := mx - start_x + 1
+			section_sets.append(_section_coordinates(Vector2i(start_x, start_y), current_width - right_road,
+					current_height - bottom_road))
+			start_x += current_width
+			if i == 0 and right_road == 1:
+				vertical_roads[start_x - 1] = true
+		start_y += current_height
+		if bottom_road == 1:
+			horizontal_roads[start_y - 1] = true
+	var section_plans := []
+	for s in section_sets:
+		section_plans.append(_create_section_plan(s, vertical_roads, horizontal_roads)[1])
+	_stitch_sections_together(section_plans, vertical_roads, horizontal_roads)
+	_return_unused_space()
+
+
+func _stitch_sections_together(section_plans: Array, vertical_roads: Dictionary, horizontal_roads: Dictionary) -> void:
+	var lm = sm.land_manager
+	plan = {}
+	var ys := {}
+	var xs := {}
+	for c in lm.village:
+		xs[c.x] = true
+		ys[c.y] = true
+	for road_x in vertical_roads:
+		for road_y in ys:
+			var c := Vector2i(road_x, road_y)
+			if lm.coords_usable(c):
+				plan[c] = ["road", 0, null]
+	for road_y in horizontal_roads:
+		for road_x in xs:
+			var c := Vector2i(road_x, road_y)
+			if lm.coords_usable(c):
+				plan[c] = ["road", 0, null]
+	tent_queue = []
+	for i in section_plans.size():
+		var sp: Dictionary = section_plans[i]
+		_optimize_section_plan(sp)
+		var lookup := _create_tent_queue(sp)
+		for c in sp:
+			plan[c] = [sp[c], i, lookup.get(c)]
+	num_sections = section_plans.size()
+	current_section = 0
+	_reserve_special_village_building_spots()
+	_recreate_tent_queue()
+	for c in plan:
+		if plan[c][0] == "road":
+			lm.roads[c] = true
+
+
+static func _remove_unreachable_roads(sp: Dictionary, main_square: Rect2i) -> void:
+	var reachable := {}
+	var queue := []
+	for c in Geom.cells(main_square):
+		for m in MOVES:
+			var c2: Vector2i = c + m
+			if sp.get(c2) == "road" and not reachable.has(c2):
+				queue.append(c2)
+				reachable[c2] = true
+	while not queue.is_empty():
+		var c: Vector2i = queue.pop_front()
+		for m in MOVES:
+			var c2: Vector2i = c + m
+			if sp.get(c2) == "road" and not reachable.has(c2):
+				reachable[c2] = true
+				queue.append(c2)
+	for c in sp:
+		if sp[c] == "road" and not reachable.has(c):
+			sp[c] = "none"
+
+
+## Every size x size spot where only the given coordinates are used: origin -> Rect2i.
+func _possible_positions(coords_set: Dictionary, size: Vector2i) -> Dictionary:
+	var lm = sm.land_manager
+	var out := {}
+	var keys := coords_set.keys()
+	keys.sort()
+	for c in keys:
+		var ok := true
+		for dx in size.x:
+			for dy in size.y:
+				var c2: Vector2i = c + Vector2i(dx, dy)
+				if not coords_set.has(c2) or not lm.coords_usable(c2):
+					ok = false
+					break
+			if not ok:
+				break
+		if ok:
+			out[c] = Rect2i(c, size)
+	return out
+
+
+## _create_section_plan: try every main square spot, a road every fifth row and column
+## around it, tents next to the roads within the main square's reach; the best by tents,
+## impossible roads and roads side by side.
+func _create_section_plan(coords_set: Dictionary, vertical_roads: Dictionary, horizontal_roads: Dictionary) -> Array:
+	var best_plan := {}
+	var best_tents := 0
+	var best_value := -1
+	var tent_radius_sq: int = radius_of("tent") * radius_of("tent")
+	var xs := {}
+	var ys := {}
+	for c in coords_set:
+		xs[c.x] = true
+		ys[c.y] = true
+	for x in vertical_roads:
+		if xs.has(x - 1) or xs.has(x + 1):
+			xs[x] = true
+	for y in horizontal_roads:
+		if ys.has(y - 1) or ys.has(y + 1):
+			ys[y] = true
+	var xl := xs.keys()
+	xl.sort()
+	var yl := ys.keys()
+	yl.sort()
+	var road_positions := _possible_positions(coords_set, Vector2i(1, 1))
+	var residence_positions := _possible_positions(coords_set, size_of("residence"))
+	var square_positions := _possible_positions(coords_set, size_of("main_square"))
+	var residence_keys := residence_positions.keys()
+	residence_keys.sort()
+	var square_keys := square_positions.keys()
+	square_keys.sort()
+	for sq in square_keys:
+		var x: int = sq.x
+		var y: int = sq.y
+		var main_square: Rect2i = square_positions[sq]
+		var sp := {}
+		for c in coords_set:
+			sp[c] = "none"
+		var bad_roads := 0
+		var good_tents := 0
+		var double_roads := 0
+		for c in Geom.cells(main_square):
+			sp[c] = "reserved"
+		sp[sq] = "main_square"
+		var last_road_y = null
+		for road_y in yl:
+			if not horizontal_roads.has(road_y):
+				if road_y < y:
+					if posmod(y - road_y, 5) != 1:
+						continue
+				elif road_y < y + 6 or posmod(road_y - y, 5) != 1:
+					continue
+			if last_road_y == road_y - 1:
+				double_roads += 1
+			last_road_y = road_y
+			for road_x in xl:
+				if not vertical_roads.has(road_x):
+					var c := Vector2i(road_x, road_y)
+					if road_positions.has(c):
+						sp[c] = "road"
+					else:
+						bad_roads += 1
+		var last_road_x = null
+		for road_x in xl:
+			if not vertical_roads.has(road_x):
+				if road_x < x:
+					if posmod(x - road_x, 5) != 1:
+						continue
+				elif road_x < x + 6 or posmod(road_x - x, 5) != 1:
+					continue
+			if last_road_x == road_x - 1:
+				double_roads += 1
+			last_road_x = road_x
+			for road_y in yl:
+				if not horizontal_roads.has(road_y):
+					var c := Vector2i(road_x, road_y)
+					if road_positions.has(c):
+						sp[c] = "road"
+					else:
+						bad_roads += 1
+		if bad_roads > 0:
+			_remove_unreachable_roads(sp, main_square)
+		for c in residence_keys:
+			var ok := true
+			for d in TENT_SQUARES:
+				if sp.get(c + d) != "none":
+					ok = false
+					break
+			if not ok:
+				continue
+			if Geom.distance_rect_rect_sq(main_square, residence_positions[c]) > tent_radius_sq:
+				continue
+			ok = false
+			for d in ROAD_CONNECTIONS:
+				if sp.get(c + d) == "road":
+					ok = true
+					break
+			if ok:
+				for d in TENT_SQUARES:
+					sp[c + d] = "reserved"
+				sp[c] = "residence"
+				good_tents += 1
+		var value := TENT_VALUE * good_tents - BAD_ROAD_PENALTY * bad_roads - DOUBLE_ROAD_PENALTY * double_roads
+		if best_value < value:
+			best_plan = sp
+			best_tents = good_tents
+			best_value = value
+	return [best_tents, best_plan]
+
+
+## _optimize_section_plan: the tent spots again, nearest to the main square first.
+func _optimize_section_plan(sp: Dictionary) -> void:
+	var distance := {}
+	var queue := []
+	var keys := sp.keys()
+	keys.sort()
+	for c in keys:
+		if sp[c] == "main_square":
+			for c2 in Geom.cells(_position(c, "main_square")):
+				distance[c2] = 0
+				queue.append(c2)
+	while not queue.is_empty():
+		var c: Vector2i = queue.pop_front()
+		for m in MOVES:
+			var c2: Vector2i = c + m
+			if sp.has(c2) and not distance.has(c2):
+				distance[c2] = int(distance[c]) + 1
+				queue.append(c2)
+	for c in sp.keys():
+		if sp[c] == "residence":
+			for d in TENT_SQUARES:
+				sp[c + d] = "none"
+	var possible := []
+	keys = sp.keys()
+	keys.sort()
+	for c in keys:
+		if distance.has(c) and sp[c] == "none":
+			possible.append([int(distance[c]), c])
+	possible.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+	for e in possible:
+		var c: Vector2i = e[1]
+		var ok := true
+		for d in TENT_SQUARES:
+			if sp.get(c + d) != "none":
+				ok = false
+				break
+		if not ok:
+			continue
+		ok = false
+		for d in ROAD_CONNECTIONS:
+			if sp.get(c + d) == "road":
+				ok = true
+				break
+		if ok:
+			for d in TENT_SQUARES:
+				sp[c + d] = "reserved"
+			sp[c] = "residence"
+
+
+func _return_unused_space() -> void:
+	var lm = sm.land_manager
+	for c in lm.village.keys():
+		if not plan.has(c) or plan[c][0] == "none":
+			plan.erase(c)
+			lm.add_to_production(c)
+
+
+func _sorted_positions(purpose: String) -> Array:
+	var out := []
+	for c in plan:
+		if plan[c][0] == purpose:
+			out.append(_position(c, purpose))
+	Geom.sort_rects(out)
+	return out
+
+
+## _replace_planned_residence: up to max_buildings tent spots become the new building,
+## each where it covers the most tents near the middle of the rest.
+func _replace_planned_residence(new_purpose: String, max_buildings: int, capacity: int) -> void:
+	var tent_range_sq: int = radius_of("tent") * radius_of("tent")
+	var planned_tents := _sorted_positions("residence")
+	var possible := planned_tents.duplicate()
+	if new_purpose == "tavern":
+		var tavern_radius_sq: int = radius_of("tavern") * radius_of("tavern")
+		var storages := _sorted_positions("main_square")
+		var wh = sm.warehouse()
+		if wh != null:
+			storages.append(Rect2i(wh.origin, sm.ai.sim.size_of(wh)))
+		possible = possible.filter(func(r): return storages.any(
+				func(s): return Geom.distance_rect_rect_sq(r, s) <= tavern_radius_sq))
+	var num_kept := int(mini(possible.size(), maxi(MIN_COVERAGE_BUILDING_OPTIONS,
+			int(possible.size() * COVERAGE_BUILDING_OPTION_RATIO))))
+	possible = _sample(possible, num_kept)
+	for _i in max_buildings:
+		if planned_tents.size() <= 1:
+			break
+		var best_score = null
+		var best_pos = null
+		for replaced in possible:
+			var pairs := _centroid_distance_pairs(planned_tents, replaced)
+			var score := 0.0
+			var in_range := 0
+			for p in pairs:
+				if in_range < capacity and Geom.distance_rect_rect_sq(replaced, p[1]) <= tent_range_sq:
+					in_range += 1
+				else:
+					score += float(p[0])
+			if best_score == null or best_score > score:
+				best_score = score
+				best_pos = replaced
+		if best_pos == null:
+			break
+		var in_range := 0
+		for p in _centroid_distance_pairs(planned_tents, best_pos):
+			if in_range < capacity and Geom.distance_rect_rect_sq(best_pos, p[1]) <= tent_range_sq:
+				planned_tents.erase(p[1])
+				in_range += 1
+		if in_range == 0:
+			continue
+		possible.erase(best_pos)
+		var c: Vector2i = best_pos.position
+		plan[c] = [new_purpose, plan[c][1], null]
+
+
+func _centroid_distance_pairs(planned: Array, blocked: Rect2i) -> Array:
+	var total := Vector2.ZERO
+	var n := 0
+	for r in planned:
+		if r != blocked:
+			total += Vector2(r.position)
+			n += 1
+	var centroid := total / float(maxi(1, n))
+	var out := []
+	for r in planned:
+		if r != blocked:
+			out.append([Geom.distance_rect_tuple(r, centroid), r])
+	# sort(reverse=True): farthest first (ties: the larger rect first)
+	out.sort_custom(func(a, b): return a[0] > b[0] or (a[0] == b[0] and b[1].position < a[1].position))
+	return out
+
+
+## random.sample: k elements in random order.
+func _sample(list: Array, k: int) -> Array:
+	var pool := list.duplicate()
+	var out := []
+	for i in mini(k, pool.size()):
+		var j: int = sm.ai.rng.randi_range(0, pool.size() - 1)
+		out.append(pool[j])
+		pool.remove_at(j)
+	return out
+
+
+func _reserve_special_village_building_spots() -> void:
+	var num_other := 0
+	var residences := tent_queue.size()
+	while residences > 0:
+		num_other += 3
+		residences -= 3 + NORMAL_COVERAGE_BUILDING_CAPACITY
+	_replace_planned_residence("pavilion", num_other, MAX_COVERAGE_BUILDING_CAPACITY)
+	_replace_planned_residence("village_school", num_other, MAX_COVERAGE_BUILDING_CAPACITY)
+	_replace_planned_residence("tavern", num_other, MAX_COVERAGE_BUILDING_CAPACITY)
+	var num_fire := maxi(0, _py_round_half(floori(float(tent_queue.size() - 3 * num_other) / NORMAL_FIRE_STATION_CAPACITY)))
+	_replace_planned_residence("fire_station", num_fire, MAX_FIRE_STATION_CAPACITY)
+	var num_doctors := maxi(0, _py_round_half(floori(float(tent_queue.size() - 3 * num_other) / NORMAL_DOCTOR_CAPACITY)))
+	_replace_planned_residence("doctor", num_doctors, MAX_DOCTOR_CAPACITY)
+	_create_special_village_building_assignments()
+
+
+## Python's round(q + 0.5) (half to even): q or q + 1, whichever is even.
+static func _py_round_half(q: int) -> int:
+	return q if posmod(q, 2) == 0 else q + 1
+
+
+func _create_special_village_building_assignments() -> void:
+	special_building_assignments = {}
+	var residences := _sorted_positions("residence")
+	var types := []
+	for p in ["pavilion", "village_school", "tavern"]:
+		types.append([p, radius_of("tent"), MAX_COVERAGE_BUILDING_CAPACITY])
+	types.append(["fire_station", radius_of("fireservice"), MAX_FIRE_STATION_CAPACITY])
+	types.append(["doctor", radius_of("doctor"), MAX_DOCTOR_CAPACITY])
+	for t in types:
+		var purpose: String = t[0]
+		var producers := _sorted_positions(purpose)
+		var assigned := {}
+		for p in producers:
+			assigned[p.position] = []
+		special_building_assignments[purpose] = assigned
+		var options := []
+		for p in producers:
+			for r in residences:
+				var d := Geom.distance_rect_rect(p, r)
+				if d <= float(t[1]):
+					options.append([d, p.position, r.position])
+		options.sort_custom(func(a, b): return a[0] > b[0] or (a[0] == b[0] and (b[1] < a[1] or (b[1] == a[1] and b[2] < a[2]))))
+		var taken := {}
+		for o in options:
+			if taken.has(o[2]) or assigned[o[1]].size() >= int(t[2]):
+				continue
+			taken[o[2]] = true
+			assigned[o[1]].append(o[2])
+
+
+## _create_tent_queue: blocks of touching tent spots, nearest block to the main square
+## first, inside a block by coordinates. Returns tent origin -> sequence number.
+func _create_tent_queue(sp: Dictionary) -> Dictionary:
+	var blocks := []
+	var block := {}
+	var main_square = null
+	var keys := sp.keys()
+	keys.sort()
+	for c in keys:
+		if sp[c] == "main_square":
+			main_square = _position(c, "main_square")
+		if sp[c] != "residence" or block.has(c):
+			continue
+		block[c] = blocks.size()
+		var block_list := [c]
+		var explored := {c: true}
+		var queue := [c]
+		while not queue.is_empty():
+			var cur: Vector2i = queue.pop_front()
+			for m in MOVES:
+				var c2: Vector2i = cur + m
+				if not sp.has(c2) or explored.has(c2):
+					continue
+				if sp[c2] == "residence" or sp[c2] == "reserved":
+					explored[c2] = true
+					queue.append(c2)
+					if sp[c2] == "residence":
+						block[c2] = blocks.size()
+						block_list.append(c2)
+		blocks.append(block_list)
+	var block_distances := []
+	for b in blocks:
+		var d := 0.0
+		for c in b:
+			d += Geom.distance_rect_tuple(main_square, Vector2(c)) if main_square != null else 0.0
+		block_distances.append([d / b.size(), b])
+	block_distances.sort_custom(func(a, b): return a[0] < b[0])
+	var result := {}
+	for e in block_distances:
+		var b: Array = e[1].duplicate()
+		b.sort()
+		for c in b:
+			result[c] = tent_queue.size()
+			tent_queue.append(c)
+	return result
+
+
+## The tent spots not built yet, in their order.
+func _recreate_tent_queue(removal = null) -> void:
+	var q := []
+	for c in plan:
+		if plan[c][0] == "residence":
+			var o = main().occupied.get(c)
+			if o == null or o.kind != "tent" or removal == c:
+				q.append([int(plan[c][2]) if plan[c][2] != null else 0, c])
+	q.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+	tent_queue = q.map(func(e): return e[1])
+
+
+# --- building ----------------------------------------------------------------------------
+
+## build_roads: every planned road of the sections reached that lies in the settlement.
+func build_roads() -> void:
+	var all_built := true
+	var keys := plan.keys()
+	keys.sort()
+	for c in keys:
+		var purpose: String = plan[c][0]
+		var section: int = plan[c][1]
+		if section > current_section or not sm.in_settlement(c):
+			all_built = false
+			continue
+		if purpose != "road":
+			continue
+		if main().roads.has(c):
+			continue
+		var o = main().occupied.get(c)
+		if o != null and not main()._buildable_upon(o):
+			continue
+		if not sm.have_resources("trail"):
+			all_built = false
+			break
+		sm.build_road(c)
+	roads_built = all_built
+
+
+## build_tent: the next tent of the queue (or that spot); outside the settlement a storage
+## tent extends it first. Returns a BUILD_RESULT name.
+func build_tent(coords = null) -> String:
+	if tent_queue.is_empty():
+		return "impossible"
+	var can_trigger_next_section := false
+	if coords == null:
+		coords = tent_queue[0]
+		can_trigger_next_section = true
+	var ok := true
+	var owned_by_other := false
+	for d in TENT_SQUARES:
+		var c2: Vector2i = coords + d
+		if not sm.in_settlement(c2):
+			ok = false
+			var st = sm.ai.sim.settlement_at(c2)
+			if st != null:
+				owned_by_other = true
+	if ok and not owned_by_other:
+		if not sm.have_resources("tent"):
+			return "need_resources"
+		sm.build("tent", coords)
+	if ok or owned_by_other:
+		tent_queue.erase(coords)
+		if owned_by_other:
+			return "impossible"
+	if not ok:
+		return sm.production_builder.extend_settlement_with_storage(Rect2i(coords, size_of("residence")))
+	if not roads_built:
+		build_roads()
+	if can_trigger_next_section and int(plan[coords][1]) > current_section:
+		current_section = int(plan[coords][1])
+	return "ok"
+
+
+## AbstractVillageBuilding.build for a planned village building (here the main square):
+## the first not built in the sections reached; outside the settlement: extend it.
+func build_village_building(purpose: String) -> String:
+	var kind: String = KIND[purpose]
+	var keys := plan.keys()
+	keys.sort()
+	for c in keys:
+		if int(plan[c][1]) > current_section or plan[c][0] != purpose:
+			continue
+		var o = main().occupied.get(c)
+		if o != null and o.kind == kind:
+			continue
+		if not sm.have_resources(kind):
+			return "need_resources"
+		for c2 in Geom.cells(_position(c, purpose)):
+			if not sm.in_settlement(c2):
+				return sm.production_builder.extend_settlement_with_storage(_position(c, purpose))
+		if not sm.build(kind, c):
+			return "impossible"
+		if purpose == "main_square" and not roads_built:
+			build_roads()
+		return "ok"
+	return "skip"
+
+
+## need_to_build_more_buildings for the main square: one planned but not built yet.
+func village_building_missing(purpose: String) -> bool:
+	var kind: String = KIND[purpose]
+	for c in plan:
+		if int(plan[c][1]) > current_section or plan[c][0] != purpose:
+			continue
+		var o = main().occupied.get(c)
+		if o == null or o.kind != kind:
+			return true
+	return false
+
+
+# --- saving ------------------------------------------------------------------------------
+
+func save_state() -> Dictionary:
+	var p := []
+	for c in plan:
+		p.append([c.x, c.y, plan[c][0], plan[c][1], plan[c][2]])
+	return {"plan": p, "num_sections": num_sections, "current_section": current_section,
+		"roads_built": roads_built}
+
+
+func load_state(d: Dictionary) -> void:
+	plan = {}
+	for e in d.get("plan", []):
+		var c := Vector2i(int(e[0]), int(e[1]))
+		plan[c] = [str(e[2]), int(e[3]), int(e[4]) if e[4] != null else null]
+		if plan[c][0] == "road":
+			sm.land_manager.roads[c] = true
+	num_sections = int(d.get("num_sections", 0))
+	current_section = int(d.get("current_section", 0))
+	roads_built = bool(d.get("roads_built", false))
+	_recreate_tent_queue()
+	_create_special_village_building_assignments()
