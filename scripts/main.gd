@@ -313,7 +313,6 @@ func _ready() -> void:
 		camera.position = to_screen(Vector2(ship.cell))
 		ui.add_toolbar()
 		ui.select(ship)
-		ui.add_message("NEW_WORLD")
 	if quick:
 		ui.add_toolbar()
 	await _pages_loaded()
@@ -327,7 +326,9 @@ func _ready() -> void:
 			sim.step()
 	Audio.start_game_music()  # Sound.check_music(refresh_playlist): in-game tracks next
 	_update_listener()
-	_loading_done()
+	await _loading_done()
+	if not quick:
+		ui.add_message("NEW_WORLD")  # its voice once the map is seen, not under the loading screen
 	cmd.run_cmdline(args)
 
 
