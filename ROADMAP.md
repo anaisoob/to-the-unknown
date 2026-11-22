@@ -67,7 +67,12 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   Now 13 ms on average, at most ~180 ms when it builds, with caches like the fork's
   (spots, free tiles, collector area, farm options, path nodes, island values, kept
   until buildings, roads or the plan change). The first AI tick still takes ~0.4 s
-  (every island is valued once). Further: a spread of the work over several frames.
+  (every island is valued once) - since c25286e done while the game loads. Further: a
+  spread of the work over several frames.
+- [port] Pathfinding is GDScript (sim.sea_path A*, sea_path_to Dijkstra); the fork's FIFE
+  route finder is C++. A random trader voyage costs ~50 ms, the pirate's start ~30 ms.
+  [idea] Godot's AStarGrid2D (C++), with the same tie-breaking so the paths stay the
+  fork's, or a precomputed sea distance field.
 
 ## Economy and tiers
 
