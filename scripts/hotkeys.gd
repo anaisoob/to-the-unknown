@@ -38,7 +38,9 @@ static func bindings() -> Dictionary:
 		var cfg := ConfigFile.new()
 		cfg.load(SETTINGS)
 		for action in _bindings:
-			var saved = cfg.get_value("keys", action, null)
+			if not cfg.has_section_key("keys", action):  # get_value with a null default errors
+				continue
+			var saved = cfg.get_value("keys", action)
 			if saved is Array:
 				_bindings[action] = [int(saved[0]) if saved.size() > 0 else UNASSIGNED,
 					int(saved[1]) if saved.size() > 1 else UNASSIGNED]
