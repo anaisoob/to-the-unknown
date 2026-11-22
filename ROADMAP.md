@@ -79,3 +79,6 @@ in the fork's own design is written down here instead of being changed in the po
 - Swaying tree leaves: a vertex shear shader on the tree sprites (about 1 day).
   Real leaf flutter needs a leaf mask rendered from the tree .blend files (a few
   days).
+- The fork's own icons are small: content/packages/to-the-unknown.ico stops at 48 px
+  and the window icon is 32 px (development/make_logo.py). The port cuts a 256 px icon
+  from the logo instead; the fork's FIFE build could do the same.
