@@ -206,6 +206,11 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
 
 ## Postponed ideas of the user
 
+- The "new world" voice (2026-11-22): it now comes once the loading screen is gone. The
+  user liked it a little earlier too (a few hundred ms before the map shows, as before
+  the warm-up second made the loading longer), just not too early; decide some day
+  whether to start it shortly before the loading screen closes.
+
 - Buildings turn to face an adjacent trail by themselves (2026-11-19). The fork has a
   random start rotation; it would need our own per-building "front" table.
 - Swaying tree leaves: a vertex shear shader on the tree sprites (about 1 day). Real
