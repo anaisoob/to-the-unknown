@@ -336,6 +336,9 @@ func _notification(what: int) -> void:
 ## the AI players keep each other alive through lambdas and bound callables in their
 ## lists (scheduled calls, walks, units); empty them all so nothing stays in memory.
 func _exit_tree() -> void:
+	if perflog != null:
+		perflog.stop()
+		perflog = null
 	if sim == null:
 		return
 	var parts: Array = [sim, sim.trader, sim.animals, sim.shipyard, sim.disasters, sim.combat, sim.pirate, sim.routes]
@@ -368,6 +371,7 @@ func _exit_tree() -> void:
 
 
 var _quitting := false
+var perflog  # the slow frame log (perflog.gd)
 
 
 func _ask_quit() -> void:
@@ -853,13 +857,15 @@ func _sprite_for(e: Array) -> Sprite2D:
 	return sprite
 
 
-var _requested := {}  # atlas page -> true: being loaded in the background
+var _requested := {}  # atlas page -> true: to load while the loading screen shows
 
 
-## The atlas pages every game needs start loading in the background while the loading
-## screen shows (buildings, units, nature, icons, seagulls and this map's ground; the
-## fork loads its atlases before the game starts too), so the first seconds of the game
-## do not stutter; the ships' and combat's big animations still load when first shown.
+## The atlas pages every game needs load while the loading screen shows (buildings,
+## units, nature, icons, seagulls and this map's ground; the fork loads its atlases before
+## the game starts too), so the first seconds of the game do not stutter; the ships' and
+## combat's big animations still load when first shown. On the main thread, one page a
+## frame: loading them in background threads ended in a crash at exit on the user's PC
+## (heap corruption with the NVIDIA and Mesa drivers).
 func _request_pages() -> void:
 	var need := {}
 	for i in world.get("object_pages", []):
@@ -874,16 +880,19 @@ func _request_pages() -> void:
 				for e in t.frames:
 					need[int(e[0])] = true
 	for i in need:
-		if pages[i] == null and ResourceLoader.load_threaded_request(_page_path(i), "", true) == OK:
+		if pages[i] == null:
 			_requested[i] = true
 
 
-## Waits (the loading screen still drawn) until the requested pages are there.
+## Loads the requested pages, the loading screen drawn between them.
 func _pages_loaded() -> void:
-	for i in _requested.keys():
-		while ResourceLoader.load_threaded_get_status(_page_path(i)) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			await get_tree().process_frame
+	var list: Array = _requested.keys()
+	list.sort()
+	_requested.clear()
+	for i in list:
 		page(i)
+		if loading != null:
+			await get_tree().process_frame
 
 
 static func _page_path(i: int) -> String:
@@ -893,11 +902,7 @@ static func _page_path(i: int) -> String:
 ## An atlas page, loaded the first time it is needed.
 func page(i: int) -> Texture2D:
 	if pages[i] == null:
-		if _requested.has(i):
-			_requested.erase(i)
-			pages[i] = ResourceLoader.load_threaded_get(_page_path(i))
-		else:
-			pages[i] = load(_page_path(i))
+		pages[i] = load(_page_path(i))
 	return pages[i]
 
 
@@ -1826,6 +1831,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if loading != null or sim == null:
 		return  # still loading
+	if perflog == null:
+		perflog = preload("res://scripts/perflog.gd").new(self)
+	perflog.frame_started()
 	_run_ticks(delta)
 	_update_cursor()
 	_update_hover_settlement()
@@ -1847,6 +1855,7 @@ func _process(delta: float) -> void:
 		var speed: float = SCROLL_SPEED * 0.7 / maxf(0.05, float(Settings.option("ScrollSpeed")))
 		camera.position += dir.limit_length(1.0) * speed * delta / camera.zoom.x
 		_update_ghost()
+	perflog.process_done()
 
 
 ## LastActivePlayerSettlementManager.update: what the mouse is over on the map (not over
@@ -2065,6 +2074,8 @@ func _run_ticks(delta: float) -> void:
 			break
 	if steps == 200:
 		tick_acc = 0.0
+	if perflog != null:
+		perflog.ticks_done(steps, Time.get_ticks_usec() - started)
 	_update_units()
 	ships.update_ships()
 	combatfx.update(delta, tick_rate / 16.0)

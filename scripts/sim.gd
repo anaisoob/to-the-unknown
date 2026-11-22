@@ -209,12 +209,33 @@ func add_call(c: Callable, run_in: int) -> void:
 	calls[at].append(c)
 
 
+var measure_calls := false  # the slow frame log (perflog.gd): what each call costs
+var call_costs := {}         # "script.method" -> [calls, usec] of this frame
+
+
+static func _call_name(c: Callable) -> String:
+	var o = c.get_object()
+	var script = o.get_script() if o != null else null
+	var file: String = script.resource_path.get_file().get_basename() if script != null else "?"
+	var m := str(c.get_method())
+	if m == "_walk_step":
+		return "walking"
+	return "%s.%s" % [file, m]
+
+
 func step() -> void:
 	tick += 1
 	var due: Array = calls.get(tick, [])
 	calls.erase(tick)
 	for c in due:
+		if not measure_calls:
+			c.call()
+			continue
+		var t0 := Time.get_ticks_usec()
 		c.call()
+		var key := _call_name(c)
+		var e: Array = call_costs.get(key, [0, 0])
+		call_costs[key] = [e[0] + 1, e[1] + Time.get_ticks_usec() - t0]
 
 
 # --- settlement ------------------------------------------------------------------

@@ -1,0 +1,147 @@
+extends RefCounted
+## The slow frame log (on while "Show FPS" is on): every frame longer than SLOW_MS with
+## what took its time - the simulation (its ticks and their costliest calls), the rest of
+## the game's frame, drawing - and every SUMMARY_SECONDS a line with the frames per second
+## and the longest frame. Written to dist/perf/slow-frames.log in our dist folder (the
+## exported build and the source run both live there), else user://perf.
+
+const SLOW_MS := 100.0
+const SUMMARY_SECONDS := 10.0
+const MAX_SLOW_PER_SECOND := 5
+
+var main
+var _file: FileAccess
+var path := ""
+var _frame_start := 0
+var _ticks_usec := 0
+var _ticks := 0
+var _process_usec := 0
+var _pre_draw := 0
+var _summary_start := 0
+var _frames := 0
+var _longest := 0
+var _slow := 0
+var _second := 0
+var _second_count := 0
+
+
+func _init(view) -> void:
+	main = view
+	RenderingServer.frame_pre_draw.connect(_mark_pre_draw)
+	RenderingServer.frame_post_draw.connect(_frame_done)
+
+
+## The game ends (main._exit_tree): no more frames to watch.
+func stop() -> void:
+	RenderingServer.frame_pre_draw.disconnect(_mark_pre_draw)
+	RenderingServer.frame_post_draw.disconnect(_frame_done)
+	_close()
+	main = null
+
+
+func _mark_pre_draw() -> void:
+	_pre_draw = Time.get_ticks_usec()
+
+
+static func folder() -> String:
+	var exe_dist := OS.get_executable_path().get_base_dir().get_base_dir()  # dist/<build>/linux
+	var src_dist := ProjectSettings.globalize_path("res://").trim_suffix("/").get_base_dir()  # dist/godot-ttu
+	for d in [src_dist, exe_dist]:
+		if DirAccess.dir_exists_absolute(d.path_join("notes")):
+			return d.path_join("perf")
+	return ProjectSettings.globalize_path("user://perf")
+
+
+func enabled() -> bool:
+	return bool(main.Settings.option("ShowFPS"))
+
+
+## Called by the view at the start of its frame and after its simulation ticks.
+func frame_started() -> void:
+	_frame_start = Time.get_ticks_usec()
+	_ticks_usec = 0
+	_ticks = 0
+	main.sim.call_costs.clear()
+	main.sim.measure_calls = enabled()
+
+
+func ticks_done(count: int, usec: int) -> void:
+	_ticks = count
+	_ticks_usec = usec
+
+
+func process_done() -> void:
+	_process_usec = Time.get_ticks_usec() - _frame_start
+
+
+func _frame_done() -> void:
+	if _frame_start == 0 or main.sim == null or not enabled():
+		_close()
+		return
+	var now := Time.get_ticks_usec()
+	var frame := now - _frame_start
+	_frames += 1
+	_longest = maxi(_longest, frame)
+	if _summary_start == 0:
+		_summary_start = now
+	if frame >= SLOW_MS * 1000:
+		_slow += 1
+		var second := now / 1000000
+		if second != _second:
+			_second = second
+			_second_count = 0
+		_second_count += 1
+		if _second_count <= MAX_SLOW_PER_SECOND:
+			_write_slow(frame)
+	if now - _summary_start >= SUMMARY_SECONDS * 1000000:
+		var secs := (now - _summary_start) / 1e6
+		_write("%s  summary  %.0f FPS  longest %.0f ms  slow frames %d  speed %s  tick %d" % [_clock(),
+			_frames / secs, _longest / 1000.0, _slow, _speed(), main.sim.tick])
+		_summary_start = now
+		_frames = 0
+		_longest = 0
+		_slow = 0
+
+
+func _write_slow(frame: int) -> void:
+	var calls: Dictionary = main.sim.call_costs
+	var keys := calls.keys()
+	keys.sort_custom(func(a, b): return calls[a][1] > calls[b][1])
+	var top := []
+	for k in keys.slice(0, 4):
+		top.append("%s %.0f ms (%dx)" % [k, calls[k][1] / 1000.0, calls[k][0]])
+	var draw := _pre_draw - _frame_start - _process_usec
+	var render := Time.get_ticks_usec() - _pre_draw
+	_write("%s  SLOW %.0f ms  speed %s  sim %d ticks %.0f ms [%s]  rest of game %.0f ms  scripts drawing %.0f ms  render %.0f ms  units %d  ships %d" % [
+		_clock(), frame / 1000.0, _speed(), _ticks, _ticks_usec / 1000.0, ", ".join(top),
+		(_process_usec - _ticks_usec) / 1000.0, maxi(0, draw) / 1000.0, render / 1000.0,
+		main.sim.units.size(), main.sim.ships.size()])
+
+
+func _speed() -> String:
+	return "paused" if main.tick_rate == 0 else str(main.tick_rate / 16.0).trim_suffix(".0") + "x"
+
+
+static func _clock() -> String:
+	return Time.get_time_string_from_system()
+
+
+func _write(line: String) -> void:
+	if _file == null:
+		var dir := folder()
+		DirAccess.make_dir_recursive_absolute(dir)
+		path = dir.path_join("slow-frames.log")
+		_file = FileAccess.open(path, FileAccess.READ_WRITE if FileAccess.file_exists(path) else FileAccess.WRITE)
+		if _file == null:
+			return
+		_file.seek_end()
+		_file.store_line("== %s %s, %s" % [Time.get_datetime_string_from_system(), RenderingServer.get_video_adapter_name(),
+			OS.get_processor_name()])
+	_file.store_line(line)
+	_file.flush()
+
+
+func _close() -> void:
+	if _file != null:
+		_file.close()
+		_file = null
