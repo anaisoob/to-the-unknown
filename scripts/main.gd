@@ -494,28 +494,43 @@ func _add_sea() -> void:
 	sea = Node2D.new()
 	sea.z_index = -3
 	add_child(sea)
-	sea.draw.connect(func():
-		var tile: Dictionary = world.tiles["%s+%d" % [world.sea_tile, image_rotation(0)]]
-		var frame: Array = ground_frame(tile, Time.get_ticks_msec())
-		var blocks: Array = world.sea.duplicate()
-		# the 10x10 block starts at (x + 1, y - 9) of its anchor, see World._init_water
-		var mid := func(a): return Vector2(a[0] + 1 + 4.5, a[1] - 9 + 4.5)
-		blocks.sort_custom(func(a, b): return depth(mid.call(a)) < depth(mid.call(b)))
-		for a in blocks:
-			var lo := Vector2(a[0] + 0.5, a[1] - 9.5)
-			draw_diamond(sea, frame, ground_diamond(lo, lo + Vector2(10, 10)))
-			draw_image(sea, frame, to_screen(mid.call(a))))
-	# the animated sea (fork: one 32 frame image for every block, in step)
+	sea.draw.connect(_draw_sea)
+	# the animated sea (fork: one 32 frame image for every block, in step); only the blocks
+	# around the view are drawn, again when a frame changes or the view leaves them
 	var timer := Timer.new()
 	timer.wait_time = 0.04
 	timer.timeout.connect(func():
 		var tile: Dictionary = world.tiles["%s+%d" % [world.sea_tile, image_rotation(0)]]
 		var step := ground_frame_index(tile, Time.get_ticks_msec())
-		if step != sea.get_meta("step", -1):
-			sea.set_meta("step", step)
+		var view := get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()
+		if step != _sea_step or not _sea_area.encloses(view):
 			sea.queue_redraw())
 	timer.autostart = true
 	sea.add_child(timer)
+
+
+var _sea_order := []       # [view rotation, sea blocks back to front]
+var _sea_step := -1        # the frame the sea shows
+var _sea_area := Rect2()   # where its blocks are drawn (the view and a margin)
+
+
+func _draw_sea() -> void:
+	var tile: Dictionary = world.tiles["%s+%d" % [world.sea_tile, image_rotation(0)]]
+	var t := Time.get_ticks_msec()
+	_sea_step = ground_frame_index(tile, t)
+	var frame: Array = tile.frames[_sea_step]
+	# the 10x10 block starts at (x + 1, y - 9) of its anchor, see World._init_water
+	var mid := func(a): return Vector2(a[0] + 1 + 4.5, a[1] - 9 + 4.5)
+	if _sea_order.is_empty() or _sea_order[0] != view_rot:
+		var blocks: Array = world.sea.duplicate()
+		blocks.sort_custom(func(a, b): return depth(mid.call(a)) < depth(mid.call(b)))
+		_sea_order = [view_rot, blocks.map(func(a): return to_screen(mid.call(a)))]
+	var view := get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()
+	_sea_area = view.grow(maxf(view.size.x, view.size.y) / 2.0)
+	var half := Vector2(TILE_W * 10, TILE_H * 10) / 2.0  # a block's image around its middle
+	for at in _sea_order[1]:
+		if _sea_area.intersects(Rect2(at - half, half * 2.0)):
+			draw_image(sea, frame, at)
 
 
 ## The frame of an animated ground image at time t (ms).

@@ -7,8 +7,9 @@ var cells: Array = []      # [Vector2i, tile key without rotation, map rotation,
 var tiles: Array = []      # for the current view: [anchor, tile dict, phase ms, corners, translucent]
 var opaque: Node2D         # the opaque parts (dry sand) of translucent water tiles, see _draw
 var animated := false
-var _last_step := -1
 var _frame_ms := 0         # the shortest frame of its animated tiles: they change only then
+var _bounds := Rect2()     # where its images are (view rotation), to skip it off screen
+var _drawn_step := -1      # the animation step its images show
 
 
 func add_tile(p: Vector2i, key: String, rotation: int, gid: int, frames: int) -> void:
@@ -41,8 +42,12 @@ func rebuild() -> void:
 			var first: int = c[4] * ends.size() / 4
 			offset = int(ends[first - 1]) if first > 0 else 0
 		var p := Vector2(c[0])
-		tiles.append([main.to_screen(p), tile, offset,
+		var anchor: Vector2 = main.to_screen(p)
+		var r := Rect2(anchor - Vector2(80, 112), Vector2(160, 160))  # a tile's image and its overhangs
+		_bounds = r if tiles.is_empty() else _bounds.merge(r)
+		tiles.append([anchor, tile, offset,
 			main.ground_diamond(p - Vector2(0.5, 0.5), p + Vector2(0.5, 0.5)), main.is_translucent_ground(c[1])])
+	_drawn_step = -1
 	queue_redraw()
 	if opaque != null:
 		opaque.queue_redraw()
@@ -86,7 +91,12 @@ func _process(_delta: float) -> void:
 		return
 	# a frame boundary: the phases start at frame ends, so they share the frames' steps
 	var step := Time.get_ticks_msec() / maxi(1, _frame_ms if _frame_ms > 0 else 40)
-	if step != _last_step:
-		_last_step = step
-		queue_redraw()
-		opaque.queue_redraw()
+	if step == _drawn_step:
+		return
+	# only on screen: off screen it is redrawn when it comes into view
+	var view := get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()
+	if not view.intersects(_bounds):
+		return
+	_drawn_step = step
+	queue_redraw()
+	opaque.queue_redraw()
