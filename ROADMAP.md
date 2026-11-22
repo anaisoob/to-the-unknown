@@ -30,10 +30,10 @@ in the fork's own design is written down here instead of being changed in the po
 
 ## Combat
 
-- The health bars of the frigate and the pirate ship stand far above their masts
-  (fixed FightingShip.health_bar_y -190; not compared with the FIFE game yet). Only the
-  huker's bar is fitted to its images (unit_health_bar_y); the same fit for all ships
-  would put every bar just above the masts.
+- The health bars of the frigate and the pirate ship stand far above their masts in the
+  fork (fixed FightingShip.health_bar_y -190); only the huker's bar is fitted to its images
+  (unit_health_bar_y). The port fits every ship (2026-11-22: huker -116, frigate -162,
+  pirate -141); the same one-line change would fix the fork (Ship._health_bar_y).
 - Fork bug: after loading, Pirate._load schedules tick_long with tick_interval (32
   ticks instead of 128), so a loaded pirate plans his missions four times as often as
   in a new game. The port keeps 128.
