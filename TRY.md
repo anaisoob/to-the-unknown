@@ -139,3 +139,6 @@ Try the Windows one on Windows, or with `wine dist/godot-ttu-export/windows/ToTh
 | `G` (new game), then zoom with the wheel and turn with `,` / `.` | Animated sea and seamless coast (2026-11-22): watch the open sea and the surf move in step (8 s loop, as in the FIFE fork); at the default zoom no dark lines along the shallow water, also after zooming and turning the view (`,` / `.`). |
 | `G`, Settings, Graphics: "Show FPS" | Frames per second, the average frame time and the longest frame of the last half second at the top of the screen (menu and game); shown at once, kept with OK, Cancel takes it back. A stutter shows as a high "max" while the FPS still look fine. |
 | Settings, Graphics: "Show FPS" on, then play | The slow frame log: `dist/perf/slow-frames.log` gets every frame over 100 ms (what took its time: simulation ticks and their costliest calls, the rest of the game, drawing, rendering) and every 10 s a summary line. |
+| `G` (new game), select your ship, scroll away | The selected ship: a pulsing white ring on the minimap; off screen an arrow in its owner's colour at the screen's edge points to it. |
+| `G`, Settings | Unticked check boxes have a frame (visible on the light card). |
+| `G` (new game, with AI players) | No stutter in the first seconds: the first second of the game runs while the loading screen shows. |

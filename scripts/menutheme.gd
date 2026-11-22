@@ -285,6 +285,8 @@ static func _ticks(c: Color, surface: Color) -> Array:
 						img.set_pixel(x, y, c)
 				elif inside:
 					img.set_pixel(x, y, surface)
+					if x == 1 or y == 1 or x == 16 or y == 16:  # a frame: seen on the light card too
+						img.set_pixel(x, y, Color(c, 0.6))
 		if kind == 1:  # the tick
 			for i in 5:
 				_dot(img, 3 + i, 8 + i, c)

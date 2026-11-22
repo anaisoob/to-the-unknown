@@ -57,6 +57,7 @@ func add_toolbar() -> void:
 	var layer := CanvasLayer.new()
 	main.add_child(layer)
 	ui_layer = layer
+	layer.add_child(preload("res://scripts/shippointer.gd").new(main))  # first: under the panels
 	hud = preload("res://scripts/hud.gd").new(main)
 	buildmenu = preload("res://scripts/buildmenu.gd").new(main)
 	buildmenu.build()

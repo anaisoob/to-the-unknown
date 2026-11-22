@@ -319,6 +319,12 @@ func _ready() -> void:
 	await _pages_loaded()
 	await _stage("session_finish")
 	_refresh_view()
+	if loading != null and not quick:
+		# the first second of a new game while the loading screen still shows: the pirate's,
+		# the trader's, the AI players' and the animals' first searches all fall into its
+		# first ticks (up to ~0.4 s in one frame); the game is the same, it starts a second in
+		for i in WARM_TICKS:
+			sim.step()
 	Audio.start_game_music()  # Sound.check_music(refresh_playlist): in-game tracks next
 	_update_listener()
 	_loading_done()
@@ -371,6 +377,7 @@ func _exit_tree() -> void:
 
 
 var _quitting := false
+const WARM_TICKS := 16  # one second of a new game runs during the loading screen
 var perflog  # the slow frame log (perflog.gd)
 
 

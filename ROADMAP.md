@@ -13,17 +13,15 @@ Last full review: 2026-11-22.
 
 ## Next (user, 2026-11-22)
 
-- [idea] Mark the selected ship so it can be found: on the minimap (a highlighted dot or a
-  ring) and, when it is off screen, an arrow at the screen's edge pointing to it.
-- [port] Light menu theme: the check boxes (settings and elsewhere) are hardly visible
-  when not ticked - a darker frame for the box.
+- Done 2026-11-22: the selected ship has a pulsing ring on the minimap and, off screen,
+  an arrow at the screen's edge (the port's own); check boxes have a frame (light theme);
+  the first second of a new game runs during the loading screen (no start stutter).
+  [idea] A click on the arrow could centre the view on the ship.
 - [port] Speed at 20x (from the user's slow frame log, RTX 4050, 2026-11-22): at 20x the
   AI ticks every 0.1 s and one tick costs 50-180 ms (once 624 ms) - the main stutter;
   every few frames ~30 ms go to scripts drawing (something big is redrawn when buildings
-  change); at the start of a game the trader's first voyages to warehouses cost ~335 ms
-  in one frame and all animals look for food in the same tick (~90 ms). Normal speed is
-  smooth. Ideas: spread an AI tick's goals over several frames, path searches in C++
-  (AStarGrid2D), stagger the first searches of animals and the trader.
+  change). Normal speed is smooth. Ideas: spread an AI tick's goals over several frames,
+  path searches in C++ (AStarGrid2D), find what redraws for 30 ms.
 
 ## AI players: difficulty levels (user's direction 2026-11-22)
 

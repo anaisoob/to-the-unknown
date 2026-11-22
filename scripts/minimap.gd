@@ -86,6 +86,9 @@ func _recalculate() -> void:
 	texture.update(image)
 
 
+var _selected_at = null  # where the selected ship is on the minimap (this drawing)
+
+
 func _draw() -> void:
 	draw_texture(texture, Vector2.ZERO)
 	for wh in main.sim.warehouses():
@@ -106,10 +109,17 @@ func _draw() -> void:
 			draw_rect(Rect2(m, Vector2.ONE), WATER)
 			for o in [Vector2(-2, 0), Vector2(2, 0), Vector2(0, -2), Vector2(0, 2)]:
 				draw_rect(Rect2(m + o, Vector2.ONE), own)
+			_selected_at = m
 	for ship in main.sim.trader.ships:  # the free trader: the ship, no flag
 		_draw_icon("minimap_ship", world_to_minimap(Vector2(ship.cell)))
 	for ship in main.sim.combat.pirates:  # SHIP_PIRATE, no flag (not a regular player)
 		_draw_icon("minimap_pirate", world_to_minimap(Vector2(ship.cell)))
+	# the selected ship: a pulsing ring over everything (the port's own, user's wish)
+	if _selected_at != null:
+		var r := 7.0 + 2.0 * sin(Time.get_ticks_msec() / 200.0)
+		draw_arc(_selected_at, r + 1.0, 0, TAU, 24, Color.BLACK, 1.0)
+		draw_arc(_selected_at, r, 0, TAU, 24, Color.WHITE, 2.0)
+		_selected_at = null
 	# update_cam: the corners of the screen
 	var view := main.get_viewport_rect().size
 	var corners := []
