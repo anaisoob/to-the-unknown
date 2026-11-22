@@ -85,6 +85,10 @@ static func open(parent: Node, first_page := 0) -> void:
 	# at once (the fork needs a restart for both); the map scrolls at the screen's edge only
 	# in full screen (the user's wish)
 	full.toggled.connect(func(on): set_fullscreen(on))
+	# the port's own: frames per second and frame times, shown at once (OK keeps it)
+	var fps := _check(graphics, "Show FPS:", option("ShowFPS"),
+			"Frames per second and frame times at the top of the screen")
+	fps.toggled.connect(func(on): _options["ShowFPS"] = on)
 	resolutions.item_selected.connect(func(i): set_window_size(sizes[i]))
 	Dialogs.headline("Appearance", graphics)
 	graphics.add_child(Dialogs.label("Menu theme:"))
@@ -302,6 +306,7 @@ static func open(parent: Node, first_page := 0) -> void:
 		set_window_size(old_size)
 		Audio.preview_switches(old_play, old_mute)
 		MenuTheme.preview("")  # the theme that was saved
+		_options = {}  # the switches as saved (Show FPS was shown at once)
 		layer.queue_free())
 	Dialogs.ok_button(row, "OK", func():
 		MenuTheme.save("dark" if themes.is_selected(1) else "light")
@@ -324,6 +329,7 @@ static func open(parent: Node, first_page := 0) -> void:
 		c2.set_value("uh", "AutoUnload", unload.button_pressed)
 		c2.set_value("uh", "ScrollSpeed", speed.value)
 		c2.set_value("uh", "ShowResourceIcons", indicators.button_pressed)
+		c2.set_value("uh", "ShowFPS", fps.button_pressed)
 		c2.save(Audio.SETTINGS)
 		_options = {}
 		Hotkeys.save(keys)
@@ -363,7 +369,8 @@ static func _page_columns(pages: Control) -> Array:
 # --- the fork's switches (settings-template.xml) ------------------------------------------
 
 const OPTION_DEFAULTS := {"EdgeScrolling": true, "CursorCenteredZoom": true, "MiddleMousePan": true,
-	"UninterruptedBuilding": false, "AutoUnload": true, "ScrollSpeed": 0.7, "ShowResourceIcons": true}
+	"UninterruptedBuilding": false, "AutoUnload": true, "ScrollSpeed": 0.7, "ShowResourceIcons": true,
+	"ShowFPS": false}
 static var _options := {}
 
 

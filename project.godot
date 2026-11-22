@@ -12,6 +12,7 @@ config/windows_native_icon="res://gen/gui/icon.ico"
 [autoload]
 
 Audio="*res://scripts/audio.gd"
+FpsMeter="*res://scripts/fpsmeter.gd"
 
 [display]
 

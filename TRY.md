@@ -137,3 +137,4 @@ Try the Windows one on Windows, or with `wine dist/godot-ttu-export/windows/ToTh
 | `G -- --ai=2 --nopirate --run=10 --saveto=/tmp/ai.json`, then `G -- --loadfrom=/tmp/ai.json --report=140` | An AI ship saved on its way to found a settlement sails on after loading. |
 
 | `G` (new game), then zoom with the wheel and turn with `,` / `.` | Animated sea and seamless coast (2026-11-22): watch the open sea and the surf move in step (8 s loop, as in the FIFE fork); at the default zoom no dark lines along the shallow water, also after zooming and turning the view (`,` / `.`). |
+| `G`, Settings, Graphics: "Show FPS" | Frames per second, the average frame time and the longest frame of the last half second at the top of the screen (menu and game); shown at once, kept with OK, Cancel takes it back. A stutter shows as a high "max" while the FPS still look fine. |

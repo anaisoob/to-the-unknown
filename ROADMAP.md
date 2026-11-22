@@ -74,6 +74,15 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   [idea] Godot's AStarGrid2D (C++), with the same tie-breaking so the paths stay the
   fork's, or a precomputed sea distance field.
 
+## Drawing
+
+- [port] The animated water redraws its canvas commands on every frame change (every
+  250 ms; since 27e05a5 only what is on screen). [idea] Godot's way: draw the sea and the
+  surf once and let a shader pick the frame from TIME (frames packed by the converter as
+  a texture array or a strip); then the CPU does nothing for the animation. Also for the
+  other animated ground tiles.
+- [port] Settings, Graphics: "Show FPS" (the port's own; the fork has no such switch).
+
 ## Economy and tiers
 
 - [fork] Citizens have no needs of their own: a stone house wants the same goods as a
