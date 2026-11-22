@@ -792,9 +792,15 @@ def main():
 	# (OkButton, CancelButton, DeleteButton, reset) per theme, the pause menu's icons
 	for sub in ('images/background/cards', 'images/buttons/actions', 'icons/mainmenu'):
 		shutil.copytree(uh / 'content/gui' / sub, gui / sub, dirs_exist_ok=True)
-	# the game's icon: window (settings WindowIcon) and the Windows program (packages/)
-	shutil.copyfile(uh / 'content/gui/images/logos/ttu_32.png', gui / 'icon.png')
-	shutil.copyfile(uh / 'content/packages/to-the-unknown.ico', gui / 'icon.ico')
+	# the game's icon (window and Windows program): the fork's ttu_32.png and
+	# to-the-unknown.ico stop at 48 px and look blurred when a file manager shows them big,
+	# so cut the medallion from the logo instead (development/make_logo.py at half size:
+	# centre (148, 134), brass ring edge 122)
+	medallion = Image.open(uh / 'content/gfx/ttu.png').convert('RGBA').crop((26, 12, 270, 256))
+	medallion = medallion.resize((256, 256), Image.LANCZOS)
+	medallion.save(gui / 'icon.png')
+	medallion.save(gui / 'icon.ico', sizes=[(16, 16), (32, 32), (48, 48), (64, 64),
+	                                       (128, 128), (256, 256)])
 	for font in ('LinLibertine.ttf', 'LinLibertineB.ttf', 'LinLibertineBI.ttf', 'LinLibertineC.ttf',
 	             'LinLibertineI.ttf'):
 		shutil.copyfile(uh / 'content/fonts' / font, gui / font)
