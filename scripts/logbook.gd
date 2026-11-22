@@ -328,14 +328,15 @@ func _players(table: GridContainer) -> void:
 		["Settlers", "Value denoting the progress of the settlement(s) in terms of inhabitants, buildings and overall happiness"],
 		["Units", "Value of all the units owned by the player"],
 		["Total", "The total value from all individual entities or in short: Total Player Score"]])
-	var s := player_stats()
-	var swatch := ColorRect.new()
-	var c: Array = main.world.player_color
-	swatch.color = Color(c[0], c[1], c[2])
-	swatch.custom_minimum_size = Vector2(12, 20)
-	table.add_child(swatch)
-	for v in [main.player_name, s.money, s.land, s.resources, s.buildings, s.settlers, s.units, s.total]:
-		_cell(table, str(v))
+	for p in main.sim.players:  # PlayersOverview: every player, his colour first
+		var s := player_stats(p.id)
+		var swatch := ColorRect.new()
+		var c: Array = main.color_by_id(int(p.color)).rgb
+		swatch.color = Color(c[0], c[1], c[2])
+		swatch.custom_minimum_size = Vector2(12, 20)
+		table.add_child(swatch)
+		for v in [p.name, s.money, s.land, s.resources, s.buildings, s.settlers, s.units, s.total]:
+			_cell(table, str(v))
 
 
 ## A name (a click looks there) with the rename feather (RenameImageButton) after it.
@@ -474,7 +475,7 @@ const UNIT_VALUES := {"FRIGATE": 1.5, "HUKER_SHIP": 1.0}
 const FISHER_BOAT_VALUE := 0.05
 
 
-func player_stats() -> Dictionary:
+func player_stats(owner := "player") -> Dictionary:
 	var sim = main.sim
 	var settlers := {}
 	var settler_houses := {}
@@ -486,7 +487,8 @@ func player_stats() -> Dictionary:
 	var taxes := 0
 	var costs := 0
 	var storage_kinds := ["warehouse", "storagetent", "mainsquare"]
-	for st in sim.settlements:
+	var own: Array = sim.settlements.filter(func(st): return st.owner == owner)
+	for st in own:
 		for b in sim.buildings:
 			if not is_same(sim.settlement_of(b), st):
 				continue
@@ -515,7 +517,7 @@ func player_stats() -> Dictionary:
 				usable_land += 1
 	var ships := {}
 	for ship in sim.ships:
-		if ship.get("owner", "player") == "player" and not ship.get("trader", false) and not ship.get("removed", false):
+		if ship.get("owner", "player") == owner and not ship.get("trader", false) and not ship.get("removed", false):
 			ships[str(ship.get("unit", "HUKER_SHIP"))] = int(ships.get(str(ship.get("unit", "HUKER_SHIP")), 0)) + 1
 			for r in ship.inv:
 				available[r] = int(available.get(r, 0)) + int(ship.inv[r])
@@ -553,10 +555,10 @@ func player_stats() -> Dictionary:
 	t = 0.0
 	for u in ships:
 		t += float(UNIT_VALUES.get(u, 1.0)) * int(ships[u])
-	t += FISHER_BOAT_VALUE * sim.units.filter(func(u): return u.type == "Fisher").size()
+	t += FISHER_BOAT_VALUE * sim.units.filter(func(u): return u.type == "Fisher" and sim.building_owner(u.home) == owner).size()
 	out.units = int(t * 10)
-	out.land = int((usable_land + 30 * sim.settlements.size()) * 0.03)
-	var money := float(sim.gold) + 10.0 * (taxes - costs)
+	out.land = int((usable_land + 30 * own.size()) * 0.03)
+	var money := float(sim.player_by_id(owner).gold) + 10.0 * (taxes - costs)
 	out.money = int(pow(maxf(500.0, money), 0.4) * 1.3)
 	out.total = out.settlers + out.buildings + out.resources + out.units + out.land + out.money
 	return out

@@ -166,6 +166,7 @@ func _ready() -> void:
 		view_rot = int(args.rot)
 
 	sim = preload("res://scripts/sim.gd").new(world, roads)
+	_sync_player()
 	sim.walkable = _walkable
 	sim.land = func(p): return ground.has(p)
 	sim.water = _water
@@ -1653,6 +1654,12 @@ func _use_player(args: Dictionary) -> void:
 	world.player_color = c.rgb
 
 
+## The simulation's local player carries the name and colour too (statistics, saves).
+func _sync_player() -> void:
+	sim.player.name = player_name
+	sim.player.color = player_color_id
+
+
 ## IngameGui.show_change_name_dialog: a settlement or a ship (RenameObject).
 ## HelpDialog through IngameGui.toggle_help: F1 opens and closes it.
 func toggle_help() -> void:
@@ -1683,8 +1690,20 @@ func send_chat(text: String) -> void:
 
 ## The colour entry (name, id, rgb) of the player's colour.
 func player_color() -> Dictionary:
+	return color_by_id(player_color_id)
+
+
+## The colour of a player (an owner id); the local player's for others (the pirate, traders).
+func owner_color(owner: String) -> Color:
+	var p = sim.player_by_id(owner)
+	var c: Array = color_by_id(int(p.color)).rgb if p != null and owner != sim.LOCAL else world.player_color
+	return Color(c[0], c[1], c[2])
+
+
+## A colour of the colors table (ColorID) by its id.
+func color_by_id(id: int) -> Dictionary:
 	for c in world.get("player_colors", []):
-		if int(c.id) == player_color_id:
+		if int(c.id) == id:
 			return c
 	return {"name": "red", "id": 1, "rgb": world.player_color}
 

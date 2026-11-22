@@ -115,6 +115,7 @@ func load_game(path: String) -> void:
 	main.quick = false
 	main.view_rot = int(d.view.rot)
 	main.sim.load_state(d.sim)
+	main._sync_player()
 	main.logbook.load_state(d.get("logbook", {}))
 	var by_id := {}
 	for e in d.objects:

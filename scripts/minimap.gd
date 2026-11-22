@@ -76,7 +76,12 @@ func _recalculate() -> void:
 			var p := minimap_to_world(Vector2(x, y))
 			var color := WATER
 			if main.ground.has(p):
-				color = own if main.sim.area.has(p) else ISLAND
+				if main.sim.area.has(p):
+					color = own
+				elif main.sim.claimed.has(p):  # another player's land in his colour
+					color = main.owner_color(str(main.sim.settlement_at(p).owner))
+				else:
+					color = ISLAND
 			image.set_pixel(x, y, color)
 	texture.update(image)
 
