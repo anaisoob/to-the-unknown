@@ -76,11 +76,9 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
 
 ## Drawing
 
-- [port] The animated water redraws its canvas commands on every frame change (every
-  250 ms; since 27e05a5 only what is on screen). [idea] Godot's way: draw the sea and the
-  surf once and let a shader pick the frame from TIME (frames packed by the converter as
-  a texture array or a strip); then the CPU does nothing for the animation. Also for the
-  other animated ground tiles.
+- [port] Done 2026-11-22: the sea and the surf are drawn once; sea.gdshader and
+  waves.gdshader show the frame of the moment from TIME (the CPU does nothing for the
+  water's animation). Other animated ground tiles, if a map has any, still redraw.
 - [port] Settings, Graphics: "Show FPS" (the port's own; the fork has no such switch).
 - [port] Fast speeds (2026-11-22): the simulation gets at most 10 ms of a frame; at 20x
   on a big map with an AI the game then runs slower than 20x instead of freezing (the
