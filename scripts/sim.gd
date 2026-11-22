@@ -365,7 +365,7 @@ func pay(costs: Dictionary, st = null) -> void:
 	var payer := owner_of(st)
 	for r in costs:
 		if r == GOLD:
-			payer.gold = int(payer.gold) - int(costs[r])
+			payer.gold = maxi(0, int(payer.gold) - int(costs[r]))  # PositiveStorage: never below 0
 		else:
 			inv[r] = int(inv.get(r, 0)) - int(costs[r])
 	inventory_changed.emit()
@@ -383,7 +383,8 @@ func _pay_running_costs() -> void:
 		var cost := int(data(b).running_cost)
 		if cost != 0:
 			var payer := owner_of(settlement_of(b))
-			payer.gold = int(payer.gold) - cost
+			# the player's gold is a PositiveStorage: what he cannot pay is not taken
+			payer.gold = maxi(0, int(payer.gold) - cost)
 	inventory_changed.emit()
 	next_costs = tick + MONTH
 	add_call(_pay_running_costs, MONTH)
@@ -1672,7 +1673,7 @@ func pay_from_ship(ship: Dictionary, costs: Dictionary) -> void:
 	var payer := ship_owner(ship)
 	for r in costs:
 		if r == GOLD:
-			payer.gold = int(payer.gold) - int(costs[r])
+			payer.gold = maxi(0, int(payer.gold) - int(costs[r]))
 		else:
 			ship.inv[r] = int(ship.inv.get(r, 0)) - int(costs[r])
 			if int(ship.inv[r]) <= 0:

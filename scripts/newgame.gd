@@ -131,10 +131,13 @@ static func open(parent: Node, on_start: Callable) -> void:
 	ai_row.add_child(ai_count)
 	box.add_child(ai_row)
 	# SingleplayerMenu._update_map_infos: a map sets the AI players to its players - 1
-	list.item_selected.connect(func(i: int):
+	var by_map := func(i: int):
 		var n := clampi(int(maps[i].players) - 1, 0, MAX_PLAYER_COUNT - 1)
 		ai_count.select(n)
-		save_setting("AIPlayers", n))
+		save_setting("AIPlayers", n)
+	list.item_selected.connect(by_map)
+	if not maps.is_empty() and not list.get_selected_items().is_empty():  # the map selected at the start
+		by_map.call(list.get_selected_items()[0])
 	var checks := {}
 	for e in [["trader", "Free Trader", "MapSettingsFreeTraderEnabled"],
 			["pirates", "Pirates", "MapSettingsPirateEnabled"],

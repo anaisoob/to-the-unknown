@@ -238,6 +238,24 @@ static func _build(d: bool) -> Theme:
 	t.set_stylebox("pressed", "CheckBox", _flat(Color(0, 0, 0, 0), 2))
 	t.set_stylebox("hover_pressed", "CheckBox", _flat(Color(0, 0, 0, 0), 2))
 	t.set_stylebox("focus", "CheckBox", StyleBoxEmpty.new())
+	# drop-down lists (DropDown): the box as a text field, its list on the card's colour
+	t.set_stylebox("normal", "OptionButton", field)
+	t.set_stylebox("hover", "OptionButton", field)
+	t.set_stylebox("pressed", "OptionButton", field)
+	t.set_stylebox("focus", "OptionButton", StyleBoxEmpty.new())
+	for state in ["font_hover_color", "font_pressed_color", "font_focus_color"]:
+		t.set_color(state, "OptionButton", text)
+	var popup := _flat(Color8(30, 37, 42) if d else Color8(240, 234, 220), 4)
+	popup.border_color = Color(MENU_GOLD, 0.5) if d else Color(STYLE_BROWN, 0.5)
+	popup.set_border_width_all(1)
+	t.set_stylebox("panel", "PopupMenu", popup)
+	t.set_stylebox("hover", "PopupMenu", _flat(selection, 2))
+	t.set_color("font_color", "PopupMenu", text)
+	t.set_color("font_hover_color", "PopupMenu", MENU_TEXT if d else BROWN)
+	t.set_font("font", "PopupMenu", font("LinLibertineI.ttf"))
+	t.set_font_size("font_size", "PopupMenu", 16)
+	t.set_icon("radio_checked", "PopupMenu", ticks[3])
+	t.set_icon("radio_unchecked", "PopupMenu", ticks[2])
 	# tooltips stay the game's (textbox.py)
 	return t
 

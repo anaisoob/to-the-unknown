@@ -94,6 +94,17 @@ in the fork's own design is written down here instead of being changed in the po
 
 ## AI
 
+- The fork's AI has weaknesses the port keeps for now (1:1; compared on the same maps,
+  2026-11-22). To improve after the whole AI is ported, each measured against the fork
+  (time to each tier, gold, people), perhaps as a harder difficulty level:
+  - no budget: it builds while it can pay the building, whatever the running costs and
+    the monthly balance, and sits at zero gold on big islands for half an hour;
+  - on a big island the village outgrows the food (48 potato fields on the development
+    map) and eats the gold;
+  - bricks (priority 350) come after food (800): while food is never enough it does not
+    reach the bricks and stays at pioneers (development map: until minute 50);
+  - without the free trader it has no tools and stays at sailors.
+
 - Speed: an hour of one AI player (fork's map seed 6) takes the port about 5 times as
   long to compute as the fork (2026-11-22: ~320 s vs 80 s headless). The village and
   collector checks recompute much per tick; caches like the fork's (buildability,
