@@ -1,0 +1,93 @@
+extends RefCounted
+## The fork's key bindings (KeyConfig, settings-template.xml module "keys"): actions with a
+## primary and a secondary key, changed on the Hotkeys page of the settings and saved in
+## settings.cfg [keys]. Only the actions the port does are listed, in the fork's order.
+## The port's own keys (T tent, F fisherman, G trees, Space pause, W/A/S/D scrolling) stay
+## fixed; an action bound to one of these letters goes first.
+
+# KeyConfig._Actions order; the defaults of settings-template.xml
+const ACTIONS := [
+	["LEFT", [KEY_LEFT]], ["RIGHT", [KEY_RIGHT]], ["UP", [KEY_UP]], ["DOWN", [KEY_DOWN]],
+	["ROTATE_LEFT", [KEY_COMMA]], ["ROTATE_RIGHT", [KEY_PERIOD]],
+	["SPEED_UP", [KEY_EQUAL, KEY_KP_ADD]], ["SPEED_DOWN", [KEY_MINUS, KEY_KP_SUBTRACT]],
+	["PAUSE", [KEY_P, KEY_PAUSE]], ["ZOOM_IN", [KEY_PAGEDOWN]], ["ZOOM_OUT", [KEY_PAGEUP]],
+	["BUILD_TOOL", [KEY_B]], ["DESTROY_TOOL", [KEY_X]], ["ROAD_TOOL", [KEY_R]],
+	["PLAYERS_OVERVIEW", [KEY_F2]], ["SETTLEMENTS_OVERVIEW", [KEY_F4]], ["SHIPS_OVERVIEW", [KEY_F3]],
+	["LOGBOOK", [KEY_L]], ["CHAT", [KEY_C]], ["QUICKSAVE", [KEY_F5]], ["QUICKLOAD", [KEY_F9]],
+	["HELP", [KEY_F1]], ["NEXT_TRACK", [KEY_M]], ["MUTE_TRACK", [KEY_N]],
+]
+const SETTINGS := "user://settings.cfg"
+const UNASSIGNED := 0
+
+static var _bindings := {}  # action -> [primary, secondary] keycodes (0: none)
+
+
+static func defaults() -> Dictionary:
+	var d := {}
+	for a in ACTIONS:
+		var keys: Array = a[1].duplicate()
+		while keys.size() < 2:
+			keys.append(UNASSIGNED)
+		d[a[0]] = keys
+	return d
+
+
+static func bindings() -> Dictionary:
+	if _bindings.is_empty():
+		_bindings = defaults()
+		var cfg := ConfigFile.new()
+		cfg.load(SETTINGS)
+		for action in _bindings:
+			var saved = cfg.get_value("keys", action, null)
+			if saved is Array:
+				_bindings[action] = [int(saved[0]) if saved.size() > 0 else UNASSIGNED,
+					int(saved[1]) if saved.size() > 1 else UNASSIGNED]
+	return _bindings
+
+
+static func save(new_bindings: Dictionary) -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS)
+	for action in new_bindings:
+		cfg.set_value("keys", action, new_bindings[action])
+	cfg.save(SETTINGS)
+	_bindings = {}
+	for action in new_bindings:
+		_bindings[action] = new_bindings[action].duplicate()
+
+
+## The action a pressed key starts, or "".
+static func action_of(keycode: int) -> String:
+	if keycode == UNASSIGNED:
+		return ""
+	var b := bindings()
+	for action in b:
+		if keycode in b[action]:
+			return action
+	return ""
+
+
+## Whether a key of the action is held (scrolling).
+static func held(action: String) -> bool:
+	for k in bindings().get(action, []):
+		if k != UNASSIGNED and Input.is_key_pressed(k):
+			return true
+	return false
+
+
+## The key as the fork names it (FIFE key names: EQUALS, KP_PLUS, PAGEDOWN, ...).
+static func key_name(keycode: int) -> String:
+	match keycode:
+		UNASSIGNED:
+			return ""
+		KEY_EQUAL:
+			return "EQUALS"
+		KEY_KP_ADD:
+			return "KP_PLUS"
+		KEY_KP_SUBTRACT:
+			return "KP_MINUS"
+		KEY_PAGEDOWN:
+			return "PAGEDOWN"
+		KEY_PAGEUP:
+			return "PAGEUP"
+	return OS.get_keycode_string(keycode).to_upper().replace(" ", "_")

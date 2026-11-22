@@ -6,6 +6,7 @@ extends Node2D
 const UI := preload("res://scripts/ui.gd")
 const Cursors := preload("res://scripts/cursors.gd")
 const Settings := preload("res://scripts/settings.gd")
+const Hotkeys := preload("res://scripts/hotkeys.gd")
 const Ships := preload("res://scripts/ships.gd")
 const SaveGame := preload("res://scripts/savegame.gd")
 const Cmdline := preload("res://scripts/cmdline.gd")
@@ -1306,6 +1307,17 @@ func _finish_road() -> void:
 
 ## around: the screen point that stays where it is (the cursor for the wheel, the middle
 ## of the screen for the zoom buttons, as UH zoom_in/zoom_out without track_cursor).
+## CursorCenteredZoom: the wheel zooms around the mouse, else around the middle of the view.
+func _zoom_point(mouse: Vector2) -> Vector2:
+	return mouse if Settings.option("CursorCenteredZoom") else get_viewport_rect().size / 2
+
+
+## After a building, trees or a tear: BuildingTool / TearingTool go on only with Shift held
+## or UninterruptedBuilding set (roads always go on); else on_escape.
+func _keep_building() -> bool:
+	return Input.is_key_pressed(KEY_SHIFT) or Settings.option("UninterruptedBuilding")
+
+
 func _set_zoom(z: float, around: Vector2) -> void:
 	var offset := around - get_viewport_rect().size / 2
 	var before := camera.position + offset / camera.zoom
@@ -1341,7 +1353,7 @@ func _input(event: InputEvent) -> void:
 	if loading != null or sim == null:
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_MIDDLE:
-		dragging = event.pressed
+		dragging = event.pressed and Settings.option("MiddleMousePan")
 	elif event is InputEventMouseButton and event.pressed and \
 			event.button_index in [MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2]:
 		# NavigationTool: the side buttons rotate like comma (X1) and period (X2)
@@ -1360,7 +1372,8 @@ func _input(event: InputEvent) -> void:
 ## Scrolling at the screen's edge: only in full screen (the user's wish: in a window the
 ## mouse leaves it at the edge, and the map must not run away then).
 func _edge_scroll() -> Vector2:
-	if dragging or not DisplayServer.window_is_focused() or not Settings.is_fullscreen():
+	if dragging or not DisplayServer.window_is_focused() or not Settings.is_fullscreen() \
+			or not Settings.option("EdgeScrolling"):
 		return Vector2.ZERO
 	var m := get_viewport().get_mouse_position()
 	var size := get_viewport_rect().size
@@ -1382,7 +1395,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if loading != null or sim == null:
 		return
 	if is_instance_valid(help_layer):  # the help waits for Esc, F1 or its button
-		if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ESCAPE, KEY_F1]:
+		if event is InputEventKey and event.pressed and not event.echo and \
+				(event.keycode == KEY_ESCAPE or Hotkeys.action_of(event.keycode) == "HELP"):
 			toggle_help()
 		return
 	if pause_menu.is_open():  # the game waits; Esc goes back to it
@@ -1391,26 +1405,29 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if logbook.is_open():  # the logbook waits too: Esc, L or F2-F4 close or switch it
 		if event is InputEventKey and event.pressed and not event.echo:
-			match event.keycode:
-				KEY_ESCAPE, KEY_L:
+			var action := "ESCAPE" if event.keycode == KEY_ESCAPE else Hotkeys.action_of(event.keycode)
+			match action:
+				"ESCAPE", "LOGBOOK":
 					logbook.close()
-				KEY_F2:
+				"PLAYERS_OVERVIEW":
 					logbook.toggle_stats("players")
-				KEY_F3:
+				"SHIPS_OVERVIEW":
 					logbook.toggle_stats("ships")
-				KEY_F4:
+				"SETTLEMENTS_OVERVIEW":
 					logbook.toggle_stats("settlements")
 		return
 	if event is InputEventMouseButton:
 		if event.pressed:
 			match event.button_index:
 				MOUSE_BUTTON_WHEEL_UP:
-					_set_zoom(camera.zoom.x * 1.25, event.position)
+					_set_zoom(camera.zoom.x * 1.25, _zoom_point(event.position))
 				MOUSE_BUTTON_WHEEL_DOWN:
-					_set_zoom(camera.zoom.x / 1.25, event.position)
+					_set_zoom(camera.zoom.x / 1.25, _zoom_point(event.position))
 				MOUSE_BUTTON_LEFT:
 					if build_type == "demolish":
 						_demolish(_tile_under_mouse())
+						if not _keep_building():
+							stop_building()
 					elif build_type == "tree":
 						tree_start = _tile_under_mouse()
 						preview.queue_redraw()
@@ -1433,10 +1450,13 @@ func _unhandled_input(event: InputEvent) -> void:
 						if can_build(build_type, origin, rot):
 							Audio.special("build")  # BuildingTool: PlaySound("build")
 							if world.buildings[build_type].from_ship:
-								sim.pay_from_ship(ships.building_ship(origin, _size(build_type, rot)),
-										world.buildings[build_type].costs)
+								var founder = ships.building_ship(origin, _size(build_type, rot))
+								sim.pay_from_ship(founder, world.buildings[build_type].costs)
 								_place(build_type, origin, rot, ghost_set)
 								stop_building()
+								if Settings.option("AutoUnload"):  # Build: the ship unloads what fits
+									for r in founder.inv.keys():
+										sim.transfer(founder, r, int(founder.inv[r]))
 								ui.update_toolbar()
 								# Settlement founded (ingamegui._on_new_settlement), with its speech
 								ui.add_message("NEW_SETTLEMENT", origin, {"player": player_name})
@@ -1445,6 +1465,9 @@ func _unhandled_input(event: InputEvent) -> void:
 								_place(build_type, origin, rot, ghost_set)
 								ghost_set = _build_set(build_type)  # the next preview: a new look
 								hints.refresh()
+								if not _keep_building():
+									_cancel_tool()
+									return
 							_update_ghost()
 				MOUSE_BUTTON_RIGHT:
 					if build_type == "" and selected != null and selected.has("ticks") and selected.get("owner") == "player":
@@ -1464,62 +1487,78 @@ func _unhandled_input(event: InputEvent) -> void:
 			tree_start = null
 			hints.refresh()
 			preview.queue_redraw()
+			if not _keep_building():
+				_cancel_tool()
 	elif event is InputEventMouseMotion:
 		_update_ghost()
 	elif event is InputEventKey and event.pressed and not event.echo:
-		match event.keycode:
-			KEY_ESCAPE:  # cancel the tool or the selection first, else the pause menu
-				if build_type != "" or selected != null:
-					_cancel_tool()
-				else:
-					pause_menu.open()
-			KEY_F1:  # HELP: the gameplay tips (the game goes on, as in the fork)
+		if event.keycode == KEY_ESCAPE:  # cancel the tool or the selection first, else the pause menu
+			if build_type != "" or selected != null:
+				_cancel_tool()
+			else:
+				pause_menu.open()
+			return
+		# the bound actions (settings, Hotkeys) first, then the port's own keys
+		match Hotkeys.action_of(event.keycode):
+			"HELP":  # the gameplay tips (the game goes on, as in the fork)
 				toggle_help()
-			KEY_F5:
+			"QUICKSAVE":
 				saves.save_game(saves.SAVE_PATH)
-			KEY_F9:
+			"QUICKLOAD":
 				if FileAccess.file_exists(saves.SAVE_PATH):
 					pending_load = saves.SAVE_PATH
 					get_tree().reload_current_scene()
 				else:
 					ui.show_toast("No saved game")
-			KEY_T:
-				_toggle("tent")
-			KEY_M:  # NEXT_TRACK (the fork's key; the main square is in the build menu)
+			"NEXT_TRACK":
 				Audio.next_track()
-			KEY_N:  # MUTE_TRACK: never play this track again
+			"MUTE_TRACK":  # never play this track again
 				Audio.disable_current_track()
-			KEY_F:
-				_toggle("fisherman")
-			KEY_C:  # CHAT (the fork's key; the port had it for the pavilion)
+			"CHAT":
 				Dialogs.chat(self, send_chat)
-			KEY_G:
-				_toggle("tree")
-			KEY_X:
+			"DESTROY_TOOL":
 				_toggle("demolish")
-			KEY_B:
+			"BUILD_TOOL":
 				if not ui.show_build_related():  # the fork: a selected building's related ones first
 					ui.buildmenu.toggle()
-			KEY_R:
+			"ROAD_TOOL":
 				_toggle("trail")
-			KEY_L:  # LOGBOOK (the fork's key; the port had it for the lumberjack)
+			"LOGBOOK":
 				logbook.toggle()
-			KEY_F2:  # PLAYERS_OVERVIEW
+			"PLAYERS_OVERVIEW":
 				logbook.toggle_stats("players")
-			KEY_F3:  # SHIPS_OVERVIEW
+			"SHIPS_OVERVIEW":
 				logbook.toggle_stats("ships")
-			KEY_F4:  # SETTLEMENTS_OVERVIEW
+			"SETTLEMENTS_OVERVIEW":
 				logbook.toggle_stats("settlements")
-			KEY_P, KEY_SPACE:
+			"PAUSE":
 				set_speed(0 if tick_rate > 0 else 16)
-			KEY_PLUS, KEY_EQUAL, KEY_KP_ADD:
+			"SPEED_UP":
 				_change_speed(1)
-			KEY_MINUS, KEY_KP_SUBTRACT:
+			"SPEED_DOWN":
 				_change_speed(-1)
-			KEY_COMMA:
+			"ROTATE_LEFT":
 				_rotate(false)
-			KEY_PERIOD:
+			"ROTATE_RIGHT":
 				_rotate(true)
+			"ZOOM_IN":
+				_set_zoom(camera.zoom.x * 1.25, get_viewport_rect().size / 2)
+			"ZOOM_OUT":
+				_set_zoom(camera.zoom.x / 1.25, get_viewport_rect().size / 2)
+			"LEFT", "RIGHT", "UP", "DOWN":
+				pass  # held: _process
+			_:
+				match event.keycode:  # the port's early build keys and Space
+					KEY_T:
+						_toggle("tent")
+					KEY_F:
+						_toggle("fisherman")
+					KEY_G:
+						_toggle("tree")
+					KEY_SPACE:
+						set_speed(0 if tick_rate > 0 else 16)
+					KEY_PLUS:
+						_change_speed(1)
 
 
 func _process(delta: float) -> void:
@@ -1530,14 +1569,21 @@ func _process(delta: float) -> void:
 	_update_hover_settlement()
 	_update_listener()
 	saves.tick(delta)
-	var dir := Vector2(
-		Input.get_axis("ui_left", "ui_right") + float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
-		Input.get_axis("ui_up", "ui_down") + float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
+	var keys_free := not is_instance_valid(help_layer) and get_viewport().gui_get_focus_owner() == null
+	var dir := Vector2.ZERO
+	if keys_free:  # the bound keys (LEFT ... DOWN) and the port's W/A/S/D
+		dir = Vector2(
+			float(Hotkeys.held("RIGHT")) - float(Hotkeys.held("LEFT"))
+				+ float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
+			float(Hotkeys.held("DOWN")) - float(Hotkeys.held("UP"))
+				+ float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
 	if dir != Vector2.ZERO:
 		dir = dir.normalized()
 	dir += _edge_scroll()
 	if dir != Vector2.ZERO:
-		camera.position += dir.limit_length(1.0) * SCROLL_SPEED * delta / camera.zoom.x
+		# ScrollSpeed (the fork's "Scroll delay"): higher values scroll slower; 0.7 by default
+		var speed: float = SCROLL_SPEED * 0.7 / maxf(0.05, float(Settings.option("ScrollSpeed")))
+		camera.position += dir.limit_length(1.0) * speed * delta / camera.zoom.x
 		_update_ghost()
 
 

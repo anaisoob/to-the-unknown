@@ -110,8 +110,8 @@ func _ready() -> void:
 			_show_notice("Your game has been saved.")
 		if a == "--loaddialog":
 			_load()
-		if a == "--settingsdialog":
-			_settings()
+		if a.begins_with("--settingsdialog"):  # =N: that page (0 Graphics ... 3 Music)
+			preload("res://scripts/settings.gd").open(self, int(a.get_slice("=", 1)) if "=" in a else 0)
 		if a == "--helpdialog":
 			_help()
 		if a == "--creditsdialog":
@@ -199,12 +199,13 @@ func _quit() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
-		match event.keycode:
-			KEY_ESCAPE:
-				_quit()  # MainMenu.on_escape
-			KEY_M:  # NEXT_TRACK, in the menu too
+		if event.keycode == KEY_ESCAPE:
+			_quit()  # MainMenu.on_escape
+			return
+		match preload("res://scripts/hotkeys.gd").action_of(event.keycode):
+			"NEXT_TRACK":  # in the menu too
 				Audio.next_track()
-			KEY_N:  # MUTE_TRACK
+			"MUTE_TRACK":
 				Audio.disable_current_track()
 
 

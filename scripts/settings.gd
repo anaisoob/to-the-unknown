@@ -1,27 +1,32 @@
 extends RefCounted
-## The sound parts of our fork's settings dialog (horizons/gui/modules/settings.py,
-## content/gui/xml/mainmenu/settings.xml): the "Sound" box of its graphics page (music
-## and effects volume, enable sound, mute UI sounds) and its "Music" page (a check box per
-## track, ticked tracks are played). Default, Cancel and OK as there; OK applies and saves.
-## The other pages of the fork's dialog (graphics, hotkeys, game) are not ported.
+## Our fork's settings dialog (horizons/gui/modules/settings.py, settings.xml,
+## hotkeys_settings.py): Graphics (window size, full screen, menu theme; sound; mouse),
+## Hotkeys, Game (saving; uninterrupted building, auto-unload, scroll delay, quotes) and
+## Music. Default, Cancel and OK as there; OK applies and saves. Left out (not in the port):
+## frame limit, mouse sensitivity, quicksave count, language, logging, production
+## indicators, network port.
 
 const Dialogs := preload("res://scripts/dialogs.gd")
+const Hotkeys := preload("res://scripts/hotkeys.gd")
 const MenuTheme := preload("res://scripts/menutheme.gd")
 # _on_slider_changed: what the slider values are shown as
 const MUSIC_MAX := 0.2      # settings.xml scale_end of volume_music
 const EFFECTS_MAX := 0.5    # of volume_effects
 
 
-static func open(parent: Node) -> void:
-	var m := Dialogs.modal(parent, "", 760, "book")
+## page: the section shown first (0 Graphics, 1 Hotkeys, 2 Game, 3 Music).
+static func open(parent: Node, first_page := 0) -> void:
+	# settings.xml: a book card as wide as the fork's (1000), the sections in a column at the
+	# left, a line, the page
+	var m := Dialogs.modal(parent, "", 1000, "book")
 	var layer: CanvasLayer = m[0]
 	var box: VBoxContainer = m[1]
-	# settings.xml: the sections in a column at the left, a line, the page
 	var main_row := HBoxContainer.new()
 	main_row.add_theme_constant_override("separation", 14)
 	box.add_child(main_row)
 	var belts := VBoxContainer.new()
-	belts.custom_minimum_size = Vector2(120, 0)
+	belts.custom_minimum_size = Vector2(140, 0)
+	belts.alignment = BoxContainer.ALIGNMENT_CENTER
 	main_row.add_child(belts)
 	var line := ColorRect.new()
 	line.custom_minimum_size = Vector2(1, 0)
@@ -31,62 +36,205 @@ static func open(parent: Node) -> void:
 		if is_instance_valid(line):
 			line.color = Color(MenuTheme.colour("headline"), 0.5))
 	var pages := Control.new()
-	pages.custom_minimum_size = Vector2(580, 420)
+	pages.custom_minimum_size = Vector2(PAGE_WIDTH, 440)
 	main_row.add_child(pages)
-	# the graphics page (settings.xml graphics_settings): Graphics left, the Sound box right
-	var graphics_page := HBoxContainer.new()
-	graphics_page.add_theme_constant_override("separation", 30)
-	graphics_page.set_anchors_preset(Control.PRESET_FULL_RECT)
-	pages.add_child(graphics_page)
-	var graphics := VBoxContainer.new()
-	graphics.add_theme_constant_override("separation", 10)
-	graphics.custom_minimum_size = Vector2(280, 0)
-	graphics_page.add_child(graphics)
-	var sound := VBoxContainer.new()
-	sound.add_theme_constant_override("separation", 10)
-	graphics_page.add_child(sound)
-	var game := VBoxContainer.new()  # settings.xml game_settings: the Saving box
-	game.add_theme_constant_override("separation", 10)
-	game.set_anchors_preset(Control.PRESET_FULL_RECT)
-	pages.add_child(game)
+	var graphics_page := _page_columns(pages)
+	var hotkeys_page := VBoxContainer.new()
+	hotkeys_page.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pages.add_child(hotkeys_page)
+	var game_page := _page_columns(pages)
 	var music := HBoxContainer.new()
-	music.add_theme_constant_override("separation", 20)
+	music.add_theme_constant_override("separation", 30)
 	music.set_anchors_preset(Control.PRESET_FULL_RECT)
 	pages.add_child(music)
-	var all_pages := [graphics_page, game, music]
+	var all_pages := [graphics_page[0], hotkeys_page, game_page[0], music]
 	var group := ButtonGroup.new()
-	for e in [["Graphics", graphics_page], ["Game", game], ["Music", music]]:
+	var names := ["Graphics", "Hotkeys", "Game", "Music"]
+	for i in names.size():
 		var b := Button.new()
-		b.text = e[0]
+		b.text = names[i]
 		b.toggle_mode = true
 		b.button_group = group
 		b.focus_mode = Control.FOCUS_NONE
-		b.button_pressed = e[0] == "Graphics"
-		var page: Control = e[1]
+		b.button_pressed = i == first_page
+		var page: Control = all_pages[i]
 		b.pressed.connect(func():
 			for p in all_pages:
 				p.visible = p == page)
 		belts.add_child(b)
-	game.visible = false
-	music.visible = false
-
-	# --- Game: Saving (AutosaveInterval 0..60 minutes in steps of 2, 0 = no autosave;
-	# AutosaveMaxCount 1..30; the fork's quicksave count is left out: the port keeps one)
-	game.add_child(Dialogs.label("Saving", 22))
+		page.visible = i == first_page
 	var cfg := ConfigFile.new()
 	cfg.load(Audio.SETTINGS)
+
+	# --- Graphics: resolution, full screen, appearance | sound, mouse ----------------------
+	var graphics: VBoxContainer = graphics_page[1]
+	var right: VBoxContainer = graphics_page[2]
+	Dialogs.headline("Graphics", graphics)
+	graphics.add_child(Dialogs.label("Screen resolution:"))
+	var resolutions := ItemList.new()
+	var sizes := window_sizes()
+	var old_size := resolution()
+	for s in sizes:
+		resolutions.add_item("%dx%d" % [s.x, s.y])
+	resolutions.custom_minimum_size = Vector2(COLUMN, 150)
+	resolutions.focus_mode = Control.FOCUS_NONE
+	resolutions.select(maxi(0, sizes.find(old_size)))
+	resolutions.ensure_current_is_visible()
+	graphics.add_child(resolutions)
+	var old_full := is_fullscreen()
+	var full := _check(graphics, "Full screen:", old_full, "")
+	# at once (the fork needs a restart for both); the map scrolls at the screen's edge only
+	# in full screen (the user's wish)
+	full.toggled.connect(func(on): set_fullscreen(on))
+	resolutions.item_selected.connect(func(i): set_window_size(sizes[i]))
+	Dialogs.headline("Appearance", graphics)
+	graphics.add_child(Dialogs.label("Menu theme:"))
+	var themes := ItemList.new()
+	themes.add_item("Light")
+	themes.add_item("Dark")
+	themes.auto_height = true
+	themes.custom_minimum_size = Vector2(200, 0)
+	themes.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	themes.focus_mode = Control.FOCUS_NONE
+	themes.tooltip_text = "The look of the menus and dialogs"
+	var old_theme := MenuTheme.current()
+	themes.select(1 if old_theme == "dark" else 0)
+	themes.item_selected.connect(func(i): MenuTheme.preview("dark" if i == 1 else "light"))
+	graphics.add_child(themes)
+
+	Dialogs.headline("Sound", right)
+	var old_music: float = Audio.volume_music
+	var old_effects: float = Audio.volume_effects
+	var music_slider := _slider(right, "Music volume:", MUSIC_MAX, Audio.volume_music, 500.0)
+	var effects_slider := _slider(right, "Effects volume:", EFFECTS_MAX, Audio.volume_effects, 200.0)
+	# heard while dragging (the port's addition): the music at once, the effects from the next one
+	var preview := func(_v): Audio.preview_volume(music_slider.value, effects_slider.value)
+	music_slider.value_changed.connect(preview)
+	effects_slider.value_changed.connect(preview)
+	var restore := func(): Audio.preview_volume(old_music, old_effects)
+	# how loud the effects are now: the ship's bell at gain 1
+	effects_slider.drag_ended.connect(func(_changed): Audio.special("message", 1.0))
+	var old_play: bool = Audio.play_sounds
+	var old_mute: bool = Audio.mute_ui
+	var enable := _check(right, "Enable sound:", Audio.play_sounds, "")
+	var mute := _check(right, "Mute UI sounds:", Audio.mute_ui,
+			"Mute interface hover and click sounds while keeping other sound effects")
+	var switch := func(_on): Audio.preview_switches(enable.button_pressed, mute.button_pressed)
+	enable.toggled.connect(switch)
+	mute.toggled.connect(switch)
+	Dialogs.headline("Mouse", right)
+	var edge := _check(right, "Scroll at map edge:", option("EdgeScrolling"),
+			"Whether to move the viewport when the mouse pointer is close to map edges")
+	var centered := _check(right, "Cursor centered zoom:", option("CursorCenteredZoom"),
+			"When enabled, mouse wheel zoom will use the cursor position as new viewport center. When disabled, always zoom to current viewport center.")
+	var pan := _check(right, "Middle mouse button pan:", option("MiddleMousePan"),
+			"When enabled, dragging the middle mouse button will pan the camera")
+
+	# --- Hotkeys: an action, its primary and secondary key; a click waits for a key -------
+	var keys := Hotkeys.bindings().duplicate(true)
+	var key_buttons := {}  # action -> [primary Button, secondary Button]
+	var head := HBoxContainer.new()
+	for t in [["Actions", 200], ["Primary", 130], ["Secondary", 130]]:
+		var l := Dialogs.label(t[0])
+		l.custom_minimum_size = Vector2(t[1], 0)
+		head.add_child(l)
+	hotkeys_page.add_child(head)
+	var key_scroll := ScrollContainer.new()
+	key_scroll.custom_minimum_size = Vector2(500, 400)
+	key_scroll.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	key_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	hotkeys_page.add_child(key_scroll)
+	var key_rows := VBoxContainer.new()
+	key_rows.add_theme_constant_override("separation", 6)
+	key_scroll.add_child(key_rows)
+	var waiting := []  # [action, column] while a key is awaited
+	var catcher := Control.new()  # takes the key that is pressed after a click
+	catcher.focus_mode = Control.FOCUS_ALL
+	hotkeys_page.add_child(catcher)
+	var show_keys := func():
+		for action in key_buttons:
+			for col in 2:
+				key_buttons[action][col].text = Hotkeys.key_name(keys[action][col])
+	for a in Hotkeys.ACTIONS:
+		var action: String = a[0]
+		var row := HBoxContainer.new()
+		var l := Dialogs.label(action)
+		l.custom_minimum_size = Vector2(200, 0)
+		row.add_child(l)
+		var pair := []
+		for col in 2:
+			var b := Button.new()
+			b.custom_minimum_size = Vector2(120, 26)
+			b.focus_mode = Control.FOCUS_NONE
+			_key_style(b)
+			b.pressed.connect(func():
+				show_keys.call()
+				waiting.clear()
+				waiting.append_array([action, col])
+				b.text = "Press key…"
+				catcher.grab_focus())
+			row.add_child(b)
+			var gap := Control.new()
+			gap.custom_minimum_size = Vector2(10, 0)
+			row.add_child(gap)
+			pair.append(b)
+		key_buttons[action] = pair
+		key_rows.add_child(row)
+	show_keys.call()
+	# HotkeyConfiguration.apply_change: Esc unassigns; a key of another action asks first
+	catcher.gui_input.connect(func(event: InputEvent):
+		if not (event is InputEventKey and event.pressed and not event.echo) or waiting.is_empty():
+			return
+		catcher.accept_event()
+		var action: String = waiting[0]
+		var col: int = waiting[1]
+		waiting.clear()
+		var code: int = event.keycode
+		if code == KEY_ESCAPE:
+			keys[action][col] = Hotkeys.UNASSIGNED
+			show_keys.call()
+			return
+		var old := ""
+		for other in keys:
+			if code in keys[other]:
+				old = other
+		if old == action:
+			show_keys.call()
+			return
+		if old != "":
+			Dialogs.confirm(parent, "Confirmation for overwriting",
+					"%s is already set to %s. Would you like to overwrite it?" % [Hotkeys.key_name(code), old],
+					func():
+						keys[old][keys[old].find(code)] = Hotkeys.UNASSIGNED
+						keys[action][col] = code
+						show_keys.call())
+			show_keys.call()
+			return
+		keys[action][col] = code
+		show_keys.call())
+
+	# --- Game: Saving | General -----------------------------------------------------------
+	var game: VBoxContainer = game_page[1]
+	var general: VBoxContainer = game_page[2]
+	Dialogs.headline("Saving", game)
 	var interval := _steps(game, "Autosave interval in minutes:", 0.0, 60.0, 2.0,
 			float(cfg.get_value("uh", "AutosaveInterval", DEFAULT_AUTOSAVE_INTERVAL)),
 			func(v): return "off" if v < 1.0 else "%d" % int(v))
 	var count := _steps(game, "Number of autosaves:", 1.0, 30.0, 1.0,
 			float(cfg.get_value("uh", "AutosaveMaxCount", DEFAULT_AUTOSAVE_COUNT)),
 			func(v): return "%d" % int(v))
-	# Miscellaneous: the loading screen's quotes (QuotesType: tips, quotes, mixed)
-	game.add_child(Dialogs.label("Miscellaneous", 22))
+	Dialogs.headline("General", general)
+	var uninterrupted := _check(general, "Uninterrupted building:", option("UninterruptedBuilding"),
+			"When enabled, do not exit the build mode after successful construction")
+	var unload := _check(general, "Auto-unload ship:", option("AutoUnload"),
+			"Whether to unload the ship after founding a settlement")
+	var speed := _steps(general, "Scroll delay:", 0.1, 2.0, 0.05, float(option("ScrollSpeed")),
+			func(v): return "%.1f" % v)
+	speed.tooltip_text = "Higher values slow down scrolling."
 	var ql := Dialogs.label("Choose a quote type:")
 	ql.tooltip_text = "What kind of quote to display while loading a game"
 	ql.mouse_filter = Control.MOUSE_FILTER_PASS
-	game.add_child(ql)
+	general.add_child(ql)
 	var quotes := ItemList.new()
 	for q in ["Gameplay Tips", "Quotes", "Mixed"]:
 		quotes.add_item(q)
@@ -95,61 +243,15 @@ static func open(parent: Node) -> void:
 	quotes.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	quotes.focus_mode = Control.FOCUS_NONE
 	quotes.select(clampi(int(cfg.get_value("uh", "QuotesType", 0)), 0, 2))
-	game.add_child(quotes)
-
-	# --- Graphics (only the full screen of the fork's page) ------------------------------
-	graphics.add_child(Dialogs.label("Graphics", 22))
-	var old_full := is_fullscreen()
-	var full := _check(graphics, "Full screen:", old_full, "")
-	# at once (the fork needs a restart for it); the map scrolls at the screen's edge only
-	# in full screen (the user's wish)
-	full.toggled.connect(func(on): set_fullscreen(on))
-	# Appearance: Menu theme (Light / Dark), shown at once, kept with OK
-	graphics.add_child(Dialogs.label("Appearance", 22))
-	graphics.add_child(Dialogs.label("Menu theme:"))
-	var themes := ItemList.new()
-	themes.add_item("Light")
-	themes.add_item("Dark")
-	themes.auto_height = true
-	themes.custom_minimum_size = Vector2(200, 0)
-	themes.focus_mode = Control.FOCUS_NONE
-	themes.tooltip_text = "The look of the menus and dialogs"
-	var old_theme := MenuTheme.current()
-	themes.select(1 if old_theme == "dark" else 0)
-	themes.item_selected.connect(func(i): MenuTheme.preview("dark" if i == 1 else "light"))
-	graphics.add_child(themes)
-
-	# --- Sound -------------------------------------------------------------------------
-	sound.add_child(Dialogs.label("Sound", 22))
-	var old_music: float = Audio.volume_music
-	var old_effects: float = Audio.volume_effects
-	var music_slider := _slider(sound, "Music volume:", MUSIC_MAX, Audio.volume_music, 500.0)
-	var effects_slider := _slider(sound, "Effects volume:", EFFECTS_MAX, Audio.volume_effects, 200.0)
-	# heard while dragging (the port's addition): the music at once, the effects from the next one
-	var preview := func(_v): Audio.preview_volume(music_slider.value, effects_slider.value)
-	music_slider.value_changed.connect(preview)
-	effects_slider.value_changed.connect(preview)
-	var restore := func(): Audio.preview_volume(old_music, old_effects)
-	# how loud the effects are now: the ship's bell at gain 1 (a click plays at gain 10, at
-	# full volume whatever the slider)
-	effects_slider.drag_ended.connect(func(_changed): Audio.special("message", 1.0))
-	var old_play: bool = Audio.play_sounds
-	var old_mute: bool = Audio.mute_ui
-	var enable := _check(sound, "Enable sound:", Audio.play_sounds, "")
-	var mute := _check(sound, "Mute UI sounds:", Audio.mute_ui,
-			"Mute interface hover and click sounds while keeping other sound effects")
-	# at once, as the volumes (the port's addition)
-	var switch := func(_on): Audio.preview_switches(enable.button_pressed, mute.button_pressed)
-	enable.toggled.connect(switch)
-	mute.toggled.connect(switch)
+	general.add_child(quotes)
 
 	# --- Music -------------------------------------------------------------------------
 	var left := VBoxContainer.new()
-	left.custom_minimum_size = Vector2(330, 0)
+	left.custom_minimum_size = Vector2(340, 0)
 	music.add_child(left)
-	left.add_child(Dialogs.label("Music tracks", 22))
+	Dialogs.headline("Music tracks", left)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(330, 300)
+	scroll.custom_minimum_size = Vector2(340, 340)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	left.add_child(scroll)
 	var list := VBoxContainer.new()
@@ -162,12 +264,12 @@ static func open(parent: Node) -> void:
 		c.focus_mode = Control.FOCUS_NONE
 		list.add_child(c)
 		boxes.append([t[0], c])
-	var right := VBoxContainer.new()
-	right.custom_minimum_size = Vector2(280, 0)
-	music.add_child(right)
-	right.add_child(Dialogs.label("Your selection", 22))
-	right.add_child(Dialogs.label(
-			"In the game and in the menu, M plays the next track and N switches off the playing track.", 17))
+	var music_right := VBoxContainer.new()
+	music_right.custom_minimum_size = Vector2(COLUMN, 0)
+	music.add_child(music_right)
+	Dialogs.headline("Your selection", music_right)
+	music_right.add_child(Dialogs.label(
+			"In the game and in the menu, M plays the next track and N switches off the playing track."))
 
 	# --- reset (left), Cancel, OK ------------------------------------------------------
 	var row := Dialogs._buttons(box)
@@ -180,12 +282,23 @@ static func open(parent: Node) -> void:
 					Audio.apply(Audio.DEFAULT_MUSIC, Audio.DEFAULT_EFFECTS, true, false, {})
 					set_fullscreen(false)  # settings-template.xml FullScreen False
 					save_fullscreen(false)
+					set_window_size(DEFAULT_SIZE)
 					save_autosave(DEFAULT_AUTOSAVE_INTERVAL, DEFAULT_AUTOSAVE_COUNT)
 					MenuTheme.save("light")  # settings-template.xml MenuTheme
+					var c3 := ConfigFile.new()
+					c3.load(Audio.SETTINGS)
+					c3.set_value("fife", "ScreenResolution", "%dx%d" % [DEFAULT_SIZE.x, DEFAULT_SIZE.y])
+					for k in OPTION_DEFAULTS:
+						c3.set_value("uh", k, OPTION_DEFAULTS[k])
+					c3.set_value("uh", "QuotesType", 0)
+					c3.save(Audio.SETTINGS)
+					_options = {}
+					Hotkeys.save(Hotkeys.defaults())
 					layer.queue_free()))
 	Dialogs.cancel_button(row, "Cancel", func():
 		restore.call()  # what was heard while dragging goes back
 		set_fullscreen(old_full)
+		set_window_size(old_size)
 		Audio.preview_switches(old_play, old_mute)
 		MenuTheme.preview("")  # the theme that was saved
 		layer.queue_free())
@@ -201,8 +314,101 @@ static func open(parent: Node) -> void:
 		var c2 := ConfigFile.new()
 		c2.load(Audio.SETTINGS)
 		c2.set_value("uh", "QuotesType", quotes.get_selected_items()[0] if quotes.is_anything_selected() else 0)
+		var chosen: Vector2i = sizes[resolutions.get_selected_items()[0]] if resolutions.is_anything_selected() else old_size
+		c2.set_value("fife", "ScreenResolution", "%dx%d" % [chosen.x, chosen.y])
+		c2.set_value("uh", "EdgeScrolling", edge.button_pressed)
+		c2.set_value("uh", "CursorCenteredZoom", centered.button_pressed)
+		c2.set_value("uh", "MiddleMousePan", pan.button_pressed)
+		c2.set_value("uh", "UninterruptedBuilding", uninterrupted.button_pressed)
+		c2.set_value("uh", "AutoUnload", unload.button_pressed)
+		c2.set_value("uh", "ScrollSpeed", speed.value)
 		c2.save(Audio.SETTINGS)
+		_options = {}
+		Hotkeys.save(keys)
 		layer.queue_free())
+
+
+## hotkeys.xml: the keys on grey boxes (a shade of the headline colour, so both themes).
+static func _key_style(b: Button) -> void:
+	for state in ["normal", "hover", "pressed", "focus"]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(MenuTheme.colour("headline"), 0.32 if state in ["hover", "pressed"] else 0.18)
+		sb.content_margin_left = 6
+		sb.content_margin_right = 6
+		b.add_theme_stylebox_override(state, sb)
+
+
+const PAGE_WIDTH := 760
+const COLUMN := 320  # a column of a page (settings.xml: two columns of about 300)
+
+
+## A page of two columns (settings.xml: the left and the right VBox); [page, left, right].
+static func _page_columns(pages: Control) -> Array:
+	var page := HBoxContainer.new()
+	page.add_theme_constant_override("separation", 40)
+	page.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pages.add_child(page)
+	var cols := []
+	for i in 2:
+		var c := VBoxContainer.new()
+		c.add_theme_constant_override("separation", 8)
+		c.custom_minimum_size = Vector2(COLUMN, 0)
+		page.add_child(c)
+		cols.append(c)
+	return [page, cols[0], cols[1]]
+
+
+# --- the fork's switches (settings-template.xml) ------------------------------------------
+
+const OPTION_DEFAULTS := {"EdgeScrolling": true, "CursorCenteredZoom": true, "MiddleMousePan": true,
+	"UninterruptedBuilding": false, "AutoUnload": true, "ScrollSpeed": 0.7}
+static var _options := {}
+
+
+static func option(key: String):
+	if _options.is_empty():
+		var cfg := ConfigFile.new()
+		cfg.load(Audio.SETTINGS)
+		for k in OPTION_DEFAULTS:
+			_options[k] = cfg.get_value("uh", k, OPTION_DEFAULTS[k])
+	return _options[key]
+
+
+# --- the window size (ScreenResolution) ----------------------------------------------------
+
+const DEFAULT_SIZE := Vector2i(1280, 800)  # the port's window (project.godot)
+const COMMON_SIZES := [Vector2i(1024, 768), Vector2i(1280, 720), Vector2i(1280, 800), Vector2i(1366, 768),
+	Vector2i(1440, 900), Vector2i(1600, 900), Vector2i(1680, 1050), Vector2i(1920, 1080),
+	Vector2i(1920, 1200), Vector2i(2560, 1440), Vector2i(3840, 2160)]
+
+
+## The sizes that fit on the screen (get_resolutions: the display's modes).
+static func window_sizes() -> Array:
+	var screen := DisplayServer.screen_get_size()
+	var out := COMMON_SIZES.filter(func(s): return screen.x <= 0 or (s.x <= screen.x and s.y <= screen.y))
+	var saved := resolution()
+	if not saved in out:
+		out.append(saved)
+	out.sort_custom(func(a, b): return a.x < b.x or (a.x == b.x and a.y < b.y))
+	return out
+
+
+static func resolution() -> Vector2i:
+	var cfg := ConfigFile.new()
+	cfg.load(Audio.SETTINGS)
+	var parts := str(cfg.get_value("fife", "ScreenResolution", "%dx%d" % [DEFAULT_SIZE.x, DEFAULT_SIZE.y])).split("x")
+	if parts.size() != 2:
+		return DEFAULT_SIZE
+	return Vector2i(int(parts[0]), int(parts[1]))
+
+
+## The window in that size, in the middle of the screen (not in full screen).
+static func set_window_size(s: Vector2i) -> void:
+	if DisplayServer.get_name() == "headless" or is_fullscreen():
+		return
+	DisplayServer.window_set_size(s)
+	var screen := DisplayServer.screen_get_usable_rect()
+	DisplayServer.window_set_position(screen.position + (screen.size - s) / 2)
 
 
 const DEFAULT_AUTOSAVE_INTERVAL := 10.0  # settings-template.xml AutosaveInterval
@@ -281,6 +487,7 @@ static func save_fullscreen(on: bool) -> void:
 static func apply_display() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(Audio.SETTINGS)
+	set_window_size(resolution())
 	set_fullscreen(bool(cfg.get_value("fife", "FullScreen", false)))
 
 

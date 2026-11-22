@@ -43,13 +43,15 @@ const FUN_QUOTES := [
 	"Take it easy, the shore is near.",
 	"Come on, let's discover new land.",
 ]
-# GAMEPLAY_TIPS of the fork without those about what the port does not have yet (SHIFT for
-# several buildings, T for transparent trees, AI players)
+# GAMEPLAY_TIPS of the fork without those about what the port does not have yet (T for
+# transparent trees, AI players)
 const GAMEPLAY_TIPS := [
 	"Press 'ESC' to access Game Menu.",
+	"Use 'SHIFT' to place multiple buildings.",
 	"Currently only the first {tier} tiers are playable.",
 	"You can pause the game with 'P'.",
 	"You can drag roads by holding the left mouse button.",
+	"You can build multiple buildings by holding the 'SHIFT' key.",
 	"You can increase the happiness of your inhabitants by lowering the taxes.",
 	"Build fire stations and doctors to protect your inhabitants from fire and disease.",
 	"Build storage tents to increase your storage capacity.",
