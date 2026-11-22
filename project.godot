@@ -6,6 +6,8 @@ config_version=5
 config/name="To The Unknown (Godot proof)"
 run/main_scene="res://scenes/menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://gen/gui/icon.png"
+config/windows_native_icon="res://gen/gui/icon.ico"
 
 [autoload]
 

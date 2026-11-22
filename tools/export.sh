@@ -71,7 +71,8 @@ texture_format/s3tc_bptc=true
 texture_format/etc2_astc=false
 binary_format/architecture="x86_64"
 codesign/enable=false
-application/modify_resources=false
+application/modify_resources=true
+application/icon="res://gen/gui/icon.ico"
 application/product_name="To The Unknown"
 application/file_description="To The Unknown"
 EOF

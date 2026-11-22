@@ -792,6 +792,9 @@ def main():
 	# (OkButton, CancelButton, DeleteButton, reset) per theme, the pause menu's icons
 	for sub in ('images/background/cards', 'images/buttons/actions', 'icons/mainmenu'):
 		shutil.copytree(uh / 'content/gui' / sub, gui / sub, dirs_exist_ok=True)
+	# the game's icon: window (settings WindowIcon) and the Windows program (packages/)
+	shutil.copyfile(uh / 'content/gui/images/logos/ttu_32.png', gui / 'icon.png')
+	shutil.copyfile(uh / 'content/packages/to-the-unknown.ico', gui / 'icon.ico')
 	for font in ('LinLibertine.ttf', 'LinLibertineB.ttf', 'LinLibertineBI.ttf', 'LinLibertineC.ttf',
 	             'LinLibertineI.ttf'):
 		shutil.copyfile(uh / 'content/fonts' / font, gui / font)
