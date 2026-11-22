@@ -52,8 +52,10 @@ in the fork's own design is written down here instead of being changed in the po
   FIFE fork as well if wanted.
 - A shot-down building fades away in the fork (a copy of it under the dust); the port
   shows only the dust clouds.
-- Sound is ported with its settings, but not yet: voices in other languages than English, the other pages of the settings (graphics,
-  hotkeys, game).
+- Settings (2026-11-22): the fork's four pages are ported. Left out because the port
+  has no such thing yet: frame limit, mouse sensitivity (FIFE's), quicksave count (one
+  quicksave), language, logging, production indicators (the resource icon over a building
+  that finished), network port. Voices in other languages than English are not ported.
 - The port's early build keys clash with the fork's hotkeys: T (fork: translucency),
   C (chat), G (grid), L (logbook), F. M was the main square, it is NEXT_TRACK now.
 
