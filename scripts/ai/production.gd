@@ -6,12 +6,28 @@ extends RefCounted
 ## required production per tick against the capacity of the buildings there are.
 
 const Geom := preload("res://scripts/ai/geom.gd")
+const Chain := preload("res://scripts/ai/chain.gd")
 
 # personality/default.py
 const BOARDS_GOAL := ["BoardsGoal", 950, 0, 0]
 const FOOD_GOAL := ["FoodGoal", 800, 0, 0]
 const SIGNAL_FIRE_GOAL := ["SignalFireGoal", 750, 0, 0]
 const BRICKS_GOAL := ["BricksGoal", 350, 0, 1]
+const TEXTILE_GOAL := ["TextileGoal", 520, 0, 1]
+const TEXTILE := "3"
+const WOOL := "10"
+const FARM_MAX_OPTIONS := 10  # FarmEvaluator (personality max_options)
+const FARM_ALIGNMENT_IMPORTANCE := 0.001
+const FARM_EXISTING_ROAD_IMPORTANCE := 0.005
+const FARM_WASTED_SPACE_PENALTY := 0.02
+const FARM_IMMEDIATE_CONNECTION_IMPORTANCE := 0.005
+const FARM_IMMEDIATE_CONNECTION_ROAD := 3
+const FARM_IMMEDIATE_CONNECTION_FREE := 1
+const ADD_FIELD_VALUE := {"potatofield": 1.5, "pasture": 2.5}       # ModifiedFieldEvaluator
+const REMOVE_UNUSED_FIELD_PENALTY := {"potatofield": 0.0, "pasture": 1.0}
+const WV_ALIGNMENT_IMPORTANCE := 0.02        # WeaverEvaluator
+const WV_FARM_DISTANCE_IMPORTANCE := 0.3
+const WV_DISTANCE_PENALTY := 2
 const CLAY_DEPOSIT_COVERAGE_GOAL := ["ClayDepositCoverageGoal", 450, 0, 1]
 const DUMMY_BRICKS_REQUIREMENT := 0.001
 const BY_ALIGNMENT_IMPORTANCE := 0.02      # BrickyardEvaluator
@@ -49,11 +65,13 @@ const FOOD := "5"
 const MOVES := [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(0, 1), Vector2i(1, 0)]
 
 var sm
+var chains
 var _problems: Array = []  # ImproveCollectorCoverageGoal: the buildings found in update
 
 
 func _init(settlement_manager) -> void:
 	sm = settlement_manager
+	chains = Chain.new(self)
 
 
 func world() -> Dictionary:
@@ -112,19 +130,22 @@ func production(res: String) -> float:
 
 func add_goals(goals: Array, tents: int) -> void:
 	_problems = []
-	for g in [BOARDS_GOAL, SIGNAL_FIRE_GOAL, ENLARGE_GOAL, IMPROVE_GOAL, CLAY_DEPOSIT_COVERAGE_GOAL, BRICKS_GOAL, FOOD_GOAL]:
+	for g in [BOARDS_GOAL, SIGNAL_FIRE_GOAL, ENLARGE_GOAL, IMPROVE_GOAL, CLAY_DEPOSIT_COVERAGE_GOAL, BRICKS_GOAL,
+			FOOD_GOAL, TEXTILE_GOAL]:
 		if int(sm.ai.player.settler_level) < int(g[3]) or int(g[2]) > tents:
 			continue
 		var active := false
 		match g[0]:
 			"BoardsGoal":
-				active = production(BOARDS) + 1e-7 <= requirement(BOARDS) * PRODUCTION_LEVEL_MULTIPLIER
+				active = chains.need_to_build_more(BOARDS, requirement(BOARDS) * PRODUCTION_LEVEL_MULTIPLIER)
 			"FoodGoal":
-				active = production(FOOD) + 1e-7 <= requirement(FOOD) * PRODUCTION_LEVEL_MULTIPLIER
+				active = chains.need_to_build_more(FOOD, requirement(FOOD) * PRODUCTION_LEVEL_MULTIPLIER)
+			"TextileGoal":
+				active = chains.need_to_build_more(TEXTILE, requirement(TEXTILE) * PRODUCTION_LEVEL_MULTIPLIER)
 			"SignalFireGoal":
 				active = own_buildings("signalfire").is_empty()
 			"BricksGoal":
-				active = production(BRICKS) + 1e-7 <= requirement(BRICKS) * PRODUCTION_LEVEL_MULTIPLIER
+				active = chains.need_to_build_more(BRICKS, requirement(BRICKS) * PRODUCTION_LEVEL_MULTIPLIER)
 			"ClayDepositCoverageGoal":  # DepositCoverageGoal
 				active = not have_deposit(RAW_CLAY) and not _free_deposits(RAW_CLAY).is_empty()
 			"EnlargeCollectorAreaGoal":
@@ -140,13 +161,15 @@ func add_goals(goals: Array, tents: int) -> void:
 func execute(name: String) -> String:
 	match name:
 		"BoardsGoal":
-			return build_best("lumberjack", _lumberjack_options())
+			return _chain_result(chains.build(BOARDS, requirement(BOARDS) * PRODUCTION_LEVEL_MULTIPLIER))
 		"FoodGoal":
-			return build_best("fisherman", _fisher_options())
+			return _chain_result(chains.build(FOOD, requirement(FOOD) * PRODUCTION_LEVEL_MULTIPLIER))
+		"TextileGoal":
+			return _chain_result(chains.build(TEXTILE, requirement(TEXTILE) * PRODUCTION_LEVEL_MULTIPLIER))
 		"SignalFireGoal":
 			return build_best("signalfire", _signal_fire_options())
 		"BricksGoal":
-			return _build_bricks()
+			return _chain_result(chains.build(BRICKS, requirement(BRICKS) * PRODUCTION_LEVEL_MULTIPLIER))
 		"ClayDepositCoverageGoal":
 			return _improve_deposit_coverage(RAW_CLAY)
 		"EnlargeCollectorAreaGoal":
@@ -273,6 +296,41 @@ func _improve_deposit_coverage(res: String) -> String:
 	pb.register(Geom.cells(Rect2i(best, size)), "reserved")
 	pb.register([best], "storage")
 	return "ok"
+
+
+func _chain_result(r: String) -> String:
+	return "skip" if r in ["all_built", "need_parent_first"] else r
+
+
+## The capacity of the settlement's buildings of that kind for a good (per tick).
+func production_of(kind: String, res: String) -> float:
+	var level := expected_production(kind, res)
+	if level <= 0.0:
+		return 0.0
+	var total := 0.0
+	for b in own_buildings(kind):
+		total += level * (sm.ai.sim.utilization(b) if kind == "fisherman" else 1.0)
+	return total
+
+
+## AbstractBuilding.build of each kind the chains use.
+func build_kind(kind: String, res: String) -> String:
+	match kind:
+		"lumberjack":
+			return build_best("lumberjack", _lumberjack_options())
+		"fisherman":
+			return build_best("fisherman", _fisher_options())
+		"claypit":
+			return build_best("claypit", _clay_pit_options())
+		"brickyard":
+			return build_best("brickyard", _brickyard_options())
+		"weaver":
+			return build_best("weaver", _weaver_options())
+		"farm":
+			return build_farm(FIELD_FOR.get(res, ""))
+		"potatofield", "pasture":
+			return build_field(kind)
+	return "impossible"
 
 
 # --- AbstractBuilding.build --------------------------------------------------------------
@@ -499,6 +557,394 @@ func _signal_fire_options() -> Array:
 		var outline := outline_of([c])
 		options.append([sea + alignment(outline) * SF_ALIGNMENT_IMPORTANCE, c, false])
 	return options
+
+
+# --- farms and fields (building/farm.py, building/field.py) ------------------------------
+
+const FIELD_FOR := {"5": "potatofield", "10": "pasture"}  # AbstractFarm.get_purpose
+const FIELD_POS := [Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2), Vector2i(1, 0), Vector2i(1, 1),
+	Vector2i(1, 2), Vector2i(2, 0), Vector2i(2, 1), Vector2i(2, 2)]
+const FIELD_OFFSETS := [Vector2i(-3, -3), Vector2i(-3, 0), Vector2i(-3, 3), Vector2i(0, -3), Vector2i(0, 3),
+	Vector2i(3, -3), Vector2i(3, 0), Vector2i(3, 3),
+	Vector2i(-4, -3), Vector2i(-4, 0), Vector2i(-4, 3), Vector2i(-3, -4), Vector2i(-3, 4), Vector2i(0, -4),
+	Vector2i(0, 4), Vector2i(3, -4), Vector2i(3, 4), Vector2i(4, -3), Vector2i(4, 0), Vector2i(4, 3),
+	Vector2i(-4, -4), Vector2i(-4, 4), Vector2i(4, -4), Vector2i(4, 4)]
+const ROAD_CONFIGS := [Vector2i(0, -1), Vector2i(0, 3), Vector2i(-1, 0), Vector2i(3, 0)]
+
+
+## _refresh_unused_fields: the planned spots of that field kind still free of buildings.
+func unused_fields(kind: String) -> Array:
+	var pb = sm.production_builder
+	var main = sm.ai.main
+	var out := []
+	var keys: Array = pb.plan.keys()
+	keys.sort()
+	for c in keys:
+		if pb.plan[c] != kind:
+			continue
+		var usable := true
+		for d in FIELD_POS:
+			var t: Vector2i = c + d
+			if not main.ground.has(t):
+				usable = false
+				break
+			var o = main.occupied.get(t)
+			if o != null and not main._buildable_upon(o):
+				usable = false
+				break
+		if usable:
+			out.append(c)
+	return out
+
+
+## FarmOptionCache: 3x3 field spots, farm spots (also in a collector's reach), road spots.
+func _farm_cache() -> Dictionary:
+	var pb = sm.production_builder
+	var field_spots := {}
+	var keys: Array = pb.plan.keys()
+	for c in keys:
+		var ok := true
+		for d in FIELD_POS:
+			var t: Vector2i = c + d
+			if pb.plan.get(t, "") != "none" or not sm.in_settlement(t) or not sm.ai.main._land(t):
+				ok = false
+				break
+		if ok:
+			field_spots[c] = true
+	var farm_spots := {}
+	for c in field_spots:
+		if pb.in_collector_reach(Rect2i(c, Vector2i(3, 3))):
+			farm_spots[c] = true
+	var road_spots := {}
+	for c in keys:
+		if pb.plan[c] == "none" and sm.in_settlement(c) and sm.ai.main._land(c):
+			road_spots[c] = true
+	for c in sm.land_manager.roads:
+		road_spots[c] = true
+	var raw := _farm_raw_options(farm_spots, field_spots, road_spots)
+	var max_fields := 0
+	for o in raw:
+		max_fields = maxi(max_fields, int(o[0]))
+	return {"field": field_spots, "farm": farm_spots, "road": road_spots, "raw": raw, "max_fields": max_fields}
+
+
+func max_fields_per_farm() -> int:
+	return int(_farm_cache().max_fields)
+
+
+## _get_raw_options: farm spots with a straight road of 9 on one side and their likely
+## number of fields; [fields, origin, road config].
+func _farm_raw_options(farm_spots: Dictionary, field_spots: Dictionary, road_spots: Dictionary) -> Array:
+	var row3 := {}
+	var col3 := {}
+	for c in farm_spots:
+		var r := 1
+		if field_spots.has(c + Vector2i(-3, 0)):
+			r += 1
+		if field_spots.has(c + Vector2i(3, 0)):
+			r += 1
+		row3[c] = r
+		var k := 1
+		if field_spots.has(c + Vector2i(0, -3)):
+			k += 1
+		if field_spots.has(c + Vector2i(0, 3)):
+			k += 1
+		col3[c] = k
+	var road_row3 := {}
+	var road_col3 := {}
+	for c in road_spots:
+		if road_spots.has(c + Vector2i(2, 0)) and road_spots.has(c + Vector2i(1, 0)):
+			road_row3[c] = true
+		if road_spots.has(c + Vector2i(0, 2)) and road_spots.has(c + Vector2i(0, 1)):
+			road_col3[c] = true
+	var road_row9 := {}
+	for c in road_row3:
+		if road_row3.has(c + Vector2i(-3, 0)) and road_row3.has(c + Vector2i(3, 0)):
+			road_row9[c] = true
+	var road_col9 := {}
+	for c in road_col3:
+		if road_col3.has(c + Vector2i(0, -3)) and road_col3.has(c + Vector2i(0, 3)):
+			road_col9[c] = true
+	var raw := []
+	var sorted_spots := farm_spots.keys()
+	sorted_spots.sort()
+	for c in sorted_spots:
+		var row_score: int = int(row3[c]) - 1
+		if road_row9.has(c + Vector2i(0, -1)):
+			var score := row_score + int(row3.get(c + Vector2i(0, -4), 0)) + int(row3.get(c + Vector2i(0, 3), 0))
+			if score > 0:
+				raw.append([score, c, 0])
+		if road_row9.has(c + Vector2i(0, 3)):
+			var score := row_score + int(row3.get(c + Vector2i(0, -3), 0)) + int(row3.get(c + Vector2i(0, 4), 0))
+			if score > 0:
+				raw.append([score, c, 1])
+		var col_score: int = int(col3[c]) - 1
+		if road_col9.has(c + Vector2i(-1, 0)):
+			var score := col_score + int(col3.get(c + Vector2i(-4, 0), 0)) + int(col3.get(c + Vector2i(3, 0), 0))
+			if score > 0:
+				raw.append([score, c, 2])
+		if road_col9.has(c + Vector2i(3, 0)):
+			var score := col_score + int(col3.get(c + Vector2i(-3, 0), 0)) + int(col3.get(c + Vector2i(4, 0), 0))
+			if score > 0:
+				raw.append([score, c, 3])
+	return raw
+
+
+## AbstractFarm.get_evaluators + build: the best farm plans (most fields) and changing an
+## unused field's kind; the first that is not impossible is built.
+func build_farm(field_kind: String) -> String:
+	if field_kind == "" or not sm.have_resources("farm"):
+		return "need_resources"
+	var cache := _farm_cache()
+	var buckets := []
+	for i in 9:
+		buckets.append([])
+	for o in cache.raw:
+		buckets[mini(int(o[0]), 8)].append(o)
+	var left := FARM_MAX_OPTIONS
+	var chosen := []
+	for i in range(8, 0, -1):
+		if buckets[i].size() > left:
+			var pool: Array = buckets[i].duplicate()
+			for k in left:
+				var j: int = sm.ai.rng.randi_range(0, pool.size() - 1)
+				chosen.append(pool[j])
+				pool.remove_at(j)
+			left = 0
+		else:
+			chosen.append_array(buckets[i])
+			left -= buckets[i].size()
+		if left == 0:
+			break
+	var options := []  # [value, type, data]
+	var positive := _positive_alignment()
+	for o in chosen:
+		var e = _farm_evaluator(o[1], ROAD_CONFIGS[o[2]], int(cache.max_fields), field_kind, cache, positive)
+		if e != null:
+			options.append(e)
+	for kind in FIELDS_KINDS:
+		for c in unused_fields(kind):
+			if kind == field_kind:
+				continue
+			options.append([ADD_FIELD_VALUE[field_kind] - REMOVE_UNUSED_FIELD_PENALTY.get(kind, 0.0), "modify", c])
+	options.sort_custom(func(a, b): return a[0] > b[0])
+	for e in options:
+		var r := _execute_farm_option(e, field_kind)
+		if r != "impossible":
+			return r
+	return "impossible"
+
+
+const FIELDS_KINDS := ["potatofield", "pasture"]
+
+
+func _positive_alignment() -> Dictionary:
+	var out := {}
+	for c in sm.land_manager.coast_cells():
+		out[c] = true
+	for c in sm.land_manager.roads:
+		out[c] = true
+	for c in sm.village_builder.plan:
+		out[c] = true
+	for c in sm.production_builder.plan:
+		if sm.production_builder.plan[c] != "none":
+			out[c] = true
+	return out
+
+
+## FarmEvaluator.create: the road row, up to 8 fields at the field offsets, the farm.
+func _farm_evaluator(farm: Vector2i, road: Vector2i, min_fields: int, field_kind: String, cache: Dictionary,
+		positive: Dictionary):
+	var plan := {}
+	var existing_roads := 0
+	for k in range(-3, 6):
+		var c := farm + (Vector2i(k, road.y) if road.x == 0 else Vector2i(road.x, k))
+		if not cache.road.has(c):
+			return null
+		plan[c] = "road"
+		if sm.land_manager.roads.has(c):
+			existing_roads += 1
+	var fields := 0
+	for off in FIELD_OFFSETS:
+		if fields >= 8:
+			break
+		var c: Vector2i = farm + off
+		if not cache.field.has(c):
+			continue
+		var fits := true
+		for d in FIELD_POS:
+			if plan.has(c + d):
+				fits = false
+				break
+		if not fits:
+			continue
+		fields += 1
+		for d in FIELD_POS:
+			plan[c + d] = "reserved"
+		plan[c] = field_kind
+	if fields < min_fields:
+		return null
+	for d in FIELD_POS:
+		plan[farm + d] = "reserved"
+	plan[farm] = "farm"
+	var alignment := 0
+	var lo := Vector2i(1 << 30, 1 << 30)
+	var hi := Vector2i(-(1 << 30), -(1 << 30))
+	for c in plan:
+		lo = Vector2i(mini(lo.x, c.x), mini(lo.y, c.y))
+		hi = Vector2i(maxi(hi.x, c.x), maxi(hi.y, c.y))
+		for m in MOVES:
+			if not plan.has(c + m) and positive.has(c + m):
+				alignment += 1
+	var immediate := 0
+	for k in [-4, 6]:
+		var c := farm + (Vector2i(k, road.y) if road.x == 0 else Vector2i(road.x, k))
+		if sm.land_manager.roads.has(c):
+			immediate += FARM_IMMEDIATE_CONNECTION_ROAD
+		elif sm.production_builder.plan.get(c, "") == "none":
+			immediate += FARM_IMMEDIATE_CONNECTION_FREE
+	var extra_space := (hi.x - lo.x + 1) * (hi.y - lo.y + 1) - 9 * (fields + 2)
+	var value := fields + existing_roads * FARM_EXISTING_ROAD_IMPORTANCE + alignment * FARM_ALIGNMENT_IMPORTANCE \
+			- extra_space * FARM_WASTED_SPACE_PENALTY + immediate * FARM_IMMEDIATE_CONNECTION_IMPORTANCE
+	return [value, "farm", [farm, plan]]
+
+
+## FarmEvaluator.execute / ModifiedFieldEvaluator.execute.
+func _execute_farm_option(e: Array, field_kind: String) -> String:
+	var pb = sm.production_builder
+	if e[1] == "modify":  # build the wanted field on an unused spot of another kind
+		var c: Vector2i = e[2]
+		if not sm.have_resources(field_kind):
+			return "need_resources"
+		if not sm.build(field_kind, c):
+			return "unknown_error"
+		pb.register([c], field_kind)
+		return "ok"
+	var farm: Vector2i = e[2][0]
+	var plan: Dictionary = e[2][1]
+	var old := {}
+	for c in plan:
+		if plan[c] != "road":
+			old[c] = pb.plan.get(c)
+			pb.plan[c] = plan[c]
+	var path = pb.road_to(Rect2i(farm, size_of("farm")))
+	var undo := func():
+		for c in old:
+			if old[c] == null:
+				pb.plan.erase(c)
+			else:
+				pb.plan[c] = old[c]
+	if path == null:
+		undo.call()
+		return "impossible"
+	var costs: Dictionary = data("farm").costs.duplicate()
+	var new_tiles: int = path.filter(func(c): return not sm.ai.main.roads.has(c)).size()
+	for r in world().trail_costs:
+		costs[r] = int(costs.get(r, 0)) + int(world().trail_costs[r]) * new_tiles
+	if not sm.ai.sim.can_afford(costs, 1, sm.settlement):
+		undo.call()
+		return "need_resources"
+	if not pb.build_road(path) or not sm.build("farm", farm):
+		undo.call()
+		return "unknown_error"
+	for c in plan:
+		if plan[c] == "road":
+			pb.plan[c] = "road"
+	return "ok"
+
+
+## AbstractField.build: the first unused spot of its kind, else the farm must come first.
+func build_field(kind: String) -> String:
+	var spots := unused_fields(kind)
+	if spots.is_empty():
+		return "need_parent_first"
+	if not sm.have_resources(kind):
+		return "need_resources"
+	if not sm.build(kind, spots[0]):
+		return "unknown_error"
+	sm.production_builder.register([spots[0]], kind)
+	return "ok"
+
+
+# --- WeaverEvaluator ---------------------------------------------------------------------
+
+func _weaver_options() -> Array:
+	var options := []
+	var radius := float(data("weaver").radius)
+	for c in _spots("weaver"):
+		var r := Rect2i(c, size_of("weaver"))
+		var to_farm = null
+		for f in own_buildings("farm"):
+			var fr := Rect2i(f.origin, sm.ai.sim.size_of(f))
+			var d := Geom.distance_rect_rect(r, fr)
+			if d <= radius and _farm_has_pasture(f):
+				to_farm = d if to_farm == null or d < to_farm else to_farm
+		var to_collector = _distance_to_nearest_collector(r, true, "weaver")
+		if to_collector == null:
+			continue
+		var d := weighted_distance(to_collector, [[WV_FARM_DISTANCE_IMPORTANCE, to_farm]], radius * WV_DISTANCE_PENALTY)
+		options.append([radius / d + alignment(outline_of(Geom.cells(r))) * WV_ALIGNMENT_IMPORTANCE, c, true])
+	return options
+
+
+func _farm_has_pasture(f: Dictionary) -> bool:
+	var r := int(data("farm").radius)
+	for p in own_buildings("pasture"):
+		if sm.ai.sim.rects_distance2(f, p) <= r * r:
+			return true
+	return false
+
+
+# --- FisherSimulator ---------------------------------------------------------------------
+
+const SIM_MOVE_TIME := 12
+const SIM_FISH_RESPAWN := 480
+const SIM_TIME := 4800
+
+
+## The catch per tick of fishermen at these spots over five minutes.
+func _simulate_fishers(fishers: Array) -> float:
+	if fishers.is_empty():
+		return 0.0
+	var fish_at := {}
+	var heap := []  # [tick, fisher origin]
+	for c in fishers:
+		for f in fish_near(c):
+			fish_at[f.origin] = 0
+		heap.append([0, c])
+	var caught := 0
+	while true:
+		heap.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+		var e: Array = heap.pop_front()
+		var t: int = e[0]
+		var c: Vector2i = e[1]
+		if t > SIM_TIME:
+			break
+		var found := false
+		for f in fish_near(c):
+			if int(fish_at[f.origin]) > t:
+				continue
+			var dist := Vector2(f.origin - c).length()
+			var move := SIM_MOVE_TIME * roundi(dist)
+			fish_at[f.origin] = t + move + WORK_DURATION + SIM_FISH_RESPAWN
+			if t + 2 * move + WORK_DURATION <= SIM_TIME:
+				caught += 1
+			heap.append([t + 2 * move + WORK_DURATION + WAIT_TICKS, c])
+			found = true
+			break
+		if not found:
+			heap.append([t + WAIT_TICKS, c])
+	return float(caught) / SIM_TIME
+
+
+## AbstractFisher.get_expected_cost: what the best new fisherman would add to the catch.
+func best_fisher_extra_level() -> float:
+	var options := _fisher_options()
+	if options.is_empty():
+		return 0.0
+	options.sort_custom(func(a, b): return a[0] > b[0])
+	var existing: Array = own_buildings("fisherman").map(func(b): return b.origin)
+	return _simulate_fishers(existing + [options[0][1]]) - _simulate_fishers(existing)
 
 
 # --- ProductionBuilder.manage_production -------------------------------------------------

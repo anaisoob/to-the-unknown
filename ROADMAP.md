@@ -91,3 +91,10 @@ in the fork's own design is written down here instead of being changed in the po
   trader's ships keep their voyage and next step, and the production lines keep their
   state history (productivity, the AI's coverage goals). The fork's trader starts anew
   after loading and its production statistics restart; the same could be done there.
+
+## AI
+
+- Speed: an hour of one AI player (fork's map seed 6) takes the port about 5 times as
+  long to compute as the fork (2026-11-22: ~320 s vs 80 s headless). The village and
+  collector checks recompute much per tick; caches like the fork's (buildability,
+  collector area per change) are the likely fix.

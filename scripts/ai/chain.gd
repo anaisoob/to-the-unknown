@@ -1,0 +1,230 @@
+extends RefCounted
+## ProductionChain (horizons/ai/aiplayer/productionchain.py): every way to produce a good
+## from the buildings the AI knows (AbstractBuilding._available_buildings), as a tree of
+## choices; it builds the cheapest missing building. One settlement per AI player so far:
+## a subtree's capacity is that of all its buildings (no quotas between settlements).
+## A choice: {"res", "ratio", "options": [subtree]}; a subtree: {"res", "kind", "line",
+## "ratio", "children": [choice]}.
+
+# the buildings the fork's AI knows (horizons/ai/aiplayer/building/*.py), port kinds
+const KNOWN := ["lumberjack", "tree", "fisherman", "fishdeposit", "claypit", "claydeposit",
+	"brickyard", "farm", "potatofield", "pasture", "weaver"]
+# not built directly: by their children (farm), by the lumberjacks (trees), or never
+const NOT_DIRECTLY_BUILDABLE := ["farm", "tree", "fishdeposit", "claydeposit"]
+# their capacity does not limit the chain (ignore_production)
+const IGNORE_PRODUCTION := ["tree", "fishdeposit", "claydeposit"]
+const FIELDS := {"potatofield": "15", "pasture": "2"}  # field kind -> its good
+const DEPOSITS := {"20": "claydeposit"}  # raw goods that lie in deposits
+# AbstractBuilding.get_expected_building_cost
+const MONTHLY_GOLD_COST := 50
+const RESOURCE_COST := {"1": 1, "4": 20, "7": 45, "6": 50, "40": 100}
+const TPS := 16
+
+var production  # production.gd of the settlement
+var _chains := {}
+
+
+func _init(p) -> void:
+	production = p
+
+
+func world() -> Dictionary:
+	return production.world()
+
+
+func tier_of(kind: String) -> int:
+	return int(world().buildings[kind].get("tier", 0))
+
+
+## The tree for a good (made once).
+func chain(res: String):
+	if not _chains.has(res):
+		_chains[res] = _get_chain(res, 1.0, 0)
+	return _chains[res]
+
+
+func _get_chain(res: String, ratio: float, depth: int):
+	if depth > 8:
+		return null
+	var options := []
+	for kind in KNOWN:
+		for line in world().buildings[kind].get("productions", []):
+			if not line.produces.has(res):
+				continue
+			var possible := true
+			var children := []
+			for c in line.consumes:
+				var next_ratio := absf(ratio * float(line.consumes[c]) / float(line.produces[res]))
+				var sub = _get_chain(c, next_ratio, depth + 1)
+				if sub == null:
+					possible = false
+					break
+				children.append(sub)
+			if possible:
+				options.append({"res": res, "kind": kind, "line": line, "ratio": ratio, "children": children})
+	if options.is_empty() and DEPOSITS.has(res):  # AbstractFakeResourceDeposit
+		options.append({"res": res, "kind": DEPOSITS[res], "line": {"produces": {res: 1}, "consumes": {}, "time": 1},
+			"ratio": ratio, "children": []})
+	if options.is_empty():
+		return null
+	return {"res": res, "ratio": ratio, "options": options}
+
+
+# --- levels ------------------------------------------------------------------------------
+
+## A building's goods per tick at the root's ratio (get_root_production_level).
+func root_level(sub: Dictionary) -> float:
+	return production.production_of(sub.kind, sub.res) / float(sub.ratio)
+
+
+func subtree_final(sub: Dictionary) -> float:
+	var low = null
+	for child in sub.children:
+		if _ignore(child):
+			continue
+		var l := choice_final(child)
+		low = l if low == null else minf(low, l)
+	var root := root_level(sub)
+	return root if low == null else minf(low, root)
+
+
+func choice_final(ch: Dictionary) -> float:
+	var total := 0.0
+	for o in ch.options:
+		total += subtree_final(o)
+	return total
+
+
+func _ignore(ch: Dictionary) -> bool:
+	return ch.options.all(func(o): return o.kind in IGNORE_PRODUCTION)
+
+
+func available(sub: Dictionary) -> bool:
+	return int(production.sm.ai.player.settler_level) >= tier_of(sub.kind)
+
+
+func need_to_build_more(res: String, amount: float) -> bool:
+	var ch = chain(res)
+	return ch != null and choice_final(ch) + 1e-7 <= amount
+
+
+# --- costs -------------------------------------------------------------------------------
+
+func building_cost(kind: String) -> float:
+	var total := 0.0
+	var d: Dictionary = world().buildings[kind]
+	for r in d.costs:
+		total += float(RESOURCE_COST.get(r, 0)) * int(d.costs[r])
+	return total + MONTHLY_GOLD_COST * int(d.get("running_cost", 0))
+
+
+func expected_level(kind: String, res: String) -> float:
+	for line in world().buildings[kind].get("productions", []):
+		if line.produces.has(res):
+			return float(line.produces[res]) / float(line.time) / TPS
+	return 0.0
+
+
+## AbstractBuilding.get_expected_cost and its subclasses (fields, farm, fisher, deposits).
+func building_expected_cost(kind: String, res: String, needed: float):
+	if kind in ["farm", "fishdeposit", "claydeposit"]:
+		return 0.0
+	if FIELDS.has(kind):  # AbstractField: free field spots first, then farms with fields
+		var level := expected_level(kind, res)
+		var fields_needed := ceili(maxf(0.0, needed / level))
+		var spots: int = production.unused_fields(kind).size()
+		if spots >= fields_needed:
+			return fields_needed * building_cost(kind)
+		var total := spots * building_cost(kind)
+		fields_needed -= spots
+		var per_farm: int = production.max_fields_per_farm()
+		if per_farm == 0:
+			return 1e100
+		total += building_cost(kind) * fields_needed
+		total += building_cost("farm") * float(fields_needed) / per_farm
+		return total
+	var level := expected_level(kind, res)
+	if kind == "fisherman":  # AbstractFisher: what one more would catch (FisherSimulator)
+		level = production.best_fisher_extra_level()
+		if level <= 0.0:
+			return null
+	if level <= 0.0:
+		return null
+	return ceili(maxf(0.0, needed / level)) * building_cost(kind)
+
+
+func subtree_cost(sub: Dictionary, amount: float):
+	var total := 0.0
+	for child in sub.children:
+		var c = choice_cost(child, amount)
+		if c == null:
+			return null
+		total += float(c)
+	var needed := (amount - root_level(sub)) * float(sub.ratio)
+	var root = building_expected_cost(sub.kind, sub.res, needed)
+	if root == null:
+		return null
+	return total + float(root)
+
+
+func choice_cost(ch: Dictionary, amount: float):
+	var best = null
+	for o in ch.options:
+		var c = subtree_cost(o, amount)
+		if c != null and (best == null or float(c) < best):
+			best = float(c)
+	return best
+
+
+# --- building ----------------------------------------------------------------------------
+
+## ProductionChainSubtreeChoice.build: the cheapest available way, or "all_built".
+func build(res: String, amount: float) -> String:
+	var ch = chain(res)
+	if ch == null:
+		return "impossible"
+	return choice_build(ch, amount)
+
+
+func choice_build(ch: Dictionary, amount: float) -> String:
+	var current := choice_final(ch)
+	if amount < current + 1e-7:
+		return "all_built"
+	var opts: Array = ch.options.filter(available)
+	if opts.is_empty():
+		return "impossible"
+	if opts.size() == 1:
+		return subtree_build(opts[0], amount)
+	var costs := []
+	for i in opts.size():
+		var c = subtree_cost(opts[i], amount - current + subtree_final(opts[i]))
+		if c != null:
+			costs.append([float(c), i, opts[i]])
+	if costs.is_empty():
+		return "impossible"
+	costs.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+	for e in costs:
+		var r := subtree_build(e[2], amount)
+		if r != "impossible":
+			return r
+	return "impossible"
+
+
+func subtree_build(sub: Dictionary, amount: float) -> String:
+	var result := ""
+	for child in sub.children:
+		result = choice_build(child, amount)
+		if result == "all_built":
+			continue
+		if result == "need_parent_first":
+			break
+		return result
+	if result == "need_parent_first" or _need_more_buildings(sub, amount):
+		return production.build_kind(sub.kind, sub.res)
+	return "all_built"
+
+
+func _need_more_buildings(sub: Dictionary, amount: float) -> bool:
+	if sub.kind in NOT_DIRECTLY_BUILDABLE:
+		return false
+	return amount > root_level(sub) + 1e-7

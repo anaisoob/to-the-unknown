@@ -167,7 +167,7 @@ func execute_goal(name: String) -> String:
 			result = village_builder.build_village_building("village_school")
 		"TentGoal":
 			result = village_builder.build_tent()
-		"BoardsGoal", "FoodGoal", "SignalFireGoal", "BricksGoal", "ClayDepositCoverageGoal",\
+		"BoardsGoal", "FoodGoal", "SignalFireGoal", "BricksGoal", "ClayDepositCoverageGoal", "TextileGoal",\
 				"EnlargeCollectorAreaGoal", "ImproveCollectorCoverageGoal":
 			result = production.execute(name)
 	match result:  # Goal._translate_build_result
