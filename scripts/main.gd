@@ -1721,9 +1721,12 @@ func _unhandled_input(event: InputEvent) -> void:
 								sim.pay_from_ship(founder, world.buildings[build_type].costs)
 								_place(build_type, origin, rot, ghost_set)
 								stop_building()
-								if Settings.option("AutoUnload"):  # Build: the ship unloads what fits
+								# Build: the ship unloads what fits into the new settlement, wherever
+								# it lies within the build distance (not only beside the warehouse)
+								var new_st = sim.settlement_at(origin)
+								if Settings.option("AutoUnload") and new_st != null:
 									for r in founder.inv.keys():
-										sim.transfer(founder, r, int(founder.inv[r]))
+										sim.transfer_with(founder, new_st, r, int(founder.inv[r]))
 								ui.update_toolbar()
 								# Settlement founded (ingamegui._on_new_settlement), with its speech
 								ui.add_message("NEW_SETTLEMENT", origin, {"player": player_name})
