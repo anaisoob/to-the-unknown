@@ -285,10 +285,48 @@ func settlement_founder_tick() -> void:
 			break
 	if island == null or not have_starting_resources(ship):
 		return
-	var lm := LandManager.new(self, int(island))
+	var lm = _land_manager(int(island))
 	islands[int(island)] = lm
 	var coords = find_warehouse_location(ship, lm)
 	start_found_settlement(ship, lm, coords)
+
+
+# The first look at every island, made while the game loads (prepare): kept while nothing
+# is built or torn down, so the first AI tick does not stall the game.
+var _prepared := {}  # island -> [sim.change_id, LandManager, warehouse spots]
+
+
+func prepare() -> void:
+	refresh_ships()
+	for s in own_ships():
+		sim.prepare_sea_search(sim.ship_cell(s))
+	for i in main.islands.size():
+		evaluate_island(i)
+		var lm := LandManager.new(self, i)
+		_prepared[i] = [sim.change_id, lm, _find_warehouse_spots(lm)]
+
+
+func _land_manager(island: int):
+	var p = _prepared.get(island)
+	if p != null and p[0] == sim.change_id:
+		return p[1]
+	return LandManager.new(self, island)
+
+
+func _warehouse_spots(lm) -> Array:
+	var p = _prepared.get(lm.island)
+	_prepared.erase(lm.island)
+	if p != null and p[0] == sim.change_id and is_same(p[1], lm):
+		return p[2]
+	return _find_warehouse_spots(lm)
+
+
+func _find_warehouse_spots(lm) -> Array:
+	var spots := []
+	for c in lm.cells():
+		if main.can_build("warehouse", c, 45, false, player.id, null, false):
+			spots.append(c)
+	return spots
 
 
 # --- FoundSettlement ---------------------------------------------------------------------
@@ -296,10 +334,7 @@ func settlement_founder_tick() -> void:
 ## find_warehouse_location: up to MAX_OPTIONS random spots where a warehouse may stand;
 ## the one nearest the village area (not too close) that the ship can reach.
 func find_warehouse_location(ship: Dictionary, lm):
-	var spots := []
-	for c in lm.cells():
-		if main.can_build("warehouse", c, 45, false, player.id, null, false):
-			spots.append(c)
+	var spots := _warehouse_spots(lm)
 	if spots.is_empty():
 		return null
 	spots.sort_custom(func(a, b): return a.x < b.x or (a.x == b.x and a.y < b.y))

@@ -8,6 +8,7 @@ var tiles: Array = []      # for the current view: [anchor, tile dict, phase ms,
 var opaque: Node2D         # the opaque parts (dry sand) of translucent water tiles, see _draw
 var animated := false
 var _last_step := -1
+var _frame_ms := 0         # the shortest frame of its animated tiles: they change only then
 
 
 func add_tile(p: Vector2i, key: String, rotation: int, gid: int, frames: int) -> void:
@@ -33,6 +34,10 @@ func rebuild() -> void:
 		var offset := 0
 		var ends: Array = tile.ends
 		if ends.size() > 1:
+			for i in ends.size():
+				var ms: int = int(ends[i]) - (int(ends[i - 1]) if i > 0 else 0)
+				if ms > 0 and (_frame_ms == 0 or ms < _frame_ms):
+					_frame_ms = ms
 			var first: int = c[4] * ends.size() / 4
 			offset = int(ends[first - 1]) if first > 0 else 0
 		var p := Vector2(c[0])
@@ -79,7 +84,8 @@ func _process(_delta: float) -> void:
 	if not animated:
 		set_process(false)
 		return
-	var step := Time.get_ticks_msec() / 40
+	# a frame boundary: the phases start at frame ends, so they share the frames' steps
+	var step := Time.get_ticks_msec() / maxi(1, _frame_ms if _frame_ms > 0 else 40)
 	if step != _last_step:
 		_last_step = step
 		queue_redraw()

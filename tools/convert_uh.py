@@ -271,6 +271,21 @@ def owner_mask(path, opacity):
 	return white
 
 
+def hd_path(path):
+	"""The image actionsets.json names, or its HD version: the HD work renames 0.png to
+	0@2x.png, and a still image (one per rotation, numbered by rotation) to 0@2x.png,
+	before actionsets.json is regenerated."""
+	if path.exists():
+		return path
+	hd = path.with_name(path.stem + HD_MARK + path.suffix)
+	if hd.exists():
+		return hd
+	single = sorted(path.parent.glob('*' + path.suffix))
+	if len(single) == 1 and HD_MARK in single[0].name:
+		return single[0]
+	return path
+
+
 class Packer:
 	"""Shelf packer into PAGE x PAGE pages, 1 px gap against bleeding."""
 
@@ -289,9 +304,7 @@ class Packer:
 		e.g. a ship sinking, are mostly empty)."""
 		if image is None and not path.exists():
 			# the HD work renames 0.png to 0@2x.png before actionsets.json is regenerated
-			hd = path.with_name(path.stem + HD_MARK + path.suffix)
-			if hd.exists():
-				path = hd
+			path = hd_path(path)
 		key = key or path
 		if key in self.done:
 			return self.done[key]
@@ -495,7 +508,7 @@ def main():
 		for action in ('idle', 'color_idle'):
 			for frames in actionsets[set_id].get(action, {}).values():
 				for f in frames:
-					path = uh / f
+					path = hd_path(uh / f)
 					scale = 0.5 if HD_MARK in path.name else 1.0
 					with Image.open(path) as image:
 						bounds = image.getchannel('A').point(lambda a: 255 if a > 32 else 0).getbbox()
@@ -577,8 +590,7 @@ def main():
 			frames = acts.get('idle') or next(iter(acts.values()))
 			first = frames['45'] if '45' in frames else next(iter(frames.values()))
 			path = uh / min(first, key=lambda f: float(first[f][0]))
-			if not path.exists():
-				path = path.with_name(path.stem + HD_MARK + path.suffix)
+			path = hd_path(path)
 			scale = 0.5 if HD_MARK in path.name else 1.0
 			with Image.open(path) as image:
 				y = round(image.width * scale) // 4 - round(image.height * scale)
@@ -873,6 +885,27 @@ def main():
 		'trail_names': [display_name(yaml.safe_load((objects / 'buildings/trail.yaml').read_text())['name'], t)
 		                for t in range(len(TIERS))],
 	}
+	# the pages every game needs (buildings, units, nature, icons, seagulls, foam...): loaded
+	# while the loading screen shows; the ground's pages follow the map; the ships' and
+	# combat's big animations (sinking, broadsides, hits) stay lazy
+	entries = {id(e) for e in packer.done.values()}
+
+	def collect(o, into):
+		if id(o) in entries:
+			into.add(o[0])
+		elif isinstance(o, dict):
+			for v in o.values():
+				collect(v, into)
+		elif isinstance(o, list):
+			for v in o:
+				collect(v, into)
+	everyday, ships_and_combat = set(), set()
+	for k, v in world.items():
+		if k in ('ship', 'ship_units', 'combatfx', 'weapons'):
+			collect(v, ships_and_combat)
+		elif k not in ('tiles', 'maps', 'ground', 'sea'):
+			collect(v, everyday)
+	world['object_pages'] = sorted(everyday | (ships_and_combat - set(packer.rare)))
 	(out / 'world.json').write_text(json.dumps(world, separators=(',', ':')))
 
 	# the main menu (horizons/gui/gui.py MainMenu, mainmenu.xml): backgrounds, panel, logo

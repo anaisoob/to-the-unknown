@@ -1502,6 +1502,13 @@ func move_ship_path(ship: Dictionary, path: Array, arrived := Callable()) -> boo
 ## Dijkstra over the sea from a to the nearest tile where goal holds (at most `limit` tiles
 ## looked at).
 func sea_path_to(a: Vector2i, goal: Callable, limit := 40000) -> Array:
+	var flood = _sea_floods.get(a)
+	if flood != null:
+		var order: Array = flood[0]
+		for i in mini(order.size(), limit):
+			if goal.call(order[i]):
+				return _path_back(flood[1], order[i])
+		return []
 	var dirs := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
 		Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]
 	var prev := {a: null}
@@ -1532,6 +1539,52 @@ func sea_path_to(a: Vector2i, goal: Callable, limit := 40000) -> Array:
 				_heap_push(heap, [nc, n, nc])
 	if found == null:
 		return []
+	var path := []
+	var p = found
+	while p != null:
+		path.append(p)
+		p = prev[p]
+	path.reverse()
+	return path
+
+
+var _sea_floods := {}  # start cell -> [cells in the order the search reaches them, prev]
+
+
+## The whole search of sea_path_to from a, made ahead (e.g. while the game loads): the
+## search reaches the cells in the same order whatever its goal, so a later sea_path_to
+## from a only walks this order to its first goal (the same path, without the search).
+func prepare_sea_search(a: Vector2i) -> void:
+	var dirs := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
+		Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]
+	var prev := {a: null}
+	var cost := {a: 0}
+	var heap := []
+	var order := []
+	_heap_push(heap, [0, a, 0])
+	while not heap.is_empty() and order.size() < 40000:
+		var item: Array = _heap_pop(heap)
+		var c: Vector2i = item[1]
+		if item[2] > cost[c]:
+			continue
+		order.append(c)
+		for d in dirs:
+			var n: Vector2i = c + d
+			if not sea.call(n):
+				continue
+			if d.x != 0 and d.y != 0 and not (sea.call(c + Vector2i(d.x, 0)) and sea.call(c + Vector2i(0, d.y))):
+				continue
+			var nc: int = item[2] + (17 if d.x != 0 and d.y != 0 else 12)
+			if not cost.has(n) or cost[n] > nc:
+				cost[n] = nc
+				prev[n] = c
+				_heap_push(heap, [nc, n, nc])
+	if _sea_floods.size() >= 4:
+		_sea_floods.erase(_sea_floods.keys()[0])
+	_sea_floods[a] = [order, prev]
+
+
+static func _path_back(prev: Dictionary, found: Vector2i) -> Array:
 	var path := []
 	var p = found
 	while p != null:

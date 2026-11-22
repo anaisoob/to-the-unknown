@@ -163,6 +163,7 @@ func _ready() -> void:
 	_new_game_options(args)
 	await _stage("load_objects")
 	_use_map(args)
+	_request_pages()
 	_use_player(args)
 	if args.has("rot"):
 		view_rot = int(args.rot)
@@ -315,6 +316,7 @@ func _ready() -> void:
 		ui.add_message("NEW_WORLD")
 	if quick:
 		ui.add_toolbar()
+	await _pages_loaded()
 	await _stage("session_finish")
 	_refresh_view()
 	Audio.start_game_music()  # Sound.check_music(refresh_playlist): in-game tracks next
@@ -780,10 +782,51 @@ func _sprite_for(e: Array) -> Sprite2D:
 	return sprite
 
 
+var _requested := {}  # atlas page -> true: being loaded in the background
+
+
+## The atlas pages every game needs start loading in the background while the loading
+## screen shows (buildings, units, nature, icons, seagulls and this map's ground; the
+## fork loads its atlases before the game starts too), so the first seconds of the game
+## do not stutter; the ships' and combat's big animations still load when first shown.
+func _request_pages() -> void:
+	var need := {}
+	for i in world.get("object_pages", []):
+		need[int(i)] = true
+	var keys := {world.sea_tile: true}
+	for g in world.ground:
+		keys[g[3]] = true
+	for k in keys:
+		for r in [45, 135, 225, 315]:
+			var t = world.tiles.get("%s+%d" % [k, r])
+			if t != null:
+				for e in t.frames:
+					need[int(e[0])] = true
+	for i in need:
+		if pages[i] == null and ResourceLoader.load_threaded_request(_page_path(i), "", true) == OK:
+			_requested[i] = true
+
+
+## Waits (the loading screen still drawn) until the requested pages are there.
+func _pages_loaded() -> void:
+	for i in _requested.keys():
+		while ResourceLoader.load_threaded_get_status(_page_path(i)) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			await get_tree().process_frame
+		page(i)
+
+
+static func _page_path(i: int) -> String:
+	return "res://gen/atlas_%d.png" % i
+
+
 ## An atlas page, loaded the first time it is needed.
 func page(i: int) -> Texture2D:
 	if pages[i] == null:
-		pages[i] = load("res://gen/atlas_%d.png" % i)
+		if _requested.has(i):
+			_requested.erase(i)
+			pages[i] = ResourceLoader.load_threaded_get(_page_path(i))
+		else:
+			pages[i] = load(_page_path(i))
 	return pages[i]
 
 
@@ -1815,6 +1858,7 @@ func _add_ai_players(count: int, seed: int) -> void:
 		ais.append(ai)
 	for i in ais.size():
 		ais[i].start(i, ais.size())
+		ais[i].prepare()  # their first look at the islands and the sea while the game loads
 
 
 ## The simulation's local player carries the name and colour too (statistics, saves).
