@@ -1,11 +1,13 @@
 extends Node2D
-## A block of ground tiles drawn in one canvas item; redrawn only when a wave frame changes
-## or the view turns.
+## A block of ground tiles drawn in one canvas item; redrawn when the view turns. The surf
+## moves by itself (waves.gdshader); other animated tiles, if a map has any, are redrawn
+## when their frame changes.
 
 var main: Node2D
 var cells: Array = []      # [Vector2i, tile key without rotation, map rotation, ground id, phase ms]
 var tiles: Array = []      # for the current view: [anchor, tile dict, phase ms, corners, translucent]
 var opaque: Node2D         # the opaque parts (dry sand) of translucent water tiles, see _draw
+var waves: Node2D          # the surf, animated by the graphics card
 var animated := false
 var _frame_ms := 0         # the shortest frame of its animated tiles: they change only then
 var _bounds := Rect2()     # where its images are (view rotation), to skip it off screen
@@ -15,7 +17,7 @@ var _drawn_step := -1      # the animation step its images show
 func add_tile(p: Vector2i, key: String, rotation: int, gid: int, frames: int) -> void:
 	var offset := 0
 	if frames > 1:
-		animated = true
+		animated = animated or not main.is_water_synced(key)
 		# UH ground.py: a coordinate-stable phase, so neighbours do not move in step; the
 		# surf follows the sea's clock (water.py)
 		if not main.is_water_synced(key):
@@ -46,14 +48,21 @@ func rebuild() -> void:
 		var r := Rect2(anchor - Vector2(80, 112), Vector2(160, 160))  # a tile's image and its overhangs
 		_bounds = r if tiles.is_empty() else _bounds.merge(r)
 		tiles.append([anchor, tile, offset,
-			main.ground_diamond(p - Vector2(0.5, 0.5), p + Vector2(0.5, 0.5)), main.is_translucent_ground(c[1])])
+			main.ground_diamond(p - Vector2(0.5, 0.5), p + Vector2(0.5, 0.5)), main.is_translucent_ground(c[1]),
+			main.wave_kind(tile)])
 	_drawn_step = -1
 	queue_redraw()
 	if opaque != null:
 		opaque.queue_redraw()
+		waves.queue_redraw()
 
 
 func _ready() -> void:
+	# the surf's diamonds (they do not overlap other tiles, so their own canvas item)
+	waves = Node2D.new()
+	waves.material = main.waves_material()
+	waves.draw.connect(_draw_waves)
+	add_child(waves)
 	# fork FIFE patch 0016: translucent tiles are only their diamond, then their opaque
 	# pixels (dry sand reaching over the edge) in the whole image
 	opaque = Node2D.new()
@@ -72,21 +81,32 @@ const OPAQUE_ONLY := preload("res://scripts/opaque_only.gdshader")
 func _draw() -> void:
 	var t := Time.get_ticks_msec()
 	for entry in tiles:
+		if entry[5] >= 0:
+			continue  # the surf: _draw_waves
 		var e: Array = main.ground_frame(entry[1], t + entry[2])
 		main.draw_diamond(self, e, entry[3])
 		if not entry[4]:
 			main.draw_image(self, e, entry[0])
 
 
+## The surf with its first frame; the shader shows the frame of the moment.
+func _draw_waves() -> void:
+	for entry in tiles:
+		if entry[5] >= 0:
+			main.draw_diamond(waves, entry[1].frames[0], entry[3], Color(entry[5] / 255.0, 1, 1, 1))
+
+
+## Their dry sand does not move: the first frame's.
 func _draw_opaque() -> void:
 	var t := Time.get_ticks_msec()
 	for entry in tiles:
 		if entry[4]:
-			main.draw_image(opaque, main.ground_frame(entry[1], t + entry[2]), entry[0])
+			var e: Array = entry[1].frames[0] if entry[5] >= 0 else main.ground_frame(entry[1], t + entry[2])
+			main.draw_image(opaque, e, entry[0])
 
 
 func _process(_delta: float) -> void:
-	if not animated:
+	if not animated:  # only the surf: the graphics card moves it
 		set_process(false)
 		return
 	# a frame boundary: the phases start at frame ends, so they share the frames' steps

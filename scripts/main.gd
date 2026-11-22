@@ -435,7 +435,39 @@ const TRANSLUCENT_GROUND := ["ts_shallow0+", "ts_shallow-deep0+", "ts_beach-shal
 ## share one clock, so every tile moves in step.
 const WATER_SYNCED := ["ts_deep0+", "ts_beach-shallow-waves0+"]
 const GROUND_INSET := 3.0  # texels the diamond's texture coordinates keep from its edge
-const _WHITE4 := [Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE]
+
+
+var _wave_kinds := {}       # surf tile key (action and view) -> its index in waves.gdshader
+var _waves_material: ShaderMaterial
+
+
+## The surf's kind for waves.gdshader, or -1 for any other tile.
+func wave_kind(tile: Dictionary) -> int:
+	return int(_wave_kinds.get(tile.get("key", ""), -1))
+
+
+func waves_material() -> ShaderMaterial:
+	if _waves_material != null:
+		return _waves_material
+	var rects := PackedVector4Array()
+	rects.resize(384)
+	for key in world.tiles:
+		var t: Dictionary = world.tiles[key]
+		if not str(key).begins_with("ts_beach-shallow-waves0+") or t.frames.size() != 32 or _wave_kinds.size() >= 12:
+			continue
+		if t.frames.any(func(e): return int(e[0]) != int(t.frames[0][0])):
+			continue  # not on one page: drawn as before
+		var k := _wave_kinds.size()
+		_wave_kinds[key] = k
+		t["key"] = key
+		var size := page(int(t.frames[0][0])).get_size()
+		for f in 32:
+			var e: Array = t.frames[f]
+			rects[k * 32 + f] = Vector4(e[1] / size.x, e[2] / size.y, e[3] / size.x, e[4] / size.y)
+	_waves_material = ShaderMaterial.new()
+	_waves_material.shader = preload("res://scripts/waves.gdshader")
+	_waves_material.set_shader_parameter("rects", rects)
+	return _waves_material
 
 
 static func is_translucent_ground(key: String) -> bool:
@@ -466,7 +498,7 @@ func ground_diamond(lo: Vector2, hi: Vector2) -> PackedVector2Array:
 ## share their corners exactly, so nothing shows between them at any zoom. The image's
 ## diamond is its lower part (width x width / 2); the texture coordinates stay a few
 ## texels inside it, where filtering never reaches the transparent outside.
-func draw_diamond(ci: CanvasItem, e: Array, corners: PackedVector2Array) -> void:
+func draw_diamond(ci: CanvasItem, e: Array, corners: PackedVector2Array, color := Color.WHITE) -> void:
 	var x: float = e[1]
 	var y: float = e[2]
 	var w: float = e[3]
@@ -478,7 +510,7 @@ func draw_diamond(ci: CanvasItem, e: Array, corners: PackedVector2Array) -> void
 	var i := GROUND_INSET
 	var uvs := PackedVector2Array([Vector2(mid.x, top + i) / size, Vector2(x + w - 2 * i, mid.y) / size,
 		Vector2(mid.x, y + h - i) / size, Vector2(x + 2 * i, mid.y) / size])
-	ci.draw_primitive(corners, PackedColorArray(_WHITE4), uvs, tex)
+	ci.draw_primitive(corners, PackedColorArray([color, color, color, color]), uvs, tex)
 
 
 ## The size of the image before its transparent border was trimmed (Packer trim).
@@ -501,24 +533,48 @@ func _add_sea() -> void:
 	timer.wait_time = 0.04
 	timer.timeout.connect(func():
 		var tile: Dictionary = world.tiles["%s+%d" % [world.sea_tile, image_rotation(0)]]
-		var step := ground_frame_index(tile, Time.get_ticks_msec())
 		var view := get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()
-		if step != _sea_step or not _sea_area.encloses(view):
+		if not _sea_area.encloses(view):
 			sea.queue_redraw())
 	timer.autostart = true
 	sea.add_child(timer)
 
 
 var _sea_order := []       # [view rotation, sea blocks back to front]
-var _sea_step := -1        # the frame the sea shows
+var _sea_for = null        # the sea tile its material was made for
+
+
+func _sea_material(tile: Dictionary) -> void:
+	if is_same(_sea_for, tile):
+		return
+	_sea_for = tile
+	var pages_used := []
+	for e in tile.frames:
+		if not int(e[0]) in pages_used:
+			pages_used.append(int(e[0]))
+	if tile.frames.size() != 32 or pages_used.size() > 3:
+		sea.material = null  # not the fork's sea: still
+		return
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://scripts/sea.gdshader")
+	var rects := PackedVector4Array()
+	var page_of := PackedFloat32Array()
+	for e in tile.frames:
+		var size := page(int(e[0])).get_size()
+		rects.append(Vector4(e[1] / size.x, e[2] / size.y, e[3] / size.x, e[4] / size.y))
+		page_of.append(pages_used.find(int(e[0])))
+	for i in pages_used.size():
+		m.set_shader_parameter(["page_a", "page_b", "page_c"][i], page(pages_used[i]))
+	m.set_shader_parameter("rects", rects)
+	m.set_shader_parameter("page_of", page_of)
+	sea.material = m
 var _sea_area := Rect2()   # where its blocks are drawn (the view and a margin)
 
 
 func _draw_sea() -> void:
 	var tile: Dictionary = world.tiles["%s+%d" % [world.sea_tile, image_rotation(0)]]
-	var t := Time.get_ticks_msec()
-	_sea_step = ground_frame_index(tile, t)
-	var frame: Array = tile.frames[_sea_step]
+	var frame: Array = tile.frames[0]  # sea.gdshader shows the frame of the moment
+	_sea_material(tile)
 	# the 10x10 block starts at (x + 1, y - 9) of its anchor, see World._init_water
 	var mid := func(a): return Vector2(a[0] + 1 + 4.5, a[1] - 9 + 4.5)
 	if _sea_order.is_empty() or _sea_order[0] != view_rot:
