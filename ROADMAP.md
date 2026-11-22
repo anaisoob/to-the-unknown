@@ -150,10 +150,17 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
 - [port] The window size list offers common sizes that fit the screen (the fork lists
   the display's modes); the default is the port's 1280x800 (the fork's 1024x768).
 - [port] Godot prints "Attempt to disconnect a nonexistent connection from
-  'root:<Window>' ... focus_entered / tree_exited" a few times after starting on the
-  user's desktop (Wayland), with nothing done; not from our scripts and not seen on
-  X11/Xvfb. Harmless engine messages so far; to check whether --display-driver x11
-  makes them go away, and with a newer Godot.
+  'root:<Window>' ... focus_entered / tree_exited" now and then on the user's desktop
+  (also with --display-driver x11, not every start; never seen under Xvfb). Not from our
+  scripts: Popup._deinitialize_visible_parents disconnecting the parent window's
+  focus_entered / tree_exited, most likely for a tooltip panel hidden before it was
+  set up. Harmless engine messages; to look at again with a newer Godot.
+- [port] At exit Godot reports leaked objects (14 without AI, ~50 with an AI player:
+  the whole simulation and the AI stay referenced, plus two audio streams). Harmless
+  when the program ends, but going back to the menu and starting another game keeps
+  the old simulation in memory. To find what holds it (clearing sim.calls and the AI
+  list on exit did not help, 2026-11-22) - e.g. lambdas capturing objects in signal
+  connections or static variables.
 
 ## Saving
 
