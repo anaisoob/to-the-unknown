@@ -11,6 +11,7 @@ config/windows_native_icon="res://gen/gui/icon.ico"
 
 [autoload]
 
+Shutdown="*res://scripts/shutdown.gd"
 Audio="*res://scripts/audio.gd"
 FpsMeter="*res://scripts/fpsmeter.gd"
 

@@ -194,7 +194,7 @@ func _start(path: String) -> void:
 
 func _quit() -> void:
 	Dialogs.confirm(self, "Quit Game", "Are you sure you want to quit To The Unknown?",
-			func(): get_tree().quit())
+			func(): Shutdown.quit(get_tree()))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -226,7 +226,7 @@ func _shot(path: String) -> void:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(path)
-	get_tree().quit()
+	Shutdown.quit(get_tree())
 
 
 ## A short note at the bottom of the menu ("Your game has been saved."), fading out.

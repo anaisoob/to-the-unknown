@@ -376,7 +376,7 @@ var perflog  # the slow frame log (perflog.gd)
 
 func _ask_quit() -> void:
 	if loading != null or sim == null or _quitting:
-		get_tree().quit()
+		Shutdown.quit(get_tree())
 		return
 	_quitting = true
 	var speed := tick_rate
@@ -392,9 +392,9 @@ func _quit_choice(choice: String, speed: int) -> void:
 			set_speed(speed)
 			return
 		await get_tree().create_timer(1.5).timeout  # "Your game has been saved." is seen
-		get_tree().quit()
+		Shutdown.quit(get_tree())
 	elif choice == "discard":
-		get_tree().quit()
+		Shutdown.quit(get_tree())
 	else:
 		_quitting = false
 		set_speed(speed)

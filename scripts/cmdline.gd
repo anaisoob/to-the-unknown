@@ -1245,7 +1245,7 @@ func run_cmdline(args: Dictionary) -> void:
 		await main.get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		main.get_viewport().get_texture().get_image().save_png(args.shot)
-		main.get_tree().quit()
+		Shutdown.quit(main.get_tree())
 
 
 ## Several settlements: a second warehouse built from a ship on another island; each has

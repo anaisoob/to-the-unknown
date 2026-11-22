@@ -117,10 +117,29 @@ func _stream(path: String) -> AudioStream:
 
 func _exit_tree() -> void:
 	preload("res://scripts/cursors.gd").release()
+	stop_all()
+
+
+## The program ends: every sound stops while the players are still in the tree, so the
+## audio server lets go of their playbacks (a playing stream left over ended in "double
+## free or corruption" at exit on the user's PC; the container's dummy driver never did).
+var _stopped := false
+
+
+func stop_all() -> void:
+	if _stopped or music == null:
+		return
+	_stopped = true
+	music.finished.disconnect(play_next_track)
 	for p in [music] + ui_players + map_players.map(func(m): return m[0]):
 		p.stop()
 		p.stream = null
 	_streams.clear()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and get_tree().auto_accept_quit:
+		stop_all()  # the menu: the window closes now (the game asks first, then Shutdown.quit)
 
 
 ## Gui: a click on any button (click), the mouse over one (refresh, quieter).

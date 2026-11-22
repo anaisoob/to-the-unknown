@@ -44,7 +44,7 @@ func _mark_pre_draw() -> void:
 
 
 static func folder() -> String:
-	var exe_dist := OS.get_executable_path().get_base_dir().get_base_dir()  # dist/<build>/linux
+	var exe_dist := OS.get_executable_path().get_base_dir().get_base_dir().get_base_dir()  # dist/<build>/linux/<exe>
 	var src_dist := ProjectSettings.globalize_path("res://").trim_suffix("/").get_base_dir()  # dist/godot-ttu
 	for d in [src_dist, exe_dist]:
 		if DirAccess.dir_exists_absolute(d.path_join("notes")):
