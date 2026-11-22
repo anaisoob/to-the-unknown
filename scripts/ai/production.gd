@@ -11,6 +11,16 @@ const Geom := preload("res://scripts/ai/geom.gd")
 const BOARDS_GOAL := ["BoardsGoal", 950, 0, 0]
 const FOOD_GOAL := ["FoodGoal", 800, 0, 0]
 const SIGNAL_FIRE_GOAL := ["SignalFireGoal", 750, 0, 0]
+const BRICKS_GOAL := ["BricksGoal", 350, 0, 1]
+const CLAY_DEPOSIT_COVERAGE_GOAL := ["ClayDepositCoverageGoal", 450, 0, 1]
+const DUMMY_BRICKS_REQUIREMENT := 0.001
+const BY_ALIGNMENT_IMPORTANCE := 0.02      # BrickyardEvaluator
+const BY_COLLECTOR_DISTANCE_IMPORTANCE := 0.1
+const BY_DISTANCE_PENALTY := 2
+const DEPOSIT_ALIGNMENT_COEFFICIENT := 0.7  # ClayDepositCoverageGoal
+const BRICKS := "7"
+const CLAY := "21"
+const RAW_CLAY := "20"
 const PRODUCTION_LEVEL_MULTIPLIER := 1.1
 const DUMMY_BOARDS_REQUIREMENT := 0.01
 const LJ_ALIGNMENT_IMPORTANCE := 0.5
@@ -74,6 +84,8 @@ func own_buildings(kind: String) -> Array:
 func requirement(res: String) -> float:
 	if res == BOARDS:
 		return DUMMY_BOARDS_REQUIREMENT
+	if res == BRICKS:  # a dummy amount once there are pioneers
+		return DUMMY_BRICKS_REQUIREMENT if int(sm.ai.player.settler_level) > 0 else 0.0
 	var total := 0.0
 	for tent in own_buildings("tent"):
 		for p in tent.get("lines", []):
@@ -85,16 +97,20 @@ func requirement(res: String) -> float:
 ## The capacity there is: lumberjacks at their expected level, fishermen times their
 ## utilisation (AbstractFisher.get_production_level).
 func production(res: String) -> float:
-	if res == BOARDS:
-		return own_buildings("lumberjack").size() * expected_production("lumberjack", BOARDS)
 	var total := 0.0
-	for f in own_buildings("fisherman"):
-		total += expected_production("fisherman", FOOD) * sm.ai.sim.utilization(f)
+	for kind in world().buildings:
+		if kind == "tent" or expected_production(kind, res) <= 0.0:
+			continue
+		for b in own_buildings(kind):
+			var level := expected_production(kind, res)
+			if kind == "fisherman":
+				level *= sm.ai.sim.utilization(b)
+			total += level
 	return total
 
 
 func add_goals(goals: Array, tents: int) -> void:
-	for g in [BOARDS_GOAL, FOOD_GOAL, SIGNAL_FIRE_GOAL]:
+	for g in [BOARDS_GOAL, SIGNAL_FIRE_GOAL, CLAY_DEPOSIT_COVERAGE_GOAL, BRICKS_GOAL, FOOD_GOAL]:
 		if int(sm.ai.player.settler_level) < int(g[3]) or int(g[2]) > tents:
 			continue
 		var active := false
@@ -105,6 +121,10 @@ func add_goals(goals: Array, tents: int) -> void:
 				active = production(FOOD) + 1e-7 <= requirement(FOOD) * PRODUCTION_LEVEL_MULTIPLIER
 			"SignalFireGoal":
 				active = own_buildings("signalfire").is_empty()
+			"BricksGoal":
+				active = production(BRICKS) + 1e-7 <= requirement(BRICKS) * PRODUCTION_LEVEL_MULTIPLIER
+			"ClayDepositCoverageGoal":  # DepositCoverageGoal
+				active = not have_deposit(RAW_CLAY) and not _free_deposits(RAW_CLAY).is_empty()
 		if active:
 			goals.append([int(g[1]), goals.size(), sm, str(g[0])])
 
@@ -117,7 +137,130 @@ func execute(name: String) -> String:
 			return build_best("fisherman", _fisher_options())
 		"SignalFireGoal":
 			return build_best("signalfire", _signal_fire_options())
+		"BricksGoal":
+			return _build_bricks()
+		"ClayDepositCoverageGoal":
+			return _improve_deposit_coverage(RAW_CLAY)
 	return "skip"
+
+
+# --- the bricks chain: brickyard <- clay pit <- clay deposit ------------------------------
+
+## ProductionChainSubtree.build: the clay pits first while the clay does not reach the
+## bricks needed (ratio 1:1), then a brickyard.
+func _build_bricks() -> String:
+	var need := requirement(BRICKS) * PRODUCTION_LEVEL_MULTIPLIER
+	if production(CLAY) + 1e-7 <= need:
+		var r := build_best("claypit", _clay_pit_options())
+		if r != "skip":
+			return r
+	return build_best("brickyard", _brickyard_options())
+
+
+## AbstractClayPit.iter_potential_locations: on the settlement's clay deposits with clay
+## left, in a collector's reach; ClayPitEvaluator: nearest a collector.
+func _clay_pit_options() -> Array:
+	var options := []
+	for d in own_buildings("claydeposit"):
+		if int(d.get("inv", {}).get(RAW_CLAY, 0)) <= 0:
+			continue
+		var r := Rect2i(d.origin, size_of("claypit"))
+		if not sm.production_builder.in_collector_reach(r):
+			continue
+		var dist = _distance_to_nearest_collector(r, false)
+		options.append([1.0 / (float(dist) + 1.0), d.origin, true])
+	return options
+
+
+func _distance_to_nearest_collector(r: Rect2i, must_be_in_range := true, kind := ""):
+	var best = null
+	for b in sm.production_builder.collector_buildings():
+		var d := Geom.distance_rect_rect(r, Rect2i(b.origin, sm.ai.sim.size_of(b)))
+		if not must_be_in_range or d <= float(data(kind).radius if kind != "" else 0):
+			best = d if best == null or d < best else best
+	return best
+
+
+func _distance_to_nearest(r: Rect2i, kind: String, of_kind: String):
+	var best = null
+	for b in own_buildings(of_kind):
+		var d := Geom.distance_rect_rect(r, Rect2i(b.origin, sm.ai.sim.size_of(b)))
+		if d <= float(data(kind).radius):
+			best = d if best == null or d < best else best
+	return best
+
+
+## BuildingEvaluator._weighted_distance
+static func weighted_distance(main_component, others: Array, none_value: float) -> float:
+	var weights := 0.0
+	for o in others:
+		weights += float(o[0])
+	var result := (1.0 - weights) * (float(main_component) if main_component != null else none_value)
+	for o in others:
+		result += float(o[0]) * (float(o[1]) if o[1] != null else none_value)
+	return result
+
+
+func _brickyard_options() -> Array:
+	var options := []
+	var radius := float(data("brickyard").radius)
+	for c in _spots("brickyard"):
+		var r := Rect2i(c, size_of("brickyard"))
+		var to_pit = _distance_to_nearest(r, "brickyard", "claypit")
+		var to_collector = _distance_to_nearest_collector(r, true, "brickyard")
+		if to_pit == null and to_collector == null:
+			continue
+		var d := weighted_distance(to_pit, [[BY_COLLECTOR_DISTANCE_IMPORTANCE, to_collector]], radius * BY_DISTANCE_PENALTY)
+		options.append([radius / d + alignment(outline_of(Geom.cells(r))) * BY_ALIGNMENT_IMPORTANCE, c, true])
+	return options
+
+
+## ProductionBuilder.have_deposit: a deposit of that good (or its pit) in the settlement.
+func have_deposit(res: String) -> bool:
+	for kind in ["claydeposit", "claypit"] if res == RAW_CLAY else []:
+		if not own_buildings(kind).is_empty():
+			return true
+	return false
+
+
+## The deposits of that good on the island that no settlement has yet.
+func _free_deposits(res: String) -> Array:
+	var kind := "claydeposit" if res == RAW_CLAY else ""
+	return sm.ai.main.objects.filter(func(o): return o.kind == kind and int(sm.ai.sim.island_of.get(o.origin, -1)) == sm.land_manager.island and sm.ai.sim.settlement_at(o.origin) == null)
+
+
+## DepositCoverageGoal._improve_deposit_coverage: a storage tent nearest to a free deposit.
+func _improve_deposit_coverage(res: String) -> String:
+	if not sm.have_resources("storagetent"):
+		return "need_resources"
+	var deposits := _free_deposits(res)
+	if deposits.is_empty():
+		return "impossible"
+	var pb = sm.production_builder
+	var size := size_of("storagetent")
+	var best = null
+	var best_value := 0.0
+	for c in _spots("storagetent", false):
+		var r := Rect2i(c, size)
+		var min_d = null
+		for d in deposits:
+			var dd := Geom.distance_rect_rect(r, Rect2i(d.origin, sm.ai.sim.size_of(d)))
+			min_d = dd if min_d == null or dd < min_d else min_d
+		var align := 0
+		for t in outline_of(Geom.cells(r)):
+			if not pb.plan.has(t) or pb.plan[t] != "none":
+				align += 1
+		var value: float = -(float(min_d) - align * DEPOSIT_ALIGNMENT_COEFFICIENT)
+		if best == null or value > best_value:
+			best = c
+			best_value = value
+	if best == null:
+		return "impossible"
+	if not sm.build("storagetent", best):
+		return "unknown_error"
+	pb.register(Geom.cells(Rect2i(best, size)), "reserved")
+	pb.register([best], "storage")
+	return "ok"
 
 
 # --- AbstractBuilding.build --------------------------------------------------------------

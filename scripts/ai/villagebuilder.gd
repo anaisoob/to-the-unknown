@@ -20,6 +20,7 @@ const MAX_DOCTOR_CAPACITY := 40
 const NORMAL_DOCTOR_CAPACITY := 30
 const MIN_COVERAGE_BUILDING_OPTIONS := 10
 const COVERAGE_BUILDING_OPTION_RATIO := 0.4
+const FRACTION_OF_ASSIGNED_RESIDENCES_BUILT := 0.75  # AbstractVillageBuilding
 
 # BUILDING_PURPOSE and its buildings (the port's kinds)
 const KIND := {"main_square": "mainsquare", "residence": "tent", "pavilion": "pavilion",
@@ -638,6 +639,8 @@ func build_village_building(purpose: String) -> String:
 		var o = main().occupied.get(c)
 		if o != null and o.kind == kind:
 			continue
+		if purpose != "main_square" and not _need_producer(purpose, c):
+			continue
 		if not sm.have_resources(kind):
 			return "need_resources"
 		for c2 in Geom.cells(_position(c, purpose)):
@@ -659,8 +662,23 @@ func village_building_missing(purpose: String) -> bool:
 			continue
 		var o = main().occupied.get(c)
 		if o == null or o.kind != kind:
+			if purpose != "main_square" and not _need_producer(purpose, c):
+				continue
 			return true
 	return false
+
+
+## AbstractVillageBuilding._need_producer: the first of its kind, or one whose assigned
+## tent spots are (mostly) still tents.
+func _need_producer(purpose: String, c: Vector2i) -> bool:
+	if sm.count_buildings(KIND[purpose]) == 0:
+		return true
+	var assigned: Array = special_building_assignments.get(purpose, {}).get(c, [])
+	var not_serviced := 0
+	for r in assigned:
+		if plan.has(r) and plan[r][0] == "residence":
+			not_serviced += 1
+	return not_serviced > 0 and not_serviced >= assigned.size() * FRACTION_OF_ASSIGNED_RESIDENCES_BUILT
 
 
 # --- saving ------------------------------------------------------------------------------

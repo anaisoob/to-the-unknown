@@ -726,7 +726,12 @@ func ai_summary() -> String:
 	var out := []
 	for ai in main.ais:
 		var sts: Array = main.sim.settlements.filter(func(st): return st.owner == ai.player.id)
-		out.append("%s gold %d settlements %s ships %s missions %s" % [ai.player.name, ai.player.gold,
+		var levels := {}
+		for b in main.sim.buildings:
+			if b.kind == "tent" and main.sim.building_owner(b) == ai.player.id:
+				levels[b.level] = int(levels.get(b.level, 0)) + 1
+		out.append("%s level %d tents by tier %s taxes %s perms %s gold %d settlements %s ships %s missions %s" % [ai.player.name,
+			ai.player.settler_level, levels, sts.map(func(st): return st.tax), sts.map(func(st): return st.perms), ai.player.gold,
 			sts.map(func(st): return "%s@%d %s %s roads %d people %d" % [st.name, st.island, st.inventory,
 				_kind_counts(st), main.roads.keys().filter(func(p): return st.area.has(p)).size(),
 				main.sim.inhabitants(st)]),

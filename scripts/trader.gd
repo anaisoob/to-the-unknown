@@ -225,10 +225,11 @@ func _slot_of(post: Dictionary, res: String):
 func settlement_buys(st: Dictionary, res: String, amount: int, price: int) -> bool:
 	var s = _slot_of(st.trade, res)
 	var have := int(st.inventory.get(res, 0))
-	if s == null or s.selling or sim.gold < price or int(st.limit) - have < amount \
+	var owner: Dictionary = sim.owner_of(st)  # the settlement's owner pays
+	if s == null or s.selling or int(owner.gold) < price or int(st.limit) - have < amount \
 			or amount + have > int(s.limit):
 		return false
-	sim.gold -= price
+	owner.gold = int(owner.gold) - price
 	st.inventory[res] = have + amount
 	st.trade.expenses += price
 	_note(st.trade, res, amount, -price)
@@ -241,7 +242,8 @@ func settlement_sells(st: Dictionary, res: String, amount: int, price: int) -> b
 	var have := int(st.inventory.get(res, 0))
 	if s == null or not s.selling or have < amount or have - amount < int(s.limit):
 		return false
-	sim.gold += price
+	var owner: Dictionary = sim.owner_of(st)
+	owner.gold = int(owner.gold) + price
 	st.inventory[res] = have - amount
 	st.trade.income += price
 	_note(st.trade, res, -amount, price)

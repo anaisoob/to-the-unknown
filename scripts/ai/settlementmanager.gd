@@ -7,12 +7,22 @@ extends RefCounted
 const VillageBuilder := preload("res://scripts/ai/villagebuilder.gd")
 const ProductionBuilder := preload("res://scripts/ai/productionbuilder.gd")
 const Production := preload("res://scripts/ai/production.gd")
+const ResourceManager := preload("res://scripts/ai/resourcemanager.gd")
 
-# personality/default.py SettlementManager: taxes and upgrade rights of a new settlement
-const INITIAL_TAXES := [0.5, 0.8, 0.8, 0.8, 0.8]        # sailors, pioneers, settlers, citizens, merchants
+# personality/default.py SettlementManager: taxes (sailors, pioneers, settlers, citizens,
+# merchants) and upgrade rights (sailors .. citizens) by the settlement's state
+const INITIAL_TAXES := [0.5, 0.8, 0.8, 0.8, 0.8]
 const INITIAL_UPGRADES := [false, false, false, false]
+const TAX_PREFIXES := {
+	"early": [[0.9, 0.8, 0.8, 0.8, 0.8], [false, false, false, false]],
+	"no_school": [[0.9, 0.8, 0.8, 0.8, 0.8], [true, true, false, false]],
+	"school": [[0.9, 1.0, 0.8, 0.8, 0.8], [false, false, false, false]],
+	"final": [[0.9, 1.0, 1.0, 0.8, 0.8], [true, true, true, false]],
+}
 # goals: [name, default_priority, residences_required, min_tier]
 const COMMUNITY_GOAL := ["CommunityGoal", 900, 0, 0]
+const FAITH_GOAL := ["FaithGoal", 700, 10, 0]
+const EDUCATION_GOAL := ["EducationGoal", 300, 10, 1]
 const TENT_GOAL := ["TentGoal", 480, 0, 0]
 
 var ai
@@ -21,6 +31,7 @@ var settlement: Dictionary
 var village_builder
 var production_builder
 var production  # the production goals (production.gd)
+var resource_manager
 var need_materials := false
 
 
@@ -32,6 +43,7 @@ func _init(owner_ai, lm, create := true) -> void:
 	village_builder = VillageBuilder.new(self, create)
 	production_builder = ProductionBuilder.new(self, create)
 	production = Production.new(self)
+	resource_manager = ResourceManager.new(self)
 	if create and not lm.feeder_island:
 		_set_taxes_and_permissions(INITIAL_TAXES, INITIAL_UPGRADES)
 
@@ -46,10 +58,55 @@ func in_settlement(c: Vector2i) -> bool:
 
 func _set_taxes_and_permissions(taxes: Array, upgrades: Array) -> void:
 	for level in settlement.tax.size():
-		if level < taxes.size():
+		if level < taxes.size() and absf(float(settlement.tax[level]) - float(taxes[level])) > 1e-9:
 			ai.sim.set_tax(settlement, level, float(taxes[level]))
 	for level in mini(upgrades.size(), settlement.perms.size()):
-		ai.sim.set_upgrade_permission(settlement, level, bool(upgrades[level]))
+		if bool(settlement.perms[level]) != bool(upgrades[level]):
+			ai.sim.set_upgrade_permission(settlement, level, bool(upgrades[level]))
+
+
+func _set_taxes_and_permissions_prefix(prefix: String) -> void:
+	_set_taxes_and_permissions(TAX_PREFIXES[prefix][0], TAX_PREFIXES[prefix][1])
+
+
+## refresh_taxes_and_upgrade_permissions: the first sailors upgrade one by one, then
+## pioneers while there are bricks but no school, then everybody (or not while the
+## settlement lacks building material).
+func refresh_taxes_and_upgrade_permissions() -> void:
+	if int(ai.player.settler_level) == 0:
+		if _manual_upgrade(0, 1):
+			_set_taxes_and_permissions_prefix("early")
+	elif production.production("7") > 1e-9 and count_buildings("villageschool") == 0:
+		var free_boards := int(settlement.inventory.get("4", 0)) - int(ai.main.world.buildings.villageschool.costs.get("4", 0))
+		free_boards /= 2
+		if free_boards > 0:
+			_manual_upgrade(0, free_boards)
+		_set_taxes_and_permissions_prefix("no_school")
+	elif count_buildings("villageschool") > 0:
+		_set_taxes_and_permissions_prefix("school" if need_materials else "final")
+
+
+## _manual_upgrade: let houses of the tier that want to upgrade (their material wanted:
+## "extra") do so, up to limit at a time. True if a new one got the right.
+func _manual_upgrade(level: int, limit: int) -> bool:
+	var sim = ai.sim
+	var st: Dictionary = settlement
+	var houses: Array = sim.buildings.filter(func(b): return b.kind == "tent" and int(b.level) == level and b.has("extra") and is_same(sim.settlement_of(b), st))
+	var upgrading := 0
+	for b in houses:
+		if settlement.perms[level] or b.get("manual_upgrade", false):
+			upgrading += 1
+			if upgrading >= limit:
+				return false
+	var any := false
+	for b in houses:
+		if not (settlement.perms[level] or b.get("manual_upgrade", false)):
+			ai.sim.allow_house_upgrade(b)
+			upgrading += 1
+			any = true
+			if upgrading >= limit:
+				return true
+	return any
 
 
 func count_buildings(kind: String) -> int:
@@ -83,10 +140,15 @@ func build_road(c: Vector2i) -> bool:
 func add_goals(goals: Array) -> void:
 	var tents := count_buildings("tent")
 	production.add_goals(goals, tents)
-	for g in [COMMUNITY_GOAL, TENT_GOAL]:
+	for g in [COMMUNITY_GOAL, FAITH_GOAL, EDUCATION_GOAL, TENT_GOAL]:
 		if int(ai.player.settler_level) < int(g[3]) or int(g[2]) > tents:
 			continue  # Goal.can_be_activated
 		if g[0] == "CommunityGoal" and not village_builder.village_building_missing("main_square"):
+			continue
+		if g[0] == "FaithGoal" and not village_builder.village_building_missing("pavilion"):
+			continue
+		if g[0] == "EducationGoal" and (production.production("7") <= 0.0
+				or not village_builder.village_building_missing("village_school")):
 			continue
 		if g[0] == "TentGoal" and village_builder.tent_queue.is_empty():
 			continue
@@ -99,9 +161,13 @@ func execute_goal(name: String) -> String:
 	match name:
 		"CommunityGoal":
 			result = village_builder.build_village_building("main_square")
+		"FaithGoal":
+			result = village_builder.build_village_building("pavilion")
+		"EducationGoal":
+			result = village_builder.build_village_building("village_school")
 		"TentGoal":
 			result = village_builder.build_tent()
-		"BoardsGoal", "FoodGoal", "SignalFireGoal":
+		"BoardsGoal", "FoodGoal", "SignalFireGoal", "BricksGoal", "ClayDepositCoverageGoal":
 			result = production.execute(name)
 	match result:  # Goal._translate_build_result
 		"ok":

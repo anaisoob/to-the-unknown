@@ -803,11 +803,20 @@ func can_level_up(b: Dictionary) -> bool:
 ## Upgrading is allowed for every tier below the highest (make_default_upgrade_permissions).
 func _upgrade_should_run(b: Dictionary) -> bool:
 	var st = settlement_of(b)
-	return can_level_up(b) and b.level < level_max and st != null and st.perms[b.level]
+	# the settlement's permission, or this house's own (ToggleActive of its upgrade
+	# production, as the AI's SettlementManager._manual_upgrade does)
+	return can_level_up(b) and b.level < level_max and st != null \
+			and (st.perms[b.level] or b.get("manual_upgrade", false))
 
 
 ## Settlement.set_upgrade_permissions: the houses of this tier stop or start collecting
 ## their upgrade material (Settler._update_upgrade_production).
+## One house may upgrade although its tier may not (the AI's manual upgrade).
+func allow_house_upgrade(b: Dictionary) -> void:
+	b.manual_upgrade = true
+	_check_production(b)
+
+
 func set_upgrade_permission(st: Dictionary, level: int, allowed: bool) -> void:
 	st.perms[level] = allowed
 	for b in buildings:
@@ -833,6 +842,7 @@ func _set_level(b: Dictionary, level: int) -> void:
 	b.level = level
 	b.erase("extra")
 	b.erase("upgrading")
+	b.erase("manual_upgrade")  # the new tier's upgrade waits for the permission again
 	b.inhabitants = mini(b.inhabitants, inhabitants_max(b))
 	_rebuild_lines(b)
 	b.inv[HAPPINESS] = int(_balance("happiness_init_value"))
@@ -1659,7 +1669,7 @@ static func _p(a: Array) -> Vector2i:
 
 const BUILDING_FIELDS := ["health", "weapons", "inv", "level", "inhabitants", "last_tax", "extra", "upgrading",
 	"upgrade_at", "next_month", "connected", "queue", "ship_job", "next_job", "st_id",
-	"last_usage_tick"]
+	"last_usage_tick", "manual_upgrade"]
 
 
 ## The simulation part of a building (the view saves kind, set, origin, rotation).

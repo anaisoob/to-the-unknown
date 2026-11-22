@@ -115,6 +115,10 @@ func handle_settlements() -> void:
 			sm.need_materials = true
 			continue
 		break
+	for sm in settlement_managers:  # _end_general_tick: the trade slots
+		sm.resource_manager.manager_buysell()
+	for sm in settlement_managers:  # refresh taxes and upgrade permissions
+		sm.refresh_taxes_and_upgrade_permissions()
 
 
 # --- SettlementFounder -------------------------------------------------------------------
