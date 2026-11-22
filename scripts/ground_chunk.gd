@@ -4,7 +4,8 @@ extends Node2D
 
 var main: Node2D
 var cells: Array = []      # [Vector2i, tile key without rotation, map rotation, ground id, phase ms]
-var tiles: Array = []      # for the current view: [anchor, tile dict, phase ms], back to front
+var tiles: Array = []      # for the current view: [anchor, tile dict, phase ms, corners, translucent]
+var opaque: Node2D         # the opaque parts (dry sand) of translucent water tiles, see _draw
 var animated := false
 var _last_step := -1
 
@@ -13,9 +14,10 @@ func add_tile(p: Vector2i, key: String, rotation: int, gid: int, frames: int) ->
 	var offset := 0
 	if frames > 1:
 		animated = true
-		# UH ground.py: a coordinate-stable phase, so neighbours do not move in step
-		var phase := ((p.x * 73856093) ^ (p.y * 19349663)) % 4
-		offset = phase
+		# UH ground.py: a coordinate-stable phase, so neighbours do not move in step; the
+		# surf follows the sea's clock (water.py)
+		if not main.is_water_synced(key):
+			offset = ((p.x * 73856093) ^ (p.y * 19349663)) % 4
 	cells.append([p, key, rotation, gid, offset])
 
 
@@ -33,25 +35,44 @@ func rebuild() -> void:
 		if ends.size() > 1:
 			var first: int = c[4] * ends.size() / 4
 			offset = int(ends[first - 1]) if first > 0 else 0
-		tiles.append([main.to_screen(Vector2(c[0])), tile, offset])
+		var p := Vector2(c[0])
+		tiles.append([main.to_screen(p), tile, offset,
+			main.ground_diamond(p - Vector2(0.5, 0.5), p + Vector2(0.5, 0.5)), main.is_translucent_ground(c[1])])
 	queue_redraw()
+	if opaque != null:
+		opaque.queue_redraw()
 
 
-func _frame(tile: Dictionary, t: int) -> Array:
-	var ends: Array = tile.ends
-	if ends.size() <= 1:
-		return tile.frames[0]
-	var at := t % int(ends[-1])
-	for i in ends.size():
-		if at < int(ends[i]):
-			return tile.frames[i]
-	return tile.frames[-1]
+func _ready() -> void:
+	# fork FIFE patch 0016: translucent tiles are only their diamond, then their opaque
+	# pixels (dry sand reaching over the edge) in the whole image
+	opaque = Node2D.new()
+	var m := ShaderMaterial.new()
+	m.shader = OPAQUE_ONLY
+	opaque.material = m
+	opaque.draw.connect(_draw_opaque)
+	add_child(opaque)
 
 
+const OPAQUE_ONLY := preload("res://scripts/opaque_only.gdshader")
+
+
+## Every tile as its cell's diamond (no seams), the opaque ones also as the whole image
+## (what reaches over the cell's edge, e.g. the coast's sand).
 func _draw() -> void:
 	var t := Time.get_ticks_msec()
 	for entry in tiles:
-		main.draw_image(self, _frame(entry[1], t + entry[2]), entry[0])
+		var e: Array = main.ground_frame(entry[1], t + entry[2])
+		main.draw_diamond(self, e, entry[3])
+		if not entry[4]:
+			main.draw_image(self, e, entry[0])
+
+
+func _draw_opaque() -> void:
+	var t := Time.get_ticks_msec()
+	for entry in tiles:
+		if entry[4]:
+			main.draw_image(opaque, main.ground_frame(entry[1], t + entry[2]), entry[0])
 
 
 func _process(_delta: float) -> void:
@@ -62,3 +83,4 @@ func _process(_delta: float) -> void:
 	if step != _last_step:
 		_last_step = step
 		queue_redraw()
+		opaque.queue_redraw()

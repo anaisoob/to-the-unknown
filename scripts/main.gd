@@ -426,6 +426,59 @@ func draw_image(ci: CanvasItem, e: Array, anchor: Vector2, tint := Color.WHITE) 
 	ci.draw_texture_rect_region(page(int(e[0])), rect, Rect2(e[1], e[2], e[3], e[4]), tint)
 
 
+## Translucent water sets (fork: horizons/world/ground.py setTileOverlap(False)): the sea
+## shows through them, so they are drawn only as their cell's diamond.
+const TRANSLUCENT_GROUND := ["ts_shallow0+", "ts_shallow-deep0+", "ts_beach-shallow-waves0+"]
+## The water animation of the fork (horizons/util/loaders/water.py): the sea and the surf
+## share one clock, so every tile moves in step.
+const WATER_SYNCED := ["ts_deep0+", "ts_beach-shallow-waves0+"]
+const GROUND_INSET := 3.0  # texels the diamond's texture coordinates keep from its edge
+const _WHITE4 := [Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE]
+
+
+static func is_translucent_ground(key: String) -> bool:
+	return TRANSLUCENT_GROUND.any(func(k): return key.begins_with(k))
+
+
+static func is_water_synced(key: String) -> bool:
+	return WATER_SYNCED.any(func(k): return key.begins_with(k))
+
+
+## The screen corners of the map area lo..hi (cell edges), as top, right, bottom, left.
+func ground_diamond(lo: Vector2, hi: Vector2) -> PackedVector2Array:
+	var pts := [to_screen(lo), to_screen(Vector2(hi.x, lo.y)), to_screen(hi), to_screen(Vector2(lo.x, hi.y))]
+	var out := PackedVector2Array([pts[0], pts[0], pts[0], pts[0]])
+	for q in pts:
+		if q.y < out[0].y:
+			out[0] = q
+		if q.x > out[1].x:
+			out[1] = q
+		if q.y > out[2].y:
+			out[2] = q
+		if q.x < out[3].x:
+			out[3] = q
+	return out
+
+
+## A ground image as the diamond of its cells (fork FIFE patch 0016): neighbouring tiles
+## share their corners exactly, so nothing shows between them at any zoom. The image's
+## diamond is its lower part (width x width / 2); the texture coordinates stay a few
+## texels inside it, where filtering never reaches the transparent outside.
+func draw_diamond(ci: CanvasItem, e: Array, corners: PackedVector2Array) -> void:
+	var x: float = e[1]
+	var y: float = e[2]
+	var w: float = e[3]
+	var h: float = e[4]
+	var top := y + h - w / 2.0
+	var mid := Vector2(x + w / 2.0, top + w / 4.0)
+	var tex := page(int(e[0]))
+	var size := tex.get_size()
+	var i := GROUND_INSET
+	var uvs := PackedVector2Array([Vector2(mid.x, top + i) / size, Vector2(x + w - 2 * i, mid.y) / size,
+		Vector2(mid.x, y + h - i) / size, Vector2(x + 2 * i, mid.y) / size])
+	ci.draw_primitive(corners, PackedColorArray(_WHITE4), uvs, tex)
+
+
 ## The size of the image before its transparent border was trimmed (Packer trim).
 static func _full_w(e: Array) -> float:
 	return float(e[8]) if e.size() > 6 else float(e[3])
@@ -441,12 +494,42 @@ func _add_sea() -> void:
 	add_child(sea)
 	sea.draw.connect(func():
 		var tile: Dictionary = world.tiles["%s+%d" % [world.sea_tile, image_rotation(0)]]
+		var frame: Array = ground_frame(tile, Time.get_ticks_msec())
 		var blocks: Array = world.sea.duplicate()
 		# the 10x10 block starts at (x + 1, y - 9) of its anchor, see World._init_water
 		var mid := func(a): return Vector2(a[0] + 1 + 4.5, a[1] - 9 + 4.5)
 		blocks.sort_custom(func(a, b): return depth(mid.call(a)) < depth(mid.call(b)))
 		for a in blocks:
-			draw_image(sea, tile.frames[0], to_screen(mid.call(a))))
+			var lo := Vector2(a[0] + 0.5, a[1] - 9.5)
+			draw_diamond(sea, frame, ground_diamond(lo, lo + Vector2(10, 10)))
+			draw_image(sea, frame, to_screen(mid.call(a))))
+	# the animated sea (fork: one 32 frame image for every block, in step)
+	var timer := Timer.new()
+	timer.wait_time = 0.04
+	timer.timeout.connect(func():
+		var tile: Dictionary = world.tiles["%s+%d" % [world.sea_tile, image_rotation(0)]]
+		var step := ground_frame_index(tile, Time.get_ticks_msec())
+		if step != sea.get_meta("step", -1):
+			sea.set_meta("step", step)
+			sea.queue_redraw())
+	timer.autostart = true
+	sea.add_child(timer)
+
+
+## The frame of an animated ground image at time t (ms).
+static func ground_frame_index(tile: Dictionary, t: int) -> int:
+	var ends: Array = tile.ends
+	if ends.size() <= 1:
+		return 0
+	var at := t % int(ends[-1])
+	for i in ends.size():
+		if at < int(ends[i]):
+			return i
+	return ends.size() - 1
+
+
+static func ground_frame(tile: Dictionary, t: int) -> Array:
+	return tile.frames[ground_frame_index(tile, t)]
 
 
 func _add_ground() -> void:
