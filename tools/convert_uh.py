@@ -810,6 +810,10 @@ def main():
 	# player settlement names (SettlementNameComponent: citynames for_player = 1)
 	city_names = re.findall(r'INSERT INTO "citynames" VALUES\(\'((?:[^\']|\'\')+)\',\s*\d+,\s*1,',
 	                        (uh / 'content/names.sql').read_text())
+	# AI players' names (ainames, locale NULL or English: db.get_random_ai_name)
+	ai_names = [n.replace("''", "'") for n, loc in re.findall(
+		r'INSERT INTO "ainames" VALUES\("([^"]+)",\s*(NULL|"[^"]*")\)', (uh / 'content/names.sql').read_text())
+		if loc in ('NULL', '"en"')]
 
 	# roads are buildings too: each tier with own images gives them its look (trail, gravel
 	# path, stone path); a tier without them keeps the one before
@@ -860,7 +864,7 @@ def main():
 		'pirate_name': 'Captain Blackbeard',  # World._init: Pirate(..., "Captain Blackbeard")
 		'weapons': weapons, 'combatfx': combatfx, 'foam': foam, 'seagull': seagull, 'buoy': buoy,
 		'player_color': player_color, 'player_colors': player_colors, 'trader': trader,
-		'status': status, 'messages': messages, 'build_menu': build_menu, 'city_names': city_names,
+		'status': status, 'messages': messages, 'build_menu': build_menu, 'city_names': city_names, 'ai_names': ai_names,
 		'ship_build_distance': 5,  # BUILDINGS.BUILD.MAX_BUILDING_SHIP_DISTANCE
 		'start': {'gold': start_gold, 'ship': {str(k): v for k, v in start.items()}},
 		'trail_costs': ids(yaml.safe_load((objects / 'buildings/trail.yaml').read_text())['buildingcosts'],

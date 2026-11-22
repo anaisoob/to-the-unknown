@@ -1,0 +1,331 @@
+extends RefCounted
+## AIPlayer (horizons/ai/aiplayer/__init__.py) of our fork, ported step by step. So far:
+## the ships, the SettlementFounder (choose an island, horizons/ai/aiplayer/
+## settlementfounder.py) and the FoundSettlement mission (sail there, build the warehouse
+## from the ship, unload; mission/foundsettlement.py). The village and production come
+## next (SettlementManager).
+
+const LandManager := preload("res://scripts/ai/landmanager.gd")
+const TICK_INTERVAL := 32        # AIPlayer.tick_interval
+const TICK_LONG_INTERVAL := 128  # AIPlayer.tick_long_interval
+const BUILD_DISTANCE := 5        # BUILDINGS.BUILD.MAX_BUILDING_SHIP_DISTANCE
+
+# personality/default.py SettlementFounder
+const ISLAND_SIZE_SEQUENCE := [500, 300, 150]
+const ENEMY_SETTLEMENT_PENALTY := 200
+const COMPACT_EMPIRE_IMPORTANCE := 100
+const EXTRA_WAREHOUSE_DISTANCE := 1
+const NEARBY_ENEMY_PENALTY := 100
+const EXTRA_ENEMY_ISLAND_DISTANCE := 1
+const MIN_RAW_CLAY := 100
+const MAX_RAW_CLAY := 300
+const RAW_CLAY_IMPORTANCE := 0.3
+const NO_RAW_CLAY_PENALTY := 100
+const MIN_RAW_IRON := 100
+const MAX_RAW_IRON := 300
+const RAW_IRON_IMPORTANCE := 0.05
+const NO_RAW_IRON_PENALTY := 30
+const MIN_NEW_ISLAND_GOLD := 8000
+const MIN_NEW_ISLAND_TOOLS := 5
+const MIN_NEW_ISLAND_BOARDS := 17
+const MIN_NEW_ISLAND_FOOD := 10
+# personality/default.py FoundSettlement
+const TOO_CLOSE_PENALTY_THRESHOLD := 3
+const TOO_CLOSE_CONSTANT_PENALTY := 100.0
+const TOO_CLOSE_LINEAR_PENALTY := 0.0
+const LINEAR_WAREHOUSE_PENALTY := 1000.0
+const MAX_OPTIONS := 10
+
+const RAW_CLAY := "20"
+const RAW_IRON := "24"
+const BOARDS := "4"
+const FOOD := "5"
+const TOOLS := "6"
+
+var main
+var sim
+var player: Dictionary
+var rng := RandomNumberGenerator.new()
+var ship_states := {}     # ship id -> "idle" / "on_a_mission"
+var islands := {}         # island index -> LandManager (islands it has or is founding on)
+var missions: Array = []  # {"type": "found_settlement", "ship": id, "island": i, "coords": Vector2i}
+
+
+func _init(view, p: Dictionary, seed: int) -> void:
+	main = view
+	sim = view.sim
+	player = p
+	rng.seed = seed
+
+
+## AIPlayer.start: the AI players' ticks spread evenly over the interval.
+func start(position: int, count: int) -> void:
+	sim.add_call(tick, TICK_INTERVAL * position / count + 1)
+
+
+func own_ships() -> Array:
+	return sim.ships.filter(func(s): return s.get("owner") == player.id and not s.get("removed", false))
+
+
+## refresh_ships: new ships join the fleet as idle.
+func refresh_ships() -> void:
+	for s in own_ships():
+		if not ship_states.has(s.id):
+			ship_states[s.id] = "idle"
+	for id in ship_states.keys():
+		if sim_ship(id) == null:
+			ship_states.erase(id)
+
+
+func sim_ship(id):
+	for s in sim.ships:
+		if int(s.id) == int(id) and not s.get("removed", false):
+			return s
+	return null
+
+
+func tick() -> void:
+	sim.add_call(tick, TICK_INTERVAL)
+	refresh_ships()
+	settlement_founder_tick()
+
+
+# --- SettlementFounder -------------------------------------------------------------------
+
+func island_bounds(i: int) -> Rect2i:
+	var cs: Array = main.islands[i]
+	var lo: Vector2i = cs[0]
+	var hi: Vector2i = cs[0]
+	for c in cs:
+		lo = Vector2i(mini(lo.x, c.x), mini(lo.y, c.y))
+		hi = Vector2i(maxi(hi.x, c.x), maxi(hi.y, c.y))
+	return Rect2i(lo, hi - lo + Vector2i.ONE)
+
+
+## Rect.distance: 0 if they touch or overlap, else the gap between the rectangles.
+static func rect_distance(a: Rect2i, b: Rect2i) -> float:
+	var dx := maxi(0, maxi(b.position.x - a.end.x + 1, a.position.x - b.end.x + 1))
+	var dy := maxi(0, maxi(b.position.y - a.end.y + 1, a.position.y - b.end.y + 1))
+	return sqrt(dx * dx + dy * dy)
+
+
+## _evaluate_island: [flat land not settled, utility value].
+func evaluate_island(i: int) -> Array:
+	var flat := 0
+	var settled := {}
+	for c in main.islands[i]:
+		if main._land(c):
+			var st = sim.settlement_at(c)
+			if st == null:
+				flat += 1
+			else:
+				settled[st.id] = st
+	var resources := {}
+	for o in main.objects:
+		if o.kind in ["claydeposit", "mountain", "stonedeposit"] and int(sim.island_of.get(o.origin, -1)) == i \
+				and sim.settlement_at(o.origin) == null:
+			for r in o.get("inv", {}):
+				resources[r] = int(resources.get(r, 0)) + int(o.inv[r])
+	var value := float(flat)
+	var clay := int(resources.get(RAW_CLAY, 0))
+	var iron := int(resources.get(RAW_IRON, 0))
+	value += mini(clay, MAX_RAW_CLAY) * RAW_CLAY_IMPORTANCE
+	if clay < MIN_RAW_CLAY:
+		value -= NO_RAW_CLAY_PENALTY
+	value += mini(iron, MAX_RAW_IRON) * RAW_IRON_IMPORTANCE
+	if iron < MIN_RAW_IRON:
+		value -= NO_RAW_IRON_PENALTY
+	var here: Array = sim.settlements.filter(func(st): return int(st.island) == i)
+	value -= here.size() * ENEMY_SETTLEMENT_PENALTY
+	var box := island_bounds(i)
+	for st in sim.settlements:
+		if st.owner == player.id:
+			var w = _warehouse_of(st)
+			if w != null:
+				value += COMPACT_EMPIRE_IMPORTANCE / (rect_distance(box, Rect2i(w.origin, sim.size_of(w))) + EXTRA_WAREHOUSE_DISTANCE)
+		else:
+			value -= NEARBY_ENEMY_PENALTY / (rect_distance(box, island_bounds(int(st.island))) + EXTRA_ENEMY_ISLAND_DISTANCE)
+	return [flat, maxi(2, int(value))]
+
+
+func _warehouse_of(st: Dictionary):
+	for w in sim.warehouses():
+		if int(w.get("st_id", -1)) == int(st.id):
+			return w
+	return null
+
+
+## _choose_island: a random big enough island, chance by its value.
+func choose_island(min_land: int):
+	var options := []
+	for i in main.islands.size():
+		if islands.has(i):
+			continue
+		var e := evaluate_island(i)
+		if int(e[0]) >= min_land:
+			options.append([int(e[1]), i])
+	if options.is_empty():
+		return null
+	var total := 0
+	for o in options:
+		total += int(o[0])
+	var choice := rng.randi_range(0, total - 1)
+	for o in options:
+		if choice <= int(o[0]):
+			return o[1]
+		choice -= int(o[0])
+	return null
+
+
+func have_starting_resources(ship) -> bool:
+	if int(player.gold) < MIN_NEW_ISLAND_GOLD:
+		return false
+	var need := {BOARDS: MIN_NEW_ISLAND_BOARDS, FOOD: MIN_NEW_ISLAND_FOOD, TOOLS: MIN_NEW_ISLAND_TOOLS}
+	for r in need:
+		if ship == null or int(ship.inv.get(r, 0)) < int(need[r]):
+			return false
+	return true
+
+
+## SettlementFounder.tick: an idle ship with the goods founds a settlement (the village and
+## the feeder islands come with the settlement managers).
+func settlement_founder_tick() -> void:
+	var ship = null
+	for id in ship_states:
+		if ship_states[id] == "idle":
+			ship = sim_ship(id)
+			break
+	if ship == null:
+		return
+	if not missions.is_empty():
+		return  # one settlement at a time until the settlement managers are ported
+	var island = null
+	for min_size in ISLAND_SIZE_SEQUENCE:
+		island = choose_island(min_size)
+		if island != null:
+			break
+	if island == null or not have_starting_resources(ship):
+		return
+	var lm := LandManager.new(self, int(island))
+	islands[int(island)] = lm
+	var coords = find_warehouse_location(ship, lm)
+	start_found_settlement(ship, lm, coords)
+
+
+# --- FoundSettlement ---------------------------------------------------------------------
+
+## find_warehouse_location: up to MAX_OPTIONS random spots where a warehouse may stand;
+## the one nearest the village area (not too close) that the ship can reach.
+func find_warehouse_location(ship: Dictionary, lm):
+	var spots := []
+	for c in lm.cells():
+		if main.can_build("warehouse", c, 45, false, player.id, null, false):
+			spots.append(c)
+	if spots.is_empty():
+		return null
+	spots.sort_custom(func(a, b): return a.x < b.x or (a.x == b.x and a.y < b.y))
+	var sample := []
+	var pool := spots.duplicate()
+	for k in mini(pool.size(), MAX_OPTIONS):
+		var j := rng.randi_range(0, pool.size() - 1)
+		sample.append(pool[j])
+		pool.remove_at(j)
+	var options := []
+	for c in sample:
+		var cost := 0.0
+		for v in lm.village:
+			var d := Vector2(v - c).length()
+			if d < TOO_CLOSE_PENALTY_THRESHOLD:
+				cost += TOO_CLOSE_CONSTANT_PENALTY + TOO_CLOSE_LINEAR_PENALTY / (d + 1.0)
+			else:
+				cost += d
+		for st in sim.settlements:
+			if st.owner == player.id:
+				var w = _warehouse_of(st)
+				if w != null:
+					cost += Vector2(w.origin - c).length() * LINEAR_WAREHOUSE_PENALTY
+		options.append([cost, c])
+	options.sort_custom(func(a, b): return a[0] < b[0])
+	for o in options:
+		if not _approach(ship, o[1]).is_empty():
+			return o[1]
+	return null
+
+
+## A sea path for the ship to within the building distance of the warehouse's middle.
+func _approach(ship: Dictionary, coords: Vector2i) -> Array:
+	var size: Vector2i = sim.size_of({"kind": "warehouse", "rot": 45})
+	var middle := Vector2(coords) + Vector2(size) / 2.0
+	return sim.sea_path_to(sim.ship_cell(ship),
+			func(p): return Vector2(p).distance_to(middle) <= BUILD_DISTANCE)
+
+
+func start_found_settlement(ship: Dictionary, lm, coords) -> void:
+	if coords == null:
+		islands.erase(lm.island)  # report_failure: no possible warehouse location
+		return
+	var m := {"type": "found_settlement", "ship": int(ship.id), "island": lm.island, "coords": coords}
+	missions.append(m)
+	ship_states[ship.id] = "on_a_mission"
+	_sail_to_warehouse_area(m)
+
+
+func _sail_to_warehouse_area(m: Dictionary) -> void:
+	var ship = sim_ship(m.ship)
+	if ship == null:
+		_mission_failed(m)
+		return
+	var path := _approach(ship, m.coords)
+	if path.is_empty() or not sim.move_ship_path(ship, path, func(): _reached_destination_area(m)):
+		_mission_failed(m)
+
+
+## _reached_destination_area: build the warehouse from the ship and unload everything.
+func _reached_destination_area(m: Dictionary) -> void:
+	var ship = sim_ship(m.ship)
+	if ship == null or not missions.has(m):
+		return
+	var coords: Vector2i = m.coords
+	if not main.can_build("warehouse", coords, 45, true, player.id, ship):
+		_mission_failed(m)  # not enough goods, or the spot was taken meanwhile
+		return
+	sim.pay_from_ship(ship, main.world.buildings.warehouse.costs)
+	main._place("warehouse", coords, 45, "", player.id)
+	var st = sim.settlement_on(int(m.island), player.id)
+	islands[int(m.island)].settlement = st
+	if st != null:  # _unload_all_resources
+		for r in ship.inv.keys():
+			sim.transfer_with(ship, st, r, int(ship.inv[r]))
+	missions.erase(m)
+	ship_states[ship.id] = "idle"
+
+
+func _mission_failed(m: Dictionary) -> void:
+	missions.erase(m)
+	islands.erase(int(m.island))
+	if ship_states.has(m.ship):
+		ship_states[m.ship] = "idle"
+
+
+# --- saving ------------------------------------------------------------------------------
+
+func save_state() -> Dictionary:
+	return {"player": player.id, "rng": str(rng.state), "ships": ship_states.duplicate(),
+		"islands": islands.values().map(func(lm): return lm.save_state()),
+		"missions": missions.map(func(m): return {"type": m.type, "ship": m.ship,
+			"island": m.island, "coords": [m.coords.x, m.coords.y]})}
+
+
+## After the ships and buildings: the plans, and the missions under way sail on.
+func load_state(d: Dictionary) -> void:
+	rng.state = int(d.get("rng", rng.state))
+	for id in d.get("ships", {}):
+		ship_states[int(id)] = str(d.ships[id])
+	for e in d.get("islands", []):
+		var lm = LandManager.from_state(self, e)
+		islands[lm.island] = lm
+	for e in d.get("missions", []):
+		var m := {"type": str(e.type), "ship": int(e.ship), "island": int(e.island),
+			"coords": Vector2i(int(e.coords[0]), int(e.coords[1]))}
+		missions.append(m)
+		_sail_to_warehouse_area(m)

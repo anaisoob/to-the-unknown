@@ -18,9 +18,11 @@ func _init(view: Main) -> void:
 
 
 ## The ship a warehouse at origin would be built from (within 5 tiles), or null.
-func building_ship(origin: Vector2i, size: Vector2i):
+## That player's ship near enough to build there (BuildableSingleFromShip), or null.
+func building_ship(origin: Vector2i, size: Vector2i, owner := "player"):
 	for ship in main.sim.ships:
-		if main.sim.ship_distance(ship, origin, size) <= float(main.world.ship_build_distance):
+		if ship.get("owner", "player") == owner \
+				and main.sim.ship_distance(ship, origin, size) <= float(main.world.ship_build_distance):
 			return ship
 	return null
 
@@ -66,8 +68,7 @@ func on_ship_added(ship: Dictionary) -> void:
 	var sprite := Sprite2D.new()
 	main.objects_layer.add_child(sprite)
 	var mask := Sprite2D.new()
-	var c: Array = main.world.player_color
-	mask.modulate = Color(c[0], c[1], c[2])
+	mask.modulate = main.owner_color(str(ship.get("owner", "player")))
 	sprite.add_child(mask)
 	ship_sprites[ship.id] = [ship, sprite, mask]
 

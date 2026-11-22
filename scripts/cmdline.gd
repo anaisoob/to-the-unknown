@@ -709,6 +709,20 @@ func report(seconds: int) -> void:
 	for i in seconds * main.sim.TICKS_PER_SECOND:
 		main.sim.step()
 	print("after ", seconds, " s: ", summary())
+	if not main.ais.is_empty():
+		print("ai: ", ai_summary())
+
+
+## Each AI player: name, gold, settlements (name, island, storage), ships (cell, cargo), missions.
+func ai_summary() -> String:
+	var out := []
+	for ai in main.ais:
+		var sts: Array = main.sim.settlements.filter(func(st): return st.owner == ai.player.id)
+		out.append("%s gold %d settlements %s ships %s missions %s" % [ai.player.name, ai.player.gold,
+			sts.map(func(st): return "%s@%d %s" % [st.name, st.island, st.inventory]),
+			ai.own_ships().map(func(sh): return "%s %s" % [main.sim.ship_cell(sh), sh.inv]),
+			ai.missions.map(func(m): return "%s island %d at %s" % [m.type, m.island, m.coords])])
+	return " | ".join(out)
 
 
 ## The start: sail to the nearest warehouse spot, build it from the ship, unload.
@@ -1097,6 +1111,9 @@ func run_cmdline(args: Dictionary) -> void:
 	if args.has("logbook"):  # --logbook=logbook|statistics|chat[:players|ships|settlements]
 		var lb: PackedStringArray = str(args.logbook).split(":")
 		main.logbook.open(lb[0], lb[1] if lb.size() > 1 else "")
+	if args.has("run"):  # --run=SECS: the game runs on that long first (e.g. before --saveto)
+		for i in int(args.run) * main.sim.TICKS_PER_SECOND:
+			main.sim.step()
 	if args.has("saveto"):
 		main.saves.save_game(args.saveto)
 	if args.has("report"):

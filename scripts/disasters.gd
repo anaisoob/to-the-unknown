@@ -118,7 +118,7 @@ func infect(d: Dictionary, b: Dictionary, havoc_in := TIME_BEFORE_HAVOC) -> void
 	sim.alter(b, kind.res, 1)
 	sim.add_call(wreak_havoc.bind(b, int(b.disaster_ends)), havoc_in)
 	if d.affected.size() == 1:  # IngameGui._on_new_disaster: only for the first one
-		sim.message.emit(kind.message, b.origin, {})
+		sim.notify(kind.message, b.origin, {})
 	sim.building_changed.emit(b)
 
 

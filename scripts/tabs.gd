@@ -77,8 +77,8 @@ func hud():
 func tabs_of(o: Dictionary) -> Array:
 	var names: Array = []
 	if o.has("ticks"):
-		if o.get("owner") == "pirate":
-			names = ["EnemyShipOverviewTab"]  # enemy_tabs
+		if o.get("owner") != "player":
+			names = ["EnemyShipOverviewTab"]  # enemy_tabs (the pirate's, another player's)
 		elif o.has("weapons"):
 			names = ["FightingShipOverviewTab", "TradeTab"]  # frigate.yaml
 		else:
@@ -947,7 +947,7 @@ func _ship(ship: Dictionary, box: Control, fighting := false) -> void:
 	row.add_child(route)
 	# _refresh_traderoute_config_button: only with more than one settlement to sail to
 	refreshers.append(func():
-		var possible: bool = main.sim.settlements.size() > 1
+		var possible: bool = main.sim.settlements.filter(func(st): return st.owner == main.sim.LOCAL).size() > 1
 		if route.disabled == possible:
 			route.disabled = not possible
 			route.tooltip_text = "Configure trade route" if possible else "No available destinations for a trade route")

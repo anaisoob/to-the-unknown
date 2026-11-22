@@ -125,3 +125,11 @@ Try the Windows one on Windows, or with `wine dist/godot-ttu-export/windows/ToTh
 | In a game: Esc, Cancel game, the tick | Saved; the main menu shows "Your game has been saved." for a few seconds. The bin quits without saving, the cross goes back. |
 | In a game: close the window | "Quit Game": save and quit (the game shows "Your game has been saved." and closes), quit without saving, or back. Test: `G -- --quickstart --askquit`. |
 
+## AI players (branch ai-players, build in dist/godot-ttu-ai-export/)
+
+| Command | What it shows |
+|---|---|
+| `G`, Singleplayer: "AI players" (0-7, a map sets its players - 1) | Each AI player gets a ship with the start goods in its own colour; it chooses an island (land, clay, iron, other settlements), sails there, builds a warehouse and unloads. Its land is in its colour on the minimap, the city name shows its emblem. Its village and production come next. |
+| `G -- --ai=2 --nopirate --report=150` | Headless: prints each AI player's gold, settlements, ships and missions (line "ai:"). |
+| `G -- --ai=2 --nopirate --run=10 --saveto=/tmp/ai.json`, then `G -- --loadfrom=/tmp/ai.json --report=140` | An AI ship saved on its way to found a settlement sails on after loading. |
+

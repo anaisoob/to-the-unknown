@@ -53,7 +53,8 @@ func new_post() -> Dictionary:
 
 
 func _first_post() -> Dictionary:
-	return sim.settlements[0].trade if not sim.settlements.is_empty() else new_post()
+	var st = sim.first_settlement()  # the local player's first
+	return st.trade if st != null else new_post()
 
 
 func save_post(post: Dictionary) -> Dictionary:

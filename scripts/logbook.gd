@@ -377,7 +377,7 @@ func _settlements(table: GridContainer) -> void:
 	table.columns = 6
 	_headline_row(table, [["", ""], ["Settlements of %s" % main.player_name, ""], ["Inhabitants", ""],
 		["Taxes", ""], ["Running costs", ""], ["Balance", ""]])
-	var list: Array = main.sim.settlements.duplicate()
+	var list: Array = main.sim.settlements.filter(func(st): return st.owner == main.sim.LOCAL)
 	list.sort_custom(func(a, b): return str(a.name) < str(b.name) or (a.name == b.name and int(a.id) < int(b.id)))
 	var total := [0, 0, 0]
 	var n := 0

@@ -1333,7 +1333,7 @@ static func _heap_pop(heap: Array) -> Array:
 ## The player's ship (unit: HUKER_SHIP, FRIGATE), or with unit_data = world.trader a ship
 ## of the free trader. Every ship gets a name (ShipNameComponent).
 func add_ship(cell: Vector2i, cargo: Dictionary, id := -1, unit_data := {}, unit := "HUKER_SHIP",
-		name := "") -> Dictionary:
+		name := "", owner := LOCAL) -> Dictionary:
 	var own := unit_data.is_empty()
 	var pirate := unit == "PIRATE_SHIP"  # combat.add_pirate keeps it
 	if own:
@@ -1348,7 +1348,7 @@ func add_ship(cell: Vector2i, cargo: Dictionary, id := -1, unit_data := {}, unit
 	for r in ship.inv:
 		ship.inv[r] = int(ship.inv[r])
 	if own:
-		combat.init_ship(ship, "player")
+		combat.init_ship(ship, owner)
 		ships.append(ship)
 		ship_added.emit(ship)
 	elif not pirate:
@@ -1684,7 +1684,7 @@ func save_state() -> Dictionary:
 		"next_settlement": next_settlement,
 		"settler_level": settler_level, "max_tier_notified": max_tier_notified,
 		"units": units.map(_save_unit),
-		"ships": ships.map(func(sh): return {"id": sh.id, "cell": _v(ship_cell(sh)),
+		"ships": ships.map(func(sh): return {"id": sh.id, "owner": sh.get("owner", LOCAL), "cell": _v(ship_cell(sh)),
 				"inv": sh.inv, "target": _v(sh.target) if sh.has("target") else null,
 				"unit": sh.unit, "name": sh.name, "combat": combat.save_ship(sh),
 				"route": routes.save_route(sh)}),
@@ -1931,7 +1931,8 @@ func finish_load(d: Dictionary, by_id: Dictionary) -> void:
 		_load_unit(u, su, by_id)
 		unit_added.emit(u)
 	for ss in d.ships:
-		var ship := add_ship(_p(ss.cell), {}, int(ss.id), {}, ss.get("unit", "HUKER_SHIP"), ss.get("name", ""))
+		var ship := add_ship(_p(ss.cell), {}, int(ss.id), {}, ss.get("unit", "HUKER_SHIP"), ss.get("name", ""),
+				str(ss.get("owner", LOCAL)))
 		for r in ss.inv:
 			ship.inv[r] = int(ss.inv[r])
 		combat.load_ship(ship, ss.get("combat", {}))

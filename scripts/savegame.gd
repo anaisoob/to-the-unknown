@@ -96,6 +96,7 @@ func save_game(path: String, message := "QUICKSAVE") -> bool:
 		"version": SAVE_VERSION, "map": main.world.map, "sim": main.sim.save_state(), "objects": objs,
 		"player": {"name": main.player_name, "color": main.player_color_id},
 		"logbook": main.logbook.save_state(),
+		"ai": main.ais.map(func(ai): return ai.save_state()),
 		"roads": main.roads.keys().map(func(p): return [p.x, p.y]),
 		"view": {"rot": main.view_rot, "camera": [main.to_tile(main.camera.position).x, main.to_tile(main.camera.position).y],
 			"zoom": main.camera.zoom.x, "speed": main.pause_menu.speed_before() if main.pause_menu.is_open() else main.tick_rate, "next_id": main.next_id,
@@ -133,6 +134,20 @@ func load_game(path: String) -> void:
 	for p in main.roads.keys():
 		main._recalc_road(p)
 	main.sim.finish_load(d.sim, by_id)
+	# the AI players (after their ships and buildings): their plans and missions go on
+	var ai_states: Array = d.get("ai", [])
+	var position := 0
+	for p in main.sim.players:
+		if not p.ai:
+			continue
+		var ai = preload("res://scripts/ai/aiplayer.gd").new(main, p, 0)
+		for e in ai_states:
+			if str(e.player) == p.id:
+				ai.load_state(e)
+		main.ais.append(ai)
+	for ai in main.ais:
+		ai.start(position, main.ais.size())
+		position += 1
 	for o in main.objects:
 		if o.has("lines"):
 			main.start_sounds(o, true)

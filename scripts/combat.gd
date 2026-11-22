@@ -594,7 +594,7 @@ func _tell_owner(b: Dictionary, id: String, force := false) -> void:
 		return
 	last_shelling_message = sim.tick
 	var st = sim.settlement_of(b)
-	sim.message.emit(id, b.origin, {"settlement": st.name if st != null else ""})
+	sim.notify(id, b.origin, {"settlement": st.name if st != null else ""})
 
 
 # --- the warehouse's cannons (battery.py) -------------------------------------------------

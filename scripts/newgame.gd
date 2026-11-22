@@ -4,7 +4,7 @@ extends RefCounted
 ## hidden), the recommended number of players, a preview of the map and the game settings
 ## (GameSettingsWidget, game_settings.xml), which are saved as soon as they change.
 ## Above them the player's name and colour (PlayerDataSelection, playerdataselection.xml).
-## Scenarios, random maps and AI players are not ported yet.
+## The number of AI players (AIDataSelection, setting AIPlayers). Scenarios are not ported.
 
 const Dialogs := preload("res://scripts/dialogs.gd")
 const Settings := preload("res://scripts/settings.gd")
@@ -15,7 +15,8 @@ const WATER := Color8(198, 188, 165)
 # settings-template.xml
 const DEFAULTS := {"MapResourceDensity": 2.0, "MapSettingsFreeTraderEnabled": true,
 	"MapSettingsPirateEnabled": true, "MapSettingsDisastersEnabled": true,
-	"Nickname": "Unnamed Traveler", "ColorID": 1}
+	"Nickname": "Unnamed Traveler", "ColorID": 1, "AIPlayers": 1}
+const MAX_PLAYER_COUNT := 8  # MULTIPLAYER.MAX_PLAYER_COUNT
 const DEFAULT_NAME := "Unnamed Traveler"
 const RandomMap := preload("res://scripts/randommap.gd")
 const MenuTheme := preload("res://scripts/menutheme.gd")
@@ -116,6 +117,24 @@ static func open(parent: Node, on_start: Callable) -> void:
 			func(v: float): return "%sx" % _density_text(DENSITY_STEPS[int(v)]))
 	slider.value_changed.connect(func(v: float):
 		save_setting("MapResourceDensity", DENSITY_STEPS[int(v)]))
+	# AIDataSelection: "AI players:" 0 .. MAX_PLAYER_COUNT - 1
+	var ai_row := HBoxContainer.new()
+	var ai_label := Dialogs.label("AI players:", 18)
+	ai_label.custom_minimum_size = Vector2(256, 0)
+	ai_row.add_child(ai_label)
+	var ai_count := OptionButton.new()
+	for n in MAX_PLAYER_COUNT:
+		ai_count.add_item(str(n))
+	ai_count.focus_mode = Control.FOCUS_NONE
+	ai_count.select(clampi(int(setting("AIPlayers")), 0, MAX_PLAYER_COUNT - 1))
+	ai_count.item_selected.connect(func(i): save_setting("AIPlayers", i))
+	ai_row.add_child(ai_count)
+	box.add_child(ai_row)
+	# SingleplayerMenu._update_map_infos: a map sets the AI players to its players - 1
+	list.item_selected.connect(func(i: int):
+		var n := clampi(int(maps[i].players) - 1, 0, MAX_PLAYER_COUNT - 1)
+		ai_count.select(n)
+		save_setting("AIPlayers", n))
 	var checks := {}
 	for e in [["trader", "Free Trader", "MapSettingsFreeTraderEnabled"],
 			["pirates", "Pirates", "MapSettingsPirateEnabled"],
@@ -145,7 +164,8 @@ static func open(parent: Node, on_start: Callable) -> void:
 		on_start.call({"map": map_name, "seed": randi() % 1000000000,
 			"player_name": name, "color_id": int(player.color[0]),
 			"density": DENSITY_STEPS[int(slider.value)], "trader": checks.trader.button_pressed,
-			"pirates": checks.pirates.button_pressed, "disasters": checks.disasters.button_pressed})
+			"pirates": checks.pirates.button_pressed, "disasters": checks.disasters.button_pressed,
+			"ai_players": ai_count.selected})
 	Dialogs.ok_button(buttons, "Start game", start)
 	list.item_activated.connect(func(_i): start.call())
 

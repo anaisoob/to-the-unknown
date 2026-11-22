@@ -28,6 +28,7 @@ var entries := {}              # res -> [Control, amount label, cost label, cost
 var shown_resources: Array = []
 var city: Control
 var city_name: Label
+var city_emblem: TextureRect
 var city_people: Label
 var city_settlement = null   # CityInfo._settlement: the settlement under the mouse
 var city_hide_at := -1       # ms: hidden then (GUI.CITYINFO_UPDATE_DELAY after leaving it)
@@ -285,9 +286,12 @@ func update() -> void:
 ## Settlement.balance: taxes of the last round minus the running costs, plus the trade.
 func balance() -> int:
 	var b := 0
-	for building in main.sim.buildings:
-		b += int(building.get("last_tax", 0)) - int(main.sim.data(building).running_cost)
-	for st in main.sim.settlements:  # + sell income - buy expenses of every trade post
+	for building in main.sim.buildings:  # the local player's (he pays for those outside too)
+		if main.sim.building_owner(building) in [main.sim.LOCAL, ""]:
+			b += int(building.get("last_tax", 0)) - int(main.sim.data(building).running_cost)
+	for st in main.sim.settlements:  # + sell income - buy expenses of his trade posts
+		if st.owner != main.sim.LOCAL:
+			continue
 		var trade: Array = main.sim.trader.last_month(st.trade)
 		b += int(trade[0]) - int(trade[1])
 	return b
@@ -300,10 +304,22 @@ func on_hover_settlement(st) -> void:
 		city_settlement = st
 		city_hide_at = -1
 		city_name.text = st.name
+		var owner = main.sim.player_by_id(str(st.owner))
+		if owner != null:  # the owner's emblem and name
+			city_emblem.texture = tex(_emblem_of(main.color_by_id(int(owner.color)).name))
+			city_emblem.tooltip_text = str(owner.name)
+		var own: bool = st.owner == main.sim.LOCAL
+		city_name.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if own else Control.CURSOR_ARROW
+		city_name.tooltip_text = "Click to change the name of your settlement" if own else ""
 		_place_city()
 	else:
 		city_settlement = null
 		city_hide_at = Time.get_ticks_msec() + CITYINFO_UPDATE_DELAY
+
+
+func _emblem_of(color_name: String) -> String:
+	var f := "emblems/settlement_%s.png" % color_name
+	return f if ResourceLoader.exists("res://gen/gui/" + f) else "settlement_emblem.png"
 
 
 # --- settlement name and inhabitants (CityInfo) ----------------------------------------------
@@ -320,12 +336,10 @@ func _build_city() -> void:
 		image("cityinfo_fill.png", Vector2(x, 10), city)
 		x += 10
 	image("cityinfo_right.png", Vector2(x, 10), city)
-	# CityInfo owner_emblem: settlement_<colour>.png of the owner (only the player's for now)
-	var emblem_file := "emblems/settlement_%s.png" % main.player_color().name
-	var emblem := image(emblem_file if ResourceLoader.exists("res://gen/gui/" + emblem_file) \
-			else "settlement_emblem.png", Vector2(2, -4), city)
-	emblem.mouse_filter = Control.MOUSE_FILTER_PASS
-	emblem.tooltip_text = main.player_name
+	# CityInfo owner_emblem: settlement_<colour>.png of the owner (set when hovered)
+	city_emblem = image(_emblem_of(main.player_color().name), Vector2(2, -4), city)
+	city_emblem.mouse_filter = Control.MOUSE_FILTER_PASS
+	city_emblem.tooltip_text = main.player_name
 	var people := image("inhabitants.png", Vector2(180, 4), city)
 	people.mouse_filter = Control.MOUSE_FILTER_PASS
 	people.tooltip_text = "Inhabitants"
@@ -337,7 +351,7 @@ func _build_city() -> void:
 	city_name.tooltip_text = "Click to change the name of your settlement"
 	city_name.gui_input.connect(func(ev: InputEvent):
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT \
-				and city_settlement != null:
+				and city_settlement != null and city_settlement.owner == main.sim.LOCAL:
 			main.rename(city_settlement))
 	city.add_child(city_name)
 	city_people = label("", "LinLibertineI", 15)

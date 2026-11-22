@@ -96,8 +96,9 @@ func _draw() -> void:
 		var m := world_to_minimap(Vector2(ship.cell))
 		_draw_icon("minimap_ship", m)
 		# the owner's flag over the ship
+		var flag: Color = main.owner_color(str(ship.get("owner", "player")))
 		for row in [[-5, -5], [-6, -6], [-4, -4]]:
-			draw_line(m + Vector2(row[0], row[1]), m + Vector2(0, row[1]), own)
+			draw_line(m + Vector2(row[0], row[1]), m + Vector2(0, row[1]), flag)
 		draw_line(m + Vector2(-6, -7), m + Vector2(0, -7), Color.BLACK)
 		draw_line(m + Vector2(-4, -3), m + Vector2(0, -4), Color.BLACK)
 		draw_line(m + Vector2(-6, -7), m + Vector2(-4, -3), Color.BLACK)

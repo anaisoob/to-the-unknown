@@ -85,6 +85,8 @@ var range_cells := {}    # Vector2i -> true
 var range_tinted := []   # sprites of the objects in that range
 var status_layer: Node2D
 var grid_layer: Node2D
+var islands: Array = []    # island index -> its tiles (sim.island_of the other way)
+var ais: Array = []        # the AI players (scripts/ai/aiplayer.gd)
 var translucent: Array = []  # TRANSLUCENCY: the buildings made translucent (T again undoes it)
 var _status_timer := 0.0
 var tex_cache := {}       # atlas region -> AtlasTexture, made once
@@ -204,7 +206,7 @@ func _ready() -> void:
 	await _stage("world_load_map")
 	_add_ground()
 	_find_sea()
-	var islands: Array = deposits.find_islands()  # a settlement per island
+	islands = deposits.find_islands()  # island index -> its tiles
 	for i in islands.size():
 		for c in islands[i]:
 			sim.island_of[c] = i
@@ -306,6 +308,7 @@ func _ready() -> void:
 	else:
 		# UH World.init_new_world: the player starts with a ship carrying the start goods
 		var ship: Dictionary = sim.add_ship(ships.ship_start(int(args.get("seed", "1"))), world.start.ship)
+		_add_ai_players(int(args.get("ai", "0")), int(args.get("seed", "1")))
 		camera.position = to_screen(Vector2(ship.cell))
 		ui.add_toolbar()
 		ui.select(ship)
@@ -535,25 +538,34 @@ func data_of(o: Dictionary) -> Dictionary:
 
 ## check_costs = false: only the placement rules (Buildable.check_build; UH checks the
 ## resources separately and colours a fitting preview red when they are missing).
-func can_build(kind: String, origin: Vector2i, rot := 45, check_costs := true) -> bool:
+## owner: who builds (the local player, or an AI player); ship: the ship a warehouse is
+## built from (null: that player's ship near enough).
+## need_ship false: a warehouse's spot only (FoundSettlement.find_warehouse_location: no
+## ship near yet, its goods not counted).
+func can_build(kind: String, origin: Vector2i, rot := 45, check_costs := true, owner := "player", ship = null,
+		need_ship := true) -> bool:
 	var d: Dictionary = world.buildings[kind]
-	if d.from_ship and quick and sim.warehouse() == null:
+	if d.from_ship and quick and owner == sim.LOCAL and sim.warehouse() == null:
 		return _quick_warehouse_ok(origin)
 	var st = sim.settlement_at(origin)  # where it is built: the goods come from there
 	if d.from_ship:
 		# UH BuildableSingleFromShip: near the ship, ocean within 3 tiles, no settlement on
 		# its tiles and none of the player's on the island yet (ISLAND_ALREADY_SETTLED)
-		var ship = ships.building_ship(origin, _size(kind, rot))
-		if ship == null or (check_costs and not sim.ship_can_afford(ship, d.costs)):
-			return false
-		if sim.settlement_on(sim.island_of.get(origin, -1)) != null:
+		if need_ship:
+			if ship == null:
+				ship = ships.building_ship(origin, _size(kind, rot), owner)
+			elif sim.ship_distance(ship, origin, _size(kind, rot)) > float(world.ship_build_distance):
+				return false
+			if ship == null or (check_costs and not sim.ship_can_afford(ship, d.costs)):
+				return false
+		if sim.settlement_on(sim.island_of.get(origin, -1), owner) != null:
 			return false
 		for cell in _footprint(kind, origin, rot):
 			if sim.settlement_at(cell) != null:
 				return false
 		if not ships.ocean_near(origin, _size(kind, rot)):
 			return false
-	elif st == null or (check_costs and not sim.can_afford(d.costs, 1, st)):
+	elif st == null or st.owner != owner or (check_costs and not sim.can_afford(d.costs, 1, st)):
 		return false
 	if d.get("ocean", false) and not ships.ocean_near(origin, _size(kind, rot)):
 		return false  # BuildableSingleOnOcean: the open sea within 3 tiles
@@ -772,7 +784,8 @@ func _remove_object(o: Dictionary) -> void:
 
 
 ## A building; trees and ambient objects under it go away, as in UH.
-func _place(kind: String, origin: Vector2i, rot := 45, set := "") -> void:
+## owner: whose building (a warehouse founds that player's settlement).
+func _place(kind: String, origin: Vector2i, rot := 45, set := "", owner := "player") -> void:
 	var taken := {}  # a mine takes over the deposit's goods (Mine.get_prebuild_data)
 	for cell in _footprint(kind, origin, rot):
 		if occupied.has(cell):
@@ -780,6 +793,8 @@ func _place(kind: String, origin: Vector2i, rot := 45, set := "") -> void:
 				taken = occupied[cell].inv.duplicate()
 			_remove_object(occupied[cell])
 	var o := _add_object(kind, set, origin, rot)
+	if owner != sim.LOCAL:
+		o.owner = owner
 	sim.add_building(o, false, taken)
 	start_sounds(o)
 	area_layer.queue_redraw()
@@ -1168,6 +1183,7 @@ func _new_game_options(args: Dictionary) -> void:
 	for e in [["trader", "notrader"], ["pirates", "nopirate"], ["disasters", "nodisasters"]]:
 		if not g[e[0]]:
 			args[e[1]] = ""
+	args.ai = str(g.get("ai_players", 0))
 
 
 func _use_map(args: Dictionary) -> void:
@@ -1614,11 +1630,13 @@ func _update_hover_settlement() -> void:
 		hover_settlement = st
 		ui.hud.on_hover_settlement(st)  # CityInfo
 		hud_dirty = true
-	if st != null and not is_same(st, last_settlement):
-		last_settlement = st
+	# LastActivePlayerSettlementManager: only the local player's settlements count
+	var own = st if st != null and st.owner == sim.LOCAL else null
+	if own != null and not is_same(own, last_settlement):
+		last_settlement = own
 		hud_dirty = true
-	if hovered_was_none != (st == null):
-		hovered_was_none = st == null
+	if hovered_was_none != (own == null):
+		hovered_was_none = own == null
 		hud_dirty = true
 
 
@@ -1652,6 +1670,33 @@ func _use_player(args: Dictionary) -> void:
 			player_color_id = int(args.color)
 	var c = player_color()
 	world.player_color = c.rgb
+
+
+## StartGameOptions._get_player_list + World.init_new_world: each AI player with an unused
+## default colour (not black) and a name of the ainames table, and a ship with the start
+## goods at a random spot of the sea.
+func _add_ai_players(count: int, seed: int) -> void:
+	var name_rng := RandomNumberGenerator.new()
+	name_rng.seed = seed + 71
+	var used_names := [player_name]
+	var used_colors := [player_color_id]
+	for i in count:
+		var color := 14  # black, if no colour is left
+		for c in world.get("player_colors", []):
+			if c.name != "black" and not int(c.id) in used_colors:
+				color = int(c.id)
+				break
+		used_colors.append(color)
+		var free: Array = world.get("ai_names", []).filter(func(n): return not n in used_names)
+		var name: String = free[name_rng.randi_range(0, free.size() - 1)] if not free.is_empty() else "AI%d" % (i + 1)
+		used_names.append(name)
+		var p: Dictionary = sim.add_player("ai%d" % (i + 1), name, color, true)
+		p.gold = int(world.start.gold)
+		sim.add_ship(ships.ship_start(seed * 31 + i + 7), world.start.ship, -1, {}, "HUKER_SHIP", "", p.id)
+		var ai = preload("res://scripts/ai/aiplayer.gd").new(self, p, seed * 97 + i)
+		ais.append(ai)
+	for i in ais.size():
+		ais[i].start(i, ais.size())
 
 
 ## The simulation's local player carries the name and colour too (statistics, saves).
