@@ -711,6 +711,12 @@ func report(seconds: int) -> void:
 	print("after ", seconds, " s: ", summary())
 	if not main.ais.is_empty():
 		print("ai: ", ai_summary())
+		for ai in main.ais:  # what the AI's ticks cost: calls, average and longest in ms
+			var keys: Array = ai.profile.keys()
+			keys.sort_custom(func(a, b): return ai.profile[a][1] > ai.profile[b][1])
+			for k in keys:
+				var e: Array = ai.profile[k]
+				print("aiprof %-34s calls %5d avg %7.2f ms max %7.2f ms" % [k, e[0], e[1] / 1000.0 / e[0], e[2] / 1000.0])
 
 
 func _kind_counts(st: Dictionary) -> Dictionary:

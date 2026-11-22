@@ -162,9 +162,9 @@ var _coast_cache = null
 
 
 ## _get_coastline: the island's coast tiles that coastal buildings could use (nothing that
-## cannot be built upon, not another player's settlement). Cached per AI tick.
+## cannot be built upon, not another player's settlement). Cached until buildings change.
 func coast_cells() -> Dictionary:
-	if _coast_cache != null and _coast_cache[0] == ai.sim.tick:
+	if _coast_cache != null and _coast_cache[0] == ai.sim.change_id:
 		return _coast_cache[1]
 	var out := {}
 	var main = ai.main
@@ -178,7 +178,7 @@ func coast_cells() -> Dictionary:
 		if st != null and st.owner != ai.player.id:
 			continue
 		out[c] = true
-	_coast_cache = [ai.sim.tick, out]
+	_coast_cache = [ai.sim.change_id, out]
 	return out
 
 

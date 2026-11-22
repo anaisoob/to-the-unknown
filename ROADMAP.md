@@ -62,10 +62,12 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
 - [port] Navy and combat: NavyPlanner, fleets, CombatManager, coastal towers.
 - [port] AI buildings do not change their look on the AI's tier-ups (the look change on
   a tier-up is the local player's only); buildings have no owner colour (only ships).
-- [port] Speed: an hour of one AI player takes the port ~5x as long to compute as the
-  fork (2026-11-22: ~320 s vs 80 s headless, map seed 6). The village and collector
-  checks are recomputed often; caches like the fork's (buildability caches, the
-  collector area per plan change) are the likely fix. Check at game speed 20x.
+- [port] Speed (2026-11-22): an AI tick (every 2 s at normal speed) took 65 ms on
+  average and up to 1 s while building - the stutter every two seconds the user saw.
+  Now 13 ms on average, at most ~180 ms when it builds, with caches like the fork's
+  (spots, free tiles, collector area, farm options, path nodes, island values, kept
+  until buildings, roads or the plan change). The first AI tick still takes ~0.4 s
+  (every island is valued once). Further: a spread of the work over several frames.
 
 ## Economy and tiers
 

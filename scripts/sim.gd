@@ -153,7 +153,8 @@ var routes                 # traderoute.gd: the ships' trade routes
 var name_rng := RandomNumberGenerator.new()  # ship names (own stream)
 var _storage_list = null   # _storages(), rebuilt after buildings change
 var _provided_cache := {}  # kind -> provided(), see there
-var path_cache := {}       # "moves from-id to-id" -> path, cleared by paths_changed()
+var path_cache := {}
+var change_id := 0         # counts every change of buildings, objects and roads (AI caches)       # "moves from-id to-id" -> path, cleared by paths_changed()
 var names_used: Array = []
 var city_rng := RandomNumberGenerator.new()  # its own stream (ship names stay as they were)
 
@@ -1211,6 +1212,7 @@ func _remember_step(u: Dictionary, path: Array, i: int, run_in: int) -> void:
 ## Something that walking depends on changed (trails, buildings, objects): the stored
 ## paths may be wrong now.
 func paths_changed() -> void:
+	change_id += 1  # the AI's caches of spots and areas start again
 	path_cache.clear()
 	_storage_list = null  # called whenever buildings come or go
 

@@ -86,11 +86,24 @@ func sim_ship(id):
 	return null
 
 
+var profile := {}  # UH_AI_PROFILE: section -> [calls, total usec, max usec]
+
+
+func _measure(section: String, started: int) -> void:
+	var t := Time.get_ticks_usec() - started
+	var e: Array = profile.get(section, [0, 0, 0])
+	profile[section] = [e[0] + 1, e[1] + t, maxi(e[2], t)]
+
+
 func tick() -> void:
 	sim.add_call(tick, TICK_INTERVAL)
+	var t0 := Time.get_ticks_usec()
 	refresh_ships()
+	var tf := Time.get_ticks_usec()
 	settlement_founder_tick()
+	_measure("settlement founder", tf)
 	handle_settlements()
+	_measure("tick", t0)
 
 
 ## handle_settlements: every settlement's goals by priority; the first that builds
@@ -98,8 +111,11 @@ func tick() -> void:
 ## its settlement's other goals.
 func handle_settlements() -> void:
 	var goals := []
+	var t0 := Time.get_ticks_usec()
 	for sm in settlement_managers:
 		sm.tick(goals)
+	_measure("goals update", t0)
+	t0 = Time.get_ticks_usec()
 	# sort(reverse=True) by (priority, sequence number)
 	goals.sort_custom(func(a, b): return a[0] > b[0] or (a[0] == b[0] and a[1] > b[1]))
 	var blocked := {}
@@ -107,7 +123,9 @@ func handle_settlements() -> void:
 		var sm = g[2]
 		if blocked.has(sm):
 			continue
+		var tg := Time.get_ticks_usec()
 		var result: String = sm.execute_goal(g[3])
+		_measure("execute " + str(g[3]), tg)
 		if result == "skip":
 			continue
 		if result == "block_settlement":
@@ -115,10 +133,15 @@ func handle_settlements() -> void:
 			sm.need_materials = true
 			continue
 		break
+	_measure("goal execute", t0)
+	t0 = Time.get_ticks_usec()
 	for sm in settlement_managers:  # _end_general_tick: the trade slots
 		sm.resource_manager.manager_buysell()
+	_measure("buysell", t0)
+	var tt := Time.get_ticks_usec()
 	for sm in settlement_managers:  # refresh taxes and upgrade permissions
 		sm.refresh_taxes_and_upgrade_permissions()
+	_measure("taxes", tt)
 
 
 # --- SettlementFounder -------------------------------------------------------------------
@@ -140,8 +163,31 @@ static func rect_distance(a: Rect2i, b: Rect2i) -> float:
 	return sqrt(dx * dx + dy * dy)
 
 
-## _evaluate_island: [flat land not settled, utility value].
+var _deposits = null
+var _island_values := {}  # island -> [sim.change_id, value] (__island_value_cache)
+
+
+## _evaluate_island: [flat land not settled, utility value]; kept while nothing changes.
 func evaluate_island(i: int) -> Array:
+	# the value changes with the settlements and their land (island.last_change_id)
+	var land := 0
+	for st in sim.settlements:
+		if int(st.island) == i:
+			land += st.area.size()
+	var key := [sim.settlements.size(), land, _own_warehouses()]
+	var cached = _island_values.get(i)
+	if cached != null and cached[0] == key:
+		return cached[1]
+	var value := _evaluate_island(i)
+	_island_values[i] = [key, value]
+	return value
+
+
+func _own_warehouses() -> int:
+	return sim.warehouses(player.id).size()
+
+
+func _evaluate_island(i: int) -> Array:
 	var flat := 0
 	var settled := {}
 	for c in main.islands[i]:
@@ -152,8 +198,10 @@ func evaluate_island(i: int) -> Array:
 			else:
 				settled[st.id] = st
 	var resources := {}
-	for o in main.objects:
-		if o.kind in ["claydeposit", "mountain", "stonedeposit"] and int(sim.island_of.get(o.origin, -1)) == i \
+	if _deposits == null:  # the map's deposits (a pit or mine built on one removes it)
+		_deposits = main.objects.filter(func(o): return o.kind in ["claydeposit", "mountain", "stonedeposit"])
+	for o in _deposits:
+		if not o.get("removed", false) and int(sim.island_of.get(o.origin, -1)) == i \
 				and sim.settlement_at(o.origin) == null:
 			for r in o.get("inv", {}):
 				resources[r] = int(resources.get(r, 0)) + int(o.inv[r])

@@ -8,6 +8,7 @@ const Geom := preload("res://scripts/ai/geom.gd")
 
 var sm
 var plan := {}  # Vector2i -> purpose ("none", "reserved", "warehouse", "storage", ...)
+var version := 0  # counts the plan's changes (the AI's caches)
 var last_collector_improvement_storage := 0
 var last_collector_improvement_road := 0
 
@@ -73,6 +74,7 @@ func extend_settlement_with_storage(target: Rect2i) -> String:
 	for c in Geom.cells(Rect2i(best, size)):
 		plan[c] = "reserved"
 	plan[best] = "storage"
+	version += 1
 	return "ok"
 
 
@@ -98,16 +100,24 @@ func is_free(c: Vector2i) -> bool:
 
 
 func register(cells: Array, purpose: String) -> void:
+	version += 1
 	for c in cells:
 		if plan.has(c) or purpose == "road":
 			plan[c] = purpose
 
 
 ## collector_buildings: the warehouse and storage tents of the settlement.
+var _collectors = null  # [sim.change_id, buildings]
+
+
 func collector_buildings() -> Array:
-	var st: Dictionary = sm.settlement
 	var sim = sm.ai.sim
-	return sim.buildings.filter(func(b): return b.kind in ["warehouse", "storagetent"] and is_same(sim.settlement_of(b), st))
+	if _collectors != null and _collectors[0] == sim.change_id:
+		return _collectors[1]
+	var st: Dictionary = sm.settlement
+	var list: Array = sim.buildings.filter(func(b): return b.kind in ["warehouse", "storagetent"] and is_same(sim.settlement_of(b), st))
+	_collectors = [sim.change_id, list]
+	return list
 
 
 ## SimpleCollectorAreaCache: within the reach of a collector building.
@@ -150,7 +160,18 @@ func _possible_road_cells(r: Rect2i, blocked: Rect2i) -> Array:
 
 ## get_path_nodes: the tiles a road may use and what they cost (dearer near roads that
 ## are not reached and near the boundary of the production area).
+var _path_nodes = null  # [sim.change_id, version, nodes]
+
+
 func path_nodes() -> Dictionary:
+	if _path_nodes != null and _path_nodes[0] == sm.ai.sim.change_id and _path_nodes[1] == version:
+		return _path_nodes[2]
+	var nodes := _make_path_nodes()
+	_path_nodes = [sm.ai.sim.change_id, version, nodes]
+	return nodes
+
+
+func _make_path_nodes() -> Dictionary:
 	var coast: Dictionary = sm.land_manager.coast_cells()
 	var nodes := {}
 	var to_road := {}
@@ -336,6 +357,7 @@ static func _pop(heap: Array) -> Array:
 
 ## build_road: the whole path checked first, then the new tiles built and planned as road.
 func build_road(path: Array) -> bool:
+	version += 1
 	for c in path:
 		if not _road_tile_available(c):
 			return false

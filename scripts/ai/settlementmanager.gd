@@ -110,7 +110,7 @@ func _manual_upgrade(level: int, limit: int) -> bool:
 
 
 func count_buildings(kind: String) -> int:
-	return ai.sim.buildings.filter(func(b): return b.kind == kind and is_same(ai.sim.settlement_of(b), settlement)).size()
+	return production.own_buildings(kind).size()  # kept per tick
 
 
 ## Entities.buildings[...].have_resources: the settlement's goods and the owner's gold.
@@ -180,7 +180,9 @@ func execute_goal(name: String) -> String:
 
 func tick(goals: Array) -> void:
 	need_materials = false
+	var t0 := Time.get_ticks_usec()
 	production.manage_production()  # _start_general_tick
+	ai._measure("manage production", t0)
 	add_goals(goals)
 
 

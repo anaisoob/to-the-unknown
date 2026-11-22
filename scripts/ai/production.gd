@@ -66,6 +66,32 @@ const MOVES := [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(0, 1), Vector2i(1, 0)
 
 var sm
 var chains
+var _cache := {}       # results that only change with the island (sim.change_id) or the plan
+var _cache_key = null
+var _tick_cache := {}  # results of this tick
+var _tick_key = null
+
+
+## A result kept until buildings, roads or the production plan change.
+func _cached(name: String, f: Callable):
+	var key := [sm.ai.sim.change_id, sm.production_builder.version]
+	if key != _cache_key:
+		_cache = {}
+		_cache_key = key
+	if not _cache.has(name):
+		_cache[name] = f.call()
+	return _cache[name]
+
+
+## A result kept for this tick while nothing is built or torn down.
+func _per_tick(name: String, f: Callable):
+	var key := [sm.ai.sim.tick, sm.ai.sim.change_id]
+	if key != _tick_key:
+		_tick_cache = {}
+		_tick_key = key
+	if not _tick_cache.has(name):
+		_tick_cache[name] = f.call()
+	return _tick_cache[name]
 var _problems: Array = []  # ImproveCollectorCoverageGoal: the buildings found in update
 
 
@@ -96,11 +122,19 @@ func expected_production(kind: String, res: String) -> float:
 
 
 func own_buildings(kind: String) -> Array:
+	return _per_tick("own " + kind, func(): return _own_buildings(kind))
+
+
+func _own_buildings(kind: String) -> Array:
 	return sm.ai.sim.buildings.filter(func(b): return b.kind == kind and is_same(sm.ai.sim.settlement_of(b), sm.settlement))
 
 
 ## get_resource_production_requirement: boards a dummy amount, food what the tents eat.
 func requirement(res: String) -> float:
+	return _per_tick("req " + res, func(): return _requirement(res))
+
+
+func _requirement(res: String) -> float:
 	if res == BOARDS:
 		return DUMMY_BOARDS_REQUIREMENT
 	if res == BRICKS:  # a dummy amount once there are pioneers
@@ -134,6 +168,7 @@ func add_goals(goals: Array, tents: int) -> void:
 			FOOD_GOAL, TEXTILE_GOAL]:
 		if int(sm.ai.player.settler_level) < int(g[3]) or int(g[2]) > tents:
 			continue
+		var t0 := Time.get_ticks_usec()
 		var active := false
 		match g[0]:
 			"BoardsGoal":
@@ -154,6 +189,7 @@ func add_goals(goals: Array, tents: int) -> void:
 				if sm.production_builder.last_collector_improvement_road + COLLECTOR_IMPROVEMENT_ROAD_EXPIRES <= sm.ai.sim.tick:
 					_problems = problematic_buildings()
 					active = not _problems.is_empty()
+		sm.ai._measure("update " + str(g[0]), t0)
 		if active:
 			goals.append([int(g[1]), goals.size(), sm, str(g[0])])
 
@@ -378,20 +414,79 @@ func _execute(kind: String, option: Array) -> String:
 ## _get_buildability_intersection: free in the production plan (or the coast), in the
 ## settlement, buildable; with a collector connection also in a collector's reach.
 func _spots(kind: String, need_collector := true) -> Array:
+	return _cached("spots %s %s" % [kind, need_collector], func(): return _find_spots(kind, need_collector))
+
+
+
+
+## The tiles of the production plan by what may be built there (once per change):
+## "plain": free in the plan, own settlement, flat land; "land": also no road and nothing
+## that cannot be built upon (what the build rules ask of an ordinary building);
+## "coast": free coast tiles of the settlement.
+func free_tiles() -> Dictionary:
+	return _cached("free tiles", _free_tiles)
+
+
+func _free_tiles() -> Dictionary:
+	var pb = sm.production_builder
+	var main = sm.ai.main
+	var coast: Dictionary = sm.land_manager.coast_cells()
+	var plain := {}
+	var land := {}
+	var shore := {}
+	for c in pb.plan:
+		if not sm.in_settlement(c):
+			continue
+		if coast.has(c):
+			if not main.roads.has(c):
+				shore[c] = true
+			continue
+		if pb.plan[c] != "none" or not main._land(c):
+			continue
+		plain[c] = true
+		var o = main.occupied.get(c)
+		if not main.roads.has(c) and (o == null or main._buildable_upon(o)):
+			land[c] = true
+	return {"plain": plain, "land": land, "coast": shore}
+
+
+## Free plan tiles in the settlement that are neither flat land nor coast (none on most
+## islands; kept so the full rules see the same origins as before).
+func _free_other(free: Dictionary) -> Array:
+	var pb = sm.production_builder
+	var out := []
+	for c in pb.plan:
+		if pb.is_free(c) and sm.in_settlement(c) and not free.plain.has(c) and not free.coast.has(c):
+			out.append(c)
+	return out
+
+
+func _find_spots(kind: String, need_collector: bool) -> Array:
 	var pb = sm.production_builder
 	var size := size_of(kind)
+	var d := data(kind)
+	# an ordinary building: every tile free flat land; coastal, ocean and mine buildings
+	# keep the full build rules
+	var simple: bool = not d.get("coast", false) and not d.get("ocean", false) and d.get("mine_for") == null
+	var free := free_tiles()
 	var out := []
-	var keys: Array = pb.plan.keys()
+	# the origin must be free itself: simple buildings need flat free land there, the others
+	# a free plan tile (flat or coast)
+	var keys: Array = free.land.keys() if simple else free.plain.keys() + free.coast.keys() + _free_other(free)
 	keys.sort()
 	for c in keys:
 		if not pb.is_free(c):
 			continue
 		var ok := true
 		for c2 in Geom.cells(Rect2i(c, size)):
-			if not pb.is_free(c2) or not sm.in_settlement(c2):
+			if simple:
+				if not free.land.has(c2):
+					ok = false
+					break
+			elif not pb.is_free(c2) or not sm.in_settlement(c2):
 				ok = false
 				break
-		if not ok or not sm.ai.main.can_build(kind, c, 45, false, sm.ai.player.id):
+		if not ok or (not simple and not sm.ai.main.can_build(kind, c, 45, false, sm.ai.player.id)):
 			continue
 		if need_collector and not pb.in_collector_reach(Rect2i(c, size)):
 			continue
@@ -432,7 +527,20 @@ static func outline_of(cells: Array) -> Array:
 
 ## Rect.get_radius_coordinates: the tiles within the radius of the rectangle (not itself
 ## unless include_self).
+static var _radius_offsets := {}  # [size, radius, include_self] -> offsets from the origin
+
+
 static func radius_cells(r: Rect2i, radius: int, include_self := false) -> Array:
+	var key := [r.size, radius, include_self]
+	if not _radius_offsets.has(key):
+		_radius_offsets[key] = _radius_cells(Rect2i(Vector2i.ZERO, r.size), radius, include_self)
+	var out := []
+	for o in _radius_offsets[key]:
+		out.append(r.position + o)
+	return out
+
+
+static func _radius_cells(r: Rect2i, radius: int, include_self: bool) -> Array:
 	var out := []
 	for x in range(r.position.x - radius, r.end.x + radius):
 		for y in range(r.position.y - radius, r.end.y + radius):
@@ -464,9 +572,18 @@ func _lumberjack_options() -> Array:
 		area = mini(area, LJ_MAX_FOREST_VALUE)
 		if area < LJ_MIN_FOREST_VALUE:
 			continue
-		var outline := outline_of(radius_cells(r, radius, true))
-		options.append([area + alignment(outline) * LJ_ALIGNMENT_IMPORTANCE, c, true])
+		options.append([area + alignment(_outline_at(c, size, radius)) * LJ_ALIGNMENT_IMPORTANCE, c, true])
 	return options
+
+
+static var _outlines := {}  # [size, radius] -> the outline of the reach, from the origin
+
+
+func _outline_at(c: Vector2i, size: Vector2i, radius: int) -> Array:
+	var key := [size, radius]
+	if not _outlines.has(key):
+		_outlines[key] = outline_of(radius_cells(Rect2i(Vector2i.ZERO, size), radius, true))
+	return _outlines[key].map(func(o): return c + o)
 
 
 ## LumberjackEvaluator.execute: the free tiles in its reach become forest - the trees
@@ -493,10 +610,19 @@ func _plant_forest(origin: Vector2i) -> void:
 # --- FisherEvaluator ---------------------------------------------------------------------
 
 func fish_near(c: Vector2i) -> Array:
+	return _cached("fish %s" % c, func(): return _fish_near(c))
+
+
+var _fish_deposits = null  # the map's fish (they never move)
+
+
+func _fish_near(c: Vector2i) -> Array:
 	var radius := int(data("fisherman").radius)
+	if _fish_deposits == null:
+		_fish_deposits = sm.ai.main.objects.filter(func(o): return o.kind == "fishdeposit")
 	var out := []
-	for o in sm.ai.main.objects:
-		if o.kind == "fishdeposit" and Geom.distance_rect_rect_sq(Rect2i(c, size_of("fisherman")),
+	for o in _fish_deposits:
+		if Geom.distance_rect_rect_sq(Rect2i(c, size_of("fisherman")),
 				Rect2i(o.origin, Vector2i(int(o.get("w", 1)), int(o.get("h", 1))))) <= radius * radius:
 			out.append(o)
 	return out
@@ -574,6 +700,10 @@ const ROAD_CONFIGS := [Vector2i(0, -1), Vector2i(0, 3), Vector2i(-1, 0), Vector2
 
 ## _refresh_unused_fields: the planned spots of that field kind still free of buildings.
 func unused_fields(kind: String) -> Array:
+	return _cached("unused " + kind, func(): return _unused_fields(kind))
+
+
+func _unused_fields(kind: String) -> Array:
 	var pb = sm.production_builder
 	var main = sm.ai.main
 	var out := []
@@ -599,14 +729,18 @@ func unused_fields(kind: String) -> Array:
 
 ## FarmOptionCache: 3x3 field spots, farm spots (also in a collector's reach), road spots.
 func _farm_cache() -> Dictionary:
+	return _cached("farm", _make_farm_cache)
+
+
+func _make_farm_cache() -> Dictionary:
 	var pb = sm.production_builder
 	var field_spots := {}
 	var keys: Array = pb.plan.keys()
+	var plain: Dictionary = free_tiles().plain
 	for c in keys:
 		var ok := true
 		for d in FIELD_POS:
-			var t: Vector2i = c + d
-			if pb.plan.get(t, "") != "none" or not sm.in_settlement(t) or not sm.ai.main._land(t):
+			if not plain.has(c + d):
 				ok = false
 				break
 		if ok:
@@ -615,10 +749,7 @@ func _farm_cache() -> Dictionary:
 	for c in field_spots:
 		if pb.in_collector_reach(Rect2i(c, Vector2i(3, 3))):
 			farm_spots[c] = true
-	var road_spots := {}
-	for c in keys:
-		if pb.plan[c] == "none" and sm.in_settlement(c) and sm.ai.main._land(c):
-			road_spots[c] = true
+	var road_spots := plain.duplicate()
 	for c in sm.land_manager.roads:
 		road_spots[c] = true
 	var raw := _farm_raw_options(farm_spots, field_spots, road_spots)
@@ -822,6 +953,7 @@ func _execute_farm_option(e: Array, field_kind: String) -> String:
 		return "ok"
 	var farm: Vector2i = e[2][0]
 	var plan: Dictionary = e[2][1]
+	pb.version += 1
 	var old := {}
 	for c in plan:
 		if plan[c] != "road":
@@ -829,6 +961,7 @@ func _execute_farm_option(e: Array, field_kind: String) -> String:
 			pb.plan[c] = plan[c]
 	var path = pb.road_to(Rect2i(farm, size_of("farm")))
 	var undo := func():
+		pb.version += 1
 		for c in old:
 			if old[c] == null:
 				pb.plan.erase(c)
@@ -850,6 +983,7 @@ func _execute_farm_option(e: Array, field_kind: String) -> String:
 	for c in plan:
 		if plan[c] == "road":
 			pb.plan[c] = "road"
+	pb.version += 1
 	return "ok"
 
 
@@ -871,13 +1005,14 @@ func build_field(kind: String) -> String:
 func _weaver_options() -> Array:
 	var options := []
 	var radius := float(data("weaver").radius)
+	var wool_farms: Array = own_buildings("farm").filter(_farm_has_pasture)
 	for c in _spots("weaver"):
 		var r := Rect2i(c, size_of("weaver"))
 		var to_farm = null
-		for f in own_buildings("farm"):
+		for f in wool_farms:
 			var fr := Rect2i(f.origin, sm.ai.sim.size_of(f))
 			var d := Geom.distance_rect_rect(r, fr)
-			if d <= radius and _farm_has_pasture(f):
+			if d <= radius:
 				to_farm = d if to_farm == null or d < to_farm else to_farm
 		var to_collector = _distance_to_nearest_collector(r, true, "weaver")
 		if to_collector == null:
@@ -951,6 +1086,10 @@ func best_fisher_extra_level() -> float:
 
 ## The settlement's production buildings (not houses, fields, trees, deposits, storages).
 func production_buildings() -> Array:
+	return _cached("production buildings", _production_buildings)
+
+
+func _production_buildings() -> Array:
 	var out := []
 	for b in sm.ai.sim.buildings:
 		if b.kind in ["tent", "tree", "warehouse", "storagetent", "mainsquare"] or not b.has("lines"):
@@ -1009,6 +1148,10 @@ const STATISTICAL_WINDOW := 1000
 ## get_collector_area: the free tiles a collector of the warehouse or a storage tent can
 ## walk to within its reach (over roads and free tiles).
 func collector_area() -> Dictionary:
+	return _cached("collector area", _collector_area)
+
+
+func _collector_area() -> Dictionary:
 	var pb = sm.production_builder
 	var coast: Dictionary = sm.land_manager.coast_cells()
 	var area := {}
@@ -1040,6 +1183,10 @@ func collector_area() -> Dictionary:
 ## count_available_squares: free size x size squares (up to max_num) and those of them
 ## that collectors reach.
 func count_available_squares(size: int, max_num: int) -> Array:
+	return _cached("squares %d %d" % [size, max_num], func(): return _count_available_squares(size, max_num))
+
+
+func _count_available_squares(size: int, max_num: int) -> Array:
 	var pb = sm.production_builder
 	var area := collector_area()
 	var available := 0
