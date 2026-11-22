@@ -1,9 +1,9 @@
 extends RefCounted
 ## The selection's tabs as in the fork (horizons/gui/tabs, content/gui/xml/ingame/tabwidget):
 ## each building lists its tab classes in its yaml (SelectableComponent tabs). Ported so far:
-## ProductionOverviewTab (also Lumberjack/SmallProduction), GenericOverviewTab, InventoryTab,
-## AccountTab / MainSquareOverviewTab. Other tabs still show the older single panel
-## (ui.info_panel) under the building overview icon.
+## every tab of the buildings the port has (production, generic, inventory, account, main
+## square and tiers, settler, ships, trade, buy/sell, signal fire, boat builder, tower,
+## resource deposit). Buildings without tabs in the fork are not selectable (main.selectable).
 
 const Main := preload("res://scripts/main.gd")
 const ICON_HEIGHT := 53            # ImageFillStatusButton CELL_SIZE[1] + PADDING
@@ -14,7 +14,8 @@ const TIER_TABS := ["MainSquareSailorsTab", "MainSquarePioneersTab", "MainSquare
 const PORTED := PRODUCTION + ["GenericOverviewTab", "InventoryTab", "AccountTab", "MainSquareOverviewTab",
 	"SettlerOverviewTab", "TradeShipOverviewTab", "TradeTab", "BuySellTab", "SignalFireOverviewTab",
 	"BuildRelatedTab", "BoatbuilderTab", "BoatbuilderTradeTab", "BoatbuilderWar2Tab",
-	"BoatbuilderFisherTab", "BoatbuilderWar1Tab", "FightingShipOverviewTab", "EnemyShipOverviewTab", "TowerOverviewTab"] + TIER_TABS
+	"BoatbuilderFisherTab", "BoatbuilderWar1Tab", "FightingShipOverviewTab", "EnemyShipOverviewTab", "TowerOverviewTab",
+	"ResourceDepositOverviewTab"] + TIER_TABS
 # TabInterface.icon_path of the tab classes (icons/tabwidget/...)
 # BoatbuilderSelectTab classes: the ships they offer (only those ported)
 const SHOWCASES := {
@@ -152,6 +153,8 @@ func make(o: Dictionary, name: String) -> Control:
 		_buysell(box)
 	elif name == "SettlerOverviewTab":
 		_settler(o, box)
+	elif name == "ResourceDepositOverviewTab":
+		_deposit(o, box)
 	elif name in TIER_TABS:
 		_tier(TIER_TABS.find(name), box)
 	refresh()
@@ -423,6 +426,34 @@ func _generic(o: Dictionary, box: Control) -> void:
 	name.text = "Name: %s" % main.ui.display_name(o)
 	box.add_child(name)
 	_running_costs_row(o, box, false)
+
+
+# --- ResourceDepositOverviewTab (overview_resourcedeposit.xml) ----------------------------------
+
+## What is left in a clay pit's, stone pit's or mine's deposit; the bars run from 0 to the
+## most a deposit of the kind can hold (get_res_ranges), not from its own start.
+func _deposit(o: Dictionary, box: Control) -> void:
+	headline("Resource deposit", box)
+	for text in ["This is a resource deposit where you can build a mine to dig up resources.",
+			"It contains these resources:"]:
+		var l := Label.new()
+		l.text = text
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(200, 0)
+		box.add_child(l)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 0)
+	box.add_child(row)
+	var ranges: Dictionary = main.world.buildings[o.kind].get("deposit", {})
+	for r in ranges:
+		var cell := Control.new()
+		cell.custom_minimum_size = CELL
+		cell.add_child(icon("images/background/inv_bg.png"))
+		var top := int(ranges[r][1])
+		var fb := fill_button(r, func(): return main.sim.amount(o, r), func(): return top)
+		fb.position = Vector2(4, 4)
+		cell.add_child(fb)
+		row.add_child(cell)
 
 
 # --- InventoryTab (island_inventory.xml) -------------------------------------------------------

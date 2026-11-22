@@ -1307,6 +1307,11 @@ func _finish_road() -> void:
 
 ## around: the screen point that stays where it is (the cursor for the wheel, the middle
 ## of the screen for the zoom buttons, as UH zoom_in/zoom_out without track_cursor).
+## SelectableComponent: only what has tabs in the fork (not fields, trees, ruins, rubble).
+func selectable(o) -> bool:
+	return o != null and not world.buildings.get(o.kind, {}).get("tabs", []).is_empty()
+
+
 ## CursorCenteredZoom: the wheel zooms around the mouse, else around the middle of the view.
 func _zoom_point(mouse: Vector2) -> Vector2:
 	return mouse if Settings.option("CursorCenteredZoom") else get_viewport_rect().size / 2
@@ -1437,7 +1442,7 @@ func _unhandled_input(event: InputEvent) -> void:
 							ui.select(ship)
 						else:
 							var o = occupied.get(_tile_under_mouse())
-							ui.select(o if o != null and o.has("lines") and o.kind not in ["tree", "fishdeposit"] else null)
+							ui.select(o if selectable(o) else null)
 
 					elif build_type == "trail":
 						road_start = _tile_under_mouse()
