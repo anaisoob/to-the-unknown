@@ -72,6 +72,276 @@ func extend_settlement_with_storage(target: Rect2i) -> String:
 	return "ok"
 
 
+# personality/default.py AreaBuilder (the path penalties) and RoadPlanner
+const PATH_ROAD_PENALTY_THRESHOLD := 9
+const PATH_DISTANT_ROAD_PENALTY := 0.5
+const PATH_NEAR_ROAD_CONSTANT_PENALTY := 0.7
+const PATH_NEAR_ROAD_LINEAR_PENALTY := 0.15
+const PATH_UNREACHABLE_ROAD_PENALTY := 0.1
+const PATH_BOUNDARY_PENALTY_THRESHOLD := 10
+const PATH_NEAR_BOUNDARY_CONSTANT_PENALTY := 0.3
+const PATH_NEAR_BOUNDARY_LINEAR_PENALTY := 0.03
+const PATH_UNREACHABLE_BOUNDARY_PENALTY := 0.1
+const TURN_PENALTY := 1.0
+const MOVES := [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(0, 1), Vector2i(1, 0)]
+const MOVES8 := [Vector2i(-1, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, -1), Vector2i(0, 1),
+	Vector2i(1, -1), Vector2i(1, 0), Vector2i(1, 1)]
+
+
+## Free for a new building: nothing planned there, or the coast.
+func is_free(c: Vector2i) -> bool:
+	return plan.get(c, "") == "none" or (plan.has(c) and sm.land_manager.coast_cells().has(c))
+
+
+func register(cells: Array, purpose: String) -> void:
+	for c in cells:
+		if plan.has(c) or purpose == "road":
+			plan[c] = purpose
+
+
+## collector_buildings: the warehouse and storage tents of the settlement.
+func collector_buildings() -> Array:
+	var st: Dictionary = sm.settlement
+	var sim = sm.ai.sim
+	return sim.buildings.filter(func(b): return b.kind in ["warehouse", "storagetent"] and is_same(sim.settlement_of(b), st))
+
+
+## SimpleCollectorAreaCache: within the reach of a collector building.
+func in_collector_reach(r: Rect2i) -> bool:
+	for b in collector_buildings():
+		var radius := int(sm.ai.main.world.buildings[b.kind].radius)
+		if Geom.distance_rect_rect_sq(Rect2i(b.origin, sm.ai.sim.size_of(b)), r) <= radius * radius:
+			return true
+	return false
+
+
+## _road_tile_available: own settlement land a road may lie on.
+func _road_tile_available(c: Vector2i) -> bool:
+	var main = sm.ai.main
+	if not sm.in_settlement(c) or not main._land(c):
+		return false
+	if main.roads.has(c):
+		return true
+	var o = main.occupied.get(c)
+	return o == null or main._buildable_upon(o)
+
+
+## iter_possible_road_coords: the tiles beside the rectangle, outside the blocked one.
+func _possible_road_cells(r: Rect2i, blocked: Rect2i) -> Array:
+	var coast: Dictionary = sm.land_manager.coast_cells()
+	var out := []
+	var seen := {}
+	for c in Geom.cells(r):
+		for m in MOVES:
+			var t: Vector2i = c + m
+			if r.has_point(t) or blocked.has_point(t) or seen.has(t):
+				continue
+			seen[t] = true
+			if coast.has(t) or not _road_tile_available(t):
+				continue
+			if sm.land_manager.roads.has(t) or plan.get(t, "") == "none" or plan.get(t, "") == "road":
+				out.append(t)
+	return out
+
+
+## get_path_nodes: the tiles a road may use and what they cost (dearer near roads that
+## are not reached and near the boundary of the production area).
+func path_nodes() -> Dictionary:
+	var coast: Dictionary = sm.land_manager.coast_cells()
+	var nodes := {}
+	var to_road := {}
+	var to_boundary := {}
+	for c in plan:
+		if coast.has(c) or not _road_tile_available(c):
+			continue
+		if plan[c] == "none":
+			nodes[c] = 1.0
+		elif plan[c] == "road":
+			nodes[c] = 1.0
+			to_road[c] = 0
+		for m in MOVES8:
+			if not sm.land_manager.production.has(c + m):
+				to_boundary[c] = 1
+				break
+	for c in sm.land_manager.village:
+		if sm.land_manager.roads.has(c) and _road_tile_available(c):
+			nodes[c] = 1.0
+			to_road[c] = 0
+			for m in MOVES8:
+				if not sm.land_manager.production.has(c + m):
+					to_boundary[c] = 1
+					break
+	_fill_distance(to_road)
+	_fill_distance(to_boundary)
+	for c in nodes:
+		if to_road.has(c):
+			var d: int = to_road[c]
+			if d > PATH_ROAD_PENALTY_THRESHOLD:
+				nodes[c] += PATH_DISTANT_ROAD_PENALTY
+			elif d > 0:
+				nodes[c] += PATH_NEAR_ROAD_CONSTANT_PENALTY + (PATH_ROAD_PENALTY_THRESHOLD - d + 1) * PATH_NEAR_ROAD_LINEAR_PENALTY
+		else:
+			nodes[c] += PATH_UNREACHABLE_ROAD_PENALTY
+		if to_boundary.has(c):
+			var d: int = to_boundary[c]
+			if 1 < d and d <= PATH_BOUNDARY_PENALTY_THRESHOLD:
+				nodes[c] += PATH_NEAR_BOUNDARY_CONSTANT_PENALTY + (PATH_BOUNDARY_PENALTY_THRESHOLD - d + 1) * PATH_NEAR_BOUNDARY_LINEAR_PENALTY
+		else:
+			nodes[c] += PATH_UNREACHABLE_BOUNDARY_PENALTY
+	return nodes
+
+
+## __fill_distance over the island's walkable tiles (island.path_nodes).
+func _fill_distance(distance: Dictionary) -> void:
+	var main = sm.ai.main
+	var queue := []
+	for c in distance:
+		queue.append(c)
+	var i := 0
+	while i < queue.size():
+		var c: Vector2i = queue[i]
+		i += 1
+		for m in MOVES:
+			var t: Vector2i = c + m
+			if not distance.has(t) and main._walkable(t):
+				distance[t] = int(distance[c]) + 1
+				queue.append(t)
+
+
+## _get_road_to_builder: [] if a collector building is next to it, a road from one in
+## reach, or null if there is none.
+func road_to(r: Rect2i):
+	var collector_cells := {}
+	for b in collector_buildings():
+		var br := Rect2i(b.origin, sm.ai.sim.size_of(b))
+		var d := Geom.distance_rect_rect(r, br)
+		if d == 1.0:
+			return []
+		if d > float(sm.ai.main.world.buildings[b.kind].radius):
+			continue
+		for c in _possible_road_cells(br, br):
+			collector_cells[c] = true
+	var targets := {}
+	for c in _possible_road_cells(r, r):
+		targets[c] = true
+	var blocked := {}
+	for c in Geom.cells(r):
+		blocked[c] = true
+	for c in sm.land_manager.coast_cells():
+		blocked[c] = true
+	return road_planner(collector_cells.keys(), targets, Rect2i(r.position - Vector2i.ONE, r.size + Vector2i(2, 2)),
+			path_nodes(), blocked)
+
+
+## RoadPlanner: A* that prefers straight roads (a bend costs TURN_PENALTY); the key is
+## the tile and whether it was reached along x (0) or y (1).
+static func road_planner(sources: Array, targets: Dictionary, beacon: Rect2i, nodes: Dictionary, blocked: Dictionary):
+	var reachable := false
+	for c in targets:
+		if not blocked.has(c) and nodes.has(c):
+			reachable = true
+			break
+	if not reachable:
+		return null
+	var dist := {}  # [x, y, dir] -> [real distance, previous key]
+	var heap := []
+	for c in sources:
+		if blocked.has(c) or not nodes.has(c):
+			continue
+		for dir in 2:
+			var key := [c.x, c.y, dir]
+			var real: float = nodes[c]
+			dist[key] = [real, null]
+			_push(heap, [Geom.distance_rect_tuple(beacon, Vector2(c)), real, key])
+	var final_key = null
+	while not heap.is_empty():
+		var e: Array = _pop(heap)
+		var key: Array = e[2]
+		var so_far: float = e[1]
+		if float(dist[key][0]) < so_far:
+			continue
+		var here := Vector2i(key[0], key[1])
+		if targets.has(here):
+			final_key = key
+			break
+		for i in 4:
+			var t: Vector2i = here + MOVES[i]
+			if not nodes.has(t) or blocked.has(t):
+				continue
+			var reduced := 0 if MOVES[i].x != 0 else 1
+			var next := [t.x, t.y, reduced]
+			var real: float = so_far + float(nodes[t]) + (0.0 if reduced == key[2] else TURN_PENALTY)
+			if not dist.has(next) or float(dist[next][0]) > real:
+				dist[next] = [real, key]
+				_push(heap, [real + Geom.distance_rect_tuple(beacon, Vector2(t)), real, next])
+	if final_key == null:
+		return null
+	var path := []
+	var k = final_key
+	while k != null:
+		path.append(Vector2i(k[0], k[1]))
+		k = dist[k][1]
+	return path
+
+
+## heapq on [expected, real, key] (the keys compare as Python tuples).
+static func _less(a: Array, b: Array) -> bool:
+	if a[0] != b[0]:
+		return a[0] < b[0]
+	if a[1] != b[1]:
+		return a[1] < b[1]
+	return a[2] < b[2]
+
+
+static func _push(heap: Array, item: Array) -> void:
+	heap.append(item)
+	var i := heap.size() - 1
+	while i > 0:
+		var parent := (i - 1) / 2
+		if not _less(heap[i], heap[parent]):
+			break
+		var t = heap[parent]
+		heap[parent] = heap[i]
+		heap[i] = t
+		i = parent
+
+
+static func _pop(heap: Array) -> Array:
+	var top: Array = heap[0]
+	var last: Array = heap.pop_back()
+	if heap.is_empty():
+		return top
+	heap[0] = last
+	var i := 0
+	while true:
+		var l := 2 * i + 1
+		var r := l + 1
+		var s := i
+		if l < heap.size() and _less(heap[l], heap[s]):
+			s = l
+		if r < heap.size() and _less(heap[r], heap[s]):
+			s = r
+		if s == i:
+			break
+		var t = heap[s]
+		heap[s] = heap[i]
+		heap[i] = t
+		i = s
+	return top
+
+
+## build_road: the whole path checked first, then the new tiles built and planned as road.
+func build_road(path: Array) -> bool:
+	for c in path:
+		if not _road_tile_available(c):
+			return false
+	for c in path:
+		if not sm.ai.main.roads.has(c):
+			sm.build_road(c)
+		plan[c] = "road"
+	return true
+
+
 ## Rect.get_surrounding_offsets: the tiles around a rectangle (corners too).
 static func _surrounding(c: Vector2i, size: Vector2i) -> Array:
 	var out := []

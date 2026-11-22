@@ -2025,8 +2025,9 @@ static func _rect_cells(a: Vector2i, b: Vector2i) -> Array:
 	return out
 
 
-func _tree_ok(p: Vector2i) -> bool:
-	return _land(p) and sim.area.has(p) and not occupied.has(p) and not roads.has(p)
+func _tree_ok(p: Vector2i, owner := "player") -> bool:
+	var st = sim.settlement_at(p)
+	return _land(p) and st != null and st.owner == owner and not occupied.has(p) and not roads.has(p)
 
 
 func _draw_tile(ci: CanvasItem, p: Vector2i, color: Color) -> void:
@@ -2043,10 +2044,10 @@ func _plant_trees(a: Vector2i, b: Vector2i) -> void:
 
 
 ## One young tree, paid by the settlement it stands in (Build with its resource check).
-func _plant_tree(p: Vector2i) -> bool:
+func _plant_tree(p: Vector2i, owner := "player") -> bool:
 	var costs: Dictionary = world.buildings.tree.costs
 	var st = sim.settlement_at(p)
-	if not _tree_ok(p) or not sim.can_afford(costs, 1, st):
+	if not _tree_ok(p, owner) or not sim.can_afford(costs, 1, st):
 		return false
 	sim.pay(costs, st)
 	var o := _add_object("tree", sim.weighted(view_rng, world.nature.tree.weights), p,

@@ -158,6 +158,30 @@ func _prepare_feeder_island() -> void:
 			production[c] = true
 
 
+var _coast_cache = null
+
+
+## _get_coastline: the island's coast tiles that coastal buildings could use (nothing that
+## cannot be built upon, not another player's settlement). Cached per AI tick.
+func coast_cells() -> Dictionary:
+	if _coast_cache != null and _coast_cache[0] == ai.sim.tick:
+		return _coast_cache[1]
+	var out := {}
+	var main = ai.main
+	for c in cells():
+		if not main._coast(c):
+			continue
+		var o = main.occupied.get(c)
+		if o != null and not main._buildable_upon(o):
+			continue
+		var st = ai.sim.settlement_at(c)
+		if st != null and st.owner != ai.player.id:
+			continue
+		out[c] = true
+	_coast_cache = [ai.sim.tick, out]
+	return out
+
+
 func legal_for_production(rect_cells: Array) -> bool:
 	for c in rect_cells:
 		if village.has(c):

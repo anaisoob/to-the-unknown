@@ -6,6 +6,7 @@ extends RefCounted
 
 const VillageBuilder := preload("res://scripts/ai/villagebuilder.gd")
 const ProductionBuilder := preload("res://scripts/ai/productionbuilder.gd")
+const Production := preload("res://scripts/ai/production.gd")
 
 # personality/default.py SettlementManager: taxes and upgrade rights of a new settlement
 const INITIAL_TAXES := [0.5, 0.8, 0.8, 0.8, 0.8]        # sailors, pioneers, settlers, citizens, merchants
@@ -19,6 +20,7 @@ var land_manager
 var settlement: Dictionary
 var village_builder
 var production_builder
+var production  # the production goals (production.gd)
 var need_materials := false
 
 
@@ -29,6 +31,7 @@ func _init(owner_ai, lm, create := true) -> void:
 	# the village first: the land it does not use goes to production
 	village_builder = VillageBuilder.new(self, create)
 	production_builder = ProductionBuilder.new(self, create)
+	production = Production.new(self)
 	if create and not lm.feeder_island:
 		_set_taxes_and_permissions(INITIAL_TAXES, INITIAL_UPGRADES)
 
@@ -79,6 +82,7 @@ func build_road(c: Vector2i) -> bool:
 ## The goals that may run, each [priority, sequence, settlement manager, name].
 func add_goals(goals: Array) -> void:
 	var tents := count_buildings("tent")
+	production.add_goals(goals, tents)
 	for g in [COMMUNITY_GOAL, TENT_GOAL]:
 		if int(ai.player.settler_level) < int(g[3]) or int(g[2]) > tents:
 			continue  # Goal.can_be_activated
@@ -97,6 +101,8 @@ func execute_goal(name: String) -> String:
 			result = village_builder.build_village_building("main_square")
 		"TentGoal":
 			result = village_builder.build_tent()
+		"BoardsGoal", "FoodGoal", "SignalFireGoal":
+			result = production.execute(name)
 	match result:  # Goal._translate_build_result
 		"ok":
 			return "block_all"

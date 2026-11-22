@@ -1087,6 +1087,8 @@ func _finish_working(u: Dictionary) -> void:
 		return
 	var target: Dictionary = u.job.target
 	erase_same(target.incoming, u)
+	if target.kind == "fishdeposit":  # FishDeposit.remove_incoming_collector
+		target.last_usage_tick = tick
 	# reconsider: there may be more now than when we started
 	var res := {}
 	for r in needed(u.home):
@@ -1656,7 +1658,8 @@ static func _p(a: Array) -> Vector2i:
 
 
 const BUILDING_FIELDS := ["health", "weapons", "inv", "level", "inhabitants", "last_tax", "extra", "upgrading",
-	"upgrade_at", "next_month", "connected", "queue", "ship_job", "next_job", "st_id"]
+	"upgrade_at", "next_month", "connected", "queue", "ship_job", "next_job", "st_id",
+	"last_usage_tick"]
 
 
 ## The simulation part of a building (the view saves kind, set, origin, rotation).
