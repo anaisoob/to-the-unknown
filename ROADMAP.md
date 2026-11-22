@@ -84,3 +84,10 @@ in the fork's own design is written down here instead of being changed in the po
 - The fork's own icons are small: content/packages/to-the-unknown.ico stops at 48 px
   and the window icon is 32 px (development/make_logo.py). The port cuts a 256 px icon
   from the logo instead; the fork's FIFE build could do the same.
+
+## Saving
+
+- A loaded game goes on exactly as if it had not been saved (2026-11-22): the free
+  trader's ships keep their voyage and next step, and the production lines keep their
+  state history (productivity, the AI's coverage goals). The fork's trader starts anew
+  after loading and its production statistics restart; the same could be done there.

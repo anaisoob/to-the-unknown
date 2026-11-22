@@ -86,8 +86,14 @@ func create_ship(cell = null, id := -1) -> Dictionary:
 	ship.trader = true
 	ships.append(ship)
 	if cell == null:
-		sim.add_call(ship_idle.bind(ship), 1)
+		_schedule(ship, "ship_idle", 1)
 	return ship
+
+
+## A step of the ship's routine later; remembered for saving (ship.next: [method, tick]).
+func _schedule(ship: Dictionary, method: String, run_in: int) -> void:
+	ship.next = [method, sim.tick + maxi(run_in, 1)]
+	sim.add_call(Callable(self, method).bind(ship), run_in)
 
 
 ## worldutils.get_random_possible_ship_position: water, not at the border, no island near.
@@ -110,24 +116,28 @@ func ship_idle(ship: Dictionary) -> void:
 	if ship.get("removed", false):
 		return
 	ship.state = "idle"
+	ship.erase("next")
 	if rng.randi_range(0, 100) < BUSINESS_SENSE:
-		sim.add_call(send_to_warehouse.bind(ship), 1)
+		_schedule(ship, "send_to_warehouse", 1)
 	else:
-		sim.add_call(send_random.bind(ship), 1)
+		_schedule(ship, "send_random", 1)
 
 
 func send_random(ship: Dictionary) -> void:
+	ship.erase("next")
 	var target := random_ship_position()
 	if not sim.move_ship(ship, target, ship_idle.bind(ship)):
-		sim.add_call(ship_idle.bind(ship), RETRY_SECONDS * sim.TICKS_PER_SECOND)
+		_schedule(ship, "ship_idle", RETRY_SECONDS * sim.TICKS_PER_SECOND)
 		return
 	ship.state = "moving_random"
+	ship.look_at = sim.tick + CHECK_TICKS
 	sim.add_call(_look_for_signal_fire.bind(ship, int(ship.walk_id)), CHECK_TICKS)
 
 
 ## send_ship_random_warehouse: a place within the ship's radius of a random warehouse
 ## (one draw only when there is a choice), remembered for the trading.
 func send_to_warehouse(ship: Dictionary, wh = null) -> void:
+	ship.erase("next")
 	if wh == null:
 		var all: Array = sim.warehouses()
 		if all.size() == 1:
@@ -172,10 +182,17 @@ func _look_for_signal_fire(ship: Dictionary, walk_id: int) -> void:
 			if wh != null and sim.rects_distance2(wh, f) <= fr * fr:
 				allured[ship.id] = true
 				lured += 1
-				sim.add_call(func(): allured.erase(ship.id), SIGNAL_FIRE_FORGET * sim.TICKS_PER_SECOND)
+				_forget_later(ship.id, SIGNAL_FIRE_FORGET * sim.TICKS_PER_SECOND)
 				send_to_warehouse(ship, wh)
 				return
+	ship.look_at = sim.tick + CHECK_TICKS
 	sim.add_call(_look_for_signal_fire.bind(ship, walk_id), CHECK_TICKS)
+
+
+## The ship may be allured again after a while (allured: ship id -> the tick it forgets).
+func _forget_later(id: int, run_in: int) -> void:
+	allured[id] = sim.tick + maxi(run_in, 1)
+	sim.add_call(func(): allured.erase(id), run_in)
 
 
 ## reached_warehouse: sell what the settlement buys, buy what it sells, then wait.
@@ -198,7 +215,7 @@ func reached_warehouse(ship: Dictionary) -> void:
 			for n in range(amount, 0, -1):
 				if settlement_sells(st, res, n, int(_value(res) * PRICE_MODIFIER * n)):
 					break
-	sim.add_call(ship_idle.bind(ship), TRADING_SECONDS * sim.TICKS_PER_SECOND)
+	_schedule(ship, "ship_idle", TRADING_SECONDS * sim.TICKS_PER_SECOND)
 
 
 func _value(res: String) -> float:
@@ -284,17 +301,48 @@ func clear_slot(post: Dictionary, i: int) -> void:
 	post.slots[i] = null
 
 
-## The trade posts are saved with their settlements.
+## The trade posts are saved with their settlements. Each ship with what it is doing: the
+## next step of its routine and when, or its voyage (path, step, where it goes to trade),
+## so a loaded game goes on exactly (the fork's trader starts anew; ROADMAP).
 func save_state() -> Dictionary:
-	return {"rng": str(rng.state),
-		"ships": ships.map(func(sh): return {"id": sh.id, "cell": [sim.ship_cell(sh).x, sim.ship_cell(sh).y]})}
+	var out := []
+	for sh in ships:
+		var e := {"id": sh.id, "cell": [sim.ship_cell(sh).x, sim.ship_cell(sh).y],
+			"state": sh.get("state", "idle"), "trade_with": int(sh.get("trade_with", -1))}
+		if sh.has("next"):
+			e.next = [sh.next[0], int(sh.next[1]) - sim.tick]
+		var voyage = sim.save_voyage(sh)
+		if voyage != null:
+			e.voyage = voyage
+			if sh.get("state", "") == "moving_random" and sh.has("look_at"):
+				e.look_in = int(sh.look_at) - sim.tick
+		out.append(e)
+	var forget := {}
+	for id in allured:
+		forget[str(id)] = int(allured[id]) - sim.tick
+	return {"rng": str(rng.state), "ships": out, "allured": forget, "lured": lured}
 
 
-## The ships start anew from where they were (as idle), like the trader's load.
+## Older saves: the ships start anew from where they were (as idle), like the fork's.
 func load_state(d: Dictionary) -> void:
 	rng.state = int(d.rng)
+	lured = int(d.get("lured", 0))
 	if d.has("slots") and not sim.settlements.is_empty():  # an old save: the one trade post
 		load_post(sim.settlements[0].trade, d)
+	for id in d.get("allured", {}):
+		_forget_later(int(id), int(d.allured[id]))
 	for sh in d.ships:
 		var ship := create_ship(Vector2i(int(sh.cell[0]), int(sh.cell[1])), int(sh.id))
-		sim.add_call(ship_idle.bind(ship), 1)
+		ship.state = str(sh.get("state", "idle"))
+		if int(sh.get("trade_with", -1)) >= 0:
+			ship.trade_with = int(sh.trade_with)
+		if sh.has("next"):
+			_schedule(ship, str(sh.next[0]), int(sh.next[1]))
+		elif sh.has("voyage"):
+			var arrived := reached_warehouse.bind(ship) if ship.state == "moving_to_warehouse" else ship_idle.bind(ship)
+			sim.load_voyage(ship, sh.voyage, arrived)
+			if ship.state == "moving_random" and sh.has("look_in"):
+				ship.look_at = sim.tick + maxi(int(sh.look_in), 1)
+				sim.add_call(_look_for_signal_fire.bind(ship, int(ship.walk_id)), int(sh.look_in))
+		else:
+			_schedule(ship, "ship_idle", 1)

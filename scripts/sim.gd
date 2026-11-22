@@ -1419,6 +1419,37 @@ func move_ship(ship: Dictionary, target: Vector2i, arrived := Callable()) -> boo
 	return true
 
 
+## A ship's voyage for saving (move_ship): where it goes and the walk under way, or null.
+func save_voyage(ship: Dictionary):
+	if ship.get("walk_path") == null or not ship.has("target"):
+		return null
+	var e := {"target": _v(ship.target), "path": ship.walk_path.map(_v), "i": ship.walk_i,
+		"at": int(ship.walk_at) - tick, "cell": _v(ship.cell), "facing": ship.facing}
+	if ship.seg != null:
+		e.seg = [_v(ship.seg[0]), _v(ship.seg[1]), int(ship.seg[2]) - tick, ship.seg[3]]
+	return e
+
+
+## The saved voyage goes on (as move_ship's arrival: idle, then arrived).
+func load_voyage(ship: Dictionary, e: Dictionary, arrived: Callable) -> void:
+	ship.action = "move"
+	ship.target = _p(e.target)
+	ship.cell = _p(e.cell)
+	ship.facing = int(e.get("facing", 0))
+	if e.has("seg"):
+		ship.seg = [_p(e.seg[0]), _p(e.seg[1]), tick + int(e.seg[2]), int(e.seg[3])]
+	var done := func():
+		ship.action = "idle"
+		ship.erase("target")
+		if arrived.is_valid():
+			arrived.call()
+	var path: Array = e.path.map(_p)
+	ship.walk_id = int(ship.get("walk_id", 0)) + 1
+	ship.walk_done = done
+	_remember_step(ship, path, int(e.i), int(e.at))
+	add_call(_walk_step.bind(ship, path, int(e.i), done, ship.walk_id), int(e.at))
+
+
 ## Ship.stop: it ends the step it is on and lies still there.
 func stop_ship(ship: Dictionary) -> void:
 	ship.walk_id = int(ship.get("walk_id", 0)) + 1
@@ -1678,8 +1709,12 @@ func save_building(b: Dictionary) -> Dictionary:
 	for k in BUILDING_FIELDS:
 		if b.has(k):
 			out[k] = b[k]
+	# with their state history (the statistics: productivity, the AI's coverage goals), in
+	# ticks from now
 	out.lines = b.lines.map(func(p): return {"state": p.state, "started": p.started,
-			"ends": p.get("ends", 0), "time_factor": p.time_factor, "paused": p.get("paused", false)})
+			"ends": p.get("ends", 0), "time_factor": p.time_factor, "paused": p.get("paused", false),
+			"created": int(p.created) - tick, "history": p.history.map(func(h): return [int(h[0]) - tick, h[1]])})
+	out.built_ago = int(b.get("built_at", tick)) - tick
 	return out
 
 
@@ -1785,7 +1820,8 @@ func restore_building(b: Dictionary, d: Dictionary) -> void:
 		b.inhabitants = int(b.inhabitants)
 	b.incoming = []
 	b.lines = []
-	b.built_at = tick  # the statistics start again: no low-productivity icon at once
+	# older saves: the statistics start again, no low-productivity icon at once
+	b.built_at = tick + int(d.get("built_ago", 0))
 	if data(b).get("maxhealth") != null:
 		b.health = float(b.get("health", data(b).maxhealth))
 		if b.health < float(data(b).maxhealth):  # HealthComponent.load: counts as just hit
@@ -1803,7 +1839,11 @@ func restore_building(b: Dictionary, d: Dictionary) -> void:
 		p.time_factor = float(saved.time_factor)
 		p.ends = int(saved.ends)
 		p.paused = bool(saved.get("paused", false))
-		p.history = [[tick, p.state]]  # the statistics start again after loading
+		if saved.has("history"):  # older saves: the statistics start again
+			p.history = saved.history.map(func(h): return [tick + int(h[0]), str(h[1])])
+			p.created = tick + int(saved.get("created", 0))
+		else:
+			p.history = [[tick, p.state]]
 		if p.state == "producing":
 			add_call(_finish_production.bind(b, p), int(p.ends) - tick)
 	b.state = b.lines[0].state if not b.lines.is_empty() else "idle"
