@@ -61,8 +61,7 @@ var gold: int:
 var settlements: Array = []
 var island_of := {}        # Vector2i -> island index (set by the view)
 var area := {}             # Vector2i -> true: the local player's land (his settlements' tiles)
-var claimed := {}          # Vector2i -> true: the tiles of every player's settlements
-var _by_island := {}       # island index -> settlement
+var claimed := {}          # Vector2i -> settlement: the tiles of every player's settlements
 var next_settlement := 0
 var NO_SETTLEMENT := {"inventory": {}, "limit": 0}  # a storage outside every settlement (should not be)
 ## Tests and code written for one settlement: the local player's first settlement's storage.
@@ -254,19 +253,24 @@ func rects_distance2(a: Dictionary, b: Dictionary) -> int:
 
 
 ## Island tiles within the radius of the storage buildings form the settlement
-## (Island.assign_settlement: only tiles of its own island).
+## (Island.assign_settlement: only tiles of its own island, not yet another settlement's;
+## the settlements claim in founding order). Each expanding building belongs to the
+## settlement it was built in (b.st_id).
 func _update_area() -> void:
 	area.clear()
 	claimed.clear()
 	for st in settlements:
 		st.area = {}
 		st.limit = 0
+	for st in settlements:
+		_claim(st)
+	inventory_changed.emit()
+
+
+func _claim(st: Dictionary) -> void:
 	for b in buildings:
-		if not data(b).expands:  # BUILDINGS.EXPAND_RANGE: warehouse, storage tent, lookout
-			continue
-		var st = _by_island.get(island_of.get(b.origin, -1))
-		if st == null:
-			continue
+		if not data(b).expands or int(b.get("st_id", -1)) != int(st.id):
+			continue  # BUILDINGS.EXPAND_RANGE: warehouse, storage tent, lookout
 		if is_storage(b):
 			st.limit += int(data(b).capacity)
 		var r: int = int(data(b).radius)
@@ -275,12 +279,11 @@ func _update_area() -> void:
 			for y in range(b.origin.y - r, b.origin.y + s.y + r):
 				var p := Vector2i(x, y)
 				if rect_distance2(b.origin, s, p) <= r * r and land.call(p) \
-						and island_of.get(p, -1) == st.island:
-					claimed[p] = true
+						and island_of.get(p, -1) == st.island and not claimed.has(p):
+					claimed[p] = st
 					if st.owner == LOCAL:
 						area[p] = true
 					st.area[p] = true
-	inventory_changed.emit()
 
 
 ## Island.add_settlement: a new settlement of that player on the warehouse's island.
@@ -294,16 +297,13 @@ func found_settlement(island: int, owner := LOCAL) -> Dictionary:
 	var st := {"id": next_settlement, "owner": owner, "island": island, "name": _city_name(), "inventory": {},
 		"limit": 0, "area": {}, "tax": tax, "perms": perms, "trade": trader.new_post()}
 	settlements.append(st)
-	_by_island[island] = st
 	settlement_founded.emit(st)
 	return st
 
 
 ## The settlement a tile belongs to (World.get_settlement), or null.
 func settlement_at(p: Vector2i):
-	if not claimed.has(p):
-		return null
-	return _by_island.get(island_of.get(p, -1))
+	return claimed.get(p)
 
 
 ## The settlement of a building (null for trees outside, fish, deposits ...).
@@ -327,15 +327,18 @@ func islands_near(p: Vector2i, radius: float) -> Array:
 func found_settlement_state(ship: Dictionary) -> Array:
 	var text := "The ship needs to be close to an island to found a settlement."
 	for island in islands_near(ship_cell(ship), float(ship_data(ship).radius)):
-		if settlement_on(island) == null:
+		if settlement_on(island, str(ship.get("owner", LOCAL))) == null:
 			return [true, "Build settlement"]
 		text = "You already have a settlement on this island."
 	return [false, text]
 
 
-## The settlement on an island, or null.
-func settlement_on(island: int):
-	return _by_island.get(island)
+## That player's settlement on an island (one per player and island), or null.
+func settlement_on(island: int, owner := LOCAL):
+	for st in settlements:
+		if int(st.island) == island and st.owner == owner:
+			return st
+	return null
 
 
 func settlement_by_id(id: int):
@@ -496,8 +499,18 @@ func add_building(b: Dictionary, grown := false, start_inv := {}) -> void:
 	b.state = "idle"
 	b.started = tick
 	b.built_at = tick
-	if b.kind == "warehouse" and settlement_on(island_of.get(b.origin, -1)) == null:
-		found_settlement(island_of.get(b.origin, -1))
+	# an expanding building belongs to a settlement: a warehouse founds one of its owner
+	# (b.owner, the local player if not given) if he has none on the island, the others
+	# join the settlement they stand in
+	if data(b).expands and not b.has("st_id"):
+		var owner := str(b.get("owner", LOCAL))
+		var st = settlement_at(b.origin)
+		if b.kind == "warehouse":
+			st = settlement_on(island_of.get(b.origin, -1), owner)
+			if st == null:
+				st = found_settlement(island_of.get(b.origin, -1), owner)
+		if st != null:
+			b.st_id = int(st.id)
 	buildings.append(b)
 	paths_changed()
 	if data(b).path:
@@ -1643,7 +1656,7 @@ static func _p(a: Array) -> Vector2i:
 
 
 const BUILDING_FIELDS := ["health", "weapons", "inv", "level", "inhabitants", "last_tax", "extra", "upgrading",
-	"upgrade_at", "next_month", "connected", "queue", "ship_job", "next_job"]
+	"upgrade_at", "next_month", "connected", "queue", "ship_job", "next_job", "st_id"]
 
 
 ## The simulation part of a building (the view saves kind, set, origin, rotation).
@@ -1687,7 +1700,7 @@ func save_state() -> Dictionary:
 
 func _settlement_cell(st: Dictionary) -> Vector2i:
 	for w in warehouses():
-		if island_of.get(w.origin, -1) == st.island:
+		if int(w.get("st_id", -1)) == int(st.id):
 			return w.origin
 	for p in island_of:
 		if island_of[p] == st.island:
@@ -1709,7 +1722,6 @@ func _load_settlement(e: Dictionary, island: int) -> Dictionary:
 	if e.has("trade"):
 		trader.load_post(st.trade, e.trade)
 	settlements.append(st)
-	_by_island[island] = st
 	return st
 
 
@@ -1729,7 +1741,6 @@ func load_state(d: Dictionary) -> void:
 			p.gold = int(e.get("gold", 0))
 	gold = int(d.gold)
 	settlements = []
-	_by_island = {}
 	_legacy_settlement = null
 	if d.has("settlements"):
 		for e in d.settlements:
@@ -1893,13 +1904,21 @@ func _load_unit(u: Dictionary, su: Dictionary, by_id: Dictionary) -> void:
 
 ## After all buildings: the settlement, the collectors, the ships.
 func finish_load(d: Dictionary, by_id: Dictionary) -> void:
-	var w = warehouse()
-	if _legacy_settlement != null and w != null:
-		var st := _load_settlement(_legacy_settlement, int(island_of.get(w.origin, -1)))
+	var whs: Array = buildings.filter(func(b): return b.kind == "warehouse")
+	if _legacy_settlement != null and not whs.is_empty():
+		var st := _load_settlement(_legacy_settlement, int(island_of.get(whs[0].origin, -1)))
 		if st.name == "":  # a save from before the names
 			st.name = _city_name()
 		next_settlement = 1
 	_legacy_settlement = null
+	# saves from before several players: an expanding building belongs to the settlement
+	# on its island
+	for b in buildings:
+		if data(b).expands and not b.has("st_id"):
+			for st in settlements:
+				if int(st.island) == int(island_of.get(b.origin, -1)):
+					b.st_id = int(st.id)
+					break
 	_update_area()
 	for b in buildings:
 		_check_production(b)
