@@ -879,6 +879,30 @@ def main():
 			uh / 'content/fonts/LinLibertine.ttf', uh / 'content/fonts/LinLibertineC.ttf',
 			uh / 'content/fonts/LinLibertineI.ttf']:
 		shutil.copyfile(src, menu / src.name)
+	# the credits (CreditsPickbeltWidget.sections, credits.xml made from doc/AUTHORS.md): per
+	# page two columns; a column: its headline, then groups of a headline and the names
+	import xml.etree.ElementTree as ET
+	credits_xml = ET.parse(uh / 'content/gui/xml/mainmenu/credits.xml').getroot()
+	credits = []
+	for box, name in (('credits_team_2016', 'UH-Team New'), ('credits_team_2015', 'UH-Team Old'),
+	                  ('credits_patchers', 'Patchers'), ('credits_translators', 'Translators'),
+	                  ('credits_packagers', 'Packagers'), ('credits_thanks', 'Thanks')):
+		hbox = next(e for e in credits_xml.iter('HBox') if e.get('name') == box)
+		columns = []
+		for area in hbox:  # a ScrollArea around a VBox, or (packagers, thanks) the VBox itself
+			column = []
+			for child in (area.find('VBox') if area.tag == 'ScrollArea' else area):
+				if child.tag == 'Label':
+					column.append({'title': child.get('text')})
+				elif child.tag == 'VBox':
+					head = child.find('Label')
+					names = [l.get('text') for l in child.iter('Label') if l is not head]
+					column.append({'group': head.get('text') if head is not None else '', 'names': names})
+			columns.append(column)
+		credits.append({'name': name, 'columns': columns})
+	(menu / 'credits.json').write_text(json.dumps(credits, ensure_ascii=False))
+	# what the menu needs without loading the world: the tiers of the help's tip
+	(menu / 'menu.json').write_text(json.dumps({'tiers': len(world['tier_names'])}))
 	print(f'{len(ground)} ground tiles, {len(tiles)} tile animations, '
 	      f'{len(sea)} sea blocks, {len(packer.pages)} atlas pages')
 

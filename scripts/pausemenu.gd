@@ -1,7 +1,7 @@
 extends RefCounted
 ## The pause menu on Esc (ingamemenu.xml): the game pauses; return to it, save it under a
 ## name, load a game, or cancel it ("save before quitting?") and go back to the main menu.
-## Settings and help are not ported yet.
+## Settings and Help as there.
 
 const Main := preload("res://scripts/main.gd")
 const Dialogs := preload("res://scripts/dialogs.gd")
@@ -82,6 +82,7 @@ func open() -> void:
 	# the rows (icon + text; under the mouse: a warm bar with a gold accent at the left)
 	for e in [["compass", "Return to game", close], ["save", "Save game", _save], ["load", "Load game", _load],
 			["-", "", null], ["gears", "Settings", func(): preload("res://scripts/settings.gd").open(main)],
+			["help", "Help", func(): main.toggle_help()],
 			["-", "", null], ["door", "Cancel game", _cancel]]:
 		if e[0] == "-":
 			var sep := ColorRect.new()

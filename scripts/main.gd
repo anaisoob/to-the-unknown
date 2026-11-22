@@ -98,6 +98,7 @@ var cmd: Cmdline
 var deposits: Deposits
 var hints: BuildHints
 var pause_menu: PauseMenu
+var help_layer = null  # the open help dialog (F1, the pause menu's Help)
 
 
 func to_screen(p: Vector2) -> Vector2:
@@ -1380,6 +1381,10 @@ func _edge_scroll() -> Vector2:
 func _unhandled_input(event: InputEvent) -> void:
 	if loading != null or sim == null:
 		return
+	if is_instance_valid(help_layer):  # the help waits for Esc, F1 or its button
+		if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ESCAPE, KEY_F1]:
+			toggle_help()
+		return
 	if pause_menu.is_open():  # the game waits; Esc goes back to it
 		if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 			pause_menu.close()
@@ -1468,6 +1473,8 @@ func _unhandled_input(event: InputEvent) -> void:
 					_cancel_tool()
 				else:
 					pause_menu.open()
+			KEY_F1:  # HELP: the gameplay tips (the game goes on, as in the fork)
+				toggle_help()
 			KEY_F5:
 				saves.save_game(saves.SAVE_PATH)
 			KEY_F9:
@@ -1588,6 +1595,15 @@ func _use_player(args: Dictionary) -> void:
 
 
 ## IngameGui.show_change_name_dialog: a settlement or a ship (RenameObject).
+## HelpDialog through IngameGui.toggle_help: F1 opens and closes it.
+func toggle_help() -> void:
+	if is_instance_valid(help_layer):
+		help_layer.queue_free()
+		help_layer = null
+	else:
+		help_layer = preload("res://scripts/helpcredits.gd").open_help(self)
+
+
 func rename(obj: Dictionary, after := Callable()) -> void:
 	Dialogs.change_name(self, str(obj.name), func(new_name: String):
 		obj.name = new_name

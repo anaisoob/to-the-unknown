@@ -1092,6 +1092,8 @@ func run_cmdline(args: Dictionary) -> void:
 				D.popup(main, "Need at least two settlements", "You need at least two different settlements in your route.")
 			"settings":
 				preload("res://scripts/settings.gd").open(main)
+			"help":
+				main.toggle_help()
 	if args.has("logbook"):  # --logbook=logbook|statistics|chat[:players|ships|settlements]
 		var lb: PackedStringArray = str(args.logbook).split(":")
 		main.logbook.open(lb[0], lb[1] if lb.size() > 1 else "")

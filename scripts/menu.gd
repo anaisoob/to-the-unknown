@@ -2,7 +2,7 @@ extends Control
 ## The main menu (horizons/gui/gui.py MainMenu, mainmenu.xml): a background picture covering
 ## the window, a dark panel at the left edge with the logo and a column of entries,
 ## "Change Background" and the name at the bottom. Entries not ported yet (multiplayer,
-## editor, settings, help, credits) are left out.
+## editor) are left out.
 
 const Dialogs := preload("res://scripts/dialogs.gd")
 const SaveGame := preload("res://scripts/savegame.gd")
@@ -62,7 +62,7 @@ func _ready() -> void:
 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	add_child(logo)
 	for e in [["Continue", _continue], ["Singleplayer", _new_game], ["Load game", _load],
-			["Settings", _settings], ["Quit", _quit]]:
+			["Settings", _settings], ["Help", _help], ["Credits", _credits], ["Quit", _quit]]:
 		var b := Dialogs.entry(e[0], 28)
 		b.custom_minimum_size = ENTRY_SIZE
 		b.size = ENTRY_SIZE
@@ -112,6 +112,10 @@ func _ready() -> void:
 			_load()
 		if a == "--settingsdialog":
 			_settings()
+		if a == "--helpdialog":
+			_help()
+		if a == "--creditsdialog":
+			_credits()
 		if a == "--quitdialog":
 			_quit()
 		if a.begins_with("--menushot="):
@@ -206,6 +210,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _settings() -> void:
 	preload("res://scripts/settings.gd").open(self)
+
+
+func _help() -> void:
+	preload("res://scripts/helpcredits.gd").open_help(self)
+
+
+func _credits() -> void:
+	preload("res://scripts/helpcredits.gd").open_credits(self)
 
 
 func _shot(path: String) -> void:

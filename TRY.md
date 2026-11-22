@@ -114,6 +114,8 @@ Try the Windows one on Windows, or with `wine dist/godot-ttu-export/windows/ToTh
 | Command | What to look at |
 |---|---|
 | `G` then Settings, Graphics: Menu theme | Light or Dark (the fork's MenuTheme): every dialog on the fork's cards with its OK / Cancel / bin buttons, at once; OK keeps it, Cancel goes back. Previews: `G -- --quickstart --theme=dark --dialog=pause` (pause, save, load, quit, rename, chat, popup, settings). |
+| `G` then Help, Credits | Help: the gameplay tips on the book card. Credits: six pages at the left (UH-Team New ... Thanks), two scrolled columns of names. Previews: `G -- --helpdialog --menushot=/tmp/h.png`, `G -- --creditsdialog --menushot=/tmp/c.png`. |
+| `G -- --quickstart`, then F1 (or Esc, Help) | The gameplay tips in the game; F1 or Esc closes them, the game goes on meanwhile (as in the fork). |
 | `G` then Singleplayer, OK | The loading screen: the menu picture, "Loading…" with its bar moving stage by stage, the stage at the bottom left, a gameplay tip or a quote at the right (Settings, Game: Choose a quote type). Only for games started from the menu, not with command line options. |
 | In a game: Esc, Cancel game, the tick | Saved; the main menu shows "Your game has been saved." for a few seconds. The bin quits without saving, the cross goes back. |
 | In a game: close the window | "Quit Game": save and quit (the game shows "Your game has been saved." and closes), quit without saving, or back. Test: `G -- --quickstart --askquit`. |
