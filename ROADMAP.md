@@ -226,10 +226,11 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   free trader's ships keep their voyage and next step, the production lines their state
   history, collectors their job and path. The fork's trader starts anew after loading
   and its production statistics restart; the same could be done there.
-- [port] Fixed 2026-11-25: calls of the buildings due in the same tick (production lines
-  ending, settlers' months, upgrades) ran in building/line order after loading instead
-  of the order they were scheduled in - e.g. two lines of a tent ending together
-  swapped, and an AI's tight economy drifted from there.
+- [port] Fixed 2026-11-25: calls due in the same tick ran in another order after loading
+  (two lines of a tent ending together swapped, collectors searching in the same tick
+  too), and an AI's tight economy drifted from there. Every call gets a number
+  (sim.call_seq); production lines, settlers' months, upgrades and collectors save the
+  number of their pending call, and a loaded game adds them in that order.
 - [port] Still not exact after loading (found 2026-11-25, also before): wild animals
   come back where they were and look for food anew (as UH reloads them), the pirate's
   ship is a tile off, and the combat and name random generators are not restored. On

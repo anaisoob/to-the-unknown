@@ -209,11 +209,20 @@ static func weighted(r: RandomNumberGenerator, weights: Dictionary) -> String:
 
 # --- scheduler -------------------------------------------------------------------
 
+## Calls due in the same tick run in the order they were added; call_seq numbers them
+## all, and the buildings and collectors keep the number of their pending call
+## (last_call_seq right after add_call) so a loaded game adds them in that order again.
+var call_seq := 0
+var last_call_seq := 0
+
+
 func add_call(c: Callable, run_in: int) -> void:
 	var at := tick + maxi(run_in, 1)
 	if not calls.has(at):
 		calls[at] = []
 	calls[at].append(c)
+	last_call_seq = call_seq
+	call_seq += 1
 
 
 var measure_calls := false  # the slow frame log (perflog.gd): what each call costs
@@ -694,6 +703,7 @@ func _check_production(b: Dictionary) -> void:
 		var ticks := roundi(float(line.time) * p.time_factor * TICKS_PER_SECOND)
 		p.ends = tick + ticks
 		add_call(_finish_production.bind(b, p), ticks)
+		p.seq = last_call_seq
 
 
 func _take(b: Dictionary, r: String, n: int) -> void:
@@ -816,6 +826,7 @@ func _init_settler(b: Dictionary) -> void:
 	b.next_month = tick + MONTH
 	b.connected = main_square_reachable(b)
 	add_call(_settler_month.bind(b), MONTH)
+	b.month_seq = last_call_seq
 
 
 ## UH Settler._check_main_square_in_range: a main square in range, reachable on trails.
@@ -906,6 +917,7 @@ func _check_upgrade(b: Dictionary) -> void:
 	for r in b.extra:
 		b.inv[r] = int(b.inv.get(r, 0)) - int(b.extra[r])
 	add_call(_level_up.bind(b), UPGRADE_TICKS)
+	b.upgrade_seq = last_call_seq
 
 
 func _set_level(b: Dictionary, level: int) -> void:
@@ -951,6 +963,7 @@ func _settler_month(b: Dictionary) -> void:
 	if not b.get("removed", false):
 		b.next_month = tick + MONTH
 		add_call(_settler_month.bind(b), MONTH)
+		b.month_seq = last_call_seq
 
 
 func _pay_tax(b: Dictionary) -> void:
@@ -1225,6 +1238,7 @@ func _sort_jobs(u: Dictionary, jobs: Array) -> void:
 func schedule_search(u: Dictionary, run_in: int) -> void:
 	u.search_at = tick + maxi(run_in, 1)
 	add_call(_search_job.bind(u), run_in)
+	u.call_seq = last_call_seq
 
 
 func _begin_working(u: Dictionary) -> void:
@@ -1232,6 +1246,7 @@ func _begin_working(u: Dictionary) -> void:
 	unit_working.emit(u)
 	u.work_at = tick + WORK_DURATION
 	add_call(_finish_working.bind(u), WORK_DURATION)
+	u.call_seq = last_call_seq
 
 
 func _finish_working(u: Dictionary) -> void:
@@ -1315,6 +1330,7 @@ func _walk_step(u: Dictionary, path: Array, i: int, done: Callable, walk_id: int
 		u.seg = null
 		_remember_step(u, path, i, int(u.hold_until) - tick)
 		add_call(_walk_step.bind(u, path, i, done, walk_id), int(u.hold_until) - tick)
+		u.call_seq = last_call_seq
 		return
 	if i > 0 and u.get("step_check", "") == "attack":  # add_conditional_callback: every tile
 		u.cell = path[i]
@@ -1337,6 +1353,7 @@ func _walk_step(u: Dictionary, path: Array, i: int, done: Callable, walk_id: int
 	u.facing = posmod(roundi(rad_to_deg(atan2(-(b.y - a.y), b.x - a.x))), 360)
 	_remember_step(u, path, i + 1, ticks)
 	add_call(_walk_step.bind(u, path, i + 1, done, walk_id), ticks)
+	u.call_seq = last_call_seq
 
 
 ## Where a walk goes on, for saving: the path, the next step and its tick.
@@ -1926,7 +1943,7 @@ static func _p(a: Array) -> Vector2i:
 
 const BUILDING_FIELDS := ["health", "weapons", "inv", "level", "inhabitants", "last_tax", "extra", "upgrading",
 	"upgrade_at", "next_month", "connected", "queue", "ship_job", "next_job", "st_id",
-	"last_usage_tick", "manual_upgrade"]
+	"last_usage_tick", "manual_upgrade", "month_seq", "upgrade_seq"]
 
 
 ## The simulation part of a building (the view saves kind, set, origin, rotation).
@@ -1939,6 +1956,7 @@ func save_building(b: Dictionary) -> Dictionary:
 	# ticks from now
 	out.lines = b.lines.map(func(p): return {"state": p.state, "started": p.started,
 			"ends": p.get("ends", 0), "time_factor": p.time_factor, "paused": p.get("paused", false),
+			"seq": int(p.get("seq", -1)),
 			"created": int(p.created) - tick, "history": p.history.map(func(h): return [int(h[0]) - tick, h[1]])})
 	out.built_ago = int(b.get("built_at", tick)) - tick
 	return out
@@ -1947,7 +1965,7 @@ func save_building(b: Dictionary) -> Dictionary:
 func save_state() -> Dictionary:
 	return {
 		"tick": tick, "gold": gold, "tiers": level_max + 1,
-		"rng": str(rng.state), "next_unit": next_unit, "next_costs": next_costs,
+		"rng": str(rng.state), "next_unit": next_unit, "next_costs": next_costs, "call_seq": call_seq,
 		# a settlement is found again by a tile of its island (its warehouse's)
 		# every player (the local one first); "gold" and "settler_level" above and below are
 		# the local player's, as in saves of one player
@@ -2026,6 +2044,7 @@ func load_state(d: Dictionary) -> void:
 	rng.state = int(d.rng)
 	next_unit = int(d.next_unit)
 	next_costs = int(d.next_costs)
+	call_seq = int(d.get("call_seq", 0))
 	settler_level = int(d.get("settler_level", 0))
 	# a save from before a tier was ported has not reached the new highest tier
 	var tiers: int = int(d.get("tiers", d.get("tax", []).size()))
@@ -2033,18 +2052,31 @@ func load_state(d: Dictionary) -> void:
 	add_call(_pay_running_costs, next_costs - tick)
 
 
-## The calls of the buildings being loaded, [scheduled at, sequence, callable, due tick]:
-## added in finish_load in the order they were first scheduled, so calls due in the same
-## tick run in the same order as in the game that was saved (the scheduler runs them in
-## the order they were added).
+## The calls of the buildings and collectors being loaded, [key, sequence, callable, due
+## tick, owner, field]: added in finish_load in the order they were first scheduled (key:
+## their saved call number; older saves: the tick they were scheduled in, collectors
+## last), so calls due in the same tick run in the same order as in the saved game.
 var _load_calls = null
+const LOAD_LAST := 1 << 60
 
 
-func _add_load_call(scheduled_at: int, c: Callable, due: int) -> void:
+## seq: the saved call number (-1: none saved), else fallback orders it.
+func _add_load_call(seq: int, fallback: int, c: Callable, due: int, owner: Dictionary, field: String) -> void:
 	if _load_calls == null:
 		add_call(c, due - tick)
+		owner[field] = last_call_seq
 	else:
-		_load_calls.append([scheduled_at, _load_calls.size(), c, due])
+		_load_calls.append([seq if seq >= 0 else fallback, _load_calls.size(), c, due, owner, field])
+
+
+func _flush_load_calls() -> void:
+	if _load_calls == null:
+		return
+	_load_calls.sort_custom(func(x, y): return x[0] < y[0] or (x[0] == y[0] and x[1] < y[1]))
+	for e in _load_calls:
+		add_call(e[2], int(e[3]) - tick)
+		e[4][e[5]] = last_call_seq
+	_load_calls = null
 
 
 func restore_building(b: Dictionary, d: Dictionary) -> void:
@@ -2087,7 +2119,7 @@ func restore_building(b: Dictionary, d: Dictionary) -> void:
 		else:
 			p.history = [[tick, p.state]]
 		if p.state == "producing":
-			_add_load_call(p.started, _finish_production.bind(b, p), int(p.ends))
+			_add_load_call(int(saved.get("seq", -1)), int(p.started), _finish_production.bind(b, p), int(p.ends), p, "seq")
 	b.state = b.lines[0].state if not b.lines.is_empty() else "idle"
 	b.started = b.lines[0].started if not b.lines.is_empty() else tick
 	buildings.append(b)
@@ -2101,9 +2133,9 @@ func restore_building(b: Dictionary, d: Dictionary) -> void:
 		b.queue = Array(b.get("queue", []))
 		shipyard.restore(b)
 	if data(b).settler:
-		_add_load_call(int(b.next_month) - MONTH, _settler_month.bind(b), int(b.next_month))
+		_add_load_call(int(b.get("month_seq", -1)), int(b.next_month) - MONTH, _settler_month.bind(b), int(b.next_month), b, "month_seq")
 		if b.get("upgrading", false):
-			_add_load_call(int(b.upgrade_at) - UPGRADE_TICKS, _level_up.bind(b), int(b.upgrade_at))
+			_add_load_call(int(b.get("upgrade_seq", -1)), int(b.upgrade_at) - UPGRADE_TICKS, _level_up.bind(b), int(b.upgrade_at), b, "upgrade_seq")
 
 
 ## A collector as UH saves it (Collector.save, MovingObject.save): waiting for its next
@@ -2111,7 +2143,7 @@ func restore_building(b: Dictionary, d: Dictionary) -> void:
 ## A hunter out for an animal is saved at home (the animals reload without their hunter).
 func _save_unit(u: Dictionary) -> Dictionary:
 	var e := {"id": u.id, "type": u.type, "set": u.set, "home": u.home.id, "inv": u.inv,
-		"phase": "home"}
+		"phase": "home", "seq": int(u.get("call_seq", -1))}
 	var hunter: bool = _unit_data(u).get("hunts", false)
 	var done := ""
 	if u.get("walk_path") != null and u.has("walk_done"):
@@ -2165,7 +2197,7 @@ func _load_unit(u: Dictionary, su: Dictionary, by_id: Dictionary) -> void:
 	match phase:
 		"wait":
 			u.search_at = tick + maxi(int(su.at), 1)
-			add_call(_search_job.bind(u), int(su.at))
+			_add_load_call(int(su.get("seq", -1)), LOAD_LAST, _search_job.bind(u), tick + maxi(int(su.at), 1), u, "call_seq")
 		"work":
 			u.job = job
 			job.target.incoming.append(u)
@@ -2175,7 +2207,7 @@ func _load_unit(u: Dictionary, su: Dictionary, by_id: Dictionary) -> void:
 				u.cell = job.path[-1]
 			u.action = "work"
 			u.work_at = tick + maxi(int(su.at), 1)
-			add_call(_finish_working.bind(u), int(su.at))
+			_add_load_call(int(su.get("seq", -1)), LOAD_LAST, _finish_working.bind(u), tick + maxi(int(su.at), 1), u, "call_seq")
 		"walk":
 			u.job = job
 			if su.done == "_begin_working":
@@ -2192,7 +2224,7 @@ func _load_unit(u: Dictionary, su: Dictionary, by_id: Dictionary) -> void:
 			u.walk_id = 1
 			u.walk_done = done.get_method()
 			_remember_step(u, path, int(su.i), int(su.at))
-			add_call(_walk_step.bind(u, path, int(su.i), done, 1), int(su.at))
+			_add_load_call(int(su.get("seq", -1)), LOAD_LAST, _walk_step.bind(u, path, int(su.i), done, 1), tick + maxi(int(su.at), 1), u, "call_seq")
 		_:  # what it carries goes home with it
 			for r in inv:
 				alter(u.home, r, mini(inv[r], free_space(u.home, r)))
@@ -2201,11 +2233,6 @@ func _load_unit(u: Dictionary, su: Dictionary, by_id: Dictionary) -> void:
 
 ## After all buildings: the settlement, the collectors, the ships.
 func finish_load(d: Dictionary, by_id: Dictionary) -> void:
-	if _load_calls != null:
-		_load_calls.sort_custom(func(x, y): return x[0] < y[0] or (x[0] == y[0] and x[1] < y[1]))
-		for e in _load_calls:
-			add_call(e[2], int(e[3]) - tick)
-		_load_calls = null
 	var whs: Array = buildings.filter(func(b): return b.kind == "warehouse")
 	if _legacy_settlement != null and not whs.is_empty():
 		var st := _load_settlement(_legacy_settlement, int(island_of.get(whs[0].origin, -1)))
@@ -2232,6 +2259,7 @@ func finish_load(d: Dictionary, by_id: Dictionary) -> void:
 		units.append(u)
 		_load_unit(u, su, by_id)
 		unit_added.emit(u)
+	_flush_load_calls()
 	for ss in d.ships:
 		var ship := add_ship(_p(ss.cell), {}, int(ss.id), {}, ss.get("unit", "HUKER_SHIP"), ss.get("name", ""),
 				str(ss.get("owner", LOCAL)))
