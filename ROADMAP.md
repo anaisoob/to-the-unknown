@@ -65,9 +65,16 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
 
 - [port] Done 2026-11-25: GetTogetherGoal (sugar cane fields, farm, distillery, tavern;
   the tavern as a coverage building of the chain), FireStationGoal, DoctorGoal (on the
-  village plan's spots). Still missing: salt ponds, tobacco field and tobacconist,
-  medical herbs (herbary), iron (mine, charcoal burner, smeltery), toolmaker, cannon
-  foundry, stone/mountain coverage; boat builder and the ships it orders.
+  village plan's spots); SaltGoal (salt ponds on the coast, valued by alignment),
+  TobaccoProductsGoal (tobacco fields, farm, tobacconist). Still missing: iron (mine,
+  charcoal burner, smeltery), toolmaker, cannon foundry, stone/mountain coverage; boat
+  builder and the ships it orders.
+- [fork] MedicalHerbsProductsGoal never starts in a main settlement: its requirement is
+  what the tents consume, and only the doctor uses medical herbs (and the farm has no
+  field purpose for them: AbstractFarm.get_purpose keys HERBS, the chain asks for
+  MEDICAL_HERBS). Not ported; only a feeder island goal would use it.
+- [fork] The salt requirement follows the tents' consumption 1:1, so 34 settlers'
+  tents get ~10 salt ponds (salt piles up in storage: 177 at 60 min).
 - [fork] Fire stations and doctors get village plan spots only in big villages
   ((tents - 3 * other coverage buildings) / their normal capacity, rounded): on the
   test maps (34 tents) there is none, and the big villages go broke before bricks.

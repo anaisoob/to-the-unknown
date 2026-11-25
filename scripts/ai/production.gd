@@ -16,6 +16,10 @@ const BRICKS_GOAL := ["BricksGoal", 350, 0, 1]
 const TEXTILE_GOAL := ["TextileGoal", 520, 0, 1]
 const GET_TOGETHER_GOAL := ["GetTogetherGoal", 250, 10, 2]
 const GET_TOGETHER := "27"
+const SALT_GOAL := ["SaltGoal", 230, 10, 2]
+const SALT := "29"
+const TOBACCO_PRODUCTS_GOAL := ["TobaccoProductsGoal", 220, 13, 2]
+const TOBACCO_PRODUCTS := "32"
 const TEXTILE := "3"
 const WOOL := "10"
 const FARM_MAX_OPTIONS := 10  # FarmEvaluator (personality max_options)
@@ -25,14 +29,17 @@ const FARM_WASTED_SPACE_PENALTY := 0.02
 const FARM_IMMEDIATE_CONNECTION_IMPORTANCE := 0.005
 const FARM_IMMEDIATE_CONNECTION_ROAD := 3
 const FARM_IMMEDIATE_CONNECTION_FREE := 1
-const ADD_FIELD_VALUE := {"potatofield": 1.5, "pasture": 2.5, "sugarfield": 3.5}  # ModifiedFieldEvaluator
-const REMOVE_UNUSED_FIELD_PENALTY := {"potatofield": 0.0, "pasture": 1.0, "sugarfield": 1.5}
+const ADD_FIELD_VALUE := {"potatofield": 1.5, "pasture": 2.5, "sugarfield": 3.5, "tobaccofield": 3.5}  # ModifiedFieldEvaluator
+const REMOVE_UNUSED_FIELD_PENALTY := {"potatofield": 0.0, "pasture": 1.0, "sugarfield": 1.5, "tobaccofield": 1.5}
 const WV_ALIGNMENT_IMPORTANCE := 0.02        # WeaverEvaluator
 const WV_FARM_DISTANCE_IMPORTANCE := 0.3
 const WV_DISTANCE_PENALTY := 2
 const DS_ALIGNMENT_IMPORTANCE := 0.02        # DistilleryEvaluator
 const DS_FARM_DISTANCE_IMPORTANCE := 0.3
 const DS_DISTANCE_PENALTY := 2
+const TC_ALIGNMENT_IMPORTANCE := 0.02        # TobacconistEvaluator
+const TC_FARM_DISTANCE_IMPORTANCE := 0.3
+const TC_DISTANCE_PENALTY := 2
 const CLAY_DEPOSIT_COVERAGE_GOAL := ["ClayDepositCoverageGoal", 450, 0, 1]
 const DUMMY_BRICKS_REQUIREMENT := 0.001
 const BY_ALIGNMENT_IMPORTANCE := 0.02      # BrickyardEvaluator
@@ -170,7 +177,7 @@ func production(res: String) -> float:
 func add_goals(goals: Array, tents: int) -> void:
 	_problems = []
 	for g in [BOARDS_GOAL, SIGNAL_FIRE_GOAL, ENLARGE_GOAL, IMPROVE_GOAL, CLAY_DEPOSIT_COVERAGE_GOAL, BRICKS_GOAL,
-			FOOD_GOAL, TEXTILE_GOAL, GET_TOGETHER_GOAL]:
+			FOOD_GOAL, TEXTILE_GOAL, GET_TOGETHER_GOAL, SALT_GOAL, TOBACCO_PRODUCTS_GOAL]:
 		if int(sm.ai.player.settler_level) < int(g[3]) or int(g[2]) > tents:
 			continue
 		var t0 := Time.get_ticks_usec()
@@ -185,6 +192,10 @@ func add_goals(goals: Array, tents: int) -> void:
 			"GetTogetherGoal":  # can_be_activated: also bricks are made
 				active = production(BRICKS) > 0.0 and chains.need_to_build_more(GET_TOGETHER,
 						requirement(GET_TOGETHER) * PRODUCTION_LEVEL_MULTIPLIER)
+			"SaltGoal":
+				active = chains.need_to_build_more(SALT, requirement(SALT) * PRODUCTION_LEVEL_MULTIPLIER)
+			"TobaccoProductsGoal":
+				active = chains.need_to_build_more(TOBACCO_PRODUCTS, requirement(TOBACCO_PRODUCTS) * PRODUCTION_LEVEL_MULTIPLIER)
 			"SignalFireGoal":
 				active = own_buildings("signalfire").is_empty()
 			"BricksGoal":
@@ -212,6 +223,10 @@ func execute(name: String) -> String:
 			return _chain_result(chains.build(TEXTILE, requirement(TEXTILE) * PRODUCTION_LEVEL_MULTIPLIER))
 		"GetTogetherGoal":
 			return _chain_result(chains.build(GET_TOGETHER, requirement(GET_TOGETHER) * PRODUCTION_LEVEL_MULTIPLIER))
+		"SaltGoal":
+			return _chain_result(chains.build(SALT, requirement(SALT) * PRODUCTION_LEVEL_MULTIPLIER))
+		"TobaccoProductsGoal":
+			return _chain_result(chains.build(TOBACCO_PRODUCTS, requirement(TOBACCO_PRODUCTS) * PRODUCTION_LEVEL_MULTIPLIER))
 		"SignalFireGoal":
 			return build_best("signalfire", _signal_fire_options())
 		"BricksGoal":
@@ -374,11 +389,15 @@ func build_kind(kind: String, res: String) -> String:
 			return build_best("weaver", _weaver_options())
 		"distillery":
 			return build_best("distillery", _distillery_options())
+		"tobacconist":
+			return build_best("tobacconist", _tobacconist_options())
+		"saltponds":
+			return build_best("saltponds", _salt_ponds_options())
 		"tavern":  # AbstractVillageBuilding.build
 			return sm.village_builder.build_village_building("tavern")
 		"farm":
 			return build_farm(FIELD_FOR.get(res, ""))
-		"potatofield", "pasture", "sugarfield":
+		"potatofield", "pasture", "sugarfield", "tobaccofield":
 			return build_field(kind)
 	return "impossible"
 
@@ -701,7 +720,7 @@ func _signal_fire_options() -> Array:
 
 # --- farms and fields (building/farm.py, building/field.py) ------------------------------
 
-const FIELD_FOR := {"5": "potatofield", "10": "pasture", "18": "sugarfield"}  # AbstractFarm.get_purpose
+const FIELD_FOR := {"5": "potatofield", "10": "pasture", "18": "sugarfield", "31": "tobaccofield"}  # AbstractFarm.get_purpose
 const FIELD_POS := [Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2), Vector2i(1, 0), Vector2i(1, 1),
 	Vector2i(1, 2), Vector2i(2, 0), Vector2i(2, 1), Vector2i(2, 2)]
 const FIELD_OFFSETS := [Vector2i(-3, -3), Vector2i(-3, 0), Vector2i(-3, 3), Vector2i(0, -3), Vector2i(0, 3),
@@ -880,7 +899,7 @@ func build_farm(field_kind: String) -> String:
 	return "impossible"
 
 
-const FIELDS_KINDS := ["potatofield", "pasture", "sugarfield"]
+const FIELDS_KINDS := ["potatofield", "pasture", "sugarfield", "tobaccofield"]
 
 
 func _positive_alignment() -> Dictionary:
@@ -1025,6 +1044,20 @@ func _weaver_options() -> Array:
 func _distillery_options() -> Array:
 	return _farm_goods_options("distillery", "sugarfield", DS_FARM_DISTANCE_IMPORTANCE, DS_DISTANCE_PENALTY,
 			DS_ALIGNMENT_IMPORTANCE)
+
+
+## TobacconistEvaluator: as the weaver, by the farms with tobacco fields.
+func _tobacconist_options() -> Array:
+	return _farm_goods_options("tobacconist", "tobaccofield", TC_FARM_DISTANCE_IMPORTANCE, TC_DISTANCE_PENALTY,
+			TC_ALIGNMENT_IMPORTANCE)
+
+
+## SaltPondsEvaluator: every coast spot in a collector's reach, valued by its alignment.
+func _salt_ponds_options() -> Array:
+	var options := []
+	for c in _spots("saltponds"):
+		options.append([float(alignment(outline_of(Geom.cells(Rect2i(c, size_of("saltponds")))))), c, true])
+	return options
 
 
 ## A building that works up a farm's goods: near a collector (required) and a farm with

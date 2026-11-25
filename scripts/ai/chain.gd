@@ -8,12 +8,13 @@ extends RefCounted
 
 # the buildings the fork's AI knows (horizons/ai/aiplayer/building/*.py), port kinds
 const KNOWN := ["lumberjack", "tree", "fisherman", "fishdeposit", "claypit", "claydeposit",
-	"brickyard", "farm", "potatofield", "pasture", "weaver", "sugarfield", "distillery", "tavern"]
+	"brickyard", "farm", "potatofield", "pasture", "weaver", "sugarfield", "distillery", "tavern", "saltponds", "tobaccofield",
+	"tobacconist"]
 # not built directly: by their children (farm), by the lumberjacks (trees), or never
 const NOT_DIRECTLY_BUILDABLE := ["farm", "tree", "fishdeposit", "claydeposit"]
 # their capacity does not limit the chain (ignore_production)
 const IGNORE_PRODUCTION := ["tree", "fishdeposit", "claydeposit"]
-const FIELDS := {"potatofield": "15", "pasture": "2", "sugarfield": "17"}  # field kind -> its good
+const FIELDS := {"potatofield": "15", "pasture": "2", "sugarfield": "17", "tobaccofield": "30"}  # field kind -> its good
 # coverage goods (ProductionChainSubtreeChoice.coverage_resources) and the village buildings
 # that make them: built where the village plan has a spot for them, even if the goods suffice
 const COVERAGE_RESOURCES := ["27"]
