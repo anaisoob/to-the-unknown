@@ -122,6 +122,12 @@ func notify(id: String, point: Vector2i, values: Dictionary) -> void:
 		message.emit(id, point, values)
 var buildings: Array = []  # dictionaries shared with the view (kind, origin, ...)
 var by_kind := {}  # kind -> the buildings of that kind, in the order of buildings
+# a grid of the buildings by their origin (BUCKET tiles a side), for the collectors' reach;
+# bseq numbers the buildings in the order of buildings (new ones last)
+const BUCKET := 8
+const MAX_BUILDING_SIDE := 6
+var _bgrid := {}
+var _next_bseq := 0
 var units: Array = []
 var roads: Dictionary      # the view's Vector2i -> road action
 var path_cells := {}       # main square tiles, walkable like trails
@@ -581,6 +587,25 @@ func _index_building(b: Dictionary) -> void:
 	if not by_kind.has(b.kind):
 		by_kind[b.kind] = []
 	by_kind[b.kind].append(b)
+	b.bseq = _next_bseq
+	_next_bseq += 1
+	var k := Vector2i(floori(b.origin.x / float(BUCKET)), floori(b.origin.y / float(BUCKET)))
+	if not _bgrid.has(k):
+		_bgrid[k] = []
+	_bgrid[k].append(b)
+
+
+## The buildings whose origin lies within reach of rect r grown by margin tiles, in the
+## order of buildings.
+func _buildings_near(r: Rect2i, margin: int) -> Array:
+	var lo := r.position - Vector2i(margin + MAX_BUILDING_SIDE, margin + MAX_BUILDING_SIDE)
+	var hi := r.end + Vector2i(margin, margin)
+	var out := []
+	for bx in range(floori(lo.x / float(BUCKET)), floori(hi.x / float(BUCKET)) + 1):
+		for by in range(floori(lo.y / float(BUCKET)), floori(hi.y / float(BUCKET)) + 1):
+			out.append_array(_bgrid.get(Vector2i(bx, by), []))
+	out.sort_custom(func(a, b): return int(a.bseq) < int(b.bseq))
+	return out
 
 
 ## The buildings of a kind (do not change the list).
@@ -593,6 +618,9 @@ func remove_building(b: Dictionary) -> void:
 	erase_same(buildings, b)
 	if by_kind.has(b.kind):
 		erase_same(by_kind[b.kind], b)
+	var k := Vector2i(floori(b.origin.x / float(BUCKET)), floori(b.origin.y / float(BUCKET)))
+	if _bgrid.has(k):
+		erase_same(_bgrid[k], b)
 	_range_removed(b)
 	paths_changed()
 	b.removed = true
@@ -996,9 +1024,17 @@ func _unit_data(u: Dictionary) -> Dictionary:
 
 
 func _colleagues(u: Dictionary) -> Array:
-	# collectors filling the same inventory
-	return units.filter(func(o): return not is_same(o, u) and o.job != null and (is_same(o.home, u.home) or
-			(is_storage(o.home) and is_storage(u.home) and is_same(settlement_of(o.home), settlement_of(u.home)))))
+	# collectors filling the same inventory (the same home, or storages of one settlement)
+	var out := []
+	var home: Dictionary = u.home
+	var storage := is_storage(home)
+	var st = settlement_of(home) if storage else null
+	for o in units:
+		if o.job == null or is_same(o, u):
+			continue
+		if is_same(o.home, home) or (storage and is_storage(o.home) and is_same(settlement_of(o.home), st)):
+			out.append(o)
+	return out
 
 
 func _available(target: Dictionary, r: String, u: Dictionary) -> int:
@@ -1041,7 +1077,8 @@ func _targets_in_range(u: Dictionary) -> Array:
 	var c = _range_cache.get(key)
 	if c != null:
 		return c[1]
-	var out := buildings.filter(func(t): return _in_range(u, t))
+	var r: int = int(data(u.home).radius)
+	var out := _buildings_near(Rect2i(u.home.origin, size_of(u.home)), r).filter(func(t): return _in_range(u, t))
 	_range_cache[key] = [u, out]
 	return out
 
@@ -1352,20 +1389,14 @@ func _search_path(u: Dictionary, from: Dictionary, to: Dictionary) -> Array:
 	if moves != "roads":
 		dirs += [Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]
 	var known := {}  # cell -> passable, each cell asked once per search
-	var passable := func(n: Vector2i) -> bool:
-		var k = known.get(n)
-		if k != null:
-			return k
-		var ok: bool
-		match moves:
-			"roads":
-				ok = roads.has(n) or path_cells.has(n)
-			"water":
-				ok = water.call(n)
-			_:
-				ok = walkable.call(n)
-		known[n] = ok
-		return ok
+	# A*: the octile distance to the goals' bounding box (never more than the real cost,
+	# and consistent, so the first goal taken from the heap is on a cheapest path)
+	var g0: Vector2i = goals.keys()[0]
+	var g1: Vector2i = g0
+	for gc in goals:
+		g0 = Vector2i(mini(g0.x, gc.x), mini(g0.y, gc.y))
+		g1 = Vector2i(maxi(g1.x, gc.x), maxi(g1.y, gc.y))
+	var diagonal := moves != "roads"
 	var start_set := {}
 	for s in starts:
 		start_set[s] = true
@@ -1375,12 +1406,12 @@ func _search_path(u: Dictionary, from: Dictionary, to: Dictionary) -> Array:
 	for s in starts:
 		cost[s] = 0
 		prev[s] = null
-		_heap_push(heap, [0, s])
+		_heap_push(heap, [_path_estimate(s, g0, g1, diagonal), s, 0])
 	var found = null
 	while not heap.is_empty():
 		var item: Array = _heap_pop(heap)
 		var c: Vector2i = item[1]
-		if item[0] > cost[c]:
+		if item[2] > cost[c]:
 			continue
 		if goals.has(c):
 			found = c
@@ -1393,24 +1424,25 @@ func _search_path(u: Dictionary, from: Dictionary, to: Dictionary) -> Array:
 			elif start_set.has(n):
 				ok = false
 			else:
-				ok = passable.call(n)
+				var k = known.get(n)
+				ok = k if k != null else _passable(n, moves, known)
 				if ok and d.x != 0 and d.y != 0:  # no squeezing past corners
 					var side_a: Vector2i = c + Vector2i(d.x, 0)
 					var side_b: Vector2i = c + Vector2i(0, d.y)
-					ok = (passable.call(side_a) or start_set.has(side_a) or goals.has(side_a)) and \
-							(passable.call(side_b) or start_set.has(side_b) or goals.has(side_b))
+					ok = (_passable(side_a, moves, known) or start_set.has(side_a) or goals.has(side_a)) and \
+							(_passable(side_b, moves, known) or start_set.has(side_b) or goals.has(side_b))
 			if not ok:
 				continue
 			var step_cost: int = DIAGONAL_TICKS if d.x != 0 and d.y != 0 else STRAIGHT_TICKS
 			if moves == "water" and beach_edge.call(n):
 				step_cost *= BEACH_EDGE_COST  # only where they must: leaving or reaching the fisher
-			var nc: int = item[0] + step_cost
+			var nc: int = item[2] + step_cost
 			if nc > MAX_PATH_COST:
 				continue
 			if not cost.has(n) or cost[n] > nc:
 				cost[n] = nc
 				prev[n] = c
-				_heap_push(heap, [nc, n])
+				_heap_push(heap, [nc + _path_estimate(n, g0, g1, diagonal), n, nc])
 	if found == null:
 		return []
 	var path := []
@@ -1420,6 +1452,31 @@ func _search_path(u: Dictionary, from: Dictionary, to: Dictionary) -> Array:
 		p = prev[p]
 	path.reverse()
 	return path
+
+
+static func _path_estimate(n: Vector2i, g0: Vector2i, g1: Vector2i, diagonal: bool) -> int:
+	var dx := maxi(0, maxi(g0.x - n.x, n.x - g1.x))
+	var dy := maxi(0, maxi(g0.y - n.y, n.y - g1.y))
+	if not diagonal:
+		return STRAIGHT_TICKS * (dx + dy)
+	return DIAGONAL_TICKS * mini(dx, dy) + STRAIGHT_TICKS * absi(dx - dy)
+
+
+## Whether a path search may step on n (asked once per cell and search: known).
+func _passable(n: Vector2i, moves: String, known: Dictionary) -> bool:
+	var k = known.get(n)
+	if k != null:
+		return k
+	var ok: bool
+	match moves:
+		"roads":
+			ok = roads.has(n) or path_cells.has(n)
+		"water":
+			ok = water.call(n)
+		_:
+			ok = walkable.call(n)
+	known[n] = ok
+	return ok
 
 
 static func _heap_push(heap: Array, item: Array) -> void:
