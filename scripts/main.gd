@@ -48,6 +48,13 @@ var hud_dirty := true  # the top bar and the build menu need an update (see _run
 var depth_shade  # depthshade.gd: darker water away from the islands
 var chunks: Array = []
 var fields: Node2D      # forest litter and roads (UH LAYERS.FIELDS)
+# fields is drawn in diagonal bands of FIELD_BAND depths: all litter bands first, then all
+# road bands, each in depth order - the same order as one sorted drawing, but a new tree
+# or road redraws only its band
+const FIELD_BAND := 8
+var _litter_bands: Array = []
+var _road_bands: Array = []
+var _band_reach := 0
 var objects_layer: Node2D
 var preview: Node2D     # road under construction
 var ghost: Sprite2D
@@ -220,8 +227,8 @@ func _ready() -> void:
 	wakes = preload("res://scripts/wakes.gd").new(self)  # foam on the open sea, under the islands
 	fields = Node2D.new()
 	fields.z_index = -1
-	fields.draw.connect(_draw_fields)
 	add_child(fields)
+	_make_field_bands()
 	grid_layer = Node2D.new()  # GRID (G): the fork's GridRenderer on the ground layer
 	grid_layer.z_index = -1
 	grid_layer.visible = false
@@ -646,7 +653,7 @@ func _refresh_view() -> void:
 		chunks[i].rebuild()
 	for o in objects:
 		_update_sprite(o)
-	fields.queue_redraw()
+	redraw_fields()
 	area_layer.queue_redraw()
 	range_layer.queue_redraw()
 	preview.queue_redraw()
@@ -1004,7 +1011,7 @@ func _add_object(kind: String, set: String, origin: Vector2i, rot: int, id := -1
 		sim.paths_changed()
 	if kind == "tree":
 		trees_at[origin] = o
-		fields.queue_redraw()
+		_fields_changed(origin)
 	return o
 
 
@@ -1025,7 +1032,7 @@ func _remove_object(o: Dictionary) -> void:
 		sim.paths_changed()
 	if o.kind == "tree":
 		trees_at.erase(o.origin)
-		fields.queue_redraw()
+		_fields_changed(o.origin)
 
 
 ## A building; trees and ambient objects under it go away, as in UH.
@@ -1047,7 +1054,6 @@ func _place(kind: String, origin: Vector2i, rot := 45, set := "", owner := "play
 		for c in sim.cells_of(o):
 			for e in ROAD_OFFSETS:
 				_recalc_road(c + e[1])
-		fields.queue_redraw()
 
 
 func _on_settler_level(b: Dictionary) -> void:
@@ -1059,7 +1065,7 @@ func _on_settler_level(b: Dictionary) -> void:
 ## UH Settlement.level_upgrade: the other buildings take the new tier's look.
 func _on_player_level(level: int) -> void:
 	ui.update_toolbar()
-	fields.queue_redraw()  # the roads' new look
+	redraw_fields()  # the roads' new look
 	for o in objects:
 		var d: Dictionary = world.buildings.get(o.kind, {})
 		if d.is_empty() or d.settler or not d.has("level_weights") or not o.has("lines"):
@@ -1125,19 +1131,55 @@ func _has_litter(p: Vector2i) -> bool:
 	return true
 
 
-func _draw_fields() -> void:
+func _make_field_bands() -> void:
+	for p in ground:
+		_band_reach = maxi(_band_reach, absi(p.x) + absi(p.y) + 1)
+	var count := 2 * _band_reach / FIELD_BAND + 2
+	for layer in [_litter_bands, _road_bands]:
+		for i in count:
+			var n := Node2D.new()
+			n.draw.connect((_draw_litter_band if layer == _litter_bands else _draw_road_band).bind(i, n))
+			fields.add_child(n)
+			layer.append(n)
+
+
+## The band of a tile in the current view rotation (by the main term of depth()).
+func _field_band(p: Vector2i) -> int:
+	var m: Array = BASIS[view_rot]
+	var d: int = m[2] * p.x + m[3] * p.y
+	return clampi((d + _band_reach) / FIELD_BAND, 0, _litter_bands.size() - 1)
+
+
+## A tree or road at p changed: redraw its band.
+func _fields_changed(p: Vector2i) -> void:
+	if _litter_bands.is_empty():
+		return
+	var i := _field_band(p)
+	_litter_bands[i].queue_redraw()
+	_road_bands[i].queue_redraw()
+
+
+func redraw_fields() -> void:
+	for n in _litter_bands + _road_bands:
+		n.queue_redraw()
+
+
+func _draw_litter_band(band: int, n: Node2D) -> void:
 	var litter: Array = world.litter[str(image_rotation(0))]
 	var spots: Array = []
 	for p in trees_at:
-		if _has_litter(p):
+		if _field_band(p) == band and _has_litter(p):
 			spots.append(p)
 	spots.sort_custom(func(a, b): return depth(a) < depth(b))
 	for p in spots:
-		draw_image(fields, litter, to_screen(Vector2(p)))
-	var cells: Array = roads.keys()
+		draw_image(n, litter, to_screen(Vector2(p)))
+
+
+func _draw_road_band(band: int, n: Node2D) -> void:
+	var cells: Array = roads.keys().filter(func(p): return _field_band(p) == band)
 	cells.sort_custom(func(a, b): return depth(a) < depth(b))
 	for p in cells:
-		draw_image(fields, _road_image(roads[p]), to_screen(Vector2(p)))
+		draw_image(n, _road_image(roads[p]), to_screen(Vector2(p)))
 
 
 ## Roads take the look of the player's tier (Road is a building: Settlement.level_upgrade).
@@ -1169,7 +1211,10 @@ func _is_road(q: Vector2i) -> bool:
 
 func _recalc_road(p: Vector2i) -> void:
 	if roads.has(p):
-		roads[p] = road_action(p, _is_road)
+		var action := road_action(p, _is_road)
+		if action != roads[p]:
+			roads[p] = action
+			_fields_changed(p)
 		sim.paths_changed()
 
 
@@ -1178,9 +1223,9 @@ func _place_road(p: Vector2i) -> void:
 		_remove_object(occupied[p])
 	roads[p] = "single"
 	sim.paths_changed()
+	_fields_changed(p)
 	for d in [Vector2i.ZERO] + ROAD_OFFSETS.map(func(e): return e[1]):
 		_recalc_road(p + d)
-	fields.queue_redraw()
 
 
 func _road_ok(p: Vector2i) -> bool:
@@ -2262,7 +2307,6 @@ func _tear_down(o: Dictionary) -> void:
 			for e in ROAD_OFFSETS:
 				_recalc_road(c + e[1])
 	area_layer.queue_redraw()
-	fields.queue_redraw()
 
 
 ## UH tear tool: buildings, nature and trails go; the warehouse stays. No refund.
@@ -2275,9 +2319,9 @@ func _demolish(p: Vector2i) -> void:
 	elif roads.has(p):
 		roads.erase(p)
 		sim.paths_changed()
+		_fields_changed(p)
 		for e in ROAD_OFFSETS:
 			_recalc_road(p + e[1])
-		fields.queue_redraw()
 	_update_hover()
 
 

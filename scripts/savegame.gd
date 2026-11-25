@@ -162,5 +162,5 @@ func load_game(path: String) -> void:
 	main.camera.position = main.to_screen(Vector2(float(d.view.camera[0]), float(d.view.camera[1])))
 	main.ui.add_toolbar()
 	main._refresh_view()
-	main.fields.queue_redraw()
+	main.redraw_fields()
 	main.ui.show_toast("Game loaded")
