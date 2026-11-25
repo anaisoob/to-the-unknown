@@ -142,3 +142,4 @@ Try the Windows one on Windows, or with `wine dist/godot-ttu-export/windows/ToTh
 | `G` (new game), select your ship, scroll away | The selected ship: a pulsing white ring on the minimap; off screen an arrow in its owner's colour at the screen's edge points to it. |
 | `G`, Settings | Unticked check boxes have a frame (visible on the light card). |
 | `G` (new game, with AI players) | No stutter in the first seconds: the first second of the game runs while the loading screen shows. |
+| `G -- --map=random:6:150:50:70:70:30 --seed=6 --ai=1`, 20x speed, ~15 minutes | Once the AI has settlers it plants sugar cane fields at its farms and builds distilleries and a tavern in its village; at 60 minutes 3 distilleries and 2 taverns. |
