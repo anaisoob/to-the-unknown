@@ -1015,9 +1015,11 @@ func neighbours(b: Dictionary) -> Array:
 	return out
 
 
-## -- --rot=135 --seed=1|none --zoom=2 --at=x,y --tents=x,y;x,y --roads=x,y-x,y;...
+## -- --rot=135 --seed=1|none --speed=320 --zoom=2 --at=x,y --tents=x,y;x,y --roads=x,y-x,y;...
 ##    --ghost=x,y --shot=/path.png
 func run_cmdline(args: Dictionary) -> void:
+	if args.has("speed"):  # --speed=320: ticks per second (16 normal, 320 = 20x)
+		main.set_speed(int(args.speed))
 	if args.has("zoom"):
 		main.camera.zoom = Vector2.ONE * float(args.zoom)
 	if args.has("at"):
