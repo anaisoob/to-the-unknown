@@ -1961,7 +1961,23 @@ func load_state(d: Dictionary) -> void:
 	add_call(_pay_running_costs, next_costs - tick)
 
 
+## The calls of the buildings being loaded, [scheduled at, sequence, callable, due tick]:
+## added in finish_load in the order they were first scheduled, so calls due in the same
+## tick run in the same order as in the game that was saved (the scheduler runs them in
+## the order they were added).
+var _load_calls = null
+
+
+func _add_load_call(scheduled_at: int, c: Callable, due: int) -> void:
+	if _load_calls == null:
+		add_call(c, due - tick)
+	else:
+		_load_calls.append([scheduled_at, _load_calls.size(), c, due])
+
+
 func restore_building(b: Dictionary, d: Dictionary) -> void:
+	if _load_calls == null:
+		_load_calls = []
 	for k in BUILDING_FIELDS:
 		if d.has(k):
 			b[k] = d[k]
@@ -1999,7 +2015,7 @@ func restore_building(b: Dictionary, d: Dictionary) -> void:
 		else:
 			p.history = [[tick, p.state]]
 		if p.state == "producing":
-			add_call(_finish_production.bind(b, p), int(p.ends) - tick)
+			_add_load_call(p.started, _finish_production.bind(b, p), int(p.ends))
 	b.state = b.lines[0].state if not b.lines.is_empty() else "idle"
 	b.started = b.lines[0].started if not b.lines.is_empty() else tick
 	buildings.append(b)
@@ -2012,9 +2028,9 @@ func restore_building(b: Dictionary, d: Dictionary) -> void:
 		b.queue = Array(b.get("queue", []))
 		shipyard.restore(b)
 	if data(b).settler:
-		add_call(_settler_month.bind(b), int(b.next_month) - tick)
+		_add_load_call(int(b.next_month) - MONTH, _settler_month.bind(b), int(b.next_month))
 		if b.get("upgrading", false):
-			add_call(_level_up.bind(b), int(b.upgrade_at) - tick)
+			_add_load_call(int(b.upgrade_at) - UPGRADE_TICKS, _level_up.bind(b), int(b.upgrade_at))
 
 
 ## A collector as UH saves it (Collector.save, MovingObject.save): waiting for its next
@@ -2112,6 +2128,11 @@ func _load_unit(u: Dictionary, su: Dictionary, by_id: Dictionary) -> void:
 
 ## After all buildings: the settlement, the collectors, the ships.
 func finish_load(d: Dictionary, by_id: Dictionary) -> void:
+	if _load_calls != null:
+		_load_calls.sort_custom(func(x, y): return x[0] < y[0] or (x[0] == y[0] and x[1] < y[1]))
+		for e in _load_calls:
+			add_call(e[2], int(e[3]) - tick)
+		_load_calls = null
 	var whs: Array = buildings.filter(func(b): return b.kind == "warehouse")
 	if _legacy_settlement != null and not whs.is_empty():
 		var st := _load_settlement(_legacy_settlement, int(island_of.get(whs[0].origin, -1)))
