@@ -20,8 +20,18 @@ Last full review: 2026-11-22.
 - [port] Speed at 20x (from the user's slow frame log, RTX 4050, 2026-11-22): at 20x the
   AI ticks every 0.1 s and one tick costs 50-180 ms (once 624 ms) - the main stutter;
   every few frames ~30 ms go to scripts drawing (something big is redrawn when buildings
-  change). Normal speed is smooth. Ideas: spread an AI tick's goals over several frames,
-  path searches in C++ (AStarGrid2D), find what redraws for 30 ms.
+  change). Normal speed is smooth.
+  Done 2026-11-25 (seed-6 AI map, 60 min, headless): sim.by_kind index for the AI's
+  own_buildings (AI tick avg 23 -> 10 ms, same decisions); forest litter and roads drawn
+  in depth bands, a change redraws one band (scripts drawing in slow frames avg 9 ->
+  4 ms, max 25 -> 10 ms under xvfb); fish lookup as the fork's indexer, kept for good
+  (FoodGoal 22 -> 7 ms; AI tick max 56 -> 41 ms). Left: single AI builds still cost
+  20-40 ms (BoardsGoal/SignalFire/Textile spot evaluation), carriers' arrivals ("walking"
+  10 ms for ~70 steps includes their next job search); AStarGrid2D for sea paths (user:
+  later, with this work). An AI tick cannot be spread over frames without changing its
+  decisions (the fork runs it at once).
+- [port] The AI's fisher evaluator does not check the shallow water body of the fish
+  (fork: unreachable fish in another water body are skipped).
 
 ## AI players: difficulty levels (user's direction 2026-11-22)
 
