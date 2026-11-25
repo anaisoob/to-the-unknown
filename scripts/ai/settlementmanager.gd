@@ -1,9 +1,10 @@
 extends RefCounted
 ## SettlementManager (horizons/ai/aiplayer/settlementmanager.py) of one AI settlement: its
 ## land, village builder and production builder, its goals, taxes and upgrade rights.
-## Goals ported so far: CommunityGoal (the main squares of the plan) and TentGoal; the
-## production chains come next.
+## Village goals here: CommunityGoal, FaithGoal, EducationGoal, TentGoal, FireStationGoal,
+## DoctorGoal; the production chains' goals are in production.gd.
 
+const Geom := preload("res://scripts/ai/geom.gd")
 const VillageBuilder := preload("res://scripts/ai/villagebuilder.gd")
 const ProductionBuilder := preload("res://scripts/ai/productionbuilder.gd")
 const Production := preload("res://scripts/ai/production.gd")
@@ -24,6 +25,11 @@ const COMMUNITY_GOAL := ["CommunityGoal", 900, 0, 0]
 const FAITH_GOAL := ["FaithGoal", 700, 10, 0]
 const EDUCATION_GOAL := ["EducationGoal", 300, 10, 1]
 const TENT_GOAL := ["TentGoal", 480, 0, 0]
+const FIRE_STATION_GOAL := ["FireStationGoal", 690, 5, 1]
+const DOCTOR_GOAL := ["DoctorGoal", 650, 5, 2]
+# AbstractFireStation / AbstractDoctor: build one once this share of its tents is built
+const FIRE_STATION_FRACTION := 0.4
+const DOCTOR_FRACTION := 0.4
 
 var ai
 var land_manager
@@ -140,7 +146,7 @@ func build_road(c: Vector2i) -> bool:
 func add_goals(goals: Array) -> void:
 	var tents := count_buildings("tent")
 	production.add_goals(goals, tents)
-	for g in [COMMUNITY_GOAL, FAITH_GOAL, EDUCATION_GOAL, TENT_GOAL]:
+	for g in [COMMUNITY_GOAL, FAITH_GOAL, EDUCATION_GOAL, TENT_GOAL, FIRE_STATION_GOAL, DOCTOR_GOAL]:
 		if int(ai.player.settler_level) < int(g[3]) or int(g[2]) > tents:
 			continue  # Goal.can_be_activated
 		if g[0] == "CommunityGoal" and not village_builder.village_building_missing("main_square"):
@@ -151,6 +157,9 @@ func add_goals(goals: Array) -> void:
 				or not village_builder.village_building_missing("village_school")):
 			continue
 		if g[0] == "TentGoal" and village_builder.tent_queue.is_empty():
+			continue
+		if g[0] in ["FireStationGoal", "DoctorGoal"] and (production.production("7") <= 0.0
+				or _service_locations(_service_purpose(g[0])).is_empty()):
 			continue
 		goals.append([int(g[1]), goals.size(), self, str(g[0])])
 
@@ -167,7 +176,9 @@ func execute_goal(name: String) -> String:
 			result = village_builder.build_village_building("village_school")
 		"TentGoal":
 			result = village_builder.build_tent()
-		"BoardsGoal", "FoodGoal", "SignalFireGoal", "BricksGoal", "ClayDepositCoverageGoal", "TextileGoal",\
+		"FireStationGoal", "DoctorGoal":
+			result = _build_service(_service_purpose(name))
+		"BoardsGoal", "FoodGoal", "SignalFireGoal", "BricksGoal", "ClayDepositCoverageGoal", "TextileGoal", "GetTogetherGoal",\
 				"EnlargeCollectorAreaGoal", "ImproveCollectorCoverageGoal":
 			result = production.execute(name)
 	match result:  # Goal._translate_build_result
@@ -176,6 +187,54 @@ func execute_goal(name: String) -> String:
 		"need_resources":
 			return "block_settlement"
 	return "skip"
+
+
+static func _service_purpose(goal: String) -> String:
+	return "fire_station" if goal == "FireStationGoal" else "doctor"
+
+
+## AbstractFireStation/AbstractDoctor.iter_potential_locations: the spots the village plan
+## keeps for them (sections reached) where they can stand now.
+func _service_locations(purpose: String) -> Array:
+	var kind: String = village_builder.KIND[purpose]
+	var out := []
+	for c in village_builder.special_building_assignments.get(purpose, {}):
+		if not village_builder.plan.has(c) or int(village_builder.plan[c][1]) > village_builder.current_section:
+			continue
+		var inside := true
+		for c2 in Geom.cells(Rect2i(c, village_builder.size_of(purpose))):
+			if not in_settlement(c2):
+				inside = false
+				break
+		if inside and ai.main.can_build(kind, c, 45, false, ai.player.id):
+			out.append(c)
+	return out
+
+
+## FireStationEvaluator/DoctorEvaluator and AbstractBuilding.build: the spot with the most
+## of its planned tents built (at least the fraction), no road needed.
+func _build_service(purpose: String) -> String:
+	var kind: String = village_builder.KIND[purpose]
+	if not have_resources(kind):
+		return "need_resources"
+	var fraction := FIRE_STATION_FRACTION if purpose == "fire_station" else DOCTOR_FRACTION
+	var options := []
+	for c in _service_locations(purpose):
+		var assigned: Array = village_builder.special_building_assignments[purpose][c]
+		var not_serviced := 0
+		for r in assigned:
+			if village_builder.plan.has(r) and village_builder.plan[r][0] == "residence":
+				not_serviced += 1
+		if not_serviced <= 0 or not_serviced < assigned.size() * fraction:
+			continue
+		options.append([not_serviced, options.size(), c])
+	# sorted(..., reverse=True) keeps equal values in their order
+	options.sort_custom(func(a, b): return a[0] > b[0] or (a[0] == b[0] and a[1] < b[1]))
+	for o in options:
+		if build(kind, o[2]):
+			return "ok"
+		return "unknown_error"
+	return "impossible"
 
 
 func tick(goals: Array) -> void:

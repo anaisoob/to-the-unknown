@@ -8,12 +8,16 @@ extends RefCounted
 
 # the buildings the fork's AI knows (horizons/ai/aiplayer/building/*.py), port kinds
 const KNOWN := ["lumberjack", "tree", "fisherman", "fishdeposit", "claypit", "claydeposit",
-	"brickyard", "farm", "potatofield", "pasture", "weaver"]
+	"brickyard", "farm", "potatofield", "pasture", "weaver", "sugarfield", "distillery", "tavern"]
 # not built directly: by their children (farm), by the lumberjacks (trees), or never
 const NOT_DIRECTLY_BUILDABLE := ["farm", "tree", "fishdeposit", "claydeposit"]
 # their capacity does not limit the chain (ignore_production)
 const IGNORE_PRODUCTION := ["tree", "fishdeposit", "claydeposit"]
-const FIELDS := {"potatofield": "15", "pasture": "2"}  # field kind -> its good
+const FIELDS := {"potatofield": "15", "pasture": "2", "sugarfield": "17"}  # field kind -> its good
+# coverage goods (ProductionChainSubtreeChoice.coverage_resources) and the village buildings
+# that make them: built where the village plan has a spot for them, even if the goods suffice
+const COVERAGE_RESOURCES := ["27"]
+const COVERAGE_BUILDINGS := ["tavern"]
 const DEPOSITS := {"20": "claydeposit"}  # raw goods that lie in deposits
 # AbstractBuilding.get_expected_building_cost
 const MONTHLY_GOLD_COST := 50
@@ -105,7 +109,28 @@ func available(sub: Dictionary) -> bool:
 
 func need_to_build_more(res: String, amount: float) -> bool:
 	var ch = chain(res)
-	return ch != null and choice_final(ch) + 1e-7 <= amount
+	return ch != null and choice_need_more(ch, amount)
+
+
+## ProductionChainSubtreeChoice.need_to_build_more_buildings
+func choice_need_more(ch: Dictionary, amount: float) -> bool:
+	if not ch.res in COVERAGE_RESOURCES:
+		return choice_final(ch) + 1e-7 <= amount
+	for o in ch.options.filter(available):
+		if subtree_need_more(o, amount):
+			return true
+	return false
+
+
+## ProductionChainSubtree.need_to_build_more_buildings: only coverage buildings answer
+## true for themselves (AbstractBuilding.need_to_build_more_buildings is false otherwise).
+func subtree_need_more(sub: Dictionary, amount: float) -> bool:
+	for child in sub.children:
+		if choice_need_more(child, amount):
+			return true
+	if not _need_more_buildings(sub, amount):
+		return false
+	return sub.kind in COVERAGE_BUILDINGS and production.coverage_building_missing(sub.kind)
 
 
 # --- costs -------------------------------------------------------------------------------
@@ -188,7 +213,7 @@ func build(res: String, amount: float) -> String:
 
 func choice_build(ch: Dictionary, amount: float) -> String:
 	var current := choice_final(ch)
-	if amount < current + 1e-7:
+	if amount < current + 1e-7 and not ch.res in COVERAGE_RESOURCES:
 		return "all_built"
 	var opts: Array = ch.options.filter(available)
 	if opts.is_empty():
@@ -227,4 +252,6 @@ func subtree_build(sub: Dictionary, amount: float) -> String:
 func _need_more_buildings(sub: Dictionary, amount: float) -> bool:
 	if sub.kind in NOT_DIRECTLY_BUILDABLE:
 		return false
+	if sub.kind in COVERAGE_BUILDINGS:
+		return true
 	return amount > root_level(sub) + 1e-7

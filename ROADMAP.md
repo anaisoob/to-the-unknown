@@ -63,9 +63,16 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
 
 ## AI: what is not ported yet (branch ai-players)
 
-- [port] Settlers' and citizens' chains: distillery and sugar cane, tavern, salt ponds,
-  tobacco field and tobacconist, iron (mine, charcoal burner, smeltery), toolmaker,
-  cannon foundry, doctor, fire station; boat builder and the ships it orders.
+- [port] Done 2026-11-25: GetTogetherGoal (sugar cane fields, farm, distillery, tavern;
+  the tavern as a coverage building of the chain), FireStationGoal, DoctorGoal (on the
+  village plan's spots). Still missing: salt ponds, tobacco field and tobacconist,
+  medical herbs (herbary), iron (mine, charcoal burner, smeltery), toolmaker, cannon
+  foundry, stone/mountain coverage; boat builder and the ships it orders.
+- [fork] Fire stations and doctors get village plan spots only in big villages
+  ((tents - 3 * other coverage buildings) / their normal capacity, rounded): on the
+  test maps (34 tents) there is none, and the big villages go broke before bricks.
+- [port] FARM_MAX_OPTIONS is 10 in the port, the fork's FarmEvaluator.max_options is 100
+  (found 2026-11-25; changes the AI's farms, so to decide with a measurement).
 - [port] Several settlements per AI player: feeder islands, the ResourceManager quotas
   between settlements, domestic trade missions, PrepareFoundationShip.
 - [port] Trade with other players (the player's ships at the AI's warehouse and the

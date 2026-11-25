@@ -1,9 +1,9 @@
 extends RefCounted
-## The production goals of an AI settlement so far, with their building evaluators:
-## BoardsGoal (lumberjacks, horizons/ai/aiplayer/building/lumberjack.py), FoodGoal
-## (fishermen, building/fisher.py with its FisherSimulator), SignalFireGoal
-## (building/signalfire.py). ProductionChain reduced to what these chains need: the
-## required production per tick against the capacity of the buildings there are.
+## The production goals of an AI settlement with their building evaluators: boards,
+## food, signal fire, bricks and clay coverage, textile, get-together (sugar cane field,
+## farm, distillery, tavern), collector area and coverage (horizons/ai/aiplayer/goal,
+## building/*.py). The chains (chain.gd) compare the required production per tick with
+## the capacity of the buildings there are.
 
 const Geom := preload("res://scripts/ai/geom.gd")
 const Chain := preload("res://scripts/ai/chain.gd")
@@ -14,6 +14,8 @@ const FOOD_GOAL := ["FoodGoal", 800, 0, 0]
 const SIGNAL_FIRE_GOAL := ["SignalFireGoal", 750, 0, 0]
 const BRICKS_GOAL := ["BricksGoal", 350, 0, 1]
 const TEXTILE_GOAL := ["TextileGoal", 520, 0, 1]
+const GET_TOGETHER_GOAL := ["GetTogetherGoal", 250, 10, 2]
+const GET_TOGETHER := "27"
 const TEXTILE := "3"
 const WOOL := "10"
 const FARM_MAX_OPTIONS := 10  # FarmEvaluator (personality max_options)
@@ -23,11 +25,14 @@ const FARM_WASTED_SPACE_PENALTY := 0.02
 const FARM_IMMEDIATE_CONNECTION_IMPORTANCE := 0.005
 const FARM_IMMEDIATE_CONNECTION_ROAD := 3
 const FARM_IMMEDIATE_CONNECTION_FREE := 1
-const ADD_FIELD_VALUE := {"potatofield": 1.5, "pasture": 2.5}       # ModifiedFieldEvaluator
-const REMOVE_UNUSED_FIELD_PENALTY := {"potatofield": 0.0, "pasture": 1.0}
+const ADD_FIELD_VALUE := {"potatofield": 1.5, "pasture": 2.5, "sugarfield": 3.5}  # ModifiedFieldEvaluator
+const REMOVE_UNUSED_FIELD_PENALTY := {"potatofield": 0.0, "pasture": 1.0, "sugarfield": 1.5}
 const WV_ALIGNMENT_IMPORTANCE := 0.02        # WeaverEvaluator
 const WV_FARM_DISTANCE_IMPORTANCE := 0.3
 const WV_DISTANCE_PENALTY := 2
+const DS_ALIGNMENT_IMPORTANCE := 0.02        # DistilleryEvaluator
+const DS_FARM_DISTANCE_IMPORTANCE := 0.3
+const DS_DISTANCE_PENALTY := 2
 const CLAY_DEPOSIT_COVERAGE_GOAL := ["ClayDepositCoverageGoal", 450, 0, 1]
 const DUMMY_BRICKS_REQUIREMENT := 0.001
 const BY_ALIGNMENT_IMPORTANCE := 0.02      # BrickyardEvaluator
@@ -165,7 +170,7 @@ func production(res: String) -> float:
 func add_goals(goals: Array, tents: int) -> void:
 	_problems = []
 	for g in [BOARDS_GOAL, SIGNAL_FIRE_GOAL, ENLARGE_GOAL, IMPROVE_GOAL, CLAY_DEPOSIT_COVERAGE_GOAL, BRICKS_GOAL,
-			FOOD_GOAL, TEXTILE_GOAL]:
+			FOOD_GOAL, TEXTILE_GOAL, GET_TOGETHER_GOAL]:
 		if int(sm.ai.player.settler_level) < int(g[3]) or int(g[2]) > tents:
 			continue
 		var t0 := Time.get_ticks_usec()
@@ -177,6 +182,9 @@ func add_goals(goals: Array, tents: int) -> void:
 				active = chains.need_to_build_more(FOOD, requirement(FOOD) * PRODUCTION_LEVEL_MULTIPLIER)
 			"TextileGoal":
 				active = chains.need_to_build_more(TEXTILE, requirement(TEXTILE) * PRODUCTION_LEVEL_MULTIPLIER)
+			"GetTogetherGoal":  # can_be_activated: also bricks are made
+				active = production(BRICKS) > 0.0 and chains.need_to_build_more(GET_TOGETHER,
+						requirement(GET_TOGETHER) * PRODUCTION_LEVEL_MULTIPLIER)
 			"SignalFireGoal":
 				active = own_buildings("signalfire").is_empty()
 			"BricksGoal":
@@ -202,6 +210,8 @@ func execute(name: String) -> String:
 			return _chain_result(chains.build(FOOD, requirement(FOOD) * PRODUCTION_LEVEL_MULTIPLIER))
 		"TextileGoal":
 			return _chain_result(chains.build(TEXTILE, requirement(TEXTILE) * PRODUCTION_LEVEL_MULTIPLIER))
+		"GetTogetherGoal":
+			return _chain_result(chains.build(GET_TOGETHER, requirement(GET_TOGETHER) * PRODUCTION_LEVEL_MULTIPLIER))
 		"SignalFireGoal":
 			return build_best("signalfire", _signal_fire_options())
 		"BricksGoal":
@@ -362,9 +372,13 @@ func build_kind(kind: String, res: String) -> String:
 			return build_best("brickyard", _brickyard_options())
 		"weaver":
 			return build_best("weaver", _weaver_options())
+		"distillery":
+			return build_best("distillery", _distillery_options())
+		"tavern":  # AbstractVillageBuilding.build
+			return sm.village_builder.build_village_building("tavern")
 		"farm":
 			return build_farm(FIELD_FOR.get(res, ""))
-		"potatofield", "pasture":
+		"potatofield", "pasture", "sugarfield":
 			return build_field(kind)
 	return "impossible"
 
@@ -687,7 +701,7 @@ func _signal_fire_options() -> Array:
 
 # --- farms and fields (building/farm.py, building/field.py) ------------------------------
 
-const FIELD_FOR := {"5": "potatofield", "10": "pasture"}  # AbstractFarm.get_purpose
+const FIELD_FOR := {"5": "potatofield", "10": "pasture", "18": "sugarfield"}  # AbstractFarm.get_purpose
 const FIELD_POS := [Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2), Vector2i(1, 0), Vector2i(1, 1),
 	Vector2i(1, 2), Vector2i(2, 0), Vector2i(2, 1), Vector2i(2, 2)]
 const FIELD_OFFSETS := [Vector2i(-3, -3), Vector2i(-3, 0), Vector2i(-3, 3), Vector2i(0, -3), Vector2i(0, 3),
@@ -866,7 +880,7 @@ func build_farm(field_kind: String) -> String:
 	return "impossible"
 
 
-const FIELDS_KINDS := ["potatofield", "pasture"]
+const FIELDS_KINDS := ["potatofield", "pasture", "sugarfield"]
 
 
 func _positive_alignment() -> Dictionary:
@@ -1003,28 +1017,42 @@ func build_field(kind: String) -> String:
 # --- WeaverEvaluator ---------------------------------------------------------------------
 
 func _weaver_options() -> Array:
+	return _farm_goods_options("weaver", "pasture", WV_FARM_DISTANCE_IMPORTANCE, WV_DISTANCE_PENALTY,
+			WV_ALIGNMENT_IMPORTANCE)
+
+
+## DistilleryEvaluator: as the weaver, by the farms with sugar cane fields.
+func _distillery_options() -> Array:
+	return _farm_goods_options("distillery", "sugarfield", DS_FARM_DISTANCE_IMPORTANCE, DS_DISTANCE_PENALTY,
+			DS_ALIGNMENT_IMPORTANCE)
+
+
+## A building that works up a farm's goods: near a collector (required) and a farm with
+## fields of that kind in the farm's reach.
+func _farm_goods_options(kind: String, field_kind: String, farm_importance: float, penalty: float,
+		alignment_importance: float) -> Array:
 	var options := []
-	var radius := float(data("weaver").radius)
-	var wool_farms: Array = own_buildings("farm").filter(_farm_has_pasture)
-	for c in _spots("weaver"):
-		var r := Rect2i(c, size_of("weaver"))
+	var radius := float(data(kind).radius)
+	var farms: Array = own_buildings("farm").filter(func(f): return _farm_has(f, field_kind))
+	for c in _spots(kind):
+		var r := Rect2i(c, size_of(kind))
 		var to_farm = null
-		for f in wool_farms:
+		for f in farms:
 			var fr := Rect2i(f.origin, sm.ai.sim.size_of(f))
 			var d := Geom.distance_rect_rect(r, fr)
 			if d <= radius:
 				to_farm = d if to_farm == null or d < to_farm else to_farm
-		var to_collector = _distance_to_nearest_collector(r, true, "weaver")
+		var to_collector = _distance_to_nearest_collector(r, true, kind)
 		if to_collector == null:
 			continue
-		var d := weighted_distance(to_collector, [[WV_FARM_DISTANCE_IMPORTANCE, to_farm]], radius * WV_DISTANCE_PENALTY)
-		options.append([radius / d + alignment(outline_of(Geom.cells(r))) * WV_ALIGNMENT_IMPORTANCE, c, true])
+		var d := weighted_distance(to_collector, [[farm_importance, to_farm]], radius * penalty)
+		options.append([radius / d + alignment(outline_of(Geom.cells(r))) * alignment_importance, c, true])
 	return options
 
 
-func _farm_has_pasture(f: Dictionary) -> bool:
+func _farm_has(f: Dictionary, field_kind: String) -> bool:
 	var r := int(data("farm").radius)
-	for p in own_buildings("pasture"):
+	for p in own_buildings(field_kind):
 		if sm.ai.sim.rects_distance2(f, p) <= r * r:
 			return true
 	return false
@@ -1434,3 +1462,11 @@ func _extra_storage(problems: Array) -> String:
 			best = c
 			best_value = value
 	return _build_storage(best)
+
+
+## AbstractVillageBuilding.need_to_build_more_buildings (the chains' coverage buildings).
+func coverage_building_missing(kind: String) -> bool:
+	for purpose in sm.village_builder.KIND:
+		if sm.village_builder.KIND[purpose] == kind:
+			return sm.village_builder.village_building_missing(purpose)
+	return false
