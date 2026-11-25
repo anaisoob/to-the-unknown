@@ -764,23 +764,36 @@ func _plant_forest(origin: Vector2i) -> void:
 
 # --- FisherEvaluator ---------------------------------------------------------------------
 
+## The fish a fisherman at c would reach (kept for good: fish deposits never move).
 func fish_near(c: Vector2i) -> Array:
-	return _cached("fish %s" % c, func(): return _fish_near(c))
+	if not _fish_near_cache.has(c):
+		_fish_near_cache[c] = _fish_near(c)
+	return _fish_near_cache[c]
 
 
 var _fish_deposits = null  # the map's fish (they never move)
+var _fish_near_cache := {}
 
 
+## World.fish_indexer.get_buildings_in_range(coords): the fish within the fisher's radius
+## of the point (not of the whole building), nearest first, then by top, bottom, left,
+## right (BuildingIndex sorts its tuples so).
 func _fish_near(c: Vector2i) -> Array:
 	var radius := int(data("fisherman").radius)
 	if _fish_deposits == null:
 		_fish_deposits = sm.ai.main.objects.filter(func(o): return o.kind == "fishdeposit")
-	var out := []
+	var found := []
 	for o in _fish_deposits:
-		if Geom.distance_rect_rect_sq(Rect2i(c, size_of("fisherman")),
-				Rect2i(o.origin, Vector2i(int(o.get("w", 1)), int(o.get("h", 1))))) <= radius * radius:
-			out.append(o)
-	return out
+		var r := Rect2i(o.origin, Vector2i(int(o.get("w", 1)), int(o.get("h", 1))))
+		var d := Geom.distance_rect_rect_sq(Rect2i(c, Vector2i.ONE), r)
+		if d <= radius * radius:
+			found.append([d, r.position.y, r.end.y - 1, r.position.x, r.end.x - 1, o])
+	found.sort_custom(func(a, b):
+		for i in 5:
+			if a[i] != b[i]:
+				return a[i] < b[i]
+		return false)
+	return found.map(func(e): return e[5])
 
 
 func _fisher_options() -> Array:
@@ -796,11 +809,8 @@ func _fisher_options() -> Array:
 	for c in sample:
 		var tiles_used := 0.0
 		var value := 0.0
-		var fish := fish_near(c)
-		fish.sort_custom(func(a, b): return Geom.distance_rect_rect(Rect2i(c, r_size), Rect2i(a.origin, Vector2i.ONE)) \
-				< Geom.distance_rect_rect(Rect2i(c, r_size), Rect2i(b.origin, Vector2i.ONE)))
 		var last_usable: int = sm.ai.sim.tick - 60 * TPS
-		for f in fish:
+		for f in fish_near(c):  # the indexer's order: nearest to the origin first
 			if int(f.get("last_usage_tick", -1000000)) > last_usable:
 				continue  # the fish deposit seems to be in use already
 			var d := Geom.distance_rect_rect(Rect2i(c, r_size), Rect2i(f.origin, Vector2i.ONE)) + 1.0
@@ -1225,17 +1235,19 @@ func _simulate_fishers(fishers: Array) -> float:
 	if fishers.is_empty():
 		return 0.0
 	var fish_at := {}
-	var heap := []  # [tick, fisher origin]
+	# a binary heap of [key, fisher origin]; the key orders by tick, then by the origin as
+	# Vector2i compares (x, then y) - the order the fork's heapq of (tick, coords) gives
+	var heap := []
+	var sim = sm.ai.sim
 	for c in fishers:
 		for f in fish_near(c):
 			fish_at[f.origin] = 0
-		heap.append([0, c])
+		sim._heap_push(heap, [_fisher_key(0, c), c])
 	var caught := 0
 	while true:
-		heap.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
-		var e: Array = heap.pop_front()
-		var t: int = e[0]
+		var e: Array = sim._heap_pop(heap)
 		var c: Vector2i = e[1]
+		var t: int = int(e[0]) >> 20
 		if t > SIM_TIME:
 			break
 		var found := false
@@ -1247,12 +1259,16 @@ func _simulate_fishers(fishers: Array) -> float:
 			fish_at[f.origin] = t + move + WORK_DURATION + SIM_FISH_RESPAWN
 			if t + 2 * move + WORK_DURATION <= SIM_TIME:
 				caught += 1
-			heap.append([t + 2 * move + WORK_DURATION + WAIT_TICKS, c])
+			sim._heap_push(heap, [_fisher_key(t + 2 * move + WORK_DURATION + WAIT_TICKS, c), c])
 			found = true
 			break
 		if not found:
-			heap.append([t + WAIT_TICKS, c])
+			sim._heap_push(heap, [_fisher_key(t + WAIT_TICKS, c), c])
 	return float(caught) / SIM_TIME
+
+
+static func _fisher_key(t: int, c: Vector2i) -> int:
+	return (t << 20) + ((c.x + 512) << 10) + (c.y + 512)
 
 
 ## AbstractFisher.get_expected_cost: what the best new fisherman would add to the catch.
