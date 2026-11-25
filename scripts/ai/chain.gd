@@ -9,17 +9,18 @@ extends RefCounted
 # the buildings the fork's AI knows (horizons/ai/aiplayer/building/*.py), port kinds
 const KNOWN := ["lumberjack", "tree", "fisherman", "fishdeposit", "claypit", "claydeposit",
 	"brickyard", "farm", "potatofield", "pasture", "weaver", "sugarfield", "distillery", "tavern", "saltponds", "tobaccofield",
-	"tobacconist"]
+	"tobacconist", "mine", "mountain", "charcoalburner", "smeltery", "toolmaker", "stonepit", "stonedeposit",
+	"stonemason"]
 # not built directly: by their children (farm), by the lumberjacks (trees), or never
-const NOT_DIRECTLY_BUILDABLE := ["farm", "tree", "fishdeposit", "claydeposit"]
+const NOT_DIRECTLY_BUILDABLE := ["farm", "tree", "fishdeposit", "claydeposit", "mountain", "stonedeposit"]
 # their capacity does not limit the chain (ignore_production)
-const IGNORE_PRODUCTION := ["tree", "fishdeposit", "claydeposit"]
+const IGNORE_PRODUCTION := ["tree", "fishdeposit", "claydeposit", "mountain", "stonedeposit"]
 const FIELDS := {"potatofield": "15", "pasture": "2", "sugarfield": "17", "tobaccofield": "30"}  # field kind -> its good
 # coverage goods (ProductionChainSubtreeChoice.coverage_resources) and the village buildings
 # that make them: built where the village plan has a spot for them, even if the goods suffice
 const COVERAGE_RESOURCES := ["27"]
 const COVERAGE_BUILDINGS := ["tavern"]
-const DEPOSITS := {"20": "claydeposit"}  # raw goods that lie in deposits
+const DEPOSITS := {"20": "claydeposit", "24": "mountain", "51": "stonedeposit"}  # raw goods that lie in deposits
 # AbstractBuilding.get_expected_building_cost
 const MONTHLY_GOLD_COST := 50
 const RESOURCE_COST := {"1": 1, "4": 20, "7": 45, "6": 50, "40": 100}
@@ -153,7 +154,7 @@ func expected_level(kind: String, res: String) -> float:
 
 ## AbstractBuilding.get_expected_cost and its subclasses (fields, farm, fisher, deposits).
 func building_expected_cost(kind: String, res: String, needed: float):
-	if kind in ["farm", "fishdeposit", "claydeposit"]:
+	if kind in ["farm", "fishdeposit", "claydeposit", "mountain", "stonedeposit"]:
 		return 0.0
 	if FIELDS.has(kind):  # AbstractField: free field spots first, then farms with fields
 		var level := expected_level(kind, res)

@@ -179,6 +179,7 @@ func execute_goal(name: String) -> String:
 		"FireStationGoal", "DoctorGoal":
 			result = _build_service(_service_purpose(name))
 		"BoardsGoal", "FoodGoal", "SignalFireGoal", "BricksGoal", "ClayDepositCoverageGoal", "TextileGoal", "GetTogetherGoal", "SaltGoal", "TobaccoProductsGoal",\
+				"ToolsGoal", "MountainCoverageGoal", "StoneDepositCoverageGoal",\
 				"EnlargeCollectorAreaGoal", "ImproveCollectorCoverageGoal":
 			result = production.execute(name)
 	match result:  # Goal._translate_build_result

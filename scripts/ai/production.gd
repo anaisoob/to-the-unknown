@@ -20,6 +20,32 @@ const SALT_GOAL := ["SaltGoal", 230, 10, 2]
 const SALT := "29"
 const TOBACCO_PRODUCTS_GOAL := ["TobaccoProductsGoal", 220, 13, 2]
 const TOBACCO_PRODUCTS := "32"
+const TOOLS_GOAL := ["ToolsGoal", 150, 0, 2]
+const TOOLS := "6"
+const DUMMY_TOOLS_REQUIREMENT := 0.001
+const MOUNTAIN_COVERAGE_GOAL := ["MountainCoverageGoal", 200, 0, 2]
+const STONE_DEPOSIT_COVERAGE_GOAL := ["StoneDepositCoverageGoal", 450, 0, 1]
+const RAW_IRON := "24"
+const STONE_DEPOSIT := "51"
+# LandManager.refresh_resource_deposits: a raw good -> its deposit and the building on it
+const DEPOSIT_KINDS := {"20": ["claydeposit", "claypit"], "24": ["mountain", "mine"],
+	"51": ["stonedeposit", "stonepit"]}
+const CB_ALIGNMENT_IMPORTANCE := 0.02        # CharcoalBurnerEvaluator
+const CB_LUMBERJACK_DISTANCE_IMPORTANCE := 0.05
+const CB_IRON_MINE_DISTANCE_IMPORTANCE := 0.1
+const CB_DISTANCE_PENALTY := 2
+const SM_ALIGNMENT_IMPORTANCE := 0.02        # SmelteryEvaluator
+const SM_COLLECTOR_DISTANCE_IMPORTANCE := 0.4
+const SM_CHARCOAL_BURNER_DISTANCE_IMPORTANCE := 0.1
+const SM_DISTANCE_PENALTY := 2
+const TM_ALIGNMENT_IMPORTANCE := 0.02        # ToolmakerEvaluator
+const TM_SMELTERY_DISTANCE_IMPORTANCE := 0.4
+const TM_LUMBERJACK_DISTANCE_IMPORTANCE := 0.1
+const TM_CHARCOAL_BURNER_DISTANCE_IMPORTANCE := 0.4
+const TM_DISTANCE_PENALTY := 2
+const ST_ALIGNMENT_IMPORTANCE := 0.02        # StonemasonEvaluator
+const ST_STONE_PIT_DISTANCE_IMPORTANCE := 0.3
+const ST_DISTANCE_PENALTY := 2
 const TEXTILE := "3"
 const WOOL := "10"
 const FARM_MAX_OPTIONS := 10  # FarmEvaluator (personality max_options)
@@ -151,6 +177,8 @@ func _requirement(res: String) -> float:
 		return DUMMY_BOARDS_REQUIREMENT
 	if res == BRICKS:  # a dummy amount once there are pioneers
 		return DUMMY_BRICKS_REQUIREMENT if int(sm.ai.player.settler_level) > 0 else 0.0
+	if res == TOOLS:  # a dummy amount once there are settlers
+		return DUMMY_TOOLS_REQUIREMENT if int(sm.ai.player.settler_level) > 1 else 0.0
 	var total := 0.0
 	for tent in own_buildings("tent"):
 		for p in tent.get("lines", []):
@@ -176,8 +204,9 @@ func production(res: String) -> float:
 
 func add_goals(goals: Array, tents: int) -> void:
 	_problems = []
-	for g in [BOARDS_GOAL, SIGNAL_FIRE_GOAL, ENLARGE_GOAL, IMPROVE_GOAL, CLAY_DEPOSIT_COVERAGE_GOAL, BRICKS_GOAL,
-			FOOD_GOAL, TEXTILE_GOAL, GET_TOGETHER_GOAL, SALT_GOAL, TOBACCO_PRODUCTS_GOAL]:
+	for g in [BOARDS_GOAL, SIGNAL_FIRE_GOAL, ENLARGE_GOAL, IMPROVE_GOAL, BRICKS_GOAL, CLAY_DEPOSIT_COVERAGE_GOAL,
+			STONE_DEPOSIT_COVERAGE_GOAL, MOUNTAIN_COVERAGE_GOAL, FOOD_GOAL, TEXTILE_GOAL, GET_TOGETHER_GOAL, SALT_GOAL,
+			TOBACCO_PRODUCTS_GOAL, TOOLS_GOAL]:
 		if int(sm.ai.player.settler_level) < int(g[3]) or int(g[2]) > tents:
 			continue
 		var t0 := Time.get_ticks_usec()
@@ -202,6 +231,13 @@ func add_goals(goals: Array, tents: int) -> void:
 				active = chains.need_to_build_more(BRICKS, requirement(BRICKS) * PRODUCTION_LEVEL_MULTIPLIER)
 			"ClayDepositCoverageGoal":  # DepositCoverageGoal
 				active = not have_deposit(RAW_CLAY) and not _free_deposits(RAW_CLAY).is_empty()
+			"StoneDepositCoverageGoal":
+				active = not have_deposit(STONE_DEPOSIT) and not _free_deposits(STONE_DEPOSIT).is_empty()
+			"MountainCoverageGoal":
+				active = not have_deposit(RAW_IRON) and not _free_deposits(RAW_IRON).is_empty()
+			"ToolsGoal":  # can_be_activated: a raw iron deposit and bricks
+				active = have_deposit(RAW_IRON) and production(BRICKS) > 0.0 and chains.need_to_build_more(TOOLS,
+						requirement(TOOLS) * PRODUCTION_LEVEL_MULTIPLIER)
 			"EnlargeCollectorAreaGoal":
 				active = enlarge_active()
 			"ImproveCollectorCoverageGoal":
@@ -233,6 +269,12 @@ func execute(name: String) -> String:
 			return _chain_result(chains.build(BRICKS, requirement(BRICKS) * PRODUCTION_LEVEL_MULTIPLIER))
 		"ClayDepositCoverageGoal":
 			return _improve_deposit_coverage(RAW_CLAY)
+		"StoneDepositCoverageGoal":
+			return _improve_deposit_coverage(STONE_DEPOSIT)
+		"MountainCoverageGoal":
+			return _improve_deposit_coverage(RAW_IRON)
+		"ToolsGoal":
+			return _chain_result(chains.build(TOOLS, requirement(TOOLS) * PRODUCTION_LEVEL_MULTIPLIER))
 		"EnlargeCollectorAreaGoal":
 			return enlarge_collector_area()
 		"ImproveCollectorCoverageGoal":
@@ -256,15 +298,83 @@ func _build_bricks() -> String:
 ## AbstractClayPit.iter_potential_locations: on the settlement's clay deposits with clay
 ## left, in a collector's reach; ClayPitEvaluator: nearest a collector.
 func _clay_pit_options() -> Array:
+	return _pit_options("claypit", RAW_CLAY)
+
+
+## ClayPitEvaluator / StonePitEvaluator / IronMineEvaluator: on an own deposit with goods
+## left, in a collector's reach; pits by the nearest collector, mines all alike (value 0).
+func _pit_options(kind: String, res: String) -> Array:
 	var options := []
-	for d in own_buildings("claydeposit"):
-		if int(d.get("inv", {}).get(RAW_CLAY, 0)) <= 0:
+	for d in own_buildings(DEPOSIT_KINDS[res][0]):
+		if int(d.get("inv", {}).get(res, 0)) <= 0:
 			continue
-		var r := Rect2i(d.origin, size_of("claypit"))
+		var r := Rect2i(d.origin, size_of(kind))
 		if not sm.production_builder.in_collector_reach(r):
+			continue
+		if kind == "mine":
+			options.append([0.0, d.origin, true])
 			continue
 		var dist = _distance_to_nearest_collector(r, false)
 		options.append([1.0 / (float(dist) + 1.0), d.origin, true])
+	return options
+
+
+func _charcoal_burner_options() -> Array:
+	var options := []
+	var radius := float(data("charcoalburner").radius)
+	for c in _spots("charcoalburner"):
+		var r := Rect2i(c, size_of("charcoalburner"))
+		var to_collector = _distance_to_nearest_collector(r, true, "charcoalburner")
+		if to_collector == null:
+			continue
+		var d := weighted_distance(to_collector, [[CB_LUMBERJACK_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "charcoalburner", "lumberjack")],
+				[CB_IRON_MINE_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "charcoalburner", "mine")]], radius * CB_DISTANCE_PENALTY)
+		options.append([radius / d + alignment(outline_of(Geom.cells(r))) * CB_ALIGNMENT_IMPORTANCE, c, true])
+	return options
+
+
+func _smeltery_options() -> Array:
+	var options := []
+	var radius := float(data("smeltery").radius)
+	for c in _spots("smeltery"):
+		var r := Rect2i(c, size_of("smeltery"))
+		var to_mine = _distance_to_nearest(r, "smeltery", "mine")
+		var to_collector = _distance_to_nearest_collector(r, true, "smeltery")
+		var to_burner = _distance_to_nearest(r, "smeltery", "charcoalburner")
+		if to_collector == null and (to_burner == null or to_mine == null):
+			continue
+		var d := weighted_distance(to_mine, [[SM_COLLECTOR_DISTANCE_IMPORTANCE, to_collector],
+				[SM_CHARCOAL_BURNER_DISTANCE_IMPORTANCE, to_burner]], radius * SM_DISTANCE_PENALTY)
+		options.append([radius / d + alignment(outline_of(Geom.cells(r))) * SM_ALIGNMENT_IMPORTANCE, c, true])
+	return options
+
+
+func _toolmaker_options() -> Array:
+	var options := []
+	var radius := float(data("toolmaker").radius)
+	for c in _spots("toolmaker"):
+		var r := Rect2i(c, size_of("toolmaker"))
+		var to_collector = _distance_to_nearest_collector(r, true, "toolmaker")
+		if to_collector == null:
+			continue
+		var d := weighted_distance(to_collector, [[TM_SMELTERY_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "toolmaker", "smeltery")],
+				[TM_CHARCOAL_BURNER_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "toolmaker", "charcoalburner")],
+				[TM_LUMBERJACK_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "toolmaker", "lumberjack")]], radius * TM_DISTANCE_PENALTY)
+		options.append([radius / d + alignment(outline_of(Geom.cells(r))) * TM_ALIGNMENT_IMPORTANCE, c, true])
+	return options
+
+
+func _stonemason_options() -> Array:
+	var options := []
+	var radius := float(data("stonemason").radius)
+	for c in _spots("stonemason"):
+		var r := Rect2i(c, size_of("stonemason"))
+		var to_collector = _distance_to_nearest_collector(r, true, "stonemason")
+		if to_collector == null:
+			continue
+		var d := weighted_distance(to_collector, [[ST_STONE_PIT_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "stonemason", "stonepit")]],
+				radius * ST_DISTANCE_PENALTY)
+		options.append([radius / d + alignment(outline_of(Geom.cells(r))) * ST_ALIGNMENT_IMPORTANCE, c, true])
 	return options
 
 
@@ -313,7 +423,7 @@ func _brickyard_options() -> Array:
 
 ## ProductionBuilder.have_deposit: a deposit of that good (or its pit) in the settlement.
 func have_deposit(res: String) -> bool:
-	for kind in ["claydeposit", "claypit"] if res == RAW_CLAY else []:
+	for kind in DEPOSIT_KINDS.get(res, []):
 		if not own_buildings(kind).is_empty():
 			return true
 	return false
@@ -321,7 +431,7 @@ func have_deposit(res: String) -> bool:
 
 ## The deposits of that good on the island that no settlement has yet.
 func _free_deposits(res: String) -> Array:
-	var kind := "claydeposit" if res == RAW_CLAY else ""
+	var kind: String = DEPOSIT_KINDS[res][0] if DEPOSIT_KINDS.has(res) else ""
 	return sm.ai.main.objects.filter(func(o): return o.kind == kind and int(sm.ai.sim.island_of.get(o.origin, -1)) == sm.land_manager.island and sm.ai.sim.settlement_at(o.origin) == null)
 
 
@@ -391,6 +501,18 @@ func build_kind(kind: String, res: String) -> String:
 			return build_best("distillery", _distillery_options())
 		"tobacconist":
 			return build_best("tobacconist", _tobacconist_options())
+		"mine":
+			return build_best("mine", _pit_options("mine", RAW_IRON))
+		"stonepit":
+			return build_best("stonepit", _pit_options("stonepit", STONE_DEPOSIT))
+		"charcoalburner":
+			return build_best("charcoalburner", _charcoal_burner_options())
+		"smeltery":
+			return build_best("smeltery", _smeltery_options())
+		"toolmaker":
+			return build_best("toolmaker", _toolmaker_options())
+		"stonemason":
+			return build_best("stonemason", _stonemason_options())
 		"saltponds":
 			return build_best("saltponds", _salt_ponds_options())
 		"tavern":  # AbstractVillageBuilding.build

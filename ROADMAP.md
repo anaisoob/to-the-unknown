@@ -66,9 +66,10 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
 - [port] Done 2026-11-25: GetTogetherGoal (sugar cane fields, farm, distillery, tavern;
   the tavern as a coverage building of the chain), FireStationGoal, DoctorGoal (on the
   village plan's spots); SaltGoal (salt ponds on the coast, valued by alignment),
-  TobaccoProductsGoal (tobacco fields, farm, tobacconist). Still missing: iron (mine,
-  charcoal burner, smeltery), toolmaker, cannon foundry, stone/mountain coverage; boat
-  builder and the ships it orders.
+  TobaccoProductsGoal (tobacco fields, farm, tobacconist); ToolsGoal (iron mine on an
+  own mountain, charcoal burner, smeltery, toolmaker), MountainCoverageGoal,
+  StoneDepositCoverageGoal, stone pit and stonemason as the citizens' way to bricks.
+  Still missing: cannon foundry (with the navy), boat builder and the ships it orders.
 - [fork] MedicalHerbsProductsGoal never starts in a main settlement: its requirement is
   what the tents consume, and only the doctor uses medical herbs (and the farm has no
   field purpose for them: AbstractFarm.get_purpose keys HERBS, the chain asks for
@@ -215,6 +216,15 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   free trader's ships keep their voyage and next step, the production lines their state
   history, collectors their job and path. The fork's trader starts anew after loading
   and its production statistics restart; the same could be done there.
+- [port] Fixed 2026-11-25: calls of the buildings due in the same tick (production lines
+  ending, settlers' months, upgrades) ran in building/line order after loading instead
+  of the order they were scheduled in - e.g. two lines of a tent ending together
+  swapped, and an AI's tight economy drifted from there.
+- [port] Still not exact after loading (found 2026-11-25, also before): wild animals
+  come back where they were and look for food anew (as UH reloads them), the pirate's
+  ship is a tile off, and the combat and name random generators are not restored. On
+  the seed-6 AI map the animals alone make the AI's game drift within minutes; without
+  animals and pirate a loaded game goes on exactly.
 - [fork] Old saves of the port (before several players) load as one player; old saves
   of the fork cannot be loaded by the port (different format) - [idea] an importer.
 
