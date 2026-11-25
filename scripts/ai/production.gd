@@ -164,7 +164,7 @@ func own_buildings(kind: String) -> Array:
 
 
 func _own_buildings(kind: String) -> Array:
-	return sm.ai.sim.buildings.filter(func(b): return b.kind == kind and is_same(sm.ai.sim.settlement_of(b), sm.settlement))
+	return sm.ai.sim.of_kind(kind).filter(func(b): return is_same(sm.ai.sim.settlement_of(b), sm.settlement))
 
 
 ## get_resource_production_requirement: boards a dummy amount, food what the tents eat.

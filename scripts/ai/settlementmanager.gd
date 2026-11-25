@@ -97,7 +97,7 @@ func refresh_taxes_and_upgrade_permissions() -> void:
 func _manual_upgrade(level: int, limit: int) -> bool:
 	var sim = ai.sim
 	var st: Dictionary = settlement
-	var houses: Array = sim.buildings.filter(func(b): return b.kind == "tent" and int(b.level) == level and b.has("extra") and is_same(sim.settlement_of(b), st))
+	var houses: Array = sim.of_kind("tent").filter(func(b): return int(b.level) == level and b.has("extra") and is_same(sim.settlement_of(b), st))
 	var upgrading := 0
 	for b in houses:
 		if settlement.perms[level] or b.get("manual_upgrade", false):

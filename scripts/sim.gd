@@ -121,6 +121,7 @@ func notify(id: String, point: Vector2i, values: Dictionary) -> void:
 	if st == null or st.owner == LOCAL:
 		message.emit(id, point, values)
 var buildings: Array = []  # dictionaries shared with the view (kind, origin, ...)
+var by_kind := {}  # kind -> the buildings of that kind, in the order of buildings
 var units: Array = []
 var roads: Dictionary      # the view's Vector2i -> road action
 var path_cells := {}       # main square tiles, walkable like trails
@@ -537,6 +538,7 @@ func add_building(b: Dictionary, grown := false, start_inv := {}) -> void:
 		if st != null:
 			b.st_id = int(st.id)
 	buildings.append(b)
+	_index_building(b)
 	_range_added(b)
 	paths_changed()
 	if data(b).path:
@@ -575,9 +577,22 @@ func _check_covered_by_farm(b: Dictionary) -> void:
 	notify("FIELD_NEEDS_FARM", b.origin, {})
 
 
+func _index_building(b: Dictionary) -> void:
+	if not by_kind.has(b.kind):
+		by_kind[b.kind] = []
+	by_kind[b.kind].append(b)
+
+
+## The buildings of a kind (do not change the list).
+func of_kind(kind: String) -> Array:
+	return by_kind.get(kind, [])
+
+
 func remove_building(b: Dictionary) -> void:
 	disasters.recover(b)  # Building.remove: a torn down building stops burning
 	erase_same(buildings, b)
+	if by_kind.has(b.kind):
+		erase_same(by_kind[b.kind], b)
 	_range_removed(b)
 	paths_changed()
 	b.removed = true
@@ -2019,6 +2034,7 @@ func restore_building(b: Dictionary, d: Dictionary) -> void:
 	b.state = b.lines[0].state if not b.lines.is_empty() else "idle"
 	b.started = b.lines[0].started if not b.lines.is_empty() else tick
 	buildings.append(b)
+	_index_building(b)
 	_range_added(b)
 	paths_changed()
 	if data(b).path:
