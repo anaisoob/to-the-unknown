@@ -105,7 +105,7 @@ func save_game(path: String, message := "QUICKSAVE") -> bool:
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		return false
-	f.store_string(JSON.stringify(data))
+	f.store_string(JSON.stringify(data, "", false, true))
 	f.close()
 	main.ui.add_message(message)
 	return true
