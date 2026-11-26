@@ -116,6 +116,9 @@ func tick() -> void:
 	settlement_founder_tick()
 	_measure("settlement founder", tf)
 	handle_settlements()
+	var ts := Time.get_ticks_usec()
+	special_domestic_trade_tick()
+	_measure("special domestic trade", ts)
 	_measure("tick", t0)
 
 
@@ -590,7 +593,9 @@ func _reached_domestic(m: Dictionary) -> void:
 		_trade_done(m)
 		return
 	if m.state == "to_source":
-		if source.trade_manager.load_resources(dest, ship):
+		var loaded: bool = _special_load(source, dest, ship) if m.type == "special_domestic_trade" \
+			else source.trade_manager.load_resources(dest, ship)
+		if loaded:
 			m.state = "to_dest"
 			_sail_domestic(m)
 		else:
@@ -599,6 +604,88 @@ func _reached_domestic(m: Dictionary) -> void:
 	for r in ship.inv.keys():  # _unload_all_resources
 		sim.transfer_with(ship, dest.settlement, r, int(ship.inv[r]))
 	_trade_done(m)
+
+
+# --- SpecialDomesticTradeManager ------------------------------------------------------------
+
+## What the destination lacks of its stock levels and the source has beyond its own:
+## [value, amount, price, res] (_add_route and SpecialDomesticTrade._load_resources).
+func _special_options(source, dest, ship: Dictionary) -> Array:
+	var out := []
+	var src_inv: Dictionary = source.settlement.inventory
+	var dst_inv: Dictionary = dest.settlement.inventory
+	var src_req: Dictionary = source.resource_manager.resource_requirements
+	for res in dest.resource_manager.resource_requirements:
+		var limit := int(dest.resource_manager.resource_requirements[res])
+		if int(dst_inv.get(res, 0)) >= limit:
+			continue  # the destination does not need it
+		if int(src_inv.get(res, 0)) <= int(src_req.get(res, 0)):
+			continue  # no surplus at the source
+		var price := float(main.world.resources[res].value)  # db.get_res_value
+		var amount := mini(int(sim.ship_data(ship).limit), mini(limit - int(dst_inv.get(res, 0)),
+			int(src_inv.get(res, 0)) - int(src_req.get(res, 0))))
+		out.append([amount * price, amount, price, res])
+	return out
+
+
+func _special_mission_exists(source, dest) -> bool:
+	for m in missions:
+		if m.type == "special_domestic_trade" and int(m.source) == int(source.land_manager.island) \
+				and int(m.dest) == int(dest.land_manager.island):
+			return true
+	return false
+
+
+## SpecialDomesticTradeManager._add_route: the first idle ship carries goods once between
+## the pair of settlements where the most value is needed (one route per direction).
+func special_domestic_trade_tick() -> void:
+	var ship = null
+	for id in ship_states:
+		if ship_states[id] == "idle":
+			ship = sim_ship(id)
+			break
+	if ship == null:
+		return
+	var final := []  # [value, source id, dest id, source, dest]
+	for source in settlement_managers:
+		for dest in settlement_managers:
+			if is_same(source, dest) or _special_mission_exists(source, dest):
+				continue
+			var options := _special_options(source, dest, ship)
+			if options.is_empty():
+				continue
+			var total_amount := 0
+			var total_value := 0.0
+			for o in options:  # (the fork lets this go negative once the ship is full)
+				var amount := mini(int(o[1]), int(sim.ship_data(ship).limit) - total_amount)
+				total_value += amount * float(o[2])
+				total_amount += amount
+			final.append([total_value, int(source.settlement.id), int(dest.settlement.id), source, dest])
+	if final.is_empty():
+		return
+	var best = final[0]
+	for f in final:  # max() of (value, source, destination)
+		if f[0] > best[0] or (f[0] == best[0] and (f[1] > best[1] or (f[1] == best[1] and f[2] > best[2]))):
+			best = f
+	var m := {"type": "special_domestic_trade", "ship": int(ship.id), "source": int(best[3].land_manager.island),
+		"dest": int(best[4].land_manager.island), "state": "to_source"}
+	missions.append(m)
+	ship_states[ship.id] = "on_a_mission"
+	_sail_domestic(m)
+
+
+## SpecialDomesticTrade._load_resources: the most valuable first.
+func _special_load(source, dest, ship: Dictionary) -> bool:
+	var options := _special_options(source, dest, ship)
+	if options.is_empty():
+		return false
+	# sort(reverse=True) by (value, amount, resource id)
+	options.sort_custom(func(a, b): return a[0] > b[0] or (a[0] == b[0] and (a[1] > b[1]
+		or (a[1] == b[1] and int(a[3]) > int(b[3])))))
+	for o in options:
+		if int(o[1]) > 0:
+			sim.transfer_with(ship, source.settlement, o[3], -int(o[1]))
+	return true
 
 
 ## report_success / report_failure: the ship is idle again.
@@ -614,7 +701,7 @@ func _cancel_missions_of_lost_ships() -> void:
 		if sim_ship(m.ship) != null:
 			continue
 		match m.type:
-			"domestic_trade":
+			"domestic_trade", "special_domestic_trade":
 				_trade_done(m)
 			"prepare_foundation_ship":
 				_prepare_done(m, false)
@@ -662,7 +749,7 @@ func save_state() -> Dictionary:
 ## A mission and the voyage under way (the ship sails on exactly after loading).
 func _save_mission(m: Dictionary) -> Dictionary:
 	var e := {"type": m.type, "ship": m.ship}
-	if m.type == "domestic_trade":
+	if m.type in ["domestic_trade", "special_domestic_trade"]:
 		e.merge({"source": m.source, "dest": m.dest, "state": m.state})
 	else:
 		e.merge({"island": m.island, "coords": [m.coords.x, m.coords.y]})
@@ -677,7 +764,7 @@ func _save_mission(m: Dictionary) -> Dictionary:
 ## The arrival of a mission's voyage.
 func _arrival(m: Dictionary) -> Callable:
 	match m.type:
-		"domestic_trade":
+		"domestic_trade", "special_domestic_trade":
 			return func(): _reached_domestic(m)
 		"prepare_foundation_ship":
 			return func(): _reached_warehouse(m)
@@ -691,7 +778,7 @@ func _resume_mission(m: Dictionary, voyage) -> void:
 		sim.load_voyage(ship, voyage, _arrival(m))
 		return
 	match m.type:
-		"domestic_trade":
+		"domestic_trade", "special_domestic_trade":
 			_sail_domestic(m)
 		"prepare_foundation_ship":
 			_sail_to_prepare(m)
@@ -717,8 +804,8 @@ func load_state(d: Dictionary) -> void:
 		sm.load_state(e)
 		settlement_managers.append(sm)
 	for e in d.get("missions", []):
-		if str(e.type) == "domestic_trade":
-			var t := {"type": "domestic_trade", "ship": int(e.ship), "source": int(e.source),
+		if str(e.type) in ["domestic_trade", "special_domestic_trade"]:
+			var t := {"type": str(e.type), "ship": int(e.ship), "source": int(e.source),
 				"dest": int(e.dest), "state": str(e.state)}
 			missions.append(t)
 			_resume_mission(t, e.get("voyage"))

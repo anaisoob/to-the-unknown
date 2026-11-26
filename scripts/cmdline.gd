@@ -748,8 +748,8 @@ func ai_summary() -> String:
 
 
 func _mission_summary(m: Dictionary) -> String:
-	if m.type == "domestic_trade":
-		return "domestic_trade island %d -> %d (%s)" % [m.source, m.dest, m.state]
+	if m.type in ["domestic_trade", "special_domestic_trade"]:
+		return m.type + " island %d -> %d (%s)" % [m.source, m.dest, m.state]
 	return "%s island %d at %s" % [m.type, m.island, m.coords]
 
 

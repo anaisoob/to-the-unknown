@@ -122,8 +122,11 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   liquor, salt, tobacco products) for what the other settlements lack
   (get_ideal_production_level); the feeder island's tick gives its capacity to the
   others' trade managers. Seed-6 now: the feeder island (island 4) at ~62 min instead of
-  a second village; its liquor, salt, tobacco products and food go to Rivanabia. Still
-  missing: SpecialDomesticTradeManager.
+  a second village; its liquor, salt, tobacco products and food go to Rivanabia. Done
+  2026-11-26: SpecialDomesticTradeManager - an idle ship takes goods a settlement has
+  beyond its stock levels to one that lacks them (once per route, one route per
+  direction). Seed-6: from 63 min Rivanabia sends bricks, boards, liquor, salt and
+  tobacco products to the feeder island (34 trips in 150 min).
 - [fork] FoundFeederIslandGoal's execute returns nothing, which ends the AI's tick: while
   it waits for the feeder island (gold, a ship) every goal below 650 waits too (tents,
   textile, salt, tobacco...). Seed-6: from 42 to 63 min.
@@ -134,6 +137,11 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
 - [port] The liquor requirement was missing in the port (0); now as the fork's: the
   get-together's need times its chain's liquor ratio (counts in the AI's buy/sell
   levels of liquor).
+- [port] BUG (found 2026-11-26, not fixed yet): a ship holds 120 of EACH good on its 4
+  slots (up to 480); in UH the huker's PositiveTotalNumSlotsStorage holds 120 in all.
+  Affects the player's ships, trade routes, the trader and the AI (an AI ship was seen
+  with 120 food + 120 bricks). sim.transfer_with, traderoute._ship_free_for,
+  routeconfig slider and the AI's special trade use ship_data.limit per good.
 - [port] TradingShipGoal is the player's goal (one, not per settlement; a blocked
   settlement does not block it).
 - [fork] DomesticTrade sends a ship as soon as one unit is put aside (ships_needed =

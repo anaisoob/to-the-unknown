@@ -31,6 +31,9 @@ var _low_requests := {}  # "holder|res" -> [holder, res, amount]: this tick's ex
 # destination settlement id -> {res: amount}: goods put aside for the player's other
 # settlements (what their trade managers' quotas earned since the last ship)
 var trade_storage := {}
+# res -> what the settlement should keep in stock (manager_buysell; read by the special
+# domestic trade)
+var resource_requirements := {}
 
 
 func _init(settlement_manager) -> void:
@@ -248,7 +251,7 @@ func save_state() -> Dictionary:
 				storage[str(dest)][res] = float(trade_storage[dest][res])
 	# the other settlements' requests made after this one's tick ended are recorded at its
 	# next tick (the fork does not save them)
-	return {"data": out, "trade_storage": storage, "low_requests": _low_requests.values().map(
+	return {"data": out, "trade_storage": storage, "requirements": resource_requirements.duplicate(), "low_requests": _low_requests.values().map(
 		func(e): return [str(e[0]), str(e[1]), float(e[2])])}
 
 
@@ -262,6 +265,10 @@ func load_state(saved: Dictionary) -> void:
 			quotas[h] = [float(e.quotas[h][0]), bool(e.quotas[h][1])]
 		data[key] = {"res": str(e.res), "kind": str(e.kind), "quotas": quotas,
 			"low_priority": float(e.low_priority), "available": float(e.available), "total": float(e.total)}
+	resource_requirements = {}
+	var req: Dictionary = saved.get("requirements", {})
+	for res in req:
+		resource_requirements[str(res)] = int(req[res])
 	_low_requests = {}
 	for e in saved.get("low_requests", []):
 		_low_requests[str(e[0]) + "|" + str(e[1])] = [str(e[0]), str(e[1]), float(e[2])]
@@ -316,6 +323,7 @@ func manager_buysell() -> void:
 		if not sm.ai.main.world.resources.has(res):
 			continue
 		var need := current_requirement(res)
+		resource_requirements[res] = need
 		var max_buy := roundi(need * BUY_THRESHOLD)
 		if 0 < need and need <= LOW_REQUIREMENT_THRESHOLD:
 			max_buy = need
