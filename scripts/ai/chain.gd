@@ -45,8 +45,20 @@ func tier_of(kind: String) -> int:
 ## The tree for a good (made once).
 func chain(res: String):
 	if not _chains.has(res):
-		_chains[res] = _get_chain(res, 1.0, 0)
+		var ch = _get_chain(res, 1.0, 0)
+		if ch != null:  # ProductionChain: the quota holders' names
+			_assign_choice(ch, "/%d,%s" % [int(production.sm.settlement.id), res])
+		_chains[res] = ch
 	return _chains[res]
+
+
+## assign_identifier: every choice and subtree holds its quotas under its path.
+func _assign_choice(ch: Dictionary, prefix: String) -> void:
+	ch.identifier = prefix + ("/choice" if ch.options.size() > 1 else "")
+	for o in ch.options:
+		o.identifier = "%s/%s,%s" % [ch.identifier, o.res, o.kind]
+		for c in o.children:
+			_assign_choice(c, o.identifier)
 
 
 func _get_chain(res: String, ratio: float, depth: int):
@@ -78,9 +90,15 @@ func _get_chain(res: String, ratio: float, depth: int):
 
 # --- levels ------------------------------------------------------------------------------
 
-## A building's goods per tick at the root's ratio (get_root_production_level).
+## get_root_production_level: the production reserved for this subtree, at the root's
+## ratio.
 func root_level(sub: Dictionary) -> float:
-	return production.production_of(sub.kind, sub.res) / float(sub.ratio)
+	return production.sm.resource_manager.get_quota(sub.identifier, sub.res, sub.kind) / float(sub.ratio)
+
+
+## get_root_import_level: what this choice imports from the player's other settlements.
+func import_level(ch: Dictionary) -> float:
+	return production.sm.trade_manager.get_quota(ch.identifier, ch.res) / float(ch.ratio)
 
 
 func subtree_final(sub: Dictionary) -> float:
@@ -98,6 +116,52 @@ func choice_final(ch: Dictionary) -> float:
 	var total := 0.0
 	for o in ch.options:
 		total += subtree_final(o)
+	return total + import_level(ch)
+
+
+# --- reserving (ProductionChainSubtreeChoice/Subtree.reserve) -----------------------------
+
+## Reserve the production a goal needs: the available ways in order, then (may_import) the
+## rest from the player's other settlements. The amount it got.
+func reserve(res: String, amount: float, may_import: bool) -> float:
+	var ch = chain(res)
+	return 0.0 if ch == null else choice_reserve(ch, amount, may_import)
+
+
+func choice_reserve(ch: Dictionary, amount: float, may_import: bool) -> float:
+	var total := 0.0
+	for o in ch.options.filter(available):
+		total += subtree_reserve(o, maxf(0.0, amount - total), may_import)
+	if may_import:
+		var required := maxf(0.0, amount - total)
+		production.sm.trade_manager.request_quota_change(ch.identifier, ch.res, required * float(ch.ratio))
+		total += import_level(ch)
+	return total
+
+
+func subtree_reserve(sub: Dictionary, amount: float, may_import: bool) -> float:
+	var total := amount
+	for child in sub.children:
+		total = minf(total, choice_reserve(child, amount, may_import))
+	var rm = production.sm.resource_manager
+	rm.request_quota_change(sub.identifier, true, sub.res, sub.kind, amount * float(sub.ratio))
+	return minf(total, rm.get_quota(sub.identifier, sub.res, sub.kind) / float(sub.ratio))
+
+
+## get_ratio: how much of a good one unit of the chain's root needs.
+func get_ratio(res: String, ch = null) -> float:
+	if ch == null:
+		return 0.0
+	var total := 0.0
+	for o in ch.options:
+		total += _subtree_ratio(o, res)
+	return total
+
+
+func _subtree_ratio(sub: Dictionary, res: String) -> float:
+	var total := float(sub.ratio) if sub.res == res else 0.0
+	for c in sub.children:
+		total += get_ratio(res, c)
 	return total
 
 

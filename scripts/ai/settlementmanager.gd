@@ -9,6 +9,7 @@ const VillageBuilder := preload("res://scripts/ai/villagebuilder.gd")
 const ProductionBuilder := preload("res://scripts/ai/productionbuilder.gd")
 const Production := preload("res://scripts/ai/production.gd")
 const ResourceManager := preload("res://scripts/ai/resourcemanager.gd")
+const TradeManager := preload("res://scripts/ai/trademanager.gd")
 
 # personality/default.py SettlementManager: taxes (sailors, pioneers, settlers, citizens,
 # merchants) and upgrade rights (sailors .. citizens) by the settlement's state
@@ -40,6 +41,7 @@ var village_builder
 var production_builder
 var production  # the production goals (production.gd)
 var resource_manager
+var trade_manager
 var need_materials := false
 
 
@@ -49,9 +51,10 @@ func _init(owner_ai, lm, create := true) -> void:
 	settlement = lm.settlement
 	# the village first: the land it does not use goes to production
 	village_builder = VillageBuilder.new(self, create)
+	resource_manager = ResourceManager.new(self)
+	trade_manager = TradeManager.new(self)
 	production_builder = ProductionBuilder.new(self, create)
 	production = Production.new(self)
-	resource_manager = ResourceManager.new(self)
 	if create and not lm.feeder_island:
 		_set_taxes_and_permissions(INITIAL_TAXES, INITIAL_UPGRADES)
 
@@ -260,6 +263,7 @@ func tick(goals: Array) -> void:
 	need_materials = false
 	var t0 := Time.get_ticks_usec()
 	production.manage_production()  # _start_general_tick
+	resource_manager.refresh()
 	ai._measure("manage production", t0)
 	add_goals(goals)
 
@@ -271,9 +275,12 @@ func settlement_storage() -> Dictionary:
 
 func save_state() -> Dictionary:
 	return {"island": land_manager.island, "village": village_builder.save_state(),
-		"production": production_builder.save_state()}
+		"production": production_builder.save_state(), "resources": resource_manager.save_state(),
+		"trade": trade_manager.save_state()}
 
 
 func load_state(d: Dictionary) -> void:
 	village_builder.load_state(d.get("village", {}))
 	production_builder.load_state(d.get("production", {}))
+	resource_manager.load_state(d.get("resources", {}))
+	trade_manager.load_state(d.get("trade", {}))

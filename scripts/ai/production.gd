@@ -189,9 +189,24 @@ func _requirement(res: String) -> float:
 	return total
 
 
+# the goods the settlement manager keeps a production chain for (get_resource_production)
+const CHAIN_RESOURCES := ["4", "5", "3", "27", "7", "6", "32", "29"]
+const LIQUOR := "22"
+
+
+## get_resource_production: what the chain reserved (with imports); liquor as the share of
+## the get-together chain (non-feeder settlements). Other goods: the buildings' capacity.
+func production(res: String) -> float:
+	if res == LIQUOR and not sm.land_manager.feeder_island:
+		return production(GET_TOGETHER) * chains.get_ratio(LIQUOR, chains.chain(GET_TOGETHER))
+	if res in CHAIN_RESOURCES and chains.chain(res) != null:
+		return chains.choice_final(chains.chain(res))
+	return raw_production(res)
+
+
 ## The capacity there is: lumberjacks at their expected level, fishermen times their
 ## utilisation (AbstractFisher.get_production_level).
-func production(res: String) -> float:
+func raw_production(res: String) -> float:
 	var total := 0.0
 	for kind in world().buildings:
 		if kind == "tent" or expected_production(kind, res) <= 0.0:
@@ -202,6 +217,14 @@ func production(res: String) -> float:
 				level *= sm.ai.sim.utilization(b)
 			total += level
 	return total
+
+
+## ProductionChainGoal.update: reserve what the settlement needs (with imports), then
+## whether more buildings are needed for it.
+func _chain_goal_update(res: String) -> bool:
+	var needed := requirement(res) * PRODUCTION_LEVEL_MULTIPLIER
+	chains.reserve(res, needed, true)
+	return chains.need_to_build_more(res, needed)
 
 
 func add_goals(goals: Array, tents: int) -> void:
@@ -215,22 +238,21 @@ func add_goals(goals: Array, tents: int) -> void:
 		var active := false
 		match g[0]:
 			"BoardsGoal":
-				active = chains.need_to_build_more(BOARDS, requirement(BOARDS) * PRODUCTION_LEVEL_MULTIPLIER)
+				active = _chain_goal_update(BOARDS)
 			"FoodGoal":
-				active = chains.need_to_build_more(FOOD, requirement(FOOD) * PRODUCTION_LEVEL_MULTIPLIER)
+				active = _chain_goal_update(FOOD)
 			"TextileGoal":
-				active = chains.need_to_build_more(TEXTILE, requirement(TEXTILE) * PRODUCTION_LEVEL_MULTIPLIER)
+				active = _chain_goal_update(TEXTILE)
 			"GetTogetherGoal":  # can_be_activated: also bricks are made
-				active = production(BRICKS) > 0.0 and chains.need_to_build_more(GET_TOGETHER,
-						requirement(GET_TOGETHER) * PRODUCTION_LEVEL_MULTIPLIER)
+				active = production(BRICKS) > 0.0 and _chain_goal_update(GET_TOGETHER)
 			"SaltGoal":
-				active = chains.need_to_build_more(SALT, requirement(SALT) * PRODUCTION_LEVEL_MULTIPLIER)
+				active = _chain_goal_update(SALT)
 			"TobaccoProductsGoal":
-				active = chains.need_to_build_more(TOBACCO_PRODUCTS, requirement(TOBACCO_PRODUCTS) * PRODUCTION_LEVEL_MULTIPLIER)
+				active = _chain_goal_update(TOBACCO_PRODUCTS)
 			"SignalFireGoal":
 				active = own_buildings("signalfire").is_empty()
 			"BricksGoal":
-				active = chains.need_to_build_more(BRICKS, requirement(BRICKS) * PRODUCTION_LEVEL_MULTIPLIER)
+				active = _chain_goal_update(BRICKS)
 			"ClayDepositCoverageGoal":  # DepositCoverageGoal
 				active = not have_deposit(RAW_CLAY) and not _free_deposits(RAW_CLAY).is_empty()
 			"StoneDepositCoverageGoal":
@@ -240,8 +262,7 @@ func add_goals(goals: Array, tents: int) -> void:
 			"BoatBuilderGoal":  # one for the whole player
 				active = sm.ai.boat_builders().is_empty()
 			"ToolsGoal":  # can_be_activated: a raw iron deposit and bricks
-				active = have_deposit(RAW_IRON) and production(BRICKS) > 0.0 and chains.need_to_build_more(TOOLS,
-						requirement(TOOLS) * PRODUCTION_LEVEL_MULTIPLIER)
+				active = have_deposit(RAW_IRON) and production(BRICKS) > 0.0 and _chain_goal_update(TOOLS)
 			"EnlargeCollectorAreaGoal":
 				active = enlarge_active()
 			"ImproveCollectorCoverageGoal":

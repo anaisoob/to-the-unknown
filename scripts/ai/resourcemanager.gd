@@ -1,8 +1,10 @@
 extends RefCounted
-## ResourceManager.manager_buysell (horizons/ai/aiplayer/resourcemanager.py): what the
-## settlement should keep in stock decides its warehouse's trade slots - buy below two
-## thirds of it, sell above four thirds; the most important wishes take the slots.
-## (The quotas between settlements come with several settlements per AI player.)
+## ResourceManager (horizons/ai/aiplayer/resourcemanager.py): the production capacity of
+## the settlement's buildings divided into quotas (SingleResourceManager: per good and
+## building kind, high priority = this settlement's chains, low = exports to the
+## player's other settlements), and manager_buysell: what the settlement should keep in
+## stock decides its warehouse's trade slots - buy below two thirds of it, sell above
+## four thirds; the most important wishes take the slots.
 
 const MANAGED := ["6", "4", "7", "5", "3", "22", "32", "29", "40", "38"]  # tools, boards, bricks, food, textile, liquor, tobaccos, salt, cannon, medical herbs
 # personality/default.py ResourceManager
@@ -14,11 +16,145 @@ const BUY_THRESHOLD := 0.66666
 const SELL_THRESHOLD := 1.33333
 const LOW_REQUIREMENT_THRESHOLD := 5
 
+# SingleResourceManager
+const EPSILON := 1e-7
+const VIRTUAL_RESOURCES := ["28", "20", "24"]  # fish, raw clay, raw iron: nobody's production
+const VIRTUAL_PRODUCTION := 9999.0
+
 var sm
+# "res|kind" -> {"res", "kind", "quotas": {holder: [amount, priority]}, "low_priority",
+# "available", "total"}
+var data := {}
 
 
 func _init(settlement_manager) -> void:
 	sm = settlement_manager
+
+
+func _single(res: String, kind: String) -> Dictionary:
+	var key := res + "|" + kind
+	if not data.has(key):
+		data[key] = {"res": res, "kind": kind, "quotas": {}, "low_priority": 0.0, "available": 0.0, "total": 0.0}
+	return data[key]
+
+
+## SingleResourceManager._get_current_production: the kind's buildings in the settlement
+## (fishermen by their use); fake deposits at the rate their pit or mine takes.
+func _current_production(res: String, kind: String) -> float:
+	if res in VIRTUAL_RESOURCES:
+		return VIRTUAL_PRODUCTION
+	var production = sm.production
+	if production.world().buildings[kind].get("deposit", {}).has(res):
+		var rate := 0.0
+		for k in production.world().buildings:
+			if production.world().buildings[k].get("mine_for") == kind:
+				for line in production.data(k).get("productions", []):
+					if line.consumes.has(res):
+						rate = float(line.consumes[res]) / float(line.time) / production.TPS
+		return rate * production.own_buildings(kind).size()
+	return production.production_of(kind, res)
+
+
+## refresh: the capacity of every pair now; quotas above it shrink, low priority first.
+func refresh() -> void:
+	for key in data:
+		var d: Dictionary = data[key]
+		var used := 0.0
+		for h in d.quotas:
+			used += float(d.quotas[h][0])
+		d.total = _current_production(d.res, d.kind)
+		if d.total + EPSILON >= used:
+			d.available = d.total - used
+			continue
+		d.available = 0.0
+		if used - d.total <= d.low_priority and d.low_priority > EPSILON:
+			var new_low := maxf(0.0, d.low_priority - (used - d.total))
+			var mult: float = 0.0 if new_low < EPSILON else new_low / d.low_priority
+			for h in d.quotas:
+				var q: Array = d.quotas[h]
+				if not q[1]:
+					q[0] = q[0] * mult if q[0] > EPSILON else 0.0
+			d.low_priority = new_low
+		elif used > d.total + EPSILON:
+			var mult: float = 0.0 if d.total < EPSILON else d.total / (used - d.low_priority)
+			for h in d.quotas:
+				var q: Array = d.quotas[h]
+				q[0] = q[0] * mult if q[0] > EPSILON and q[1] else 0.0
+			d.low_priority = 0.0
+
+
+func get_quota(holder: String, res: String, kind: String) -> float:
+	var d := _single(res, kind)
+	if not d.quotas.has(holder):
+		d.quotas[holder] = [0.0, false]
+	return float(d.quotas[holder][0])
+
+
+## SingleResourceManager.request_quota_change: less is given back at once; more takes the
+## spare capacity, and a high priority request first shrinks the low priority quotas.
+func request_quota_change(holder: String, priority: bool, res: String, kind: String, amount: float) -> void:
+	var d := _single(res, kind)
+	if not d.quotas.has(holder):
+		d.quotas[holder] = [0.0, priority]
+	var q: Array = d.quotas[holder]
+	amount = maxf(amount, 0.0)
+	if absf(amount - q[0]) < EPSILON:
+		return
+	if amount < q[0]:
+		var less: float = q[0] - amount
+		d.available += less
+		d.quotas[holder] = [q[0] - less, priority]
+		if not priority:
+			d.low_priority -= less
+		return
+	if priority and d.available < amount - q[0] and d.low_priority > EPSILON:
+		var new_low := maxf(0.0, d.low_priority - (amount - q[0] - d.available))
+		var mult: float = 0.0 if new_low < EPSILON else new_low / d.low_priority
+		for h in d.quotas:
+			var o: Array = d.quotas[h]
+			if not o[1]:
+				o[0] = o[0] * mult if o[0] > EPSILON else 0.0
+		d.available += d.low_priority - new_low
+		d.low_priority = new_low
+	q = d.quotas[holder]
+	var change := minf(amount - q[0], d.available)
+	d.available -= change
+	d.quotas[holder] = [q[0] + change, priority]
+	if not priority:
+		d.low_priority += change
+
+
+## get_total_export: what the settlement produces for the others (low priority quotas).
+func get_total_export(res: String) -> float:
+	var total := 0.0
+	for key in data:
+		if data[key].res == res:
+			total += float(data[key].low_priority)
+	return total
+
+
+func save_state() -> Dictionary:
+	var out := {}
+	for key in data:
+		var d: Dictionary = data[key]
+		var quotas := {}
+		for h in d.quotas:
+			quotas[h] = [float(d.quotas[h][0]), bool(d.quotas[h][1])]
+		out[key] = {"res": d.res, "kind": d.kind, "quotas": quotas, "low_priority": d.low_priority,
+			"available": d.available, "total": d.total}
+	return {"data": out}
+
+
+func load_state(saved: Dictionary) -> void:
+	data = {}
+	var src: Dictionary = saved.get("data", {})
+	for key in src:
+		var e: Dictionary = src[key]
+		var quotas := {}
+		for h in e.quotas:
+			quotas[h] = [float(e.quotas[h][0]), bool(e.quotas[h][1])]
+		data[key] = {"res": str(e.res), "kind": str(e.kind), "quotas": quotas,
+			"low_priority": float(e.low_priority), "available": float(e.available), "total": float(e.total)}
 
 
 func _default_requirement(res: String) -> int:
