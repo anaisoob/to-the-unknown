@@ -742,8 +742,14 @@ func ai_summary() -> String:
 				_kind_counts(st), main.roads.keys().filter(func(p): return st.area.has(p)).size(),
 				main.sim.inhabitants(st)]),
 			ai.own_ships().map(func(sh): return "%s %s" % [main.sim.ship_cell(sh), sh.inv]),
-			ai.missions.map(func(m): return "%s island %d at %s" % [m.type, m.island, m.coords])])
+			ai.missions.map(_mission_summary)])
 	return " | ".join(out)
+
+
+func _mission_summary(m: Dictionary) -> String:
+	if m.type == "domestic_trade":
+		return "domestic_trade island %d -> %d (%s)" % [m.source, m.dest, m.state]
+	return "%s island %d at %s" % [m.type, m.island, m.coords]
 
 
 ## The start: sail to the nearest warehouse spot, build it from the ship, unload.

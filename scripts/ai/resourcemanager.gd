@@ -25,6 +25,11 @@ var sm
 # "res|kind" -> {"res", "kind", "quotas": {holder: [amount, priority]}, "low_priority",
 # "available", "total"}
 var data := {}
+var _deep := {}  # res -> the simple chain of every way to make it (cache, not saved)
+var _low_requests := {}  # "holder|res" -> [holder, res, amount]: this tick's export requests
+# destination settlement id -> {res: amount}: goods put aside for the player's other
+# settlements (what their trade managers' quotas earned since the last ship)
+var trade_storage := {}
 
 
 func _init(settlement_manager) -> void:
@@ -133,6 +138,97 @@ func get_total_export(res: String) -> float:
 	return total
 
 
+# --- deep quotas (SimpleProductionChainSubtreeChoice / SimpleProductionChainSubtree) -------
+
+## _make_chain: every way to make the good from all the buildings the AI knows (not only
+## the available ones), quota holders named below the requester's name.
+func _deep_chain(res: String):
+	if not _deep.has(res):
+		var ch = sm.production.chains._get_chain(res, 1.0, 0)
+		if ch != null:
+			sm.production.chains._assign_choice(ch, "")
+		_deep[res] = ch
+	return _deep[res]
+
+
+func _deep_choice_request(ch: Dictionary, holder: String, amount: float, priority: bool) -> float:
+	var total := 0.0
+	for o in ch.options:
+		total += _deep_subtree_request(o, holder, maxf(0.0, amount - total), priority)
+	return total
+
+
+func _deep_subtree_request(sub: Dictionary, holder: String, amount: float, priority: bool) -> float:
+	var total := amount
+	for child in sub.children:
+		total = minf(total, _deep_choice_request(child, holder, amount, priority))
+	request_quota_change(holder + sub.identifier, priority, sub.res, sub.kind, amount * float(sub.ratio))
+	return minf(total, get_quota(holder + sub.identifier, sub.res, sub.kind) / float(sub.ratio))
+
+
+func _deep_choice_quota(ch: Dictionary, holder: String) -> float:
+	var total := 0.0
+	for o in ch.options:
+		total += _deep_subtree_quota(o, holder)
+	return total
+
+
+func _deep_subtree_quota(sub: Dictionary, holder: String) -> float:
+	var q := get_quota(holder + sub.identifier, sub.res, sub.kind) / float(sub.ratio)
+	for child in sub.children:
+		q = minf(q, _deep_choice_quota(child, holder))
+	return q
+
+
+## request_deep_quota_change: reserve the amount through the whole chain; what the
+## bottleneck allows is kept (the rest given back). Low priority requests (exports) are
+## remembered for this tick.
+func request_deep_quota_change(holder: String, priority: bool, res: String, amount: float) -> float:
+	var ch = _deep_chain(res)
+	if ch == null:
+		return 0.0
+	var actual := _deep_choice_request(ch, holder, amount, priority)
+	if not priority:
+		_low_requests[holder + "|" + res] = [holder, res, actual]
+	if actual + 1e-9 < amount:
+		_deep_choice_request(ch, holder, actual, priority)
+	return actual
+
+
+func get_deep_quota(holder: String, res: String) -> float:
+	var ch = _deep_chain(res)
+	return 0.0 if ch == null else _deep_choice_quota(ch, holder)
+
+
+## replay_deep_low_priority_requests (feeder islands)
+func replay_deep_low_priority_requests() -> void:
+	for key in _low_requests.keys():
+		var e: Array = _low_requests[key]
+		request_deep_quota_change(e[0], false, e[1], e[2])
+
+
+## record_expected_exportable_production: what the exports produced in these ticks is put
+## aside for the settlement that holds them ("/<settlement id>,<res>/trade").
+func record_expected_exportable_production(ticks: int) -> void:
+	for key in _low_requests:
+		var e: Array = _low_requests[key]
+		var dest := int(str(e[0]).substr(1).split(",")[0])
+		if not trade_storage.has(dest):
+			trade_storage[dest] = {}
+		trade_storage[dest][e[1]] = float(trade_storage[dest].get(e[1], 0.0)) + ticks * float(e[2])
+
+
+func get_total_trade_storage(res: String) -> int:
+	var total := 0.0
+	for dest in trade_storage:
+		total += float(trade_storage[dest].get(res, 0.0))
+	return ceili(total)
+
+
+func finish_tick() -> void:
+	_low_requests.clear()
+
+
 func save_state() -> Dictionary:
 	var out := {}
 	for key in data:
@@ -142,7 +238,17 @@ func save_state() -> Dictionary:
 			quotas[h] = [float(d.quotas[h][0]), bool(d.quotas[h][1])]
 		out[key] = {"res": d.res, "kind": d.kind, "quotas": quotas, "low_priority": d.low_priority,
 			"available": d.available, "total": d.total}
-	return {"data": out}
+	var storage := {}
+	for dest in trade_storage:
+		for res in trade_storage[dest]:
+			if float(trade_storage[dest][res]) > 1e-9:
+				if not storage.has(str(dest)):
+					storage[str(dest)] = {}
+				storage[str(dest)][res] = float(trade_storage[dest][res])
+	# the other settlements' requests made after this one's tick ended are recorded at its
+	# next tick (the fork does not save them)
+	return {"data": out, "trade_storage": storage, "low_requests": _low_requests.values().map(
+		func(e): return [str(e[0]), str(e[1]), float(e[2])])}
 
 
 func load_state(saved: Dictionary) -> void:
@@ -155,6 +261,15 @@ func load_state(saved: Dictionary) -> void:
 			quotas[h] = [float(e.quotas[h][0]), bool(e.quotas[h][1])]
 		data[key] = {"res": str(e.res), "kind": str(e.kind), "quotas": quotas,
 			"low_priority": float(e.low_priority), "available": float(e.available), "total": float(e.total)}
+	_low_requests = {}
+	for e in saved.get("low_requests", []):
+		_low_requests[str(e[0]) + "|" + str(e[1])] = [str(e[0]), str(e[1]), float(e[2])]
+	trade_storage = {}
+	var ts: Dictionary = saved.get("trade_storage", {})
+	for dest in ts:
+		trade_storage[int(dest)] = {}
+		for res in ts[dest]:
+			trade_storage[int(dest)][str(res)] = float(ts[dest][res])
 
 
 func _default_requirement(res: String) -> int:
@@ -180,9 +295,13 @@ func _upgrade_needs(res: String) -> int:
 	return needed
 
 
+## get_current_resource_requirement: put aside for other settlements, what the exports
+## and the own needs take in the reserve time, and the upgrades' material.
 func current_requirement(res: String) -> int:
+	var reserved := get_total_trade_storage(res)
+	var future := ceili(get_total_export(res) * RESERVE_TIME)
 	var usage := ceili(sm.production.requirement(res) * RESERVE_TIME)
-	return maxi(usage + _upgrade_needs(res), _default_requirement(res))
+	return maxi(reserved + future + usage + _upgrade_needs(res), _default_requirement(res))
 
 
 func manager_buysell() -> void:

@@ -259,13 +259,22 @@ func _build_service(purpose: String) -> String:
 	return "impossible"
 
 
+## tick (general settlement): _start_general_tick, the goals' update, _end_general_tick.
 func tick(goals: Array) -> void:
 	need_materials = false
 	var t0 := Time.get_ticks_usec()
 	production.manage_production()  # _start_general_tick
+	trade_manager.refresh()
 	resource_manager.refresh()
 	ai._measure("manage production", t0)
 	add_goals(goals)
+	t0 = Time.get_ticks_usec()
+	trade_manager.finalize_requests()  # _end_general_tick
+	trade_manager.organize_shipping()
+	resource_manager.record_expected_exportable_production(ai.TICK_INTERVAL)
+	resource_manager.manager_buysell()
+	resource_manager.finish_tick()
+	ai._measure("end tick", t0)
 
 
 ## The settlement's storage as a building for sim.free_space (its common inventory).

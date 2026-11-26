@@ -107,10 +107,25 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   comes between 60 and 90 min. Done 2026-11-26 (66e5e9f): the ResourceManager quotas -
   the chains reserve the capacity they count on, in the goals' update order (e.g. the
   boards for charcoal no longer count for the boards chain: 4 lumberjacks instead of
-  3), imports through the settlement's TradeManager (quotas only so far). Still
-  missing: the trade between the settlements (deep quotas, TradeManager refresh/
-  finalize/organize_shipping, DomesticTrade missions), feeder islands
-  (FoundFeederIslandGoal, feeder goals, StorageSpaceGoal), SpecialDomesticTradeManager.
+  3), imports through the settlement's TradeManager. Done 2026-11-26: the trade
+  between the settlements as the fork's - deep quotas through the whole chain at the
+  sources, the trade manager reserves their spare production, keeps what the chains
+  need and sends the last idle ship (DomesticTrade: load what was put aside, sail,
+  unload; no idle ship -> request_ship, the boat builder builds a huker); the goods
+  put aside count for the source's buy/sell levels; the settlement tick ends with the
+  trade and the buy/sell slots before the goals run (fork order). Seed-6: from ~80 min
+  three ships carry food, bricks, textile to St. Peters and food back. Still missing:
+  feeder islands (FoundFeederIslandGoal, feeder goals, StorageSpaceGoal),
+  SpecialDomesticTradeManager.
+- [fork] DomesticTrade sends a ship as soon as one unit is put aside (ships_needed =
+  ceil(goods / 4 slots)), so the ships sail with 1-3 units most of the time; and when
+  the destination's storage is full of the good the ship is sent again every AI tick
+  (load_resources finds nothing to load, TODO in the fork). A failed first move keeps
+  ships_sent raised for good (only load_resources lowers it).
+- [port] ships_sent of the trade managers is saved (the fork does not save it, so after
+  loading it may send more ships than needed).
+- [port] A ship lost on a mission ends it (the fork's ShipMission remove listener);
+  before, the mission stayed.
 - [port] Founding a settlement costs one AI tick ~320 ms (a new LandManager and the
   warehouse spots of the whole island; the cache made at loading is outdated by then).
   Once per new settlement; [idea] keep the spots per island and refresh only changed

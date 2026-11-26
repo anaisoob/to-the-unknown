@@ -53,7 +53,8 @@ var player: Dictionary
 var rng := RandomNumberGenerator.new()
 var ship_states := {}     # ship id -> "idle" / "on_a_mission"
 var islands := {}         # island index -> LandManager (islands it has or is founding on)
-var missions: Array = []  # {"type": "found_settlement", "ship": id, "island": i, "coords": Vector2i}
+var missions: Array = []  # {"type": "found_settlement", "ship": id, "island": i, "coords": Vector2i};
+# domestic_trade: {"ship", "source"/"dest": islands, "state": "to_source"/"to_dest"}
 var settlement_managers: Array = []
 var need_more_ships := false  # request_ship: a mission wants a ship (TradingShipGoal)
 
@@ -83,6 +84,7 @@ func refresh_ships() -> void:
 	for id in ship_states.keys():
 		if sim_ship(id) == null:
 			ship_states.erase(id)
+	_cancel_missions_of_lost_ships()
 
 
 func sim_ship(id):
@@ -140,10 +142,6 @@ func handle_settlements() -> void:
 			continue
 		break
 	_measure("goal execute", t0)
-	t0 = Time.get_ticks_usec()
-	for sm in settlement_managers:  # _end_general_tick: the trade slots
-		sm.resource_manager.manager_buysell()
-	_measure("buysell", t0)
 	var tt := Time.get_ticks_usec()
 	for sm in settlement_managers:  # refresh taxes and upgrade permissions
 		sm.refresh_taxes_and_upgrade_permissions()
@@ -505,6 +503,79 @@ func _mission_failed(m: Dictionary) -> void:
 		ship_states[m.ship] = "idle"
 
 
+# --- DomesticTrade -----------------------------------------------------------------------
+
+func settlement_manager_on(island: int):
+	for sm in settlement_managers:
+		if int(sm.land_manager.island) == island:
+			return sm
+	return null
+
+
+## mission/domestictrade.py: the ship sails to the source's warehouse, loads what was put
+## aside for the destination, sails there and unloads everything.
+func start_domestic_trade(source, dest, ship: Dictionary) -> void:
+	var m := {"type": "domestic_trade", "ship": int(ship.id), "source": int(source.land_manager.island),
+		"dest": int(dest.land_manager.island), "state": "to_source"}
+	missions.append(m)
+	ship_states[ship.id] = "on_a_mission"
+	_sail_domestic(m)
+
+
+func _sail_domestic(m: Dictionary) -> void:
+	var ship = sim_ship(m.ship)
+	var sm = settlement_manager_on(int(m.source if m.state == "to_source" else m.dest))
+	var w = null if sm == null else sm.warehouse()
+	if ship == null or w == null:
+		_trade_done(m)
+		return
+	var path := _approach(ship, w.origin)
+	if path.is_empty() or not sim.move_ship_path(ship, path, func(): _reached_domestic(m)):
+		_trade_done(m)  # 'First/Second move not possible'
+
+
+func _reached_domestic(m: Dictionary) -> void:
+	var ship = sim_ship(m.ship)
+	if ship == null or not missions.has(m):
+		return
+	var source = settlement_manager_on(int(m.source))
+	var dest = settlement_manager_on(int(m.dest))
+	if source == null or dest == null:
+		_trade_done(m)
+		return
+	if m.state == "to_source":
+		if source.trade_manager.load_resources(dest, ship):
+			m.state = "to_dest"
+			_sail_domestic(m)
+		else:
+			_trade_done(m)  # 'No need for the ship at the source warehouse'
+		return
+	for r in ship.inv.keys():  # _unload_all_resources
+		sim.transfer_with(ship, dest.settlement, r, int(ship.inv[r]))
+	_trade_done(m)
+
+
+## report_success / report_failure: the ship is idle again.
+func _trade_done(m: Dictionary) -> void:
+	missions.erase(m)
+	if ship_states.has(m.ship):
+		ship_states[m.ship] = "idle"
+
+
+## ShipMission.cancel (the ship's remove listener): a lost ship fails its mission.
+func _cancel_missions_of_lost_ships() -> void:
+	for m in missions.duplicate():
+		if sim_ship(m.ship) != null:
+			continue
+		match m.type:
+			"domestic_trade":
+				_trade_done(m)
+			"prepare_foundation_ship":
+				_prepare_done(m, false)
+			_:
+				_mission_failed(m)
+
+
 # --- saving ------------------------------------------------------------------------------
 
 ## AIPlayer.request_ship
@@ -539,8 +610,45 @@ func save_state() -> Dictionary:
 		"need_more_ships": need_more_ships,
 		"islands": islands.values().map(func(lm): return lm.save_state()),
 		"settlements": settlement_managers.map(func(sm): return sm.save_state()),
-		"missions": missions.map(func(m): return {"type": m.type, "ship": m.ship,
-			"island": m.island, "coords": [m.coords.x, m.coords.y]})}
+		"missions": missions.map(_save_mission)}
+
+
+## A mission and the voyage under way (the ship sails on exactly after loading).
+func _save_mission(m: Dictionary) -> Dictionary:
+	var e := {"type": m.type, "ship": m.ship}
+	if m.type == "domestic_trade":
+		e.merge({"source": m.source, "dest": m.dest, "state": m.state})
+	else:
+		e.merge({"island": m.island, "coords": [m.coords.x, m.coords.y]})
+	var ship = sim_ship(m.ship)
+	if ship != null:
+		e.voyage = sim.save_voyage(ship)
+	return e
+
+
+## The arrival of a mission's voyage.
+func _arrival(m: Dictionary) -> Callable:
+	match m.type:
+		"domestic_trade":
+			return func(): _reached_domestic(m)
+		"prepare_foundation_ship":
+			return func(): _reached_warehouse(m)
+	return func(): _reached_destination_area(m)
+
+
+## After loading: the saved voyage goes on; without one (older saves) the ship sails anew.
+func _resume_mission(m: Dictionary, voyage) -> void:
+	var ship = sim_ship(m.ship)
+	if ship != null and voyage is Dictionary:
+		sim.load_voyage(ship, voyage, _arrival(m))
+		return
+	match m.type:
+		"domestic_trade":
+			_sail_domestic(m)
+		"prepare_foundation_ship":
+			_sail_to_prepare(m)
+		_:
+			_sail_to_warehouse_area(m)
 
 
 ## After the ships and buildings: the plans, and the missions under way sail on.
@@ -560,10 +668,13 @@ func load_state(d: Dictionary) -> void:
 		sm.load_state(e)
 		settlement_managers.append(sm)
 	for e in d.get("missions", []):
+		if str(e.type) == "domestic_trade":
+			var t := {"type": "domestic_trade", "ship": int(e.ship), "source": int(e.source),
+				"dest": int(e.dest), "state": str(e.state)}
+			missions.append(t)
+			_resume_mission(t, e.get("voyage"))
+			continue
 		var m := {"type": str(e.type), "ship": int(e.ship), "island": int(e.island),
 			"coords": Vector2i(int(e.coords[0]), int(e.coords[1]))}
 		missions.append(m)
-		if m.type == "prepare_foundation_ship":
-			_sail_to_prepare(m)
-		else:
-			_sail_to_warehouse_area(m)
+		_resume_mission(m, e.get("voyage"))
