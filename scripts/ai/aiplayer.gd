@@ -51,6 +51,7 @@ var ship_states := {}     # ship id -> "idle" / "on_a_mission"
 var islands := {}         # island index -> LandManager (islands it has or is founding on)
 var missions: Array = []  # {"type": "found_settlement", "ship": id, "island": i, "coords": Vector2i}
 var settlement_managers: Array = []
+var need_more_ships := false  # request_ship: a mission wants a ship (TradingShipGoal)
 
 
 func _init(view, p: Dictionary, seed: int) -> void:
@@ -74,6 +75,7 @@ func refresh_ships() -> void:
 	for s in own_ships():
 		if not ship_states.has(s.id):
 			ship_states[s.id] = "idle"
+			need_more_ships = false  # the fork's refresh_ships runs when a ship is added
 	for id in ship_states.keys():
 		if sim_ship(id) == null:
 			ship_states.erase(id)
@@ -425,8 +427,36 @@ func _mission_failed(m: Dictionary) -> void:
 
 # --- saving ------------------------------------------------------------------------------
 
+## AIPlayer.request_ship
+func request_ship() -> void:
+	need_more_ships = true
+
+
+# --- UnitBuilder ---------------------------------------------------------------------------
+
+func boat_builders() -> Array:
+	var out := []
+	for sm in settlement_managers:
+		out.append_array(sm.production.own_buildings("boatbuilder"))
+	return out
+
+
+## num_ships_being_built: the ships ordered at the boat builders (being built or queued).
+func num_ships_being_built() -> int:
+	var n := 0
+	for b in boat_builders():
+		n += Array(b.get("queue", [])).size() + (1 if b.get("ship_job") != null else 0)
+	return n
+
+
+## build_ship: a huker at the first boat builder.
+func build_ship() -> void:
+	sim.shipyard.order(boat_builders()[0], "HUKER_SHIP")
+
+
 func save_state() -> Dictionary:
 	return {"player": player.id, "rng": str(rng.state), "ships": ship_states.duplicate(),
+		"need_more_ships": need_more_ships,
 		"islands": islands.values().map(func(lm): return lm.save_state()),
 		"settlements": settlement_managers.map(func(sm): return sm.save_state()),
 		"missions": missions.map(func(m): return {"type": m.type, "ship": m.ship,
@@ -436,6 +466,7 @@ func save_state() -> Dictionary:
 ## After the ships and buildings: the plans, and the missions under way sail on.
 func load_state(d: Dictionary) -> void:
 	rng.state = int(d.get("rng", rng.state))
+	need_more_ships = bool(d.get("need_more_ships", false))
 	for id in d.get("ships", {}):
 		ship_states[int(id)] = str(d.ships[id])
 	for e in d.get("islands", []):

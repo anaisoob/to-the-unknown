@@ -20,6 +20,8 @@ const SALT_GOAL := ["SaltGoal", 230, 10, 2]
 const SALT := "29"
 const TOBACCO_PRODUCTS_GOAL := ["TobaccoProductsGoal", 220, 13, 2]
 const TOBACCO_PRODUCTS := "32"
+const BOAT_BUILDER_GOAL := ["BoatBuilderGoal", 600, 16, 1]
+const BB_ALIGNMENT_IMPORTANCE := 0.02        # BoatBuilderEvaluator
 const TOOLS_GOAL := ["ToolsGoal", 150, 0, 2]
 const TOOLS := "6"
 const DUMMY_TOOLS_REQUIREMENT := 0.001
@@ -206,7 +208,7 @@ func add_goals(goals: Array, tents: int) -> void:
 	_problems = []
 	for g in [BOARDS_GOAL, SIGNAL_FIRE_GOAL, ENLARGE_GOAL, IMPROVE_GOAL, BRICKS_GOAL, CLAY_DEPOSIT_COVERAGE_GOAL,
 			STONE_DEPOSIT_COVERAGE_GOAL, MOUNTAIN_COVERAGE_GOAL, FOOD_GOAL, TEXTILE_GOAL, GET_TOGETHER_GOAL, SALT_GOAL,
-			TOBACCO_PRODUCTS_GOAL, TOOLS_GOAL]:
+			TOBACCO_PRODUCTS_GOAL, TOOLS_GOAL, BOAT_BUILDER_GOAL]:
 		if int(sm.ai.player.settler_level) < int(g[3]) or int(g[2]) > tents:
 			continue
 		var t0 := Time.get_ticks_usec()
@@ -235,6 +237,8 @@ func add_goals(goals: Array, tents: int) -> void:
 				active = not have_deposit(STONE_DEPOSIT) and not _free_deposits(STONE_DEPOSIT).is_empty()
 			"MountainCoverageGoal":
 				active = not have_deposit(RAW_IRON) and not _free_deposits(RAW_IRON).is_empty()
+			"BoatBuilderGoal":  # one for the whole player
+				active = sm.ai.boat_builders().is_empty()
 			"ToolsGoal":  # can_be_activated: a raw iron deposit and bricks
 				active = have_deposit(RAW_IRON) and production(BRICKS) > 0.0 and chains.need_to_build_more(TOOLS,
 						requirement(TOOLS) * PRODUCTION_LEVEL_MULTIPLIER)
@@ -275,6 +279,8 @@ func execute(name: String) -> String:
 			return _improve_deposit_coverage(RAW_IRON)
 		"ToolsGoal":
 			return _chain_result(chains.build(TOOLS, requirement(TOOLS) * PRODUCTION_LEVEL_MULTIPLIER))
+		"BoatBuilderGoal":
+			return build_best("boatbuilder", _boat_builder_options())
 		"EnlargeCollectorAreaGoal":
 			return enlarge_collector_area()
 		"ImproveCollectorCoverageGoal":
@@ -316,6 +322,20 @@ func _pit_options(kind: String, res: String) -> Array:
 			continue
 		var dist = _distance_to_nearest_collector(r, false)
 		options.append([1.0 / (float(dist) + 1.0), d.origin, true])
+	return options
+
+
+## BoatBuilderEvaluator: on the coast with a collector in reach (required), near it and
+## aligned.
+func _boat_builder_options() -> Array:
+	var options := []
+	var radius := float(data("boatbuilder").radius)
+	for c in _spots("boatbuilder"):
+		var r := Rect2i(c, size_of("boatbuilder"))
+		var to_collector = _distance_to_nearest_collector(r, true, "boatbuilder")
+		if to_collector == null:
+			continue
+		options.append([radius / float(to_collector) + alignment(outline_of(Geom.cells(r))) * BB_ALIGNMENT_IMPORTANCE, c, true])
 	return options
 
 

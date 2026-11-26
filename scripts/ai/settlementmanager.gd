@@ -27,6 +27,7 @@ const EDUCATION_GOAL := ["EducationGoal", 300, 10, 1]
 const TENT_GOAL := ["TentGoal", 480, 0, 0]
 const FIRE_STATION_GOAL := ["FireStationGoal", 690, 5, 1]
 const DOCTOR_GOAL := ["DoctorGoal", 650, 5, 2]
+const TRADING_SHIP_GOAL := ["TradingShipGoal", 550, 0, 0]
 # AbstractFireStation / AbstractDoctor: build one once this share of its tents is built
 const FIRE_STATION_FRACTION := 0.4
 const DOCTOR_FRACTION := 0.4
@@ -146,7 +147,7 @@ func build_road(c: Vector2i) -> bool:
 func add_goals(goals: Array) -> void:
 	var tents := count_buildings("tent")
 	production.add_goals(goals, tents)
-	for g in [COMMUNITY_GOAL, FAITH_GOAL, EDUCATION_GOAL, TENT_GOAL, FIRE_STATION_GOAL, DOCTOR_GOAL]:
+	for g in [COMMUNITY_GOAL, FAITH_GOAL, EDUCATION_GOAL, TENT_GOAL, TRADING_SHIP_GOAL, FIRE_STATION_GOAL, DOCTOR_GOAL]:
 		if int(ai.player.settler_level) < int(g[3]) or int(g[2]) > tents:
 			continue  # Goal.can_be_activated
 		if g[0] == "CommunityGoal" and not village_builder.village_building_missing("main_square"):
@@ -157,6 +158,9 @@ func add_goals(goals: Array) -> void:
 				or not village_builder.village_building_missing("village_school")):
 			continue
 		if g[0] == "TentGoal" and village_builder.tent_queue.is_empty():
+			continue
+		if g[0] == "TradingShipGoal" and (ai.boat_builders().is_empty() or not ai.need_more_ships
+				or ai.num_ships_being_built() > 0):
 			continue
 		if g[0] in ["FireStationGoal", "DoctorGoal"] and (production.production("7") <= 0.0
 				or _service_locations(_service_purpose(g[0])).is_empty()):
@@ -178,8 +182,11 @@ func execute_goal(name: String) -> String:
 			result = village_builder.build_tent()
 		"FireStationGoal", "DoctorGoal":
 			result = _build_service(_service_purpose(name))
+		"TradingShipGoal":  # execute returns nothing: like a build, it ends the tick
+			ai.build_ship()
+			result = "ok"
 		"BoardsGoal", "FoodGoal", "SignalFireGoal", "BricksGoal", "ClayDepositCoverageGoal", "TextileGoal", "GetTogetherGoal", "SaltGoal", "TobaccoProductsGoal",\
-				"ToolsGoal", "MountainCoverageGoal", "StoneDepositCoverageGoal",\
+				"ToolsGoal", "MountainCoverageGoal", "StoneDepositCoverageGoal", "BoatBuilderGoal",\
 				"EnlargeCollectorAreaGoal", "ImproveCollectorCoverageGoal":
 			result = production.execute(name)
 	match result:  # Goal._translate_build_result

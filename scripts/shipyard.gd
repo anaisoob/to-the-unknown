@@ -68,14 +68,15 @@ func _produce(b: Dictionary, job_id: int) -> void:
 		return
 	var taken := 0              # removed_res
 	var taken_goods := 0        # removed_res_without_gold
+	var owner: Dictionary = sim.owner_of(sim.settlement_of(b))  # its owner pays the gold
 	for r in job.remaining:
 		var want: int = int(job.remaining[r])
-		var have: int = sim.gold if r == sim.GOLD else int(b.inv.get(r, 0))
+		var have: int = int(owner.gold) if r == sim.GOLD else int(b.inv.get(r, 0))
 		var n := mini(want, have)
 		if n <= 0:
 			continue
 		if r == sim.GOLD:
-			sim.gold -= n
+			owner.gold = int(owner.gold) - n
 			sim.inventory_changed.emit()
 		else:
 			b.inv[r] = have - n
@@ -128,8 +129,11 @@ func _finished(b: Dictionary) -> void:
 				if Vector2(c).distance_squared_to(center) > radius * radius:
 					continue
 				if sim.sea.call(c) and not taken.has(c):
-					var ship: Dictionary = sim.add_ship(c, {}, -1, {}, job.unit)
-					sim.message.emit("NEW_SHIP", c, {"name": ship.name})
+					var owner: String = sim.building_owner(b)
+					var ship: Dictionary = sim.add_ship(c, {}, -1, {}, job.unit, "",
+							owner if owner != "" else sim.LOCAL)
+					if ship.get("owner", sim.LOCAL) == sim.LOCAL:  # the message is the local player's
+						sim.message.emit("NEW_SHIP", c, {"name": ship.name})
 					b.ship_job = null
 					sim.add_call(func(): _start_next(b), 1)
 					sim.building_changed.emit(b)

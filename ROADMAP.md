@@ -79,7 +79,15 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   TobaccoProductsGoal (tobacco fields, farm, tobacconist); ToolsGoal (iron mine on an
   own mountain, charcoal burner, smeltery, toolmaker), MountainCoverageGoal,
   StoneDepositCoverageGoal, stone pit and stonemason as the citizens' way to bricks.
-  Still missing: cannon foundry (with the navy), boat builder and the ships it orders.
+  Done 2026-11-26: BoatBuilderGoal (one per player, 16 tents, pioneers; on the coast in
+  a collector's reach), the UnitBuilder (a huker at the first boat builder) and
+  TradingShipGoal (when a mission asked for a ship and none is being built). The ship
+  requests themselves come with the second settlements and the domestic trade (the
+  fork's SettlementFounder and TradeManager call request_ship), so for now the boat
+  builder stands idle - as in the fork until then. Still missing: cannon foundry and
+  CombatShipGoal (with the NavyPlanner).
+- [port] The boat builder (shipyard.gd) now takes the gold from its owner and gives the
+  ship to its owner (it was the local player's always).
 - [fork] MedicalHerbsProductsGoal never starts in a main settlement: its requirement is
   what the tents consume, and only the doctor uses medical herbs (and the farm has no
   field purpose for them: AbstractFarm.get_purpose keys HERBS, the chain asks for
