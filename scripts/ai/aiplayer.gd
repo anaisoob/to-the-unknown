@@ -34,6 +34,10 @@ const MIN_NEW_ISLAND_FOOD := 10
 const MAX_NEW_ISLAND_TOOLS := 30
 const MAX_NEW_ISLAND_BOARDS := 30
 const MAX_NEW_ISLAND_FOOD := 30
+const MIN_FEEDER_ISLAND_AREA := 400
+const MIN_NEW_FEEDER_ISLAND_GOLD := 4000
+const MAX_NEW_FEEDER_ISLAND_TOOLS := 30
+const MAX_NEW_FEEDER_ISLAND_BOARDS := 30
 # personality/default.py FoundSettlement
 const TOO_CLOSE_PENALTY_THRESHOLD := 3
 const TOO_CLOSE_CONSTANT_PENALTY := 100.0
@@ -57,6 +61,7 @@ var missions: Array = []  # {"type": "found_settlement", "ship": id, "island": i
 # domestic_trade: {"ship", "source"/"dest": islands, "state": "to_source"/"to_dest"}
 var settlement_managers: Array = []
 var need_more_ships := false  # request_ship: a mission wants a ship (TradingShipGoal)
+var need_feeder_island := false  # FoundFeederIslandGoal asked the founder for one
 
 
 func _init(view, p: Dictionary, seed: int) -> void:
@@ -129,7 +134,7 @@ func handle_settlements() -> void:
 	var blocked := {}
 	for g in goals:
 		var sm = g[2]
-		if blocked.has(sm):
+		if blocked.has(sm) and g[3] != "TradingShipGoal":  # the player's goal, not the settlement's
 			continue
 		var tg := Time.get_ticks_usec()
 		var result: String = sm.execute_goal(g[3])
@@ -261,11 +266,15 @@ func choose_island(min_land: int):
 
 
 ## _have_settlement_starting_resources: the player's gold, and the goods on the ship and
-## (if given) in the settlement together.
-func have_starting_resources(ship, st = null) -> bool:
-	if int(player.gold) < MIN_NEW_ISLAND_GOLD:
+## (if given) in the settlement together. A feeder island needs less gold and no food
+## (have_feeder_island_starting_resources takes the normal minimum boards and tools; the
+## personality's feeder minimums are unused in the fork).
+func have_starting_resources(ship, st = null, feeder := false) -> bool:
+	if int(player.gold) < (MIN_NEW_FEEDER_ISLAND_GOLD if feeder else MIN_NEW_ISLAND_GOLD):
 		return false
 	var need := {BOARDS: MIN_NEW_ISLAND_BOARDS, FOOD: MIN_NEW_ISLAND_FOOD, TOOLS: MIN_NEW_ISLAND_TOOLS}
+	if feeder:
+		need.erase(FOOD)
 	for r in need:
 		var have := 0
 		if ship != null:
@@ -285,9 +294,23 @@ func want_another_village() -> bool:
 	return true
 
 
-## SettlementFounder.tick: an idle ship founds a settlement when the player has the goods,
-## or first fetches them from a settlement that can spare them; without any ship it asks
-## for one (the boat builder). Feeder islands come with the trade between settlements.
+## can_found_feeder_island: an island not ours yet with enough free land.
+func can_found_feeder_island() -> bool:
+	for i in main.islands.size():
+		if not islands.has(i) and int(evaluate_island(i)[0]) >= MIN_FEEDER_ISLAND_AREA:
+			return true
+	return false
+
+
+## found_feeder_island: FoundFeederIslandGoal lets the founder know.
+func found_feeder_island() -> void:
+	if can_found_feeder_island():
+		need_feeder_island = true
+
+
+## SettlementFounder.tick: an idle ship founds a settlement (a feeder island first when
+## one is needed) when the player has the goods, or first fetches them from a settlement
+## that can spare them; without any ship it asks for one (the boat builder).
 func settlement_founder_tick() -> void:
 	var ship = null
 	for id in ship_states:
@@ -303,15 +326,28 @@ func settlement_founder_tick() -> void:
 			break
 	if island == null:
 		return
+	if need_feeder_island:
+		if have_starting_resources(ship, null, true):
+			if ship == null:
+				request_ship()
+			else:
+				_found_settlement(int(island), ship, true)
+			return
+		for sm in settlement_managers:
+			if have_starting_resources(ship, sm.settlement, true):
+				if ship == null:
+					request_ship()
+				else:
+					start_prepare_foundation_ship(sm, ship, true)
+				return
+		return
 	if not want_another_village():
 		return
 	if have_starting_resources(ship):
 		if ship == null:
 			request_ship()
 		else:
-			var lm = _land_manager(int(island))
-			islands[int(island)] = lm
-			start_found_settlement(ship, lm, find_warehouse_location(ship, lm))
+			_found_settlement(int(island), ship, false)
 		return
 	for sm in settlement_managers:
 		if not sm.can_provide_resources():
@@ -324,15 +360,21 @@ func settlement_founder_tick() -> void:
 			return
 
 
+func _found_settlement(island: int, ship: Dictionary, feeder: bool) -> void:
+	var lm = LandManager.new(self, island, true) if feeder else _land_manager(island)
+	islands[island] = lm
+	start_found_settlement(ship, lm, find_warehouse_location(ship, lm))
+
+
 # --- PrepareFoundationShip -----------------------------------------------------------------
 
 ## The ship sails to the settlement's warehouse and loads what a new settlement needs.
-func start_prepare_foundation_ship(sm, ship: Dictionary) -> void:
+func start_prepare_foundation_ship(sm, ship: Dictionary, feeder := false) -> void:
 	var w = sm.warehouse()
 	if w == null:
 		return
 	var m := {"type": "prepare_foundation_ship", "ship": int(ship.id), "island": sm.land_manager.island,
-		"coords": w.origin}
+		"coords": w.origin, "feeder": feeder}
 	missions.append(m)
 	ship_states[ship.id] = "on_a_mission"
 	_sail_to_prepare(m)
@@ -356,11 +398,13 @@ func _reached_warehouse(m: Dictionary) -> void:
 	var st = sim.settlement_on(int(m.island), player.id)
 	if st != null:
 		var most := {BOARDS: MAX_NEW_ISLAND_BOARDS, FOOD: MAX_NEW_ISLAND_FOOD, TOOLS: MAX_NEW_ISLAND_TOOLS}
+		if m.get("feeder", false):
+			most = {BOARDS: MAX_NEW_FEEDER_ISLAND_BOARDS, TOOLS: MAX_NEW_FEEDER_ISLAND_TOOLS}
 		for r in most:
 			var n: int = int(ship.inv.get(r, 0)) - int(most[r])
 			if n != 0:
 				sim.transfer_with(ship, st, r, n)
-	_prepare_done(m, have_starting_resources(ship))
+	_prepare_done(m, have_starting_resources(ship, null, bool(m.get("feeder", false))))
 
 
 func _prepare_done(m: Dictionary, success: bool) -> void:
@@ -494,6 +538,8 @@ func _reached_destination_area(m: Dictionary) -> void:
 	ship_states[ship.id] = "idle"
 	if st != null:  # report_success: the settlement gets its manager
 		settlement_managers.append(SettlementManager.new(self, islands[int(m.island)]))
+		if islands[int(m.island)].feeder_island:
+			need_feeder_island = false
 
 
 func _mission_failed(m: Dictionary) -> void:
@@ -607,7 +653,7 @@ func build_ship() -> void:
 
 func save_state() -> Dictionary:
 	return {"player": player.id, "rng": str(rng.state), "ships": ship_states.duplicate(),
-		"need_more_ships": need_more_ships,
+		"need_more_ships": need_more_ships, "need_feeder_island": need_feeder_island,
 		"islands": islands.values().map(func(lm): return lm.save_state()),
 		"settlements": settlement_managers.map(func(sm): return sm.save_state()),
 		"missions": missions.map(_save_mission)}
@@ -620,6 +666,8 @@ func _save_mission(m: Dictionary) -> Dictionary:
 		e.merge({"source": m.source, "dest": m.dest, "state": m.state})
 	else:
 		e.merge({"island": m.island, "coords": [m.coords.x, m.coords.y]})
+		if m.get("feeder", false):
+			e.feeder = true
 	var ship = sim_ship(m.ship)
 	if ship != null:
 		e.voyage = sim.save_voyage(ship)
@@ -655,6 +703,7 @@ func _resume_mission(m: Dictionary, voyage) -> void:
 func load_state(d: Dictionary) -> void:
 	rng.state = int(d.get("rng", rng.state))
 	need_more_ships = bool(d.get("need_more_ships", false))
+	need_feeder_island = bool(d.get("need_feeder_island", false))
 	for id in d.get("ships", {}):
 		ship_states[int(id)] = str(d.ships[id])
 	for e in d.get("islands", []):
@@ -676,5 +725,7 @@ func load_state(d: Dictionary) -> void:
 			continue
 		var m := {"type": str(e.type), "ship": int(e.ship), "island": int(e.island),
 			"coords": Vector2i(int(e.coords[0]), int(e.coords[1]))}
+		if e.get("feeder", false):
+			m.feeder = true
 		missions.append(m)
 		_resume_mission(m, e.get("voyage"))

@@ -133,6 +133,8 @@ func _per_tick(name: String, f: Callable):
 		_tick_cache[name] = f.call()
 	return _tick_cache[name]
 var _problems: Array = []  # ImproveCollectorCoverageGoal: the buildings found in update
+var _storage_problems: Array = []  # StorageSpaceGoal: the same for its extra storage
+var _feeder_needed := {}  # res -> FeederChainGoal._needed_amount of this tick
 
 
 func _init(settlement_manager) -> void:
@@ -181,6 +183,8 @@ func _requirement(res: String) -> float:
 		return DUMMY_BRICKS_REQUIREMENT if int(sm.ai.player.settler_level) > 0 else 0.0
 	if res == TOOLS:  # a dummy amount once there are settlers
 		return DUMMY_TOOLS_REQUIREMENT if int(sm.ai.player.settler_level) > 1 else 0.0
+	if res == LIQUOR:  # what the get-together needs
+		return chains.get_ratio(LIQUOR, chains.chain(GET_TOGETHER)) * requirement(GET_TOGETHER)
 	var total := 0.0
 	for tent in own_buildings("tent"):
 		for p in tent.get("lines", []):
@@ -192,6 +196,20 @@ func _requirement(res: String) -> float:
 # the goods the settlement manager keeps a production chain for (get_resource_production)
 const CHAIN_RESOURCES := ["4", "5", "3", "27", "7", "6", "32", "29"]
 const LIQUOR := "22"
+# feeder islands (goal/feederchaingoal.py): their chains produce for the player's other
+# settlements; priority = the personality's (FoodGoal, TextileGoal, LiquorGoal,
+# FeederSaltGoal, FeederTobaccoProductsGoal) + FeederChainGoal.extra_priority 1
+const FEEDER_EXTRA_PRIORITY := 1
+const FEEDER_FOOD_GOAL := ["FeederFoodGoal", 800, 0, 0, "5"]
+const FEEDER_TEXTILE_GOAL := ["FeederTextileGoal", 520, 0, 1, "3"]
+const FEEDER_LIQUOR_GOAL := ["FeederLiquorGoal", 250, 0, 2, "22"]
+const FEEDER_SALT_GOAL := ["FeederSaltGoal", 230, 0, 2, "29"]
+const FEEDER_TOBACCO_PRODUCTS_GOAL := ["FeederTobaccoProductsGoal", 220, 0, 2, "32"]
+# StorageSpaceGoal (an ImproveCollectorCoverageGoal): more storage tents on a feeder
+# island while its storage is nearly full of food, textile or liquor
+const STORAGE_SPACE_GOAL := ["StorageSpaceGoal", 825, 0, 0]
+const MAX_REQUIRED_STORAGE_SPACE := 60
+const FULL_STORAGE_THRESHOLD := 5
 
 
 ## get_resource_production: what the chain reserved (with imports); liquor as the share of
@@ -199,7 +217,7 @@ const LIQUOR := "22"
 func production(res: String) -> float:
 	if res == LIQUOR and not sm.land_manager.feeder_island:
 		return production(GET_TOGETHER) * chains.get_ratio(LIQUOR, chains.chain(GET_TOGETHER))
-	if res in CHAIN_RESOURCES and chains.chain(res) != null:
+	if (res in CHAIN_RESOURCES or res == LIQUOR) and chains.chain(res) != null:
 		return chains.choice_final(chains.chain(res))
 	return raw_production(res)
 
@@ -227,16 +245,77 @@ func _chain_goal_update(res: String) -> bool:
 	return chains.need_to_build_more(res, needed)
 
 
+## FeederChainGoal.update: reserve what the player's other settlements lack (no imports),
+## see whether more buildings are needed, then give the capacity back for the exports.
+func _feeder_goal_update(res: String) -> bool:
+	var needed: float = sm.ideal_production_level(res)
+	_feeder_needed[res] = needed
+	chains.reserve(res, needed, false)
+	var active: bool = chains.need_to_build_more(res, needed)
+	chains.reserve(res, 0.0, false)
+	return active
+
+
+## FeederChainGoal.execute: reserved only while it builds.
+func _feeder_goal_execute(res: String) -> String:
+	var needed := float(_feeder_needed.get(res, 0.0))
+	chains.reserve(res, needed, false)
+	var result: String = chains.build(res, needed)
+	chains.reserve(res, 0.0, false)
+	return _chain_result(result)
+
+
+## StorageSpaceGoal._need_more_storage
+func _need_more_storage() -> bool:
+	var st: Dictionary = sm.settlement
+	var limit := int(st.limit)
+	if limit >= MAX_REQUIRED_STORAGE_SPACE:
+		return false
+	for r in [FOOD, TEXTILE, LIQUOR]:
+		if int(st.inventory.get(r, 0)) + FULL_STORAGE_THRESHOLD >= limit:
+			return true
+	return false
+
+
+## StorageSpaceGoal.update: the coverage goal's problem buildings, or all production
+## buildings when there are none.
+func _storage_space_update() -> bool:
+	if not _need_more_storage():
+		return false
+	_storage_problems = []
+	if sm.production_builder.last_collector_improvement_road + COLLECTOR_IMPROVEMENT_ROAD_EXPIRES <= sm.ai.sim.tick:
+		_storage_problems = problematic_buildings()
+	if _storage_problems.is_empty():
+		_storage_problems = production_buildings()
+	return true
+
+
+const GOALS := [BOARDS_GOAL, SIGNAL_FIRE_GOAL, ENLARGE_GOAL, IMPROVE_GOAL, BRICKS_GOAL, CLAY_DEPOSIT_COVERAGE_GOAL,
+	STONE_DEPOSIT_COVERAGE_GOAL, MOUNTAIN_COVERAGE_GOAL, FOOD_GOAL, TEXTILE_GOAL, GET_TOGETHER_GOAL, SALT_GOAL,
+	TOBACCO_PRODUCTS_GOAL, TOOLS_GOAL, BOAT_BUILDER_GOAL]
+# SettlementManager.__init_goals on a feeder island (MedicalProducts left out: nothing
+# but the doctor uses medical herbs, so its ideal level is always 0)
+const FEEDER_GOALS := [BOARDS_GOAL, SIGNAL_FIRE_GOAL, ENLARGE_GOAL, IMPROVE_GOAL, BRICKS_GOAL, STORAGE_SPACE_GOAL,
+	FEEDER_FOOD_GOAL, FEEDER_TEXTILE_GOAL, FEEDER_LIQUOR_GOAL, FEEDER_SALT_GOAL, FEEDER_TOBACCO_PRODUCTS_GOAL]
+
+
 func add_goals(goals: Array, tents: int) -> void:
 	_problems = []
-	for g in [BOARDS_GOAL, SIGNAL_FIRE_GOAL, ENLARGE_GOAL, IMPROVE_GOAL, BRICKS_GOAL, CLAY_DEPOSIT_COVERAGE_GOAL,
-			STONE_DEPOSIT_COVERAGE_GOAL, MOUNTAIN_COVERAGE_GOAL, FOOD_GOAL, TEXTILE_GOAL, GET_TOGETHER_GOAL, SALT_GOAL,
-			TOBACCO_PRODUCTS_GOAL, TOOLS_GOAL, BOAT_BUILDER_GOAL]:
+	for g in (FEEDER_GOALS if sm.land_manager.feeder_island else GOALS):
 		if int(sm.ai.player.settler_level) < int(g[3]) or int(g[2]) > tents:
 			continue
 		var t0 := Time.get_ticks_usec()
 		var active := false
+		var priority := int(g[1])
 		match g[0]:
+			"FeederFoodGoal", "FeederTextileGoal", "FeederSaltGoal":
+				priority += FEEDER_EXTRA_PRIORITY
+				active = _feeder_goal_update(str(g[4]))
+			"FeederLiquorGoal", "FeederTobaccoProductsGoal":  # can_be_activated: also bricks are made
+				priority += FEEDER_EXTRA_PRIORITY
+				active = production(BRICKS) > 0.0 and _feeder_goal_update(str(g[4]))
+			"StorageSpaceGoal":
+				active = _storage_space_update()
 			"BoardsGoal":
 				active = _chain_goal_update(BOARDS)
 			"FoodGoal":
@@ -271,7 +350,7 @@ func add_goals(goals: Array, tents: int) -> void:
 					active = not _problems.is_empty()
 		sm.ai._measure("update " + str(g[0]), t0)
 		if active:
-			goals.append([int(g[1]), goals.size(), sm, str(g[0])])
+			goals.append([priority, goals.size(), sm, str(g[0])])
 
 
 func execute(name: String) -> String:
@@ -306,6 +385,18 @@ func execute(name: String) -> String:
 			return enlarge_collector_area()
 		"ImproveCollectorCoverageGoal":
 			return improve_collector_coverage(_problems)
+		"FeederFoodGoal":
+			return _feeder_goal_execute(FOOD)
+		"FeederTextileGoal":
+			return _feeder_goal_execute(TEXTILE)
+		"FeederLiquorGoal":
+			return _feeder_goal_execute(LIQUOR)
+		"FeederSaltGoal":
+			return _feeder_goal_execute(SALT)
+		"FeederTobaccoProductsGoal":
+			return _feeder_goal_execute(TOBACCO_PRODUCTS)
+		"StorageSpaceGoal":
+			return _extra_storage(_storage_problems)
 	return "skip"
 
 

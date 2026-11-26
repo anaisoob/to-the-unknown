@@ -29,6 +29,12 @@ const TENT_GOAL := ["TentGoal", 480, 0, 0]
 const FIRE_STATION_GOAL := ["FireStationGoal", 690, 5, 1]
 const DOCTOR_GOAL := ["DoctorGoal", 650, 5, 2]
 const TRADING_SHIP_GOAL := ["TradingShipGoal", 550, 0, 0]
+const FOUND_FEEDER_ISLAND_GOAL := ["FoundFeederIslandGoal", 650, 16, 0]
+# FoundFeederIslandGoal: a feeder island is needed below this many free 3x3 squares in
+# the settlement, and a feeder island with fewer is no longer of use
+const FEEDER_ISLAND_REQUIREMENT_CUTOFF := 30
+const USABLE_FEEDER_ISLAND_CUTOFF := 30
+const PRODUCTION_LEVEL_MULTIPLIER := 1.1
 const NEW_SETTLEMENT_SETTLER_RATIO := 0.5
 # AbstractFireStation / AbstractDoctor: build one once this share of its tents is built
 const FIRE_STATION_FRACTION := 0.4
@@ -157,11 +163,42 @@ func build_road(c: Vector2i) -> bool:
 	return true
 
 
+## get_ideal_production_level: what this settlement should make of a good - the needs
+## of all the player's settlements, less what the others make and export themselves.
+func ideal_production_level(res: String) -> float:
+	var total := 0.0
+	for o in ai.settlement_managers:
+		total += o.production.requirement(res) * PRODUCTION_LEVEL_MULTIPLIER
+		if not is_same(o, self):
+			total -= o.production.production(res) + o.resource_manager.get_total_export(res) \
+				- o.trade_manager.get_total_import(res)
+	return maxf(0.0, total)
+
+
+## FoundFeederIslandGoal: the settlement runs out of room, no feeder island with room
+## yet, and an island for one exists.
+func _need_feeder_island() -> bool:
+	return int(production.count_available_squares(3, FEEDER_ISLAND_REQUIREMENT_CUTOFF)[1]) < FEEDER_ISLAND_REQUIREMENT_CUTOFF
+
+
+func _have_feeder_island() -> bool:
+	for o in ai.settlement_managers:
+		if o.land_manager.feeder_island and int(o.production.count_available_squares(3,
+				USABLE_FEEDER_ISLAND_CUTOFF)[1]) >= USABLE_FEEDER_ISLAND_CUTOFF:
+			return true
+	return false
+
+
 ## The goals that may run, each [priority, sequence, settlement manager, name].
 func add_goals(goals: Array) -> void:
 	var tents := count_buildings("tent")
 	production.add_goals(goals, tents)
-	for g in [COMMUNITY_GOAL, FAITH_GOAL, EDUCATION_GOAL, TENT_GOAL, TRADING_SHIP_GOAL, FIRE_STATION_GOAL, DOCTOR_GOAL]:
+	# TradingShipGoal is the player's (one, whatever settlement); feeder islands have no village
+	var village := [] if land_manager.feeder_island else [COMMUNITY_GOAL, FAITH_GOAL, EDUCATION_GOAL, TENT_GOAL,
+		FOUND_FEEDER_ISLAND_GOAL, FIRE_STATION_GOAL, DOCTOR_GOAL]
+	if is_same(ai.settlement_managers[0], self):
+		village.insert(mini(4, village.size()), TRADING_SHIP_GOAL)
+	for g in village:
 		if int(ai.player.settler_level) < int(g[3]) or int(g[2]) > tents:
 			continue  # Goal.can_be_activated
 		if g[0] == "CommunityGoal" and not village_builder.village_building_missing("main_square"):
@@ -175,6 +212,9 @@ func add_goals(goals: Array) -> void:
 			continue
 		if g[0] == "TradingShipGoal" and (ai.boat_builders().is_empty() or not ai.need_more_ships
 				or ai.num_ships_being_built() > 0):
+			continue
+		if g[0] == "FoundFeederIslandGoal" and (not _need_feeder_island() or _have_feeder_island()
+				or not ai.can_found_feeder_island()):
 			continue
 		if g[0] in ["FireStationGoal", "DoctorGoal"] and (production.production("7") <= 0.0
 				or _service_locations(_service_purpose(g[0])).is_empty()):
@@ -199,9 +239,13 @@ func execute_goal(name: String) -> String:
 		"TradingShipGoal":  # execute returns nothing: like a build, it ends the tick
 			ai.build_ship()
 			result = "ok"
+		"FoundFeederIslandGoal":  # the same: the founder looks for a feeder island
+			ai.found_feeder_island()
+			result = "ok"
 		"BoardsGoal", "FoodGoal", "SignalFireGoal", "BricksGoal", "ClayDepositCoverageGoal", "TextileGoal", "GetTogetherGoal", "SaltGoal", "TobaccoProductsGoal",\
 				"ToolsGoal", "MountainCoverageGoal", "StoneDepositCoverageGoal", "BoatBuilderGoal",\
-				"EnlargeCollectorAreaGoal", "ImproveCollectorCoverageGoal":
+				"EnlargeCollectorAreaGoal", "ImproveCollectorCoverageGoal", "StorageSpaceGoal", "FeederFoodGoal",\
+				"FeederTextileGoal", "FeederLiquorGoal", "FeederSaltGoal", "FeederTobaccoProductsGoal":
 			result = production.execute(name)
 	match result:  # Goal._translate_build_result
 		"ok":
@@ -259,10 +303,23 @@ func _build_service(purpose: String) -> String:
 	return "impossible"
 
 
-## tick (general settlement): _start_general_tick, the goals' update, _end_general_tick.
+## tick (general settlement): _start_general_tick, the goals' update, _end_general_tick;
+## a feeder island has no imports: it gives its spare production to the others.
 func tick(goals: Array) -> void:
 	need_materials = false
 	var t0 := Time.get_ticks_usec()
+	if land_manager.feeder_island:
+		production.manage_production()  # _start_feeder_tick
+		resource_manager.refresh()
+		ai._measure("manage production", t0)
+		add_goals(goals)
+		t0 = Time.get_ticks_usec()
+		resource_manager.replay_deep_low_priority_requests()  # _end_feeder_tick
+		resource_manager.record_expected_exportable_production(ai.TICK_INTERVAL)
+		resource_manager.manager_buysell()
+		resource_manager.finish_tick()
+		ai._measure("end tick", t0)
+		return
 	production.manage_production()  # _start_general_tick
 	trade_manager.refresh()
 	resource_manager.refresh()

@@ -114,9 +114,28 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   unload; no idle ship -> request_ship, the boat builder builds a huker); the goods
   put aside count for the source's buy/sell levels; the settlement tick ends with the
   trade and the buy/sell slots before the goals run (fork order). Seed-6: from ~80 min
-  three ships carry food, bricks, textile to St. Peters and food back. Still missing:
-  feeder islands (FoundFeederIslandGoal, feeder goals, StorageSpaceGoal),
-  SpecialDomesticTradeManager.
+  three ships carry food, bricks, textile to St. Peters and food back. Done 2026-11-26:
+  feeder islands - FoundFeederIslandGoal (16 tents, fewer than 30 free 3x3 squares
+  left), the founder's feeder branch (4000 gold, boards and tools; PrepareFoundationShip
+  loads up to 30 boards/tools), on the feeder island the goals Boards, SignalFire,
+  collector area/coverage, Bricks, StorageSpace and the feeder chains (food, textile,
+  liquor, salt, tobacco products) for what the other settlements lack
+  (get_ideal_production_level); the feeder island's tick gives its capacity to the
+  others' trade managers. Seed-6 now: the feeder island (island 4) at ~62 min instead of
+  a second village; its liquor, salt, tobacco products and food go to Rivanabia. Still
+  missing: SpecialDomesticTradeManager.
+- [fork] FoundFeederIslandGoal's execute returns nothing, which ends the AI's tick: while
+  it waits for the feeder island (gold, a ship) every goal below 650 waits too (tents,
+  textile, salt, tobacco...). Seed-6: from 42 to 63 min.
+- [fork] have_feeder_island_starting_resources asks for the normal minimum boards (17)
+  and tools (5); the personality's min_new_feeder_island_boards/tools (20/10) are unused.
+- [fork] FeederMedicalProductsGoal not ported: its ideal level is the tents' use of
+  medical herbs, always 0 (only the doctor uses them).
+- [port] The liquor requirement was missing in the port (0); now as the fork's: the
+  get-together's need times its chain's liquor ratio (counts in the AI's buy/sell
+  levels of liquor).
+- [port] TradingShipGoal is the player's goal (one, not per settlement; a blocked
+  settlement does not block it).
 - [fork] DomesticTrade sends a ship as soon as one unit is put aside (ships_needed =
   ceil(goods / 4 slots)), so the ships sail with 1-3 units most of the time; and when
   the destination's storage is full of the good the ship is sent again every AI tick

@@ -738,7 +738,8 @@ func ai_summary() -> String:
 				levels[b.level] = int(levels.get(b.level, 0)) + 1
 		out.append("%s level %d tents by tier %s taxes %s perms %s gold %d settlements %s ships %s missions %s" % [ai.player.name,
 			ai.player.settler_level, levels, sts.map(func(st): return st.tax), sts.map(func(st): return st.perms), ai.player.gold,
-			sts.map(func(st): return "%s@%d %s %s roads %d people %d" % [st.name, st.island, st.inventory,
+			sts.map(func(st): return "%s@%d%s %s %s roads %d people %d" % [st.name, st.island,
+				" feeder" if ai.islands.has(int(st.island)) and ai.islands[int(st.island)].feeder_island else "", st.inventory,
 				_kind_counts(st), main.roads.keys().filter(func(p): return st.area.has(p)).size(),
 				main.sim.inhabitants(st)]),
 			ai.own_ships().map(func(sh): return "%s %s" % [main.sim.ship_cell(sh), sh.inv]),
