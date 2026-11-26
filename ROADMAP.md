@@ -104,9 +104,13 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   houses: can_provide_resources; goods from the ship and a settlement together; no ship
   -> request_ship) and PrepareFoundationShip (the ship loads up to 30 boards/food/tools
   at a settlement, then founds at once). Seed-6 map: the second settlement (island 4)
-  comes between 60 and 90 min. Still missing: feeder islands (FoundFeederIslandGoal,
-  feeder goals, StorageSpaceGoal), the ResourceManager quotas between settlements and
-  the domestic trade missions (TradeManager, SpecialDomesticTradeManager).
+  comes between 60 and 90 min. Done 2026-11-26 (66e5e9f): the ResourceManager quotas -
+  the chains reserve the capacity they count on, in the goals' update order (e.g. the
+  boards for charcoal no longer count for the boards chain: 4 lumberjacks instead of
+  3), imports through the settlement's TradeManager (quotas only so far). Still
+  missing: the trade between the settlements (deep quotas, TradeManager refresh/
+  finalize/organize_shipping, DomesticTrade missions), feeder islands
+  (FoundFeederIslandGoal, feeder goals, StorageSpaceGoal), SpecialDomesticTradeManager.
 - [port] Founding a settlement costs one AI tick ~320 ms (a new LandManager and the
   warehouse spots of the whole island; the cache made at loading is outdated by then).
   Once per new settlement; [idea] keep the spots per island and refresh only changed
