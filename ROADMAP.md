@@ -99,8 +99,18 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   test maps (34 tents) there is none, and the big villages go broke before bricks.
 - [port] FARM_MAX_OPTIONS is 10 in the port, the fork's FarmEvaluator.max_options is 100
   (found 2026-11-25; changes the AI's farms, so to decide with a measurement).
-- [port] Several settlements per AI player: feeder islands, the ResourceManager quotas
-  between settlements, domestic trade missions, PrepareFoundationShip.
+- [port] Several settlements per AI player. Done 2026-11-26: SettlementFounder as the
+  fork's (a new village once every village is complete and more than half settlers'
+  houses: can_provide_resources; goods from the ship and a settlement together; no ship
+  -> request_ship) and PrepareFoundationShip (the ship loads up to 30 boards/food/tools
+  at a settlement, then founds at once). Seed-6 map: the second settlement (island 4)
+  comes between 60 and 90 min. Still missing: feeder islands (FoundFeederIslandGoal,
+  feeder goals, StorageSpaceGoal), the ResourceManager quotas between settlements and
+  the domestic trade missions (TradeManager, SpecialDomesticTradeManager).
+- [port] Founding a settlement costs one AI tick ~320 ms (a new LandManager and the
+  warehouse spots of the whole island; the cache made at loading is outdated by then).
+  Once per new settlement; [idea] keep the spots per island and refresh only changed
+  tiles.
 - [port] Trade with other players (the player's ships at the AI's warehouse and the
   other way round), the international trade manager.
 - [port] Diplomacy (war, peace, alliance) and the behaviour profiles.

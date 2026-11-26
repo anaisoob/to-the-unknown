@@ -28,6 +28,7 @@ const TENT_GOAL := ["TentGoal", 480, 0, 0]
 const FIRE_STATION_GOAL := ["FireStationGoal", 690, 5, 1]
 const DOCTOR_GOAL := ["DoctorGoal", 650, 5, 2]
 const TRADING_SHIP_GOAL := ["TradingShipGoal", 550, 0, 0]
+const NEW_SETTLEMENT_SETTLER_RATIO := 0.5
 # AbstractFireStation / AbstractDoctor: build one once this share of its tents is built
 const FIRE_STATION_FRACTION := 0.4
 const DOCTOR_FRACTION := 0.4
@@ -114,6 +115,16 @@ func _manual_upgrade(level: int, limit: int) -> bool:
 			if upgrading >= limit:
 				return true
 	return any
+
+
+## can_provide_resources: the village is complete (no tents left to build) and more than
+## half of its houses are settlers' or better: it may supply a new settlement.
+func can_provide_resources() -> bool:
+	if not village_builder.tent_queue.is_empty():
+		return false
+	var tents: Array = production.own_buildings("tent")
+	var settlers := tents.filter(func(b): return int(b.level) >= 2).size()
+	return settlers > tents.size() * NEW_SETTLEMENT_SETTLER_RATIO
 
 
 func count_buildings(kind: String) -> int:
