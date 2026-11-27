@@ -156,8 +156,16 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   warehouse spots of the whole island; the cache made at loading is outdated by then).
   Once per new settlement; [idea] keep the spots per island and refresh only changed
   tiles.
-- [port] Trade with other players (the player's ships at the AI's warehouse and the
-  other way round), the international trade manager.
+- [port] DONE 2026-11-27: trade with other players. The player's ship at another
+  player's warehouse buys what it sells and sells what it buys (TradeTab "Selling" /
+  "Buying", SellResource / BuyResource with the fork's error messages); the AI's
+  InternationalTradeManager + InternationalTrade mission (saved with its voyage).
+- [fork] InternationalTrade._get_max_sellable_amount has its checks the wrong way round:
+  it returns 0 while the other settlement still buys (stock below its buy limit) and
+  counts on the stock ABOVE the limit, where the trade post buys nothing. So the AI never
+  sells to other players; a "sell only" route ends at its own warehouse and is started
+  again every AI tick (2 s; seen with --ai=2: ~80 times in an hour, cheap). Buying works
+  (small amounts: what the settlement lacks of its stock levels). Kept as the fork's.
 - [port] Diplomacy (war, peace, alliance) and the behaviour profiles.
 - [port] Navy and combat: NavyPlanner, fleets, CombatManager, coastal towers.
 - [port] AI buildings do not change their look on the AI's tier-ups (the look change on

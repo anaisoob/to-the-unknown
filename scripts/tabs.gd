@@ -1005,9 +1005,15 @@ func _trade(ship: Dictionary, box: Control) -> void:
 	top.add_child(icon("images/tabwidget/icon_trade_ship.png"))
 	box.add_child(top)
 	var data: Dictionary = main.sim.ship_data(ship)
-	# a click on a good of the ship unloads `exchange` tons of it
+	# a click on a good of the ship unloads `exchange` tons of it (another player's
+	# warehouse: sells them to it, BuyResource)
 	box.add_child(slot_row(func(): return _ship_goods(ship), int(data.slots), func(): return int(data.limit),
-			func(r): main.sim.transfer(ship, r, exchange)))
+			func(r):
+				var fp = _foreign_partner(ship)
+				if fp != null:
+					main.sim.trader.post_buys_from_ship(fp, ship, r, exchange)
+				else:
+					main.sim.transfer(ship, r, exchange)))
 	box.add_child(_hr())
 	var ex := Label.new()
 	ex.text = "Exchange:"
@@ -1035,13 +1041,17 @@ func _trade(ship: Dictionary, box: Control) -> void:
 	var partner_row := HBoxContainer.new()
 	var pl := Label.new()
 	pl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # "<settlement> (<owner>)" may be long
+	pl.custom_minimum_size.x = 150
 	partner_row.add_child(pl)
 	partner_row.add_child(icon("images/tabwidget/icon_trade_settlement.png"))
 	box.add_child(partner_row)
 	# the warehouse's goods: a click loads `exchange` tons onto the ship
+	var domestic := VBoxContainer.new()
+	box.add_child(domestic)
 	var partner := func():
 		var ps = main.sim.ship_settlement(ship)  # the warehouse the ship is at
-		if ps == null:
+		if ps == null or _foreign_partner(ship) != null:
 			return []
 		var list := []
 		var keys: Array = ps.inventory.keys()
@@ -1050,15 +1060,65 @@ func _trade(ship: Dictionary, box: Control) -> void:
 			if int(ps.inventory[r]) > 0 and main.world.resources[r].tradeable:
 				list.append([r, int(ps.inventory[r])])
 		return list
-	box.add_child(slot_row(partner, 0, func():
+	domestic.add_child(slot_row(partner, 0, func():
 			var ps = main.sim.ship_settlement(ship)
 			return int(ps.limit) if ps != null else 0,
 			func(r): main.sim.transfer(ship, r, -exchange)))
+	# another player's warehouse (tradetab.xml "international", BuySellInventory): what
+	# it sells above its limits and buys below them; a click buys / sells `exchange` tons
+	var international := VBoxContainer.new()
+	box.add_child(international)
+	for selling in [true, false]:
+		var l := Label.new()
+		l.text = "Selling" if selling else "Buying"
+		international.add_child(l)
+		international.add_child(slot_row(func(): return _offers(_foreign_partner(ship), selling), 3,
+				func(): return 1000000000, func(r):  # filled=0: no bar
+					var fp = _foreign_partner(ship)
+					if fp == null:
+						return
+					if selling:
+						main.sim.trader.post_sells_to_ship(fp, ship, r, exchange)
+					else:
+						main.sim.trader.post_buys_from_ship(fp, ship, r, exchange)))
 	refreshers.append(func():
 		for e in size_buttons:
 			e[1].texture_normal = _tex("icons/ship/smallbutton%s.png" % ("_a" if e[0] == exchange else ""))
-		var ps = main.sim.ship_settlement(ship)
-		pl.text = "Trade partner: %s" % ps.name if ps != null else "Trade partner: none in range")
+		var w = main.sim.trade_partner_near(ship)
+		var ps = main.sim.settlement_of(w) if w != null else null
+		var fp = _foreign_partner(ship)
+		domestic.visible = fp == null
+		international.visible = fp != null
+		if ps == null:
+			pl.text = "Trade partner: none in range"
+		elif fp != null:  # Ship.get_location_based_status: "<settlement> (<owner>)"
+			pl.text = "Trade partner: %s (%s)" % [ps.name, str(main.sim.owner_of(ps).get("name", ""))]
+		else:
+			pl.text = "Trade partner: %s" % ps.name)
+
+
+## The settlement of another player whose warehouse is the nearest in the ship's range.
+func _foreign_partner(ship: Dictionary):
+	var w = main.sim.trade_partner_near(ship)
+	if w == null:
+		return null
+	var ps = main.sim.settlement_of(w)
+	if ps == null or str(ps.owner) == str(ship.get("owner", main.sim.LOCAL)):
+		return null
+	return ps
+
+
+## BuySellInventory._draw: [res, tons offered] of the trade post's sell (or buy) list.
+func _offers(ps, selling: bool) -> Array:
+	if ps == null:
+		return []
+	var list := []
+	for sl in ps.trade.slots:
+		if sl != null and bool(sl.selling) == selling:
+			var have := int(ps.inventory.get(sl.res, 0))
+			list.append([sl.res, maxi(0, have - int(sl.limit)) if selling else maxi(0, int(sl.limit) - have)])
+	list.sort_custom(func(a, b): return int(a[0]) < int(b[0]))
+	return list
 
 
 # --- BuySellTab (buysellmenu.xml, trade_single_slot.xml) ------------------------------------------

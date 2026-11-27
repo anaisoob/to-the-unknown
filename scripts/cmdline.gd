@@ -750,6 +750,9 @@ func ai_summary() -> String:
 func _mission_summary(m: Dictionary) -> String:
 	if m.type in ["domestic_trade", "special_domestic_trade"]:
 		return m.type + " island %d -> %d (%s)" % [m.source, m.dest, m.state]
+	if m.type == "international_trade":
+		return "international_trade island %d <-> settlement %d buy %s sell %s (%s)" % [m.source,
+			m.settlement, m.bought, m.sold, m.state]
 	return "%s island %d at %s" % [m.type, m.island, m.coords]
 
 
@@ -1093,6 +1096,8 @@ func run_cmdline(args: Dictionary) -> void:
 			main.camera.position = main.to_screen(Vector2(main.sim.warehouses()[1].origin))
 		if args.has("selectship"):  # the ship at the second warehouse, its panel open
 			main.ui.select(main.sim.ships[-1])
+			if args.has("tab"):  # --tab=N: that tab of its panel
+				main.ui._show_tab(int(args.tab))
 			main.camera.position = main.to_screen(Vector2(main.sim.ship_cell(main.sim.ships[-1])))
 		if args.has("routewatch"):  # tests with clicks: the route of that ship every 5 s (real time)
 			_route_watch(main.sim.ships[-1])
@@ -1144,6 +1149,16 @@ func run_cmdline(args: Dictionary) -> void:
 	if args.has("run"):  # --run=SECS: the game runs on that long first (e.g. before --saveto)
 		for i in int(args.run) * main.sim.TICKS_PER_SECOND:
 			main.sim.step()
+	if args.has("visitai"):  # --visitai (with --ai=N): a huker of the player at the first AI
+		# player's warehouse, its Trade tab open (buy and sell there)
+		var whs: Array = main.sim.warehouses().filter(func(w): return str(main.sim.building_owner(w)) != main.sim.LOCAL)
+		if whs.is_empty():
+			print("--visitai: no AI warehouse yet")
+		else:
+			var vship: Dictionary = main.sim.add_ship(sea_near(whs[0].origin, 2), {"4": 20, "5": 20})
+			main.ui.select(vship)
+			main.ui._show_tab(1)
+			main.camera.position = main.to_screen(Vector2(main.sim.ship_cell(vship)))
 	if args.has("saveto"):
 		main.saves.save_game(args.saveto)
 	if args.has("report"):

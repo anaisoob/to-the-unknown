@@ -697,11 +697,23 @@ func add_message(id: String, point = null, values := {}) -> void:
 	var text: String = m.text
 	for k in values:
 		text = text.replace("{%s}" % k, str(values[k]))
+	_show_message(text, id, m.icon, float(m.visible), point, now)
+
+
+## MessageWidget.add_custom: a text of its own with the letter icon, 40 s.
+func add_custom(text: String, point = null) -> void:
+	if message_box == null:
+		return
+	Audio.message("")
+	_show_message(text, "", main.world.messages.CHAT.icon, 40.0, point, Time.get_ticks_msec())
+
+
+func _show_message(text: String, id: String, icon_frame, visible: float, point, now: int) -> void:
 	if main.logbook != null:
 		main.logbook.note_message(text, id)  # the logbook's game message history
 	var row := HBoxContainer.new()
 	var icon := TextureButton.new()
-	icon.texture_normal = main._tex(m.icon)
+	icon.texture_normal = main._tex(icon_frame)
 	icon.focus_mode = Control.FOCUS_NONE
 	if point != null:
 		icon.tooltip_text = "Show"
@@ -714,7 +726,7 @@ func add_message(id: String, point = null, values := {}) -> void:
 	box.add_child(label)
 	row.add_child(box)
 	message_box.add_child(row)
-	messages_shown.append([row, now + int(float(m.visible) * 1000)])
+	messages_shown.append([row, now + int(visible * 1000)])
 	while messages_shown.size() > MAX_MESSAGES:
 		messages_shown.pop_front()[0].queue_free()
 

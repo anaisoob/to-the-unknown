@@ -13,6 +13,7 @@ signal settler_level_changed(b: Dictionary)
 signal ship_added(ship: Dictionary)
 signal trader_added(ship: Dictionary)
 signal message(id: String, point: Vector2i, values: Dictionary)
+signal custom_message(text: String, point: Vector2i)  # MessageWidget.add_custom
 signal player_level_changed(level: int)
 signal unit_working(u: Dictionary)   # a collector begins working (its sound)
 signal resource_produced(b: Dictionary, produced: Dictionary)  # ResourceProduced
@@ -1854,6 +1855,19 @@ func warehouse_near(ship: Dictionary):
 	if ship.seg != null:
 		return null
 	var w = nearest_warehouse(ship_cell(ship), str(ship.get("owner", LOCAL)))
+	if w != null and ship_distance(ship, w.origin, size_of(w)) <= float(ship_data(ship).radius):
+		return w
+	return null
+
+
+## Ship.get_tradeable_warehouses + TradeTab.get_nearest_partner: the nearest warehouse
+## within the ship's radius, its owner's or another player's (World.get_warehouses with
+## include_tradeable; nobody is at war with a player, the pirate has no warehouse), while
+## the ship is not moving; null if none.
+func trade_partner_near(ship: Dictionary):
+	if ship.seg != null:
+		return null
+	var w = nearest_warehouse(ship_cell(ship))
 	if w != null and ship_distance(ship, w.origin, size_of(w)) <= float(ship_data(ship).radius):
 		return w
 	return null

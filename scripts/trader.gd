@@ -267,6 +267,76 @@ func settlement_sells(st: Dictionary, res: String, amount: int, price: int) -> b
 	return true
 
 
+## TradePostComponent.sell_resource: the settlement sells up to amount tons to a ship of
+## another player (SellResource; the ship's owner pays). Returns the tons sold.
+func post_sells_to_ship(st: Dictionary, ship: Dictionary, res: String, amount: int, quiet := false) -> int:
+	var s = _slot_of(st.trade, res)
+	if s == null or not s.selling:
+		return _trade_error(ship, "The trade partner does not sell this.", quiet)
+	var price := int(_value(res) * PRICE_MODIFIER)  # per ton
+	amount = mini(amount, sim.ship_free_for(ship, res))
+	if amount <= 0:
+		return _trade_error(ship, "You can not store this.", quiet)
+	var buyer: Dictionary = sim.ship_owner(ship)
+	amount = mini(amount, int(buyer.gold) / price)
+	if amount <= 0:
+		return _trade_error(ship, "You can not afford to buy this.", quiet)
+	var have := int(st.inventory.get(res, 0))
+	amount = mini(amount, mini(have, have - int(s.limit)))
+	if amount <= 0:
+		return _trade_error(ship, "The trade partner does not sell more of this.", quiet)
+	var total := price * amount
+	var seller: Dictionary = sim.owner_of(st)
+	seller.gold = int(seller.gold) + total
+	buyer.gold = int(buyer.gold) - total
+	st.inventory[res] = have - amount
+	ship.inv[res] = int(ship.inv.get(res, 0)) + amount
+	st.trade.income += total
+	_note(st.trade, res, -amount, total)
+	return amount
+
+
+## TradePostComponent.buy_resource: the settlement buys up to amount tons from a ship of
+## another player (BuyResource; the settlement's owner pays). Returns the tons bought.
+func post_buys_from_ship(st: Dictionary, ship: Dictionary, res: String, amount: int, quiet := false) -> int:
+	var s = _slot_of(st.trade, res)
+	if s == null or s.selling:
+		return _trade_error(ship, "The trade partner does not buy this.", quiet)
+	var price := int(_value(res) * PRICE_MODIFIER)
+	amount = mini(amount, int(ship.inv.get(res, 0)))
+	if amount <= 0:
+		return _trade_error(ship, "You do not possess this.", quiet)
+	var have := int(st.inventory.get(res, 0))
+	amount = mini(amount, int(st.limit) - have)
+	if amount <= 0:
+		return _trade_error(ship, "The trade partner can not store more of this.", quiet)
+	var buyer: Dictionary = sim.owner_of(st)
+	amount = mini(amount, int(buyer.gold) / price)
+	if amount <= 0:
+		return _trade_error(ship, "The trade partner can not afford to buy this.", quiet)
+	amount = mini(amount, int(s.limit) - have)
+	if amount <= 0:
+		return _trade_error(ship, "The trade partner does not buy more of this.", quiet)
+	var total := price * amount
+	buyer.gold = int(buyer.gold) - total
+	var seller: Dictionary = sim.ship_owner(ship)
+	seller.gold = int(seller.gold) + total
+	st.inventory[res] = have + amount
+	ship.inv[res] = int(ship.inv[res]) - amount
+	if int(ship.inv[res]) <= 0:
+		ship.inv.erase(res)
+	st.trade.expenses += total
+	_note(st.trade, res, amount, -total)
+	return amount
+
+
+## The error is told to the local player when it is his ship (suppress_messages: quiet).
+func _trade_error(ship: Dictionary, text: String, quiet: bool) -> int:
+	if not quiet and str(ship.get("owner", sim.LOCAL)) == sim.LOCAL:
+		sim.custom_message.emit(text, sim.ship_cell(ship))
+	return 0
+
+
 ## TradePostComponent.sell_income / buy_expenses: [income, expenses] of the last month.
 func last_month(post: Dictionary) -> Array:
 	var since: int = sim.tick - sim.MONTH

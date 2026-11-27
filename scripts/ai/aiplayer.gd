@@ -44,6 +44,10 @@ const TOO_CLOSE_CONSTANT_PENALTY := 100.0
 const TOO_CLOSE_LINEAR_PENALTY := 0.0
 const LINEAR_WAREHOUSE_PENALTY := 1000.0
 const MAX_OPTIONS := 10
+# personality InternationalTradeManager
+const LITTLE_MONEY := 3000         # below it the AI really needs money from selling
+const BUY_COEFFICIENT_RICH := 30   # value of a bought ton with more gold than that
+const BUY_COEFFICIENT_POOR := 10
 
 const RAW_CLAY := "20"
 const RAW_IRON := "24"
@@ -119,6 +123,9 @@ func tick() -> void:
 	var ts := Time.get_ticks_usec()
 	special_domestic_trade_tick()
 	_measure("special domestic trade", ts)
+	var ti := Time.get_ticks_usec()
+	international_trade_tick()
+	_measure("international trade", ti)
 	_measure("tick", t0)
 
 
@@ -688,6 +695,196 @@ func _special_load(source, dest, ship: Dictionary) -> bool:
 	return true
 
 
+# --- InternationalTradeManager -----------------------------------------------------------
+
+func _international_mission_exists(st: Dictionary, sm) -> bool:
+	for m in missions:
+		if m.type == "international_trade" and int(m.settlement) == int(st.id) \
+				and int(m.source) == int(sm.land_manager.island):
+			return true
+	return false
+
+
+## The trade post's {res: limit} of what it sells (or buys), in slot order.
+func _trade_list(st: Dictionary, selling: bool) -> Dictionary:
+	var out := {}
+	for sl in st.trade.slots:
+		if sl != null and bool(sl.selling) == selling:
+			out[str(sl.res)] = int(sl.limit)
+	return out
+
+
+func _price(res: String) -> int:  # db.get_res_value * TRADER.PRICE_MODIFIER_BUY/SELL (1.0)
+	return int(float(main.world.resources[res].value) * sim.trader.PRICE_MODIFIER)
+
+
+## InternationalTradeManager._add_route: the first idle ship goes to another player's
+## settlement to sell one good there and/or buy one good, at most one route between a
+## pair of settlements; where the most value is.
+func international_trade_tick() -> void:
+	var ship = null
+	for id in ship_states:
+		if ship_states[id] == "idle":
+			ship = sim_ship(id)
+			break
+	if ship == null:
+		return
+	var options := []  # [settlement, sm, [[total price, amount, res, selling], ...]]
+	for st in sim.settlements:
+		if str(st.owner) == str(player.id) or _warehouse_of(st) == null:
+			continue  # no routes of this kind between the AI's own settlements
+		var their_inv: Dictionary = st.inventory
+		var their_gold := int(sim.owner_of(st).gold)
+		for sm in settlement_managers:
+			if _international_mission_exists(st, sm):
+				continue
+			var my_inv: Dictionary = sm.settlement.inventory
+			var req: Dictionary = sm.resource_manager.resource_requirements
+			var opts := []
+			var buy_list := _trade_list(st, false)
+			for res in buy_list:  # we sell to the other player
+				if not req.has(res):
+					continue  # not a well-known resource
+				if int(buy_list[res]) <= int(their_inv.get(res, 0)):
+					continue  # they aren't actually buying it
+				if int(my_inv.get(res, 0)) <= int(req[res]):
+					continue  # unable to sell it
+				var price := _price(res)
+				var amount := mini(mini(int(my_inv.get(res, 0)) - int(req[res]), int(buy_list[res]) - int(their_inv.get(res, 0))),
+					mini(int(sim.ship_data(ship).limit), their_gold / price))
+				opts.append([amount * price, amount, res, true])
+			var sell_list := _trade_list(st, true)
+			for res in sell_list:  # we buy from the other player
+				if not req.has(res):
+					continue
+				if int(sell_list[res]) >= int(their_inv.get(res, 0)):
+					continue  # they aren't actually selling it
+				if int(my_inv.get(res, 0)) >= int(req[res]):
+					continue  # we don't want to buy it
+				var price := _price(res)
+				var amount := mini(mini(int(req[res]) - int(my_inv.get(res, 0)), int(their_inv.get(res, 0)) - int(sell_list[res])),
+					mini(int(sim.ship_data(ship).limit), int(player.gold) / price))
+				opts.append([amount * price, amount, res, false])
+			if not opts.is_empty():
+				options.append([st, sm, opts])
+	if options.is_empty():
+		return
+	# sorted(options.items()): by the other settlement, then ours
+	options.sort_custom(func(a, b): return int(a[0].id) < int(b[0].id) or (int(a[0].id) == int(b[0].id)
+		and int(a[1].settlement.id) < int(b[1].settlement.id)))
+	var coefficient := BUY_COEFFICIENT_RICH if int(player.gold) > LITTLE_MONEY else BUY_COEFFICIENT_POOR
+	var best = null  # [value, bought, sold, st, sm]; sorted(reverse=True)[0]: the first of the highest
+	for o in options:
+		var best_buy = null   # the largest amount
+		var best_sale = null  # the most expensive sale
+		for e in o[2]:
+			if e[3]:
+				if best_sale == null or best_sale[0] < e[0]:
+					best_sale = e
+			elif best_buy == null or best_buy[1] < e[1]:
+				best_buy = e
+		var value: float = (best_sale[0] if best_sale != null else 0) + (best_buy[1] if best_buy != null else 0) * coefficient
+		if best == null or value > best[0]:
+			best = [value, best_buy[2] if best_buy != null else "", best_sale[2] if best_sale != null else "", o[0], o[1]]
+	var m := {"type": "international_trade", "ship": int(ship.id), "source": int(best[4].land_manager.island),
+		"settlement": int(best[3].id), "bought": best[1], "sold": best[2],
+		"state": "to_mine" if best[2] != "" else "to_other"}
+	missions.append(m)
+	ship_states[ship.id] = "on_a_mission"
+	_sail_international(m)
+
+
+## mission/internationaltrade.py: our warehouse (load what is sold), the other player's
+## (sell, buy), back to ours (unload everything).
+func _sail_international(m: Dictionary) -> void:
+	var ship = sim_ship(m.ship)
+	var sm = settlement_manager_on(int(m.source))
+	var other = sim.settlement_by_id(int(m.settlement))
+	var w = null
+	if sm != null and other != null:
+		w = _warehouse_of(other) if m.state == "to_other" else sm.warehouse()
+	if ship == null or w == null:
+		_trade_done(m)  # 'Unable to move to ...'
+		return
+	var path := _approach(ship, w.origin)
+	if path.is_empty() or not sim.move_ship_path(ship, path, func(): _reached_international(m)):
+		_trade_done(m)
+
+
+## _get_max_sellable_amount, as the fork's: it counts on the other's stock being ABOVE
+## its buy limit, where the trade post does not buy any more (ROADMAP [fork]).
+func _max_sellable(m: Dictionary, other: Dictionary, available: int) -> int:
+	var buy_list := _trade_list(other, false)
+	var res: String = m.sold
+	if not buy_list.has(res):
+		return 0
+	if int(buy_list[res]) >= int(other.inventory.get(res, 0)):
+		return 0
+	if available <= 0:
+		return 0
+	return mini(mini(int(other.inventory.get(res, 0)) - int(buy_list[res]),
+		int(sim.owner_of(other).gold) / _price(res)), available)
+
+
+func _max_buyable(m: Dictionary, other: Dictionary, sm) -> int:
+	var res: String = m.bought
+	if res == "":
+		return 0
+	var sell_list := _trade_list(other, true)
+	if not sell_list.has(res):
+		return 0
+	if int(sell_list[res]) >= int(other.inventory.get(res, 0)):
+		return 0
+	var needed := int(sm.resource_manager.resource_requirements.get(res, 0)) - int(sm.settlement.inventory.get(res, 0))
+	if needed <= 0:
+		return 0
+	return mini(mini(int(other.inventory.get(res, 0)) - int(sell_list[res]),
+		int(player.gold) / _price(res)), needed)
+
+
+func _reached_international(m: Dictionary) -> void:
+	var ship = sim_ship(m.ship)
+	if ship == null or not missions.has(m):
+		return
+	var sm = settlement_manager_on(int(m.source))
+	var other = sim.settlement_by_id(int(m.settlement))
+	if sm == null or other == null:
+		_trade_done(m)
+		return
+	match m.state:
+		"to_mine":  # _reached_my_settlement
+			var available := maxi(0, int(sm.settlement.inventory.get(m.sold, 0))
+				- int(sm.resource_manager.resource_requirements.get(m.sold, 0)))
+			var sellable := _max_sellable(m, other, available)
+			if sellable <= 0:
+				if m.bought == "":
+					_trade_done(m)  # 'No resources need to be sold nor bought'
+					return
+			else:
+				sim.transfer_with(ship, sm.settlement, m.sold, -sellable)  # move_resource
+			m.state = "to_other"
+			_sail_international(m)
+		"to_other":  # _reached_other_settlement
+			if m.sold != "":
+				var sellable := _max_sellable(m, other, int(ship.inv.get(m.sold, 0)))
+				if sellable > 0:
+					sim.trader.post_buys_from_ship(other, ship, m.sold, sellable, true)  # BuyResource
+					if m.bought == "":
+						_trade_done(m)  # 'Sold ...'
+						return
+			var buyable := _max_buyable(m, other, sm)
+			if buyable <= 0:
+				_trade_done(m)  # 'No resources can be bought'
+				return
+			sim.trader.post_sells_to_ship(other, ship, m.bought, buyable, true)  # SellResource
+			m.state = "returning"
+			_sail_international(m)
+		_:  # _returned_to_my_settlement
+			for r in ship.inv.keys():  # _unload_all_resources
+				sim.transfer_with(ship, sm.settlement, r, int(ship.inv[r]))
+			_trade_done(m)
+
+
 ## report_success / report_failure: the ship is idle again.
 func _trade_done(m: Dictionary) -> void:
 	missions.erase(m)
@@ -701,7 +898,7 @@ func _cancel_missions_of_lost_ships() -> void:
 		if sim_ship(m.ship) != null:
 			continue
 		match m.type:
-			"domestic_trade", "special_domestic_trade":
+			"domestic_trade", "special_domestic_trade", "international_trade":
 				_trade_done(m)
 			"prepare_foundation_ship":
 				_prepare_done(m, false)
@@ -751,6 +948,9 @@ func _save_mission(m: Dictionary) -> Dictionary:
 	var e := {"type": m.type, "ship": m.ship}
 	if m.type in ["domestic_trade", "special_domestic_trade"]:
 		e.merge({"source": m.source, "dest": m.dest, "state": m.state})
+	elif m.type == "international_trade":
+		e.merge({"source": m.source, "settlement": m.settlement, "bought": m.bought, "sold": m.sold,
+			"state": m.state})
 	else:
 		e.merge({"island": m.island, "coords": [m.coords.x, m.coords.y]})
 		if m.get("feeder", false):
@@ -766,6 +966,8 @@ func _arrival(m: Dictionary) -> Callable:
 	match m.type:
 		"domestic_trade", "special_domestic_trade":
 			return func(): _reached_domestic(m)
+		"international_trade":
+			return func(): _reached_international(m)
 		"prepare_foundation_ship":
 			return func(): _reached_warehouse(m)
 	return func(): _reached_destination_area(m)
@@ -780,6 +982,8 @@ func _resume_mission(m: Dictionary, voyage) -> void:
 	match m.type:
 		"domestic_trade", "special_domestic_trade":
 			_sail_domestic(m)
+		"international_trade":
+			_sail_international(m)
 		"prepare_foundation_ship":
 			_sail_to_prepare(m)
 		_:
@@ -809,6 +1013,13 @@ func load_state(d: Dictionary) -> void:
 				"dest": int(e.dest), "state": str(e.state)}
 			missions.append(t)
 			_resume_mission(t, e.get("voyage"))
+			continue
+		if str(e.type) == "international_trade":
+			var it := {"type": "international_trade", "ship": int(e.ship), "source": int(e.source),
+				"settlement": int(e.settlement), "bought": str(e.bought), "sold": str(e.sold),
+				"state": str(e.state)}
+			missions.append(it)
+			_resume_mission(it, e.get("voyage"))
 			continue
 		var m := {"type": str(e.type), "ship": int(e.ship), "island": int(e.island),
 			"coords": Vector2i(int(e.coords[0]), int(e.coords[1]))}
