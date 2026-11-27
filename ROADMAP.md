@@ -178,9 +178,13 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
 - [port] DONE 2026-11-27 (navy parts 1-3): NavyPlanner, CannonGoal + cannon foundry,
   CombatShipGoal (frigates); CombatManager (casual / mission / uncertain combat),
   fleets, SurpriseAttack and ChaseShipsAndAttack with their condition locks, saved with
-  the fleet ships' voyages. Not yet: AI coastal towers (CoastalTowerGoal), attacking
-  buildings with the player's ships (AttackingTool also targets buildings), trade routes
-  to other players' warehouses (routes are between own settlements in the port).
+  the fleet ships' voyages; CoastalTowerGoal (two wooden towers per settlement at war,
+  TowerEvaluator, danger map, tower materials first on the buy list); the player's
+  warships attack buildings too (AttackingTool). Not yet: trade routes to other players'
+  warehouses (routes are between own settlements in the port).
+- [fork] At war the AI often has no cannons for its towers: it sells the 12 it starts
+  with (no requirement) and its towers wait until it buys or makes two (the tower's
+  materials go first on its buy list), and it needs 500 gold, which it seldom has.
 - [fork] BehaviorRegular.fighting_ships_in_sight returns ("enemy group is too strong")
   when the power balance is ABOVE 1, i.e. when the AI is the stronger one, so Regular
   only fights warships it is weaker than; Aggressive (0.2 in the balanced profile) is

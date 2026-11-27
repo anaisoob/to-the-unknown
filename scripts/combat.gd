@@ -239,16 +239,22 @@ func set_stance(ship: Dictionary, stance: String) -> void:
 
 
 func attack(ship: Dictionary, target: Dictionary) -> void:
-	if int(ship.get("attack_target", -1)) == int(target.id):
+	var building := not target.has("ticks")  # AttackingTool: a building with health too
+	if int(ship.get("attack_target", -1)) == int(target.id) and bool(ship.get("attack_building", false)) == building:
 		return  # already its target
 	ship.engaged = false
 	ship.attack_target = int(target.id)  # an id: two ships fighting must not hold each other
+	if building:
+		ship.attack_building = true
+	else:
+		ship.erase("attack_building")
 	try_attack_target(ship)
 
 
 func stop_attack(ship: Dictionary) -> void:
 	ship.engaged = false
 	ship.erase("attack_target")
+	ship.erase("attack_building")
 	ship.erase("chased_from")
 	ship.try_id = int(ship.get("try_id", 0)) + 1  # its pending attack calls end
 
@@ -262,6 +268,11 @@ func target_of(ship: Dictionary):
 	var id := int(ship.get("attack_target", -1))
 	if id < 0:
 		return null
+	if ship.get("attack_building", false):
+		for b in sim.buildings:
+			if int(b.id) == id:
+				return b
+		return null
 	for s in all_ships():
 		if int(s.id) == id:
 			return s
@@ -269,7 +280,15 @@ func target_of(ship: Dictionary):
 
 
 func _alive(ship) -> bool:
-	return ship is Dictionary and not ship.get("removed", false)
+	return ship is Dictionary and not ship.get("removed", false) and not ship.get("shot_down", false)
+
+
+## Where a target is: a ship's tile, a building's middle (Rect.center).
+func _tpos(t: Dictionary) -> Vector2:
+	if t.has("ticks"):
+		return pos(t)
+	var s: Vector2i = sim.size_of(t)
+	return Vector2((2 * t.origin.x + s.x - 1) / 2, (2 * t.origin.y + s.y - 1) / 2)
 
 
 func _schedule_try(ship: Dictionary, ticks: int) -> void:
@@ -287,6 +306,8 @@ func _engage_range(ship: Dictionary) -> int:
 
 
 func _distance(ship: Dictionary, target: Dictionary) -> float:
+	if not target.has("ticks"):
+		return _distance_to(target, pos(ship))  # to the building's nearest tile
 	return pos(ship).distance_to(pos(target))
 
 
@@ -317,12 +338,12 @@ func try_attack_target(ship: Dictionary) -> void:
 			stop_attack(ship)  # the target is gone
 		return
 	if not attack_in_engage_range(ship):
-		var c := pos(t)
+		var c := _tpos(t)
 		var lo := float(min_range(ship))
 		var hi := float(_engage_range(ship))
 		ship.chased_from = c
 		var moved: bool = sim.move_ship_to(ship, func(p: Vector2i):
-				var d := Vector2(p).distance_to(c)
+				var d := Vector2(p).distance_to(c) if t.has("ticks") else _distance_to(t, Vector2(p))
 				return lo <= d and d <= hi, func(): try_attack_target(ship))
 		if not moved:
 			_engage_from_here(ship)
@@ -335,7 +356,7 @@ func try_attack_target(ship: Dictionary) -> void:
 	if ship.seg != null or ship.action == "move":
 		if fireable(ship) > 0:
 			sim.stop_ship(ship)  # stop to shoot
-	var dest: Vector2 = pos(t)
+	var dest: Vector2 = _tpos(t)
 	var before := fireable(ship)
 	var fired := fire_all_weapons(ship, dest)
 	if fired > 0:
@@ -345,7 +366,7 @@ func try_attack_target(ship: Dictionary) -> void:
 		# nothing fired though it could: it lies in the dead range, move closer
 		move_closer = _distance(ship, t) < min_range(ship) or _distance(ship, t) > max_range(ship)
 	if move_closer:
-		var c2 := pos(t)
+		var c2 := _tpos(t)
 		var r := float(min_range(ship))
 		sim.move_ship_to(ship, func(p: Vector2i): return absf(Vector2(p).distance_to(c2) - r) <= 0.5,
 				func(): try_attack_target(ship))
@@ -378,7 +399,7 @@ func _check_pursuit(ship: Dictionary, pid: int) -> void:
 		return
 	if attack_in_engage_range(ship):
 		return
-	if pos(t).distance_to(ship.chased_from) > PURSUIT_DRIFT:
+	if _tpos(t).distance_to(ship.chased_from) > PURSUIT_DRIFT:
 		try_attack_target(ship)
 	else:
 		sim.add_call(func(): _check_pursuit(ship, pid), TPS * PURSUIT_CHECK)
@@ -1081,6 +1102,8 @@ func save_ship(ship: Dictionary) -> Dictionary:
 		d.return_position = [ship.return_position.x, ship.return_position.y]
 		var t = target_of(ship)
 		d.attack_target = int(t.id) if _alive(t) else -1
+		if _alive(t) and not t.has("ticks"):
+			d.attack_building = true
 	if ship.has("look"):
 		d.look = ship.look
 	if ship.get("flight") != null:  # table ship_flight
@@ -1120,7 +1143,11 @@ func finish_load(saved: Array) -> void:
 		by_id[int(s.id)] = s
 	for d in saved:
 		var t := int(d.get("combat", {}).get("attack_target", -1))
-		if t >= 0 and by_id.has(int(d.id)) and by_id.has(t):
+		if t >= 0 and by_id.has(int(d.id)) and d.get("combat", {}).get("attack_building", false):
+			for b in sim.buildings:
+				if int(b.id) == t:
+					attack(by_id[int(d.id)], b)
+		elif t >= 0 and by_id.has(int(d.id)) and by_id.has(t):
 			attack(by_id[int(d.id)], by_id[t])
 
 

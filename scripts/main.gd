@@ -1803,8 +1803,9 @@ func _unhandled_input(event: InputEvent) -> void:
 					if build_type == "" and selected != null and selected.has("ticks") and selected.get("owner") == "player":
 						var enemy = attackable_under_mouse()
 						if enemy != null:
-							if not sim.are_enemies(sim.LOCAL, str(enemy.owner)):  # AddEnemyPair
-								sim.set_diplomacy(sim.LOCAL, str(enemy.owner), "enemy")
+							var enemy_owner: String = str(enemy.owner) if enemy.has("ticks") else sim.building_owner(enemy)
+							if not sim.are_enemies(sim.LOCAL, enemy_owner):  # AddEnemyPair
+								sim.set_diplomacy(sim.LOCAL, enemy_owner, "enemy")
 							sim.combat.user_attack(selected, enemy)  # AttackingTool: attack what is clicked
 							Audio.play_at("attack_order.ogg")  # the order is heard: a horn call
 						elif not sim.combat.user_move(selected, _tile_under_mouse()):  # sail
@@ -2105,17 +2106,20 @@ func _update_cursor() -> void:
 	Cursors.show(which)
 
 
-## AttackingTool._get_attackable_instance: an enemy ship with health under the mouse,
-## while an own warship is selected; with Shift also another player's ship we are not at
-## war with (the attack then declares war).
+## AttackingTool._get_attackable_instance: an enemy ship with health (or a building that
+## takes cannon fire) under the mouse, while an own warship is selected; with Shift also
+## one of another player we are not at war with (the attack then declares war).
 func attackable_under_mouse():
 	if selected == null or not selected.has("ticks") or selected.get("owner") != "player" \
 			or not sim.combat.is_warship(selected):
 		return null
 	var enemy = ships.ship_under_mouse()
 	if enemy == null or not enemy.has("health"):
-		return null
-	var owner := str(enemy.get("owner", ""))
+		# a building of another player that takes cannon fire (not a field, road or square)
+		enemy = occupied.get(_tile_under_mouse())
+		if enemy == null or not sim.combat.takes_cannon_fire(enemy):
+			return null
+	var owner: String = str(enemy.get("owner", "")) if enemy.has("ticks") else sim.building_owner(enemy)
 	if owner == "" or owner == sim.LOCAL:
 		return null
 	if sim.are_enemies(sim.LOCAL, owner) or Input.is_key_pressed(KEY_SHIFT):

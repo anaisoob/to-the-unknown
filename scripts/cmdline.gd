@@ -780,7 +780,7 @@ func navy_test(spec: String) -> void:
 		print("navytest: the AI has no warehouse yet")
 		return
 	var mine := []
-	for i in 2:
+	for i in (0 if kind.begins_with("shell") else 2):
 		mine.append(sim.add_ship(sea_near(w.origin, 4 + i), {}, -1, {}, "FRIGATE", "", ai.player.id))
 	var other: Dictionary
 	if kind == "pirate":
@@ -794,13 +794,19 @@ func navy_test(spec: String) -> void:
 		st.inventory["40"] = 10
 		st.inventory["4"] = maxi(int(st.inventory.get("4", 0)), 30)
 		st.inventory["6"] = maxi(int(st.inventory.get("6", 0)), 10)
-	if kind == "war":
+	if kind == "war" or kind == "shell":
 		sim.set_diplomacy(ai.player.id, sim.LOCAL, "enemy")
+	if kind == "shell":  # the player's frigate shells the AI's warehouse (AttackingTool on a building)
+		sim.combat.user_attack(other, w)
 	print("navytest %s profile %s ai frigates %s other %s at %s" % [kind, ai.strategy.profile,
 		mine.map(func(s): return [s.id, sim.ship_cell(s)]), other.id, sim.ship_cell(other)])
 	for t in seconds * sim.TICKS_PER_SECOND:
 		sim.step()
 		if t % (10 * sim.TICKS_PER_SECOND) == 0:
+			if kind == "shell":
+				print("  t=%ds frigate %s at %s target %s warehouse health %s" % [t / 16, other.id, sim.ship_cell(other),
+					other.get("attack_target", "-"), w.get("health", "full")])
+				continue
 			print("  t=%ds ai %s other %s health %s missions %s" % [t / 16, mine.map(func(s): return "%d:%s hp %d target %s" % [s.id,
 				sim.ship_cell(s), int(s.get("health", 0)), s.get("attack_target", "-")]) if true else [],
 				other.id, int(other.get("health", 0)), ai.combat_manager.missions.map(func(m): return "%s %s combat %s ships %s" % [m.type,
