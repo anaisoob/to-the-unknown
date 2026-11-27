@@ -176,11 +176,7 @@ func equip(ship: Dictionary) -> bool:
 func unequip(ship: Dictionary) -> bool:
 	if ship.weapons.is_empty():
 		return false
-	var data: Dictionary = sim.ship_data(ship)
-	var slots: int = ship.inv.keys().filter(func(k): return int(ship.inv[k]) > 0).size()
-	if not ship.inv.has(CANNON) and slots >= int(data.slots):
-		return false
-	if int(ship.inv.get(CANNON, 0)) >= int(data.limit):
+	if sim.ship_free_for(ship, CANNON) <= 0:
 		return false
 	ship.weapons.pop_back()
 	ship.inv[CANNON] = int(ship.inv.get(CANNON, 0)) + 1

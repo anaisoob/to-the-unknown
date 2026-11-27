@@ -1876,18 +1876,29 @@ func transfer(ship: Dictionary, r: String, n: int) -> void:
 		transfer_with(ship, st, r, n)
 
 
+## PositiveTotalNumSlotsStorage.get_free_space_for: a ship's limit is for all its goods
+## together (huker: 120 tons on 4 slots); a good not on board needs a free slot.
+func ship_free_for(ship: Dictionary, r: String) -> int:
+	var total := 0
+	var slots := 0
+	for k in ship.inv:
+		if int(ship.inv[k]) > 0:
+			total += int(ship.inv[k])
+			slots += 1
+	if int(ship.inv.get(r, 0)) <= 0 and slots >= int(ship_data(ship).slots):
+		return 0
+	return maxi(0, int(ship_data(ship).limit) - total)
+
+
 ## transfer_to_storageholder between a ship and a settlement: n > 0 unloads, n < 0
-## loads, as much as there is and fits (the ship's slots and its limit per slot).
+## loads, as much as there is and fits (a free slot and the ship's limit for all goods).
 ## Returns the tons moved (positive either way).
 func transfer_with(ship: Dictionary, st: Dictionary, r: String, n: int) -> int:
 	var inv: Dictionary = st.inventory
 	if n > 0:
-		n = mini(n, mini(int(ship.inv.get(r, 0)), int(st.limit) - int(inv.get(r, 0))))
+		n = mini(n, mini(int(ship.inv.get(r, 0)), maxi(0, int(st.limit) - int(inv.get(r, 0)))))
 	else:
-		var slots: int = ship.inv.keys().filter(func(k): return int(ship.inv[k]) > 0).size()
-		if int(ship.inv.get(r, 0)) <= 0 and slots >= int(ship_data(ship).slots):
-			return 0
-		n = -mini(-n, mini(int(inv.get(r, 0)), int(ship_data(ship).limit) - int(ship.inv.get(r, 0))))
+		n = -mini(-n, mini(int(inv.get(r, 0)), ship_free_for(ship, r)))
 	if n == 0:
 		return 0
 	ship.inv[r] = int(ship.inv.get(r, 0)) - n

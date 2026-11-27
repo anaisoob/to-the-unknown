@@ -229,13 +229,9 @@ func _transfer(ship: Dictionary, st: Dictionary, todo: Dictionary, list: Diction
 	return status
 
 
-## Inventory.get_free_space_for on a ship: its slot of that good, or a free slot.
+## Inventory.get_free_space_for on a ship.
 func _ship_free_for(ship: Dictionary, res: String) -> int:
-	var limit: int = int(sim.ship_data(ship).limit)
-	if int(ship.inv.get(res, 0)) > 0:
-		return limit - int(ship.inv[res])
-	var used: int = ship.inv.keys().filter(func(k): return int(ship.inv[k]) > 0).size()
-	return limit if used < int(sim.ship_data(ship).slots) else 0
+	return sim.ship_free_for(ship, res)
 
 
 ## Ship.get_status with a route: "Trade route: going to / waiting at <settlement>".

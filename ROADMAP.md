@@ -137,11 +137,10 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
 - [port] The liquor requirement was missing in the port (0); now as the fork's: the
   get-together's need times its chain's liquor ratio (counts in the AI's buy/sell
   levels of liquor).
-- [port] BUG (found 2026-11-26, not fixed yet): a ship holds 120 of EACH good on its 4
-  slots (up to 480); in UH the huker's PositiveTotalNumSlotsStorage holds 120 in all.
-  Affects the player's ships, trade routes, the trader and the AI (an AI ship was seen
-  with 120 food + 120 bricks). sim.transfer_with, traderoute._ship_free_for,
-  routeconfig slider and the AI's special trade use ship_data.limit per good.
+- [port] FIXED 2026-11-27: a ship held 120 of EACH good on its 4 slots (up to 480); now
+  120 in all as UH's PositiveTotalNumSlotsStorage (sim.ship_free_for, used by
+  transfer_with, trade routes and unequipping cannons). The route slider and the AI's
+  special trade amounts still use the limit per good, as the fork's get_limit does.
 - [port] TradingShipGoal is the player's goal (one, not per settlement; a blocked
   settlement does not block it).
 - [fork] DomesticTrade sends a ship as soon as one unit is put aside (ships_needed =
