@@ -115,7 +115,9 @@ MESSAGES = ('NEW_WORLD', 'SETTLER_LEVEL_UP', 'SETTLERS_MOVED_OUT', 'NO_MAIN_SQUA
             'AUTOSAVE', 'SAVED_GAME', 'NEW_SHIP', 'BUILDING_ON_FIRE',
             'BUILDING_INFECTED_BY_BLACK_DEATH', 'SHIP_ATTACKED', 'BUILDING_SHELLED',
             'BUILDING_SHOT_DOWN', 'WAREHOUSE_SILENCED', 'NEW_SETTLEMENT', 'MOVE_OUTSIDE_OF_WORLD',
-            'ROUTE_DISABLED', 'CHAT')
+            'ROUTE_DISABLED', 'CHAT', 'DIPLOMACY_STATUS_ALLY_ENEMY', 'DIPLOMACY_STATUS_ALLY_NEUTRAL',
+            'DIPLOMACY_STATUS_ENEMY_ALLY', 'DIPLOMACY_STATUS_ENEMY_NEUTRAL', 'DIPLOMACY_STATUS_NEUTRAL_ALLY',
+            'DIPLOMACY_STATUS_NEUTRAL_ENEMY')
 TIERS = ('TIER.SAILORS', 'TIER.PIONEERS', 'TIER.SETTLERS', 'TIER.CITIZENS')  # ported so far (0..3)
 # nature objects: name -> (yaml file, action used on a new map)
 NATURE = {
@@ -775,7 +777,8 @@ def main():
 	            'images/resbar_stats', 'icons/templates/happiness', 'images/buttons/upgrade', 'icons/ship',
 	            'images/objects/ships/76', 'images/objects/ships/116', 'icons/thumbnails',
 	            'images/buttons/actions/light', 'icons/units/stances', 'images/cursors',
-	            'icons/resources/32', 'icons/resources/32/greyscale'):
+	            'icons/resources/32', 'icons/resources/32/greyscale',
+	            'images/tabwidget/emblems'):  # the diplomacy tabs (one per player colour)
 		if (uh / 'content/gui' / sub).is_dir():
 			shutil.copytree(uh / 'content/gui' / sub, gui / sub, dirs_exist_ok=True)
 	for src in ('icons/resources/running_costs.png', 'icons/resources/cap_util.png',

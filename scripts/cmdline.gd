@@ -706,11 +706,15 @@ func summary() -> String:
 
 func report(seconds: int) -> void:
 	print("now: ", summary())
+	main.sim.diplomacy_changed.connect(func(old_state, new_state, a, b):
+		print("diplomacy t=%d s %s - %s: %s -> %s" % [main.sim.tick / 16, a, b, old_state, new_state]))
 	for i in seconds * main.sim.TICKS_PER_SECOND:
 		main.sim.step()
 	print("after ", seconds, " s: ", summary())
 	if not main.ais.is_empty():
 		print("ai: ", ai_summary())
+		print("diplomacy: profiles %s allies %s enemies %s" % [main.ais.map(func(ai): return "%s=%s" % [ai.player.id,
+			ai.strategy.profile]), main.sim.allies.keys(), main.sim.enemies.keys()])
 		for ai in main.ais:  # what the AI's ticks cost: calls, average and longest in ms
 			var keys: Array = ai.profile.keys()
 			keys.sort_custom(func(a, b): return ai.profile[a][1] > ai.profile[b][1])
@@ -1149,6 +1153,10 @@ func run_cmdline(args: Dictionary) -> void:
 	if args.has("run"):  # --run=SECS: the game runs on that long first (e.g. before --saveto)
 		for i in int(args.run) * main.sim.TICKS_PER_SECOND:
 			main.sim.step()
+	if args.has("diplomacy"):  # --diplomacy[=ally|enemy] (with --ai=N): the diplomacy menu open
+		if args.diplomacy in ["ally", "enemy", "neutral"] and not main.ais.is_empty():
+			main.sim.set_diplomacy(main.ais[0].player.id, main.sim.LOCAL, args.diplomacy)
+		main.ui.diplomacy.toggle()
 	if args.has("visitai"):  # --visitai (with --ai=N): a huker of the player at the first AI
 		# player's warehouse, its Trade tab open (buy and sell there)
 		var whs: Array = main.sim.warehouses().filter(func(w): return str(main.sim.building_owner(w)) != main.sim.LOCAL)

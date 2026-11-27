@@ -66,6 +66,7 @@ var missions: Array = []  # {"type": "found_settlement", "ship": id, "island": i
 var settlement_managers: Array = []
 var need_more_ships := false  # request_ship: a mission wants a ship (TradingShipGoal)
 var need_feeder_island := false  # FoundFeederIslandGoal asked the founder for one
+var strategy  # strategymanager.gd: the behaviour profile and diplomacy
 
 
 func _init(view, p: Dictionary, seed: int) -> void:
@@ -73,11 +74,23 @@ func _init(view, p: Dictionary, seed: int) -> void:
 	sim = view.sim
 	player = p
 	rng.seed = seed
+	strategy = preload("res://scripts/ai/strategymanager.gd").new(self, seed * 7919 + 17)
 
 
 ## AIPlayer.start: the AI players' ticks spread evenly over the interval.
 func start(position: int, count: int) -> void:
 	sim.add_call(tick, TICK_INTERVAL * position / count + 1)
+	# in step with a game started at tick 0, also after loading (every 128 ticks from there)
+	var run_in := posmod(TICK_LONG_INTERVAL * position / count + 1 - sim.tick, TICK_LONG_INTERVAL)
+	sim.add_call(tick_long, run_in if run_in > 0 else TICK_LONG_INTERVAL)
+
+
+## tick_long: the reasoning not needed as often (StrategyManager: diplomacy).
+func tick_long() -> void:
+	sim.add_call(tick_long, TICK_LONG_INTERVAL)
+	var t0 := Time.get_ticks_usec()
+	strategy.tick()
+	_measure("strategy (diplomacy)", t0)
 
 
 func own_ships() -> Array:
@@ -941,7 +954,7 @@ func save_state() -> Dictionary:
 		"need_more_ships": need_more_ships, "need_feeder_island": need_feeder_island,
 		"islands": islands.values().map(func(lm): return lm.save_state()),
 		"settlements": settlement_managers.map(func(sm): return sm.save_state()),
-		"missions": missions.map(_save_mission)}
+		"missions": missions.map(_save_mission), "strategy": strategy.save_state()}
 
 
 ## A mission and the voyage under way (the ship sails on exactly after loading).
@@ -996,6 +1009,7 @@ func load_state(d: Dictionary) -> void:
 	rng.state = int(d.get("rng", rng.state))
 	need_more_ships = bool(d.get("need_more_ships", false))
 	need_feeder_island = bool(d.get("need_feeder_island", false))
+	strategy.load_state(d.get("strategy", {}))
 	for id in d.get("ships", {}):
 		ship_states[int(id)] = str(d.ships[id])
 	for e in d.get("islands", []):

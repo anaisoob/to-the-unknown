@@ -167,7 +167,27 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   tick (~80 times an hour with --ai=2). Now: up to the buyer's limit minus its stock,
   its gold and our surplus. Same --ai=2 hour: 1 sell trip (boards), no restarts. The
   fork itself still has the bug.
-- [port] Diplomacy (war, peace, alliance) and the behaviour profiles.
+- [port] DONE 2026-11-27: diplomacy. sim allies/enemies (pirate always at war, never
+  deals), DIPLOMACY_STATUS messages, the Diplomacy button and menu (a tab per other
+  player with its emblem: ally / neutral / enemy), Shift + right click with a warship on
+  a ship we are not at war with declares war and attacks; no trade with a warehouse of an
+  enemy; batteries, towers and cannon balls hit whoever their owner is at war with. AI:
+  behaviour profiles (cautious 0.3, aggressive 0.1, balanced 0.6 from a saved token) and
+  the StrategyManager's conditions and diplomatic behaviours (Evil/Good/Neutral parabolas
+  over the wealth/power/terrain balance, Aggressive declares war on neutrals) every 8 s.
+- [port] Not yet (navy step): the offensive strategies (SurpriseAttack when sharing an
+  island or by Aggressive with idle warships, ChaseShipsAndAttack against a hostile
+  player), the AI building warships, its ships and towers attacking; attacking
+  buildings with the player's ships (AttackingTool also targets buildings); trade routes
+  to other players' warehouses (routes are between own settlements in the port).
+- [fork] The conditions "hostile" (1.1, at war with a player that has ships) and
+  "sharing settlement" (1.0) outrank neutral/allied (0.3), but their offensive
+  strategies need idle warships: without them nothing happens, and that tick no
+  diplomacy is done either. So an AI at war with a player that has ships never makes
+  peace, and an AI sharing an island with someone never changes its relations (as the
+  fork's). Only one player is handled per long tick (the first with the top condition).
+- [fork] AI international trade does not look at diplomacy (it trades at an enemy's
+  warehouse too); the player's ships cannot (shiptabs: can_trade).
 - [port] Navy and combat: NavyPlanner, fleets, CombatManager, coastal towers.
 - [port] AI buildings do not change their look on the AI's tier-ups (the look change on
   a tier-up is the local player's only); buildings have no owner colour (only ships).

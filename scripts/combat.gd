@@ -107,9 +107,9 @@ func pos(ship: Dictionary) -> Vector2:
 	return Vector2(sim.ship_cell(ship))
 
 
-## Diplomacy: the pirate is at war with everybody, players are not at war with each other.
-static func enemies(a: String, b: String) -> bool:
-	return a != b and (a == "pirate" or b == "pirate")
+## Diplomacy.are_enemies (sim: the pirate is at war with everybody).
+func enemies(a: String, b: String) -> bool:
+	return sim.are_enemies(a, b)
 
 
 ## World.get_health_instances
@@ -515,13 +515,11 @@ func takes_cannon_fire(b: Dictionary) -> bool:
 
 
 ## Weapon._buildings_hit: within radius of where the ball fell, of players at war with the
-## shooter (the player's buildings for the pirate's balls).
+## shooter.
 func _buildings_hit(at: Vector2, radius: float, owner: String) -> Array:
-	if not enemies(owner, "player"):
-		return []
 	var out := []
 	for b in sim.buildings:
-		if not takes_cannon_fire(b):
+		if not takes_cannon_fire(b) or not enemies(owner, sim.building_owner(b)):
 			continue
 		for c in sim.cells_of(b):
 			if Vector2(c).distance_to(at) <= radius:
@@ -614,8 +612,8 @@ func _battery_center(b: Dictionary) -> Vector2:
 	return Vector2(b.origin.x + (s.x - 1) / 2, b.origin.y + (s.y - 1) / 2)
 
 
-func _is_battery_target(ship: Dictionary) -> bool:
-	return is_warship(ship) and ship.has("health") and enemies("player", ship.owner) and not ship.get("removed", false)
+func _is_battery_target(ship: Dictionary, owner: String) -> bool:
+	return is_warship(ship) and ship.has("health") and enemies(owner, ship.owner) and not ship.get("removed", false)
 
 
 func _battery_tick(b: Dictionary) -> void:
@@ -633,15 +631,16 @@ func _battery_tick(b: Dictionary) -> void:
 	if ready.is_empty():
 		return
 	var centre := _battery_center(b)
+	var owner: String = sim.building_owner(b)
 	var target = null
 	var tid := int(b.get("battery_target", -1))
 	for s in all_ships():
 		if int(s.id) == tid:
 			target = s
-	if target == null or pos(target).distance_to(centre) > BATTERY_RANGE or not _is_battery_target(target):
+	if target == null or pos(target).distance_to(centre) > BATTERY_RANGE or not _is_battery_target(target, owner):
 		target = null
 		for s in all_ships():
-			if _is_battery_target(s) and pos(s).distance_to(centre) <= BATTERY_RANGE and (target == null
+			if _is_battery_target(s, owner) and pos(s).distance_to(centre) <= BATTERY_RANGE and (target == null
 					or pos(s).distance_to(centre) < pos(target).distance_to(centre)
 					or (pos(s).distance_to(centre) == pos(target).distance_to(centre) and int(s.id) < int(target.id))):
 				target = s
@@ -651,7 +650,7 @@ func _battery_tick(b: Dictionary) -> void:
 	var dest := pos(target)
 	var cooldown := int(TPS * float(sim.world.weapons[CANNON].cooldown))
 	for i in ready:
-		if _launch(centre, dest, 0, BATTERY_RANGE, "player"):
+		if _launch(centre, dest, 0, BATTERY_RANGE, owner):
 			b.battery[i] = sim.tick + cooldown
 	battery_fired.emit(b, dest)
 
@@ -681,9 +680,10 @@ func _tower_tick(b: Dictionary) -> void:
 		return
 	var centre := _battery_center(b)
 	var reach := int(sim.world.weapons[CANNON].max_range)
+	var owner: String = sim.building_owner(b)
 	var target = null
 	for s in all_ships():
-		if s.get("removed", false) or not is_warship(s) or not enemies("player", s.owner):
+		if s.get("removed", false) or not is_warship(s) or not enemies(owner, s.owner):
 			continue
 		var d := pos(s).distance_to(centre)
 		if d <= reach and (target == null or d < pos(target).distance_to(centre)
@@ -715,7 +715,7 @@ func _tower_tick(b: Dictionary) -> void:
 	for i in b.weapons.size():
 		if int(b.weapons[i]) > sim.tick:
 			continue
-		if _launch(centre, Vector2(dx, dy), 0, reach, "player"):
+		if _launch(centre, Vector2(dx, dy), 0, reach, owner):
 			b.weapons[i] = sim.tick + cooldown
 			fired += 1
 		dx = (dx - x) * c - (dy - y) * sn + x

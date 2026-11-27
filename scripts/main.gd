@@ -207,6 +207,12 @@ func _ready() -> void:
 	sim.combat.tower_fired.connect(func(b, dest): combatfx.battery(b, dest))
 	sim.message.connect(ui.add_message)
 	sim.custom_message.connect(ui.add_custom)
+	sim.diplomacy_changed.connect(func(old_state, new_state, a, b):  # IngameGui notify_change
+		var pa = sim.player_by_id(a)
+		var pb = sim.player_by_id(b)
+		ui.add_message("DIPLOMACY_STATUS_%s_%s" % [old_state.to_upper(), new_state.to_upper()], null,
+			{"player1": pa.name if pa != null else a, "player2": pb.name if pb != null else b})
+		ui.diplomacy_refresh())
 	sim.player_level_changed.connect(_on_player_level)
 	sim.sea = func(p): return sea_cells.has(p)
 
@@ -1797,6 +1803,8 @@ func _unhandled_input(event: InputEvent) -> void:
 					if build_type == "" and selected != null and selected.has("ticks") and selected.get("owner") == "player":
 						var enemy = attackable_under_mouse()
 						if enemy != null:
+							if not sim.are_enemies(sim.LOCAL, str(enemy.owner)):  # AddEnemyPair
+								sim.set_diplomacy(sim.LOCAL, str(enemy.owner), "enemy")
 							sim.combat.user_attack(selected, enemy)  # AttackingTool: attack what is clicked
 							Audio.play_at("attack_order.ogg")  # the order is heard: a horn call
 						elif not sim.combat.user_move(selected, _tile_under_mouse()):  # sail
@@ -2098,13 +2106,19 @@ func _update_cursor() -> void:
 
 
 ## AttackingTool._get_attackable_instance: an enemy ship with health under the mouse,
-## while an own warship is selected.
+## while an own warship is selected; with Shift also another player's ship we are not at
+## war with (the attack then declares war).
 func attackable_under_mouse():
 	if selected == null or not selected.has("ticks") or selected.get("owner") != "player" \
 			or not sim.combat.is_warship(selected):
 		return null
 	var enemy = ships.ship_under_mouse()
-	if enemy != null and enemy.has("health") and sim.combat.enemies("player", enemy.get("owner", "")):
+	if enemy == null or not enemy.has("health"):
+		return null
+	var owner := str(enemy.get("owner", ""))
+	if owner == "" or owner == sim.LOCAL:
+		return null
+	if sim.are_enemies(sim.LOCAL, owner) or Input.is_key_pressed(KEY_SHIFT):
 		return enemy
 	return null
 

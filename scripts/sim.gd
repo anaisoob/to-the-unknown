@@ -14,6 +14,7 @@ signal ship_added(ship: Dictionary)
 signal trader_added(ship: Dictionary)
 signal message(id: String, point: Vector2i, values: Dictionary)
 signal custom_message(text: String, point: Vector2i)  # MessageWidget.add_custom
+signal diplomacy_changed(old_state: String, new_state: String, a: String, b: String)
 signal player_level_changed(level: int)
 signal unit_working(u: Dictionary)   # a collector begins working (its sound)
 signal resource_produced(b: Dictionary, produced: Dictionary)  # ResourceProduced
@@ -92,6 +93,59 @@ func add_player(id: String, name: String, color: int, ai := false) -> Dictionary
 	if players.size() == 1:
 		player = p
 	return p
+
+
+# --- Diplomacy (horizons/world/diplomacy.py) ---------------------------------------------
+# Two players are allies, enemies or (neither) neutral; a pair is kept once, as "a|b" with
+# the ids sorted. The pirate is at war with everybody (Pirate.__init__: add_enemy_pair with
+# every player, notify=False) and never deals.
+var allies := {}   # "a|b" -> true
+var enemies := {}  # "a|b" -> true
+
+
+static func _pair(a: String, b: String) -> String:
+	return "%s|%s" % [a, b] if a < b else "%s|%s" % [b, a]
+
+
+func _state(key: String) -> String:
+	return "enemy" if enemies.has(key) else ("ally" if allies.has(key) else "neutral")
+
+
+func are_allies(a: String, b: String) -> bool:
+	return a == b or allies.has(_pair(a, b))
+
+
+func are_enemies(a: String, b: String) -> bool:
+	if a == b or a == "" or b == "":
+		return false
+	return a == "pirate" or b == "pirate" or enemies.has(_pair(a, b))
+
+
+func are_neutral(a: String, b: String) -> bool:
+	return a != b and not are_allies(a, b) and not are_enemies(a, b)
+
+
+## can_trade (not specified w.r.t. game play in the fork): anybody not at war.
+func can_trade(a: String, b: String) -> bool:
+	return a == b or not are_enemies(a, b)
+
+
+## add_ally_pair / add_enemy_pair / add_neutral_pair: a change is told to everybody
+## (IngameGui notify_change: DIPLOMACY_STATUS_<OLD>_<NEW>).
+func set_diplomacy(a: String, b: String, state: String) -> void:
+	if a == b or a == "pirate" or b == "pirate":
+		return
+	var key := _pair(a, b)
+	var old := _state(key)
+	if old == state:
+		return
+	allies.erase(key)
+	enemies.erase(key)
+	if state == "ally":
+		allies[key] = true
+	elif state == "enemy":
+		enemies[key] = true
+	diplomacy_changed.emit(old, state, a, b)
 
 
 func player_by_id(id: String):
@@ -1862,14 +1916,22 @@ func warehouse_near(ship: Dictionary):
 
 ## Ship.get_tradeable_warehouses + TradeTab.get_nearest_partner: the nearest warehouse
 ## within the ship's radius, its owner's or another player's (World.get_warehouses with
-## include_tradeable; nobody is at war with a player, the pirate has no warehouse), while
-## the ship is not moving; null if none.
+## include_tradeable: not at war), while the ship is not moving; null if none.
 func trade_partner_near(ship: Dictionary):
 	if ship.seg != null:
 		return null
-	var w = nearest_warehouse(ship_cell(ship))
-	if w != null and ship_distance(ship, w.origin, size_of(w)) <= float(ship_data(ship).radius):
-		return w
+	var owner := str(ship.get("owner", LOCAL))
+	var best = null
+	var best_d := 0
+	for w in warehouses():
+		if not can_trade(owner, building_owner(w)):
+			continue  # at war: no trade (shiptabs / World.get_warehouses include_tradeable)
+		var d := rect_distance2(w.origin, size_of(w), ship_cell(ship))
+		if best == null or d < best_d:
+			best = w
+			best_d = d
+	if best != null and ship_distance(ship, best.origin, size_of(best)) <= float(ship_data(ship).radius):
+		return best
 	return null
 
 
@@ -1995,6 +2057,7 @@ func save_state() -> Dictionary:
 		# every player (the local one first); "gold" and "settler_level" above and below are
 		# the local player's, as in saves of one player
 		"players": players.map(func(p): return p.duplicate()),
+		"diplomacy": {"allies": allies.keys(), "enemies": enemies.keys()},
 		"settlements": settlements.map(func(st): return {"id": st.id, "owner": st.owner, "name": st.name,
 				"cell": _v(_settlement_cell(st)), "inventory": st.inventory, "tax": st.tax,
 				"perms": st.perms, "trade": trader.save_post(st.trade)}),
@@ -2056,6 +2119,12 @@ func load_state(d: Dictionary) -> void:
 			p.settler_level = int(e.get("settler_level", 0))
 			p.max_tier_notified = bool(e.get("max_tier_notified", false))
 			p.gold = int(e.get("gold", 0))
+	allies.clear()
+	enemies.clear()
+	for k in d.get("diplomacy", {}).get("allies", []):
+		allies[str(k)] = true
+	for k in d.get("diplomacy", {}).get("enemies", []):
+		enemies[str(k)] = true
 	gold = int(d.gold)
 	settlements = []
 	_legacy_settlement = null

@@ -8,6 +8,7 @@ var main: Main  # the view this belongs to
 const TRANSFER_STEP := 10  # goods per click between ship and warehouse
 var buttons := {}
 var buildmenu  # buildmenu.gd
+var diplomacy  # diplomacy.gd
 var hud  # hud.gd: resource bar, city info, minimap ring, parchment panel
 var tabs  # tabs.gd: the fork's building tabs
 var tab_names: Array = []  # the selection's tab classes
@@ -61,6 +62,7 @@ func add_toolbar() -> void:
 	hud = preload("res://scripts/hud.gd").new(main)
 	buildmenu = preload("res://scripts/buildmenu.gd").new(main)
 	buildmenu.build()
+	diplomacy = preload("res://scripts/diplomacy.gd").new(main)
 	tabs = preload("res://scripts/tabs.gd").new(main)
 	add_info_panel(layer)
 	hud.build(layer)
@@ -382,6 +384,12 @@ func show_trade() -> void:
 		row[3].text = "" if slot == null else "%dt" % int(slot.limit)
 	var t = main.sim.trader
 	trade_totals.text = "Income %d gold, expenses %d gold" % [t.income, t.expenses]
+
+
+## The diplomacy menu's boxes follow a change (also one the other player made).
+func diplomacy_refresh() -> void:
+	if diplomacy != null:
+		diplomacy.refresh()
 
 
 func select(o) -> void:

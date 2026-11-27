@@ -420,9 +420,7 @@ func _build_mainhud() -> void:
 	ui.buttons["demolish"] = tear
 	image_button("captainslog", Vector2(39, 32), "Captain's log (L)", func(_on): main.logbook.toggle(), below)
 	image_button("build", Vector2(82, 42), "Build menu (B)", func(_on): ui.buildmenu.toggle(), below)
-	var diplomacy := image_button("diplomacy", Vector2(130, 32), "Diplomacy", func(_on): pass, below)
-	diplomacy.disabled = true
-	diplomacy.modulate = Color(1, 1, 1, 0.5)
+	image_button("diplomacy", Vector2(130, 32), "Diplomacy", func(_on): ui.diplomacy.toggle(), below)
 	image_button("gamemenu", Vector2(160, 0), "Game menu (Esc)", func(_on): main.pause_menu.open(), below)
 	image_button("rotate_left", Vector2(53, 1), "Rotate map counterclockwise (,)", func(_on): main.rotate_view(1), below)
 	image_button("rotate_right", Vector2(107, 1), "Rotate map clockwise (.)", func(_on): main.rotate_view(-1), below)
@@ -501,8 +499,12 @@ func show_panel(content: Control, tabs: Array, on_tab: Callable) -> void:
 		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.add_child(bg)
 		var b := TextureButton.new()
-		b.texture_normal = tex("%s_%s.png" % [t[0], "a" if t[2] else "u"])
-		b.texture_hover = tex("%s_%s.png" % [t[0], "a" if t[2] else "h"])
+		if str(t[0]).ends_with(".png"):  # one image for every state (the diplomacy emblems)
+			b.texture_normal = tex(t[0])
+			b.texture_hover = tex(t[0])
+		else:
+			b.texture_normal = tex("%s_%s.png" % [t[0], "a" if t[2] else "u"])
+			b.texture_hover = tex("%s_%s.png" % [t[0], "a" if t[2] else "h"])
 		b.custom_minimum_size = Vector2(50, 50)
 		b.focus_mode = Control.FOCUS_NONE
 		b.tooltip_text = t[1]
