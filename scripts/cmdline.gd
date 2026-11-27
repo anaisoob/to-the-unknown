@@ -713,6 +713,9 @@ func report(seconds: int) -> void:
 	print("after ", seconds, " s: ", summary())
 	if not main.ais.is_empty():
 		print("ai: ", ai_summary())
+		print("navy: %s" % [main.ais.map(func(ai): return "%s wants %d has %d building %d need %s alarmed %s cannons %s" % [ai.player.id,
+			ai.navy_planner.wanted, ai.navy_planner.warships().size(), ai.num_combat_ships_being_built(),
+			ai.need_more_combat_ships, ai.navy_planner.alarmed(), ai.settlement_managers.map(func(sm): return int(sm.settlement.inventory.get("40", 0)))])])
 		print("diplomacy: profiles %s allies %s enemies %s" % [main.ais.map(func(ai): return "%s=%s" % [ai.player.id,
 			ai.strategy.profile]), main.sim.allies.keys(), main.sim.enemies.keys()])
 		for ai in main.ais:  # what the AI's ticks cost: calls, average and longest in ms

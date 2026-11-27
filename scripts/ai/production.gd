@@ -25,6 +25,10 @@ const BB_ALIGNMENT_IMPORTANCE := 0.02        # BoatBuilderEvaluator
 const TOOLS_GOAL := ["ToolsGoal", 150, 0, 2]
 const TOOLS := "6"
 const DUMMY_TOOLS_REQUIREMENT := 0.001
+const CANNON_GOAL := ["CannonGoal", 540, 0, 3]  # alarm_priority 990 (NavyPlanner)
+const CANNON_ALARM_PRIORITY := 990
+const CANNON := "40"
+const DUMMY_CANNON_REQUIREMENT := 0.001  # one cannon foundry, while warships are wanted
 const MOUNTAIN_COVERAGE_GOAL := ["MountainCoverageGoal", 200, 0, 2]
 const STONE_DEPOSIT_COVERAGE_GOAL := ["StoneDepositCoverageGoal", 450, 0, 1]
 const RAW_IRON := "24"
@@ -183,6 +187,8 @@ func _requirement(res: String) -> float:
 		return DUMMY_BRICKS_REQUIREMENT if int(sm.ai.player.settler_level) > 0 else 0.0
 	if res == TOOLS:  # a dummy amount once there are settlers
 		return DUMMY_TOOLS_REQUIREMENT if int(sm.ai.player.settler_level) > 1 else 0.0
+	if res == CANNON:  # a dummy amount while the navy planner wants warships
+		return DUMMY_CANNON_REQUIREMENT if sm.ai.need_more_combat_ships else 0.0
 	if res == LIQUOR:  # what the get-together needs
 		return chains.get_ratio(LIQUOR, chains.chain(GET_TOGETHER)) * requirement(GET_TOGETHER)
 	var total := 0.0
@@ -194,7 +200,7 @@ func _requirement(res: String) -> float:
 
 
 # the goods the settlement manager keeps a production chain for (get_resource_production)
-const CHAIN_RESOURCES := ["4", "5", "3", "27", "7", "6", "32", "29"]
+const CHAIN_RESOURCES := ["4", "5", "3", "27", "7", "6", "32", "29", "40"]
 const LIQUOR := "22"
 # feeder islands (goal/feederchaingoal.py): their chains produce for the player's other
 # settlements; priority = the personality's (FoodGoal, TextileGoal, LiquorGoal,
@@ -292,7 +298,7 @@ func _storage_space_update() -> bool:
 
 const GOALS := [BOARDS_GOAL, SIGNAL_FIRE_GOAL, ENLARGE_GOAL, IMPROVE_GOAL, BRICKS_GOAL, CLAY_DEPOSIT_COVERAGE_GOAL,
 	STONE_DEPOSIT_COVERAGE_GOAL, MOUNTAIN_COVERAGE_GOAL, FOOD_GOAL, TEXTILE_GOAL, GET_TOGETHER_GOAL, SALT_GOAL,
-	TOBACCO_PRODUCTS_GOAL, TOOLS_GOAL, BOAT_BUILDER_GOAL]
+	TOBACCO_PRODUCTS_GOAL, TOOLS_GOAL, CANNON_GOAL, BOAT_BUILDER_GOAL]
 # SettlementManager.__init_goals on a feeder island (MedicalProducts left out: nothing
 # but the doctor uses medical herbs, so its ideal level is always 0)
 const FEEDER_GOALS := [BOARDS_GOAL, SIGNAL_FIRE_GOAL, ENLARGE_GOAL, IMPROVE_GOAL, BRICKS_GOAL, STORAGE_SPACE_GOAL,
@@ -342,6 +348,11 @@ func add_goals(goals: Array, tents: int) -> void:
 				active = sm.ai.boat_builders().is_empty()
 			"ToolsGoal":  # can_be_activated: a raw iron deposit and bricks
 				active = have_deposit(RAW_IRON) and production(BRICKS) > 0.0 and _chain_goal_update(TOOLS)
+			"CannonGoal":  # while warships are wanted, a raw iron deposit and bricks
+				active = sm.ai.need_more_combat_ships and have_deposit(RAW_IRON) and production(BRICKS) > 0.0 \
+					and _chain_goal_update(CANNON)
+				if sm.ai.navy_planner.alarmed():
+					priority = CANNON_ALARM_PRIORITY
 			"EnlargeCollectorAreaGoal":
 				active = enlarge_active()
 			"ImproveCollectorCoverageGoal":
@@ -379,6 +390,8 @@ func execute(name: String) -> String:
 			return _improve_deposit_coverage(RAW_IRON)
 		"ToolsGoal":
 			return _chain_result(chains.build(TOOLS, requirement(TOOLS) * PRODUCTION_LEVEL_MULTIPLIER))
+		"CannonGoal":
+			return _chain_result(chains.build(CANNON, requirement(CANNON) * PRODUCTION_LEVEL_MULTIPLIER))
 		"BoatBuilderGoal":
 			return build_best("boatbuilder", _boat_builder_options())
 		"EnlargeCollectorAreaGoal":
@@ -492,6 +505,22 @@ func _toolmaker_options() -> Array:
 		var d := weighted_distance(to_collector, [[TM_SMELTERY_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "toolmaker", "smeltery")],
 				[TM_CHARCOAL_BURNER_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "toolmaker", "charcoalburner")],
 				[TM_LUMBERJACK_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "toolmaker", "lumberjack")]], radius * TM_DISTANCE_PENALTY)
+		options.append([radius / d + alignment(outline_of(Geom.cells(r))) * TM_ALIGNMENT_IMPORTANCE, c, true])
+	return options
+
+
+## CannonFoundryEvaluator: as the toolmaker's, with the same personality values.
+func _cannon_foundry_options() -> Array:
+	var options := []
+	var radius := float(data("cannonfoundry").radius)
+	for c in _spots("cannonfoundry"):
+		var r := Rect2i(c, size_of("cannonfoundry"))
+		var to_collector = _distance_to_nearest_collector(r, true, "cannonfoundry")
+		if to_collector == null:
+			continue
+		var d := weighted_distance(to_collector, [[TM_SMELTERY_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "cannonfoundry", "smeltery")],
+				[TM_CHARCOAL_BURNER_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "cannonfoundry", "charcoalburner")],
+				[TM_LUMBERJACK_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "cannonfoundry", "lumberjack")]], radius * TM_DISTANCE_PENALTY)
 		options.append([radius / d + alignment(outline_of(Geom.cells(r))) * TM_ALIGNMENT_IMPORTANCE, c, true])
 	return options
 
@@ -643,6 +672,8 @@ func build_kind(kind: String, res: String) -> String:
 			return build_best("smeltery", _smeltery_options())
 		"toolmaker":
 			return build_best("toolmaker", _toolmaker_options())
+		"cannonfoundry":
+			return build_best("cannonfoundry", _cannon_foundry_options())
 		"stonemason":
 			return build_best("stonemason", _stonemason_options())
 		"saltponds":

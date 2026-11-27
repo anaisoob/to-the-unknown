@@ -67,6 +67,9 @@ var settlement_managers: Array = []
 var need_more_ships := false  # request_ship: a mission wants a ship (TradingShipGoal)
 var need_feeder_island := false  # FoundFeederIslandGoal asked the founder for one
 var strategy  # strategymanager.gd: the behaviour profile and diplomacy
+var navy_planner  # navyplanner.gd: how many warships it wants
+var need_more_combat_ships := true  # set by the navy planner (CombatShipGoal, CannonGoal)
+const FRIGATE_CANNONS := 7  # goal/combatship.py: cannons in stock before a frigate is ordered
 
 
 func _init(view, p: Dictionary, seed: int) -> void:
@@ -75,6 +78,7 @@ func _init(view, p: Dictionary, seed: int) -> void:
 	player = p
 	rng.seed = seed
 	strategy = preload("res://scripts/ai/strategymanager.gd").new(self, seed * 7919 + 17)
+	navy_planner = preload("res://scripts/ai/navyplanner.gd").new(self)
 
 
 ## AIPlayer.start: the AI players' ticks spread evenly over the interval.
@@ -99,14 +103,20 @@ func own_ships() -> Array:
 
 ## refresh_ships: new ships join the fleet as idle.
 func refresh_ships() -> void:
+	var added := false
 	for s in own_ships():
 		if not ship_states.has(s.id):
 			ship_states[s.id] = "idle"
 			need_more_ships = false  # the fork's refresh_ships runs when a ship is added
+			added = true
+			if sim.combat.is_warship(s):
+				s.stance = "none"  # MovingWeaponHolder: NoneStance (the AI decides itself)
 	for id in ship_states.keys():
 		if sim_ship(id) == null:
 			ship_states.erase(id)
 	_cancel_missions_of_lost_ships()
+	if added and navy_planner != null:
+		navy_planner.update()  # need_more_combat_ships is up to the NavyPlanner
 
 
 func sim_ship(id):
@@ -949,9 +959,26 @@ func build_ship() -> void:
 	sim.shipyard.order(boat_builders()[0], "HUKER_SHIP")
 
 
+## UnitBuilder.build_combat_ship: a frigate at the first boat builder.
+func build_combat_ship() -> void:
+	sim.shipyard.order(boat_builders()[0], "FRIGATE")
+
+
+## num_combat_ships_being_built: the frigates ordered (being built or queued).
+func num_combat_ships_being_built() -> int:
+	var n := 0
+	for b in boat_builders():
+		n += Array(b.get("queue", [])).count("FRIGATE")
+		var job = b.get("ship_job")
+		if job != null and str(job.unit) == "FRIGATE":
+			n += 1
+	return n
+
+
 func save_state() -> Dictionary:
 	return {"player": player.id, "rng": str(rng.state), "ships": ship_states.duplicate(),
 		"need_more_ships": need_more_ships, "need_feeder_island": need_feeder_island,
+		"need_more_combat_ships": need_more_combat_ships,
 		"islands": islands.values().map(func(lm): return lm.save_state()),
 		"settlements": settlement_managers.map(func(sm): return sm.save_state()),
 		"missions": missions.map(_save_mission), "strategy": strategy.save_state()}
@@ -1010,6 +1037,7 @@ func load_state(d: Dictionary) -> void:
 	need_more_ships = bool(d.get("need_more_ships", false))
 	need_feeder_island = bool(d.get("need_feeder_island", false))
 	strategy.load_state(d.get("strategy", {}))
+	need_more_combat_ships = bool(d.get("need_more_combat_ships", true))
 	for id in d.get("ships", {}):
 		ship_states[int(id)] = str(d.ships[id])
 	for e in d.get("islands", []):

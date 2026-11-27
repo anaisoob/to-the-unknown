@@ -29,6 +29,8 @@ const TENT_GOAL := ["TentGoal", 480, 0, 0]
 const FIRE_STATION_GOAL := ["FireStationGoal", 690, 5, 1]
 const DOCTOR_GOAL := ["DoctorGoal", 650, 5, 2]
 const TRADING_SHIP_GOAL := ["TradingShipGoal", 550, 0, 0]
+const COMBAT_SHIP_GOAL := ["CombatShipGoal", 560, 0, 0]  # alarm_priority 1000 (NavyPlanner)
+const COMBAT_SHIP_ALARM_PRIORITY := 1000
 const FOUND_FEEDER_ISLAND_GOAL := ["FoundFeederIslandGoal", 650, 16, 0]
 # FoundFeederIslandGoal: a feeder island is needed below this many free 3x3 squares in
 # the settlement, and a feeder island with fewer is no longer of use
@@ -198,6 +200,7 @@ func add_goals(goals: Array) -> void:
 		FOUND_FEEDER_ISLAND_GOAL, FIRE_STATION_GOAL, DOCTOR_GOAL]
 	if is_same(ai.settlement_managers[0], self):
 		village.insert(mini(4, village.size()), TRADING_SHIP_GOAL)
+		village.insert(mini(5, village.size()), COMBAT_SHIP_GOAL)
 	for g in village:
 		if int(ai.player.settler_level) < int(g[3]) or int(g[2]) > tents:
 			continue  # Goal.can_be_activated
@@ -213,13 +216,25 @@ func add_goals(goals: Array) -> void:
 		if g[0] == "TradingShipGoal" and (ai.boat_builders().is_empty() or not ai.need_more_ships
 				or ai.num_ships_being_built() > 0):
 			continue
+		if g[0] == "CombatShipGoal" and (ai.boat_builders().is_empty() or not ai.need_more_combat_ships
+				or ai.num_ships_being_built() > 0 or not _has_cannons()):
+			continue
 		if g[0] == "FoundFeederIslandGoal" and (not _need_feeder_island() or _have_feeder_island()
 				or not ai.can_found_feeder_island()):
 			continue
 		if g[0] in ["FireStationGoal", "DoctorGoal"] and (production.production("7") <= 0.0
 				or _service_locations(_service_purpose(g[0])).is_empty()):
 			continue
-		goals.append([int(g[1]), goals.size(), self, str(g[0])])
+		var priority := int(g[1])
+		if g[0] == "CombatShipGoal" and ai.navy_planner.alarmed():
+			priority = COMBAT_SHIP_ALARM_PRIORITY
+		goals.append([priority, goals.size(), self, str(g[0])])
+
+
+## CombatShipGoal._has_cannons: the boat builder's settlement has a frigate's cannons.
+func _has_cannons() -> bool:
+	var b: Dictionary = ai.boat_builders()[0]
+	return int(ai.sim.settlement_of(b).inventory.get("40", 0)) >= ai.FRIGATE_CANNONS
 
 
 ## Goal.execute -> a GOAL_RESULT name (skip, block_settlement, block_all).
@@ -239,11 +254,14 @@ func execute_goal(name: String) -> String:
 		"TradingShipGoal":  # execute returns nothing: like a build, it ends the tick
 			ai.build_ship()
 			result = "ok"
+		"CombatShipGoal":
+			ai.build_combat_ship()
+			result = "ok"
 		"FoundFeederIslandGoal":  # the same: the founder looks for a feeder island
 			ai.found_feeder_island()
 			result = "ok"
 		"BoardsGoal", "FoodGoal", "SignalFireGoal", "BricksGoal", "ClayDepositCoverageGoal", "TextileGoal", "GetTogetherGoal", "SaltGoal", "TobaccoProductsGoal",\
-				"ToolsGoal", "MountainCoverageGoal", "StoneDepositCoverageGoal", "BoatBuilderGoal",\
+				"ToolsGoal", "CannonGoal", "MountainCoverageGoal", "StoneDepositCoverageGoal", "BoatBuilderGoal",\
 				"EnlargeCollectorAreaGoal", "ImproveCollectorCoverageGoal", "StorageSpaceGoal", "FeederFoodGoal",\
 				"FeederTextileGoal", "FeederLiquorGoal", "FeederSaltGoal", "FeederTobaccoProductsGoal":
 			result = production.execute(name)

@@ -10,7 +10,7 @@ extends RefCounted
 const KNOWN := ["lumberjack", "tree", "fisherman", "fishdeposit", "claypit", "claydeposit",
 	"brickyard", "farm", "potatofield", "pasture", "weaver", "sugarfield", "distillery", "tavern", "saltponds", "tobaccofield",
 	"tobacconist", "mine", "mountain", "charcoalburner", "smeltery", "toolmaker", "stonepit", "stonedeposit",
-	"stonemason"]
+	"stonemason", "cannonfoundry"]
 # not built directly: by their children (farm), by the lumberjacks (trees), or never
 const NOT_DIRECTLY_BUILDABLE := ["farm", "tree", "fishdeposit", "claydeposit", "mountain", "stonedeposit"]
 # their capacity does not limit the chain (ignore_production)
