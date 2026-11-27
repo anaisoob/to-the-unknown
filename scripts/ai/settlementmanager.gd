@@ -261,7 +261,7 @@ func execute_goal(name: String) -> String:
 			ai.found_feeder_island()
 			result = "ok"
 		"BoardsGoal", "FoodGoal", "SignalFireGoal", "BricksGoal", "ClayDepositCoverageGoal", "TextileGoal", "GetTogetherGoal", "SaltGoal", "TobaccoProductsGoal",\
-				"ToolsGoal", "CannonGoal", "MountainCoverageGoal", "StoneDepositCoverageGoal", "BoatBuilderGoal",\
+				"ToolsGoal", "CannonGoal", "CoastalTowerGoal", "MountainCoverageGoal", "StoneDepositCoverageGoal", "BoatBuilderGoal",\
 				"EnlargeCollectorAreaGoal", "ImproveCollectorCoverageGoal", "StorageSpaceGoal", "FeederFoodGoal",\
 				"FeederTextileGoal", "FeederLiquorGoal", "FeederSaltGoal", "FeederTobaccoProductsGoal":
 			result = production.execute(name)

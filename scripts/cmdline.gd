@@ -787,6 +787,13 @@ func navy_test(spec: String) -> void:
 		other = sim.combat.add_pirate(sea_near(w.origin, 14))
 	else:
 		other = sim.add_ship(sea_near(w.origin, 14), {}, -1, {}, "FRIGATE")
+	if kind.ends_with("+cannons"):  # 10 cannons, 5000 gold and the tower's boards and tools
+		kind = kind.trim_suffix("+cannons")
+		ai.player.gold = maxi(int(ai.player.gold), 5000)
+		var st = sim.settlement_of(w)
+		st.inventory["40"] = 10
+		st.inventory["4"] = maxi(int(st.inventory.get("4", 0)), 30)
+		st.inventory["6"] = maxi(int(st.inventory.get("6", 0)), 10)
 	if kind == "war":
 		sim.set_diplomacy(ai.player.id, sim.LOCAL, "enemy")
 	print("navytest %s profile %s ai frigates %s other %s at %s" % [kind, ai.strategy.profile,
@@ -801,8 +808,8 @@ func navy_test(spec: String) -> void:
 		if other.get("removed", false) or not sim.ships.has(other) and not sim.combat.pirates.has(other):
 			print("  t=%ds the other ship sank" % (t / 16))
 			break
-	print("navytest end ai %s missions %s diplomacy %s" % [mine.map(func(s): return int(s.get("health", 0)) if not s.get("removed", false) else -1),
-		ai.combat_manager.missions.size(), sim.enemies.keys()])
+	print("navytest end ai %s missions %s diplomacy %s towers %s warehouse %s" % [mine.map(func(s): return int(s.get("health", 0)) if not s.get("removed", false) else -1),
+		ai.combat_manager.missions.size(), sim.enemies.keys(), sim.of_kind("woodentower").filter(func(b): return sim.building_owner(b) == ai.player.id).map(func(b): return b.origin), w.origin])
 
 
 ## The start: sail to the nearest warehouse spot, build it from the ship, unload.

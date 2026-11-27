@@ -26,6 +26,16 @@ const TOOLS_GOAL := ["ToolsGoal", 150, 0, 2]
 const TOOLS := "6"
 const DUMMY_TOOLS_REQUIREMENT := 0.001
 const CANNON_GOAL := ["CannonGoal", 540, 0, 3]  # alarm_priority 990 (NavyPlanner)
+const COASTAL_TOWER_GOAL := ["CoastalTowerGoal", 700, 0, 1]  # alarm_priority 980
+const COASTAL_TOWER_ALARM_PRIORITY := 980
+const TOWERS_AT_WAR := 2      # CoastalTowerGoal.towers: per settlement while at war
+const TOWER_REACH := 15
+const SEA_STEP := 2
+const TOWER_COAST_DISTANCE := 3       # TowerEvaluator
+const TOWER_BUILDING_IMPORTANCE := 10.0
+const TOWER_DANGER_IMPORTANCE := 4.0
+const TOWER_NEW_SEA_IMPORTANCE := 0.1
+const TOWER_ALIGNMENT_IMPORTANCE := 0.5
 const CANNON_ALARM_PRIORITY := 990
 const CANNON := "40"
 const DUMMY_CANNON_REQUIREMENT := 0.001  # one cannon foundry, while warships are wanted
@@ -296,12 +306,12 @@ func _storage_space_update() -> bool:
 	return true
 
 
-const GOALS := [BOARDS_GOAL, SIGNAL_FIRE_GOAL, ENLARGE_GOAL, IMPROVE_GOAL, BRICKS_GOAL, CLAY_DEPOSIT_COVERAGE_GOAL,
+const GOALS := [BOARDS_GOAL, SIGNAL_FIRE_GOAL, COASTAL_TOWER_GOAL, ENLARGE_GOAL, IMPROVE_GOAL, BRICKS_GOAL, CLAY_DEPOSIT_COVERAGE_GOAL,
 	STONE_DEPOSIT_COVERAGE_GOAL, MOUNTAIN_COVERAGE_GOAL, FOOD_GOAL, TEXTILE_GOAL, GET_TOGETHER_GOAL, SALT_GOAL,
 	TOBACCO_PRODUCTS_GOAL, TOOLS_GOAL, CANNON_GOAL, BOAT_BUILDER_GOAL]
 # SettlementManager.__init_goals on a feeder island (MedicalProducts left out: nothing
 # but the doctor uses medical herbs, so its ideal level is always 0)
-const FEEDER_GOALS := [BOARDS_GOAL, SIGNAL_FIRE_GOAL, ENLARGE_GOAL, IMPROVE_GOAL, BRICKS_GOAL, STORAGE_SPACE_GOAL,
+const FEEDER_GOALS := [BOARDS_GOAL, SIGNAL_FIRE_GOAL, COASTAL_TOWER_GOAL, ENLARGE_GOAL, IMPROVE_GOAL, BRICKS_GOAL, STORAGE_SPACE_GOAL,
 	FEEDER_FOOD_GOAL, FEEDER_TEXTILE_GOAL, FEEDER_LIQUOR_GOAL, FEEDER_SALT_GOAL, FEEDER_TOBACCO_PRODUCTS_GOAL]
 
 
@@ -348,6 +358,10 @@ func add_goals(goals: Array, tents: int) -> void:
 				active = sm.ai.boat_builders().is_empty()
 			"ToolsGoal":  # can_be_activated: a raw iron deposit and bricks
 				active = have_deposit(RAW_IRON) and production(BRICKS) > 0.0 and _chain_goal_update(TOOLS)
+			"CoastalTowerGoal":  # at war: only with the tower's cannons in stock
+				active = wants_tower() and int(sm.settlement.inventory.get(CANNON, 0)) >= int(data("woodentower").costs.get(CANNON, 0))
+				if sm.ai.navy_planner.alarmed():
+					priority = COASTAL_TOWER_ALARM_PRIORITY
 			"CannonGoal":  # while warships are wanted, a raw iron deposit and bricks
 				active = sm.ai.need_more_combat_ships and have_deposit(RAW_IRON) and production(BRICKS) > 0.0 \
 					and _chain_goal_update(CANNON)
@@ -390,6 +404,8 @@ func execute(name: String) -> String:
 			return _improve_deposit_coverage(RAW_IRON)
 		"ToolsGoal":
 			return _chain_result(chains.build(TOOLS, requirement(TOOLS) * PRODUCTION_LEVEL_MULTIPLIER))
+		"CoastalTowerGoal":
+			return build_best("woodentower", _tower_options())
 		"CannonGoal":
 			return _chain_result(chains.build(CANNON, requirement(CANNON) * PRODUCTION_LEVEL_MULTIPLIER))
 		"BoatBuilderGoal":
@@ -506,6 +522,85 @@ func _toolmaker_options() -> Array:
 				[TM_CHARCOAL_BURNER_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "toolmaker", "charcoalburner")],
 				[TM_LUMBERJACK_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "toolmaker", "lumberjack")]], radius * TM_DISTANCE_PENALTY)
 		options.append([radius / d + alignment(outline_of(Geom.cells(r))) * TM_ALIGNMENT_IMPORTANCE, c, true])
+	return options
+
+
+## CoastalTowerGoal.wants_tower: at war (NavyPlanner.at_war) with fewer towers than wanted.
+func wants_tower() -> bool:
+	return int(sm.ai.player.settler_level) >= int(COASTAL_TOWER_GOAL[3]) and sm.ai.navy_planner.at_war() \
+		and own_buildings("woodentower").size() < TOWERS_AT_WAR
+
+
+## missing_materials: the tower's materials (not gold) the settlement lacks while it wants
+## one; they go to the top of its buy list (ResourceManager.manager_buysell).
+func tower_materials_missing() -> Dictionary:
+	if not wants_tower():
+		return {}
+	var out := {}
+	var costs: Dictionary = data("woodentower").costs
+	for r in costs:
+		if r != "1" and int(sm.settlement.inventory.get(r, 0)) < int(costs[r]):
+			out[r] = int(costs[r])
+	return out
+
+
+static func _centre(origin: Vector2i, size: Vector2i) -> Vector2i:  # Rect.center
+	return Vector2i((2 * origin.x + size.x - 1) / 2, (2 * origin.y + size.y - 1) / 2)
+
+
+## AbstractTower + TowerEvaluator: spots within 3 tiles of the sea; own buildings in its
+## reach not covered by the warehouse's guns or a tower first, then the danger noted
+## there, then sea not covered yet.
+func _tower_options() -> Array:
+	var sim = sm.ai.sim
+	var size := size_of("woodentower")
+	var guards := []  # [x, y, reach^2]
+	var wh = sm.warehouse()
+	if wh != null:
+		var c := _centre(wh.origin, sim.size_of(wh))
+		guards.append([c.x, c.y, sim.combat.BATTERY_RANGE * sim.combat.BATTERY_RANGE])
+	for t in own_buildings("woodentower"):
+		var c := _centre(t.origin, sim.size_of(t))
+		guards.append([c.x, c.y, TOWER_REACH * TOWER_REACH])
+	var guarded := func(px: float, py: float) -> bool:
+		for g in guards:
+			if (px - g[0]) ** 2 + (py - g[1]) ** 2 <= g[2]:
+				return true
+		return false
+	var targets := []  # centres of the settlement's buildings that take cannon fire
+	for b in sim.buildings:
+		if is_same(sim.settlement_of(b), sm.settlement) and sim.combat.takes_cannon_fire(b):
+			targets.append(_centre(b.origin, sim.size_of(b)))
+	var reach2 := TOWER_REACH * TOWER_REACH
+	var options := []
+	for c in _spots("woodentower", false):
+		var near_coast := false
+		for dx in range(-TOWER_COAST_DISTANCE, size.x + TOWER_COAST_DISTANCE):
+			for dy in range(-TOWER_COAST_DISTANCE, size.y + TOWER_COAST_DISTANCE):
+				if sim.sea.call(c + Vector2i(dx, dy)):
+					near_coast = true
+					break
+			if near_coast:
+				break
+		if not near_coast:
+			continue
+		var centre := _centre(c, size)
+		var buildings := 0
+		for t in targets:
+			if (t.x - centre.x) ** 2 + (t.y - centre.y) ** 2 <= reach2 and not guarded.call(t.x, t.y):
+				buildings += 1
+		var new_sea := 0
+		for px in range(centre.x - TOWER_REACH, centre.x + TOWER_REACH + 1, SEA_STEP):
+			for py in range(centre.y - TOWER_REACH, centre.y + TOWER_REACH + 1, SEA_STEP):
+				if (px - centre.x) ** 2 + (py - centre.y) ** 2 <= reach2 and sim.sea.call(Vector2i(px, py)) \
+						and not guarded.call(px, py):
+					new_sea += 1
+		if buildings == 0 and new_sea == 0:
+			continue
+		var danger: float = sm.ai.navy_planner.danger_near(Vector2(centre), TOWER_REACH, guarded)
+		options.append([buildings * TOWER_BUILDING_IMPORTANCE + danger * TOWER_DANGER_IMPORTANCE
+			+ new_sea * TOWER_NEW_SEA_IMPORTANCE + alignment(outline_of(Geom.cells(Rect2i(c, size)))) * TOWER_ALIGNMENT_IMPORTANCE,
+			c, false])
 	return options
 
 

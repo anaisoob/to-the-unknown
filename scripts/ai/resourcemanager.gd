@@ -319,11 +319,16 @@ func manager_buysell() -> void:
 	var inv: Dictionary = st.inventory
 	var gold := float(sm.ai.player.gold)
 	var wishes := []  # [importance (lower first), res, limit, sell]
+	# the materials of a coastal tower it wants at war come first (CoastalTowerGoal)
+	var tower_materials: Dictionary = sm.production.tower_materials_missing()
 	for res in MANAGED:
 		if not sm.ai.main.world.resources.has(res):
 			continue
 		var need := current_requirement(res)
 		resource_requirements[res] = need
+		if tower_materials.has(res):
+			wishes.append([-1.0, res, maxi(int(tower_materials[res]), roundi(need * BUY_THRESHOLD)), false])
+			continue
 		var max_buy := roundi(need * BUY_THRESHOLD)
 		if 0 < need and need <= LOW_REQUIREMENT_THRESHOLD:
 			max_buy = need

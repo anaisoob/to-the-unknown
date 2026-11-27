@@ -43,6 +43,7 @@ var _danger := {}        # Vector2i cell -> [weight, tick of the last note]
 func _init(owner) -> void:
 	ai = owner
 	ai.sim.combat.sunk.connect(_on_sunk)
+	ai.sim.combat.building_hit.connect(_on_building_hit)
 	ai.sim.add_call(tick, 1)
 
 
@@ -235,6 +236,19 @@ func _notice_attacks(now: int) -> void:
 func _on_sunk(ship: Dictionary) -> void:
 	if str(ship.get("owner", "")) == str(ai.player.id) and _hostile_warship_near(Vector2(sim.ship_cell(ship))):
 		_sunk_under_fire = true
+
+
+## Building.start_repairs: a hit on one of its buildings is danger there (once in 30 s).
+const DANGER_HIT_SECONDS := 30
+func _on_building_hit(b: Dictionary) -> void:
+	if sim.building_owner(b) != str(ai.player.id):
+		return
+	var last = b.get("danger_noted")
+	if last != null and sim.tick - int(last) < DANGER_HIT_SECONDS * TPS:
+		return
+	b.danger_noted = sim.tick
+	var s: Vector2i = sim.size_of(b)
+	note_danger(Vector2((2 * b.origin.x + s.x - 1) / 2, (2 * b.origin.y + s.y - 1) / 2), DANGER_HIT)
 
 
 ## Cannons to keep in stock: those of the warships still wanted, or of one.
