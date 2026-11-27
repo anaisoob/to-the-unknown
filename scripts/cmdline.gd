@@ -763,6 +763,48 @@ func _mission_summary(m: Dictionary) -> String:
 	return "%s island %d at %s" % [m.type, m.island, m.coords]
 
 
+## Two frigates of the first AI player by its warehouse, a frigate of the player (or a
+## pirate ship) 12 tiles away; at war (or peace); every 10 s who has what health and what
+## the AI's warships are doing.
+func navy_test(spec: String) -> void:
+	var parts := spec.split(":")
+	var seconds := int(parts[0])
+	var kind := parts[1] if parts.size() > 1 else "war"
+	var sim = main.sim
+	var ai = main.ais[0]
+	var w = null
+	for x in sim.warehouses():
+		if sim.building_owner(x) == ai.player.id:
+			w = x
+	if w == null:
+		print("navytest: the AI has no warehouse yet")
+		return
+	var mine := []
+	for i in 2:
+		mine.append(sim.add_ship(sea_near(w.origin, 4 + i), {}, -1, {}, "FRIGATE", "", ai.player.id))
+	var other: Dictionary
+	if kind == "pirate":
+		other = sim.combat.add_pirate(sea_near(w.origin, 14))
+	else:
+		other = sim.add_ship(sea_near(w.origin, 14), {}, -1, {}, "FRIGATE")
+	if kind == "war":
+		sim.set_diplomacy(ai.player.id, sim.LOCAL, "enemy")
+	print("navytest %s profile %s ai frigates %s other %s at %s" % [kind, ai.strategy.profile,
+		mine.map(func(s): return [s.id, sim.ship_cell(s)]), other.id, sim.ship_cell(other)])
+	for t in seconds * sim.TICKS_PER_SECOND:
+		sim.step()
+		if t % (10 * sim.TICKS_PER_SECOND) == 0:
+			print("  t=%ds ai %s other %s health %s missions %s" % [t / 16, mine.map(func(s): return "%d:%s hp %d target %s" % [s.id,
+				sim.ship_cell(s), int(s.get("health", 0)), s.get("attack_target", "-")]) if true else [],
+				other.id, int(other.get("health", 0)), ai.combat_manager.missions.map(func(m): return "%s %s combat %s ships %s" % [m.type,
+				m.state, m.combat_phase, m.fleet.ships])])
+		if other.get("removed", false) or not sim.ships.has(other) and not sim.combat.pirates.has(other):
+			print("  t=%ds the other ship sank" % (t / 16))
+			break
+	print("navytest end ai %s missions %s diplomacy %s" % [mine.map(func(s): return int(s.get("health", 0)) if not s.get("removed", false) else -1),
+		ai.combat_manager.missions.size(), sim.enemies.keys()])
+
+
 ## The start: sail to the nearest warehouse spot, build it from the ship, unload.
 func pirate_watch(seconds: int) -> void:
 	var p = main.sim.pirate
@@ -1160,6 +1202,8 @@ func run_cmdline(args: Dictionary) -> void:
 		if args.diplomacy in ["ally", "enemy", "neutral"] and not main.ais.is_empty():
 			main.sim.set_diplomacy(main.ais[0].player.id, main.sim.LOCAL, args.diplomacy)
 		main.ui.diplomacy.toggle()
+	if args.has("navytest"):  # --navytest=SECS[:peace|war|pirate] (with --ai=1 --run=N): AI warships
+		navy_test(args.navytest)
 	if args.has("visitai"):  # --visitai (with --ai=N): a huker of the player at the first AI
 		# player's warehouse, its Trade tab open (buy and sell there)
 		var whs: Array = main.sim.warehouses().filter(func(w): return str(main.sim.building_owner(w)) != main.sim.LOCAL)

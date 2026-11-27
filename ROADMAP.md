@@ -175,11 +175,21 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   behaviour profiles (cautious 0.3, aggressive 0.1, balanced 0.6 from a saved token) and
   the StrategyManager's conditions and diplomatic behaviours (Evil/Good/Neutral parabolas
   over the wealth/power/terrain balance, Aggressive declares war on neutrals) every 8 s.
-- [port] Not yet (navy step): the offensive strategies (SurpriseAttack when sharing an
-  island or by Aggressive with idle warships, ChaseShipsAndAttack against a hostile
-  player), the AI building warships, its ships and towers attacking; attacking
-  buildings with the player's ships (AttackingTool also targets buildings); trade routes
+- [port] DONE 2026-11-27 (navy parts 1-3): NavyPlanner, CannonGoal + cannon foundry,
+  CombatShipGoal (frigates); CombatManager (casual / mission / uncertain combat),
+  fleets, SurpriseAttack and ChaseShipsAndAttack with their condition locks, saved with
+  the fleet ships' voyages. Not yet: AI coastal towers (CoastalTowerGoal), attacking
+  buildings with the player's ships (AttackingTool also targets buildings), trade routes
   to other players' warehouses (routes are between own settlements in the port).
+- [fork] BehaviorRegular.fighting_ships_in_sight returns ("enemy group is too strong")
+  when the power balance is ABOVE 1, i.e. when the AI is the stronger one, so Regular
+  only fights warships it is weaker than; Aggressive (0.2 in the balanced profile) is
+  what attacks. Seen with --navytest=300:war: two AI frigates paused their chase and
+  took fire for ~60 s before Aggressive was drawn. Kept as the fork's.
+- [fork] ChaseShipsAndAttack goes after the hostile player's FIRST ship (often a huker,
+  not the warship that is fighting). The AI's NavyPlanner is not saved (the fork's).
+- [fork] handle_mission_combat calls abort_mission without its message (a TypeError in
+  the fork when a fleet has no idle ship); the port aborts and returns.
 - [fork] The conditions "hostile" (1.1, at war with a player that has ships) and
   "sharing settlement" (1.0) outrank neutral/allied (0.3), but their offensive
   strategies need idle warships: without them nothing happens, and that tick no

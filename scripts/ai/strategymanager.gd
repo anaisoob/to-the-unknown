@@ -6,9 +6,10 @@ extends RefCounted
 ## occurs is handed to a behaviour of the profile, chosen at random by its weight times
 ## its certainty. Diplomatic behaviours (Evil, Good, Neutral) weigh the balance of wealth,
 ## power and terrain and may declare war, make an alliance or go back to neutral;
-## Aggressive declares war on a neutral player. The offensive strategies (SurpriseAttack,
-## ChaseShipsAndAttack of BehaviorRegular) need the navy: not ported yet, they start
-## nothing (they need idle warships, which the port's AI does not build yet).
+## Aggressive declares war on a neutral player, or attacks it by surprise with idle
+## warships. Regular sends idle warships after a hostile player's ships
+## (ChaseShipsAndAttack) or against a player sharing its island (SurpriseAttack); the
+## missions are in combatmanager.gd.
 
 const PROFILES := [["cautious", 0.3], ["aggressive", 0.1], ["balanced", 0.6]]
 # profile -> conditions {name: weight} and the strategies {type: {behaviour: weight}}
@@ -94,9 +95,13 @@ func _fighting(ships: Array) -> Array:
 	return ships.filter(func(s): return ai.sim.combat.is_warship(s))
 
 
-## get_ships_for_mission: idle warships (no fleets in the port yet).
+## get_ships_for_mission: idle warships of no fleet.
 func idle_ships() -> Array:
-	return _fighting(ai.own_ships()).filter(func(s): return ai.ship_states.get(s.id, "") == "idle")
+	var out := []
+	for s in _fighting(ai.own_ships()):
+		if ai.ship_states.get(s.id, "") == "idle" and not ai.combat_manager.in_fleet(s):
+			out.append(s)
+	return out
 
 
 func _settlements_of(id: String) -> Array:
@@ -197,6 +202,8 @@ func tick() -> void:
 		for c in CONDITION_ORDER:
 			if not CONDITIONS[profile].has(c):
 				continue
+			if ai.combat_manager.locks.has(_identifier(c, other)):
+				continue  # being resolved by a mission
 			var outcome = _check(c, other)
 			if outcome == null:
 				continue
@@ -205,7 +212,14 @@ func tick() -> void:
 				best = [score, c, outcome]
 	if best == null:
 		return
-	_request_strategy(best[2].type, best[2].strategy, best[2].player, idle)
+	var mission = _request_strategy(best[2].type, best[2].strategy, best[2].player, idle)
+	if mission != null:
+		ai.combat_manager.start_mission(mission, _identifier(best[1], best[2].player))  # lockable: all
+
+
+## Condition.get_identifier: its class and the player.
+static func _identifier(c: String, other: Dictionary) -> String:
+	return "%s%s" % [c, str(other.id)]
 
 
 ## The conditions: Hostile (at war and it has ships), SharingSettlement (an island in
@@ -233,7 +247,7 @@ func _check(c: String, other: Dictionary):
 
 ## BehaviorManager.request_strategy: the behaviours of that type which have the strategy,
 ## weight times certainty, one at random (get_best_behavior).
-func _request_strategy(type: String, strategy: String, other: Dictionary, idle: Array) -> void:
+func _request_strategy(type: String, strategy: String, other: Dictionary, idle: Array):
 	var options := []
 	for e in STRATEGIES[profile].get(type, []):
 		var b: String = e[0]
@@ -244,14 +258,14 @@ func _request_strategy(type: String, strategy: String, other: Dictionary, idle: 
 	for o in options:
 		sum += o[1]
 	if absf(sum) < 1e-7:
-		return
+		return null
 	var value := rng.randf() * sum
 	var total := 0.0
 	for o in options:
 		if total + o[1] > value:
-			_perform(o[0], strategy, other, idle)
-			return
+			return _perform(o[0], strategy, other, idle)
 		total += o[1]
+	return null
 
 
 static func _has(behaviour: String, strategy: String) -> bool:
@@ -282,19 +296,29 @@ func _certainty(behaviour: String, strategy: String, other: Dictionary, idle: Ar
 	return 1.0
 
 
-func _perform(behaviour: String, strategy: String, other: Dictionary, idle: Array) -> void:
+## The behaviour's strategy; a mission to start, or null.
+func _perform(behaviour: String, strategy: String, other: Dictionary, idle: Array):
 	var me: String = str(ai.player.id)
+	var cm = ai.combat_manager
+	var theirs := _settlements_of(str(other.id))
 	match behaviour:
 		"regular":
-			pass  # SurpriseAttack / ChaseShipsAndAttack: the navy, not ported yet
+			if strategy == "player_shares_island":  # a surprise attack on its first warehouse
+				if theirs.is_empty():
+					return null
+				return cm.surprise_attack(idle, cm.warehouse_point(theirs[0]), 13.0, cm.ship_pos(idle[0]), 0.0, str(other.id))
+			if strategy == "hostile_player":  # chase its first ship
+				return cm.chase(idle, _ships_of(str(other.id))[0])
 		"aggressive":  # neutral_player: a surprise attack, or simply war
-			if _settlements_of(str(other.id)).is_empty() or _settlements_of(me).is_empty():
-				return
-			if idle.is_empty():
-				ai.sim.set_diplomacy(me, str(other.id), "enemy")
-			# with idle warships: SurpriseAttack (the navy, not ported yet)
+			var mine := _settlements_of(me)
+			if theirs.is_empty() or mine.is_empty():
+				return null
+			if not idle.is_empty():
+				return cm.surprise_attack(idle, cm.warehouse_point(theirs[0]), 10.0, cm.warehouse_point(mine[0]), 15.0, str(other.id))
+			ai.sim.set_diplomacy(me, str(other.id), "enemy")
 		_:
 			_handle_diplomacy(behaviour, strategy, other)
+	return null
 
 
 ## BehaviorDiplomatic.handle_diplomacy: the relationship score from the balance, then an

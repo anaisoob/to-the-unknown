@@ -68,6 +68,7 @@ var need_more_ships := false  # request_ship: a mission wants a ship (TradingShi
 var need_feeder_island := false  # FoundFeederIslandGoal asked the founder for one
 var strategy  # strategymanager.gd: the behaviour profile and diplomacy
 var navy_planner  # navyplanner.gd: how many warships it wants
+var combat_manager  # combatmanager.gd: its warships in combat, fleets and their missions
 var need_more_combat_ships := true  # set by the navy planner (CombatShipGoal, CannonGoal)
 const FRIGATE_CANNONS := 7  # goal/combatship.py: cannons in stock before a frigate is ordered
 
@@ -79,6 +80,7 @@ func _init(view, p: Dictionary, seed: int) -> void:
 	rng.seed = seed
 	strategy = preload("res://scripts/ai/strategymanager.gd").new(self, seed * 7919 + 17)
 	navy_planner = preload("res://scripts/ai/navyplanner.gd").new(self)
+	combat_manager = preload("res://scripts/ai/combatmanager.gd").new(self)
 
 
 ## AIPlayer.start: the AI players' ticks spread evenly over the interval.
@@ -149,6 +151,9 @@ func tick() -> void:
 	var ti := Time.get_ticks_usec()
 	international_trade_tick()
 	_measure("international trade", ti)
+	var tc := Time.get_ticks_usec()
+	combat_manager.tick()
+	_measure("combat manager", tc)
 	_measure("tick", t0)
 
 
@@ -981,7 +986,8 @@ func save_state() -> Dictionary:
 		"need_more_combat_ships": need_more_combat_ships,
 		"islands": islands.values().map(func(lm): return lm.save_state()),
 		"settlements": settlement_managers.map(func(sm): return sm.save_state()),
-		"missions": missions.map(_save_mission), "strategy": strategy.save_state()}
+		"missions": missions.map(_save_mission), "strategy": strategy.save_state(),
+		"combat": combat_manager.save_state()}
 
 
 ## A mission and the voyage under way (the ship sails on exactly after loading).
@@ -1070,3 +1076,4 @@ func load_state(d: Dictionary) -> void:
 			m.feeder = true
 		missions.append(m)
 		_resume_mission(m, e.get("voyage"))
+	combat_manager.load_state(d.get("combat", {}))
