@@ -811,18 +811,19 @@ func _sail_international(m: Dictionary) -> void:
 		_trade_done(m)
 
 
-## _get_max_sellable_amount, as the fork's: it counts on the other's stock being ABOVE
-## its buy limit, where the trade post does not buy any more (ROADMAP [fork]).
+## _get_max_sellable_amount: what the other settlement still buys (up to its buy limit),
+## can pay for, and we have. The fork checks the stock the wrong way round (above the
+## limit, where nothing is bought), so its AI never sells; fixed here (user, 2026-11-27).
 func _max_sellable(m: Dictionary, other: Dictionary, available: int) -> int:
 	var buy_list := _trade_list(other, false)
 	var res: String = m.sold
 	if not buy_list.has(res):
 		return 0
-	if int(buy_list[res]) >= int(other.inventory.get(res, 0)):
-		return 0
+	if int(buy_list[res]) <= int(other.inventory.get(res, 0)):
+		return 0  # they aren't buying it any more
 	if available <= 0:
 		return 0
-	return mini(mini(int(other.inventory.get(res, 0)) - int(buy_list[res]),
+	return mini(mini(int(buy_list[res]) - int(other.inventory.get(res, 0)),
 		int(sim.owner_of(other).gold) / _price(res)), available)
 
 
