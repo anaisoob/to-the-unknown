@@ -47,6 +47,7 @@ stays black or still for a few seconds), then the game goes on and you can play.
 | `G` then right clicks with the ship selected | Next to the coast or an island it sails to the nearest reachable tile; far out (more than 10 tiles past the outermost islands) "Your crew refuses to leave this map.", on land "Cannot go here.". |
 | `G -- --nopirate`, right click on the sea with the ship selected | A buoy marks where the ship sails. Click the sea (deselect): it goes; select the ship again while it sails: it is back; when the ship arrives it goes. Also for sail orders on the minimap. |
 | `G -- --shiptest` | The ship sails, builds the warehouse on the coast and unloads. |
+| `G -- --quickstart` | Ship's hold: at the warehouse load goods onto the huker - it takes 120 tons of all goods together (4 kinds at most), not 120 of each. |
 | `G -- --shiptest --trade` | The free trader's ships visit the warehouse (its trade slots are set). |
 | `G -- --shiptest --boat` | A boat builder builds a huker, then a frigate is ordered. |
 | `G -- --shiptest --salt` | Salt ponds on the coast. |
