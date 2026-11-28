@@ -185,6 +185,9 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
 - [fork] At war the AI often has no cannons for its towers: it sells the 12 it starts
   with (no requirement) and its towers wait until it buys or makes two (the tower's
   materials go first on its buy list), and it needs 500 gold, which it seldom has.
+  Changed in the port (user, 2026-11-28): it never sells below 4 cannons (two towers'
+  worth, ResourceManager.cannon_reserve) and does not buy them in peace; gold as the
+  fork's.
 - [fork] BehaviorRegular.fighting_ships_in_sight returns ("enemy group is too strong")
   when the power balance is ABOVE 1, i.e. when the AI is the stronger one, so Regular
   only fights warships it is weaker than; Aggressive (0.2 in the balanced profile) is

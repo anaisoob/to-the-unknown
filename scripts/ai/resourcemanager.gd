@@ -314,6 +314,15 @@ func current_requirement(res: String) -> int:
 	return maxi(reserved + future + usage + _upgrade_needs(res), _default_requirement(res))
 
 
+## Not the fork's (user, 2026-11-28): the fork sells every cannon in peace (no
+## requirement), so at war it had none for its coastal towers. It keeps those of its
+## towers at war (TOWERS_AT_WAR, two cannons each) and does not buy them in peace.
+const CANNON_RESERVE_RES := "40"
+func cannon_reserve() -> int:
+	var production = sm.production
+	return production.TOWERS_AT_WAR * int(production.data("woodentower").costs.get(CANNON_RESERVE_RES, 0))
+
+
 func manager_buysell() -> void:
 	var st: Dictionary = sm.settlement
 	var inv: Dictionary = st.inventory
@@ -333,6 +342,8 @@ func manager_buysell() -> void:
 		if 0 < need and need <= LOW_REQUIREMENT_THRESHOLD:
 			max_buy = need
 		var min_sell := roundi(need * SELL_THRESHOLD)
+		if res == CANNON_RESERVE_RES:  # never sells the cannons of its war towers (port)
+			min_sell = maxi(min_sell, cannon_reserve())
 		var have := int(inv.get(res, 0))
 		if have < max_buy:
 			wishes.append([have / float(need + 1) - log(max_buy + 10.0) / 100.0, res, max_buy, false])
