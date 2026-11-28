@@ -867,8 +867,9 @@ def main():
 
 	# everything is packed now: write the pages (nothing may be added after this)
 	for i, page in enumerate(packer.pages):
-		bbox = page.getbbox() or (0, 0, 1, 1)
-		page = page.crop((0, 0, PAGE, min(PAGE, bbox[3] + 1)))
+		# as high as its images, in steps of 64: an odd height would stretch the mipmaps
+		bottom = max((e[2] + e[4] for e in packer.done.values() if e[0] == i), default=1)
+		page = page.crop((0, 0, PAGE, min(PAGE, (bottom + GAP + 63) // 64 * 64)))
 		page.save(out / f'atlas_{i}.png', optimize=True)
 		(out / f'atlas_{i}.png.import').write_text(IMPORT.format(i=i))
 	for old in out.glob('atlas_*.png*'):
