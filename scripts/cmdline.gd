@@ -1289,6 +1289,8 @@ func run_cmdline(args: Dictionary) -> void:
 		var found: Array = main.objects.filter(func(o): return o.kind == args.select)
 		if args.has("selectai"):  # --selectai: one of another player (its enemy tabs)
 			found = found.filter(func(o): return main.sim.building_owner(o) not in ["", main.sim.LOCAL])
+			if not found.is_empty():  # and the camera on it
+				main.camera.position = main.to_screen(Vector2(found[0].origin))
 		if found.is_empty():
 			print("--select: no ", args.select)
 		else:
