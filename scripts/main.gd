@@ -2308,8 +2308,15 @@ func _draw_range() -> void:
 
 # --- demolish -------------------------------------------------------------------------------
 
+## TearingTool: only what is the local player's (b.owner.is_local_player): buildings of
+## other players and trees or trails outside the own settlement stay.
 func _demolishable(o) -> bool:
-	return o != null and o.kind not in ["warehouse", "fishdeposit"]
+	return o != null and o.kind not in ["warehouse", "fishdeposit"] and _own_tile(o.origin)
+
+
+func _own_tile(p: Vector2i) -> bool:
+	var st = sim.settlement_at(p)
+	return st != null and st.owner == sim.LOCAL
 
 
 func _update_hover() -> void:
@@ -2345,11 +2352,11 @@ func _tear_down(o: Dictionary) -> void:
 ## UH tear tool: buildings, nature and trails go; the warehouse stays. No refund.
 func _demolish(p: Vector2i) -> void:
 	var o = occupied.get(p)
-	if o != null and o.kind == "warehouse":  # TearingTool: the settlement needs it
+	if o != null and o.kind == "warehouse" and _own_tile(o.origin):  # TearingTool: the settlement needs it
 		ui.add_message("WAREHOUSE_NOT_TEARABLE", o.origin)
 	if _demolishable(o):
 		_tear_down(o)
-	elif roads.has(p):
+	elif roads.has(p) and _own_tile(p):
 		roads.erase(p)
 		sim.paths_changed()
 		_fields_changed(p)

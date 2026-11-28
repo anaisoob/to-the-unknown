@@ -34,7 +34,7 @@ func _process(delta: float) -> void:
 	_timer += delta
 	if _timer >= UPDATE_SECONDS or _drawn_for.is_empty():
 		_timer = 0.0
-		var key := [main.view_rot, main.sim.area.size()]
+		var key := [main.view_rot, main.sim.area.size(), main.sim.claimed.size()]  # every player's land
 		if key != _drawn_for:
 			_recalculate()
 			_drawn_for = key

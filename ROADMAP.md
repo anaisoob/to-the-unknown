@@ -110,6 +110,11 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
 - [fork] It overbuilds fishermen on shared fish and storage tents for collector
   coverage (13 vs the fork's 5 on the same map in the port - the port finds fewer good
   fish spots, so its food and coverage differ a little).
+- [fork] Its food comes only from fishermen, potato fields and pastures: it never
+  builds pigsties, cattle runs or a butchery (horizons/ai has no PIGSTY, CATTLE_RUN or
+  BUTCHERY; user noticed 2026-11-28 that its farms always have sheep). Proposal: a
+  second food chain (farm + pigsty/cattle run + butchery, settlers) for Standard and
+  Hard, Easy stays 1:1.
 
 ## AI: what is not ported yet (branch ai-players)
 
