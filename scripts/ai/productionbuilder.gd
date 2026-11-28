@@ -96,7 +96,7 @@ const MOVES8 := [Vector2i(-1, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0,
 
 ## handle_lost_area: the lost tiles leave the plan, and planned fields not wholly in the
 ## production area any more are given up.
-const FIELD_KINDS := ["potatofield", "pasture", "sugarfield", "tobaccofield", "herbary"]
+const FIELD_KINDS := ["potatofield", "pasture", "sugarfield", "tobaccofield", "herbary", "pigsty", "cattlerun"]
 func handle_lost_area(coords_list: Array) -> void:
 	for c in coords_list:
 		if plan.has(c):

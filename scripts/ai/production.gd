@@ -23,6 +23,10 @@ const TOBACCO_PRODUCTS := "32"
 const BOAT_BUILDER_GOAL := ["BoatBuilderGoal", 600, 16, 1]
 const BB_ALIGNMENT_IMPORTANCE := 0.02        # BoatBuilderEvaluator
 const TOOLS_GOAL := ["ToolsGoal", 150, 0, 2]
+# the port's (Standard and Hard): chain.MEAT_SHARE of the food from pigs or cattle through
+# the butchery, so the AI's food is not only fish and potatoes; below textile (520), above
+# bricks (350), from settlers with 20 tents
+const MEAT_GOAL := ["MeatGoal", 400, 20, 2]
 const TOOLS := "6"
 const DUMMY_TOOLS_REQUIREMENT := 0.001
 const CANNON_GOAL := ["CannonGoal", 540, 0, 3]  # alarm_priority 990 (NavyPlanner)
@@ -71,8 +75,10 @@ const FARM_WASTED_SPACE_PENALTY := 0.02
 const FARM_IMMEDIATE_CONNECTION_IMPORTANCE := 0.005
 const FARM_IMMEDIATE_CONNECTION_ROAD := 3
 const FARM_IMMEDIATE_CONNECTION_FREE := 1
-const ADD_FIELD_VALUE := {"potatofield": 1.5, "pasture": 2.5, "sugarfield": 3.5, "tobaccofield": 3.5}  # ModifiedFieldEvaluator
-const REMOVE_UNUSED_FIELD_PENALTY := {"potatofield": 0.0, "pasture": 1.0, "sugarfield": 1.5, "tobaccofield": 1.5}
+const ADD_FIELD_VALUE := {"potatofield": 1.5, "pasture": 2.5, "sugarfield": 3.5, "tobaccofield": 3.5,
+	"pigsty": 2.5, "cattlerun": 2.5}  # ModifiedFieldEvaluator (pigsty, cattle run: the port's, as the pasture)
+const REMOVE_UNUSED_FIELD_PENALTY := {"potatofield": 0.0, "pasture": 1.0, "sugarfield": 1.5, "tobaccofield": 1.5,
+	"pigsty": 1.0, "cattlerun": 1.0}
 const WV_ALIGNMENT_IMPORTANCE := 0.02        # WeaverEvaluator
 const WV_FARM_DISTANCE_IMPORTANCE := 0.3
 const WV_DISTANCE_PENALTY := 2
@@ -317,7 +323,10 @@ const FEEDER_GOALS := [BOARDS_GOAL, SIGNAL_FIRE_GOAL, COASTAL_TOWER_GOAL, ENLARG
 
 func add_goals(goals: Array, tents: int) -> void:
 	_problems = []
-	for g in (FEEDER_GOALS if sm.land_manager.feeder_island else GOALS):
+	var list: Array = FEEDER_GOALS if sm.land_manager.feeder_island else GOALS
+	if chains.meat() and not sm.land_manager.feeder_island:
+		list = list + [MEAT_GOAL]
+	for g in list:
 		if int(sm.ai.player.settler_level) < int(g[3]) or int(g[2]) > tents:
 			continue
 		var t0 := Time.get_ticks_usec()
@@ -336,6 +345,9 @@ func add_goals(goals: Array, tents: int) -> void:
 				active = _chain_goal_update(BOARDS)
 			"FoodGoal":
 				active = _chain_goal_update(FOOD)
+			"MeatGoal":  # not before it can pay the butchery (else pigsties wait for it)
+				active = chains.meat_level() + 1e-7 <= _meat_target() \
+					and (not own_buildings("butchery").is_empty() or sm.have_resources("butchery"))
 			"TextileGoal":
 				active = _chain_goal_update(TEXTILE)
 			"GetTogetherGoal":  # can_be_activated: also bricks are made
@@ -384,6 +396,8 @@ func execute(name: String) -> String:
 			return _chain_result(chains.build(BOARDS, requirement(BOARDS) * PRODUCTION_LEVEL_MULTIPLIER))
 		"FoodGoal":
 			return _chain_result(chains.build(FOOD, requirement(FOOD) * PRODUCTION_LEVEL_MULTIPLIER))
+		"MeatGoal":
+			return _chain_result(chains.build_meat(_meat_target()))
 		"TextileGoal":
 			return _chain_result(chains.build(TEXTILE, requirement(TEXTILE) * PRODUCTION_LEVEL_MULTIPLIER))
 		"GetTogetherGoal":
@@ -427,6 +441,10 @@ func execute(name: String) -> String:
 		"StorageSpaceGoal":
 			return _extra_storage(_storage_problems)
 	return "skip"
+
+
+func _meat_target() -> float:
+	return requirement(FOOD) * PRODUCTION_LEVEL_MULTIPLIER * chains.MEAT_SHARE
 
 
 # --- the bricks chain: brickyard <- clay pit <- clay deposit ------------------------------
@@ -755,6 +773,8 @@ func build_kind(kind: String, res: String) -> String:
 			return build_best("weaver", func(): return _weaver_options())
 		"distillery":
 			return build_best("distillery", func(): return _distillery_options())
+		"butchery":  # the port's meat chain (chain.MEAT_KINDS)
+			return build_best("butchery", func(): return _butchery_options())
 		"tobacconist":
 			return build_best("tobacconist", func(): return _tobacconist_options())
 		"mine":
@@ -777,7 +797,7 @@ func build_kind(kind: String, res: String) -> String:
 			return sm.village_builder.build_village_building("tavern")
 		"farm":
 			return build_farm(FIELD_FOR.get(res, ""))
-		"potatofield", "pasture", "sugarfield", "tobaccofield":
+		"potatofield", "pasture", "sugarfield", "tobaccofield", "pigsty", "cattlerun":
 			return build_field(kind)
 	return "impossible"
 
@@ -1125,7 +1145,8 @@ func _signal_fire_options() -> Array:
 
 # --- farms and fields (building/farm.py, building/field.py) ------------------------------
 
-const FIELD_FOR := {"5": "potatofield", "10": "pasture", "18": "sugarfield", "31": "tobaccofield"}  # AbstractFarm.get_purpose
+const FIELD_FOR := {"5": "potatofield", "10": "pasture", "18": "sugarfield", "31": "tobaccofield",
+	"36": "pigsty", "35": "cattlerun"}  # AbstractFarm.get_purpose
 const FIELD_POS := [Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2), Vector2i(1, 0), Vector2i(1, 1),
 	Vector2i(1, 2), Vector2i(2, 0), Vector2i(2, 1), Vector2i(2, 2)]
 const FIELD_OFFSETS := [Vector2i(-3, -3), Vector2i(-3, 0), Vector2i(-3, 3), Vector2i(0, -3), Vector2i(0, 3),
@@ -1304,7 +1325,7 @@ func build_farm(field_kind: String) -> String:
 	return "impossible"
 
 
-const FIELDS_KINDS := ["potatofield", "pasture", "sugarfield", "tobaccofield"]
+const FIELDS_KINDS := ["potatofield", "pasture", "sugarfield", "tobaccofield", "pigsty", "cattlerun"]
 
 
 func _positive_alignment() -> Dictionary:
@@ -1451,6 +1472,12 @@ func _distillery_options() -> Array:
 			DS_ALIGNMENT_IMPORTANCE)
 
 
+## The butchery (the port's): as the distillery, by the farms with a pigsty or cattle run.
+func _butchery_options() -> Array:
+	return _farm_goods_options("butchery", ["pigsty", "cattlerun"], DS_FARM_DISTANCE_IMPORTANCE, DS_DISTANCE_PENALTY,
+			DS_ALIGNMENT_IMPORTANCE)
+
+
 ## TobacconistEvaluator: as the weaver, by the farms with tobacco fields.
 func _tobacconist_options() -> Array:
 	return _farm_goods_options("tobacconist", "tobaccofield", TC_FARM_DISTANCE_IMPORTANCE, TC_DISTANCE_PENALTY,
@@ -1467,7 +1494,7 @@ func _salt_ponds_options() -> Array:
 
 ## A building that works up a farm's goods: near a collector (required) and a farm with
 ## fields of that kind in the farm's reach.
-func _farm_goods_options(kind: String, field_kind: String, farm_importance: float, penalty: float,
+func _farm_goods_options(kind: String, field_kind, farm_importance: float, penalty: float,
 		alignment_importance: float) -> Array:
 	var options := []
 	var radius := float(data(kind).radius)
@@ -1488,11 +1515,12 @@ func _farm_goods_options(kind: String, field_kind: String, farm_importance: floa
 	return options
 
 
-func _farm_has(f: Dictionary, field_kind: String) -> bool:
+func _farm_has(f: Dictionary, field_kind) -> bool:  # a kind or a list of kinds
 	var r := int(data("farm").radius)
-	for p in own_buildings(field_kind):
-		if sm.ai.sim.rects_distance2(f, p) <= r * r:
-			return true
+	for k in (field_kind if field_kind is Array else [field_kind]):
+		for p in own_buildings(k):
+			if sm.ai.sim.rects_distance2(f, p) <= r * r:
+				return true
 	return false
 
 

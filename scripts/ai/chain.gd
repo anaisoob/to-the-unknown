@@ -15,7 +15,14 @@ const KNOWN := ["lumberjack", "tree", "fisherman", "fishdeposit", "claypit", "cl
 const NOT_DIRECTLY_BUILDABLE := ["farm", "tree", "fishdeposit", "claydeposit", "mountain", "stonedeposit"]
 # their capacity does not limit the chain (ignore_production)
 const IGNORE_PRODUCTION := ["tree", "fishdeposit", "claydeposit", "mountain", "stonedeposit"]
-const FIELDS := {"potatofield": "15", "pasture": "2", "sugarfield": "17", "tobaccofield": "30"}  # field kind -> its good
+const FIELDS := {"potatofield": "15", "pasture": "2", "sugarfield": "17", "tobaccofield": "30",
+	"pigsty": "34", "cattlerun": "33"}  # field kind -> its good
+# the port's own (Standard and Hard, not the fork's AI): food from pigs and cattle through
+# the butchery (farm + pigsty / cattle run + butchery, settlers), so not only fish and
+# potatoes: production.gd MeatGoal wants MEAT_SHARE of the food from the butchery
+const MEAT_KINDS := ["butchery", "pigsty", "cattlerun"]
+const MEAT_SHARE := 0.25
+const FOOD := "5"
 # coverage goods (ProductionChainSubtreeChoice.coverage_resources) and the village buildings
 # that make them: built where the village plan has a spot for them, even if the goods suffice
 const COVERAGE_RESOURCES := ["27"]
@@ -28,6 +35,7 @@ const TPS := 16
 
 var production  # production.gd of the settlement
 var _chains := {}
+var _known = null  # KNOWN, with MEAT_KINDS above Easy
 
 
 func _init(p) -> void:
@@ -40,6 +48,16 @@ func world() -> Dictionary:
 
 func tier_of(kind: String) -> int:
 	return int(world().buildings[kind].get("tier", 0))
+
+
+func known() -> Array:
+	if _known == null:
+		_known = KNOWN + (MEAT_KINDS if meat() else [])
+	return _known
+
+
+func meat() -> bool:
+	return production.sm.ai.difficulty.level != "easy"
 
 
 ## The tree for a good (made once).
@@ -65,7 +83,7 @@ func _get_chain(res: String, ratio: float, depth: int):
 	if depth > 8:
 		return null
 	var options := []
-	for kind in KNOWN:
+	for kind in known():
 		for line in world().buildings[kind].get("productions", []):
 			if not line.produces.has(res):
 				continue
@@ -130,7 +148,10 @@ func reserve(res: String, amount: float, may_import: bool) -> float:
 
 func choice_reserve(ch: Dictionary, amount: float, may_import: bool) -> float:
 	var total := 0.0
-	for o in ch.options.filter(available):
+	var opts: Array = ch.options.filter(available)
+	if ch.res == FOOD and meat():  # the meat first: what the butcheries make is reserved for them
+		opts = opts.filter(func(o): return o.kind == "butchery") + opts.filter(func(o): return o.kind != "butchery")
+	for o in opts:
 		total += subtree_reserve(o, maxf(0.0, amount - total), may_import)
 	if may_import:
 		var required := maxf(0.0, amount - total)
@@ -293,6 +314,40 @@ func choice_build(ch: Dictionary, amount: float) -> String:
 			costs.append([float(c), i, opts[i]])
 	if costs.is_empty():
 		return "impossible"
+	costs.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+	var food_fix: bool = ch.res == FOOD and meat()
+	for e in costs:
+		# the fork builds each way for the whole amount (its TODO: "should not include the
+		# part provided by the other options"); Standard and Hard's food only for the shortfall
+		var r := subtree_build(e[2], amount - current + subtree_final(e[2]) if food_fix else amount)
+		if r != "impossible":
+			return r
+	return "impossible"
+
+
+## MeatGoal (the port's): the food the butcheries' chains make.
+func meat_level() -> float:
+	var total := 0.0
+	var ch = chain(FOOD)
+	if ch != null:
+		for o in ch.options:
+			if o.kind == "butchery":
+				total += subtree_final(o)
+	return total
+
+
+## MeatGoal: build towards amount of food from the butcheries, the cheapest way (pigs or
+## cattle) first.
+func build_meat(amount: float) -> String:
+	var ch = chain(FOOD)
+	if ch == null:
+		return "impossible"
+	var costs := []
+	var opts: Array = ch.options.filter(func(o): return o.kind == "butchery" and available(o))
+	for i in opts.size():
+		var c = subtree_cost(opts[i], amount)
+		if c != null:
+			costs.append([float(c), i, opts[i]])
 	costs.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
 	for e in costs:
 		var r := subtree_build(e[2], amount)
