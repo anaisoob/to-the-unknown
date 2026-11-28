@@ -287,6 +287,17 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
 
 ## Drawing
 
+- [port] Graphics memory (2026-11-28, 50 atlas pages): 2.86 GB as raw pixels, about 3.8 GB
+  with mipmaps (a headless run held 3.8 GB). The largest: pasture 452 MB, ground tiles
+  414, cattle run 342, pigsty 184, main square 152, mine 107. Decision of the user: leave
+  it, most computers have enough memory. An integrated graphics chip takes it from the
+  RAM; a graphics card keeps it in its own memory: 6 GB or more should do, 2-4 GB cards
+  may stutter (NOT measured). Look at it again before a public release or if the atlas
+  grows a lot. First idea: BC7 (Godot "VRAM compressed", high quality; about a quarter of
+  the memory, all frames kept; compare the picture before and after). Then: fewer frames
+  or trimmed edges of the animated pastures. Not measured yet: the same game on the
+  integrated chip and on the graphics card of one laptop (TRY: with and without prime-run).
+
 - [port] Done 2026-11-22: the sea and the surf are drawn once; sea.gdshader and
   waves.gdshader show the frame of the moment from TIME (the CPU does nothing for the
   water's animation). Other animated ground tiles, if a map has any, still redraw.
@@ -419,6 +430,12 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   settlement has only one kind of food (only fish or only game), so players need several
   food chains (fish, potatoes, pigs/cattle via the butchery). Later, after the AI's
   pigsty/cattle chain.
+  Proposal (not decided): count different sources, not all of them - pioneers 1 (fish or
+  game), settlers 2 (+ potatoes), citizens 3 (+ butchery, pigs OR cattle); a source counts
+  if made or imported in the last minutes; houses do not fall back; the house shows what
+  is missing. Food is one good now, so its source must be remembered; the butchery needs
+  settlers, so it cannot be a condition for them; Easy's AI builds no meat and would stop
+  at settlers: an option of a new game, once the AI's meat is proven.
 - The "new world" voice (2026-11-22): it now comes once the loading screen is gone. The
   user liked it a little earlier too (a few hundred ms before the map shows, as before
   the warm-up second made the loading longer), just not too early; decide some day
