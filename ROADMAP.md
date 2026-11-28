@@ -113,13 +113,13 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
 - [fork] Its food comes only from fishermen, potato fields and pastures: it never
   builds pigsties, cattle runs or a butchery (horizons/ai has no PIGSTY, CATTLE_RUN or
   BUTCHERY; user noticed 2026-11-28 that its farms always have sheep). DONE for Standard
-  and Hard (Easy stays 1:1): MeatGoal (production.gd, priority 400, settlers, 20 tents)
-  wants chain.MEAT_SHARE 25% of the food from farm + pigsty/cattle run + butchery, only
-  once it can pay the butchery; the butcheries' food is reserved first. Also their food
-  goal builds each way only for the shortfall (the fork's TODO in
-  ProductionChainSubtreeChoice.build). Cost: seed-6 Hard 90 min 2 cattle runs, 2
-  butcheries, its second village still empty (75 people without); dev map 60 min
-  unchanged (the goal not reached yet).
+  and Hard (Easy stays 1:1), only for a rich AI: MeatGoal (production.gd, priority 400,
+  settlers, 20 tents, gold >= MEAT_GOLD, balance >= MEAT_BALANCE, the butchery payable, no
+  butchery idle) wants up to 25% of the food from farm + pigsty/cattle run + butchery and
+  never holds other goals up. The first version (01aaa53: also for a poor AI, and food
+  built only for the shortfall) cost seed-6 half its people in 2 h (515 -> 272).
+  Open: the butcheries often stand still - the storage is full of fish and potatoes, some
+  get no cattle (food is one good); random 23 had 3 pigsties and no working butchery yet.
 
 ## AI: what is not ported yet (branch ai-players)
 

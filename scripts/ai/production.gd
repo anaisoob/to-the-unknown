@@ -346,8 +346,9 @@ func add_goals(goals: Array, tents: int) -> void:
 			"FoodGoal":
 				active = _chain_goal_update(FOOD)
 			"MeatGoal":  # not before it can pay the butchery (else pigsties wait for it)
-				active = chains.meat_level() + 1e-7 <= _meat_target() \
-					and (not own_buildings("butchery").is_empty() or sm.have_resources("butchery"))
+				active = int(sm.ai.player.gold) >= MEAT_GOLD and sm.ai.difficulty.ai_balance() >= MEAT_BALANCE \
+					and chains.meat_level() + 1e-7 <= _meat_target() and sm.have_resources("butchery") \
+					and _butcheries_busy()
 			"TextileGoal":
 				active = _chain_goal_update(TEXTILE)
 			"GetTogetherGoal":  # can_be_activated: also bricks are made
@@ -397,7 +398,8 @@ func execute(name: String) -> String:
 		"FoodGoal":
 			return _chain_result(chains.build(FOOD, requirement(FOOD) * PRODUCTION_LEVEL_MULTIPLIER))
 		"MeatGoal":
-			return _chain_result(chains.build_meat(_meat_target()))
+			var r: String = _chain_result(chains.build_meat(_meat_target()))
+			return "skip" if r == "need_resources" else r  # never holds the other goals up
 		"TextileGoal":
 			return _chain_result(chains.build(TEXTILE, requirement(TEXTILE) * PRODUCTION_LEVEL_MULTIPLIER))
 		"GetTogetherGoal":
@@ -441,6 +443,18 @@ func execute(name: String) -> String:
 		"StorageSpaceGoal":
 			return _extra_storage(_storage_problems)
 	return "skip"
+
+
+const MEAT_GOLD := 5000    # only a rich AI: it costs gold and is not needed to live
+const MEAT_BALANCE := 100
+
+
+## No more butcheries or pens while one gets no animals or its food is not fetched.
+func _butcheries_busy() -> bool:
+	for b in own_buildings("butchery"):
+		if sm.ai.sim.status_of(b) in ["full", "low_productivity"]:
+			return false
+	return true
 
 
 func _meat_target() -> float:
