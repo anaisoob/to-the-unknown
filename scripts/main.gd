@@ -1082,6 +1082,7 @@ func _on_player_level(_level: int) -> void:
 ## in the settlements of the player who reached the tier take its look (also the AI's:
 ## before, only the local player's tier changed looks, and of everybody's buildings).
 func update_looks(owner: String, level: int) -> void:
+	redraw_fields()  # the owner's trails too (_road_level)
 	for o in objects:
 		var d: Dictionary = world.buildings.get(o.kind, {})
 		if d.is_empty() or d.settler or not d.has("level_weights") or not o.has("lines"):
@@ -1198,13 +1199,25 @@ func _draw_road_band(band: int, n: Node2D) -> void:
 	var cells: Array = roads.keys().filter(func(p): return _field_band(p) == band)
 	cells.sort_custom(func(a, b): return depth(a) < depth(b))
 	for p in cells:
-		draw_image(n, _road_image(roads[p]), to_screen(Vector2(p)))
+		draw_image(n, _road_image(roads[p], _road_level(p)), to_screen(Vector2(p)))
 
 
 ## Roads take the look of the player's tier (Road is a building: Settlement.level_upgrade).
-func _road_image(action: String) -> Array:
+func _road_image(action: String, level := -1) -> Array:
 	var levels: Array = world.road_levels
-	return levels[mini(sim.settler_level, levels.size() - 1)][action][str(image_rotation(45))]
+	if level < 0:  # the local player's trail being planned
+		level = sim.settler_level
+	return levels[mini(level, levels.size() - 1)][action][str(image_rotation(45))]
+
+
+## The tier of the player whose settlement the trail lies in (an AI's trails take the AI's
+## tier, not the local player's); a trail outside every settlement keeps the local one.
+func _road_level(p: Vector2i) -> int:
+	var st = sim.settlement_at(p)
+	if st == null:
+		return sim.settler_level
+	var owner = sim.player_by_id(str(st.owner))
+	return int(owner.settler_level) if owner != null else sim.settler_level
 
 
 ## UH tile_orientation.get_tile_alignment_action.
