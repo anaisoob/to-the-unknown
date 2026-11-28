@@ -498,10 +498,26 @@ func note_gold(owner: Dictionary, what: String, amount: int) -> void:
 	gold_flow[id][what] = int(gold_flow[id].get(what, 0)) + amount
 
 
+## Building.running_costs: cost_inactive while every line is paused, and for a boat
+## builder without an order or with a paused one (Producer.is_active).
+func running_cost(b: Dictionary) -> int:
+	var d := data(b)
+	var cost := int(d.running_cost)
+	if cost == 0:
+		return 0
+	var active := true
+	if not d.get("ship_lines", []).is_empty():
+		var job = b.get("ship_job")
+		active = job != null and not job.get("paused", false)
+	elif not b.get("lines", []).is_empty():
+		active = b.lines.any(func(p): return not p.get("paused", false))
+	return cost if active else int(d.get("cost_inactive", cost))
+
+
 ## Every building's running costs from its owner (outside a settlement: the local player).
 func _pay_running_costs() -> void:
 	for b in buildings:
-		var cost := int(data(b).running_cost)
+		var cost := running_cost(b)
 		if cost != 0:
 			var payer := owner_of(settlement_of(b))
 			# the player's gold is a PositiveStorage: what he cannot pay is not taken

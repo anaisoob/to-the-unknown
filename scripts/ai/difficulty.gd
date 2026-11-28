@@ -173,7 +173,7 @@ func ai_balance() -> int:
 	var id := str(ai.player.id)
 	for building in ai.sim.buildings:
 		if ai.sim.building_owner(building) == id:
-			b += int(building.get("last_tax", 0)) - int(ai.sim.data(building).running_cost)
+			b += int(building.get("last_tax", 0)) - ai.sim.running_cost(building)
 	return b
 
 

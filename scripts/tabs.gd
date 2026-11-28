@@ -285,7 +285,7 @@ func _running_costs_row(o: Dictionary, box: Control, utilization := true) -> voi
 	row.add_theme_constant_override("separation", 4)
 	row.add_child(icon("icons/resources/running_costs.png", "Running costs"))
 	var cost := Label.new()
-	cost.text = str(int(main.sim.data(o).running_cost))
+	refreshers.append(func(): cost.text = str(main.sim.running_cost(o)))
 	cost.tooltip_text = "Running costs"
 	cost.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(cost)
@@ -531,7 +531,7 @@ func _account(o: Dictionary, box: Control) -> void:
 	var costs := func():
 		var t := 0
 		for b in _st_buildings():
-			t += int(main.sim.data(b).running_cost)
+			t += main.sim.running_cost(b)
 		return t
 	value_row("images/resbar_stats/income.png", "Taxes", taxes, box)
 	value_row("images/resbar_stats/sell.png", "Sale", func(): return _st_trade()[0], box)
@@ -1399,7 +1399,7 @@ func _boatbuilder(o: Dictionary, box: Control) -> void:
 	top.add_child(name)
 	top.add_child(icon("icons/resources/running_costs.png", "Running costs"))
 	var cost := Label.new()
-	cost.text = str(int(main.sim.data(o).running_cost))
+	refreshers.append(func(): cost.text = str(main.sim.running_cost(o)))
 	top.add_child(cost)
 	box.add_child(top)
 	var inactive := Label.new()  # container_inactive

@@ -192,7 +192,7 @@ def building_data(data, res, units, kinds=None):
 	comp = components(data)
 	out = {
 		'id': data['id'], 'size': [data['size_x'], data['size_y']], 'radius': data['radius'],
-		'running_cost': data['cost'], 'costs': ids(data['buildingcosts'], res, 'RES.'),
+		'running_cost': data['cost'], 'cost_inactive': data['cost_inactive'], 'costs': ids(data['buildingcosts'], res, 'RES.'),
 		'storage': 'settlement' if 'SettlementStorage' in comp.get('StorageComponent', {}) else
 		           ids(comp.get('StorageComponent', {}).get('SlotsStorage', {}).get('slot_sizes'), res, 'RES.'),
 		'collectors': {units[k.removeprefix('UNITS.')]: n

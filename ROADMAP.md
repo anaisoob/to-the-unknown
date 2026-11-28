@@ -131,11 +131,13 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   without a fire station / doctor in reach (handle_disaster); land of buildings that are
   gone is free in the plans again; _manage_cannon_foundry (2 h games held 122-210 cannons,
   now 9-12). All levels, as in the fork: Easy changes too.
-- [port] Missing (found 2026-11-28): a paused building pays its full running cost; in the fork
-  ToggleActive switches it to cost_inactive (smeltery 50 -> 15, butchery 15 -> 5, distillery
-  and toolmaker 10 -> 0). cost_inactive is not converted, sim._pay_running_costs and the
-  tabs use running_cost. Concerns the player too, and the AI most (manage_production pauses
-  a lot). Not changed yet.
+- [port] DONE 2026-11-28: a building whose lines are all paused, and a boat builder without an
+  order, pay cost_inactive (sim.running_cost), as in the fork; before, the full cost. People
+  120 min before -> after: hard s6 584 -> 553, dev 716 -> 722, random 11 560 -> 602, random
+  23 702 -> 694, easy s6 264 -> 272; more gold on most.
+- [fork] The pavilion becomes the clinker church from the settlers on (user's wish
+  2026-11-28, 70751ce56 on hd-buildings); citizens have no church of their own, the name
+  stays "Pavilion". The wooden tower has one kind and one look (no other art).
 - [fork] It never tears a building only because it is not needed any more. DONE for Standard
   and Hard (cleanup.gd): broke, a workshop without output for 10 min, not the last of its
   kind, the rest makes what the people need, one per 5 min. Never needed in seven 2 h

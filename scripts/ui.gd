@@ -518,8 +518,8 @@ func show_info() -> void:
 				lines.append(res_line(r, int(o.inv.get(r, 0)), int(d.storage[r])))
 	if producer:
 		lines.append("Productivity: %d%%" % roundi(main.sim.utilization(o) * 100))
-	if int(d.running_cost) > 0:
-		lines.append("Running costs: %d gold" % int(d.running_cost))
+	if main.sim.running_cost(o) > 0:
+		lines.append("Running costs: %d gold" % main.sim.running_cost(o))
 	info_label.text = "\n".join(lines)
 	fit_info_panel.call_deferred()
 

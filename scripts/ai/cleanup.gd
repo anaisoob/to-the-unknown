@@ -36,9 +36,9 @@ func tick() -> void:
 					continue
 				var id := int(b.id)
 				idle[id] = int(idle_since.get(id, now))
-				if not may or own.size() < 2 or now - int(idle[id]) < IDLE or not spare(sm, b):
+				if not may or own.size() < 2 or ai.sim.running_cost(b) == 0 or now - int(idle[id]) < IDLE or not spare(sm, b):
 					continue
-				var e := [int(ai.sim.data(b).running_cost), now - int(idle[id]), id, b]
+				var e := [ai.sim.running_cost(b), now - int(idle[id]), id, b]
 				if best == null or e[0] > best[0] or (e[0] == best[0] and (e[1] > best[1] or (e[1] == best[1] and id > best[2]))):
 					best = e
 	idle_since = idle

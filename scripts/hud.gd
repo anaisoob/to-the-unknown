@@ -288,7 +288,7 @@ func balance() -> int:
 	var b := 0
 	for building in main.sim.buildings:  # the local player's (he pays for those outside too)
 		if main.sim.building_owner(building) in [main.sim.LOCAL, ""]:
-			b += int(building.get("last_tax", 0)) - int(main.sim.data(building).running_cost)
+			b += int(building.get("last_tax", 0)) - main.sim.running_cost(building)
 	for st in main.sim.settlements:  # + sell income - buy expenses of his trade posts
 		if st.owner != main.sim.LOCAL:
 			continue

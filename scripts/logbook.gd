@@ -409,7 +409,7 @@ func _taxes_costs(st: Dictionary) -> Array:
 	for b in main.sim.buildings:
 		if is_same(main.sim.settlement_of(b), st):
 			taxes += int(b.get("last_tax", 0))
-			costs += int(main.sim.data(b).running_cost)
+			costs += main.sim.running_cost(b)
 	return [taxes, costs]
 
 
@@ -494,7 +494,7 @@ func player_stats(owner := "player") -> Dictionary:
 				continue
 			buildings[b.kind] = int(buildings.get(b.kind, 0)) + 1
 			taxes += int(b.get("last_tax", 0))
-			costs += int(sim.data(b).running_cost)
+			costs += sim.running_cost(b)
 			if sim.data(b).settler:
 				settlers[b.level] = int(settlers.get(b.level, 0)) + int(b.inhabitants)
 				settler_houses[b.level] = int(settler_houses.get(b.level, 0)) + 1
