@@ -189,6 +189,17 @@ func legal_for_production(rect_cells: Array) -> bool:
 	return true
 
 
+## handle_lost_area: the village, production and road areas without the lost tiles.
+func handle_lost_area(coords_list: Array) -> void:
+	for c in coords_list:
+		if village.has(c):
+			village.erase(c)
+		elif production.has(c):
+			production.erase(c)
+		roads.erase(c)
+	_coast_cache = null
+
+
 func add_to_production(c: Vector2i) -> void:
 	production[c] = true
 	village.erase(c)

@@ -73,6 +73,14 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
 
 ## AI: what is not ported yet (branch ai-players)
 
+- [port] Done 2026-11-28: other players taking land the AI planned with
+  (SettlementRangeChanged -> AIPlayer.handle_enemy_expansions): the settlement's land
+  manager, village builder (sections whose main square is lost, impossible buildings)
+  and production builder (lost tiles, fields) give it up; a foundation mission to an
+  island another player settled is cancelled and another island chosen. Before, the AI
+  kept its plan and could extend towards land it could never get with storage tents.
+  With --ai=2 on the development map the second AI now founds its settlement.
+
 - [port] Done 2026-11-25: GetTogetherGoal (sugar cane fields, farm, distillery, tavern;
   the tavern as a coverage building of the chain), FireStationGoal, DoctorGoal (on the
   village plan's spots); SaltGoal (salt ponds on the coast, valued by alignment),

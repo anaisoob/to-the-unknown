@@ -67,6 +67,17 @@ func _init(owner_ai, lm, create := true) -> void:
 		_set_taxes_and_permissions(INITIAL_TAXES, INITIAL_UPGRADES)
 
 
+## handle_lost_area: another player took tiles it planned with: the lost area leaves the
+## village, production and road areas; village sections whose main square is no longer
+## possible go, as do the planned buildings and fields that are no longer possible (the
+## village's unused space goes to production).
+func handle_lost_area(coords_list: Array) -> void:
+	land_manager.handle_lost_area(coords_list)
+	village_builder.handle_lost_area(coords_list)
+	production_builder.handle_lost_area(coords_list)
+	production_builder.handle_new_area()
+
+
 func warehouse():
 	return ai._warehouse_of(settlement)
 

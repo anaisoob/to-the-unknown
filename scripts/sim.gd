@@ -15,6 +15,7 @@ signal trader_added(ship: Dictionary)
 signal message(id: String, point: Vector2i, values: Dictionary)
 signal custom_message(text: String, point: Vector2i)  # MessageWidget.add_custom
 signal diplomacy_changed(old_state: String, new_state: String, a: String, b: String)
+signal settlement_range_changed(st: Dictionary, cells: Array)  # SettlementRangeChanged: tiles it got
 signal player_level_changed(level: int)
 signal unit_working(u: Dictionary)   # a collector begins working (its sound)
 signal resource_produced(b: Dictionary, produced: Dictionary)  # ResourceProduced
@@ -350,6 +351,7 @@ func rects_distance2(a: Dictionary, b: Dictionary) -> int:
 ## the settlements claim in founding order). Each expanding building belongs to the
 ## settlement it was built in (b.st_id).
 func _update_area() -> void:
+	var before := claimed.duplicate()
 	area.clear()
 	claimed.clear()
 	for st in settlements:
@@ -358,6 +360,18 @@ func _update_area() -> void:
 	for st in settlements:
 		_claim(st)
 	inventory_changed.emit()
+	# SettlementRangeChanged: the tiles each settlement got (in founding order, tiles in
+	# the order it claimed them)
+	var got := {}
+	for p in claimed:
+		if not before.has(p) or not is_same(before[p], claimed[p]):
+			var id := int(claimed[p].id)
+			if not got.has(id):
+				got[id] = []
+			got[id].append(p)
+	for st in settlements:
+		if got.has(int(st.id)):
+			settlement_range_changed.emit(st, got[int(st.id)])
 
 
 func _claim(st: Dictionary) -> void:

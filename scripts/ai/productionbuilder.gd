@@ -94,6 +94,39 @@ const MOVES8 := [Vector2i(-1, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0,
 	Vector2i(1, -1), Vector2i(1, 0), Vector2i(1, 1)]
 
 
+## handle_lost_area: the lost tiles leave the plan, and planned fields not wholly in the
+## production area any more are given up.
+const FIELD_KINDS := ["potatofield", "pasture", "sugarfield", "tobaccofield", "herbary"]
+func handle_lost_area(coords_list: Array) -> void:
+	for c in coords_list:
+		if plan.has(c):
+			plan[c] = "none"
+	var fs: Array = sm.ai.main.world.buildings.potatofield.size
+	var removed := []
+	for c in plan:
+		if plan[c] in FIELD_KINDS:
+			for dx in int(fs[0]):
+				for dy in int(fs[1]):
+					if not sm.land_manager.production.has(c + Vector2i(dx, dy)) and not removed.has(c):
+						removed.append(c)
+	for c in removed:
+		for dx in int(fs[0]):
+			for dy in int(fs[1]):
+				if plan.has(c + Vector2i(dx, dy)):
+					plan[c + Vector2i(dx, dy)] = "none"
+	for c in coords_list:  # AreaBuilder.handle_lost_area
+		plan.erase(c)
+	version += 1
+
+
+## handle_new_area: production land not in the plan yet (given up by the village) joins it.
+func handle_new_area() -> void:
+	for c in sm.land_manager.production:
+		if not plan.has(c):
+			plan[c] = "none"
+	version += 1
+
+
 ## Free for a new building: nothing planned there, or the coast.
 func is_free(c: Vector2i) -> bool:
 	return plan.get(c, "") == "none" or (plan.has(c) and sm.land_manager.coast_cells().has(c))

@@ -506,6 +506,51 @@ func _create_special_village_building_assignments() -> void:
 			assigned[o[1]].append(o[2])
 
 
+## handle_lost_area: sections whose main square is no longer wholly village land go (their
+## roads too, unless built), other planned buildings no longer wholly village land go;
+## then the tent queue, the unused space and the service assignments are made again.
+func handle_lost_area(coords_list: Array) -> void:
+	var lm = sm.land_manager
+	var removed_sections := {}
+	for c in plan:
+		if plan[c][0] != "main_square":
+			continue
+		for t in Geom.cells(_position(c, "main_square")):
+			if not lm.village.has(t):
+				removed_sections[int(plan[c][1])] = true  # owned by another player now
+				break
+	var removed := []
+	for c in plan:
+		var purpose: String = plan[c][0]
+		if purpose in ["reserved", "none"]:
+			continue
+		var position := Rect2i(c, Vector2i.ONE) if purpose == "road" else _position(c, purpose)
+		if removed_sections.has(int(plan[c][1])):
+			if purpose == "road":
+				if not main().roads.has(c):
+					removed.append(c)
+				continue  # existing roads stay
+			removed.append_array(Geom.cells(position))
+		else:
+			if purpose == "road":
+				if not lm.village.has(c):
+					removed.append(c)
+				continue
+			var possible := true
+			for t in Geom.cells(position):
+				if not lm.village.has(t):
+					possible = false
+			if not possible:
+				removed.append_array(Geom.cells(position))
+	for c in removed:
+		plan.erase(c)
+	_recreate_tent_queue()
+	_return_unused_space()
+	_create_special_village_building_assignments()
+	for c in coords_list:  # AreaBuilder.handle_lost_area
+		plan.erase(c)
+
+
 ## _create_tent_queue: blocks of touching tent spots, nearest block to the main square
 ## first, inside a block by coordinates. Returns tent origin -> sequence number.
 func _create_tent_queue(sp: Dictionary) -> Dictionary:

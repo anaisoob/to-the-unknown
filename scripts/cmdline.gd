@@ -1103,6 +1103,23 @@ func run_cmdline(args: Dictionary) -> void:
 		for t in args.tents.split(";"):
 			if main.can_build("storagetent", point(t)):
 				main._place("storagetent", point(t))
+	if args.has("settled"):  # --settled[=x,y]: the player's warehouse on the island at once
+		for i in int(args.get("settledelay", "0")) * main.sim.TICKS_PER_SECOND:  # --settledelay=S: after S s
+			main.sim.step()
+		var spot: Vector2i = main._find_spot("warehouse")
+		if args.settled != "":  # the nearest spot to x,y where a warehouse may stand
+			var base := point(args.settled)
+			var best_d := -1
+			for dx in range(-25, 26):
+				for dy in range(-25, 26):
+					if (best_d < 0 or dx * dx + dy * dy < best_d) and main.can_build("warehouse", base + Vector2i(dx, dy), 45, true, "player", null, false):
+						best_d = dx * dx + dy * dy
+						spot = base + Vector2i(dx, dy)
+		if main.can_build("warehouse", spot, 45, true, "player", null, false):
+			main._place("warehouse", spot)
+			print("player warehouse at ", spot)
+		else:
+			print("cannot place the player's warehouse at ", spot)
 	if args.has("place"):  # --place=kind@x,y@rot;... (cheats the costs, checks the rules)
 		for e in args.place.split(";"):
 			var parts: PackedStringArray = e.split("@")

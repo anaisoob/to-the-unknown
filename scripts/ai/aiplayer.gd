@@ -81,6 +81,7 @@ func _init(view, p: Dictionary, seed: int) -> void:
 	strategy = preload("res://scripts/ai/strategymanager.gd").new(self, seed * 7919 + 17)
 	navy_planner = preload("res://scripts/ai/navyplanner.gd").new(self)
 	combat_manager = preload("res://scripts/ai/combatmanager.gd").new(self)
+	sim.settlement_range_changed.connect(_on_settlement_range_changed)
 
 
 ## AIPlayer.start: the AI players' ticks spread evenly over the interval.
@@ -143,6 +144,7 @@ func tick() -> void:
 	refresh_ships()
 	var tf := Time.get_ticks_usec()
 	settlement_founder_tick()
+	handle_enemy_expansions()
 	_measure("settlement founder", tf)
 	handle_settlements()
 	var ts := Time.get_ticks_usec()
@@ -534,6 +536,64 @@ func _approach(ship: Dictionary, coords: Vector2i) -> Array:
 	var middle := Vector2(coords) + Vector2(size) / 2.0
 	return sim.sea_path_to(sim.ship_cell(ship),
 			func(p): return Vector2(p).distance_to(middle) <= BUILD_DISTANCE)
+
+
+# --- other players' settlements taking land it planned with (AIPlayer) -------------------
+
+var settlement_expansions: Array = []  # [tile, settlement id]: other players' new land since the last tick
+
+
+## _on_settlement_range_changed: another player's new tiles, for the next tick.
+func _on_settlement_range_changed(st: Dictionary, cells: Array) -> void:
+	if str(st.owner) == str(player.id):
+		return
+	for c in cells:
+		settlement_expansions.append([c, int(st.id)])
+
+
+## handle_enemy_expansions: land it planned with on an island where it has (or is founding)
+## a settlement went to another player: the settlement's plans give it up, a foundation
+## mission to that island is cancelled (and another island chosen).
+func handle_enemy_expansions() -> void:
+	if settlement_expansions.is_empty():
+		return
+	var change_lists := {}  # island -> [tiles], in the order the land was taken
+	var order := []
+	for e in settlement_expansions:
+		var st = sim.settlement_by_id(int(e[1]))
+		if st == null or not islands.has(int(st.island)):
+			continue
+		var island := int(st.island)
+		if not change_lists.has(island):
+			change_lists[island] = []
+			order.append(island)
+		change_lists[island].append(e[0])
+	settlement_expansions = []
+	for island in order:
+		var lm = islands[island]
+		var affects_us := false
+		for c in change_lists[island]:
+			if lm.production.has(c) or lm.village.has(c):
+				affects_us = true
+				break
+		if not affects_us:
+			continue
+		var sm = settlement_manager_on(island)
+		if sm == null:
+			_handle_enemy_settling_on_our_chosen_island(island)
+		else:
+			sm.handle_lost_area(change_lists[island])
+
+
+func _handle_enemy_settling_on_our_chosen_island(island: int) -> void:
+	for m in missions:
+		if m.type == "found_settlement" and int(m.island) == island:
+			var ship = sim_ship(m.ship)
+			if ship != null:
+				sim.stop_ship(ship)  # ShipMission.cancel
+			_mission_failed(m)
+			settlement_founder_tick()
+			return
 
 
 func start_found_settlement(ship: Dictionary, lm, coords) -> void:
@@ -987,7 +1047,8 @@ func save_state() -> Dictionary:
 		"islands": islands.values().map(func(lm): return lm.save_state()),
 		"settlements": settlement_managers.map(func(sm): return sm.save_state()),
 		"missions": missions.map(_save_mission), "strategy": strategy.save_state(),
-		"combat": combat_manager.save_state()}
+		"combat": combat_manager.save_state(),
+		"expansions": settlement_expansions.map(func(e): return [e[0].x, e[0].y, e[1]])}
 
 
 ## A mission and the voyage under way (the ship sails on exactly after loading).
@@ -1044,6 +1105,7 @@ func load_state(d: Dictionary) -> void:
 	need_feeder_island = bool(d.get("need_feeder_island", false))
 	strategy.load_state(d.get("strategy", {}))
 	need_more_combat_ships = bool(d.get("need_more_combat_ships", true))
+	settlement_expansions = d.get("expansions", []).map(func(e): return [Vector2i(int(e[0]), int(e[1])), int(e[2])])
 	for id in d.get("ships", {}):
 		ship_states[int(id)] = str(d.ships[id])
 	for e in d.get("islands", []):
