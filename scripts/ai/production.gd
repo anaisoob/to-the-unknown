@@ -393,7 +393,7 @@ func execute(name: String) -> String:
 		"TobaccoProductsGoal":
 			return _chain_result(chains.build(TOBACCO_PRODUCTS, requirement(TOBACCO_PRODUCTS) * PRODUCTION_LEVEL_MULTIPLIER))
 		"SignalFireGoal":
-			return build_best("signalfire", _signal_fire_options())
+			return build_best("signalfire", func(): return _signal_fire_options())
 		"BricksGoal":
 			return _chain_result(chains.build(BRICKS, requirement(BRICKS) * PRODUCTION_LEVEL_MULTIPLIER))
 		"ClayDepositCoverageGoal":
@@ -405,11 +405,11 @@ func execute(name: String) -> String:
 		"ToolsGoal":
 			return _chain_result(chains.build(TOOLS, requirement(TOOLS) * PRODUCTION_LEVEL_MULTIPLIER))
 		"CoastalTowerGoal":
-			return build_best("woodentower", _tower_options())
+			return build_best("woodentower", func(): return _tower_options())
 		"CannonGoal":
 			return _chain_result(chains.build(CANNON, requirement(CANNON) * PRODUCTION_LEVEL_MULTIPLIER))
 		"BoatBuilderGoal":
-			return build_best("boatbuilder", _boat_builder_options())
+			return build_best("boatbuilder", func(): return _boat_builder_options())
 		"EnlargeCollectorAreaGoal":
 			return enlarge_collector_area()
 		"ImproveCollectorCoverageGoal":
@@ -436,10 +436,10 @@ func execute(name: String) -> String:
 func _build_bricks() -> String:
 	var need := requirement(BRICKS) * PRODUCTION_LEVEL_MULTIPLIER
 	if production(CLAY) + 1e-7 <= need:
-		var r := build_best("claypit", _clay_pit_options())
+		var r := build_best("claypit", func(): return _clay_pit_options())
 		if r != "skip":
 			return r
-	return build_best("brickyard", _brickyard_options())
+	return build_best("brickyard", func(): return _brickyard_options())
 
 
 ## AbstractClayPit.iter_potential_locations: on the settlement's clay deposits with clay
@@ -744,35 +744,35 @@ func production_of(kind: String, res: String) -> float:
 func build_kind(kind: String, res: String) -> String:
 	match kind:
 		"lumberjack":
-			return build_best("lumberjack", _lumberjack_options())
+			return build_best("lumberjack", func(): return _lumberjack_options())
 		"fisherman":
-			return build_best("fisherman", _fisher_options())
+			return build_best("fisherman", func(): return _fisher_options())
 		"claypit":
-			return build_best("claypit", _clay_pit_options())
+			return build_best("claypit", func(): return _clay_pit_options())
 		"brickyard":
-			return build_best("brickyard", _brickyard_options())
+			return build_best("brickyard", func(): return _brickyard_options())
 		"weaver":
-			return build_best("weaver", _weaver_options())
+			return build_best("weaver", func(): return _weaver_options())
 		"distillery":
-			return build_best("distillery", _distillery_options())
+			return build_best("distillery", func(): return _distillery_options())
 		"tobacconist":
-			return build_best("tobacconist", _tobacconist_options())
+			return build_best("tobacconist", func(): return _tobacconist_options())
 		"mine":
-			return build_best("mine", _pit_options("mine", RAW_IRON))
+			return build_best("mine", func(): return _pit_options("mine", RAW_IRON))
 		"stonepit":
-			return build_best("stonepit", _pit_options("stonepit", STONE_DEPOSIT))
+			return build_best("stonepit", func(): return _pit_options("stonepit", STONE_DEPOSIT))
 		"charcoalburner":
-			return build_best("charcoalburner", _charcoal_burner_options())
+			return build_best("charcoalburner", func(): return _charcoal_burner_options())
 		"smeltery":
-			return build_best("smeltery", _smeltery_options())
+			return build_best("smeltery", func(): return _smeltery_options())
 		"toolmaker":
-			return build_best("toolmaker", _toolmaker_options())
+			return build_best("toolmaker", func(): return _toolmaker_options())
 		"cannonfoundry":
-			return build_best("cannonfoundry", _cannon_foundry_options())
+			return build_best("cannonfoundry", func(): return _cannon_foundry_options())
 		"stonemason":
-			return build_best("stonemason", _stonemason_options())
+			return build_best("stonemason", func(): return _stonemason_options())
 		"saltponds":
-			return build_best("saltponds", _salt_ponds_options())
+			return build_best("saltponds", func(): return _salt_ponds_options())
 		"tavern":  # AbstractVillageBuilding.build
 			return sm.village_builder.build_village_building("tavern")
 		"farm":
@@ -785,9 +785,13 @@ func build_kind(kind: String, res: String) -> String:
 # --- AbstractBuilding.build --------------------------------------------------------------
 
 ## The evaluators from best to worst value; the first that is not impossible decides.
-func build_best(kind: String, options: Array) -> String:
+## options_of gives the evaluators: only called once the goods are there (the fork's
+## AbstractBuilding.build checks have_resources first; the port evaluated every spot of a
+## brickyard, 37 ms, also when it could not pay it).
+func build_best(kind: String, options_of: Callable) -> String:
 	if not sm.have_resources(kind):
 		return "need_resources"
+	var options: Array = options_of.call()
 	options.sort_custom(func(a, b): return a[0] > b[0])
 	for o in options:
 		var result := _execute(kind, o)
@@ -944,13 +948,18 @@ static var _radius_offsets := {}  # [size, radius, include_self] -> offsets from
 
 
 static func radius_cells(r: Rect2i, radius: int, include_self := false) -> Array:
-	var key := [r.size, radius, include_self]
-	if not _radius_offsets.has(key):
-		_radius_offsets[key] = _radius_cells(Rect2i(Vector2i.ZERO, r.size), radius, include_self)
 	var out := []
-	for o in _radius_offsets[key]:
+	for o in radius_offsets(r.size, radius, include_self):
 		out.append(r.position + o)
 	return out
+
+
+## radius_cells of a rectangle at the origin (kept): add the rectangle's position.
+static func radius_offsets(size: Vector2i, radius: int, include_self := false) -> Array:
+	var key := [size, radius, include_self]
+	if not _radius_offsets.has(key):
+		_radius_offsets[key] = _radius_cells(Rect2i(Vector2i.ZERO, size), radius, include_self)
+	return _radius_offsets[key]
 
 
 static func _radius_cells(r: Rect2i, radius: int, include_self: bool) -> Array:
@@ -973,14 +982,17 @@ func _lumberjack_options() -> Array:
 	var size := size_of("lumberjack")
 	var coast: Dictionary = sm.land_manager.coast_cells()
 	var options := []
+	var plan: Dictionary = pb.plan
+	var offsets: Array = radius_offsets(size, radius)  # (no array of tiles per spot: was 36 ms)
 	for c in _spots("lumberjack"):
-		var r := Rect2i(c, size)
 		var area := 0
-		for t in radius_cells(r, radius):
-			if pb.plan.has(t) and not coast.has(t):
-				if pb.plan[t] == "none":
+		for o in offsets:
+			var t: Vector2i = c + o
+			var purpose = plan.get(t)
+			if purpose != null and not coast.has(t):
+				if purpose == "none":
 					area += LJ_NEW_TREE
-				elif pb.plan[t] == "tree":
+				elif purpose == "tree":
 					area += LJ_SHARED_TREE
 		area = mini(area, LJ_MAX_FOREST_VALUE)
 		if area < LJ_MIN_FOREST_VALUE:
@@ -996,7 +1008,10 @@ func _outline_at(c: Vector2i, size: Vector2i, radius: int) -> Array:
 	var key := [size, radius]
 	if not _outlines.has(key):
 		_outlines[key] = outline_of(radius_cells(Rect2i(Vector2i.ZERO, size), radius, true))
-	return _outlines[key].map(func(o): return c + o)
+	var out := []
+	for o in _outlines[key]:
+		out.append(c + o)
+	return out
 
 
 ## LumberjackEvaluator.execute: the free tiles in its reach become forest - the trees

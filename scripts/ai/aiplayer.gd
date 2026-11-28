@@ -544,8 +544,7 @@ func find_warehouse_location(ship: Dictionary, lm):
 func _approach(ship: Dictionary, coords: Vector2i) -> Array:
 	var size: Vector2i = sim.size_of({"kind": "warehouse", "rot": 45})
 	var middle := Vector2(coords) + Vector2(size) / 2.0
-	return sim.sea_path_to(sim.ship_cell(ship),
-			func(p): return Vector2(p).distance_to(middle) <= BUILD_DISTANCE)
+	return sim.sea_path_near(sim.ship_cell(ship), middle, BUILD_DISTANCE)
 
 
 # --- other players' settlements taking land it planned with (AIPlayer) -------------------

@@ -30,11 +30,16 @@ Last full review: 2026-11-22.
   10 ms for ~70 steps includes their next job search); AStarGrid2D for sea paths (user:
   later, with this work). An AI tick cannot be spread over frames without changing its
   decisions (the fork runs it at once).
-- [port] The AI's tick costs 30 ms on average and 180-420 ms at most here (several
-  times that on the user's laptop: 150-300 ms hitches every 2 s at normal speed, log
-  2026-11-28 13:43). Most of it: single goals' execute (CoastalTowerGoal 74 ms average,
-  FeederFoodGoal 135, BoardsGoal 83) and the goals' update (19 ms). To look at: what
-  those evaluators recompute every time.
+- [port] The AI's tick (user's log 2026-11-28: 150-300 ms hitches every 2 s at normal
+  speed). Done the same day: build_best evaluates spots only once the goods are there
+  (as the fork; a brickyard's 37 ms were spent also when it could not pay), sim.is_storage
+  no longer str()s the storage dictionary (also faster for the sim's own job searches),
+  sim.warehouses() from the kind index, the AI ship's approach to a warehouse is an A*
+  towards the circle (sea_path_near; was a search through the whole sea, 42 -> 7 ms),
+  lumberjack evaluation without arrays per spot. Average tick over 2 h: development map
+  34 -> 10 ms, seed-6 28.6 -> 11.6 ms; longest 420 -> ~100 ms. Left: rare 40-70 ms
+  evaluations of every spot (enlarge collector area, a farm, lumberjack, brickyard,
+  tower, a feeder island's warehouse spots) and ~6 ms of goal updates each tick.
 - [port] The AI's fisher evaluator does not check the shallow water body of the fish
   (fork: unreachable fish in another water body are skipped).
 

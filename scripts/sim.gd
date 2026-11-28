@@ -526,7 +526,8 @@ func inhabitants(st = null) -> int:
 # --- inventories -----------------------------------------------------------------
 
 func is_storage(b: Dictionary) -> bool:
-	return str(data(b).storage) == "settlement"
+	var st = data(b).storage  # "settlement" or the building's own limits (str() of those was slow)
+	return st is String and st == "settlement"
 
 
 ## A storage building's settlement (its storage is the settlement's).
@@ -1835,6 +1836,21 @@ static func circle_bound(c: Vector2, r: float) -> Rect2i:
 
 
 ## Whether a sea tile in `within` (no rect: anywhere) may be a goal.
+## sea_path_to a tile within radius of centre (Circle: the fork's ship.move to a circle is
+## an A* too), searched towards it.
+func sea_path_near(a: Vector2i, centre: Vector2, radius: float, limit := 40000) -> Array:
+	var started := Time.get_ticks_usec()
+	var goal := func(p): return Vector2(p).distance_to(centre) <= radius
+	var path := []
+	if _goal_possible(goal, circle_bound(centre, radius)):
+		if _sea_floods.has(a) or _sea_mask.is_empty() or not _sea_rect.has_point(a):
+			path = _sea_path_to(a, goal, limit)
+		else:
+			path = _sea_path_to_packed(a, goal, limit, centre, radius)
+	measure_path("sea_path_near", started)
+	return path
+
+
 func _goal_possible(goal: Callable, within: Rect2i) -> bool:
 	if within.has_area():
 		for y in range(within.position.y, within.end.y):
@@ -1848,7 +1864,11 @@ func _goal_possible(goal: Callable, within: Rect2i) -> bool:
 
 ## _sea_path_to over packed arrays (the same search: the same heap, the same order of the
 ## directions, so the same path), several times faster than over dictionaries.
-func _sea_path_to_packed(a: Vector2i, goal: Callable, limit: int) -> Array:
+## With radius >= 0 an A* towards the circle (centre, radius) that is the goal: the
+## heap holds cost + the straight distance to the circle (x 12, never more than the way
+## there), so the search goes towards it instead of through the whole sea; the path is
+## as short.
+func _sea_path_to_packed(a: Vector2i, goal: Callable, limit: int, centre := Vector2.ZERO, radius := -1.0) -> Array:
 	var rx := _sea_rect.position.x
 	var ry := _sea_rect.position.y
 	var w := _sea_rect.size.x
@@ -1866,7 +1886,8 @@ func _sea_path_to_packed(a: Vector2i, goal: Callable, limit: int) -> Array:
 	prev[start] = -1
 	var hc := PackedInt32Array()  # the heap: costs and cells side by side (_heap_push/_pop)
 	var hi := PackedInt32Array()
-	hc.append(0)
+	var d0 := Vector2(a).distance_to(centre) - radius
+	hc.append(int(d0 * 12.0) if radius >= 0.0 and d0 > 0.0 else 0)
 	hi.append(start)
 	var found := -1
 	var seen := 0
@@ -1899,11 +1920,15 @@ func _sea_path_to_packed(a: Vector2i, goal: Callable, limit: int) -> Array:
 				hc[i] = tc
 				hi[i] = ti
 				i = smallest
+		var cx := c % w
+		var cy := c / w
+		if radius >= 0.0:  # the heap holds cost + estimate: back to the cost
+			var de := Vector2(cx + rx, cy + ry).distance_to(centre) - radius
+			if de > 0.0:
+				c_cost -= int(de * 12.0)
 		if c_cost > cost[c]:
 			continue
 		seen += 1
-		var cx := c % w
-		var cy := c / w
 		if goal.call(Vector2i(cx + rx, cy + ry)):
 			found = c
 			break
@@ -1920,8 +1945,13 @@ func _sea_path_to_packed(a: Vector2i, goal: Callable, limit: int) -> Array:
 			if cost[n] > nc:
 				cost[n] = nc
 				prev[n] = c
+				var fc := nc
+				if radius >= 0.0:
+					var dn := Vector2(nx + rx, ny + ry).distance_to(centre) - radius
+					if dn > 0.0:
+						fc += int(dn * 12.0)
 				# push
-				hc.append(nc)
+				hc.append(fc)
 				hi.append(n)
 				var j := hc.size() - 1
 				while j > 0:
@@ -2096,7 +2126,10 @@ func warehouse():
 
 ## Every warehouse, in founding order (World.get_warehouses); owner "": everybody's.
 func warehouses(owner := "") -> Array:
-	return buildings.filter(func(b): return b.kind == "warehouse" and (owner == "" or building_owner(b) == owner))
+	var all: Array = of_kind("warehouse")  # (filtering every building was slow: the AI asks often)
+	if owner == "":
+		return all.duplicate()
+	return all.filter(func(b): return building_owner(b) == owner)
 
 
 ## The warehouse nearest to a point (of that owner, "": anybody's), or null.
