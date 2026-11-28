@@ -17,6 +17,7 @@ signal custom_message(text: String, point: Vector2i)  # MessageWidget.add_custom
 signal diplomacy_changed(old_state: String, new_state: String, a: String, b: String)
 signal settlement_range_changed(st: Dictionary, cells: Array)  # SettlementRangeChanged: tiles it got
 signal player_level_changed(level: int)
+signal tier_reached(owner: String, level: int)  # any player's (Player.notify_settler_reached_level)
 signal unit_working(u: Dictionary)   # a collector begins working (its sound)
 signal resource_produced(b: Dictionary, produced: Dictionary)  # ResourceProduced
 
@@ -1022,6 +1023,7 @@ func _level_up(b: Dictionary) -> void:
 		var p := owner_of(settlement_of(b))
 		if b.level > int(p.settler_level):  # Player.notify_settler_reached_level
 			p.settler_level = b.level
+			tier_reached.emit(str(p.id), b.level)
 			if p.id == LOCAL:
 				message.emit("SETTLER_LEVEL_UP", b.origin, {"level": b.level + 1})
 				player_level_changed.emit(settler_level)

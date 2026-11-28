@@ -24,7 +24,8 @@ extends RefCounted
 ## tents consume against what its buildings could make, and on a big island it kept
 ## building potato fields with the storage full of food: as gold ran out every tick the
 ## food goal blocked the settlement, so no school, get-together, salt or tools). No
-## cheating: no free goods or gold. Also: a goal it cannot pay while short of gold does
+## cheating: no free goods or gold. It buys from the trader what a new settlement takes
+## (expansion_materials). Also: a goal it cannot pay while short of gold does
 ## not stop the upgrades (lacks_materials).
 
 const LEVELS := ["easy", "standard", "hard"]
@@ -40,6 +41,8 @@ const BUDGET_RESERVE := 1500
 const BUDGET_GOALS := ["TentGoal", "CommunityGoal", "BricksGoal", "ClayDepositCoverageGoal",
 	"BoardsGoal", "TradingShipGoal", "FoundFeederIslandGoal"]
 const WAR_GOALS := ["CombatShipGoal", "CannonGoal", "CoastalTowerGoal"]  # broke: only when alarmed
+const MATERIALS_GOLD := 2000   # Hard buys boards and tools with this much gold
+const MATERIALS_STOCK := 20
 const STOCK_FULL := 0.6        # a share of the settlement's storage limit
 const STOCK_GOALS := {"BoardsGoal": "4", "FoodGoal": "5", "TextileGoal": "3", "BricksGoal": "7",
 	"SaltGoal": "29", "TobaccoProductsGoal": "32"}
@@ -118,6 +121,32 @@ func adjust_goals(goals: Array) -> Array:
 		if stock_full(sm.settlement, STOCK_GOALS.get(g[3], "")):
 			continue
 		out.append(g)
+	return out
+
+
+## Hard: the goods a new settlement takes, to buy from the trader (resourcemanager, as a
+## coastal tower's materials at war): while it wants another village or a feeder island
+## and has the gold for one, up to what the ship loads. The fork waited for them from its
+## own production; seed-6 sat on 37000 gold and 0-8 boards (its charcoal burner eats
+## them) for an hour, the development map on 40000 gold and 3 tools.
+## Besides, with MATERIALS_GOLD or more it keeps MATERIALS_STOCK boards and tools: its
+## buildings need them (development map: the tool chain needs tools, it had 3 and 40000
+## gold, and the blocked tools goal kept 51 tents from being built for an hour).
+func expansion_materials(sm) -> Dictionary:
+	if mode != "fixes":
+		return {}
+	var out := {}
+	if int(ai.player.gold) >= MATERIALS_GOLD:
+		out = {ai.BOARDS: MATERIALS_STOCK, ai.TOOLS: MATERIALS_STOCK}
+	var feeder: bool = ai.need_feeder_island
+	if (feeder or (ai.want_another_village() and sm.can_provide_resources())) \
+			and int(ai.player.gold) >= (ai.MIN_NEW_FEEDER_ISLAND_GOLD if feeder else ai.MIN_NEW_ISLAND_GOLD):
+		out = {ai.BOARDS: ai.MAX_NEW_ISLAND_BOARDS, ai.TOOLS: ai.MAX_NEW_ISLAND_TOOLS}
+		if not feeder:
+			out[ai.FOOD] = ai.MAX_NEW_ISLAND_FOOD
+	for r in out.keys():
+		if int(sm.settlement.inventory.get(r, 0)) >= int(out[r]):
+			out.erase(r)
 	return out
 
 

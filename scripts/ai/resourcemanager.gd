@@ -330,6 +330,9 @@ func manager_buysell() -> void:
 	var wishes := []  # [importance (lower first), res, limit, sell]
 	# the materials of a coastal tower it wants at war come first (CoastalTowerGoal)
 	var tower_materials: Dictionary = sm.production.tower_materials_missing()
+	var expansion: Dictionary = sm.ai.difficulty.expansion_materials(sm)  # Hard (port)
+	for res in expansion:
+		tower_materials[res] = maxi(int(tower_materials.get(res, 0)), int(expansion[res]))
 	for res in MANAGED:
 		if not sm.ai.main.world.resources.has(res):
 			continue

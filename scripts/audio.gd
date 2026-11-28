@@ -52,6 +52,7 @@ var listener := Vector2.ZERO       # the map point at the screen centre
 var listener_right := Vector2(1, 1).normalized()  # the screen's right on the map
 var specials := {}                 # sounds_special: type -> file
 var loops: Array = []              # [object, file, interval, next play (s)]
+var game_paused := false           # the game is paused: no map sounds, the music plays on
 var _streams := {}
 
 
@@ -157,6 +158,7 @@ func _on_node_added(node: Node) -> void:
 
 ## The menu: its tracks first (check_music with play_menu_tracks).
 func start_menu_music() -> void:
+	set_game_paused(false)
 	if not _on() or music.playing:
 		return
 	music_list = _menu_order.duplicate()
@@ -165,6 +167,7 @@ func start_menu_music() -> void:
 
 ## A game was started or loaded: after the playing track the in-game tracks follow.
 func start_game_music() -> void:
+	set_game_paused(false)
 	if not _on():
 		return
 	music_list = _ingame.duplicate()
@@ -377,7 +380,7 @@ func message(id: String) -> void:
 ## play_ambient_once: a sound file once, at map position `at` (null: at the listener),
 ## unless the same file played less than its min_gap ago.
 func play_at(file: String, at = null) -> void:
-	if not _on() or _played_recently(file):
+	if not _on() or game_paused or _played_recently(file):
 		return
 	if at != null and _distance_gain(at) <= 0.0:
 		return  # out of earshot: the fork's emitter would be silent there too
@@ -450,11 +453,25 @@ func clear_loops() -> void:
 	loops.clear()
 
 
+## The game paused or going on (speed 0): the map's sounds (buildings, ships, cannons) stop
+## where they are and go on afterwards; music and the interface's sounds play on.
+func set_game_paused(paused: bool) -> void:
+	if paused == game_paused:
+		return
+	game_paused = paused
+	for m in map_players:
+		m[0].stream_paused = paused
+	if not paused:  # the buildings' sounds start again after their pause, not all at once
+		var now := Time.get_ticks_msec() / 1000.0
+		for l in loops:
+			l.next = maxf(float(l.next), now + rng.randf_range(0.0, float(l.interval)))
+
+
 func _process(_delta: float) -> void:
 	for m in map_players:
 		if m[0].playing:
 			_place(m)
-	if loops.is_empty() or get_tree().paused:
+	if loops.is_empty() or get_tree().paused or game_paused:
 		return
 	var now := Time.get_ticks_msec() / 1000.0
 	for l in loops:

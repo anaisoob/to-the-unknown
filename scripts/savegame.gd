@@ -152,9 +152,12 @@ func load_game(path: String) -> void:
 		if o.has("lines"):
 			main.start_sounds(o, true)
 	Audio.start_game_music()
+	Audio.set_game_paused(int(d.view.speed) == 0)
 	for o in main.objects:
 		if o.has("lines"):
 			main._on_building_changed(o)
+	for p in main.sim.players:  # saves from before the AI's buildings took its tier's look
+		main.update_looks(str(p.id), int(p.settler_level))
 	main.next_id = int(d.view.next_id)
 	main.view_rng.state = int(d.view.rng)
 	main.tick_rate = int(d.view.speed)

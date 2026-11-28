@@ -214,6 +214,7 @@ func _ready() -> void:
 			{"player1": pa.name if pa != null else a, "player2": pb.name if pb != null else b})
 		ui.diplomacy_refresh())
 	sim.player_level_changed.connect(_on_player_level)
+	sim.tier_reached.connect(update_looks)
 	sim.sea = func(p): return sea_cells.has(p)
 
 	await _stage("world_init_water")
@@ -992,14 +993,15 @@ func _on_building_changed(b: Dictionary) -> void:
 	_update_sprite(b)
 
 
-func _add_object(kind: String, set: String, origin: Vector2i, rot: int, id := -1) -> Dictionary:
+func _add_object(kind: String, set: String, origin: Vector2i, rot: int, id := -1, owner := "") -> Dictionary:
 	next_id += 1
 	var look := 0
 	if world.buildings.has(kind) and world.buildings[kind].has("level_weights"):
-		# Building.get_initial_level: new buildings have the player's tier (settlers start low)
+		# Building.get_initial_level: new buildings have their owner's tier (settlers start low)
 		var levels: Array = world.buildings[kind].level_weights
 		if not world.buildings[kind].settler:
-			look = mini(sim.settler_level, levels.size() - 1)
+			var p = sim.player_by_id(owner) if owner != "" else null
+			look = mini(int(p.settler_level) if p != null else sim.settler_level, levels.size() - 1)
 		if set == "":
 			set = sim.weighted(view_rng, levels[look])
 	elif set == "" and world.buildings.has(kind):
@@ -1053,7 +1055,7 @@ func _place(kind: String, origin: Vector2i, rot := 45, set := "", owner := "play
 			if world.buildings[kind].mine_for != null:
 				taken = occupied[cell].inv.duplicate()
 			_remove_object(occupied[cell])
-	var o := _add_object(kind, set, origin, rot)
+	var o := _add_object(kind, set, origin, rot, -1, owner)
 	if owner != sim.LOCAL:
 		o.owner = owner
 	sim.add_building(o, false, taken)
@@ -1071,21 +1073,29 @@ func _on_settler_level(b: Dictionary) -> void:
 	_update_sprite(b)
 
 
-## UH Settlement.level_upgrade: the other buildings take the new tier's look.
-func _on_player_level(level: int) -> void:
+func _on_player_level(_level: int) -> void:
 	ui.update_toolbar()
 	redraw_fields()  # the roads' new look
+
+
+## UH Settlement.level_upgrade (Player.notify_settler_reached_level): the other buildings
+## in the settlements of the player who reached the tier take its look (also the AI's:
+## before, only the local player's tier changed looks, and of everybody's buildings).
+func update_looks(owner: String, level: int) -> void:
 	for o in objects:
 		var d: Dictionary = world.buildings.get(o.kind, {})
 		if d.is_empty() or d.settler or not d.has("level_weights") or not o.has("lines"):
 			continue
+		if sim.building_owner(o) != owner:
+			continue
 		var levels: Array = d.level_weights
-		if level < levels.size() and int(o.get("look", 0)) < level:
-			var same: bool = levels[level] == levels[int(o.get("look", 0))]
-			o.look = level
+		var lv := mini(level, levels.size() - 1)  # a save's buildings may skip tiers
+		if int(o.get("look", 0)) < lv:
+			var same: bool = levels[lv] == levels[int(o.get("look", 0))]
+			o.look = lv
 			if same:  # no own images for this tier: the look stays (exact_level)
 				continue
-			o.set = sim.weighted(view_rng, levels[level])
+			o.set = sim.weighted(view_rng, levels[lv])
 			if animated.has(o.id) or d.sets[o.set]["45"].frames.size() > 1:
 				animated[o.id] = o
 			_update_sprite(o)
@@ -2190,6 +2200,7 @@ func _run_ticks(delta: float) -> void:
 
 func set_speed(rate: int) -> void:
 	tick_rate = rate
+	Audio.set_game_paused(rate == 0)
 	ui.update_hud()
 
 

@@ -30,6 +30,11 @@ Last full review: 2026-11-22.
   10 ms for ~70 steps includes their next job search); AStarGrid2D for sea paths (user:
   later, with this work). An AI tick cannot be spread over frames without changing its
   decisions (the fork runs it at once).
+- [port] The AI's tick costs 30 ms on average and 180-420 ms at most here (several
+  times that on the user's laptop: 150-300 ms hitches every 2 s at normal speed, log
+  2026-11-28 13:43). Most of it: single goals' execute (CoastalTowerGoal 74 ms average,
+  FeederFoodGoal 135, BoardsGoal 83) and the goals' update (19 ms). To look at: what
+  those evaluators recompute every time.
 - [port] The AI's fisher evaluator does not check the shallow water body of the fish
   (fork: unreachable fish in another water body are skipped).
 
@@ -70,9 +75,17 @@ min: development map citizens from min 30, 342 people (29 citizens' tents), 1229
 tools of its own (before: settlers only, 303 people, 0 gold); seed-6 citizens from min
 30 (34 tents, 272 people; before: min 50), toolmaker, cannon foundry, 2 frigates. Gold
 still runs low while it builds (it spends what comes in), as the player does.
-Still open: Hard's earlier expansion (seed-6: the village is full at 34 tents, the
-feeder island comes at ~60 min), trade with the player, warships / diplomacy, and a
-test with a scripted player for Standard.
+Third step 2026-11-28 (expansion): the fork founds a settlement only with 17 boards, 5
+tools (10 food) from its own production; Hard sat on 37000-40000 gold with 0-8 boards
+(seed-6, the charcoal burner eats them) or 3 tools (development map: the tool chain
+needs tools, its blocked goal kept 51 tents unbuilt). Hard now buys them from the
+trader like a tower's materials: boards and tools up to 20 with 2000 gold, and what a
+new settlement takes (30 each, food too) while it wants one and has its gold. 120 min:
+development map 694 people, 102 tents, 27000 gold (before 408, 51 tents); seed-6 feeder
+island at 90 min (before none in 2 h; a version without the 20-stock founded a second
+village at 80 min). The feeder island's running costs leave seed-6 broke afterwards.
+Still open: trade with the player, warships / diplomacy, and a test with a scripted
+player for Standard.
 
 How to measure: the same maps (e.g. --map=random:6:150:50:70:70:30 --seed=6) at
 fixed minutes: tier reached, inhabitants, gold, buildings, settlements; and for
