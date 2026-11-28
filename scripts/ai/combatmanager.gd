@@ -8,8 +8,8 @@ extends RefCounted
 ## mission when nothing is), fleets on the way stop for hostile ships near them, and
 ## warships of no fleet react to warships, pirates and working ships near them. What
 ## they do is a behaviour of the AI's profile, at random by weight times certainty:
-## Regular (attack when at war; against warships only when the balance is not in its
-## favour, as the fork's), Aggressive (attack the weakest when at war and not much
+## Regular (attack when at war; against warships only when the balance is in its favour,
+## the fork's inverted check fixed), Aggressive (attack the weakest when at war and not much
 ## weaker). The StrategyManager starts missions with fleets of idle warships:
 ## SurpriseAttack (sail to a warehouse, declare war, fight, sail back) and
 ## ChaseShipsAndAttack (follow a ship and fight it until it sinks).
@@ -160,8 +160,8 @@ func _act(behaviour: String, action: String, env: Dictionary) -> void:
 				for pair in closest_for_each(group, enemies):
 					sim.combat.attack(pair[0], enemies[0])  # (the fork: every ship at the first pirate)
 		["regular", "fighting_ships_in_sight"]:
-			# the fork's check: "too strong" when the balance is in ITS favour (ROADMAP)
-			if float(env.power_balance) > REGULAR_THRESHOLD:
+			# too weak when the balance is against it (the fork had the check inverted, ROADMAP)
+			if float(env.power_balance) < REGULAR_THRESHOLD:
 				return
 			if hostile(enemies[0]):
 				for pair in closest_for_each(group, enemies):

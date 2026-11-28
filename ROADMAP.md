@@ -189,7 +189,8 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   when the power balance is ABOVE 1, i.e. when the AI is the stronger one, so Regular
   only fights warships it is weaker than; Aggressive (0.2 in the balanced profile) is
   what attacks. Seen with --navytest=300:war: two AI frigates paused their chase and
-  took fire for ~60 s before Aggressive was drawn. Kept as the fork's.
+  took fire for ~60 s before Aggressive was drawn. Fixed in the port (user,
+  2026-11-28): Regular returns when the balance is BELOW 1.
 - [fork] ChaseShipsAndAttack goes after the hostile player's FIRST ship (often a huker,
   not the warship that is fighting). The AI's NavyPlanner is not saved (the fork's).
 - [fork] handle_mission_combat calls abort_mission without its message (a TypeError in
