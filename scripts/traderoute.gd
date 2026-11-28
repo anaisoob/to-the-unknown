@@ -189,7 +189,8 @@ func on_reached(ship: Dictionary, epoch: int) -> void:
 			if cur == 0 or stock == 0 or (cur < 0) != (stock < 0):
 				r.transfer.erase(res)
 	var todo: Dictionary = r.transfer if r.transfer != null and not r.transfer.is_empty() else list
-	var status := _transfer(ship, st, todo, list)
+	# no messages from the second try on
+	var status := _transfer(ship, st, todo, list, r.transfer != null)
 	if (not status.space and r.wait_unload) or (not status.goods and r.wait_load):
 		r.transfer = status.remaining
 		sim.add_call(on_reached.bind(ship, epoch), RETRY)
@@ -198,9 +199,11 @@ func on_reached(ship: Dictionary, epoch: int) -> void:
 		move_to_next(ship)
 
 
-## _transfer_resources for the player's own settlement: {goods (the settlement had all
-## to load), space (it took all to unload), remaining}.
-func _transfer(ship: Dictionary, st: Dictionary, todo: Dictionary, list: Dictionary) -> Dictionary:
+## _transfer_resources: {goods (the settlement had all to load), space (it took all to
+## unload), remaining}. At another player's warehouse the ship buys and sells through its
+## trade post (sell_resource / buy_resource); a permanent error counts as done.
+func _transfer(ship: Dictionary, st: Dictionary, todo: Dictionary, list: Dictionary, quiet := false) -> Dictionary:
+	var foreign := str(st.owner) != str(ship.get("owner", sim.LOCAL))
 	var status := {"goods": true, "space": true, "remaining": todo.duplicate()}
 	var keys: Array = todo.keys()
 	keys.sort_custom(func(a, b): return int(a) < int(b))
@@ -209,7 +212,24 @@ func _transfer(ship: Dictionary, st: Dictionary, todo: Dictionary, list: Diction
 		if amount == 0:
 			continue
 		var wanted: int = int(list.get(res, 0))
-		if amount > 0:  # load from the settlement onto the ship
+		if amount > 0 and foreign:
+			sim.trader.last_error_permanent = false
+			var bought: int = sim.trader.post_sells_to_ship(st, ship, res, amount, quiet)
+			if sim.trader.last_error_permanent:
+				bought = amount  # waiting does not make sense
+			if bought < int(status.remaining[res]) and _ship_free_for(ship, res) > 0 \
+					and int(ship.inv.get(res, 0)) < wanted:
+				status.goods = false
+			status.remaining[res] = int(status.remaining[res]) - bought
+		elif amount < 0 and foreign:
+			sim.trader.last_error_permanent = false
+			var sold: int = sim.trader.post_buys_from_ship(st, ship, res, -amount, quiet)
+			if sim.trader.last_error_permanent:
+				sold = -amount
+			if sold < -int(status.remaining[res]) and int(ship.inv.get(res, 0)) > 0:
+				status.space = false
+			status.remaining[res] = int(status.remaining[res]) + sold
+		elif amount > 0:  # load from the own settlement onto the ship
 			amount = mini(amount, int(st.inventory.get(res, 0)))
 			# goods still on board count: load only up to the route's amount
 			if int(ship.inv.get(res, 0)) + amount > wanted:

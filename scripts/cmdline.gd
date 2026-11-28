@@ -1287,6 +1287,8 @@ func run_cmdline(args: Dictionary) -> void:
 		report(int(args.report))
 	if args.has("select"):  # e.g. --select=warehouse, the first building of that kind
 		var found: Array = main.objects.filter(func(o): return o.kind == args.select)
+		if args.has("selectai"):  # --selectai: one of another player (its enemy tabs)
+			found = found.filter(func(o): return main.sim.building_owner(o) not in ["", main.sim.LOCAL])
 		if found.is_empty():
 			print("--select: no ", args.select)
 		else:

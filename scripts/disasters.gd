@@ -78,10 +78,11 @@ func residences(st = null) -> Array:
 	return sim.buildings.filter(func(b): return sim.data(b).settler and (st == null or is_same(sim.settlement_of(b), st)))
 
 
-## BuildingInfluencingDisaster.can_breakout: the player is pioneer or higher and the
-## settlement has more than MIN_INHABITANTS_FOR_BREAKOUT residences.
+## BuildingInfluencingDisaster.can_breakout: the settlement's owner is pioneer or higher
+## (settlement.owner.settler_level: an AI's tier for its settlements) and the settlement
+## has more than MIN_INHABITANTS_FOR_BREAKOUT residences.
 func can_breakout(st: Dictionary, kind: Dictionary) -> bool:
-	return sim.settler_level >= int(kind.min_tier) and residences(st).size() > int(kind.min_residences)
+	return int(sim.owner_of(st).settler_level) >= int(kind.min_tier) and residences(st).size() > int(kind.min_residences)
 
 
 ## Disaster.breakout + BuildingInfluencingDisaster.breakout: a random residence first.

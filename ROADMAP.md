@@ -410,6 +410,10 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
 
 ## Postponed ideas of the user
 
+- (2026-11-28) Food variety for upgrades: people of a tier no longer advance while their
+  settlement has only one kind of food (only fish or only game), so players need several
+  food chains (fish, potatoes, pigs/cattle via the butchery). Later, after the AI's
+  pigsty/cattle chain.
 - The "new world" voice (2026-11-22): it now comes once the loading screen is gone. The
   user liked it a little earlier too (a few hundred ms before the map shows, as before
   the warm-up second made the loading longer), just not too early; decide some day

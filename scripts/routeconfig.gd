@@ -169,6 +169,9 @@ func _check_hint() -> void:
 
 ## append_warehouse: from a click on the map.
 func append_warehouse(w: Dictionary) -> void:
+	if not main.sim.can_trade(main.sim.LOCAL, main.sim.building_owner(w)):
+		main.ui.add_custom("You are not allowed to trade with this player")
+		return
 	if entries.size() >= routes.MAX_ENTRIES:
 		Audio.special("error")  # the window holds no more
 		return

@@ -274,11 +274,11 @@ func settlement_sells(st: Dictionary, res: String, amount: int, price: int) -> b
 func post_sells_to_ship(st: Dictionary, ship: Dictionary, res: String, amount: int, quiet := false) -> int:
 	var s = _slot_of(st.trade, res)
 	if s == null or not s.selling:
-		return _trade_error(ship, "The trade partner does not sell this.", quiet)
+		return _trade_error(ship, "The trade partner does not sell this.", quiet, true)
 	var price := int(_value(res) * PRICE_MODIFIER)  # per ton
 	amount = mini(amount, sim.ship_free_for(ship, res))
 	if amount <= 0:
-		return _trade_error(ship, "You can not store this.", quiet)
+		return _trade_error(ship, "You can not store this.", quiet, true)
 	var buyer: Dictionary = sim.ship_owner(ship)
 	amount = mini(amount, int(buyer.gold) / price)
 	if amount <= 0:
@@ -305,11 +305,11 @@ func post_sells_to_ship(st: Dictionary, ship: Dictionary, res: String, amount: i
 func post_buys_from_ship(st: Dictionary, ship: Dictionary, res: String, amount: int, quiet := false) -> int:
 	var s = _slot_of(st.trade, res)
 	if s == null or s.selling:
-		return _trade_error(ship, "The trade partner does not buy this.", quiet)
+		return _trade_error(ship, "The trade partner does not buy this.", quiet, true)
 	var price := int(_value(res) * PRICE_MODIFIER)
 	amount = mini(amount, int(ship.inv.get(res, 0)))
 	if amount <= 0:
-		return _trade_error(ship, "You do not possess this.", quiet)
+		return _trade_error(ship, "You do not possess this.", quiet, true)
 	var have := int(st.inventory.get(res, 0))
 	amount = mini(amount, int(st.limit) - have)
 	if amount <= 0:
@@ -337,7 +337,11 @@ func post_buys_from_ship(st: Dictionary, ship: Dictionary, res: String, amount: 
 
 
 ## The error is told to the local player when it is his ship (suppress_messages: quiet).
-func _trade_error(ship: Dictionary, text: String, quiet: bool) -> int:
+var last_error_permanent := false  # TRADE_ERROR_TYPE.PERMANENT of the last failed trade (routes)
+
+
+func _trade_error(ship: Dictionary, text: String, quiet: bool, permanent := false) -> int:
+	last_error_permanent = permanent
 	if not quiet and str(ship.get("owner", sim.LOCAL)) == sim.LOCAL:
 		sim.custom_message.emit(text, sim.ship_cell(ship))
 	return 0

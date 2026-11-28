@@ -45,7 +45,7 @@ const HELP := {
 	"MainSquareOverviewTab": "Main square overview", "BuySellTab": "Buy/Sell",
 	"TradeShipOverviewTab": "Ship overview", "TradeTab": "Trade",
 	"FightingShipOverviewTab": "Ship overview", "EnemyShipOverviewTab": "Ship overview",
-	"TowerOverviewTab": "Tower overview",
+	"TowerOverviewTab": "Tower overview", "EnemyWarehouseOverviewTab": "Warehouse overview",
 }
 
 var main: Main
@@ -85,6 +85,13 @@ func tabs_of(o: Dictionary) -> Array:
 			names = ["TradeShipOverviewTab", "TradeTab"]  # huker.yaml
 	else:
 		var d: Dictionary = main.world.buildings.get(o.kind, {})
+		var owner: String = main.sim.building_owner(o)
+		if owner != "" and owner != main.sim.LOCAL:  # SelectableComponent: enemy_tabs
+			if o.kind == "warehouse":
+				return ["EnemyWarehouseOverviewTab"]
+			if "ResourceDepositOverviewTab" in d.get("tabs", []):
+				return ["ResourceDepositOverviewTab"]
+			return ["EnemyBuildingOverviewTab"]
 		for t in d.get("tabs", []):
 			var level := TIER_TABS.find(t)
 			if level >= 0 and (level > main.sim.settler_level or level >= main.world.tier_names.size()):
@@ -139,6 +146,10 @@ func make(o: Dictionary, name: String) -> Control:
 		_ship(o, box, true)
 	elif name == "EnemyShipOverviewTab":
 		_enemy_ship(o, box)
+	elif name == "EnemyBuildingOverviewTab":
+		_enemy_building(o, box)
+	elif name == "EnemyWarehouseOverviewTab":
+		_enemy_warehouse(box)
 	elif name == "TradeTab":
 		_trade(o, box)
 	elif name == "BoatbuilderTab":
@@ -853,6 +864,44 @@ func _enemy_ship(ship: Dictionary, box: Control) -> void:
 	name.text = str(ship.name)
 	box.add_child(name)
 	box.add_child(health_widget(ship))
+
+
+## overview_enemybuilding.xml: the owner's emblem and name, the building's name.
+func _enemy_building(o: Dictionary, box: Control) -> void:
+	var p = main.sim.player_by_id(main.sim.building_owner(o))
+	_emblem_icon(p, box)
+	headline(str(p.name) if p != null else "", box)
+	var name := Label.new()
+	name.text = main.ui.display_name(o)
+	box.add_child(name)
+
+
+## overview_enemywarehouse.xml: the settlement's name, what its trade post sells (above
+## its limits) and buys (below them); to trade, a ship of yours goes there (TradeTab).
+func _enemy_warehouse(box: Control) -> void:
+	_emblem_icon(main.sim.owner_of(st) if st != null else null, box)
+	headline(_st_name(), box)
+	for selling in [true, false]:
+		var l := Label.new()
+		l.text = "Selling" if selling else "Buying"
+		box.add_child(l)
+		box.add_child(slot_row(func(): return _offers(st, selling), 3, func(): return 1000000000))
+
+
+## The player_emblem Icon: the emblem of the player's colour (as the diplomacy tabs).
+func _emblem_icon(p, box: Control) -> void:
+	if p == null:
+		return
+	var name := "no_player"
+	for c in main.world.player_colors:
+		if int(c.id) == int(p.get("color", -1)):
+			name = str(c.name)
+	var t := _tex("images/tabwidget/emblems/emblem_%s.png" % name)
+	if t != null:
+		var icon := TextureRect.new()
+		icon.texture = t
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		box.add_child(icon)
 
 
 ## HealthWidget (healthwidget.xml): "health/max" over a bar.

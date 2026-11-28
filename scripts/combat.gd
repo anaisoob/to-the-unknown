@@ -1000,11 +1000,10 @@ func _flee(ship: Dictionary) -> void:
 	var there := pos(attacker)
 	# its own warehouses within FLEE_WAREHOUSE_RANGE, the nearest first, not towards the attacker
 	var near: Array = []
-	if ship.owner == "player":
-		for w in sim.warehouses():
-			var dw := sqrt(float(sim.rect_distance2(w.origin, sim.size_of(w), Vector2i(here))))
-			if dw <= FLEE_WAREHOUSE_RANGE:
-				near.append([dw, int(w.id), w])
+	for w in sim.warehouses(str(ship.owner)):  # world.get_warehouses(here, range, self.owner)
+		var dw := sqrt(float(sim.rect_distance2(w.origin, sim.size_of(w), Vector2i(here))))
+		if dw <= FLEE_WAREHOUSE_RANGE:
+			near.append([dw, int(w.id), w])
 	near.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
 	for e in near:
 		var w: Dictionary = e[2]
