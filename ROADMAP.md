@@ -131,10 +131,16 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   without a fire station / doctor in reach (handle_disaster); land of buildings that are
   gone is free in the plans again; _manage_cannon_foundry (2 h games held 122-210 cannons,
   now 9-12). All levels, as in the fork: Easy changes too.
-- [fork] It never tears a building only because it is not needed any more; it pauses lines
-  whose goods and inputs are full (manage_production, ported), running costs go on at
-  cost_inactive. Idea for Standard and Hard: tear producers idle for a long time, only
-  when broke, one at a time, never the last of a kind.
+- [port] Missing (found 2026-11-28): a paused building pays its full running cost; in the fork
+  ToggleActive switches it to cost_inactive (smeltery 50 -> 15, butchery 15 -> 5, distillery
+  and toolmaker 10 -> 0). cost_inactive is not converted, sim._pay_running_costs and the
+  tabs use running_cost. Concerns the player too, and the AI most (manage_production pauses
+  a lot). Not changed yet.
+- [fork] It never tears a building only because it is not needed any more. DONE for Standard
+  and Hard (cleanup.gd): broke, a workshop without output for 10 min, not the last of its
+  kind, the rest makes what the people need, one per 5 min. Never needed in seven 2 h
+  games, nor after losing most houses (its surplus goes to the trader); with the farms gone
+  it tore the idle distilleries and weavers and did not rebuild them.
 
 - [port] Done 2026-11-28: other players taking land the AI planned with
   (SettlementRangeChanged -> AIPlayer.handle_enemy_expansions): the settlement's land

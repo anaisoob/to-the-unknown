@@ -100,7 +100,7 @@ func may_grow() -> bool:
 func adjust_goals(goals: Array) -> Array:
 	if mode != "fixes":
 		return goals
-	var broke: bool = int(ai.player.gold) < BUDGET_RESERVE and ai_balance() < 0
+	var is_broke := broke()
 	var out := []
 	for g in goals:
 		var sm = g[2]
@@ -116,7 +116,7 @@ func adjust_goals(goals: Array) -> Array:
 				and sm.count_buildings("villageschool") > 0:
 			g = g.duplicate()  # in the list's order: textile first, tools last
 			g[0] = maxi(int(g[0]), BRICKS_PRIORITY + NEXT_TIER_GOALS.size() - NEXT_TIER_GOALS.find(g[3]))
-		if broke and not g[3] in BUDGET_GOALS and not (g[3] in WAR_GOALS and ai.navy_planner.alarmed()):
+		if is_broke and not g[3] in BUDGET_GOALS and not (g[3] in WAR_GOALS and ai.navy_planner.alarmed()):
 			continue
 		if stock_full(sm.settlement, STOCK_GOALS.get(g[3], "")):
 			continue
@@ -161,6 +161,10 @@ func lacks_materials() -> bool:
 ## Whether a settlement has enough of a good in store: STOCK_FULL of its limit.
 static func stock_full(st: Dictionary, res: String) -> bool:
 	return res != "" and int(st.limit) > 0 and int(st.inventory.get(res, 0)) >= STOCK_FULL * int(st.limit)
+
+
+func broke() -> bool:
+	return int(ai.player.gold) < BUDGET_RESERVE and ai_balance() < 0
 
 
 ## Settlement.balance for the AI: the last taxes minus the running costs of its buildings.

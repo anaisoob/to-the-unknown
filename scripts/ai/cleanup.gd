@@ -1,0 +1,86 @@
+extends RefCounted
+## Tearing buildings that are not needed any more (the port's own, Standard and Hard; the
+## fork's AI never does). Only while the AI is broke, one building every INTERVAL, and only
+## a workshop that has made nothing for IDLE, that is not the settlement's last of its kind
+## and without which the rest still make all the people need: so it is not built again at
+## once.
+
+const KINDS := ["weaver", "distillery", "tobacconist", "saltponds", "brickyard", "charcoalburner", "smeltery",
+	"toolmaker", "butchery"]
+const IDLE := 10 * 60 * 16
+const INTERVAL := 5 * 60 * 16
+
+var ai
+var idle_since := {}  # building id -> tick
+var last := -INTERVAL
+
+
+func _init(owner) -> void:
+	ai = owner
+
+
+func tick() -> void:
+	if ai.difficulty.level == "easy":
+		return
+	var now: int = ai.sim.tick
+	var idle := {}
+	var best = null  # [running cost, idle ticks, id, building]
+	var may: bool = now - last >= INTERVAL and ai.difficulty.broke()
+	for sm in ai.settlement_managers:
+		if sm.land_manager.feeder_island:
+			continue  # its quotas only hold during its own tick
+		for kind in KINDS:
+			var own: Array = sm.production.own_buildings(kind)
+			for b in own:
+				if b.lines.any(func(p): return ai.sim.producing_share(p) > 0.0):
+					continue
+				var id := int(b.id)
+				idle[id] = int(idle_since.get(id, now))
+				if not may or own.size() < 2 or now - int(idle[id]) < IDLE or not spare(sm, b):
+					continue
+				var e := [int(ai.sim.data(b).running_cost), now - int(idle[id]), id, b]
+				if best == null or e[0] > best[0] or (e[0] == best[0] and (e[1] > best[1] or (e[1] == best[1] and id > best[2]))):
+					best = e
+	idle_since = idle
+	if best != null:
+		last = now
+		idle_since.erase(best[2])
+		ai.tear(best[3])
+
+
+## Whether the others make all the settlement needs (and its other settlements asked for).
+## Not by the plans' quotas: those of a goal that is not looked at any more (too few tents)
+## stay reserved.
+func spare(sm, b: Dictionary) -> bool:
+	var production = sm.production
+	for line in ai.sim.data(b).productions:
+		for res in line.produces:
+			var mine: float = production.expected_production(b.kind, res)
+			var left: float
+			var need := 0.0
+			if res == production.FOOD:  # several kinds make it
+				left = production.chains.choice_final(production.chains.chain(res)) - mine * production._butchery_share(b)
+				need = production.requirement(res)
+			else:
+				left = production.production_of(b.kind, res) - mine
+				for root in [production.TEXTILE, production.GET_TOGETHER, production.SALT, production.TOBACCO_PRODUCTS,
+						production.TOOLS, production.BRICKS, production.CANNON]:
+					need += production.requirement(root) * production.chains.get_ratio(res, production.chains.chain(root))
+			need *= production.PRODUCTION_LEVEL_MULTIPLIER
+			var d = sm.resource_manager.data.get("%s|%s" % [res, b.kind])
+			if d != null:
+				need += float(d.low_priority)  # exports
+			if left + 1e-7 < need:
+				return false
+	return true
+
+
+func save_state() -> Dictionary:
+	return {"idle": idle_since.keys().map(func(id): return [id, idle_since[id]]), "last": last}
+
+
+func load_state(d: Dictionary) -> void:
+	last = int(d.get("last", -INTERVAL))
+	idle_since = {}
+	for e in d.get("idle", []):
+		idle_since[int(e[0])] = int(e[1])

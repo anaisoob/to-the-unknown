@@ -73,6 +73,7 @@ var need_more_combat_ships := true  # set by the navy planner (CombatShipGoal, C
 const FRIGATE_CANNONS := 7  # goal/combatship.py: cannons in stock before a frigate is ordered
 
 
+var cleanup  # cleanup.gd: tears what is not needed any more (Standard and Hard)
 var difficulty  # difficulty.gd: easy (the fork's), standard (mirrors the player), hard
 
 
@@ -82,6 +83,7 @@ func _init(view, p: Dictionary, seed: int, level := "easy") -> void:
 	player = p
 	rng.seed = seed
 	difficulty = preload("res://scripts/ai/difficulty.gd").new(self, level)
+	cleanup = preload("res://scripts/ai/cleanup.gd").new(self)
 	strategy = preload("res://scripts/ai/strategymanager.gd").new(self, seed * 7919 + 17)
 	navy_planner = preload("res://scripts/ai/navyplanner.gd").new(self)
 	combat_manager = preload("res://scripts/ai/combatmanager.gd").new(self)
@@ -204,6 +206,9 @@ func handle_settlements() -> void:
 		if difficulty.may_grow():
 			sm.refresh_taxes_and_upgrade_permissions()
 	_measure("taxes", tt)
+	tt = Time.get_ticks_usec()
+	cleanup.tick()
+	_measure("cleanup", tt)
 
 
 # --- SettlementFounder -------------------------------------------------------------------
@@ -1107,7 +1112,7 @@ func save_state() -> Dictionary:
 		"settlements": settlement_managers.map(func(sm): return sm.save_state()),
 		"missions": missions.map(_save_mission), "strategy": strategy.save_state(),
 		"combat": combat_manager.save_state(),
-		"difficulty": difficulty.save_state(),
+		"difficulty": difficulty.save_state(), "cleanup": cleanup.save_state(),
 		"expansions": settlement_expansions.map(func(e): return [e[0].x, e[0].y, e[1]])}
 
 
@@ -1166,6 +1171,7 @@ func load_state(d: Dictionary) -> void:
 	strategy.load_state(d.get("strategy", {}))
 	need_more_combat_ships = bool(d.get("need_more_combat_ships", true))
 	difficulty.load_state(d.get("difficulty", {}))
+	cleanup.load_state(d.get("cleanup", {}))
 	settlement_expansions = d.get("expansions", []).map(func(e): return [Vector2i(int(e[0]), int(e[1])), int(e[2])])
 	for id in d.get("ships", {}):
 		ship_states[int(id)] = str(d.ships[id])
