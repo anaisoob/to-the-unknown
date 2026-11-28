@@ -16,6 +16,7 @@ var args_cannons := false  # --cannons (with --iron): a cannon foundry by the sm
 var args_stone := false  # --stone: stone pit on a stone deposit, stonemason (citizens)
 var args_chains: Array = []  # --chains=bread,wine,pastry,beer: the citizens' farm chains
 var args_clay_left := -1
+var aitrace := 0  # --aitrace=SECS (with --report): each AI's gold, balance and goods every SECS
 var args_trade := false
 var args_hunter := false
 var args_boat := false
@@ -710,6 +711,14 @@ func report(seconds: int) -> void:
 		print("diplomacy t=%d s %s - %s: %s -> %s" % [main.sim.tick / 16, a, b, old_state, new_state]))
 	for i in seconds * main.sim.TICKS_PER_SECOND:
 		main.sim.step()
+		if aitrace > 0 and main.sim.tick % (aitrace * main.sim.TICKS_PER_SECOND) == 0:
+			for ai in main.ais:
+				print(ai_trace(ai))
+				var flow: Dictionary = main.sim.gold_flow.get(str(ai.player.id), {})
+				var keys := flow.keys()
+				keys.sort_custom(func(a, b): return absi(flow[a]) > absi(flow[b]))
+				print("goldflow %s %s" % [ai.player.id, ", ".join(keys.map(func(k): return "%s %d" % [k, flow[k]]))])
+				main.sim.gold_flow.erase(str(ai.player.id))
 	print("after ", seconds, " s: ", summary())
 	for k in main.sim.path_profile:  # what the ships' path searches cost
 		var e: Array = main.sim.path_profile[k]
@@ -727,6 +736,28 @@ func report(seconds: int) -> void:
 			for k in keys:
 				var e: Array = ai.profile[k]
 				print("aiprof %-34s calls %5d avg %7.2f ms max %7.2f ms" % [k, e[0], e[1] / 1000.0 / e[0], e[2] / 1000.0])
+
+
+## One line of --aitrace: minute, gold, balance, people by tier and the stock of food,
+## textile, tools, boards and bricks of the AI's first settlement, and how many buildings it has.
+func ai_trace(ai) -> String:
+	var people := {}
+	var n := 0
+	for b in main.sim.buildings:
+		if main.sim.building_owner(b) == str(ai.player.id):
+			n += 1
+			if b.kind == "tent":
+				people[b.level] = int(people.get(b.level, 0)) + int(b.get("inhabitants", 0))
+	var inv := {}
+	var limit := 0
+	for st in main.sim.settlements:
+		if st.owner == ai.player.id:
+			inv = st.inventory
+			limit = int(st.limit)
+			break
+	return "aitrace %s min %3d gold %6d balance %5d mode %s people %s buildings %d limit %d food %s textile %s tools %s boards %s bricks %s" % [
+		ai.player.id, main.sim.tick / 960, int(ai.player.gold), ai.difficulty.ai_balance(), ai.difficulty.mode,
+		people, n, limit, inv.get("5", 0), inv.get("3", 0), inv.get("6", 0), inv.get("4", 0), inv.get("7", 0)]
 
 
 func _kind_counts(st: Dictionary) -> Dictionary:
@@ -1250,6 +1281,7 @@ func run_cmdline(args: Dictionary) -> void:
 	if args.has("saveto"):
 		main.saves.save_game(args.saveto)
 	if args.has("report"):
+		aitrace = int(args.get("aitrace", "0"))
 		report(int(args.report))
 	if args.has("select"):  # e.g. --select=warehouse, the first building of that kind
 		var found: Array = main.objects.filter(func(o): return o.kind == args.select)

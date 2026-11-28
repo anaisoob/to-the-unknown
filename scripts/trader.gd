@@ -247,6 +247,7 @@ func settlement_buys(st: Dictionary, res: String, amount: int, price: int) -> bo
 			or amount + have > int(s.limit):
 		return false
 	owner.gold = int(owner.gold) - price
+	sim.note_gold(owner, "buy " + res, -price)
 	st.inventory[res] = have + amount
 	st.trade.expenses += price
 	_note(st.trade, res, amount, -price)
@@ -261,6 +262,7 @@ func settlement_sells(st: Dictionary, res: String, amount: int, price: int) -> b
 		return false
 	var owner: Dictionary = sim.owner_of(st)
 	owner.gold = int(owner.gold) + price
+	sim.note_gold(owner, "sell " + res, price)
 	st.inventory[res] = have - amount
 	st.trade.income += price
 	_note(st.trade, res, -amount, price)
@@ -289,6 +291,8 @@ func post_sells_to_ship(st: Dictionary, ship: Dictionary, res: String, amount: i
 	var seller: Dictionary = sim.owner_of(st)
 	seller.gold = int(seller.gold) + total
 	buyer.gold = int(buyer.gold) - total
+	sim.note_gold(seller, "sell " + res, total)
+	sim.note_gold(buyer, "buy " + res, -total)
 	st.inventory[res] = have - amount
 	ship.inv[res] = int(ship.inv.get(res, 0)) + amount
 	st.trade.income += total
@@ -321,6 +325,8 @@ func post_buys_from_ship(st: Dictionary, ship: Dictionary, res: String, amount: 
 	buyer.gold = int(buyer.gold) - total
 	var seller: Dictionary = sim.ship_owner(ship)
 	seller.gold = int(seller.gold) + total
+	sim.note_gold(seller, "sell " + res, total)
+	sim.note_gold(buyer, "buy " + res, -total)
 	st.inventory[res] = have + amount
 	ship.inv[res] = int(ship.inv[res]) - amount
 	if int(ship.inv[res]) <= 0:

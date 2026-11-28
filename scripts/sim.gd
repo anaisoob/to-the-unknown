@@ -474,6 +474,7 @@ func pay(costs: Dictionary, st = null) -> void:
 	var payer := owner_of(st)
 	for r in costs:
 		if r == GOLD:
+			note_gold(payer, "build", -mini(int(payer.gold), int(costs[r])))
 			payer.gold = maxi(0, int(payer.gold) - int(costs[r]))  # PositiveStorage: never below 0
 		else:
 			inv[r] = int(inv.get(r, 0)) - int(costs[r])
@@ -486,6 +487,13 @@ func _inv(st) -> Dictionary:
 	return inventory
 
 
+func note_gold(owner: Dictionary, what: String, amount: int) -> void:
+	var id := str(owner.get("id", LOCAL))
+	if not gold_flow.has(id):
+		gold_flow[id] = {}
+	gold_flow[id][what] = int(gold_flow[id].get(what, 0)) + amount
+
+
 ## Every building's running costs from its owner (outside a settlement: the local player).
 func _pay_running_costs() -> void:
 	for b in buildings:
@@ -493,6 +501,7 @@ func _pay_running_costs() -> void:
 		if cost != 0:
 			var payer := owner_of(settlement_of(b))
 			# the player's gold is a PositiveStorage: what he cannot pay is not taken
+			note_gold(payer, "running", -mini(int(payer.gold), cost))
 			payer.gold = maxi(0, int(payer.gold) - cost)
 	inventory_changed.emit()
 	next_costs = tick + MONTH
@@ -1044,6 +1053,7 @@ func _pay_tax(b: Dictionary) -> void:
 	b.last_tax = roundi(taxes)
 	var earner := owner_of(st)
 	earner.gold = int(earner.gold) + b.last_tax
+	note_gold(earner, "taxes", b.last_tax)
 	var difference := 1.0 - setting
 	var decrease := roundi(10 * difference - 6 * absf(difference)) - 6
 	alter(b, HAPPINESS, decrease)
@@ -1981,6 +1991,9 @@ static func _path_back(prev: Dictionary, found: Vector2i) -> Array:
 
 
 var path_profile := {}  # section -> [calls, total usec, max usec] (printed by --report)
+## What the players' gold went on: {owner id: {what: sum}} (taxes, running, build, trade
+## ...; spending negative). Not saved, for --aitrace.
+var gold_flow := {}
 
 
 func measure_path(section: String, started: int) -> void:
@@ -2195,6 +2208,7 @@ func pay_from_ship(ship: Dictionary, costs: Dictionary) -> void:
 	var payer := ship_owner(ship)
 	for r in costs:
 		if r == GOLD:
+			note_gold(payer, "build", -mini(int(payer.gold), int(costs[r])))
 			payer.gold = maxi(0, int(payer.gold) - int(costs[r]))
 		else:
 			ship.inv[r] = int(ship.inv.get(r, 0)) - int(costs[r])

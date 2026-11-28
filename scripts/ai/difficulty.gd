@@ -10,10 +10,22 @@ extends RefCounted
 ##
 ## The fixes (weaknesses of the fork's AI): bricks before more food once the village has
 ## BRICKS_FIRST_TENTS tents and no brickyard (the fork's food at 800 kept it from its
-## bricks at 350, so no school and no upgrades); and a budget: with less than
+## bricks at 350, so no school and no upgrades), and the school first once it makes
+## bricks; the same for the next tier's goods
+## (textile, get-together, salt, tobacco products, tools) once the village has NEXT_TIER_TENTS
+## tents (development map: 100 tents of settlers fed by ever more food, nothing for the
+## citizens), once there is a school; and a budget: with less than
 ## BUDGET_RESERVE gold and a negative balance it builds only what brings money or is
 ## needed to rise (tents, main square, bricks, clay, boards), not more food, services or
-## other chains, which only add running costs. No cheating: no free goods or gold.
+## other chains, which only add running costs, and warships, cannons and towers only when
+## it is alarmed (seed-6: a cannon foundry it could not pay blocked the settlement, and so
+## its upgrades, for half an hour); and a stock cap: no more buildings for a
+## good while the settlement's storage is STOCK_FULL full of it (the fork counts what the
+## tents consume against what its buildings could make, and on a big island it kept
+## building potato fields with the storage full of food: as gold ran out every tick the
+## food goal blocked the settlement, so no school, get-together, salt or tools). No
+## cheating: no free goods or gold. Also: a goal it cannot pay while short of gold does
+## not stop the upgrades (lacks_materials).
 
 const LEVELS := ["easy", "standard", "hard"]
 const SLOW_EVERY := 3          # standard, well ahead: goals only every 3rd AI tick
@@ -22,10 +34,15 @@ const AHEAD_MARGIN := 40
 const BEHIND_RATIO := 0.9      # behind: below the player's x this
 const BRICKS_FIRST_TENTS := 20
 const BRICKS_PRIORITY := 810   # above FoodGoal (800)
+const NEXT_TIER_TENTS := 40     # a village this big: the next tier's goods before more food
+const NEXT_TIER_GOALS := ["TextileGoal", "GetTogetherGoal", "SaltGoal", "TobaccoProductsGoal", "ToolsGoal"]
 const BUDGET_RESERVE := 1500
 const BUDGET_GOALS := ["TentGoal", "CommunityGoal", "BricksGoal", "ClayDepositCoverageGoal",
-	"BoardsGoal", "TradingShipGoal", "FoundFeederIslandGoal", "CombatShipGoal", "CannonGoal",
-	"CoastalTowerGoal"]
+	"BoardsGoal", "TradingShipGoal", "FoundFeederIslandGoal"]
+const WAR_GOALS := ["CombatShipGoal", "CannonGoal", "CoastalTowerGoal"]  # broke: only when alarmed
+const STOCK_FULL := 0.6        # a share of the settlement's storage limit
+const STOCK_GOALS := {"BoardsGoal": "4", "FoodGoal": "5", "TextileGoal": "3", "BricksGoal": "7",
+	"SaltGoal": "29", "TobaccoProductsGoal": "32"}
 
 var ai
 var level := "easy"
@@ -88,10 +105,33 @@ func adjust_goals(goals: Array) -> Array:
 				and sm.count_buildings("tent") >= BRICKS_FIRST_TENTS:
 			g = g.duplicate()
 			g[0] = maxi(int(g[0]), BRICKS_PRIORITY)
-		if broke and not g[3] in BUDGET_GOALS:
+		elif g[3] == "EducationGoal" and sm.count_buildings("villageschool") == 0 \
+				and sm.count_buildings("brickyard") > 0:
+			g = g.duplicate()
+			g[0] = maxi(int(g[0]), BRICKS_PRIORITY + 10)
+		elif g[3] in NEXT_TIER_GOALS and sm.count_buildings("tent") >= NEXT_TIER_TENTS \
+				and sm.count_buildings("villageschool") > 0:
+			g = g.duplicate()  # in the list's order: textile first, tools last
+			g[0] = maxi(int(g[0]), BRICKS_PRIORITY + NEXT_TIER_GOALS.size() - NEXT_TIER_GOALS.find(g[3]))
+		if broke and not g[3] in BUDGET_GOALS and not (g[3] in WAR_GOALS and ai.navy_planner.alarmed()):
+			continue
+		if stock_full(sm.settlement, STOCK_GOALS.get(g[3], "")):
 			continue
 		out.append(g)
 	return out
+
+
+## Whether a goal that cannot be paid stops the upgrades (the fork's need_materials: no
+## upgrades while it lacks materials). With the fixes not when the gold is under
+## BUDGET_RESERVE: then gold is what it lacks, and upgrades cost no gold but bring taxes
+## (development map: food it could not pay kept the settlers from upgrading for 40 min).
+func lacks_materials() -> bool:
+	return mode != "fixes" or int(ai.player.gold) >= BUDGET_RESERVE
+
+
+## Whether a settlement has enough of a good in store: STOCK_FULL of its limit.
+static func stock_full(st: Dictionary, res: String) -> bool:
+	return res != "" and int(st.limit) > 0 and int(st.inventory.get(res, 0)) >= STOCK_FULL * int(st.limit)
 
 
 ## Settlement.balance for the AI: the last taxes minus the running costs of its buildings.

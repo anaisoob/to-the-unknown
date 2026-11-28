@@ -77,6 +77,7 @@ func _produce(b: Dictionary, job_id: int) -> void:
 			continue
 		if r == sim.GOLD:
 			owner.gold = int(owner.gold) - n
+			sim.note_gold(owner, "ships", -n)
 			sim.inventory_changed.emit()
 		else:
 			b.inv[r] = have - n

@@ -191,7 +191,8 @@ func handle_settlements() -> void:
 			continue
 		if result == "block_settlement":
 			blocked[sm] = true
-			sm.need_materials = true
+			if difficulty.lacks_materials():
+				sm.need_materials = true
 			continue
 		break
 	_measure("goal execute", t0)

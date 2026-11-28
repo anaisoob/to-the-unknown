@@ -60,8 +60,18 @@ square, bricks, clay, boards, ships, cannons and towers). Standard's score: peop
 (1 + tier) + 50 a settlement; ahead by 25 % + 40 it builds every third tick and leaves
 taxes/upgrades. Development map, 60 min: Easy sailors, 129 people, no brickyard; Hard
 settlers, 303 people. Seed-6 map: Easy and Hard alike (the fork's AI does well there).
-Still open: gold stays near 0 (the budget only chooses what is built), the food cap,
-tools without the trader, Hard's earlier expansion / trade / warships / diplomacy, and a
+Second step 2026-11-28 (--aitrace showed why: every tick the top goal it could not pay
+blocked the settlement and, as the fork's need_materials, its upgrades): a stock cap (no
+more buildings for a good with the storage 60 % full of it), the school right after the
+first brickyard, from 40 tents (with a school) textile, get-together, salt, tobacco
+products and tools before more food, warships/cannons/towers only when alarmed while
+broke, and a goal it cannot pay under 1500 gold no longer stops the upgrades. Hard, 60
+min: development map citizens from min 30, 342 people (29 citizens' tents), 1229 gold,
+tools of its own (before: settlers only, 303 people, 0 gold); seed-6 citizens from min
+30 (34 tents, 272 people; before: min 50), toolmaker, cannon foundry, 2 frigates. Gold
+still runs low while it builds (it spends what comes in), as the player does.
+Still open: Hard's earlier expansion (seed-6: the village is full at 34 tents, the
+feeder island comes at ~60 min), trade with the player, warships / diplomacy, and a
 test with a scripted player for Standard.
 
 How to measure: the same maps (e.g. --map=random:6:150:50:70:70:30 --seed=6) at
