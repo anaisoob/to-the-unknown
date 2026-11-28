@@ -288,8 +288,20 @@ def hd_path(path):
 	return path
 
 
+# Every image starts on a multiple of ALIGN (and at least GAP after the last one): the
+# mipmaps of a page are made of blocks of 2x2, 4x4 ... pixels, and with the frames of an
+# animation at odd places each got other blocks, so a building with a fire shook when
+# zoomed out (HD images at zoom 0.5: mipmap 2, blocks of 4).
+ALIGN = 8
+GAP = 4
+
+
+def aligned(n):
+	return (n + GAP + ALIGN - 1) // ALIGN * ALIGN
+
+
 class Packer:
-	"""Shelf packer into PAGE x PAGE pages, 1 px gap against bleeding."""
+	"""Shelf packer into PAGE x PAGE pages, GAP px against bleeding."""
 
 	def __init__(self):
 		self.pages = [Image.new('RGBA', (PAGE, PAGE))]
@@ -320,16 +332,16 @@ class Packer:
 		w, h = img.size
 		group = 'rare' if trim else 'common'
 		c = self.cursors.get(group)
-		if c is not None and c[1] + w + 1 > PAGE:
-			c[1], c[2], c[3] = 0, c[2] + c[3] + 1, 0
-		if c is None or c[2] + h + 1 > PAGE:
+		if c is not None and c[1] + w + GAP > PAGE:
+			c[1], c[2], c[3] = 0, aligned(c[2] + c[3]), 0
+		if c is None or c[2] + h + GAP > PAGE:
 			self.pages.append(Image.new('RGBA', (PAGE, PAGE)))
 			c = self.cursors[group] = [len(self.pages) - 1, 0, 0, 0]
 			if trim:
 				self.rare.append(c[0])
 		self.pages[c[0]].paste(img, (c[1], c[2]))
 		entry = [c[0], c[1], c[2], w, h, 0.5 if HD_MARK in path.name else 1.0] + (crop or [])
-		c[1] += w + 1
+		c[1] = aligned(c[1] + w)
 		c[3] = max(c[3], h)
 		self.done[key] = entry
 		return entry
