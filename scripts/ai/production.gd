@@ -1712,11 +1712,23 @@ func _production_buildings() -> Array:
 	return out
 
 
+## Cast cannons only while the settlement has fewer than the warships wanted need: else
+## they pile up and use the iron and boards the tools are made of.
+func _manage_cannon_foundry(b: Dictionary) -> void:
+	var run: bool = int(sm.settlement.inventory.get(CANNON, 0)) < sm.ai.navy_planner.cannons_wanted()
+	for i in b.lines.size():
+		if bool(b.lines[i].get("paused", false)) == run:
+			sm.ai.sim.toggle_line(b, i)
+
+
 ## manage_production: a line rests while its goods and its inputs fill the building (a
 ## mine only its goods), and goes on when there is room again.
 func manage_production() -> void:
 	var sim = sm.ai.sim
 	for b in production_buildings():
+		if b.kind == "cannonfoundry":
+			_manage_cannon_foundry(b)
+			continue
 		for i in b.lines.size():
 			var p: Dictionary = b.lines[i]
 			if p.line.produces.is_empty():
