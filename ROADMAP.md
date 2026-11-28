@@ -118,8 +118,16 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   butchery idle) wants up to 25% of the food from farm + pigsty/cattle run + butchery and
   never holds other goals up. The first version (01aaa53: also for a poor AI, and food
   built only for the shortfall) cost seed-6 half its people in 2 h (515 -> 272).
-  Open: the butcheries often stand still - the storage is full of fish and potatoes, some
-  get no cattle (food is one good); random 23 had 3 pigsties and no working butchery yet.
+  Open (2026-11-28): (1) FOUND random 23, minute 115: both farms full of pigs for slaughter
+  (6 each), the butchery empty: its road (32 trail tiles) is not connected with the near
+  farm's (8 tiles, 5 tiles away), the other farm is 54 tiles off. _butchery_options copies
+  the distillery's, whose spot needs no farm in reach and no road to one, and animals for
+  slaughter are not tradeable and never showed up in a settlement's storage. Fix: only
+  spots in reach of and road-connected to a farm with a pen; check after building. (2) The
+  butcheries whose animals come are "full" because the storage is full of fish and
+  potatoes: meat is added on top of food that already suffices. (3) The chain counts a
+  butchery's full capacity although it stands still. The player's pigs work
+  (--autotest=900 --meat).
 
 ## AI: what is not ported yet (branch ai-players)
 
