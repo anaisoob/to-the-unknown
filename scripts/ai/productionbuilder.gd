@@ -119,6 +119,54 @@ func handle_lost_area(coords_list: Array) -> void:
 	version += 1
 
 
+## Called when a building of the area goes (it still stands during the call): its land is
+## free again, a farm's fields and a lumberjack's forest that serve no other one are given up.
+func remove_building(b: Dictionary) -> void:
+	if b.kind in FIELD_KINDS:
+		return  # the spot stays planned
+	for c in sm.ai.sim.cells_of(b):
+		if plan.has(c):
+			plan[c] = "none"
+	version += 1
+	if b.kind == "farm":
+		_handle_farm_removal(b)
+	elif b.kind == "lumberjack":
+		_handle_lumberjack_removal(b)
+
+
+func _handle_farm_removal(farm: Dictionary) -> void:
+	var sim = sm.ai.sim
+	var main = sm.ai.main
+	var radius := int(main.world.buildings.farm.radius)
+	var farms: Array = sm.production.own_buildings("farm").filter(func(f): return not is_same(f, farm))
+	var served := func(r: Rect2i, f: Dictionary) -> bool:
+		return Geom.distance_rect_rect_sq(r, Rect2i(f.origin, sim.size_of(f))) <= radius * radius
+	var fs: Array = main.world.buildings.potatofield.size
+	for c in plan.keys():
+		if not plan[c] in FIELD_KINDS:
+			continue
+		var r := Rect2i(c, Vector2i(int(fs[0]), int(fs[1])))
+		if not served.call(r, farm) or farms.any(func(f): return served.call(r, f)):
+			continue
+		for t in Geom.cells(r):
+			if plan.has(t):
+				plan[t] = "none"
+		var o = main.occupied.get(c)
+		if o != null and o.kind in FIELD_KINDS and o.origin == c:
+			sim.add_call(sm.ai.tear.bind(o), 1)
+
+
+func _handle_lumberjack_removal(b: Dictionary) -> void:
+	var sim = sm.ai.sim
+	var radius := int(sm.ai.main.world.buildings.lumberjack.radius)
+	var others: Array = sm.production.own_buildings("lumberjack").filter(func(l): return not is_same(l, b))
+	var near := func(c: Vector2i, l: Dictionary) -> bool:
+		return Geom.distance_rect_rect_sq(Rect2i(c, Vector2i.ONE), Rect2i(l.origin, sim.size_of(l))) <= radius * radius
+	for c in plan:
+		if plan[c] == "tree" and near.call(c, b) and not others.any(func(l): return near.call(c, l)):
+			plan[c] = "none"
+
+
 ## handle_new_area: production land not in the plan yet (given up by the village) joins it.
 func handle_new_area() -> void:
 	for c in sm.land_manager.production:

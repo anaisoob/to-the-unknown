@@ -12,6 +12,7 @@ const EXPANSION_TIME := TIME_BEFORE_HAVOC / 2 - 1  # tries twice to spread befor
 # horizons/world/disaster/firedisaster.py
 const FIRE := {
 	"type": "fire",
+	"rescue": "fireservice",       # RESCUE_BUILDING_TYPE
 	"seed_chance": 0.005,          # SEED_CHANCE: per minute and also per tile when spreading
 	"expansion_radius": 3,
 	"res": "99",                   # RES.FIRE, put into the burning building
@@ -23,6 +24,7 @@ const FIRE := {
 # horizons/world/disaster/blackdeathdisaster.py
 const BLACK_DEATH := {
 	"type": "black_death",
+	"rescue": "doctor",
 	"seed_chance": 0.015,
 	"expansion_radius": 4,
 	"res": "98",                   # RES.BLACKDEATH
@@ -118,6 +120,7 @@ func infect(d: Dictionary, b: Dictionary, havoc_in := TIME_BEFORE_HAVOC) -> void
 	d.affected.append(b)
 	sim.alter(b, kind.res, 1)
 	sim.add_call(wreak_havoc.bind(b, int(b.disaster_ends)), havoc_in)
+	sim.new_disaster.emit(b, kind)
 	if d.affected.size() == 1:  # IngameGui._on_new_disaster: only for the first one
 		sim.notify(kind.message, b.origin, {})
 	sim.building_changed.emit(b)

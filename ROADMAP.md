@@ -126,13 +126,11 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
 
 ## AI: what is not ported yet (branch ai-players)
 
-- [port] Missing (found 2026-11-28, from the question whether the AI tears buildings down).
-  The fork's AI tears only: an empty mine (handle_mine_empty), the fields no farm serves
-  any more when a farm goes (_handle_farm_removal), and a house on fire or with the plague
-  without a fire station / doctor in reach (handle_disaster). Neither of the mine and
-  disaster cases is in scripts/ai; the farm case not found either. Also missing:
-  _manage_cannon_foundry (navyplanner.cannons_wanted() is never called): 2 h games hold
-  122-210 cannons, made of the iron and boards the tools need.
+- [port] DONE 2026-11-28: what the fork's AI tears - an empty mine (handle_mine_empty), the
+  fields no farm serves any more (_handle_farm_removal), a house on fire or with the plague
+  without a fire station / doctor in reach (handle_disaster); land of buildings that are
+  gone is free in the plans again; _manage_cannon_foundry (2 h games held 122-210 cannons,
+  now 9-12). All levels, as in the fork: Easy changes too.
 - [fork] It never tears a building only because it is not needed any more; it pauses lines
   whose goods and inputs are full (manage_production, ported), running costs go on at
   cost_inactive. Idea for Standard and Hard: tear producers idle for a long time, only

@@ -86,6 +86,9 @@ func _init(view, p: Dictionary, seed: int, level := "easy") -> void:
 	navy_planner = preload("res://scripts/ai/navyplanner.gd").new(self)
 	combat_manager = preload("res://scripts/ai/combatmanager.gd").new(self)
 	sim.settlement_range_changed.connect(_on_settlement_range_changed)
+	sim.building_removed.connect(_on_building_removed)
+	sim.mine_empty.connect(_on_mine_empty)
+	sim.new_disaster.connect(_on_new_disaster)
 
 
 ## AIPlayer.start: the AI players' ticks spread evenly over the interval.
@@ -654,6 +657,53 @@ func _mission_failed(m: Dictionary) -> void:
 	islands.erase(int(m.island))
 	if ship_states.has(m.ship):
 		ship_states[m.ship] = "idle"
+
+
+# --- buildings that go (AIPlayer.notify_mine_empty, notify_new_disaster, remove_building) ----
+
+func _own_manager_of(b: Dictionary):
+	if sim.building_owner(b) != str(player.id):
+		return null
+	var st = sim.settlement_of(b)
+	for sm in settlement_managers:
+		if is_same(sm.settlement, st):
+			return sm
+	return null
+
+
+func _on_building_removed(b: Dictionary) -> void:
+	var sm = _own_manager_of(b)
+	if sm != null:
+		sm.remove_building(b)
+
+
+## A tick later: the mine's own line is being worked on.
+func _on_mine_empty(b: Dictionary) -> void:
+	if _own_manager_of(b) != null:
+		sim.add_call(tear.bind(b), 1)
+
+
+func _on_new_disaster(b: Dictionary, kind: Dictionary) -> void:
+	if _own_manager_of(b) != null:
+		sim.add_call(_handle_disaster.bind(b, kind), 1)
+
+
+## SettlementManager.handle_disaster: without a fire station / doctor in reach the building
+## goes before the disaster spreads.
+func _handle_disaster(b: Dictionary, kind: Dictionary) -> void:
+	var sm = _own_manager_of(b) if not b.get("removed", false) else null
+	if sm == null:
+		return
+	var radius := int(main.world.buildings[kind.rescue].radius)
+	for r in sm.production.own_buildings(kind.rescue):
+		if sim.rects_distance2(r, b) <= radius * radius:
+			return
+	tear(b)
+
+
+func tear(b: Dictionary) -> void:
+	if not b.get("removed", false):
+		main._tear_down(b)
 
 
 # --- DomesticTrade -----------------------------------------------------------------------

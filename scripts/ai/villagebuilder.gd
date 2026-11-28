@@ -599,6 +599,11 @@ func _create_tent_queue(sp: Dictionary) -> Dictionary:
 
 
 ## The tent spots not built yet, in their order.
+func remove_building(b: Dictionary) -> void:
+	if b.kind == "tent":
+		_recreate_tent_queue(b.origin)
+
+
 func _recreate_tent_queue(removal = null) -> void:
 	var q := []
 	for c in plan:

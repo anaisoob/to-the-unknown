@@ -78,6 +78,16 @@ func handle_lost_area(coords_list: Array) -> void:
 	production_builder.handle_new_area()
 
 
+## Called when a building of the settlement goes (it still stands during the call).
+func remove_building(b: Dictionary) -> void:
+	if b.kind in ["tree", "ruin", "rubble", "ambient", "mountain"] or b.kind.ends_with("deposit"):
+		return  # buildable_upon
+	if village_builder.plan.has(b.origin):
+		village_builder.remove_building(b)
+	else:
+		production_builder.remove_building(b)
+
+
 func warehouse():
 	return ai._warehouse_of(settlement)
 

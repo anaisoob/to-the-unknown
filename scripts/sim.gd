@@ -6,6 +6,9 @@ extends RefCounted
 signal inventory_changed
 signal settlement_founded(st: Dictionary)
 signal building_changed(b: Dictionary)
+signal building_removed(b: Dictionary)  # it still stands during the call
+signal mine_empty(b: Dictionary)  # MineEmpty
+signal new_disaster(b: Dictionary, kind: Dictionary)  # NewDisaster: every building it takes
 signal unit_added(u: Dictionary)
 signal unit_removed(u: Dictionary)
 signal settler_ruined(b: Dictionary)
@@ -703,6 +706,7 @@ func of_kind(kind: String) -> Array:
 
 
 func remove_building(b: Dictionary) -> void:
+	building_removed.emit(b)
 	disasters.recover(b)  # Building.remove: a torn down building stops burning
 	erase_same(buildings, b)
 	if by_kind.has(b.kind):
@@ -769,6 +773,7 @@ func _check_production(b: Dictionary) -> void:
 			p.paused = true
 			_set_line_state(b, i, "paused")
 			notify("MINE_EMPTY", b.origin, {})
+			mine_empty.emit(b)
 			continue
 		if state != "producing":
 			_set_line_state(b, i, state)
