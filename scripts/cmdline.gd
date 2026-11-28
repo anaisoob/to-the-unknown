@@ -711,6 +711,9 @@ func report(seconds: int) -> void:
 	for i in seconds * main.sim.TICKS_PER_SECOND:
 		main.sim.step()
 	print("after ", seconds, " s: ", summary())
+	for k in main.sim.path_profile:  # what the ships' path searches cost
+		var e: Array = main.sim.path_profile[k]
+		print("pathprof %-12s calls %5d avg %7.2f ms max %7.2f ms" % [k, e[0], e[1] / 1000.0 / e[0], e[2] / 1000.0])
 	if not main.ais.is_empty():
 		print("ai: ", ai_summary())
 		print("navy: %s" % [main.ais.map(func(ai): return "%s wants %d has %d building %d need %s alarmed %s cannons %s" % [ai.player.id,

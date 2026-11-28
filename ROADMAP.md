@@ -220,6 +220,12 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   route finder is C++. A random trader voyage costs ~50 ms, the pirate's start ~30 ms.
   [idea] Godot's AStarGrid2D (C++), with the same tie-breaking so the paths stay the
   fork's, or a precomputed sea distance field.
+  Done 2026-11-28 (seed-6 AI, 60 min, headless, "pathprof" lines of --report):
+  sea_path is Godot's AStarGrid2D (avg 12.4 -> 0.18 ms, max 125 -> 1.8 ms; paths of
+  the same length, ties may go another way); sea_path_to (nearest goal tile) runs over
+  packed arrays (the same paths, checked 243 of 243) and skips searches for a goal no
+  sea tile near it meets (flight: max 183 -> 60 ms, avg 4.95 -> 0.78 ms). Land paths
+  (collectors, animals: 143k searches an hour, 0.11 ms each) stay GDScript A*.
 
 ## Drawing
 

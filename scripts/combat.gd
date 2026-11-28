@@ -1012,18 +1012,18 @@ func _flee(ship: Dictionary) -> void:
 		if wc.distance_to(there) > here.distance_to(there) + 3:
 			var r := float(sim.ship_data(ship).radius)
 			var near_warehouse := func(p: Vector2i) -> bool: return Vector2(p).distance_to(wc) <= r
-			if sim.move_ship_to(ship, near_warehouse):
+			if sim.move_ship_to(ship, near_warehouse, Callable(), sim.circle_bound(wc, r)):
 				return
 	var d := here - there
 	var length := d.length() if d.length() > 0 else 1.0
 	var away := Vector2(py_round(here.x + d.x / length * FLEE_DISTANCE), py_round(here.y + d.y / length * FLEE_DISTANCE))
 	var near_away := func(p: Vector2i) -> bool: return Vector2(p).distance_to(away) <= 3
-	if sim.move_ship_to(ship, near_away):
+	if sim.move_ship_to(ship, near_away, Callable(), sim.circle_bound(away, 3)):
 		return
 	var ring := func(p: Vector2i) -> bool:
 		var e := Vector2(p).distance_to(there)
 		return FLEE_DISTANCE - 2 <= e and e <= FLEE_DISTANCE + 2
-	sim.move_ship_to(ship, ring)
+	sim.move_ship_to(ship, ring, Callable(), sim.circle_bound(there, FLEE_DISTANCE + 2))
 
 
 func _flight_check(ship: Dictionary) -> void:
@@ -1073,7 +1073,8 @@ func _end_flight(ship: Dictionary, resume: bool) -> void:
 		if w != null:
 			var wc := Vector2(w.origin) + Vector2(sim.size_of(w) - Vector2i.ONE) / 2.0
 			var r := float(sim.ship_data(ship).radius)
-			if sim.move_ship_to(ship, func(p: Vector2i) -> bool: return Vector2(p).distance_to(wc) <= r):
+			if sim.move_ship_to(ship, func(p: Vector2i) -> bool: return Vector2(p).distance_to(wc) <= r,
+					Callable(), sim.circle_bound(wc, r)):
 				return
 	sim.move_ship(ship, flight.resume)
 

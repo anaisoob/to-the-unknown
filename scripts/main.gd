@@ -221,6 +221,8 @@ func _ready() -> void:
 	await _stage("world_load_map")
 	_add_ground()
 	_find_sea()
+	var wb: Array = world.bounds
+	sim.set_sea_grid(sea_cells, Rect2i(int(wb[0]), int(wb[1]), int(wb[2]) - int(wb[0]), int(wb[3]) - int(wb[1])))
 	islands = deposits.find_islands()  # island index -> its tiles
 	for i in islands.size():
 		for c in islands[i]:

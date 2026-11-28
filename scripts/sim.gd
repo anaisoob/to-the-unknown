@@ -1445,7 +1445,9 @@ func find_path(u: Dictionary, from: Dictionary, to: Dictionary) -> Array:
 		key = "%s %d %d" % [_unit_data(u).moves, int(from.id), int(to.id)]
 		if path_cache.has(key):
 			return path_cache[key].duplicate()
+	var started := Time.get_ticks_usec()
 	var path := _search_path(u, from, to)
+	measure_path("land_path", started)
 	if key != null:
 		path_cache[key] = path.duplicate()
 	return path
@@ -1713,8 +1715,10 @@ func stop_ship(ship: Dictionary) -> void:
 
 ## Move to the nearest sea tile for which goal(tile) holds (UH: a move to a Circle or an
 ## Annulus). False if there is none within reach (MoveNotPossible).
-func move_ship_to(ship: Dictionary, goal: Callable, arrived := Callable()) -> bool:
-	var path := sea_path_to(ship_cell(ship), goal)
+## `within`: a rect outside which goal never holds (circle_bound); with no sea tile in it
+## for which goal holds, the search is not made (the same result, at once).
+func move_ship_to(ship: Dictionary, goal: Callable, arrived := Callable(), within := Rect2i()) -> bool:
+	var path := sea_path_to(ship_cell(ship), goal, 40000, within)
 	if path.is_empty():
 		return false
 	return move_ship_path(ship, path, arrived)
@@ -1741,7 +1745,14 @@ func move_ship_path(ship: Dictionary, path: Array, arrived := Callable()) -> boo
 
 ## Dijkstra over the sea from a to the nearest tile where goal holds (at most `limit` tiles
 ## looked at).
-func sea_path_to(a: Vector2i, goal: Callable, limit := 40000) -> Array:
+func sea_path_to(a: Vector2i, goal: Callable, limit := 40000, within := Rect2i()) -> Array:
+	var started := Time.get_ticks_usec()
+	var path := _sea_path_to(a, goal, limit) if _goal_possible(goal, within) else []
+	measure_path("sea_path_to", started)
+	return path
+
+
+func _sea_path_to(a: Vector2i, goal: Callable, limit: int) -> Array:
 	var flood = _sea_floods.get(a)
 	if flood != null:
 		var order: Array = flood[0]
@@ -1749,6 +1760,8 @@ func sea_path_to(a: Vector2i, goal: Callable, limit := 40000) -> Array:
 			if goal.call(order[i]):
 				return _path_back(flood[1], order[i])
 		return []
+	if not _sea_mask.is_empty() and _sea_rect.has_point(a):
+		return _sea_path_to_packed(a, goal, limit)
 	var dirs := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
 		Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]
 	var prev := {a: null}
@@ -1783,6 +1796,125 @@ func sea_path_to(a: Vector2i, goal: Callable, limit := 40000) -> Array:
 	var p = found
 	while p != null:
 		path.append(p)
+		p = prev[p]
+	path.reverse()
+	return path
+
+
+## The rect of the tiles within r of c (for move_ship_to's `within`).
+static func circle_bound(c: Vector2, r: float) -> Rect2i:
+	var x0 := floori(c.x - r)
+	var y0 := floori(c.y - r)
+	return Rect2i(x0, y0, ceili(c.x + r) - x0 + 1, ceili(c.y + r) - y0 + 1)
+
+
+## Whether a sea tile in `within` (no rect: anywhere) may be a goal.
+func _goal_possible(goal: Callable, within: Rect2i) -> bool:
+	if within.has_area():
+		for y in range(within.position.y, within.end.y):
+			for x in range(within.position.x, within.end.x):
+				var c := Vector2i(x, y)
+				if sea.call(c) and goal.call(c):
+					return true
+		return false
+	return true
+
+
+## _sea_path_to over packed arrays (the same search: the same heap, the same order of the
+## directions, so the same path), several times faster than over dictionaries.
+func _sea_path_to_packed(a: Vector2i, goal: Callable, limit: int) -> Array:
+	var rx := _sea_rect.position.x
+	var ry := _sea_rect.position.y
+	var w := _sea_rect.size.x
+	var h := _sea_rect.size.y
+	var mask := _sea_mask
+	var cost := PackedInt32Array()
+	cost.resize(w * h)
+	cost.fill(0x7fffffff)
+	var prev := PackedInt32Array()
+	prev.resize(w * h)
+	var dx := [1, -1, 0, 0, 1, 1, -1, -1]
+	var dy := [0, 0, 1, -1, 1, -1, 1, -1]
+	var start := (a.y - ry) * w + a.x - rx
+	cost[start] = 0
+	prev[start] = -1
+	var hc := PackedInt32Array()  # the heap: costs and cells side by side (_heap_push/_pop)
+	var hi := PackedInt32Array()
+	hc.append(0)
+	hi.append(start)
+	var found := -1
+	var seen := 0
+	while not hc.is_empty() and seen < limit:
+		# pop
+		var c_cost := hc[0]
+		var c := hi[0]
+		var last := hc.size() - 1
+		var end_c := hc[last]
+		var end_i := hi[last]
+		hc.resize(last)
+		hi.resize(last)
+		if last > 0:
+			hc[0] = end_c
+			hi[0] = end_i
+			var i := 0
+			while true:
+				var smallest := i
+				var l := 2 * i + 1
+				if l < last and hc[l] < hc[smallest]:
+					smallest = l
+				if l + 1 < last and hc[l + 1] < hc[smallest]:
+					smallest = l + 1
+				if smallest == i:
+					break
+				var tc := hc[smallest]
+				var ti := hi[smallest]
+				hc[smallest] = hc[i]
+				hi[smallest] = hi[i]
+				hc[i] = tc
+				hi[i] = ti
+				i = smallest
+		if c_cost > cost[c]:
+			continue
+		seen += 1
+		var cx := c % w
+		var cy := c / w
+		if goal.call(Vector2i(cx + rx, cy + ry)):
+			found = c
+			break
+		for k in 8:
+			var nx: int = cx + dx[k]
+			var ny: int = cy + dy[k]
+			if nx < 0 or ny < 0 or nx >= w or ny >= h or mask[ny * w + nx] == 0:
+				continue
+			var diagonal := k >= 4
+			if diagonal and (mask[cy * w + nx] == 0 or mask[ny * w + cx] == 0):
+				continue  # (both neighbours are inside the rect: nx, ny are)
+			var nc := c_cost + (17 if diagonal else 12)
+			var n := ny * w + nx
+			if cost[n] > nc:
+				cost[n] = nc
+				prev[n] = c
+				# push
+				hc.append(nc)
+				hi.append(n)
+				var j := hc.size() - 1
+				while j > 0:
+					var parent := (j - 1) / 2
+					if hc[parent] <= hc[j]:
+						break
+					var tc := hc[parent]
+					var ti := hi[parent]
+					hc[parent] = hc[j]
+					hi[parent] = hi[j]
+					hc[j] = tc
+					hi[j] = ti
+					j = parent
+	if found < 0:
+		return []
+	var path := []
+	var p := found
+	while p >= 0:
+		path.append(Vector2i(p % w + rx, p / w + ry))
 		p = prev[p]
 	path.reverse()
 	return path
@@ -1834,10 +1966,57 @@ static func _path_back(prev: Dictionary, found: Vector2i) -> Array:
 	return path
 
 
+var path_profile := {}  # section -> [calls, total usec, max usec] (printed by --report)
+
+
+func measure_path(section: String, started: int) -> void:
+	var t := Time.get_ticks_usec() - started
+	var e: Array = path_profile.get(section, [0, 0, 0])
+	path_profile[section] = [e[0] + 1, e[1] + t, maxi(e[2], t)]
+
+
+var _sea_grid: AStarGrid2D = null  # the sea for sea_path (C++), null: the GDScript search
+var _sea_rect := Rect2i()          # the region of _sea_mask
+var _sea_mask := PackedByteArray()  # 1 for a sea tile, row by row over _sea_rect
+
+
+## The sea's tiles (static after the map is made) for sea_path's AStarGrid2D: 8 directions,
+## no corner cutting past land, a straight step 1 and a diagonal one sqrt(2) (the
+## GDScript search's 12 and 17), euclidean estimate.
+func set_sea_grid(cells: Dictionary, region: Rect2i) -> void:
+	var g := AStarGrid2D.new()
+	g.region = region
+	g.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	g.default_compute_heuristic = AStarGrid2D.HEURISTIC_EUCLIDEAN
+	g.default_estimate_heuristic = AStarGrid2D.HEURISTIC_EUCLIDEAN
+	g.update()
+	g.fill_solid_region(region, true)
+	for c in cells:
+		if region.has_point(c):
+			g.set_point_solid(c, false)
+	_sea_grid = g
+	_sea_rect = region
+	_sea_mask = PackedByteArray()
+	_sea_mask.resize(region.size.x * region.size.y)
+	for c in cells:
+		if region.has_point(c):
+			_sea_mask[(c.y - region.position.y) * region.size.x + c.x - region.position.x] = 1
+
+
 ## 8 directions over the sea, no corner cutting past land.
 func sea_path(a: Vector2i, b: Vector2i) -> Array:
+	var started := Time.get_ticks_usec()
+	var path := _sea_path(a, b)
+	measure_path("sea_path", started)
+	return path
+
+
+func _sea_path(a: Vector2i, b: Vector2i) -> Array:
 	if not sea.call(b):
 		return []
+	var g := _sea_grid
+	if g != null and g.is_in_boundsv(a) and not g.is_point_solid(a) and g.is_in_boundsv(b):
+		return Array(g.get_id_path(a, b))
 	var dirs := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
 		Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]
 	var prev := {a: null}
