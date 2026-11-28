@@ -336,7 +336,7 @@ func meat_level() -> float:
 
 
 ## MeatGoal: build towards amount of food from the butcheries, the cheapest way (pigs or
-## cattle) first.
+## cattle) first, one butchery's worth at a time (so not all pens before the first one).
 func build_meat(amount: float) -> String:
 	var ch = chain(FOOD)
 	if ch == null:
@@ -349,7 +349,8 @@ func build_meat(amount: float) -> String:
 			costs.append([float(c), i, opts[i]])
 	costs.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
 	for e in costs:
-		var r := subtree_build(e[2], amount)
+		var step := minf(amount - meat_level(), expected_level("butchery", FOOD))
+		var r := subtree_build(e[2], subtree_final(e[2]) + step)
 		if r != "impossible":
 			return r
 	return "impossible"

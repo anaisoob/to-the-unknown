@@ -113,25 +113,30 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
 - [fork] Its food comes only from fishermen, potato fields and pastures: it never
   builds pigsties, cattle runs or a butchery (horizons/ai has no PIGSTY, CATTLE_RUN or
   BUTCHERY; user noticed 2026-11-28 that its farms always have sheep). DONE for Standard
-  and Hard (Easy stays 1:1), only for a rich AI: MeatGoal (production.gd, priority 400,
-  settlers, 20 tents, gold >= MEAT_GOLD, balance >= MEAT_BALANCE, the butchery payable, no
-  butchery idle) wants up to 25% of the food from farm + pigsty/cattle run + butchery and
-  never holds other goals up. The first version (01aaa53: also for a poor AI, and food
-  built only for the shortfall) cost seed-6 half its people in 2 h (515 -> 272).
-  Open (2026-11-28): (1) FOUND random 23, minute 115: the near farm (5 tiles off) holds 6
-  pigs for slaughter, but the butchery's carrier has no way to it (find_path empty):
-  fields, buildings and the deposit close it in, fields are not walkable (as in the
-  fork); carriers do not need roads but stay within the radius. The other farm is 54 tiles
-  off, and the storage collectors take only tradeable goods (fork too), so animals never
-  travel through the storage as wool or sugar do. _butchery_options copies the
-  distillery's, whose spot needs no reachable farm. Fix: only spots from which the carrier
-  can walk to a farm with a pen, and no more pens for a farm no butchery reaches. (2) The
-  butcheries whose animals come are "full" because the storage is full of fish and
-  potatoes: meat is added on top of food that already suffices. (3) The chain counts a
-  butchery's full capacity although it stands still. The player's pigs work
-  (--autotest=900 --meat).
+  and Hard (Easy stays 1:1), only for a rich AI that needs more food: MeatGoal
+  (production.gd, priority 801, settlers, 20 tents, gold >= MEAT_GOLD, balance >=
+  MEAT_BALANCE, the butchery payable, no butchery idle) comes before more potatoes and
+  fishermen, up to 25% of the food; one butchery at a time, only where its carrier can
+  walk to a farm with pens (animals never go through the storage, fields are not
+  walkable), pens only by such farms; a butchery without animals counts as what it really
+  makes. It never holds other goals up. The first version (01aaa53) cost seed-6 half its
+  people in 2 h (515 -> 272); now people 120 min without -> with: 515 = 515, dev 708 -> 709
+  (gold 49197 -> 36988), random 11 549 -> 551, random 23 688 -> 687.
+  Open: about half the butcheries still wait with their food ("full").
 
 ## AI: what is not ported yet (branch ai-players)
+
+- [port] Missing (found 2026-11-28, from the question whether the AI tears buildings down).
+  The fork's AI tears only: an empty mine (handle_mine_empty), the fields no farm serves
+  any more when a farm goes (_handle_farm_removal), and a house on fire or with the plague
+  without a fire station / doctor in reach (handle_disaster). Neither of the mine and
+  disaster cases is in scripts/ai; the farm case not found either. Also missing:
+  _manage_cannon_foundry (navyplanner.cannons_wanted() is never called): 2 h games hold
+  122-210 cannons, made of the iron and boards the tools need.
+- [fork] It never tears a building only because it is not needed any more; it pauses lines
+  whose goods and inputs are full (manage_production, ported), running costs go on at
+  cost_inactive. Idea for Standard and Hard: tear producers idle for a long time, only
+  when broke, one at a time, never the last of a kind.
 
 - [port] Done 2026-11-28: other players taking land the AI planned with
   (SettlementRangeChanged -> AIPlayer.handle_enemy_expansions): the settlement's land
@@ -446,6 +451,10 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   is missing. Food is one good now, so its source must be remembered; the butchery needs
   settlers, so it cannot be a condition for them; Easy's AI builds no meat and would stop
   at settlers: an option of a new game, once the AI's meat is proven.
+- (2026-11-28) User asked whether animals for slaughter should go through the storage as
+  wool and sugar do. Not now: in the fork they are not tradeable and the butchery fetches
+  them from a farm nearby; through the storage it could stand anywhere (easier for the AI,
+  no reason to build near the farm) and the player's rules would change too.
 - The "new world" voice (2026-11-22): it now comes once the loading screen is gone. The
   user liked it a little earlier too (a few hundred ms before the map shows, as before
   the warm-up second made the loading longer), just not too early; decide some day

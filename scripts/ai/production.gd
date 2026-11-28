@@ -23,10 +23,9 @@ const TOBACCO_PRODUCTS := "32"
 const BOAT_BUILDER_GOAL := ["BoatBuilderGoal", 600, 16, 1]
 const BB_ALIGNMENT_IMPORTANCE := 0.02        # BoatBuilderEvaluator
 const TOOLS_GOAL := ["ToolsGoal", 150, 0, 2]
-# the port's (Standard and Hard): chain.MEAT_SHARE of the food from pigs or cattle through
-# the butchery, so the AI's food is not only fish and potatoes; below textile (520), above
-# bricks (350), from settlers with 20 tents
-const MEAT_GOAL := ["MeatGoal", 400, 20, 2]
+# the port's (Standard and Hard): a rich AI that needs more food takes it from pigs or
+# cattle through the butchery first (just above FoodGoal 800), up to chain.MEAT_SHARE
+const MEAT_GOAL := ["MeatGoal", 801, 20, 2]
 const TOOLS := "6"
 const DUMMY_TOOLS_REQUIREMENT := 0.001
 const CANNON_GOAL := ["CannonGoal", 540, 0, 3]  # alarm_priority 990 (NavyPlanner)
@@ -323,6 +322,7 @@ const FEEDER_GOALS := [BOARDS_GOAL, SIGNAL_FIRE_GOAL, COASTAL_TOWER_GOAL, ENLARG
 
 func add_goals(goals: Array, tents: int) -> void:
 	_problems = []
+	var food_needed := false
 	var list: Array = FEEDER_GOALS if sm.land_manager.feeder_island else GOALS
 	if chains.meat() and not sm.land_manager.feeder_island:
 		list = list + [MEAT_GOAL]
@@ -345,8 +345,9 @@ func add_goals(goals: Array, tents: int) -> void:
 				active = _chain_goal_update(BOARDS)
 			"FoodGoal":
 				active = _chain_goal_update(FOOD)
+				food_needed = active
 			"MeatGoal":  # not before it can pay the butchery (else pigsties wait for it)
-				active = int(sm.ai.player.gold) >= MEAT_GOLD and sm.ai.difficulty.ai_balance() >= MEAT_BALANCE \
+				active = food_needed and int(sm.ai.player.gold) >= MEAT_GOLD and sm.ai.difficulty.ai_balance() >= MEAT_BALANCE \
 					and chains.meat_level() + 1e-7 <= _meat_target() and sm.have_resources("butchery") \
 					and _butcheries_busy()
 			"TextileGoal":
@@ -447,6 +448,87 @@ func execute(name: String) -> String:
 
 const MEAT_GOLD := 5000    # only a rich AI: it costs gold and is not needed to live
 const MEAT_BALANCE := 100
+const MEAT_GRACE := 5 * 60 * TPS
+
+
+## What a butchery really makes of its capacity (the rest are the fork's full ones): all
+## while it is new or its food waits for room in the storage, else what its two lines (pigs,
+## cattle) work together: without animals nothing.
+func _butchery_share(b: Dictionary) -> float:
+	var sim = sm.ai.sim
+	if sim.tick - int(b.get("built_at", 0)) < MEAT_GRACE or sim.status_of(b) == "full":
+		return 1.0
+	var total := 0.0
+	for line in b.lines:
+		total += sim.producing_share(line)
+	return minf(1.0, total)
+
+
+## Where a butchery's carrier can walk to from the farm (no roads needed, but no way over
+## fields and buildings), within the butchery's radius; what the plans will fill counts as
+## closed.
+func _farm_reach(farm: Dictionary) -> Dictionary:
+	return _cached("reach %d" % int(farm.id), func(): return _find_farm_reach(farm))
+
+
+func _find_farm_reach(farm: Dictionary) -> Dictionary:
+	var main = sm.ai.main
+	var own: Dictionary = {}
+	for c in sm.ai.sim.cells_of(farm):
+		own[c] = true
+	var area := Rect2i(farm.origin, sm.ai.sim.size_of(farm)).grow(int(data("butchery").radius) + 2)
+	var out := {}
+	var queue: Array = own.keys()
+	var is_open := func(c: Vector2i) -> bool:
+		if not area.has_point(c) or not main._walkable(c):
+			return false
+		return main.roads.has(c) or (sm.production_builder.plan.get(c, "none") in ["none", "road"] \
+				and str(sm.village_builder.plan.get(c, ["none"])[0]) in ["none", "road"])
+	while not queue.is_empty():
+		var c: Vector2i = queue.pop_back()
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n: Vector2i = c + d
+			if not own.has(n) and not out.has(n) and is_open.call(n):
+				out[n] = true
+				queue.append(n)
+	return out
+
+
+## Whether a butchery there gets at the farm's animals: in its radius, with a way to it.
+func _butchery_reaches(r: Rect2i, farm: Dictionary) -> bool:
+	var fr := Rect2i(farm.origin, sm.ai.sim.size_of(farm))
+	if Geom.distance_rect_rect(r, fr) > float(data("butchery").radius):
+		return false
+	var reach := _farm_reach(farm)
+	for c in Geom.cells(r):
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n: Vector2i = c + d
+			if not r.has_point(n) and reach.has(n):
+				return true
+	return false
+
+
+## A farm whose animals a butchery gets or could get.
+func _meat_farm(farm: Dictionary) -> bool:
+	return _cached("meat farm %d" % int(farm.id), func(): return _find_meat_farm(farm))
+
+
+func _find_meat_farm(farm: Dictionary) -> bool:
+	for b in own_buildings("butchery"):
+		if _butchery_reaches(Rect2i(b.origin, sm.ai.sim.size_of(b)), farm):
+			return true
+	for c in _spots("butchery"):
+		if _butchery_reaches(Rect2i(c, size_of("butchery")), farm):
+			return true
+	return false
+
+
+## The spots for pens by a farm of that sort.
+func _pen_spots(spots: Array, kind: String) -> Array:
+	var radius := float(data("farm").radius)
+	var farms: Array = own_buildings("farm").filter(_meat_farm)
+	return spots.filter(func(c): return farms.any(func(f): return Geom.distance_rect_rect(Rect2i(c, size_of(kind)), \
+			Rect2i(f.origin, sm.ai.sim.size_of(f))) <= radius))
 
 
 ## No more butcheries or pens while one gets no animals or its food is not fetched.
@@ -768,7 +850,10 @@ func production_of(kind: String, res: String) -> float:
 		return 0.0
 	var total := 0.0
 	for b in own_buildings(kind):
-		total += level * (sm.ai.sim.utilization(b) if kind == "fisherman" else 1.0)
+		if kind == "butchery":
+			total += level * _butchery_share(b)
+		else:
+			total += level * (sm.ai.sim.utilization(b) if kind == "fisherman" else 1.0)
 	return total
 
 
@@ -1327,9 +1412,9 @@ func build_farm(field_kind: String) -> String:
 		if e != null:
 			options.append(e)
 	for kind in FIELDS_KINDS:
-		for c in unused_fields(kind):
-			if kind == field_kind:
-				continue
+		if kind == field_kind:
+			continue
+		for c in (_pen_spots(unused_fields(kind), field_kind) if field_kind in PENS else unused_fields(kind)):
 			options.append([ADD_FIELD_VALUE[field_kind] - REMOVE_UNUSED_FIELD_PENALTY.get(kind, 0.0), "modify", c])
 	options.sort_custom(func(a, b): return a[0] > b[0])
 	for e in options:
@@ -1339,6 +1424,7 @@ func build_farm(field_kind: String) -> String:
 	return "impossible"
 
 
+const PENS := ["pigsty", "cattlerun"]
 const FIELDS_KINDS := ["potatofield", "pasture", "sugarfield", "tobaccofield", "pigsty", "cattlerun"]
 
 
@@ -1465,6 +1551,10 @@ func build_field(kind: String) -> String:
 	var spots := unused_fields(kind)
 	if spots.is_empty():
 		return "need_parent_first"
+	if kind in PENS:
+		spots = _pen_spots(spots, kind)
+		if spots.is_empty():
+			return "impossible"  # no butchery could get the animals there
 	if not sm.have_resources(kind):
 		return "need_resources"
 	if not sm.build(kind, spots[0]):
@@ -1488,8 +1578,12 @@ func _distillery_options() -> Array:
 
 ## The butchery (the port's): as the distillery, by the farms with a pigsty or cattle run.
 func _butchery_options() -> Array:
-	return _farm_goods_options("butchery", ["pigsty", "cattlerun"], DS_FARM_DISTANCE_IMPORTANCE, DS_DISTANCE_PENALTY,
-			DS_ALIGNMENT_IMPORTANCE)
+	var kinds := ["pigsty", "cattlerun"]
+	var farms: Array = own_buildings("farm").filter(func(f): return _farm_has(f, kinds))
+	# animals never go through the storage: only where the carrier gets to a farm with pens
+	return _farm_goods_options("butchery", kinds, DS_FARM_DISTANCE_IMPORTANCE, DS_DISTANCE_PENALTY,
+			DS_ALIGNMENT_IMPORTANCE).filter(func(o): return farms.any(func(f):
+				return _butchery_reaches(Rect2i(o[1], size_of("butchery")), f)))
 
 
 ## TobacconistEvaluator: as the weaver, by the farms with tobacco fields.
