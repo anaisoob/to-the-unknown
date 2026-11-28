@@ -1,0 +1,113 @@
+extends RefCounted
+## The AI's difficulty level (the port's own, ROADMAP "AI players: difficulty levels"):
+##
+## - easy: the fork's AI as it is (1:1).
+## - standard: mirrors the local player. Every AI tick it compares its score (people
+##   weighted by their tier, settlements) with the player's: while it is well ahead it
+##   builds only every SLOW_EVERY-th tick and does not raise taxes or allow upgrades; while
+##   it is behind it gets the fixes below; in between it plays as the fork's.
+## - hard: the fixes always, never slowed down.
+##
+## The fixes (weaknesses of the fork's AI): bricks before more food once the village has
+## BRICKS_FIRST_TENTS tents and no brickyard (the fork's food at 800 kept it from its
+## bricks at 350, so no school and no upgrades); and a budget: with less than
+## BUDGET_RESERVE gold and a negative balance it builds only what brings money or is
+## needed to rise (tents, main square, bricks, clay, boards), not more food, services or
+## other chains, which only add running costs. No cheating: no free goods or gold.
+
+const LEVELS := ["easy", "standard", "hard"]
+const SLOW_EVERY := 3          # standard, well ahead: goals only every 3rd AI tick
+const AHEAD_RATIO := 1.25      # ahead: its score above the player's x this + AHEAD_MARGIN
+const AHEAD_MARGIN := 40
+const BEHIND_RATIO := 0.9      # behind: below the player's x this
+const BRICKS_FIRST_TENTS := 20
+const BRICKS_PRIORITY := 810   # above FoodGoal (800)
+const BUDGET_RESERVE := 1500
+const BUDGET_GOALS := ["TentGoal", "CommunityGoal", "BricksGoal", "ClayDepositCoverageGoal",
+	"BoardsGoal", "TradingShipGoal", "FoundFeederIslandGoal", "CombatShipGoal", "CannonGoal",
+	"CoastalTowerGoal"]
+
+var ai
+var level := "easy"
+var mode := "normal"  # standard: "slow" (ahead), "normal", "fixes" (behind)
+var _ticks := 0
+
+
+func _init(owner, difficulty := "easy") -> void:
+	ai = owner
+	level = difficulty if difficulty in LEVELS else "easy"
+
+
+## A player's score: every tent's people weighted by the tier (1 + level), and 50 a settlement.
+static func score(sim, owner: String) -> int:
+	var s := 0
+	for b in sim.of_kind("tent"):
+		if sim.building_owner(b) == owner:
+			s += int(b.get("inhabitants", 0)) * (1 + int(b.get("level", 0)))
+	for st in sim.settlements:
+		if str(st.owner) == owner:
+			s += 50
+	return s
+
+
+## Called at the start of every AI tick: what this tick is.
+func update() -> void:
+	_ticks += 1
+	if level != "standard":
+		mode = "fixes" if level == "hard" else "normal"
+		return
+	var mine := score(ai.sim, str(ai.player.id))
+	var theirs := score(ai.sim, ai.sim.LOCAL)
+	if mine > theirs * AHEAD_RATIO + AHEAD_MARGIN:
+		mode = "slow"
+	elif mine < theirs * BEHIND_RATIO:
+		mode = "fixes"
+	else:
+		mode = "normal"
+
+
+## Whether the goals run this tick (standard, well ahead: only every SLOW_EVERY-th).
+func builds_now() -> bool:
+	return mode != "slow" or _ticks % SLOW_EVERY == 0
+
+
+## May it raise taxes and allow upgrades (not while slowed down).
+func may_grow() -> bool:
+	return mode != "slow"
+
+
+## The goals of this tick with the fixes: [priority, seq, sm, name, ...] lists.
+func adjust_goals(goals: Array) -> Array:
+	if mode != "fixes":
+		return goals
+	var broke: bool = int(ai.player.gold) < BUDGET_RESERVE and ai_balance() < 0
+	var out := []
+	for g in goals:
+		var sm = g[2]
+		if g[3] == "BricksGoal" and sm.count_buildings("brickyard") == 0 \
+				and sm.count_buildings("tent") >= BRICKS_FIRST_TENTS:
+			g = g.duplicate()
+			g[0] = maxi(int(g[0]), BRICKS_PRIORITY)
+		if broke and not g[3] in BUDGET_GOALS:
+			continue
+		out.append(g)
+	return out
+
+
+## Settlement.balance for the AI: the last taxes minus the running costs of its buildings.
+func ai_balance() -> int:
+	var b := 0
+	var id := str(ai.player.id)
+	for building in ai.sim.buildings:
+		if ai.sim.building_owner(building) == id:
+			b += int(building.get("last_tax", 0)) - int(ai.sim.data(building).running_cost)
+	return b
+
+
+func save_state() -> Dictionary:
+	return {"level": level, "ticks": _ticks}
+
+
+func load_state(d: Dictionary) -> void:
+	level = str(d.get("level", "easy"))
+	_ticks = int(d.get("ticks", 0))

@@ -52,6 +52,18 @@ The AI is being ported 1:1 first (branch ai-players); the fork's AI is the yards
    better use of warships (escorts, attacks on undefended settlements) and diplomacy
    that reacts to the player's strength.
 
+Done 2026-11-28 (first version, scripts/ai/difficulty.gd): the menu's "AI difficulty"
+(default Standard; the test options default to easy), saved with the game. Hard and
+Standard-behind get two fixes: bricks before more food (BricksGoal 810 once 20 tents and
+no brickyard) and a budget (under 1500 gold with a negative balance only tents, main
+square, bricks, clay, boards, ships, cannons and towers). Standard's score: people x
+(1 + tier) + 50 a settlement; ahead by 25 % + 40 it builds every third tick and leaves
+taxes/upgrades. Development map, 60 min: Easy sailors, 129 people, no brickyard; Hard
+settlers, 303 people. Seed-6 map: Easy and Hard alike (the fork's AI does well there).
+Still open: gold stays near 0 (the budget only chooses what is built), the food cap,
+tools without the trader, Hard's earlier expansion / trade / warships / diplomacy, and a
+test with a scripted player for Standard.
+
 How to measure: the same maps (e.g. --map=random:6:150:50:70:70:30 --seed=6) at
 fixed minutes: tier reached, inhabitants, gold, buildings, settlements; and for
 Standard a test with a scripted "player" of known pace that the AI must stay near.

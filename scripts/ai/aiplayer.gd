@@ -73,11 +73,15 @@ var need_more_combat_ships := true  # set by the navy planner (CombatShipGoal, C
 const FRIGATE_CANNONS := 7  # goal/combatship.py: cannons in stock before a frigate is ordered
 
 
-func _init(view, p: Dictionary, seed: int) -> void:
+var difficulty  # difficulty.gd: easy (the fork's), standard (mirrors the player), hard
+
+
+func _init(view, p: Dictionary, seed: int, level := "easy") -> void:
 	main = view
 	sim = view.sim
 	player = p
 	rng.seed = seed
+	difficulty = preload("res://scripts/ai/difficulty.gd").new(self, level)
 	strategy = preload("res://scripts/ai/strategymanager.gd").new(self, seed * 7919 + 17)
 	navy_planner = preload("res://scripts/ai/navyplanner.gd").new(self)
 	combat_manager = preload("res://scripts/ai/combatmanager.gd").new(self)
@@ -165,10 +169,14 @@ func tick() -> void:
 func handle_settlements() -> void:
 	var goals := []
 	var t0 := Time.get_ticks_usec()
+	difficulty.update()
 	for sm in settlement_managers:
 		sm.tick(goals)
 	_measure("goals update", t0)
 	t0 = Time.get_ticks_usec()
+	if not difficulty.builds_now():
+		goals = []
+	goals = difficulty.adjust_goals(goals)
 	# sort(reverse=True) by (priority, sequence number)
 	goals.sort_custom(func(a, b): return a[0] > b[0] or (a[0] == b[0] and a[1] > b[1]))
 	var blocked := {}
@@ -189,7 +197,8 @@ func handle_settlements() -> void:
 	_measure("goal execute", t0)
 	var tt := Time.get_ticks_usec()
 	for sm in settlement_managers:  # refresh taxes and upgrade permissions
-		sm.refresh_taxes_and_upgrade_permissions()
+		if difficulty.may_grow():
+			sm.refresh_taxes_and_upgrade_permissions()
 	_measure("taxes", tt)
 
 
@@ -1048,6 +1057,7 @@ func save_state() -> Dictionary:
 		"settlements": settlement_managers.map(func(sm): return sm.save_state()),
 		"missions": missions.map(_save_mission), "strategy": strategy.save_state(),
 		"combat": combat_manager.save_state(),
+		"difficulty": difficulty.save_state(),
 		"expansions": settlement_expansions.map(func(e): return [e[0].x, e[0].y, e[1]])}
 
 
@@ -1105,6 +1115,7 @@ func load_state(d: Dictionary) -> void:
 	need_feeder_island = bool(d.get("need_feeder_island", false))
 	strategy.load_state(d.get("strategy", {}))
 	need_more_combat_ships = bool(d.get("need_more_combat_ships", true))
+	difficulty.load_state(d.get("difficulty", {}))
 	settlement_expansions = d.get("expansions", []).map(func(e): return [Vector2i(int(e[0]), int(e[1])), int(e[2])])
 	for id in d.get("ships", {}):
 		ship_states[int(id)] = str(d.ships[id])
