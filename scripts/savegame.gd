@@ -111,6 +111,19 @@ func save_game(path: String, message := "QUICKSAVE") -> bool:
 	return true
 
 
+## Tower._refresh_tier_appearance: a building saved before its tier got its own images takes
+## them (here of every kind: also the churches), and one whose images are gone others.
+func _saved_set(e: Dictionary) -> String:
+	var d: Dictionary = main.world.buildings.get(e.kind, {})
+	if not d.has("level_weights") or d.settler or not e.has("look"):
+		return e.set
+	var levels: Array = d.level_weights
+	var weights: Dictionary = levels[clampi(int(e.look), 0, levels.size() - 1)]
+	if weights.has(e.set):
+		return e.set
+	return weights.keys()[0]
+
+
 func load_game(path: String) -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	main.quick = false
@@ -120,7 +133,7 @@ func load_game(path: String) -> void:
 	main.logbook.load_state(d.get("logbook", {}))
 	var by_id := {}
 	for e in d.objects:
-		var o := main._add_object(e.kind, e.set, Vector2i(int(e.origin[0]), int(e.origin[1])), int(e.rot), int(e.id))
+		var o := main._add_object(e.kind, _saved_set(e), Vector2i(int(e.origin[0]), int(e.origin[1])), int(e.rot), int(e.id))
 		o.look = int(e.get("look", 0))
 		by_id[o.id] = o
 		if e.has("vanish_at"):

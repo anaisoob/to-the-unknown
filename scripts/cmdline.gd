@@ -916,7 +916,7 @@ func combat_test(spec: String) -> void:
 				best = cell
 		main.sim.pay(main.world.buildings.woodentower.costs)
 		main._place("woodentower", best)
-		print("tower at ", best, " weapons ", main.occupied[best].weapons)
+		print("tower at ", best, " set ", main.occupied[best].set, " weapons ", main.occupied[best].weapons)
 		pirate = c.add_pirate(sea_near(best, 10))
 	if kind == "shore":  # after --shiptest: a pirate ship off the warehouse shoots at the huker
 		var wh = main.sim.warehouse()

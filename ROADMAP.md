@@ -136,8 +136,12 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   120 min before -> after: hard s6 584 -> 553, dev 716 -> 722, random 11 560 -> 602, random
   23 702 -> 694, easy s6 264 -> 272; more gold on most.
 - [fork] The pavilion becomes the clinker church from the settlers on (user's wish
-  2026-11-28, 70751ce56 on hd-buildings); citizens have no church of their own, the name
-  stays "Pavilion". The wooden tower has one kind and one look (no other art).
+  2026-11-28, 70751ce56 on hd-buildings), the citizens' church from the citizens on
+  (0efde85f0; the merchants' cathedral waits for that tier); the name stays "Pavilion".
+  The tower ("Defense Tower") is wooden for pioneers, stone from the settlers on
+  (409fee6f4), same strength. Saved buildings take their tier's images when loaded (the
+  fork: only towers). Planned on hd-buildings: another tower for settlers, the stone one
+  for citizens.
 - [fork] It never tears a building only because it is not needed any more. DONE for Standard
   and Hard (cleanup.gd): broke, a workshop without output for 10 min, not the last of its
   kind, the rest makes what the people need, one per 5 min. Never needed in seven 2 h
