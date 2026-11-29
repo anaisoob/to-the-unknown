@@ -40,6 +40,16 @@ Last full review: 2026-11-22.
   34 -> 10 ms, seed-6 28.6 -> 11.6 ms; longest 420 -> ~100 ms. Left: rare 40-70 ms
   evaluations of every spot (enlarge collector area, a farm, lumberjack, brickyard,
   tower, a feeder island's warehouse spots) and ~6 ms of goal updates each tick.
+- [port] 20x, 2026-11-29 (user's log: 3 AIs, about 20 FPS, 90 ticks/s of 320): three quarters
+  of the time was the simulation, a quarter the AI. Same results, less time (headless, 300 s
+  from minute 75 of random 23, 3 AIs): 21.9 -> 14.0 s; the first 50 min of random 11 with a war
+  114.5 -> 79.4 s, the saved simulation identical (only the random tree images differ, as between
+  two runs of the old version). Job searches (goods and colleagues counted once, sort keys once,
+  paths kept per island and kind of way), a cannon ball looks only at buildings near it, the AI's
+  balance without nature, its caches per island. View: status icons only on screen (4.4 ms each
+  time before), the top bar 10 times a second, wakes. Left: AI builds of 50-80 ms, job searches
+  that find nothing (85 %), walking. Measure: --report=300 --simprof --reportsave=PATH.
+- [port] 2026-11-29: the minimap's corners (outside the diamond) are not clickable any more.
 - [port] The AI's fisher evaluator does not check the shallow water body of the fish
   (fork: unreachable fish in another water body are skipped).
 

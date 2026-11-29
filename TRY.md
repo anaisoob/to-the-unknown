@@ -35,6 +35,7 @@ stays black or still for a few seconds), then the game goes on and you can play.
 | `G -- --autotest=900 --iron --cannons` | The iron chain and a cannon foundry (citizens): cannons in storage grow from the 12 of the start. |
 | `G -- --autotest=900 --stone` | Citizens: a stone pit on a stone deposit and a stonemason. |
 | `G -- --autotest=900 --chains=bread,wine,pastry,beer` | Citizens' farm chains: corn fields, windmill, bakery; vineyards, winery; cocoa, alvearies, pastry shop; hops, brewery. Click a farm: its tab lists only the lines it has fields for. |
+| `G -- --loadfrom=/path/save.json --report=300 --simprof --reportsave=/tmp/after.json` | What the simulation costs (add `--headless`): "simprof" lines per kind of call; the game after 300 s is saved, to compare two versions. |
 | `G -- --autotest=600 --tobacco` | Tobacco fields and a tobacconist. |
 | `G -- --autotest=900 --hunter` | A hunter's tent among the deer, rabbits and foxes. |
 | `G -- --autotest=900 --meat` | A lookout, cattle run, pigsty, spice field, butchery and blender. |
