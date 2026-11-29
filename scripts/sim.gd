@@ -654,7 +654,7 @@ func add_building(b: Dictionary, grown := false, start_inv := {}) -> void:
 	buildings.append(b)
 	_index_building(b)
 	_range_added(b)
-	paths_changed()
+	paths_changed(b.origin, data(b).path)
 	if data(b).path:
 		for c in cells_of(b):
 			path_cells[c] = true
@@ -731,7 +731,7 @@ func remove_building(b: Dictionary) -> void:
 	if _bgrid.has(k):
 		erase_same(_bgrid[k], b)
 	_range_removed(b)
-	paths_changed()
+	paths_changed(b.origin, data(b).path)
 	b.removed = true
 	if data(b).path:
 		for c in cells_of(b):
@@ -742,6 +742,7 @@ func remove_building(b: Dictionary) -> void:
 				erase_same(u.job.target.incoming, u)
 			u.removed = true
 			erase_same(units, u)
+			erase_same(_units_by_home.get(int(u.home.id), []), u)
 			unit_removed.emit(u)
 		elif u.job != null and is_same(u.job.target, b):
 			_cancel(u)
@@ -933,8 +934,8 @@ func _init_settler(b: Dictionary) -> void:
 ## UH Settler._check_main_square_in_range: a main square in range, reachable on trails.
 func main_square_reachable(b: Dictionary) -> bool:
 	var r: int = int(data(b).radius)
-	for sq in buildings:
-		if data(sq).path and rects_distance2(b, sq) <= r * r:
+	for sq in of_kind("mainsquare"):  # the only kind people walk on (data.path)
+		if rects_distance2(b, sq) <= r * r:
 			if not find_path({"type": "SettlerCollector"}, b, sq).is_empty():
 				return true
 	return false
@@ -1145,7 +1146,7 @@ func _add_collector(unit_type: String, home: Dictionary) -> void:
 	var u := {"id": next_unit, "type": unit_type, "home": home, "cell": home.origin,
 		"job": null, "inv": {}, "visible": false, "seg": null, "action": "idle", "facing": 0,
 		"set": weighted(rng, unit_weights(unit_type, home))}
-	units.append(u)
+	_unit_joins(u)
 	unit_added.emit(u)
 	schedule_search(u, 1)
 
@@ -1157,15 +1158,35 @@ func _unit_data(u: Dictionary) -> Dictionary:
 func _colleagues(u: Dictionary) -> Array:
 	# collectors filling the same inventory (the same home, or storages of one settlement)
 	var out := []
-	var home: Dictionary = u.home
-	var storage := is_storage(home)
-	var st = settlement_of(home) if storage else null
-	for o in units:
-		if o.job == null or is_same(o, u):
-			continue
-		if is_same(o.home, home) or (storage and is_storage(o.home) and is_same(settlement_of(o.home), st)):
-			out.append(o)
+	var homes := [u.home]
+	if is_storage(u.home):
+		var st = settlement_of(u.home)
+		homes = _storages().filter(func(s): return is_same(s, u.home) or is_same(settlement_of(s), st))
+	for home in homes:
+		for o in _units_by_home.get(int(home.id), []):
+			if o.job != null and not is_same(o, u):
+				out.append(o)
 	return out
+
+
+## {good: what the colleagues already go to fetch}
+func _registered(u: Dictionary) -> Dictionary:
+	var out := {}
+	for c in _colleagues(u):
+		for r in c.job.res:
+			out[r] = int(out.get(r, 0)) + int(c.job.res[r])
+	return out
+
+
+var _units_by_home := {}  # building id -> its collectors, in the order of units
+
+
+func _unit_joins(u: Dictionary) -> void:
+	units.append(u)
+	var id := int(u.home.id)
+	if not _units_by_home.has(id):
+		_units_by_home[id] = []
+	_units_by_home[id].append(u)
 
 
 func _available(target: Dictionary, r: String, u: Dictionary) -> int:
@@ -1191,8 +1212,7 @@ func _job_amount(u: Dictionary, target: Dictionary, r: String, registered_by = n
 	if registered_by != null:
 		registered = int(registered_by.get(r, 0))
 	else:
-		for c in _colleagues(u):
-			registered += int(c.job.res.get(r, 0))
+		registered = int(_registered(u).get(r, 0))
 	var home_free := free_space(u.home, r) - registered
 	var own_free: int = int(_unit_data(u).limit) - int(u.inv.get(r, 0))
 	return maxi(0, mini(available, mini(home_free, own_free)))
@@ -1294,20 +1314,32 @@ func _search_job(u: Dictionary) -> void:
 	var wanted := needed(u.home)
 	var jobs := []
 	if not wanted.is_empty():
-		var registered := {}
-		for c in _colleagues(u):
-			for r in c.job.res:
-				registered[r] = int(registered.get(r, 0)) + int(c.job.res[r])
-		var offers := {}  # kind -> provides one of the wanted goods (most buildings are trees)
-		for target in _targets_in_range(u):
+		# _job_amount, with what is the same for all targets taken out of the loop
+		var registered := _registered(u)
+		var own_limit := int(_unit_data(u).limit)
+		var recovers: bool = _unit_data(u).recovers
+		var room := {}  # wanted good -> what this collector could bring home at most
+		for r in wanted:
+			var n := mini(free_space(u.home, r) - int(registered.get(r, 0)), own_limit - int(u.inv.get(r, 0)))
+			if n > 0 and (recovers or not disasters.is_disaster_res(r)):
+				room[r] = n
+		var offers := {}  # kind -> the wanted goods it provides (most buildings are trees)
+		for target in (_targets_in_range(u) if not room.is_empty() else []):
 			var kind: String = target.kind
 			if not offers.has(kind):
-				offers[kind] = provided(target).any(func(r): return r in wanted)
-			if not offers[kind]:
+				var gives := provided(target)
+				offers[kind] = room.keys().filter(func(r): return r in gives)
+			if offers[kind].is_empty():
 				continue
 			var res := {}
-			for r in wanted:
-				var n := _job_amount(u, target, r, registered)
+			for r in offers[kind]:
+				var n := amount(target, r)
+				if n <= 0:
+					continue
+				for c in target.incoming:
+					if not is_same(c, u):
+						n -= int(c.job.res.get(r, 0))
+				n = mini(n, room[r])
 				if n > 0:
 					res[r] = n
 			if not res.is_empty():
@@ -1343,13 +1375,19 @@ func _sort_jobs(u: Dictionary, jobs: Array) -> void:
 				full += 1
 			lowest = mini(lowest, amount(u.home, r))
 		return [-full if order == "storage" else 0, rects_distance2(u.home, job.target), lowest]
+	if jobs.size() < 2:
+		return
+	for job in jobs:
+		job.key = key.call(job)  # once per job, not per comparison
 	jobs.sort_custom(func(a, b):
-		var ka: Array = key.call(a)
-		var kb: Array = key.call(b)
+		var ka: Array = a.key
+		var kb: Array = b.key
 		for i in 3:
 			if ka[i] != kb[i]:
 				return ka[i] < kb[i]
 		return false)
+	for job in jobs:
+		job.erase("key")
 
 
 ## The next job search of a collector; its tick is saved.
@@ -1376,8 +1414,9 @@ func _finish_working(u: Dictionary) -> void:
 		target.last_usage_tick = tick
 	# reconsider: there may be more now than when we started
 	var res := {}
+	var registered := _registered(u)
 	for r in needed(u.home):
-		var n := _job_amount(u, target, r)
+		var n := _job_amount(u, target, r, registered)
 		if n > 0:
 			res[r] = n
 	if not res.is_empty():
@@ -1486,9 +1525,17 @@ func _remember_step(u: Dictionary, path: Array, i: int, run_in: int) -> void:
 ## buildings.
 ## Something that walking depends on changed (trails, buildings, objects): the stored
 ## paths may be wrong now.
-func paths_changed() -> void:
+func paths_changed(at = null, road := true) -> void:
 	change_id += 1  # the AI's caches of spots and areas start again
-	path_cache.clear()
+	var island := -1 if at == null else int(island_of.get(at, -1))
+	if island < 0:
+		path_cache.clear()
+	else:  # only the paths of this island; those on roads only if roads changed
+		path_cache.erase(-1)
+		path_cache.erase("water")
+		path_cache.erase(island)
+		if road:
+			path_cache.erase("roads %d" % island)
 	_storage_list = null  # called whenever buildings come or go
 
 
@@ -1504,15 +1551,22 @@ func _storages() -> Array:
 ## collectors ask every 2 s, which made the view stutter).
 func find_path(u: Dictionary, from: Dictionary, to: Dictionary) -> Array:
 	var key = null
+	var kept: Dictionary
 	if from.has("id") and to.has("id"):
-		key = "%s %d %d" % [_unit_data(u).moves, int(from.id), int(to.id)]
-		if path_cache.has(key):
-			return path_cache[key].duplicate()
+		var moves: String = _unit_data(u).moves
+		var island := int(island_of.get(from.origin, -1))
+		var part = "water" if moves == "water" else (("roads %d" % island) if moves == "roads" and island >= 0 else island)
+		if not path_cache.has(part):
+			path_cache[part] = {}
+		kept = path_cache[part]
+		key = "%s %d %d" % [moves, int(from.id), int(to.id)]
+		if kept.has(key):
+			return kept[key].duplicate()
 	var started := Time.get_ticks_usec()
 	var path := _search_path(u, from, to)
 	measure_path("land_path", started)
 	if key != null:
-		path_cache[key] = path.duplicate()
+		kept[key] = path.duplicate()
 	return path
 
 
@@ -2529,7 +2583,7 @@ func restore_building(b: Dictionary, d: Dictionary) -> void:
 	buildings.append(b)
 	_index_building(b)
 	_range_added(b)
-	paths_changed()
+	paths_changed(b.origin, data(b).path)
 	if data(b).path:
 		for c in cells_of(b):
 			path_cells[c] = true
@@ -2663,7 +2717,7 @@ func finish_load(d: Dictionary, by_id: Dictionary) -> void:
 		var u := {"id": int(su.id), "type": su.type, "home": home, "cell": home.origin,
 			"job": null, "inv": {}, "visible": false, "seg": null, "action": "idle", "facing": 0,
 			"set": su.set}
-		units.append(u)
+		_unit_joins(u)
 		_load_unit(u, su, by_id)
 		unit_added.emit(u)
 	for b in buildings:

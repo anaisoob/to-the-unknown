@@ -6,6 +6,8 @@ const Main := preload("res://scripts/main.gd")
 var main: Main  # the view this belongs to
 
 var args_pavilion := false
+var args_simprof := false
+var args_reportsave := ""
 var lone_tent = null  # autotest
 var args_clay := false
 var args_textile := false
@@ -709,6 +711,8 @@ func report(seconds: int) -> void:
 	print("now: ", summary())
 	main.sim.diplomacy_changed.connect(func(old_state, new_state, a, b):
 		print("diplomacy t=%d s %s - %s: %s -> %s" % [main.sim.tick / 16, a, b, old_state, new_state]))
+	main.sim.measure_calls = args_simprof
+	main.sim.call_costs.clear()
 	for i in seconds * main.sim.TICKS_PER_SECOND:
 		main.sim.step()
 		if aitrace > 0 and main.sim.tick % (aitrace * main.sim.TICKS_PER_SECOND) == 0:
@@ -720,6 +724,14 @@ func report(seconds: int) -> void:
 				print("goldflow %s %s" % [ai.player.id, ", ".join(keys.map(func(k): return "%s %d" % [k, flow[k]]))])
 				main.sim.gold_flow.erase(str(ai.player.id))
 	print("after ", seconds, " s: ", summary())
+	if args_reportsave != "":  # --reportsave=PATH: the game after the report (to compare versions)
+		main.saves.save_game(args_reportsave)
+	if args_simprof:  # --simprof: what each kind of the simulation's calls cost in all
+		var costs: Dictionary = main.sim.call_costs
+		var names := costs.keys()
+		names.sort_custom(func(x, y): return costs[x][1] > costs[y][1])
+		for k in names:
+			print("simprof %-34s calls %6d total %8.1f ms avg %7.3f ms" % [k, costs[k][0], costs[k][1] / 1000.0, costs[k][1] / 1000.0 / costs[k][0]])
 	for k in main.sim.path_profile:  # what the ships' path searches cost
 		var e: Array = main.sim.path_profile[k]
 		print("pathprof %-12s calls %5d avg %7.2f ms max %7.2f ms" % [k, e[0], e[1] / 1000.0 / e[0], e[2] / 1000.0])
@@ -1168,6 +1180,8 @@ func run_cmdline(args: Dictionary) -> void:
 			main.road_path = main.road_path_between(point(ends[0]), point(ends[-1]))
 			main._finish_road()
 	args_pavilion = args.has("pavilion")
+	args_simprof = args.has("simprof")
+	args_reportsave = str(args.get("reportsave", ""))
 	args_clay = args.has("clay")
 	args_textile = args.has("textile")
 	args_tobacco = args.has("tobacco")

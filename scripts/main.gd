@@ -1019,7 +1019,7 @@ func _add_object(kind: String, set: String, origin: Vector2i, rot: int, id := -1
 	objects.append(o)
 	for cell in _footprint(kind, origin, rot):
 		occupied[cell] = o
-		sim.paths_changed()
+		sim.paths_changed(cell, false)
 	if kind == "tree":
 		trees_at[origin] = o
 		_fields_changed(origin)
@@ -1040,7 +1040,7 @@ func _remove_object(o: Dictionary) -> void:
 	sim.erase_same(objects, o)
 	for cell in _footprint(o.kind, o.origin, o.rot):
 		occupied.erase(cell)
-		sim.paths_changed()
+		sim.paths_changed(cell, false)
 	if o.kind == "tree":
 		trees_at.erase(o.origin)
 		_fields_changed(o.origin)
@@ -1253,14 +1253,14 @@ func _recalc_road(p: Vector2i) -> void:
 		if action != roads[p]:
 			roads[p] = action
 			_fields_changed(p)
-		sim.paths_changed()
+		sim.paths_changed(p)
 
 
 func _place_road(p: Vector2i) -> void:
 	if occupied.has(p):
 		_remove_object(occupied[p])
 	roads[p] = "single"
-	sim.paths_changed()
+	sim.paths_changed(p)
 	_fields_changed(p)
 	for d in [Vector2i.ZERO] + ROAD_OFFSETS.map(func(e): return e[1]):
 		_recalc_road(p + d)
@@ -2377,7 +2377,7 @@ func _demolish(p: Vector2i) -> void:
 		_tear_down(o)
 	elif roads.has(p) and _own_tile(p):
 		roads.erase(p)
-		sim.paths_changed()
+		sim.paths_changed(p)
 		_fields_changed(p)
 		for e in ROAD_OFFSETS:
 			_recalc_road(p + e[1])

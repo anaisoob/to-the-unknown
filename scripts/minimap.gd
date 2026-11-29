@@ -142,10 +142,10 @@ func _draw_icon(icon: String, at: Vector2) -> void:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT:
-			_dragging = event.pressed
+			_dragging = event.pressed and _on_map(event.position)
 			if event.pressed:
 				_look_at(event.position)
-		elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+		elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed and _on_map(event.position):
 			var ship = main.selected
 			if ship != null and ship.has("ticks") and ship.get("owner") == "player":
 				var cell: Vector2i = minimap_to_world(event.position)
@@ -157,9 +157,14 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 
 
+## The diamond with the map (_recalculate's pixels): in the corners beside it there is none.
+func _on_map(at: Vector2) -> bool:
+	return absf(at.x / SIZE.x - 0.5) + absf(at.y / SIZE.y - 0.5) <= 0.5
+
+
 ## view.center: the camera moves to the clicked map point.
 func _look_at(at: Vector2) -> void:
-	if not Rect2(Vector2.ZERO, Vector2(SIZE)).has_point(at):
+	if not _on_map(at):
 		return
 	main.camera.position = main.to_screen(Vector2(minimap_to_world(at)))
 	main._update_ghost()
