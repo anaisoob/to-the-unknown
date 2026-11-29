@@ -1083,6 +1083,12 @@ func _on_player_level(_level: int) -> void:
 ## before, only the local player's tier changed looks, and of everybody's buildings).
 func update_looks(owner: String, level: int) -> void:
 	redraw_fields()  # the owner's trails too (_road_level)
+	for u in sim.units:  # Building.level_upgrade: its collectors too
+		if u.get("home") == null or world.buildings[u.home.kind].settler or sim.building_owner(u.home) != owner:
+			continue
+		var weights: Dictionary = sim.unit_weights(u.type, u.home)
+		if not weights.has(u.set):
+			u.set = sim.weighted(view_rng, weights)
 	for o in objects:
 		var d: Dictionary = world.buildings.get(o.kind, {})
 		if d.is_empty() or d.settler or not d.has("level_weights") or not o.has("lines"):

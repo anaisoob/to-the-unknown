@@ -1125,11 +1125,22 @@ func _level_check(b: Dictionary) -> void:
 
 # --- collectors (UH Collector, BuildingCollector, Storage/Settler/Field/Fisher) -------
 
+## The image sets of a building's collector: those of its owner's tier (the settlers' own
+## collectors change with their house, _set_level).
+func unit_weights(unit_type: String, home: Dictionary) -> Dictionary:
+	var unit: Dictionary = world.units[unit_type]
+	if data(home).settler or unit.level_weights.size() < 2:
+		return unit.weights
+	var p = player_by_id(building_owner(home))
+	var level: int = int(p.settler_level) if p != null else settler_level
+	return unit.level_weights[clampi(level, 0, unit.level_weights.size() - 1)]
+
+
 func _add_collector(unit_type: String, home: Dictionary) -> void:
 	next_unit += 1
 	var u := {"id": next_unit, "type": unit_type, "home": home, "cell": home.origin,
 		"job": null, "inv": {}, "visible": false, "seg": null, "action": "idle", "facing": 0,
-		"set": weighted(rng, world.units[unit_type].weights)}
+		"set": weighted(rng, unit_weights(unit_type, home))}
 	units.append(u)
 	unit_added.emit(u)
 	schedule_search(u, 1)

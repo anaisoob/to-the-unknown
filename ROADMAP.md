@@ -146,6 +146,8 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   after 90 min, 3 Hard AIs: random 11 472 -> 434, random 23 758 -> 882.
 - [fork] Houses of a section whose main square land another player took stay without a square
   and die (random 23, minute 12, five tents). Not changed.
+- Proposed 2026-11-29 (asked by the user, not decided): more health per tier for the tower and
+  other buildings; carts carry more than 8 t (advised against without a look at the balance).
 - [fork] The pavilion becomes the clinker church from the settlers on (user's wish
   2026-11-28, 70751ce56 on hd-buildings), the citizens' church from the citizens on
   (border town chapel, e8ccd3902; the merchants' cathedral waits for that tier); the name stays "Pavilion".

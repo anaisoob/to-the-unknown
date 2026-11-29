@@ -497,8 +497,8 @@ def main():
 						uh, {str(f.relative_to(uh)): [step * (i + 1)] for i, f in enumerate(files)}, packer)
 			set_id = Path(folder).name
 			units[name]['sets'][set_id] = actions
-			units[name]['weights'] = {set_id: DEFAULT_WEIGHT}
-			units[name]['level_weights'] = [units[name]['weights']]
+			# the sailors' stay, the others take it
+			units[name]['level_weights'] = [units[name]['weights']] + [{set_id: DEFAULT_WEIGHT}] * (len(TIERS) - 1)
 
 	# the player's ship (UNITS.PLAYER_SHIP = the huker) with its owner colour mask
 	def ship_unit(yaml_file):
