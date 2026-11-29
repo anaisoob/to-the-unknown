@@ -2610,6 +2610,9 @@ func finish_load(d: Dictionary, by_id: Dictionary) -> void:
 		_check_production(b)
 	for su in d.units:
 		var home: Dictionary = by_id[int(su.home)]
+		var unit: Dictionary = world.units[su.type]
+		if not unit.level_weights.any(func(w): return w.has(su.set)):  # its images are gone
+			su.set = weighted(rng, unit.weights)
 		var u := {"id": int(su.id), "type": su.type, "home": home, "cell": home.origin,
 			"job": null, "inv": {}, "visible": false, "seg": null, "action": "idle", "facing": 0,
 			"set": su.set}

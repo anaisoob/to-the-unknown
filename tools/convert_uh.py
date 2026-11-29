@@ -482,6 +482,24 @@ def main():
 				'id': data['id'].removeprefix('UNITS.'),
 			}
 
+	# Art tried out on this machine only: local_art.json (not in git) names a folder of the
+	# UH checkout per unit, <set>/<action>/<rotation>/*.png, 500 ms a cycle as the others.
+	local = Path(__file__).resolve().parent.parent / 'local_art.json'
+	if local.exists():
+		for name, folder in json.loads(local.read_text()).items():
+			actions = {}
+			for action in sorted((uh / folder).iterdir()):
+				actions[action.name] = {}
+				for rotation in sorted(action.iterdir()):
+					files = sorted(rotation.glob('*.png'))
+					step = 0.5 / len(files)
+					actions[action.name][rotation.name] = animation(
+						uh, {str(f.relative_to(uh)): [step * (i + 1)] for i, f in enumerate(files)}, packer)
+			set_id = Path(folder).name
+			units[name]['sets'][set_id] = actions
+			units[name]['weights'] = {set_id: DEFAULT_WEIGHT}
+			units[name]['level_weights'] = [units[name]['weights']]
+
 	# the player's ship (UNITS.PLAYER_SHIP = the huker) with its owner colour mask
 	def ship_unit(yaml_file):
 		"""A player's ship: speed, hold, images and (if it has one) the owner colour mask."""
