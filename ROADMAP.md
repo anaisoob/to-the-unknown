@@ -99,6 +99,10 @@ new settlement takes (30 each, food too) while it wants one and has its gold. 12
 development map 694 people, 102 tents, 27000 gold (before 408, 51 tents); seed-6 feeder
 island at 90 min (before none in 2 h; a version without the 20-stock founded a second
 village at 80 min). The feeder island's running costs leave seed-6 broke afterwards.
+2026-11-29 (user: over 100 sailors that never advanced against an idle player): well ahead,
+Standard no longer stops all upgrades but stays at most one tier above the player, with
+1.5 houses per house of his, at least 20 (SLOW_HOUSES, SLOW_MIN_HOUSES). Idle player, 90 min:
+20 houses, 60 pioneers on seed-6 and the development map.
 Still open: trade with the player, warships / diplomacy, and a test with a scripted
 player for Standard.
 

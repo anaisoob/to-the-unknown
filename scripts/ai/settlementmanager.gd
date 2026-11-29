@@ -101,8 +101,9 @@ func _set_taxes_and_permissions(taxes: Array, upgrades: Array) -> void:
 		if level < taxes.size() and absf(float(settlement.tax[level]) - float(taxes[level])) > 1e-9:
 			ai.sim.set_tax(settlement, level, float(taxes[level]))
 	for level in mini(upgrades.size(), settlement.perms.size()):
-		if bool(settlement.perms[level]) != bool(upgrades[level]):
-			ai.sim.set_upgrade_permission(settlement, level, bool(upgrades[level]))
+		var allowed: bool = bool(upgrades[level]) and (ai.difficulty == null or ai.difficulty.may_upgrade(level))
+		if bool(settlement.perms[level]) != allowed:
+			ai.sim.set_upgrade_permission(settlement, level, allowed)
 
 
 func _set_taxes_and_permissions_prefix(prefix: String) -> void:
@@ -113,6 +114,9 @@ func _set_taxes_and_permissions_prefix(prefix: String) -> void:
 ## pioneers while there are bricks but no school, then everybody (or not while the
 ## settlement lacks building material).
 func refresh_taxes_and_upgrade_permissions() -> void:
+	for level in settlement.perms.size():  # what it was allowed before it was slowed down
+		if bool(settlement.perms[level]) and not ai.difficulty.may_upgrade(level):
+			ai.sim.set_upgrade_permission(settlement, level, false)
 	if int(ai.player.settler_level) == 0:
 		if _manual_upgrade(0, 1):
 			_set_taxes_and_permissions_prefix("early")
@@ -129,6 +133,8 @@ func refresh_taxes_and_upgrade_permissions() -> void:
 ## _manual_upgrade: let houses of the tier that want to upgrade (their material wanted:
 ## "extra") do so, up to limit at a time. True if a new one got the right.
 func _manual_upgrade(level: int, limit: int) -> bool:
+	if not ai.difficulty.may_upgrade(level):
+		return false
 	var sim = ai.sim
 	var st: Dictionary = settlement
 	var houses: Array = sim.of_kind("tent").filter(func(b): return int(b.level) == level and b.has("extra") and is_same(sim.settlement_of(b), st))

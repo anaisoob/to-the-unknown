@@ -205,8 +205,7 @@ func handle_settlements() -> void:
 	_measure("goal execute", t0)
 	var tt := Time.get_ticks_usec()
 	for sm in settlement_managers:  # refresh taxes and upgrade permissions
-		if difficulty.may_grow():
-			sm.refresh_taxes_and_upgrade_permissions()
+		sm.refresh_taxes_and_upgrade_permissions()
 	_measure("taxes", tt)
 	tt = Time.get_ticks_usec()
 	cleanup.tick()

@@ -30,6 +30,8 @@ extends RefCounted
 
 const LEVELS := ["easy", "standard", "hard"]
 const SLOW_EVERY := 3          # standard, well ahead: goals only every 3rd AI tick
+const SLOW_HOUSES := 1.5       # standard, well ahead: houses per house of the player
+const SLOW_MIN_HOUSES := 20
 const AHEAD_RATIO := 1.25      # ahead: its score above the player's x this + AHEAD_MARGIN
 const AHEAD_MARGIN := 40
 const BEHIND_RATIO := 0.9      # behind: below the player's x this
@@ -91,13 +93,30 @@ func builds_now() -> bool:
 	return mode != "slow" or _ticks % SLOW_EVERY == 0
 
 
-## May it raise taxes and allow upgrades (not while slowed down).
-func may_grow() -> bool:
-	return mode != "slow"
+## May houses of this tier upgrade: slowed down it stays at most one tier above the player.
+func may_upgrade(tier: int) -> bool:
+	return mode != "slow" or tier <= int(ai.sim.player.settler_level)
+
+
+## Slowed down it builds houses only up to SLOW_HOUSES x the player's, at least SLOW_MIN_HOUSES.
+func may_build_houses() -> bool:
+	if mode != "slow":
+		return true
+	var mine := 0
+	var theirs := 0
+	for b in ai.sim.of_kind("tent"):
+		var owner: String = ai.sim.building_owner(b)
+		if owner == str(ai.player.id):
+			mine += 1
+		elif owner == ai.sim.LOCAL:
+			theirs += 1
+	return mine < maxi(SLOW_MIN_HOUSES, ceili(theirs * SLOW_HOUSES))
 
 
 ## The goals of this tick with the fixes: [priority, seq, sm, name, ...] lists.
 func adjust_goals(goals: Array) -> Array:
+	if not may_build_houses():
+		goals = goals.filter(func(g): return g[3] != "TentGoal")
 	if mode != "fixes":
 		return goals
 	var is_broke := broke()
