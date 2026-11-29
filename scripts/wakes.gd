@@ -62,12 +62,17 @@ func _sprite(alpha: float) -> Sprite2D:
 	return s
 
 
+var _placed_for := -1
+
+
 func update(delta: float, speed: float) -> void:
 	if not enabled:
 		return
 	var elapsed := minf(0.25, delta) * speed
-	for p in patches:  # the view may have turned or moved: place them again
-		p.sprite.position = main.to_screen(Vector2(p.x, p.y))
+	if _placed_for != main.view_rot:  # the view has turned: place them again
+		_placed_for = main.view_rot
+		for p in patches:
+			p.sprite.position = main.to_screen(Vector2(p.x, p.y))
 	if elapsed <= 0:
 		return
 	crest_age += elapsed

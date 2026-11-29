@@ -96,6 +96,8 @@ var islands: Array = []    # island index -> its tiles (sim.island_of the other 
 var ais: Array = []        # the AI players (scripts/ai/aiplayer.gd)
 var translucent: Array = []  # TRANSLUCENCY: the buildings made translucent (T again undoes it)
 var _status_timer := 0.0
+const HUD_SECONDS := 0.1  # the top bar at most this often (at 20x something changes every frame)
+var _hud_timer := HUD_SECONDS
 var tex_cache := {}       # atlas region -> AtlasTexture, made once
 var status_sprites := {}  # building id -> Sprite2D of its status icon
 var tree_start = null     # Vector2i while dragging a tree rectangle
@@ -2198,8 +2200,10 @@ func _run_ticks(delta: float) -> void:
 	for o in animated.values():
 		_set_sprite_image(o.sprite, _image(o))
 	ui.expire_messages()
-	if hud_dirty:
+	_hud_timer += delta
+	if hud_dirty and _hud_timer >= HUD_SECONDS:
 		hud_dirty = false
+		_hud_timer = 0.0
 		ui.update_hud()
 	_status_timer += delta
 	if _status_timer > 0.1:
@@ -2586,24 +2590,31 @@ func _update_produced_icons() -> void:
 func _update_status_icons() -> void:
 	var now := Time.get_ticks_msec()
 	var seen := {}
-	for b in sim.buildings:
-		if not b.has("sprite"):
-			continue
-		var status: String = sim.status_of(b)
-		if status == "":
-			continue
-		seen[b.id] = true
-		var sprite: Sprite2D = status_sprites.get(b.id)
-		if sprite == null:
-			sprite = Sprite2D.new()
-			status_layer.add_child(sprite)
-			status_sprites[b.id] = sprite
-		var e: Array = frame_at(world.status[status], now)
-		sprite.texture = _tex(e)
-		var size := Vector2(_size(b.kind, b.rot))
-		sprite.position = to_screen(Vector2(b.origin) + size / 4.0) + Vector2(0, -30) / camera.zoom
-		sprite.scale = Vector2.ONE * float(e[5]) / camera.zoom
+	var shown := (get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()).grow(200.0)  # with room for tall buildings
+	for kind in sim.by_kind:
+		if kind == "tree" or kind == "ambient" or kind.ends_with("deposit"):
+			continue  # nothing ever happens to them
+		for b in sim.by_kind[kind]:
+			if b.has("sprite") and shown.has_point(b.sprite.position):
+				_update_status_icon(b, now, seen)
 	for id in status_sprites.keys():
 		if not seen.has(id):
 			status_sprites[id].queue_free()
 			status_sprites.erase(id)
+
+
+func _update_status_icon(b: Dictionary, now: int, seen: Dictionary) -> void:
+	var status: String = sim.status_of(b)
+	if status == "":
+		return
+	seen[b.id] = true
+	var sprite: Sprite2D = status_sprites.get(b.id)
+	if sprite == null:
+		sprite = Sprite2D.new()
+		status_layer.add_child(sprite)
+		status_sprites[b.id] = sprite
+	var e: Array = frame_at(world.status[status], now)
+	sprite.texture = _tex(e)
+	var size := Vector2(_size(b.kind, b.rot))
+	sprite.position = to_screen(Vector2(b.origin) + size / 4.0) + Vector2(0, -30) / camera.zoom
+	sprite.scale = Vector2.ONE * float(e[5]) / camera.zoom
