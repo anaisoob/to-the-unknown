@@ -88,4 +88,20 @@ for target in linux windows; do  # the authors and licences of the art, sounds a
 	cp "$uh/doc/LICENSE" "$out/$target/LICENSE.txt"
 	cp -r "$uh/doc/licenses" "$out/$target/licenses"
 done
+# for Linux menus: asks the desktop (GNOME, KDE) for the stronger graphics card of two; it
+# starts the game next to it (%k: where this file lies)
+cp "$here/gen/gui/icon.png" "$out/linux/to-the-unknown.png"  # an icon to choose for it
+cat > "$out/linux/to-the-unknown.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=To The Unknown
+Comment=Build settlements, trade and explore
+Exec=sh -c 'cd "$(dirname "$1")" && exec ./ToTheUnknown.x86_64' sh %k
+Icon=applications-games
+Categories=Game;StrategyGame;
+Terminal=false
+PrefersNonDefaultGPU=true
+X-KDE-RunOnDiscreteGpu=true
+EOF
+chmod +x "$out/linux/to-the-unknown.desktop"
 ls -la "$out/linux" "$out/windows"

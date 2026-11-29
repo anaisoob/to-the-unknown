@@ -1203,6 +1203,7 @@ func _buysell(box: Control) -> void:
 		if s.selling:
 			return "Will sell %s for %s gold/t whenever more than %dt are available." % [res_name(s.res), str(price), int(s.limit)]
 		return "Will buy %s for %s gold/t whenever less than %dt are in stock." % [res_name(s.res), str(price), int(s.limit)]
+	var untouched := {}  # new offers whose slider was not moved yet
 	for i in t.SLOTS:
 		var slot := Control.new()
 		slot.custom_minimum_size = Vector2(60, 60)
@@ -1234,12 +1235,14 @@ func _buysell(box: Control) -> void:
 		mode.pressed.connect(func():  # toggle_buysell
 			var s = post.slots[i]
 			if s != null:
-				t.set_slot(post, i, s.res, not s.selling, int(s.limit))
+				var selling: bool = not s.selling
+				t.set_slot(post, i, s.res, selling, _trade_start(s.res, selling) if untouched.has(i) else int(s.limit))
 				hint.text = hint_for.call(i)
 				refresh())
 		slider.value_changed.connect(func(v):  # slider_adjust
 			var s = post.slots[i]
 			if s != null:
+				untouched.erase(i)
 				t.set_slot(post, i, s.res, s.selling, int(v))
 				hint.text = hint_for.call(i))
 		res_button.pressed.connect(func():  # show_resource_menu
@@ -1250,6 +1253,7 @@ func _buysell(box: Control) -> void:
 			none.tooltip_text = "None"
 			none.pressed.connect(func():
 				t.clear_slot(post, i)
+				untouched.erase(i)
 				picker.visible = false
 				hint.text = hint_for.call(i)
 				refresh())
@@ -1263,7 +1267,10 @@ func _buysell(box: Control) -> void:
 				b.tooltip_text = res_name(r)
 				b.pressed.connect(func():
 					var old = post.slots[i]
-					t.set_slot(post, i, r, false if old == null else old.selling, 0 if old == null else int(old.limit))
+					if old == null:
+						untouched[i] = true  # until the slider is moved
+					var selling: bool = false if old == null else old.selling
+					t.set_slot(post, i, r, selling, _trade_start(r, selling) if untouched.has(i) else int(old.limit))
 					picker.visible = false
 					hint.text = "Set to buy or sell by clicking on that label, then adjust the amount via the slider to the right."
 					refresh())
@@ -1588,6 +1595,18 @@ func _st_name() -> String:
 
 func _st_inv() -> Dictionary:
 	return st.inventory if st != null else {}
+
+
+## A new trade offer (the port's own, user 2026-11-29; the fork starts at 0t, where nothing is
+## bought and it is not clear why): the amount at which 5t are bought or sold now.
+const TRADE_START := 5
+
+
+func _trade_start(res: String, selling: bool) -> int:
+	var have := int(_st_inv().get(res, 0))
+	if selling:
+		return maxi(0, have - TRADE_START)
+	return mini(have + TRADE_START, mini(_st_limit(), main.sim.trader.ITEMS_PER_TRADE_SLOT))
 
 
 func _st_limit() -> int:
