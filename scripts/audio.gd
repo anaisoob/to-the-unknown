@@ -21,6 +21,7 @@ const UI_PLAYERS := 6
 const DEFAULT_AMBIENT := [1.0, 20, 35, 0.0]
 const AMBIENT := {
 	"warehouse.ogg": [0.35, 60, 120, 45.0],
+	"chickens.ogg": [0.6, 25, 50, 12.0],  # the port's own: not one run after the other
 	"cannon0.ogg": [0.5, 0, 0, 0.25], "cannon1.ogg": [0.5, 0, 0, 0.25], "cannon2.ogg": [0.5, 0, 0, 0.25],
 	"cannon_hit.ogg": [0.3, 0, 0, 0.35],
 	"cannon_splash.ogg": [0.25, 0, 0, 0.6],
