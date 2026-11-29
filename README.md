@@ -93,7 +93,7 @@ the last hit), the warehouse never goes below 1 health; a building without healt
 shot down: dust, and rubble on its tiles for 5 minutes (anything may be built on it); a
 shot-down mine gives its deposit back. Messages: enemy ships firing at the settlement, a
 building shot down, the warehouse silenced. The defense tower (pioneers, another look for settlers and citizens; 500 gold, 12 boards, 3 tools,
-2 cannons; 3000 health) fires its two cannons at enemy warships within 15 tiles: in our
+2 cannons; 3000 health, 4000 for settlers, 5000 for citizens; other buildings 1000, 1250, 1500, 2000 by tier) fires its two cannons at enemy warships within 15 tiles: in our
 fork only computer players build it, in the port the player may too (the user's wish),
 and as further port additions powder smoke shows on the tower when it fires and its
 selection shows its firing range (15 tiles, the fork shows its radius of 9). The cannon

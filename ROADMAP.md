@@ -146,8 +146,11 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   after 90 min, 3 Hard AIs: random 11 472 -> 434, random 23 758 -> 882.
 - [fork] Houses of a section whose main square land another player took stay without a square
   and die (random 23, minute 12, five tents). Not changed.
-- Proposed 2026-11-29 (asked by the user, not decided): more health per tier for the tower and
-  other buildings; carts carry more than 8 t (advised against without a look at the balance).
+- [port] DONE 2026-11-29 (user): health by tier (sim.max_health): buildings 1000, 1250, 1500,
+  2000 (sailors ... citizens: the owner's tier, a house's own), the tower 3000, 4000 (settlers),
+  5000 (citizens); fields and deposits 10 on all. A tier change keeps the share. The fork has
+  1000 and 3000 on all tiers. A frigate needs about 4.5 min (1000), 10 min (2000), 13 min
+  (tower 3000), 18 (4000), 23 (5000). Carts stay at 8 t (user).
 - [fork] The pavilion becomes the clinker church from the settlers on (user's wish
   2026-11-28, 70751ce56 on hd-buildings), the citizens' church from the citizens on
   (border town chapel, e8ccd3902; the merchants' cathedral waits for that tier); the name stays "Pavilion".

@@ -551,15 +551,15 @@ func _buildings_hit(at: Vector2, radius: float, owner: String) -> Array:
 
 
 func building_health_share(b: Dictionary) -> float:
-	var m = sim.data(b).get("maxhealth")
-	return 1.0 if m == null else float(b.get("health", m)) / float(m)
+	var m: float = sim.max_health(b)
+	return 1.0 if m <= 0.0 else float(b.get("health", m)) / m
 
 
 ## HealthComponent.deal_damage on a building: never below the floor (the warehouse).
 func damage_building(b: Dictionary, damage: float) -> void:
 	if b.get("removed", false) or b.get("shot_down", false):
 		return
-	var max_health := float(sim.data(b).maxhealth)
+	var max_health: float = sim.max_health(b)
 	var floor_health := float(sim.data(b).get("health_floor", 0))
 	b.health = maxf(float(b.get("health", max_health)) - damage, floor_health)
 	b.last_hit = sim.tick
@@ -583,7 +583,7 @@ func resume_repairs(b: Dictionary) -> void:
 func _building_repair_tick(b: Dictionary) -> void:
 	if b.get("removed", false):
 		return
-	var max_health := float(sim.data(b).maxhealth)
+	var max_health: float = sim.max_health(b)
 	if float(b.health) >= max_health:
 		b.repairing = false
 		return

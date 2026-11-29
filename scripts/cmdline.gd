@@ -962,7 +962,7 @@ func combat_test(spec: String) -> void:
 				line += "  flight %s" % ("yes" if huker.get("flight") != null else "no")
 			if kind in ["shore", "tower"]:
 				for b in main.sim.buildings:
-					if b.has("health") and float(b.health) < float(main.world.buildings[b.kind].maxhealth):
+					if b.has("health") and float(b.health) < main.sim.max_health(b):
 						line += "  %s %.0f" % [b.kind, float(b.health)]
 				line += "  rubble %d" % main.rubble.size()
 			for sh in [huker, frigate, pirate]:

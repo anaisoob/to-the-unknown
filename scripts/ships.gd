@@ -133,7 +133,7 @@ func draw_health() -> void:
 	for b in main.sim.buildings:
 		if not b.has("health") or not b.has("sprite"):
 			continue
-		var max_health := float(main.world.buildings[b.kind].maxhealth)
+		var max_health: float = main.sim.max_health(b)
 		var selected: bool = main.selected != null and is_same(main.selected, b)
 		if not ((selected and float(b.health) < max_health) or int(b.get("bar_until", 0)) > now):
 			continue

@@ -664,14 +664,14 @@ func add_building(b: Dictionary, grown := false, start_inv := {}) -> void:
 		for line in data(b).productions:
 			for r in line.produces:
 				b.inv[r] = int(line.produces[r])
-	if data(b).get("maxhealth") != null:
-		b.health = float(data(b).maxhealth)
+	refresh_health(b)
 	if b.kind == "warehouse":
 		combat.init_battery(b)
 	if b.kind == "woodentower":
 		combat.init_tower(b)
 	if data(b).settler:
 		_init_settler(b)
+		refresh_health(b)
 	_check_production(b)
 	for unit_type in data(b).collectors:
 		for i in int(data(b).collectors[unit_type]):
@@ -1023,6 +1023,7 @@ func _check_upgrade(b: Dictionary) -> void:
 
 func _set_level(b: Dictionary, level: int) -> void:
 	b.level = level
+	refresh_health(b)
 	b.erase("extra")
 	b.erase("upgrading")
 	b.erase("manual_upgrade")  # the new tier's upgrade waits for the permission again
@@ -1045,6 +1046,9 @@ func _level_up(b: Dictionary) -> void:
 		var p := owner_of(settlement_of(b))
 		if b.level > int(p.settler_level):  # Player.notify_settler_reached_level
 			p.settler_level = b.level
+			for o in buildings:
+				if not data(o).settler and building_owner(o) == str(p.id):
+					refresh_health(o)
 			tier_reached.emit(str(p.id), b.level)
 			if p.id == LOCAL:
 				message.emit("SETTLER_LEVEL_UP", b.origin, {"level": b.level + 1})
@@ -2302,7 +2306,7 @@ static func _p(a: Array) -> Vector2i:
 	return Vector2i(int(a[0]), int(a[1]))
 
 
-const BUILDING_FIELDS := ["health", "weapons", "inv", "level", "inhabitants", "last_tax", "extra", "upgrading",
+const BUILDING_FIELDS := ["health", "health_max", "weapons", "inv", "level", "inhabitants", "last_tax", "extra", "upgrading",
 	"upgrade_at", "next_month", "connected", "queue", "ship_job", "next_job", "st_id",
 	"last_usage_tick", "manual_upgrade", "month_seq", "upgrade_seq"]
 
@@ -2447,6 +2451,42 @@ func _flush_load_calls() -> void:
 	_load_calls = null
 
 
+# --- health by tier (the port's own, user 2026-11-29; the fork has one for all tiers) ------
+
+const HEALTH_BY_TIER := [1.0, 1.25, 1.5, 2.0]  # sailors ... citizens
+const TOWER_HEALTH_BY_TIER := [1.0, 1.0, 4.0 / 3.0, 5.0 / 3.0]
+const MIN_TIER_HEALTH := 1000  # fields, deposits and trees (10) are the same on all tiers
+
+
+## A building's full health: by its owner's tier, a house's by its own.
+func max_health(b: Dictionary) -> float:
+	if b.has("health_max"):
+		return float(b.health_max)
+	return float(data(b).get("maxhealth", 0))
+
+
+## After its tier changed (and for a new or loaded building): the same share as before.
+func refresh_health(b: Dictionary) -> void:
+	var base = data(b).get("maxhealth")
+	if base == null:
+		return
+	var full := float(base)
+	if full >= MIN_TIER_HEALTH and not b.get("shot_down", false):
+		var level := int(b.get("level", 0))
+		if not data(b).settler:
+			var p = player_by_id(building_owner(b))
+			level = int(p.settler_level) if p != null else 0
+		var factors: Array = TOWER_HEALTH_BY_TIER if b.kind == "woodentower" else HEALTH_BY_TIER
+		full *= factors[clampi(level, 0, factors.size() - 1)]
+	var old := max_health(b)
+	if b.has("health") and old > 0.0:
+		if old != full:
+			b.health = float(b.health) * full / old
+	else:
+		b.health = full
+	b.health_max = full
+
+
 func restore_building(b: Dictionary, d: Dictionary) -> void:
 	if _load_calls == null:
 		_load_calls = []
@@ -2464,10 +2504,6 @@ func restore_building(b: Dictionary, d: Dictionary) -> void:
 	b.lines = []
 	# older saves: the statistics start again, no low-productivity icon at once
 	b.built_at = tick + int(d.get("built_ago", 0))
-	if data(b).get("maxhealth") != null:
-		b.health = float(b.get("health", data(b).maxhealth))
-		if b.health < float(data(b).maxhealth):  # HealthComponent.load: counts as just hit
-			combat.resume_repairs(b)
 	if b.kind == "warehouse":
 		combat.init_battery(b)
 	if b.kind == "woodentower":
@@ -2630,6 +2666,10 @@ func finish_load(d: Dictionary, by_id: Dictionary) -> void:
 		units.append(u)
 		_load_unit(u, su, by_id)
 		unit_added.emit(u)
+	for b in buildings:
+		refresh_health(b)  # (saves from before the health by tier)
+		if b.has("health") and float(b.health) < max_health(b):  # HealthComponent.load: counts as just hit
+			combat.resume_repairs(b)
 	_flush_load_calls()
 	for ss in d.ships:
 		var ship := add_ship(_p(ss.cell), {}, int(ss.id), {}, ss.get("unit", "HUKER_SHIP"), ss.get("name", ""),
