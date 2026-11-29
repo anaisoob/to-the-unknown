@@ -40,7 +40,7 @@ ai/aiplayer/areabuilder.py	AreaBuilder._road_tile_available	53a1fa3f08	different
 ai/aiplayer/areabuilder.py	AreaBuilder.iter_possible_road_coords	c760de1818	same	ai/productionbuilder.gd:_possible_road_cells	2026-11-29	
 ai/aiplayer/areabuilder.py	AreaBuilder.__fill_distance	7273dac9fb	same	ai/productionbuilder.gd:_fill_distance	2026-11-29	
 ai/aiplayer/areabuilder.py	AreaBuilder.get_path_nodes	2d13aafbb3	same	ai/productionbuilder.gd:_make_path_nodes	2026-11-29	
-ai/aiplayer/areabuilder.py	AreaBuilder._get_road_to_builder	cffaadac9a	missing	ai/productionbuilder.gd:road_to	2026-11-29	a mine: the fork takes its loading area, the port its whole rectangle
+ai/aiplayer/areabuilder.py	AreaBuilder._get_road_to_builder	cffaadac9a	same	ai/productionbuilder.gd:road_to	2026-11-29	fixed 2026-11-29 (was: a mine: the fork takes its loading area, the port its whole rectangle)
 ai/aiplayer/areabuilder.py	AreaBuilder.build_road	5a6b133ec9	same	ai/productionbuilder.gd:build_road	2026-11-29	production roads: fixed 2026-11-29
 ai/aiplayer/areabuilder.py	AreaBuilder.build_road_connection	16e3d950de	same	ai/production.gd:_execute	2026-11-29	
 ai/aiplayer/areabuilder.py	AreaBuilder.get_road_cost	c30f909f3e	same	ai/production.gd:_execute	2026-11-29	
@@ -55,10 +55,10 @@ ai/aiplayer/areabuilder.py	AreaBuilder.display	cb4ed8b0c2	unneeded		2026-11-29	d
 ai/aiplayer/areabuilder.py	AreaBuilder._init_cache	c515f6486b	same	ai/productionbuilder.gd:_init	2026-11-29	
 ai/aiplayer/areabuilder.py	AreaBuilder.register_change	b96af350cd	same	ai/productionbuilder.gd:register	2026-11-29	production roads: fixed 2026-11-29
 ai/aiplayer/areabuilder.py	AreaBuilder.register_change_list	3bb1e2b5a7	same	ai/productionbuilder.gd:register	2026-11-29	production roads: fixed 2026-11-29
-ai/aiplayer/basicbuilder.py	BasicBuilder.(constants)	12dd496bc0	missing	ai/settlementmanager.gd:build	2026-11-29	the fork turns square buildings at random (not warehouse, fisher, boat builder, mine, salt ponds); the port always builds them at 45
+ai/aiplayer/basicbuilder.py	BasicBuilder.(constants)	12dd496bc0	same	ai/settlementmanager.gd:build	2026-11-29	fixed 2026-11-29 (was: the fork turns square buildings at random (not warehouse, fisher, boat builder, mine, salt)
 ai/aiplayer/basicbuilder.py	BasicBuilder.__init__	8e3d6315fe	unneeded		2026-11-29	Python objects and caches
-ai/aiplayer/basicbuilder.py	BasicBuilder._get_rotation	416f38db97	missing	ai/settlementmanager.gd:build	2026-11-29	the fork turns square buildings at random (not warehouse, fisher, boat builder, mine, salt ponds); the port always builds them at 45
-ai/aiplayer/basicbuilder.py	BasicBuilder.get_loading_area	376c6b3ce5	missing	ai/productionbuilder.gd:road_to	2026-11-29	the mine's loading area is not used
+ai/aiplayer/basicbuilder.py	BasicBuilder._get_rotation	416f38db97	same	ai/settlementmanager.gd:build	2026-11-29	fixed 2026-11-29 (was: the fork turns square buildings at random (not warehouse, fisher, boat builder, mine, salt)
+ai/aiplayer/basicbuilder.py	BasicBuilder.get_loading_area	376c6b3ce5	same	ai/productionbuilder.gd:road_to	2026-11-29	fixed 2026-11-29 (was: the mine's loading area is not used)
 ai/aiplayer/basicbuilder.py	BasicBuilder.execute	1d261408ae	same	ai/settlementmanager.gd:build	2026-11-29	
 ai/aiplayer/basicbuilder.py	BasicBuilder.have_resources	8b4ae7a4d4	same	ai/settlementmanager.gd:have_resources	2026-11-29	
 ai/aiplayer/basicbuilder.py	BasicBuilder.__str__	82e9e53cc2	unneeded		2026-11-29	Python objects and caches
@@ -180,7 +180,7 @@ ai/aiplayer/building/__init__.py	AbstractBuilding.get_expected_production_level	
 ai/aiplayer/building/__init__.py	AbstractBuilding.get_production_level	e19476276f	same	ai/production.gd:production_of	2026-11-29	
 ai/aiplayer/building/__init__.py	AbstractBuilding.have_resources	13337b7744	same	ai/settlementmanager.gd:have_resources	2026-11-29	
 ai/aiplayer/building/__init__.py	AbstractBuilding._get_buildability_intersection	0a4b8649a6	same	ai/production.gd:_find_spots	2026-11-29	
-ai/aiplayer/building/__init__.py	AbstractBuilding.iter_potential_locations	cf8a5df8df	missing	ai/production.gd:_find_spots	2026-11-29	the brickyard (2x4) and the charcoal burner (2x3) are only tried one way round, the fork tries both
+ai/aiplayer/building/__init__.py	AbstractBuilding.iter_potential_locations	cf8a5df8df	same	ai/production.gd:_find_spots	2026-11-29	fixed 2026-11-29 (was: the brickyard (2x4) and the charcoal burner (2x3) are only tried one way round, the fork t)
 ai/aiplayer/building/__init__.py	AbstractBuilding.evaluator_class	2602ca03bf	unneeded		2026-11-29	a class method of the Python structure; the port has it in the kind lists
 ai/aiplayer/building/__init__.py	AbstractBuilding.directly_buildable	46d81b646b	same	ai/chain.gd:NOT_DIRECTLY_BUILDABLE	2026-11-29	
 ai/aiplayer/building/__init__.py	AbstractBuilding.coverage_building	59e170d1b2	same	ai/chain.gd:COVERAGE_BUILDINGS	2026-11-29	
@@ -280,14 +280,14 @@ ai/aiplayer/building/fisher.py	AbstractFisher.register_buildings	1bbb9fc8a5	unne
 ai/aiplayer/building/fisher.py	FisherEvaluator.(constants)	5c19e3cec9	same	ai/production.gd:REFILL_CYCLE_IN_TILES	2026-11-29	
 ai/aiplayer/building/fisher.py	FisherEvaluator.__init__	153c305d3f	unneeded		2026-11-29	a class method of the Python structure; the port has it in the kind lists
 ai/aiplayer/building/fisher.py	FisherEvaluator.get_expected_production_level	1aa380cdec	different	ai/production.gd:best_fisher_extra_level	2026-11-29	the fork's owner.fishers is never filled; the port counts the standing fishermen
-ai/aiplayer/building/fisher.py	FisherEvaluator.create	0fa2c26765	missing	ai/production.gd:_fisher_options	2026-11-29	fish in another shallow water body is not left out
+ai/aiplayer/building/fisher.py	FisherEvaluator.create	0fa2c26765	same	ai/production.gd:_fisher_options	2026-11-29	fixed 2026-11-29 (was: fish in another shallow water body is not left out)
 ai/aiplayer/building/fisher.py	FisherEvaluator.purpose	7a66db490d	unneeded		2026-11-29	a class method of the Python structure; the port has it in the kind lists
 ai/aiplayer/building/fisher.py	FisherSimulator.(constants)	7ae528ce16	same	ai/production.gd:SIM_TIME	2026-11-29	
 ai/aiplayer/building/fisher.py	FisherSimulator.extra_productivity	263260bea7	same	ai/production.gd:best_fisher_extra_level	2026-11-29	
 ai/aiplayer/building/fisher.py	FisherSimulator.simulate	0010cc45de	same	ai/production.gd:_simulate_fishers	2026-11-29	
 ai/aiplayer/building/irondeposit.py	AbstractIronDeposit.get_higher_level_building_id	c80119a5cf	same	ai/chain.gd:IGNORE_PRODUCTION,ai/chain.gd:NOT_DIRECTLY_BUILDABLE	2026-11-29	
 ai/aiplayer/building/irondeposit.py	AbstractIronDeposit.register_buildings	dd125cf100	same	ai/chain.gd:IGNORE_PRODUCTION,ai/chain.gd:NOT_DIRECTLY_BUILDABLE	2026-11-29	
-ai/aiplayer/building/ironmine.py	AbstractIronMine.iter_potential_locations	14f36ad37e	missing	ai/production.gd:_pit_options	2026-11-29	the mine's orientation (the mountain's rotation) is not looked at by the AI
+ai/aiplayer/building/ironmine.py	AbstractIronMine.iter_potential_locations	14f36ad37e	same	ai/production.gd:_pit_options	2026-11-29	fixed 2026-11-29 (was: the mine's orientation (the mountain's rotation) is not looked at by the AI)
 ai/aiplayer/building/ironmine.py	AbstractIronMine.evaluator_class	5900df1138	unneeded		2026-11-29	a class method of the Python structure; the port has it in the kind lists
 ai/aiplayer/building/ironmine.py	AbstractIronMine.register_buildings	41fdf5f7a6	unneeded		2026-11-29	a class method of the Python structure; the port has it in the kind lists
 ai/aiplayer/building/ironmine.py	IronMineEvaluator.create	91ecb1b197	same	ai/production.gd:_pit_options	2026-11-29	
@@ -493,7 +493,7 @@ ai/aiplayer/goal/combatship.py	CombatShipGoal.execute	2f664ffb17	same	ai/settlem
 ai/aiplayer/goal/depositcoverage.py	DepositCoverageGoal.(constants)	20529cd8d8	same	ai/production.gd:_free_deposits,ai/production.gd:DEPOSIT_KINDS	2026-11-29	but see landmanager.refresh_resource_deposits
 ai/aiplayer/goal/depositcoverage.py	DepositCoverageGoal._have_reachable_deposit	9c08d6b10e	same	ai/production.gd:_free_deposits,ai/production.gd:DEPOSIT_KINDS	2026-11-29	but see landmanager.refresh_resource_deposits
 ai/aiplayer/goal/depositcoverage.py	DepositCoverageGoal.active	355d91d7b8	same	ai/production.gd:_free_deposits,ai/production.gd:DEPOSIT_KINDS	2026-11-29	but see landmanager.refresh_resource_deposits
-ai/aiplayer/goal/depositcoverage.py	DepositCoverageGoal._improve_deposit_coverage	dc1c45404e	missing	ai/production.gd:_improve_deposit_coverage	2026-11-29	tiles off the island count as aligned in the port; the fork skips them
+ai/aiplayer/goal/depositcoverage.py	DepositCoverageGoal._improve_deposit_coverage	dc1c45404e	same	ai/production.gd:_improve_deposit_coverage	2026-11-29	fixed 2026-11-29 (was: tiles off the island count as aligned in the port; the fork skips them)
 ai/aiplayer/goal/depositcoverage.py	DepositCoverageGoal.execute	abedd48eff	same	ai/production.gd:_free_deposits,ai/production.gd:DEPOSIT_KINDS	2026-11-29	but see landmanager.refresh_resource_deposits
 ai/aiplayer/goal/depositcoverage.py	ClayDepositCoverageGoal.(constants)	d3ab9c9a25	same	ai/production.gd:_free_deposits,ai/production.gd:DEPOSIT_KINDS	2026-11-29	but see landmanager.refresh_resource_deposits
 ai/aiplayer/goal/depositcoverage.py	ClayDepositCoverageGoal.get_personality_name	e83487281a	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
@@ -552,9 +552,9 @@ ai/aiplayer/goal/improvecollectorcoverage.py	ImproveCollectorCoverageGoal.get_pe
 ai/aiplayer/goal/improvecollectorcoverage.py	ImproveCollectorCoverageGoal.active	a159d74a96	same	ai/production.gd:add_goals	2026-11-29	
 ai/aiplayer/goal/improvecollectorcoverage.py	ImproveCollectorCoverageGoal._get_problematic_collector_coverage_buildings	7b27f128a1	same	ai/production.gd:problematic_buildings	2026-11-29	
 ai/aiplayer/goal/improvecollectorcoverage.py	ImproveCollectorCoverageGoal.update	7f3a742a28	same	ai/production.gd:add_goals	2026-11-29	
-ai/aiplayer/goal/improvecollectorcoverage.py	ImproveCollectorCoverageGoal._build_extra_road_connection	0556243dea	missing	ai/production.gd:improve_collector_coverage	2026-11-29	a mine: the fork takes its loading area, the port its whole rectangle
+ai/aiplayer/goal/improvecollectorcoverage.py	ImproveCollectorCoverageGoal._build_extra_road_connection	0556243dea	same	ai/production.gd:improve_collector_coverage	2026-11-29	fixed 2026-11-29 (was: a mine: the fork takes its loading area, the port its whole rectangle)
 ai/aiplayer/goal/improvecollectorcoverage.py	ImproveCollectorCoverageGoal._build_extra_road	a3225e917f	same	ai/production.gd:improve_collector_coverage	2026-11-29	
-ai/aiplayer/goal/improvecollectorcoverage.py	ImproveCollectorCoverageGoal._build_extra_storage	3c0544f8ce	missing	ai/production.gd:_extra_storage	2026-11-29	a mine: the fork takes its loading area, the port its whole rectangle; and see areabuilder.register_change
+ai/aiplayer/goal/improvecollectorcoverage.py	ImproveCollectorCoverageGoal._build_extra_storage	3c0544f8ce	same	ai/production.gd:_extra_storage	2026-11-29	fixed 2026-11-29 (was: a mine: the fork takes its loading area, the port its whole rectangle; and see areabuilder)
 ai/aiplayer/goal/improvecollectorcoverage.py	ImproveCollectorCoverageGoal.execute	8cc01c95fa	same	ai/production.gd:improve_collector_coverage	2026-11-29	
 ai/aiplayer/goal/productionchaingoal.py	ProductionChainGoal.__init__	9bdb43af69	same	ai/production.gd:_chain_goal_update,ai/production.gd:add_goals,ai/production.gd:execute	2026-11-29	
 ai/aiplayer/goal/productionchaingoal.py	ProductionChainGoal.active	a159d74a96	same	ai/production.gd:_chain_goal_update,ai/production.gd:add_goals,ai/production.gd:execute	2026-11-29	
@@ -626,7 +626,7 @@ ai/aiplayer/landmanager.py	LandManager.save	a0ede3e746	different	ai/landmanager.
 ai/aiplayer/landmanager.py	LandManager.load	73c18dd832	different	ai/landmanager.gd:from_state	2026-11-29	saved as JSON, not in the SQLite tables
 ai/aiplayer/landmanager.py	LandManager._load	6a226b2bab	different	ai/landmanager.gd:from_state	2026-11-29	saved as JSON, not in the SQLite tables
 ai/aiplayer/landmanager.py	LandManager._get_coastline	114deca45b	different	ai/landmanager.gd:coast_cells	2026-11-29	made again when buildings change; the fork keeps the first list. Looks harmless, to be proven
-ai/aiplayer/landmanager.py	LandManager.refresh_resource_deposits	1d660ae4e0	missing	ai/production.gd:have_deposit	2026-11-29	an empty deposit still counts in have_deposit and _free_deposits (the fork leaves out those with nothing in them)
+ai/aiplayer/landmanager.py	LandManager.refresh_resource_deposits	1d660ae4e0	same	ai/production.gd:have_deposit	2026-11-29	fixed 2026-11-29 (was: an empty deposit still counts in have_deposit and _free_deposits (the fork leaves out thos)
 ai/aiplayer/landmanager.py	LandManager._divide_island	6cb14b8cc3	same	ai/landmanager.gd:_divide_island	2026-11-29	
 ai/aiplayer/landmanager.py	LandManager.coords_usable	28020805c8	same	ai/landmanager.gd:coords_usable	2026-11-29	
 ai/aiplayer/landmanager.py	LandManager.legal_for_production	8aaba9f7bb	same	ai/landmanager.gd:legal_for_production	2026-11-29	
@@ -654,7 +654,7 @@ ai/aiplayer/mission/__init__.py	ShipMission.report_failure	194da97651	same	ai/ai
 ai/aiplayer/mission/__init__.py	ShipMission.cancel	ccaf4a57a6	same	ai/aiplayer.gd:_cancel_missions_of_lost_ships	2026-11-29	
 ai/aiplayer/mission/__init__.py	ShipMission.move_resource	e0ec68f3f6	same	sim.gd:transfer_with	2026-11-29	
 ai/aiplayer/mission/__init__.py	ShipMission._unload_all_resources	718514f1f0	same	ai/aiplayer.gd:_reached_domestic	2026-11-29	
-ai/aiplayer/mission/__init__.py	ShipMission._move_to_warehouse_area	70f19429b8	missing	ai/aiplayer.gd:_approach	2026-11-29	half a tile off: the fork takes the middle tile, the port the middle of the rectangle; a new warehouse: the fork sails to its corner tile
+ai/aiplayer/mission/__init__.py	ShipMission._move_to_warehouse_area	70f19429b8	same	ai/aiplayer.gd:_approach	2026-11-29	fixed 2026-11-29 (was: half a tile off: the fork takes the middle tile, the port the middle of the rectangle; a n)
 ai/aiplayer/mission/__init__.py	ShipMission.__str__	7f76d825b1	unneeded		2026-11-29	base classes
 ai/aiplayer/mission/domestictrade.py	DomesticTrade.(constants)	db2db128e9	same	ai/aiplayer.gd:start_domestic_trade	2026-11-29	
 ai/aiplayer/mission/domestictrade.py	DomesticTrade.__init__	d6027c0234	same	ai/aiplayer.gd:start_domestic_trade	2026-11-29	
@@ -674,7 +674,7 @@ ai/aiplayer/mission/foundsettlement.py	FoundSettlement._load	da59f22509	differen
 ai/aiplayer/mission/foundsettlement.py	FoundSettlement.start	c60d29f577	same	ai/aiplayer.gd:start_found_settlement,ai/aiplayer.gd:_sail_to_warehouse_area	2026-11-29	
 ai/aiplayer/mission/foundsettlement.py	FoundSettlement._move_to_destination_area	d871e0aa57	same	ai/aiplayer.gd:start_found_settlement,ai/aiplayer.gd:_sail_to_warehouse_area	2026-11-29	
 ai/aiplayer/mission/foundsettlement.py	FoundSettlement._reached_destination_area	31b9782172	same	ai/aiplayer.gd:_reached_destination_area	2026-11-29	
-ai/aiplayer/mission/foundsettlement.py	FoundSettlement.find_warehouse_location	1fc2741f7c	missing	ai/aiplayer.gd:find_warehouse_location	2026-11-29	the distance to the own warehouses: the fork from the rectangle, the port from its corner
+ai/aiplayer/mission/foundsettlement.py	FoundSettlement.find_warehouse_location	1fc2741f7c	same	ai/aiplayer.gd:find_warehouse_location	2026-11-29	fixed 2026-11-29 (was: the distance to the own warehouses: the fork from the rectangle, the port from its corner)
 ai/aiplayer/mission/foundsettlement.py	FoundSettlement.create	855b56f39d	same	ai/aiplayer.gd:start_found_settlement,ai/aiplayer.gd:_sail_to_warehouse_area	2026-11-29	
 ai/aiplayer/mission/internationaltrade.py	InternationalTrade.(constants)	565386e84e	same	ai/aiplayer.gd:_sail_international	2026-11-29	
 ai/aiplayer/mission/internationaltrade.py	InternationalTrade.__init__	c470c2af4a	same	ai/aiplayer.gd:_sail_international	2026-11-29	
@@ -814,7 +814,7 @@ ai/aiplayer/productionbuilder.py	ProductionBuilder._init_simple_collector_area_c
 ai/aiplayer/productionbuilder.py	ProductionBuilder._init_road_connectivity_cache	efea7c9856	unneeded		2026-11-29	caches; the port looks the tiles up (free_tiles, path_nodes)
 ai/aiplayer/productionbuilder.py	ProductionBuilder.save	a7aa0f1fdd	different	ai/productionbuilder.gd:save_state	2026-11-29	saved as JSON, not in the SQLite tables
 ai/aiplayer/productionbuilder.py	ProductionBuilder._load	ef967f9f8b	same	ai/productionbuilder.gd:load_state	2026-11-29	production roads: fixed 2026-11-29
-ai/aiplayer/productionbuilder.py	ProductionBuilder.have_deposit	22f9be755f	missing	ai/production.gd:have_deposit	2026-11-29	an empty deposit still counts (landmanager.refresh_resource_deposits)
+ai/aiplayer/productionbuilder.py	ProductionBuilder.have_deposit	22f9be755f	same	ai/production.gd:have_deposit	2026-11-29	fixed 2026-11-29 (was: an empty deposit still counts (landmanager.refresh_resource_deposits))
 ai/aiplayer/productionbuilder.py	ProductionBuilder.extend_settlement_with_storage	d911bd57ee	same	ai/productionbuilder.gd:extend_settlement_with_storage	2026-11-29	
 ai/aiplayer/productionbuilder.py	ProductionBuilder.get_collector_area	9a82593169	same	ai/production.gd:_collector_area	2026-11-29	production roads: fixed 2026-11-29
 ai/aiplayer/productionbuilder.py	ProductionBuilder.count_available_squares	d1bc03d777	same	ai/production.gd:_count_available_squares	2026-11-29	
@@ -834,8 +834,8 @@ ai/aiplayer/productionbuilder.py	ProductionBuilder._manage_cannon_foundry	f2760a
 ai/aiplayer/productionbuilder.py	ProductionBuilder.handle_mine_empty	a86d547279	different	ai/aiplayer.gd:_on_mine_empty	2026-11-29	torn a tick later
 ai/aiplayer/productionbuilder.py	ProductionBuilder.__str__	8aae88156a	unneeded		2026-11-29	log or debug text only
 ai/aiplayer/productionchain.py	ProductionChain.__init__	00be9775a0	same	ai/chain.gd:chain	2026-11-29	
-ai/aiplayer/productionchain.py	ProductionChain._get_chain	371153f592	missing	ai/chain.gd:_get_chain	2026-11-29	the order of the ways to make a good (fork: by the import order, farm before fisher, boat builder ... weaver) is another in KNOWN
-ai/aiplayer/productionchain.py	ProductionChain.create	6d9f9516d0	missing	ai/chain.gd:_get_chain	2026-11-29	the order of the ways to make a good (fork: by the import order, farm before fisher, boat builder ... weaver) is another in KNOWN
+ai/aiplayer/productionchain.py	ProductionChain._get_chain	371153f592	same	ai/chain.gd:_get_chain	2026-11-29	fixed 2026-11-29 (was: the order of the ways to make a good (fork: by the import order, farm before fisher, boat )
+ai/aiplayer/productionchain.py	ProductionChain.create	6d9f9516d0	same	ai/chain.gd:_get_chain	2026-11-29	fixed 2026-11-29 (was: the order of the ways to make a good (fork: by the import order, farm before fisher, boat )
 ai/aiplayer/productionchain.py	ProductionChain.__str__	364b9d7d52	unneeded		2026-11-29	log or debug text only
 ai/aiplayer/productionchain.py	ProductionChain.build	3479225eb6	same	ai/chain.gd:build	2026-11-29	
 ai/aiplayer/productionchain.py	ProductionChain.reserve	9d47e6e7cc	same	ai/chain.gd:reserve	2026-11-29	
@@ -872,8 +872,8 @@ ai/aiplayer/resourcemanager.py	ResourceManager.__init	87b6f50ee6	same	ai/resourc
 ai/aiplayer/resourcemanager.py	ResourceManager.save	400a2ed1af	different	ai/resourcemanager.gd:save_state	2026-11-29	saved as JSON, not in the SQLite tables
 ai/aiplayer/resourcemanager.py	ResourceManager._load	3a9c2d0e0e	different	ai/resourcemanager.gd:load_state	2026-11-29	saved as JSON, not in the SQLite tables
 ai/aiplayer/resourcemanager.py	ResourceManager.load	767e558a8d	different	ai/resourcemanager.gd:load_state	2026-11-29	saved as JSON, not in the SQLite tables
-ai/aiplayer/resourcemanager.py	ResourceManager._get_chain	d63581d57f	missing	ai/resourcemanager.gd:_deep_chain	2026-11-29	the order of the ways to make a good (fork: by the import order, farm before fisher, boat builder ... weaver) is another in KNOWN
-ai/aiplayer/resourcemanager.py	ResourceManager._make_chain	5fa7cf5b98	missing	ai/resourcemanager.gd:_deep_chain	2026-11-29	the order of the ways to make a good (fork: by the import order, farm before fisher, boat builder ... weaver) is another in KNOWN
+ai/aiplayer/resourcemanager.py	ResourceManager._get_chain	d63581d57f	same	ai/resourcemanager.gd:_deep_chain	2026-11-29	fixed 2026-11-29 (was: the order of the ways to make a good (fork: by the import order, farm before fisher, boat )
+ai/aiplayer/resourcemanager.py	ResourceManager._make_chain	5fa7cf5b98	same	ai/resourcemanager.gd:_deep_chain	2026-11-29	fixed 2026-11-29 (was: the order of the ways to make a good (fork: by the import order, farm before fisher, boat )
 ai/aiplayer/resourcemanager.py	ResourceManager.refresh	4eaeda1395	same	ai/resourcemanager.gd:refresh	2026-11-29	
 ai/aiplayer/resourcemanager.py	ResourceManager.request_quota_change	941b611dc0	same	ai/resourcemanager.gd:request_quota_change	2026-11-29	
 ai/aiplayer/resourcemanager.py	ResourceManager.get_quota	bcea63c756	same	ai/resourcemanager.gd:get_quota	2026-11-29	

@@ -6,11 +6,12 @@ extends RefCounted
 ## A choice: {"res", "ratio", "options": [subtree]}; a subtree: {"res", "kind", "line",
 ## "ratio", "children": [choice]}.
 
-# the buildings the fork's AI knows (horizons/ai/aiplayer/building/*.py), port kinds
-const KNOWN := ["lumberjack", "tree", "fisherman", "fishdeposit", "claypit", "claydeposit",
-	"brickyard", "farm", "potatofield", "pasture", "weaver", "sugarfield", "distillery", "tavern", "saltponds", "tobaccofield",
-	"tobacconist", "mine", "mountain", "charcoalburner", "smeltery", "toolmaker", "stonepit", "stonedeposit",
-	"stonemason", "cannonfoundry"]
+# the buildings the fork's AI knows (horizons/ai/aiplayer/building/*.py), port kinds; in the order
+# aiplayer/__init__.py imports them: that is the order of the ways to make a good (farm before fisher)
+const KNOWN := ["brickyard", "cannonfoundry", "charcoalburner", "claydeposit", "claypit", "distillery", "farm",
+	"potatofield", "pasture", "sugarfield", "tobaccofield", "fishdeposit", "fisherman", "mountain", "mine",
+	"lumberjack", "saltponds", "smeltery", "stonedeposit", "stonemason", "stonepit", "tobacconist", "toolmaker",
+	"tree", "tavern", "weaver"]
 # not built directly: by their children (farm), by the lumberjacks (trees), or never
 const NOT_DIRECTLY_BUILDABLE := ["farm", "tree", "fishdeposit", "claydeposit", "mountain", "stonedeposit"]
 # their capacity does not limit the chain (ignore_production)

@@ -175,12 +175,40 @@ func have_resources(kind: String) -> bool:
 	return ai.sim.can_afford(costs, 1, settlement)
 
 
-## BasicBuilder.execute: pay and place (rotation 45, as orientation 0).
-func build(kind: String, origin: Vector2i) -> bool:
-	if not ai.main.can_build(kind, origin, 45, true, ai.player.id):
+## Mine.get_loading_area: three tiles of one side, by its rotation; else the rectangle.
+func loading_area(kind: String, r: Rect2i, rot: int) -> Rect2i:
+	if kind != "mine":
+		return r
+	match rot:
+		45:
+			return Rect2i(r.position + Vector2i(0, 1), Vector2i(1, 3))
+		135:
+			return Rect2i(r.position + Vector2i(1, r.size.y - 1), Vector2i(3, 1))
+		225:
+			return Rect2i(r.position + Vector2i(r.size.x - 1, 1), Vector2i(1, 3))
+	return Rect2i(r.position + Vector2i(1, 0), Vector2i(3, 1))
+
+
+# BasicBuilder: these face as the place says (the sea, the mountain), the others at random
+const ROTATIONS := [45, 135, 225, 315]
+const NON_ROTATABLE := ["fisherman", "boatbuilder", "mine", "saltponds"]
+
+
+## BasicBuilder.execute: pay and place. A square building any way round, others one of the
+## two their orientation (0: 45 and 225, 1: 135 and 315) allows.
+func build(kind: String, origin: Vector2i, orientation := 0) -> bool:
+	if not ai.main.can_build(kind, origin, ROTATIONS[orientation], true, ai.player.id):
 		return false
+	var rot: int
+	var size: Array = ai.main.world.buildings[kind].size
+	if kind in NON_ROTATABLE:
+		rot = ai.main.placing_rotation(kind, origin, 45)
+	elif int(size[0]) == int(size[1]):
+		rot = ROTATIONS[ai.main.view_rng.randi_range(0, 3)]
+	else:
+		rot = ROTATIONS[orientation + 2 * ai.main.view_rng.randi_range(0, 1)]
 	ai.sim.pay(ai.main.world.buildings[kind].costs, settlement)
-	ai.main._place(kind, origin, 45, "", ai.player.id)
+	ai.main._place(kind, origin, rot, "", ai.player.id)
 	return true
 
 

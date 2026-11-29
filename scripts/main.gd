@@ -742,6 +742,35 @@ func _water(cell: Vector2i) -> bool:
 	return not _land(cell)
 
 
+## World.shallow_water_body: the number of the water (the sea, a lake, with their beaches)
+## a tile belongs to, -1 for land.
+var _waters := {}
+
+
+func shallow_water_body(cell: Vector2i) -> int:
+	if _waters.is_empty():
+		var b: Array = world.bounds
+		var inside := Rect2i(int(b[0]), int(b[1]), int(b[2]) - int(b[0]), int(b[3]) - int(b[1]))
+		var n := 0
+		for x in range(inside.position.x, inside.end.x):
+			for y in range(inside.position.y, inside.end.y):
+				var start := Vector2i(x, y)
+				if _waters.has(start) or _land(start):
+					continue
+				_waters[start] = n
+				var queue := [start]
+				while not queue.is_empty():
+					var c: Vector2i = queue.pop_back()
+					for dx in [-1, 0, 1]:
+						for dy in [-1, 0, 1]:
+							var t := c + Vector2i(dx, dy)
+							if inside.has_point(t) and not _waters.has(t) and not _land(t):
+								_waters[t] = n
+								queue.append(t)
+				n += 1
+	return _waters.get(cell, -1)
+
+
 func _fish_fits(origin: Vector2i) -> bool:
 	for dx in 2:
 		for dy in 2:
@@ -1416,14 +1445,14 @@ func _rotate_building(degrees: int) -> void:
 
 ## The rotation a building gets here: the chosen one; coast buildings face the sea
 ## (BuildableSingleOnCoast._check_rotation: the side with the most coast tiles).
-func placing_rotation(kind: String, origin: Vector2i) -> int:
+func placing_rotation(kind: String, origin: Vector2i, chosen := build_rot) -> int:
 	var mine_for = world.buildings[kind].mine_for
 	if mine_for != null:  # BuildableSingleOnDeposit: the deposit's rotation
 		var dep = occupied.get(origin)
-		return int(dep.rot) if dep != null and dep.kind == mine_for else build_rot
+		return int(dep.rot) if dep != null and dep.kind == mine_for else chosen
 	if not world.buildings[kind].coast:
-		return build_rot
-	var size := _size(kind, build_rot)
+		return chosen
+	var size := _size(kind, chosen)
 	var sides := {45: 0, 135: 0, 225: 0, 315: 0}
 	for x in size.x:
 		sides[45] += int(_coast(origin + Vector2i(x, 0)))

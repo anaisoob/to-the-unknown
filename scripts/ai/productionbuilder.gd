@@ -318,7 +318,8 @@ func _fill_distance(distance: Dictionary) -> void:
 
 ## _get_road_to_builder: [] if a collector building is next to it, a road from one in
 ## reach, or null if there is none.
-func road_to(r: Rect2i):
+## r: the loading area, at: the building's rectangle.
+func road_to(r: Rect2i, at: Rect2i):
 	var collector_cells := {}
 	for b in collector_buildings():
 		var br := Rect2i(b.origin, sm.ai.sim.size_of(b))
@@ -330,10 +331,10 @@ func road_to(r: Rect2i):
 		for c in _possible_road_cells(br, br):
 			collector_cells[c] = true
 	var targets := {}
-	for c in _possible_road_cells(r, r):
+	for c in _possible_road_cells(r, at):
 		targets[c] = true
 	var blocked := {}
-	for c in Geom.cells(r):
+	for c in Geom.cells(at):
 		blocked[c] = true
 	for c in sm.land_manager.coast_cells():
 		blocked[c] = true

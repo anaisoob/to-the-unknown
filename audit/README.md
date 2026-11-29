@@ -6,19 +6,19 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 740 | 111 | 18 | 301 | 0 |
+| 758 | 111 | 0 | 301 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
 | ai/aiplayer/__init__.py | 32 | 32 |  |
-| ai/aiplayer/areabuilder.py | 24 | 24 | 1 |
-| ai/aiplayer/basicbuilder.py | 9 | 9 | 3 |
+| ai/aiplayer/areabuilder.py | 24 | 24 |  |
+| ai/aiplayer/basicbuilder.py | 9 | 9 |  |
 | ai/aiplayer/behavior/__init__.py | 12 | 12 |  |
 | ai/aiplayer/behavior/behaviorcomponents.py | 72 | 72 |  |
 | ai/aiplayer/behavior/diplomacysettings.py | 4 | 4 |  |
 | ai/aiplayer/behavior/movecallbacks.py | 3 | 3 |  |
 | ai/aiplayer/behavior/profile.py | 11 | 11 |  |
-| ai/aiplayer/building/__init__.py | 23 | 23 | 1 |
+| ai/aiplayer/building/__init__.py | 23 | 23 |  |
 | ai/aiplayer/building/boatbuilder.py | 5 | 5 |  |
 | ai/aiplayer/building/brickyard.py | 4 | 4 |  |
 | ai/aiplayer/building/cannonfoundry.py | 4 | 4 |  |
@@ -32,9 +32,9 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | ai/aiplayer/building/field.py | 5 | 5 |  |
 | ai/aiplayer/building/firestation.py | 7 | 7 |  |
 | ai/aiplayer/building/fishdeposit.py | 4 | 4 |  |
-| ai/aiplayer/building/fisher.py | 13 | 13 | 1 |
+| ai/aiplayer/building/fisher.py | 13 | 13 |  |
 | ai/aiplayer/building/irondeposit.py | 2 | 2 |  |
-| ai/aiplayer/building/ironmine.py | 5 | 5 | 1 |
+| ai/aiplayer/building/ironmine.py | 5 | 5 |  |
 | ai/aiplayer/building/lumberjack.py | 8 | 8 |  |
 | ai/aiplayer/building/saltponds.py | 4 | 4 |  |
 | ai/aiplayer/building/signalfire.py | 7 | 7 |  |
@@ -56,14 +56,14 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | ai/aiplayer/goal/__init__.py | 10 | 10 |  |
 | ai/aiplayer/goal/boatbuilder.py | 3 | 3 |  |
 | ai/aiplayer/goal/combatship.py | 6 | 6 |  |
-| ai/aiplayer/goal/depositcoverage.py | 11 | 11 | 1 |
+| ai/aiplayer/goal/depositcoverage.py | 11 | 11 |  |
 | ai/aiplayer/goal/doctor.py | 5 | 5 |  |
 | ai/aiplayer/goal/donothing.py | 5 | 5 |  |
 | ai/aiplayer/goal/enlargecollectorarea.py | 7 | 7 |  |
 | ai/aiplayer/goal/feederchaingoal.py | 20 | 20 |  |
 | ai/aiplayer/goal/firestation.py | 5 | 5 |  |
 | ai/aiplayer/goal/foundfeederisland.py | 5 | 5 |  |
-| ai/aiplayer/goal/improvecollectorcoverage.py | 8 | 8 | 2 |
+| ai/aiplayer/goal/improvecollectorcoverage.py | 8 | 8 |  |
 | ai/aiplayer/goal/productionchaingoal.py | 36 | 36 |  |
 | ai/aiplayer/goal/settlementgoal.py | 4 | 4 |  |
 | ai/aiplayer/goal/signalfire.py | 3 | 3 |  |
@@ -72,10 +72,10 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | ai/aiplayer/goal/tower.py | 6 | 6 |  |
 | ai/aiplayer/goal/tradingship.py | 3 | 3 |  |
 | ai/aiplayer/internationaltrademanager.py | 4 | 4 |  |
-| ai/aiplayer/landmanager.py | 18 | 18 | 1 |
-| ai/aiplayer/mission/__init__.py | 19 | 19 | 1 |
+| ai/aiplayer/landmanager.py | 18 | 18 |  |
+| ai/aiplayer/mission/__init__.py | 19 | 19 |  |
 | ai/aiplayer/mission/domestictrade.py | 10 | 10 |  |
-| ai/aiplayer/mission/foundsettlement.py | 10 | 10 | 1 |
+| ai/aiplayer/mission/foundsettlement.py | 10 | 10 |  |
 | ai/aiplayer/mission/internationaltrade.py | 14 | 14 |  |
 | ai/aiplayer/mission/preparefoundationship.py | 10 | 10 |  |
 | ai/aiplayer/mission/specialdomestictrade.py | 11 | 11 |  |
@@ -83,9 +83,9 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | ai/aiplayer/personality/default.py | 64 | 64 |  |
 | ai/aiplayer/personality/other.py | 1 | 1 |  |
 | ai/aiplayer/personalitymanager.py | 7 | 7 |  |
-| ai/aiplayer/productionbuilder.py | 27 | 27 | 1 |
-| ai/aiplayer/productionchain.py | 34 | 34 | 2 |
-| ai/aiplayer/resourcemanager.py | 44 | 44 | 2 |
+| ai/aiplayer/productionbuilder.py | 27 | 27 |  |
+| ai/aiplayer/productionchain.py | 34 | 34 |  |
+| ai/aiplayer/resourcemanager.py | 44 | 44 |  |
 | ai/aiplayer/roadplanner.py | 1 | 1 |  |
 | ai/aiplayer/settlementfounder.py | 14 | 14 |  |
 | ai/aiplayer/settlementmanager.py | 26 | 26 |  |
@@ -103,27 +103,6 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | ai/generic.py | 8 | 8 |  |
 | ai/pirate.py | 16 | 16 |  |
 | ai/trader.py | 17 | 17 |  |
-
-### Missing
-
-- `ai/aiplayer/areabuilder.py` AreaBuilder._get_road_to_builder: a mine: the fork takes its loading area, the port its whole rectangle
-- `ai/aiplayer/basicbuilder.py` BasicBuilder.(constants): the fork turns square buildings at random (not warehouse, fisher, boat builder, mine, salt ponds); the port always builds them at 45
-- `ai/aiplayer/basicbuilder.py` BasicBuilder._get_rotation: the fork turns square buildings at random (not warehouse, fisher, boat builder, mine, salt ponds); the port always builds them at 45
-- `ai/aiplayer/basicbuilder.py` BasicBuilder.get_loading_area: the mine's loading area is not used
-- `ai/aiplayer/building/__init__.py` AbstractBuilding.iter_potential_locations: the brickyard (2x4) and the charcoal burner (2x3) are only tried one way round, the fork tries both
-- `ai/aiplayer/building/fisher.py` FisherEvaluator.create: fish in another shallow water body is not left out
-- `ai/aiplayer/building/ironmine.py` AbstractIronMine.iter_potential_locations: the mine's orientation (the mountain's rotation) is not looked at by the AI
-- `ai/aiplayer/goal/depositcoverage.py` DepositCoverageGoal._improve_deposit_coverage: tiles off the island count as aligned in the port; the fork skips them
-- `ai/aiplayer/goal/improvecollectorcoverage.py` ImproveCollectorCoverageGoal._build_extra_road_connection: a mine: the fork takes its loading area, the port its whole rectangle
-- `ai/aiplayer/goal/improvecollectorcoverage.py` ImproveCollectorCoverageGoal._build_extra_storage: a mine: the fork takes its loading area, the port its whole rectangle; and see areabuilder.register_change
-- `ai/aiplayer/landmanager.py` LandManager.refresh_resource_deposits: an empty deposit still counts in have_deposit and _free_deposits (the fork leaves out those with nothing in them)
-- `ai/aiplayer/mission/__init__.py` ShipMission._move_to_warehouse_area: half a tile off: the fork takes the middle tile, the port the middle of the rectangle; a new warehouse: the fork sails to its corner tile
-- `ai/aiplayer/mission/foundsettlement.py` FoundSettlement.find_warehouse_location: the distance to the own warehouses: the fork from the rectangle, the port from its corner
-- `ai/aiplayer/productionbuilder.py` ProductionBuilder.have_deposit: an empty deposit still counts (landmanager.refresh_resource_deposits)
-- `ai/aiplayer/productionchain.py` ProductionChain._get_chain: the order of the ways to make a good (fork: by the import order, farm before fisher, boat builder ... weaver) is another in KNOWN
-- `ai/aiplayer/productionchain.py` ProductionChain.create: the order of the ways to make a good (fork: by the import order, farm before fisher, boat builder ... weaver) is another in KNOWN
-- `ai/aiplayer/resourcemanager.py` ResourceManager._get_chain: the order of the ways to make a good (fork: by the import order, farm before fisher, boat builder ... weaver) is another in KNOWN
-- `ai/aiplayer/resourcemanager.py` ResourceManager._make_chain: the order of the ways to make a good (fork: by the import order, farm before fisher, boat builder ... weaver) is another in KNOWN
 
 ### Different on purpose
 

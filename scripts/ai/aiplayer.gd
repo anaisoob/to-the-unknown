@@ -5,6 +5,7 @@ extends RefCounted
 ## from the ship, unload; mission/foundsettlement.py). The village and production come
 ## next (SettlementManager).
 
+const Geom := preload("res://scripts/ai/geom.gd")
 const LandManager := preload("res://scripts/ai/landmanager.gd")
 const SettlementManager := preload("res://scripts/ai/settlementmanager.gd")
 const TICK_INTERVAL := 32        # AIPlayer.tick_interval
@@ -560,7 +561,7 @@ func find_warehouse_location(ship: Dictionary, lm):
 			if st.owner == player.id:
 				var w = _warehouse_of(st)
 				if w != null:
-					cost += Vector2(w.origin - c).length() * LINEAR_WAREHOUSE_PENALTY
+					cost += Geom.distance_rect_tuple(Rect2i(w.origin, sim.size_of(w)), Vector2(c)) * LINEAR_WAREHOUSE_PENALTY
 		options.append([cost, c])
 	options.sort_custom(func(a, b): return a[0] < b[0])
 	for o in options:
@@ -570,10 +571,8 @@ func find_warehouse_location(ship: Dictionary, lm):
 
 
 ## A sea path for the ship to within the building distance of the warehouse's middle.
-func _approach(ship: Dictionary, coords: Vector2i) -> Array:
-	var size: Vector2i = sim.size_of({"kind": "warehouse", "rot": 45})
-	var middle := Vector2(coords) + Vector2(size) / 2.0
-	return sim.sea_path_near(sim.ship_cell(ship), middle, BUILD_DISTANCE)
+func _approach(ship: Dictionary, coords: Vector2i, middle := Vector2i.ONE) -> Array:
+	return sim.sea_path_near(sim.ship_cell(ship), Vector2(coords + middle), BUILD_DISTANCE)
 
 
 # --- other players' settlements taking land it planned with (AIPlayer) -------------------
@@ -649,7 +648,7 @@ func _sail_to_warehouse_area(m: Dictionary) -> void:
 	if ship == null:
 		_mission_failed(m)
 		return
-	var path := _approach(ship, m.coords)
+	var path := _approach(ship, m.coords, Vector2i.ZERO)  # the fork's sails to the corner tile
 	if path.is_empty() or not sim.move_ship_path(ship, path, func(): _reached_destination_area(m)):
 		_mission_failed(m)
 

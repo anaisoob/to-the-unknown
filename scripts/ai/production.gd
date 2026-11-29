@@ -597,14 +597,15 @@ func _boat_builder_options() -> Array:
 func _charcoal_burner_options() -> Array:
 	var options := []
 	var radius := float(data("charcoalburner").radius)
-	for c in _spots("charcoalburner"):
-		var r := Rect2i(c, size_of("charcoalburner"))
+	for place in _turned_spots("charcoalburner"):
+		var c: Vector2i = place[0]
+		var r := Rect2i(c, place[1])
 		var to_collector = _distance_to_nearest_collector(r, true, "charcoalburner")
 		if to_collector == null:
 			continue
 		var d := weighted_distance(to_collector, [[CB_LUMBERJACK_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "charcoalburner", "lumberjack")],
 				[CB_IRON_MINE_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "charcoalburner", "mine")]], radius * CB_DISTANCE_PENALTY)
-		options.append([radius / d + alignment(outline_of(Geom.cells(r))) * CB_ALIGNMENT_IMPORTANCE, c, true])
+		options.append([radius / d + alignment(outline_of(Geom.cells(r))) * CB_ALIGNMENT_IMPORTANCE, c, true, place[2]])
 	return options
 
 
@@ -780,29 +781,32 @@ static func weighted_distance(main_component, others: Array, none_value: float) 
 func _brickyard_options() -> Array:
 	var options := []
 	var radius := float(data("brickyard").radius)
-	for c in _spots("brickyard"):
-		var r := Rect2i(c, size_of("brickyard"))
+	for place in _turned_spots("brickyard"):
+		var c: Vector2i = place[0]
+		var r := Rect2i(c, place[1])
 		var to_pit = _distance_to_nearest(r, "brickyard", "claypit")
 		var to_collector = _distance_to_nearest_collector(r, true, "brickyard")
 		if to_pit == null and to_collector == null:
 			continue
 		var d := weighted_distance(to_pit, [[BY_COLLECTOR_DISTANCE_IMPORTANCE, to_collector]], radius * BY_DISTANCE_PENALTY)
-		options.append([radius / d + alignment(outline_of(Geom.cells(r))) * BY_ALIGNMENT_IMPORTANCE, c, true])
+		options.append([radius / d + alignment(outline_of(Geom.cells(r))) * BY_ALIGNMENT_IMPORTANCE, c, true, place[2]])
 	return options
 
 
 ## ProductionBuilder.have_deposit: a deposit of that good (or its pit) in the settlement.
 func have_deposit(res: String) -> bool:
 	for kind in DEPOSIT_KINDS.get(res, []):
-		if not own_buildings(kind).is_empty():
-			return true
+		for b in own_buildings(kind):
+			if int(b.get("inv", {}).get(res, 0)) > 0:
+				return true
 	return false
 
 
 ## The deposits of that good on the island that no settlement has yet.
 func _free_deposits(res: String) -> Array:
 	var kind: String = DEPOSIT_KINDS[res][0] if DEPOSIT_KINDS.has(res) else ""
-	return sm.ai.main.objects.filter(func(o): return o.kind == kind and int(sm.ai.sim.island_of.get(o.origin, -1)) == sm.land_manager.island and sm.ai.sim.settlement_at(o.origin) == null)
+	return sm.ai.main.objects.filter(func(o): return o.kind == kind and int(sm.ai.sim.island_of.get(o.origin, -1)) == sm.land_manager.island \
+		and int(o.get("inv", {}).get(res, 0)) > 0 and sm.ai.sim.settlement_at(o.origin) == null)
 
 
 ## DepositCoverageGoal._improve_deposit_coverage: a storage tent nearest to a free deposit.
@@ -824,7 +828,7 @@ func _improve_deposit_coverage(res: String) -> String:
 			min_d = dd if min_d == null or dd < min_d else min_d
 		var align := 0
 		for t in outline_of(Geom.cells(r)):
-			if not pb.plan.has(t) or pb.plan[t] != "none":
+			if sm.ai.main.ground.has(t) and (not pb.plan.has(t) or pb.plan[t] != "none"):  # not off the island
 				align += 1
 		var value: float = -(float(min_d) - align * DEPOSIT_ALIGNMENT_COEFFICIENT)
 		if best == null or value > best_value:
@@ -923,9 +927,12 @@ func build_best(kind: String, options_of: Callable) -> String:
 func _execute(kind: String, option: Array) -> String:
 	var origin: Vector2i = option[1]
 	var pb = sm.production_builder
+	var orientation: int = option[3] if option.size() > 3 else 0
+	var size := size_of(kind) if orientation == 0 else _turned(size_of(kind))
+	var rect := Rect2i(origin, size)
 	var path = []
 	if option[2]:  # need_collector_connection
-		path = pb.road_to(Rect2i(origin, size_of(kind)))
+		path = pb.road_to(sm.loading_area(kind, rect, sm.ai.main.placing_rotation(kind, origin)), rect)
 		if path == null:
 			return "impossible"
 		var costs: Dictionary = data(kind).costs.duplicate()
@@ -936,9 +943,9 @@ func _execute(kind: String, option: Array) -> String:
 			return "need_resources"
 		if not pb.build_road(path):
 			return "impossible"
-	if not sm.build(kind, origin):
+	if not sm.build(kind, origin, orientation):
 		return "unknown_error"
-	pb.register(Geom.cells(Rect2i(origin, size_of(kind))), "reserved")
+	pb.register(Geom.cells(rect), "reserved")
 	pb.register([origin], kind)
 	if kind == "lumberjack":
 		_plant_forest(origin)
@@ -997,9 +1004,24 @@ func _free_other(free: Dictionary) -> Array:
 	return out
 
 
-func _find_spots(kind: String, need_collector: bool) -> Array:
-	var pb = sm.production_builder
+## iter_potential_locations: [origin, size, orientation], a building that is not square also
+## the other way round (orientation 1).
+func _turned_spots(kind: String) -> Array:
 	var size := size_of(kind)
+	var out := _spots(kind).map(func(c): return [c, size, 0])
+	if size.x != size.y:
+		out.append_array(_cached("spots turned " + kind, func(): return _find_spots(kind, true, true)).map(
+			func(c): return [c, _turned(size), 1]))
+	return out
+
+
+static func _turned(size: Vector2i) -> Vector2i:
+	return Vector2i(size.y, size.x)
+
+
+func _find_spots(kind: String, need_collector: bool, turned := false) -> Array:
+	var pb = sm.production_builder
+	var size := _turned(size_of(kind)) if turned else size_of(kind)
 	var d := data(kind)
 	# an ordinary building: every tile free flat land; coastal, ocean and mine buildings
 	# keep the full build rules
@@ -1202,9 +1224,14 @@ func _fisher_options() -> Array:
 		var tiles_used := 0.0
 		var value := 0.0
 		var last_usable: int = sm.ai.sim.tick - 60 * TPS
+		var bodies := {}  # the waters its tiles touch
+		for t in Geom.cells(Rect2i(c, r_size)):
+			bodies[sm.ai.main.shallow_water_body(t)] = true
 		for f in fish_near(c):  # the indexer's order: nearest to the origin first
 			if int(f.get("last_usage_tick", -1000000)) > last_usable:
 				continue  # the fish deposit seems to be in use already
+			if not bodies.has(sm.ai.main.shallow_water_body(f.origin)):
+				continue  # in another water: out of its reach
 			var d := Geom.distance_rect_rect(Rect2i(c, r_size), Rect2i(f.origin, Vector2i.ONE)) + 1.0
 			if tiles_used >= REFILL_CYCLE_IN_TILES:
 				value += minf(1.0, (3 * REFILL_CYCLE_IN_TILES - tiles_used) / d) / 10.0
@@ -1518,7 +1545,7 @@ func _execute_farm_option(e: Array, field_kind: String) -> String:
 		if plan[c] != "road":
 			old[c] = pb.plan.get(c)
 			pb.plan[c] = plan[c]
-	var path = pb.road_to(Rect2i(farm, size_of("farm")))
+	var path = pb.road_to(Rect2i(farm, size_of("farm")), Rect2i(farm, size_of("farm")))
 	var undo := func():
 		pb.version += 1
 		for c in old:
@@ -1973,7 +2000,7 @@ func improve_collector_coverage(problems: Array) -> String:
 	for b in problems:
 		var r := Rect2i(b.origin, sim.size_of(b))
 		for cb in usable:
-			var d := Geom.distance_rect_rect(r, Rect2i(cb.origin, sim.size_of(cb)))
+			var d := Geom.distance_rect_rect(sm.loading_area(b.kind, r, b.rot), Rect2i(cb.origin, sim.size_of(cb)))
 			if d <= float(data(cb.kind).radius):
 				options.append([d * sim.collector_utilization(cb), b, cb])
 	options.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and (int(a[1].id) < int(b[1].id)
@@ -1982,10 +2009,11 @@ func improve_collector_coverage(problems: Array) -> String:
 		var r := Rect2i(o[1].origin, sim.size_of(o[1]))
 		var cr := Rect2i(o[2].origin, sim.size_of(o[2]))
 		var targets := {}
-		for c in pb._possible_road_cells(r, r):
+		var la: Rect2i = sm.loading_area(o[1].kind, r, o[1].rot)
+		for c in pb._possible_road_cells(la, r):
 			targets[c] = true
 		var path = pb.road_planner(pb._possible_road_cells(cr, cr), targets,
-				Rect2i(r.position - Vector2i.ONE, r.size + Vector2i(2, 2)), pb.path_nodes(), {})
+				Rect2i(la.position - Vector2i.ONE, la.size + Vector2i(2, 2)), pb.path_nodes(), {})
 		if path == null:
 			break  # the best link only (the fork's)
 		var new_tiles: int = path.filter(func(c): return not sm.ai.main.roads.has(c)).size()
@@ -2023,7 +2051,8 @@ func _extra_storage(problems: Array) -> String:
 		var r := Rect2i(b.origin, sim.size_of(b))
 		var dist := {}
 		var queue := []
-		for c in pb._possible_road_cells(r, r):
+		var la: Rect2i = sm.loading_area(b.kind, r, b.rot)
+		for c in pb._possible_road_cells(la, r):
 			if reachable.has(c):
 				dist[c] = 0
 				queue.append(c)
@@ -2037,7 +2066,7 @@ func _extra_storage(problems: Array) -> String:
 					dist[t] = int(dist[c]) + 1
 					queue.append(t)
 		for c in dist:
-			if Geom.distance_rect_tuple(r, Vector2(c)) <= storage_radius:
+			if Geom.distance_rect_tuple(la, Vector2(c)) <= storage_radius:
 				reachable[c].append([b.id, dist[c]])
 	var size := size_of("storagetent")
 	var spots := {}
