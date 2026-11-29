@@ -726,6 +726,9 @@ func report(seconds: int) -> void:
 	print("after ", seconds, " s: ", summary())
 	if args_reportsave != "":  # --reportsave=PATH: the game after the report (to compare versions)
 		main.saves.save_game(args_reportsave)
+	var off: Array = main.sim.of_kind("storagetent").filter(func(b): return main.sim.storage_warned(b))
+	if not off.is_empty():
+		print("storages without a road to the warehouse: ", off.map(func(b): return b.origin))
 	if args_simprof:  # --simprof: what each kind of the simulation's calls cost in all
 		var costs: Dictionary = main.sim.call_costs
 		var names := costs.keys()

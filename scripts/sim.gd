@@ -966,11 +966,60 @@ func main_square_reachable(b: Dictionary) -> bool:
 	return false
 
 
+# --- storages no road joins to the warehouse (the port's own, user 2026-11-29) -------------
+# They work as ever (one storage for the settlement, as in the fork): only a hint.
+
+const UNCONNECTED_GRACE := 60 * 16  # ticks after it was built
+var _connected_cache := {}          # settlement id -> [island_change, {storage building id: true}]
+
+
+## Whether the local player is told about this storage tent: no way on roads and squares
+## from the warehouse (nobody's job is hindered by it).
+func storage_warned(b: Dictionary) -> bool:
+	if building_owner(b) != LOCAL or tick - int(b.get("built_at", -UNCONNECTED_GRACE)) < UNCONNECTED_GRACE:
+		return false
+	return not _connected_storages(settlement_of(b)).has(int(b.id))
+
+
+func _connected_storages(st: Dictionary) -> Dictionary:
+	var change := island_change(int(st.island))
+	var kept = _connected_cache.get(int(st.id))
+	if kept != null and kept[0] == change:
+		return kept[1]
+	var by_cell := {}
+	var queue := []
+	for s in _storages():
+		if is_same(settlement_of(s), st):
+			for c in cells_of(s):
+				by_cell[c] = int(s.id)
+				if s.kind == "warehouse":
+					queue.append(c)
+	var out := {}
+	var seen := {}
+	var i := 0
+	while i < queue.size():
+		var c: Vector2i = queue[i]
+		i += 1
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n: Vector2i = c + d
+			if seen.has(n):
+				continue
+			seen[n] = true
+			if by_cell.has(n):
+				out[by_cell[n]] = true
+			elif roads.has(n) or path_cells.has(n):
+				queue.append(n)
+	_connected_cache[int(st.id)] = [change, out]
+	return out
+
+
 ## The status icon of a building (horizons/world/status.py), highest priority first.
 func status_of(b: Dictionary) -> String:
 	var disaster: String = disasters.status_of(b)
 	if disaster != "":
 		return disaster                # FireStatusIcon, priority 3000
+	if b.kind == "storagetent":
+		return "not_connected" if storage_warned(b) else ""
 	if not data(b).status_icons:
 		return ""
 	if data(b).settler:

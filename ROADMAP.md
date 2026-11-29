@@ -52,11 +52,17 @@ Last full review: 2026-11-22.
 - [port] 2026-11-29 (user): a new trade offer starts at 5t more than there are (buying) or 5t
   fewer (selling), not at 0t (tabs._trade_start). Linux builds carry to-the-unknown.desktop,
   which asks the desktop for the stronger graphics card.
-- [idea] 2026-11-29, user's questions, not decided: chickens; settlement parts not joined by
-  roads share one storage (as in the fork); a number of inhabitants as a condition for a tier.
+- [idea] 2026-11-29, user's questions, not decided: settlement parts not joined by
+  roads share one storage (as in the fork; only a hint since); a number of inhabitants as a condition for a tier.
 - [port] Hitches of 140-350 ms outside the simulation in the user's log of 2026-11-29 17:49-17:59
   (3x, "rest of game"): not looked into; perhaps the first use of an atlas page (the old
   lossless pages are unpacked then, BC7 ones are not).
+- [port] DONE 2026-11-29 (user): a storage tent of the player no road joins to the warehouse has an
+  icon (the fork's "no main square") and one message a minute after it was built. Nothing else
+  changes (sim.storage_warned).
+- [idea] Chickens (user: a field of the farm like the pigsty): pioneers, 100 gold, 1 board, eggs
+  straight to food, no butchery; the AI (Standard, Hard) builds them too. Waits for models the
+  user downloads (dist/previews/chicken-candidates.png).
 - [port] 2026-11-29: the minimap's corners (outside the diamond) are not clickable any more.
 - [port] The AI's fisher evaluator does not check the shallow water body of the fish
   (fork: unreachable fish in another water body are skipped).

@@ -31,6 +31,7 @@ stays black or still for a few seconds), then the game goes on and you can play.
 | `G -- --autotest=900 --pavilion --clay --tavern --textile` | Also a tavern chain and a weaver: two houses become citizens' stone houses (stone main square, cobblestone streets). |
 | `G -- --autotest=1200 --pavilion --clay --tavern --textile --at=36,40` | The citizens' church (the pavilion's look from the citizens on). |
 | `G -- --map=random:6:150:50:70:70:30 --seed=6 --ai=1 --aidiff=hard --nopirate --run=2000 --visitai` | Trial: from the pioneers on, warehouse and storage carriers pull a cart along the roads (sailors carry; empty, or loaded with sacks and boxes). Only with `local_art.json`, not to be published. |
+| `G -- --nopirate --autotest=60 --place=storagetent@25,38 --report=20 --at=26,39` | A storage tent without a road: the crossed icon, its tooltip and the message. |
 | `G -- --autotest=900 --iron` | Storage tents out to the mountain, iron mine, charcoal burner, smeltery, toolmaker. |
 | `G -- --autotest=900 --iron --cannons` | The iron chain and a cannon foundry (citizens): cannons in storage grow from the 12 of the start. |
 | `G -- --autotest=900 --stone` | Citizens: a stone pit on a stone deposit and a stonemason. |

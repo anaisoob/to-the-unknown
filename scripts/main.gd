@@ -2209,6 +2209,7 @@ func _run_ticks(delta: float) -> void:
 	if _status_timer > 0.1:
 		_status_timer = 0.0
 		_update_status_icons()
+		_warn_of_storages()
 		_update_status_tip()
 	_update_produced_icons()
 	if grid_layer.visible:
@@ -2465,6 +2466,7 @@ const STATUS_HELP := {  # horizons/world/status.py helptexts
 	"no_main_square": "These residents don't have access to a main square.",
 	"full": "The inventory of this building is full.",
 	"low_productivity": "This building has a very low productivity.",
+	"not_connected": "No road leads from here to the warehouse.",
 }
 
 
@@ -2587,6 +2589,19 @@ func _update_produced_icons() -> void:
 
 
 ## Above the building (origin + size / 4, as UH), 30 px higher, the same size at every zoom.
+var _storages_told := {}  # storage tents the player was told about
+
+
+## A new storage tent that no road joins to the warehouse: one message.
+func _warn_of_storages() -> void:
+	for b in sim.of_kind("storagetent"):
+		var age: int = sim.tick - int(b.get("built_at", -1000000))
+		if age > 2 * sim.UNCONNECTED_GRACE or _storages_told.has(b.id) or not sim.storage_warned(b):
+			continue
+		_storages_told[b.id] = true
+		ui.add_custom("No road leads from this storage to the warehouse. It works all the same.", b.origin)
+
+
 func _update_status_icons() -> void:
 	var now := Time.get_ticks_msec()
 	var seen := {}
@@ -2613,7 +2628,8 @@ func _update_status_icon(b: Dictionary, now: int, seen: Dictionary) -> void:
 		sprite = Sprite2D.new()
 		status_layer.add_child(sprite)
 		status_sprites[b.id] = sprite
-	var e: Array = frame_at(world.status[status], now)
+	# (the port's own status has the fork's "no main square" icon)
+	var e: Array = frame_at(world.status["no_main_square" if status == "not_connected" else status], now)
 	sprite.texture = _tex(e)
 	var size := Vector2(_size(b.kind, b.rot))
 	sprite.position = to_screen(Vector2(b.origin) + size / 4.0) + Vector2(0, -30) / camera.zoom
