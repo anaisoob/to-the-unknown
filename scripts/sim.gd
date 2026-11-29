@@ -351,18 +351,33 @@ func rects_distance2(a: Dictionary, b: Dictionary) -> int:
 
 
 ## Island tiles within the radius of the storage buildings form the settlement
-## (Island.assign_settlement: only tiles of its own island, not yet another settlement's;
-## the settlements claim in founding order). Each expanding building belongs to the
-## settlement it was built in (b.st_id).
-func _update_area() -> void:
+## (Island.assign_settlement: only tiles of its own island that are nobody's: land once
+## claimed stays with its settlement while one of its buildings reaches it). Each expanding
+## building belongs to the settlement it was built in (b.st_id). all: every settlement
+## claims, in founding order (a new or an old game); else only the new building's, and land
+## a building that went gave up is nobody's until another one is built.
+func _update_area(added = null, all := false) -> void:
 	var before := claimed.duplicate()
+	var reach := {}  # settlement id -> the tiles its buildings reach
 	area.clear()
 	claimed.clear()
 	for st in settlements:
 		st.area = {}
 		st.limit = 0
+		reach[int(st.id)] = _reach(st)
+	for p in before:
+		if reach.get(int(before[p].id), {}).has(p):
+			_claim_tile(p, before[p])
 	for st in settlements:
-		_claim(st)
+		if all:
+			for p in reach[int(st.id)]:
+				_claim_tile(p, st)
+		elif added != null and int(added.get("st_id", -1)) == int(st.id):
+			for p in _building_reach(added, st):
+				_claim_tile(p, st)
+	_other_changes += 1
+	change_id += 1  # the settlements' land changes: what belongs to them, collectors' reach
+	_range_cache.clear()
 	inventory_changed.emit()
 	# SettlementRangeChanged: the tiles each settlement got (in founding order, tiles in
 	# the order it claimed them)
@@ -378,26 +393,36 @@ func _update_area() -> void:
 			settlement_range_changed.emit(st, got[int(st.id)])
 
 
-func _claim(st: Dictionary) -> void:
-	_other_changes += 1
-	change_id += 1  # the settlement's land changes: what belongs to it, collectors' reach
-	_range_cache.clear()
+func _reach(st: Dictionary) -> Dictionary:
+	var out := {}
 	for b in buildings:
 		if not data(b).expands or int(b.get("st_id", -1)) != int(st.id):
 			continue  # BUILDINGS.EXPAND_RANGE: warehouse, storage tent, lookout
 		if is_storage(b):
 			st.limit += int(data(b).capacity)
-		var r: int = int(data(b).radius)
-		var s := size_of(b)
-		for x in range(b.origin.x - r, b.origin.x + s.x + r):
-			for y in range(b.origin.y - r, b.origin.y + s.y + r):
-				var p := Vector2i(x, y)
-				if rect_distance2(b.origin, s, p) <= r * r and land.call(p) \
-						and island_of.get(p, -1) == st.island and not claimed.has(p):
-					claimed[p] = st
-					if st.owner == LOCAL:
-						area[p] = true
-					st.area[p] = true
+		out.merge(_building_reach(b, st))
+	return out
+
+
+func _building_reach(b: Dictionary, st: Dictionary) -> Dictionary:
+	var out := {}
+	var r: int = int(data(b).radius)
+	var s := size_of(b)
+	for x in range(b.origin.x - r, b.origin.x + s.x + r):
+		for y in range(b.origin.y - r, b.origin.y + s.y + r):
+			var p := Vector2i(x, y)
+			if rect_distance2(b.origin, s, p) <= r * r and land.call(p) and island_of.get(p, -1) == st.island:
+				out[p] = true
+	return out
+
+
+func _claim_tile(p: Vector2i, st: Dictionary) -> void:
+	if claimed.has(p):
+		return
+	claimed[p] = st
+	st.area[p] = true
+	if st.owner == LOCAL:
+		area[p] = true
 
 
 ## Island.add_settlement: a new settlement of that player on the warehouse's island.
@@ -669,7 +694,7 @@ func add_building(b: Dictionary, grown := false, start_inv := {}) -> void:
 		for c in cells_of(b):
 			path_cells[c] = true
 	if data(b).expands:
-		_update_area()
+		_update_area(b)
 	if grown:  # start_finished: every line has made its goods (a tree: wood and animal food)
 		for line in data(b).productions:
 			for r in line.produces:
@@ -2598,7 +2623,7 @@ func save_state() -> Dictionary:
 		"diplomacy": {"allies": allies.keys(), "enemies": enemies.keys()},
 		"settlements": settlements.map(func(st): return {"id": st.id, "owner": st.owner, "name": st.name,
 				"cell": _v(_settlement_cell(st)), "inventory": st.inventory, "tax": st.tax,
-				"perms": st.perms, "trade": trader.save_post(st.trade)}),
+				"perms": st.perms, "trade": trader.save_post(st.trade), "area": _save_area(st)}),
 		"next_settlement": next_settlement,
 		"settler_level": settler_level, "max_tier_notified": max_tier_notified,
 		"units": units.map(_save_unit),
@@ -2639,8 +2664,19 @@ func _load_settlement(e: Dictionary, island: int) -> Dictionary:
 		st.perms.append(bool(perms[i]) if i < perms.size() else true)
 	if e.has("trade"):
 		trader.load_post(st.trade, e.trade)
+	if e.has("area"):
+		st.saved_area = e.area
 	settlements.append(st)
 	return st
+
+
+## Its land: x, y, x, y ...
+func _save_area(st: Dictionary) -> Array:
+	var out := []
+	for p in st.area:
+		out.append(p.x)
+		out.append(p.y)
+	return out
 
 
 var _legacy_settlement = null  # an old save's storage, made a settlement after its buildings
@@ -2915,7 +2951,15 @@ func finish_load(d: Dictionary, by_id: Dictionary) -> void:
 				if int(st.island) == int(island_of.get(b.origin, -1)):
 					b.st_id = int(st.id)
 					break
-	_update_area()
+	var all := false  # older saves do not hold the land: claimed anew in founding order
+	for st in settlements:
+		if st.has("saved_area"):
+			for i in range(0, st.saved_area.size() - 1, 2):
+				claimed[Vector2i(int(st.saved_area[i]), int(st.saved_area[i + 1]))] = st
+			st.erase("saved_area")
+		else:
+			all = true
+	_update_area(null, all)
 	for b in buildings:
 		_check_production(b)
 	for su in d.units:

@@ -162,6 +162,18 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
 
 ## AI: what is not ported yet (branch ai-players)
 
+- [port] DONE 2026-11-29: the other seven themes of the list: farm before fisher, brickyard and charcoal burner
+  both ways round, buildings turned at random, empty deposits, the mine's loading area, fish of other waters and
+  the coast's alignment, where ships stop and the distance of a new settlement. People before -> after in the
+  nine games: dev easy 263 107 155 -> 324 107 101, seed-6 easy 272 -> 272, seed-6 hard 272 313 460 -> 272 492 514,
+  random 23 easy 482 -> 546, hard 1319 -> 1252. Only the turning was looked at in a game.
+- [port] FIXED 2026-11-29 (user's screenshot: roads of two looks): a settlement founded earlier took land from one
+  founded later on the same island whenever it built a storage tent (and at every load): _update_area claimed
+  everything anew in founding order. Now land stays (Island.assign_settlement), and it is saved.
+  Not the fork's yet: a building partly covered belongs wholly to the first settlement.
+- [fork] The AI may found on an island where somebody lives already (an island's chance by its value, 200 off for
+  each settlement, at least 500 free tiles first). Offered to the user: not for Standard and Hard while another is free.
+
 The list of every function of the fork's AI and its state: audit/README.md (audit/audit.py). Reading only;
 the next step is the proof, the same input through the fork and the port (village plan, island value,
 building choice). The biggest find, FIXED 2026-11-29: roads of the production area were not in
