@@ -164,8 +164,10 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
 
 The list of every function of the fork's AI and its state: audit/README.md (audit/audit.py). Reading only;
 the next step is the proof, the same input through the fork and the port (village plan, island value,
-building choice). Missing ones are there, the biggest: roads of the production area are not in
-land_manager.roads (areabuilder.register_change).
+building choice). The biggest find, FIXED 2026-11-29: roads of the production area were not in
+land_manager.roads (areabuilder.register_change). Storage tents before -> after in nine games: 10 8 8 -> 9 8 5
+(development easy), 23 24 33 -> 15 21 18 (seed-6 hard), 13 -> 9 (seed-6 easy), 46 46 -> 38 34 (random 23 easy,
+hard); people 130 107 169 -> 263 107 155, 272 279 450 -> 272 313 460, 268 -> 272, 532 1040 -> 482 1319.
 
 - [port] DONE 2026-11-29, found by reading the fork's AI beside the port's (all levels, Easy too):
   1. DoNothingGoal: in a tenth of its ticks (random) the fork's AI builds nothing (priority about

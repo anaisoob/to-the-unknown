@@ -183,8 +183,10 @@ func is_free(c: Vector2i) -> bool:
 func register(cells: Array, purpose: String) -> void:
 	version += 1
 	for c in cells:
-		if plan.has(c) or purpose == "road":
+		if plan.has(c):
 			plan[c] = purpose
+			if purpose == "road":
+				sm.land_manager.roads[c] = true
 
 
 ## collector_buildings: the warehouse and storage tents of the settlement.
@@ -234,7 +236,7 @@ func _possible_road_cells(r: Rect2i, blocked: Rect2i) -> Array:
 			seen[t] = true
 			if coast.has(t) or not _road_tile_available(t):
 				continue
-			if sm.land_manager.roads.has(t) or plan.get(t, "") == "none" or plan.get(t, "") == "road":
+			if sm.land_manager.roads.has(t) or plan.get(t, "") == "none":
 				out.append(t)
 	return out
 
@@ -445,7 +447,7 @@ func build_road(path: Array) -> bool:
 	for c in path:
 		if not sm.ai.main.roads.has(c):
 			sm.build_road(c)
-		plan[c] = "road"
+	register(path, "road")
 	return true
 
 
@@ -473,6 +475,12 @@ func load_state(d: Dictionary) -> void:
 	for c in sm.land_manager.production:
 		plan[c] = "none"
 	for e in d.get("plan", []):
-		plan[Vector2i(int(e[0]), int(e[1]))] = str(e[2])
+		var c := Vector2i(int(e[0]), int(e[1]))
+		if str(e[2]) == "road":
+			# older saves: also the village's roads and farm strips without a road
+			if not plan.has(c) or not sm.ai.main.roads.has(c):
+				continue
+			sm.land_manager.roads[c] = true
+		plan[c] = str(e[2])
 	last_collector_improvement_storage = int(d.get("last_storage", 0))
 	last_collector_improvement_road = int(d.get("last_road", 0))

@@ -1034,7 +1034,7 @@ func alignment(outline: Array) -> int:
 	var pb = sm.production_builder
 	var a := 0
 	for c in outline:
-		if sm.land_manager.roads.has(c) or sm.ai.main.roads.has(c):
+		if sm.land_manager.roads.has(c):
 			a += ALIGNMENT_ROAD
 		elif pb.plan.has(c):
 			if pb.plan[c] != "none":

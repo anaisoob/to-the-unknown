@@ -41,7 +41,7 @@ ai/aiplayer/areabuilder.py	AreaBuilder.iter_possible_road_coords	c760de1818	same
 ai/aiplayer/areabuilder.py	AreaBuilder.__fill_distance	7273dac9fb	same	ai/productionbuilder.gd:_fill_distance	2026-11-29	
 ai/aiplayer/areabuilder.py	AreaBuilder.get_path_nodes	2d13aafbb3	same	ai/productionbuilder.gd:_make_path_nodes	2026-11-29	
 ai/aiplayer/areabuilder.py	AreaBuilder._get_road_to_builder	cffaadac9a	missing	ai/productionbuilder.gd:road_to	2026-11-29	a mine: the fork takes its loading area, the port its whole rectangle
-ai/aiplayer/areabuilder.py	AreaBuilder.build_road	5a6b133ec9	missing	ai/productionbuilder.gd:build_road	2026-11-29	see register_change
+ai/aiplayer/areabuilder.py	AreaBuilder.build_road	5a6b133ec9	same	ai/productionbuilder.gd:build_road	2026-11-29	production roads: fixed 2026-11-29
 ai/aiplayer/areabuilder.py	AreaBuilder.build_road_connection	16e3d950de	same	ai/production.gd:_execute	2026-11-29	
 ai/aiplayer/areabuilder.py	AreaBuilder.get_road_cost	c30f909f3e	same	ai/production.gd:_execute	2026-11-29	
 ai/aiplayer/areabuilder.py	AreaBuilder.get_road_connection_cost	905dc53427	same	ai/production.gd:_execute	2026-11-29	
@@ -53,8 +53,8 @@ ai/aiplayer/areabuilder.py	AreaBuilder.add_building	5725f98c08	unneeded		2026-11
 ai/aiplayer/areabuilder.py	AreaBuilder.remove_building	0d0d2e17ad	unneeded		2026-11-29	debug drawing only
 ai/aiplayer/areabuilder.py	AreaBuilder.display	cb4ed8b0c2	unneeded		2026-11-29	debug drawing only
 ai/aiplayer/areabuilder.py	AreaBuilder._init_cache	c515f6486b	same	ai/productionbuilder.gd:_init	2026-11-29	
-ai/aiplayer/areabuilder.py	AreaBuilder.register_change	b96af350cd	missing	ai/productionbuilder.gd:register	2026-11-29	MAJOR: roads built in the production area never get into land_manager.roads (only the village's do), so collector area, reachable tiles, farm road strips and their reuse ignore them
-ai/aiplayer/areabuilder.py	AreaBuilder.register_change_list	3bb1e2b5a7	missing	ai/productionbuilder.gd:register	2026-11-29	MAJOR: roads built in the production area never get into land_manager.roads (only the village's do), so collector area, reachable tiles, farm road strips and their reuse ignore them
+ai/aiplayer/areabuilder.py	AreaBuilder.register_change	b96af350cd	same	ai/productionbuilder.gd:register	2026-11-29	production roads: fixed 2026-11-29
+ai/aiplayer/areabuilder.py	AreaBuilder.register_change_list	3bb1e2b5a7	same	ai/productionbuilder.gd:register	2026-11-29	production roads: fixed 2026-11-29
 ai/aiplayer/basicbuilder.py	BasicBuilder.(constants)	12dd496bc0	missing	ai/settlementmanager.gd:build	2026-11-29	the fork turns square buildings at random (not warehouse, fisher, boat builder, mine, salt ponds); the port always builds them at 45
 ai/aiplayer/basicbuilder.py	BasicBuilder.__init__	8e3d6315fe	unneeded		2026-11-29	Python objects and caches
 ai/aiplayer/basicbuilder.py	BasicBuilder._get_rotation	416f38db97	missing	ai/settlementmanager.gd:build	2026-11-29	the fork turns square buildings at random (not warehouse, fisher, boat builder, mine, salt ponds); the port always builds them at 45
@@ -232,7 +232,7 @@ ai/aiplayer/building/fakeresourcedeposit.py	AbstractFakeResourceDeposit.load	318
 ai/aiplayer/building/fakeresourcedeposit.py	AbstractFakeResourceDeposit.get_expected_cost	6cfac85767	same	ai/resourcemanager.gd:_current_production,ai/chain.gd:DEPOSITS	2026-11-29	
 ai/aiplayer/building/fakeresourcedeposit.py	AbstractFakeResourceDeposit.directly_buildable	594bc6909f	same	ai/resourcemanager.gd:_current_production,ai/chain.gd:DEPOSITS	2026-11-29	
 ai/aiplayer/building/fakeresourcedeposit.py	AbstractFakeResourceDeposit.ignore_production	7a7c5728ef	same	ai/resourcemanager.gd:_current_production,ai/chain.gd:DEPOSITS	2026-11-29	
-ai/aiplayer/building/farm.py	FarmOptionCache.__init__	92431d4d32	missing	ai/production.gd:_make_farm_cache	2026-11-29	MAJOR: roads built in the production area never get into land_manager.roads (only the village's do), so collector area, reachable tiles, farm road strips and their reuse ignore them
+ai/aiplayer/building/farm.py	FarmOptionCache.__init__	92431d4d32	same	ai/production.gd:_make_farm_cache	2026-11-29	production roads: fixed 2026-11-29
 ai/aiplayer/building/farm.py	FarmOptionCache._get_raw_options	b938f1c89b	same	ai/production.gd:_farm_raw_options	2026-11-29	
 ai/aiplayer/building/farm.py	FarmOptionCache._get_max_fields	5a9a0a90f0	same	ai/production.gd:max_fields_per_farm	2026-11-29	
 ai/aiplayer/building/farm.py	FarmOptionCache.get_positive_alignment	9f9d981234	different	ai/production.gd:_positive_alignment	2026-11-29	the fork leaves the production plan out by a mistake; weight 0.001
@@ -242,7 +242,7 @@ ai/aiplayer/building/farm.py	AbstractFarm.evaluator_class	3860fb2ec4	unneeded		2
 ai/aiplayer/building/farm.py	AbstractFarm.get_expected_cost	6cfac85767	same	ai/chain.gd:building_expected_cost	2026-11-29	
 ai/aiplayer/building/farm.py	AbstractFarm.get_purpose	835aac93f5	same	ai/production.gd:FIELD_FOR	2026-11-29	
 ai/aiplayer/building/farm.py	AbstractFarm.get_evaluators	0ff055e422	different	ai/production.gd:build_farm	2026-11-29	at most 10 plans looked at, the fork 100 (speed)
-ai/aiplayer/building/farm.py	AbstractFarm._get_option_cache	fffe941d99	missing	ai/production.gd:_make_farm_cache	2026-11-29	MAJOR: roads built in the production area never get into land_manager.roads (only the village's do), so collector area, reachable tiles, farm road strips and their reuse ignore them
+ai/aiplayer/building/farm.py	AbstractFarm._get_option_cache	fffe941d99	same	ai/production.gd:_make_farm_cache	2026-11-29	production roads: fixed 2026-11-29
 ai/aiplayer/building/farm.py	AbstractFarm.clear_cache	33fa4cad23	unneeded		2026-11-29	a class method of the Python structure; the port has it in the kind lists
 ai/aiplayer/building/farm.py	AbstractFarm.get_max_fields	83a7b1b196	same	ai/production.gd:max_fields_per_farm	2026-11-29	
 ai/aiplayer/building/farm.py	AbstractFarm.register_buildings	5de439d915	unneeded		2026-11-29	a class method of the Python structure; the port has it in the kind lists
@@ -363,8 +363,8 @@ ai/aiplayer/buildingevaluator.py	BuildingEvaluator._weighted_distance	bacb19a86b
 ai/aiplayer/buildingevaluator.py	BuildingEvaluator._distance_to_nearest_building	486efeef6c	same	ai/production.gd:_distance_to_nearest	2026-11-29	
 ai/aiplayer/buildingevaluator.py	BuildingEvaluator._distance_to_nearest_collector	9914fc92f6	same	ai/production.gd:_distance_to_nearest_collector	2026-11-29	
 ai/aiplayer/buildingevaluator.py	BuildingEvaluator._get_outline_coords_list	27ffafbdf2	same	ai/production.gd:outline_of	2026-11-29	
-ai/aiplayer/buildingevaluator.py	BuildingEvaluator._get_alignment_from_outline	8112c023d3	missing	ai/production.gd:alignment	2026-11-29	the port counts any road on the map, the fork those of the plan (goes with areabuilder.register_change)
-ai/aiplayer/buildingevaluator.py	BuildingEvaluator._get_alignment	b16bf1cf90	missing	ai/production.gd:alignment	2026-11-29	the port counts any road on the map, the fork those of the plan (goes with areabuilder.register_change)
+ai/aiplayer/buildingevaluator.py	BuildingEvaluator._get_alignment_from_outline	8112c023d3	same	ai/production.gd:alignment	2026-11-29	production roads: fixed 2026-11-29
+ai/aiplayer/buildingevaluator.py	BuildingEvaluator._get_alignment	b16bf1cf90	same	ai/production.gd:alignment	2026-11-29	production roads: fixed 2026-11-29
 ai/aiplayer/buildingevaluator.py	BuildingEvaluator.purpose	75d6a01133	unneeded		2026-11-29	options are arrays in the port
 ai/aiplayer/buildingevaluator.py	BuildingEvaluator.have_resources	9b31800172	same	ai/production.gd:_execute,ai/production.gd:build_best	2026-11-29	
 ai/aiplayer/buildingevaluator.py	BuildingEvaluator._register_builder_position	ba175105dd	same	ai/production.gd:_execute,ai/production.gd:build_best	2026-11-29	
@@ -516,7 +516,7 @@ ai/aiplayer/goal/enlargecollectorarea.py	EnlargeCollectorAreaGoal._init_radius_o
 ai/aiplayer/goal/enlargecollectorarea.py	EnlargeCollectorAreaGoal.get_personality_name	1819f5794c	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
 ai/aiplayer/goal/enlargecollectorarea.py	EnlargeCollectorAreaGoal.active	a159d74a96	same	ai/production.gd:enlarge_active	2026-11-29	
 ai/aiplayer/goal/enlargecollectorarea.py	EnlargeCollectorAreaGoal.update	c060075b67	same	ai/production.gd:enlarge_active	2026-11-29	
-ai/aiplayer/goal/enlargecollectorarea.py	EnlargeCollectorAreaGoal._enlarge_collector_area	055d452441	missing	ai/production.gd:enlarge_collector_area	2026-11-29	see areabuilder.register_change (production roads)
+ai/aiplayer/goal/enlargecollectorarea.py	EnlargeCollectorAreaGoal._enlarge_collector_area	055d452441	same	ai/production.gd:enlarge_collector_area	2026-11-29	production roads: fixed 2026-11-29
 ai/aiplayer/goal/enlargecollectorarea.py	EnlargeCollectorAreaGoal.execute	02ead8dc47	same	ai/production.gd:enlarge_collector_area	2026-11-29	
 ai/aiplayer/goal/feederchaingoal.py	FeederChainGoal.__init__	a7764e8ba8	same	ai/production.gd:_feeder_goal_update,ai/production.gd:_feeder_goal_execute	2026-11-29	
 ai/aiplayer/goal/feederchaingoal.py	FeederChainGoal.priority	5e82a97201	same	ai/production.gd:_feeder_goal_update,ai/production.gd:_feeder_goal_execute	2026-11-29	
@@ -813,16 +813,16 @@ ai/aiplayer/productionbuilder.py	ProductionBuilder._init_buildability_cache	dc5e
 ai/aiplayer/productionbuilder.py	ProductionBuilder._init_simple_collector_area_cache	f2062a1895	same	ai/productionbuilder.gd:in_collector_reach	2026-11-29	
 ai/aiplayer/productionbuilder.py	ProductionBuilder._init_road_connectivity_cache	efea7c9856	unneeded		2026-11-29	caches; the port looks the tiles up (free_tiles, path_nodes)
 ai/aiplayer/productionbuilder.py	ProductionBuilder.save	a7aa0f1fdd	different	ai/productionbuilder.gd:save_state	2026-11-29	saved as JSON, not in the SQLite tables
-ai/aiplayer/productionbuilder.py	ProductionBuilder._load	ef967f9f8b	missing	ai/productionbuilder.gd:load_state	2026-11-29	MAJOR: roads built in the production area never get into land_manager.roads (only the village's do), so collector area, reachable tiles, farm road strips and their reuse ignore them
+ai/aiplayer/productionbuilder.py	ProductionBuilder._load	ef967f9f8b	same	ai/productionbuilder.gd:load_state	2026-11-29	production roads: fixed 2026-11-29
 ai/aiplayer/productionbuilder.py	ProductionBuilder.have_deposit	22f9be755f	missing	ai/production.gd:have_deposit	2026-11-29	an empty deposit still counts (landmanager.refresh_resource_deposits)
 ai/aiplayer/productionbuilder.py	ProductionBuilder.extend_settlement_with_storage	d911bd57ee	same	ai/productionbuilder.gd:extend_settlement_with_storage	2026-11-29	
-ai/aiplayer/productionbuilder.py	ProductionBuilder.get_collector_area	9a82593169	missing	ai/production.gd:_collector_area	2026-11-29	MAJOR: roads built in the production area never get into land_manager.roads (only the village's do), so collector area, reachable tiles, farm road strips and their reuse ignore them
+ai/aiplayer/productionbuilder.py	ProductionBuilder.get_collector_area	9a82593169	same	ai/production.gd:_collector_area	2026-11-29	production roads: fixed 2026-11-29
 ai/aiplayer/productionbuilder.py	ProductionBuilder.count_available_squares	d1bc03d777	same	ai/production.gd:_count_available_squares	2026-11-29	
 ai/aiplayer/productionbuilder.py	ProductionBuilder._refresh_unused_fields	05fa9bdcf2	same	ai/production.gd:_unused_fields	2026-11-29	
 ai/aiplayer/productionbuilder.py	ProductionBuilder.display	ab75768fda	unneeded		2026-11-29	log or debug text only
 ai/aiplayer/productionbuilder.py	ProductionBuilder._init_cache	3b91516f90	unneeded		2026-11-29	caches; the port looks the tiles up (free_tiles, path_nodes)
-ai/aiplayer/productionbuilder.py	ProductionBuilder.register_change	4854efb7c1	missing	ai/productionbuilder.gd:register	2026-11-29	MAJOR: roads built in the production area never get into land_manager.roads (only the village's do), so collector area, reachable tiles, farm road strips and their reuse ignore them
-ai/aiplayer/productionbuilder.py	ProductionBuilder.register_change_list	b7d1218577	missing	ai/productionbuilder.gd:register	2026-11-29	MAJOR: roads built in the production area never get into land_manager.roads (only the village's do), so collector area, reachable tiles, farm road strips and their reuse ignore them
+ai/aiplayer/productionbuilder.py	ProductionBuilder.register_change	4854efb7c1	same	ai/productionbuilder.gd:register	2026-11-29	production roads: fixed 2026-11-29
+ai/aiplayer/productionbuilder.py	ProductionBuilder.register_change_list	b7d1218577	same	ai/productionbuilder.gd:register	2026-11-29	production roads: fixed 2026-11-29
 ai/aiplayer/productionbuilder.py	ProductionBuilder.handle_lost_area	33b0993a3b	same	ai/productionbuilder.gd:handle_lost_area	2026-11-29	
 ai/aiplayer/productionbuilder.py	ProductionBuilder.handle_new_area	68ac6a2457	same	ai/productionbuilder.gd:handle_new_area	2026-11-29	
 ai/aiplayer/productionbuilder.py	ProductionBuilder.add_building	8e9710e1a9	different	ai/production.gd:own_buildings	2026-11-29	the buildings are looked up

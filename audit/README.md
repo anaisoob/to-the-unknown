@@ -6,12 +6,12 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 728 | 111 | 30 | 301 | 0 |
+| 740 | 111 | 18 | 301 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
 | ai/aiplayer/__init__.py | 32 | 32 |  |
-| ai/aiplayer/areabuilder.py | 24 | 24 | 4 |
+| ai/aiplayer/areabuilder.py | 24 | 24 | 1 |
 | ai/aiplayer/basicbuilder.py | 9 | 9 | 3 |
 | ai/aiplayer/behavior/__init__.py | 12 | 12 |  |
 | ai/aiplayer/behavior/behaviorcomponents.py | 72 | 72 |  |
@@ -28,7 +28,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | ai/aiplayer/building/distillery.py | 4 | 4 |  |
 | ai/aiplayer/building/doctor.py | 7 | 7 |  |
 | ai/aiplayer/building/fakeresourcedeposit.py | 8 | 8 |  |
-| ai/aiplayer/building/farm.py | 24 | 24 | 2 |
+| ai/aiplayer/building/farm.py | 24 | 24 |  |
 | ai/aiplayer/building/field.py | 5 | 5 |  |
 | ai/aiplayer/building/firestation.py | 7 | 7 |  |
 | ai/aiplayer/building/fishdeposit.py | 4 | 4 |  |
@@ -48,7 +48,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | ai/aiplayer/building/tree.py | 3 | 3 |  |
 | ai/aiplayer/building/villagebuilding.py | 8 | 8 |  |
 | ai/aiplayer/building/weaver.py | 4 | 4 |  |
-| ai/aiplayer/buildingevaluator.py | 14 | 14 | 2 |
+| ai/aiplayer/buildingevaluator.py | 14 | 14 |  |
 | ai/aiplayer/combat/combatmanager.py | 44 | 44 |  |
 | ai/aiplayer/combat/fleet.py | 19 | 19 |  |
 | ai/aiplayer/combat/unitmanager.py | 31 | 31 |  |
@@ -59,7 +59,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | ai/aiplayer/goal/depositcoverage.py | 11 | 11 | 1 |
 | ai/aiplayer/goal/doctor.py | 5 | 5 |  |
 | ai/aiplayer/goal/donothing.py | 5 | 5 |  |
-| ai/aiplayer/goal/enlargecollectorarea.py | 7 | 7 | 1 |
+| ai/aiplayer/goal/enlargecollectorarea.py | 7 | 7 |  |
 | ai/aiplayer/goal/feederchaingoal.py | 20 | 20 |  |
 | ai/aiplayer/goal/firestation.py | 5 | 5 |  |
 | ai/aiplayer/goal/foundfeederisland.py | 5 | 5 |  |
@@ -83,7 +83,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | ai/aiplayer/personality/default.py | 64 | 64 |  |
 | ai/aiplayer/personality/other.py | 1 | 1 |  |
 | ai/aiplayer/personalitymanager.py | 7 | 7 |  |
-| ai/aiplayer/productionbuilder.py | 27 | 27 | 5 |
+| ai/aiplayer/productionbuilder.py | 27 | 27 | 1 |
 | ai/aiplayer/productionchain.py | 34 | 34 | 2 |
 | ai/aiplayer/resourcemanager.py | 44 | 44 | 2 |
 | ai/aiplayer/roadplanner.py | 1 | 1 |  |
@@ -107,31 +107,19 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 ### Missing
 
 - `ai/aiplayer/areabuilder.py` AreaBuilder._get_road_to_builder: a mine: the fork takes its loading area, the port its whole rectangle
-- `ai/aiplayer/areabuilder.py` AreaBuilder.build_road: see register_change
-- `ai/aiplayer/areabuilder.py` AreaBuilder.register_change: MAJOR: roads built in the production area never get into land_manager.roads (only the village's do), so collector area, reachable tiles, farm road strips and their reuse ignore them
-- `ai/aiplayer/areabuilder.py` AreaBuilder.register_change_list: MAJOR: roads built in the production area never get into land_manager.roads (only the village's do), so collector area, reachable tiles, farm road strips and their reuse ignore them
 - `ai/aiplayer/basicbuilder.py` BasicBuilder.(constants): the fork turns square buildings at random (not warehouse, fisher, boat builder, mine, salt ponds); the port always builds them at 45
 - `ai/aiplayer/basicbuilder.py` BasicBuilder._get_rotation: the fork turns square buildings at random (not warehouse, fisher, boat builder, mine, salt ponds); the port always builds them at 45
 - `ai/aiplayer/basicbuilder.py` BasicBuilder.get_loading_area: the mine's loading area is not used
 - `ai/aiplayer/building/__init__.py` AbstractBuilding.iter_potential_locations: the brickyard (2x4) and the charcoal burner (2x3) are only tried one way round, the fork tries both
-- `ai/aiplayer/building/farm.py` FarmOptionCache.__init__: MAJOR: roads built in the production area never get into land_manager.roads (only the village's do), so collector area, reachable tiles, farm road strips and their reuse ignore them
-- `ai/aiplayer/building/farm.py` AbstractFarm._get_option_cache: MAJOR: roads built in the production area never get into land_manager.roads (only the village's do), so collector area, reachable tiles, farm road strips and their reuse ignore them
 - `ai/aiplayer/building/fisher.py` FisherEvaluator.create: fish in another shallow water body is not left out
 - `ai/aiplayer/building/ironmine.py` AbstractIronMine.iter_potential_locations: the mine's orientation (the mountain's rotation) is not looked at by the AI
-- `ai/aiplayer/buildingevaluator.py` BuildingEvaluator._get_alignment_from_outline: the port counts any road on the map, the fork those of the plan (goes with areabuilder.register_change)
-- `ai/aiplayer/buildingevaluator.py` BuildingEvaluator._get_alignment: the port counts any road on the map, the fork those of the plan (goes with areabuilder.register_change)
 - `ai/aiplayer/goal/depositcoverage.py` DepositCoverageGoal._improve_deposit_coverage: tiles off the island count as aligned in the port; the fork skips them
-- `ai/aiplayer/goal/enlargecollectorarea.py` EnlargeCollectorAreaGoal._enlarge_collector_area: see areabuilder.register_change (production roads)
 - `ai/aiplayer/goal/improvecollectorcoverage.py` ImproveCollectorCoverageGoal._build_extra_road_connection: a mine: the fork takes its loading area, the port its whole rectangle
 - `ai/aiplayer/goal/improvecollectorcoverage.py` ImproveCollectorCoverageGoal._build_extra_storage: a mine: the fork takes its loading area, the port its whole rectangle; and see areabuilder.register_change
 - `ai/aiplayer/landmanager.py` LandManager.refresh_resource_deposits: an empty deposit still counts in have_deposit and _free_deposits (the fork leaves out those with nothing in them)
 - `ai/aiplayer/mission/__init__.py` ShipMission._move_to_warehouse_area: half a tile off: the fork takes the middle tile, the port the middle of the rectangle; a new warehouse: the fork sails to its corner tile
 - `ai/aiplayer/mission/foundsettlement.py` FoundSettlement.find_warehouse_location: the distance to the own warehouses: the fork from the rectangle, the port from its corner
-- `ai/aiplayer/productionbuilder.py` ProductionBuilder._load: MAJOR: roads built in the production area never get into land_manager.roads (only the village's do), so collector area, reachable tiles, farm road strips and their reuse ignore them
 - `ai/aiplayer/productionbuilder.py` ProductionBuilder.have_deposit: an empty deposit still counts (landmanager.refresh_resource_deposits)
-- `ai/aiplayer/productionbuilder.py` ProductionBuilder.get_collector_area: MAJOR: roads built in the production area never get into land_manager.roads (only the village's do), so collector area, reachable tiles, farm road strips and their reuse ignore them
-- `ai/aiplayer/productionbuilder.py` ProductionBuilder.register_change: MAJOR: roads built in the production area never get into land_manager.roads (only the village's do), so collector area, reachable tiles, farm road strips and their reuse ignore them
-- `ai/aiplayer/productionbuilder.py` ProductionBuilder.register_change_list: MAJOR: roads built in the production area never get into land_manager.roads (only the village's do), so collector area, reachable tiles, farm road strips and their reuse ignore them
 - `ai/aiplayer/productionchain.py` ProductionChain._get_chain: the order of the ways to make a good (fork: by the import order, farm before fisher, boat builder ... weaver) is another in KNOWN
 - `ai/aiplayer/productionchain.py` ProductionChain.create: the order of the ways to make a good (fork: by the import order, farm before fisher, boat builder ... weaver) is another in KNOWN
 - `ai/aiplayer/resourcemanager.py` ResourceManager._get_chain: the order of the ways to make a good (fork: by the import order, farm before fisher, boat builder ... weaver) is another in KNOWN
