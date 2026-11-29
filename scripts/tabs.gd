@@ -514,7 +514,9 @@ func _account(o: Dictionary, box: Control) -> void:
 	renamable(h, st, "Click to change the name of your settlement")
 	refreshers.append(func(): h.text = _st_name())
 	var util := Label.new()
-	util.text = "---"  # collector utilization (not computed yet)
+	util.text = "---"
+	if main.sim.collector_use_length(o) > 0 and main.sim.is_storage(o):  # refresh_collector_utilization
+		refreshers.append(func(): util.text = "%d%%" % roundi(main.sim.collector_utilization(o) * 100))
 	var u := HBoxContainer.new()
 	u.add_child(icon("icons/resources/cap_util.png", "Collector utilization"))
 	u.add_child(util)

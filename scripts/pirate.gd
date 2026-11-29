@@ -183,7 +183,8 @@ func in_safe_zone(at: Vector2) -> bool:
 
 ## Whether he would begin to chase this ship now (warships, the trader and fishers never).
 func is_prey(pirate: Dictionary, ship: Dictionary) -> bool:
-	if combat().is_warship(ship) or not ship.has("health") or ship.get("owner") != "player":
+	if combat().is_warship(ship) or not ship.has("health") or ship.get("trader", false) \
+			or not combat().enemies(ship.get("owner", ""), pirate.owner):
 		return false
 	if int(spared.get(ship.id, -1)) > sim.tick:
 		return false

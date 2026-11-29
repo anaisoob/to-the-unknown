@@ -11,6 +11,7 @@ const MANAGED := ["6", "4", "7", "5", "3", "22", "32", "29", "40", "38"]  # tool
 const DEFAULT_RESOURCE_REQUIREMENT := 30
 const DEFAULT_FOOD_REQUIREMENT := 30
 const DEFAULT_FEEDER_ISLAND_BRICK_REQUIREMENT := 20
+const DEFAULT_CANNON_REQUIREMENT := 7  # a frigate's
 const RESERVE_TIME := 1000
 const MAX_UPGRADED_HOUSES := 10
 const BUY_THRESHOLD := 0.66666
@@ -283,6 +284,8 @@ func load_state(saved: Dictionary) -> void:
 func _default_requirement(res: String) -> int:
 	if res in ["6", "4"]:
 		return DEFAULT_RESOURCE_REQUIREMENT
+	if res == CANNON_RESERVE_RES and sm.ai.need_more_combat_ships and not sm.production.own_buildings("boatbuilder").is_empty():
+		return DEFAULT_CANNON_REQUIREMENT
 	if res == "7" and sm.land_manager.feeder_island:  # default_feeder_island_brick_requirement
 		return DEFAULT_FEEDER_ISLAND_BRICK_REQUIREMENT if int(sm.ai.player.settler_level) > 0 else 0
 	if res == "5" and not sm.land_manager.feeder_island:

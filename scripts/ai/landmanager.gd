@@ -8,6 +8,7 @@ const VILLAGE_AREA_SMALL := 0.23
 const VILLAGE_AREA_40 := 0.26
 const VILLAGE_AREA_50 := 0.28
 const VILLAGE_AREA_60 := 0.31
+const OTHER_VILLAGE_FACTOR := 2  # personality/other.py: twice the share of the land
 const MIN_VILLAGE_SIZE := 81
 const MIN_VILLAGE_PROPORTION := 0.95
 
@@ -74,6 +75,8 @@ func _divide_island() -> void:
 		village_area = VILLAGE_AREA_50
 	elif land > 40 * 40:
 		village_area = VILLAGE_AREA_40
+	if ai.personality == "other":
+		village_area *= OTHER_VILLAGE_FACTOR
 	var chosen_area := maxi(MIN_VILLAGE_SIZE, roundi(land * village_area))
 	var min_village_area := roundi(chosen_area * MIN_VILLAGE_PROPORTION)
 	var side := int(floor(sqrt(chosen_area)))

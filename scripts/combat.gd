@@ -6,6 +6,7 @@ extends RefCounted
 ## units/ship.py (slower when damaged, repairs at a warehouse of the owner, sinking).
 ## The pirate's ships are kept here (pirates), the player's in sim.ships.
 
+signal flight_over(ship: Dictionary)  # it takes up the way it was on before it fled
 signal fired(ship: Dictionary, dest: Vector2, side: String)   # a broadside: smoke, animation
 signal impact(position: Vector2, hit)                           # a ball fell (hit: the unit it hit or null)
 signal damaged(ship: Dictionary)                                # health changed (bar)
@@ -1168,6 +1169,7 @@ func _end_flight(ship: Dictionary, resume: bool) -> void:
 					Callable(), sim.circle_bound(wc, r)):
 				return
 	sim.move_ship(ship, flight.resume)
+	flight_over.emit(ship)  # a mission of the AI goes on (the fork's flight keeps the move's callbacks)
 
 
 ## LimitedMoveStance.get_target: the nearest enemy within radius of centre (the ship).

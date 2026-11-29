@@ -1539,10 +1539,7 @@ func _execute_farm_option(e: Array, field_kind: String) -> String:
 	if not pb.build_road(path) or not sm.build("farm", farm):
 		undo.call()
 		return "unknown_error"
-	for c in plan:
-		if plan[c] == "road":
-			pb.plan[c] = "road"
-	pb.version += 1
+	pb.version += 1  # the road strip is not kept free: the fork's execute leaves it out
 	return "ok"
 
 
@@ -1697,24 +1694,29 @@ func production_buildings() -> Array:
 	return _cached("production buildings", _production_buildings)
 
 
+# ProductionBuilder.production_building_classes (not the village buildings, the stone pit nor
+# the stonemason), and the port's butchery
+const PRODUCTION_KINDS := ["fisherman", "lumberjack", "farm", "claypit", "brickyard", "weaver", "distillery",
+	"mine", "smeltery", "toolmaker", "charcoalburner", "tobacconist", "saltponds", "cannonfoundry", "butchery"]
+
+
 func _production_buildings() -> Array:
 	var out := []
-	var all := []
-	for kind in sm.ai.sim.by_kind:
-		if kind in ["tent", "tree", "warehouse", "storagetent", "mainsquare"]:
-			continue
-		if data(kind).get("field", false) or kind.ends_with("deposit") or kind in ["mountain", "ambient", "ruin", "rubble"]:
-			continue  # nature regrows by itself; fields are their farm's
-		all.append_array(sm.ai.sim.by_kind[kind])
-	all.sort_custom(func(x, y): return int(x.bseq) < int(y.bseq))  # the order of sim.buildings
-	for b in all:
-		if not b.has("lines"):
-			continue
-		if not is_same(sm.ai.sim.settlement_of(b), sm.settlement):
-			continue
-		if data(b.kind).get("productions", []).any(func(l): return not l.produces.is_empty()):
-			out.append(b)
+	for kind in PRODUCTION_KINDS:
+		for b in sm.ai.sim.by_kind.get(kind, []):
+			if b.has("lines") and is_same(sm.ai.sim.settlement_of(b), sm.settlement):
+				out.append(b)
+	out.sort_custom(func(x, y): return int(x.bseq) < int(y.bseq))  # the order of sim.buildings
 	return out
+
+
+## Saves from before 2026-11-29: the AI had paused the lines of other buildings too.
+func resume_other_buildings() -> void:
+	for kind in ["pavilion", "villageschool", "tavern", "stonepit", "stonemason"]:
+		for b in own_buildings(kind):
+			for i in b.lines.size():
+				if bool(b.lines[i].get("paused", false)):
+					sm.ai.sim.toggle_line(b, i)
 
 
 ## Cast cannons only while the settlement has fewer than the warships wanted need: else
@@ -1766,6 +1768,8 @@ const MAX_COLLECTOR_AREA_UNREACHABLE := 10
 const OVERLAP_PRECISION := 0.2
 const MIN_BAD_COLLECTOR_COVERAGE := 0.5
 const MIN_FREE_SPACE := 20
+const MAX_GOOD_COLLECTOR_UTILIZATION := 0.7
+const USE_HISTORY := 1000  # a collector building younger than this may always be used
 const MAX_REASONABLY_SERVED_BUILDINGS := 3
 const COLLECTOR_EXTRA_DISTANCE := 6.0
 const IMPROVE_ALIGNMENT_COEFFICIENT := 0.001
@@ -1964,14 +1968,16 @@ func improve_collector_coverage(problems: Array) -> String:
 	var pb = sm.production_builder
 	var sim = sm.ai.sim
 	var options := []
+	var usable: Array = pb.collector_buildings().filter(func(cb): return sim.collector_use_length(cb) < USE_HISTORY \
+		or sim.collector_utilization(cb) < MAX_GOOD_COLLECTOR_UTILIZATION)
 	for b in problems:
 		var r := Rect2i(b.origin, sim.size_of(b))
-		for cb in pb.collector_buildings():
-			var cr := Rect2i(cb.origin, sim.size_of(cb))
-			var d := Geom.distance_rect_rect(r, cr)
+		for cb in usable:
+			var d := Geom.distance_rect_rect(r, Rect2i(cb.origin, sim.size_of(cb)))
 			if d <= float(data(cb.kind).radius):
-				options.append([d, b, cb])
-	options.sort_custom(func(a, b): return a[0] < b[0])
+				options.append([d * sim.collector_utilization(cb), b, cb])
+	options.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and (int(a[1].id) < int(b[1].id)
+		or (int(a[1].id) == int(b[1].id) and int(a[2].id) < int(b[2].id)))))
 	for o in options:
 		var r := Rect2i(o[1].origin, sim.size_of(o[1]))
 		var cr := Rect2i(o[2].origin, sim.size_of(o[2]))
@@ -1981,7 +1987,7 @@ func improve_collector_coverage(problems: Array) -> String:
 		var path = pb.road_planner(pb._possible_road_cells(cr, cr), targets,
 				Rect2i(r.position - Vector2i.ONE, r.size + Vector2i(2, 2)), pb.path_nodes(), {})
 		if path == null:
-			continue
+			break  # the best link only (the fork's)
 		var new_tiles: int = path.filter(func(c): return not sm.ai.main.roads.has(c)).size()
 		var costs := {}
 		for k in world().trail_costs:

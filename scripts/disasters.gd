@@ -220,6 +220,10 @@ func affects_settlement(st) -> bool:
 	return st != null and actives.has(st.id)
 
 
+func has_plague(st) -> bool:
+	return affects_settlement(st) and actives[st.id].kind.type == BLACK_DEATH.type
+
+
 func status_of(b: Dictionary) -> String:
 	var d = _of(b)
 	return str(d.kind.status) if d != null and burning(b) else ""

@@ -222,12 +222,9 @@ func _have_feeder_island() -> bool:
 func add_goals(goals: Array) -> void:
 	var tents := count_buildings("tent")
 	production.add_goals(goals, tents)
-	# TradingShipGoal is the player's (one, whatever settlement); feeder islands have no village
+	# feeder islands have no village
 	var village := [] if land_manager.feeder_island else [COMMUNITY_GOAL, FAITH_GOAL, EDUCATION_GOAL, TENT_GOAL,
-		FOUND_FEEDER_ISLAND_GOAL, FIRE_STATION_GOAL, DOCTOR_GOAL]
-	if is_same(ai.settlement_managers[0], self):
-		village.insert(mini(4, village.size()), TRADING_SHIP_GOAL)
-		village.insert(mini(5, village.size()), COMBAT_SHIP_GOAL)
+		TRADING_SHIP_GOAL, COMBAT_SHIP_GOAL, FOUND_FEEDER_ISLAND_GOAL, FIRE_STATION_GOAL, DOCTOR_GOAL]
 	for g in village:
 		if int(ai.player.settler_level) < int(g[3]) or int(g[2]) > tents:
 			continue  # Goal.can_be_activated
@@ -284,9 +281,9 @@ func execute_goal(name: String) -> String:
 		"CombatShipGoal":
 			ai.build_combat_ship()
 			result = "ok"
-		"FoundFeederIslandGoal":  # the same: the founder looks for a feeder island
+		"FoundFeederIslandGoal":  # the founder looks for a feeder island, the village waits
 			ai.found_feeder_island()
-			result = "ok"
+			result = "need_resources"
 		"BoardsGoal", "FoodGoal", "MeatGoal", "SignalFireGoal", "BricksGoal", "ClayDepositCoverageGoal", "TextileGoal", "GetTogetherGoal", "SaltGoal", "TobaccoProductsGoal",\
 				"ToolsGoal", "CannonGoal", "CoastalTowerGoal", "MountainCoverageGoal", "StoneDepositCoverageGoal", "BoatBuilderGoal",\
 				"EnlargeCollectorAreaGoal", "ImproveCollectorCoverageGoal", "StorageSpaceGoal", "FeederFoodGoal",\

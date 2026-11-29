@@ -159,10 +159,53 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
 
 ## AI: what is not ported yet (branch ai-players)
 
-- [port] OPEN (found 2026-11-29): OtherPersonality. The fork gives each AI player one of two
-  personalities at random (PersonalityManager, saved): Default, or Other with twice the village
-  area (LandManager.village_area_*). The port's landmanager.gd knows only Default. Porting it
-  changes Easy too (as in the fork).
+- [port] DONE 2026-11-29, found by reading the fork's AI beside the port's (all levels, Easy too):
+  1. DoNothingGoal: in a tenth of its ticks (random) the fork's AI builds nothing (priority about
+     1500, above all others). The port's never rests.
+  2. ProductionBuilder.production_building_classes: the port takes every building that makes
+     something (also pavilion, school, tavern, stone pit, stonemason) into manage_production and
+     ImproveCollectorCoverageGoal (priority 1000). A full pavilion counts as badly served, so the AI
+     builds roads and storage tents to it (bench save, 400 s: first choice 4 of 13 times a pavilion;
+     probably the 13 storage tents against the fork's 5 above). The fork: fisher, lumberjack, farm, clay pit,
+     brickyard, weaver, distillery, mine, smeltery, toolmaker, charcoal burner, tobacconist, salt
+     ponds, cannon foundry.
+  3. ImproveCollectorCoverageGoal: the extra road only from collectors used less than 0.7 (or
+     younger than 1000 ticks), nearest by distance x use; the first candidate's result counts (the
+     port takes the next one). The port has no collector utilization in the AI.
+  4. ResourceManager default_cannon_requirement: 7 cannons kept (and bought) by the settlement with
+     a boat builder while warships are wanted. The port wants 1 and sells above 4 (cannon_reserve),
+     but a frigate needs 7 in stock.
+  5. FoundFeederIslandGoal.execute blocks only its settlement (need_materials too); the port's ends
+     the whole tick, so no other settlement builds.
+  6. CombatShipGoal and TradingShipGoal are every village settlement's in the fork (blocked with it);
+     the port has one, with the first settlement.
+  Also the collector utilization in the warehouse's account tab ("---" before).
+- [port] The rest of that reading (2026-11-29): a, b, c DONE (user); d, e, f stay as they are in the port:
+  a. Pirate: is_prey only takes the local player's ships (owner "player"); the fork's hunts the AI
+     players' trading ships too.
+  b. Trader._on_new_settlement: one more trader ship when settlements > 2 x ships; not ported. Nor
+     is_warehouse_safe (no visit to a settlement with the plague), nor that the signal fire's warehouse
+     has the fire's owner.
+  c. A new farm's road strip (9 tiles) is kept free in the port's plan ("road"); the fork's execute
+     never registers it, so other buildings may take it.
+  d. FisherEvaluator's expected level: the fork's owner.fishers is never filled, so it reckons a new
+     fisherman as if there were no others; the port counts the standing ones (the port is the better).
+  e. get_positive_alignment: a fork bug leaves the production plan out; the port has it (weight 0.001).
+  f. _road_tile_available: in the fork not where a unit stands (ground_unit_map).
+  With a: a ship that fled took up its way without its mission (combat.flight_over now sails it on).
+  Games, people old -> new (90 min): random 23 easy 508 -> 532, hard 845 -> 1040; seed-6 hard (seeds 6, 7, 8)
+  348, 277, 475 -> 272, 279, 450; seed-6 easy (60 min) 262 -> 268; development easy (seeds 1, 2, 3) 284, 172,
+  201 -> 130, 107, 169. Development easy: without the first fix 169, 124, 250; switching off the
+  idle ticks, the collector use or the farm strip alone changes little (one seed of nine better): only the
+  first fix is better in all three seeds without it, and that is part of the drop; the rest is not explained.
+  Not compared with the fork itself.
+- [fork] LandManager._divide etc., the village plan, the evaluators, Fleet and both fleet missions are as
+  the fork's.
+- [port] WRITTEN 2026-11-29, OFF until the user decides: OtherPersonality (aiplayer.gd RANDOM_PERSONALITY).
+  The fork's PersonalityManager gives each AI player one of two at random (saved; saves without it:
+  default); "other" plans twice the village area. --aipers=default|other sets it, --aitrace shows it.
+  People default -> other with all fixes: seed-6 easy 268 -> 121, random 23 hard 1040 -> 820; with the six
+  fixes only: random 23 hard 1007 -> 1091, easy 395 -> 280, dev hard 562 -> 450, seed-6 hard 272 -> 298.
 - [fork] Not started by the fork either, so not ported: ScoutingMission (nobody creates it).
 - [port] DONE 2026-11-28: what the fork's AI tears - an empty mine (handle_mine_empty), the
   fields no farm serves any more (_handle_farm_removal), a house on fire or with the plague
@@ -316,8 +359,8 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   fleets, SurpriseAttack and ChaseShipsAndAttack with their condition locks, saved with
   the fleet ships' voyages; CoastalTowerGoal (two wooden towers per settlement at war,
   TowerEvaluator, danger map, tower materials first on the buy list); the player's
-  warships attack buildings too (AttackingTool). Not yet: trade routes to other players'
-  warehouses (routes are between own settlements in the port).
+  warships attack buildings too (AttackingTool). Trade routes to other players'
+  warehouses: DONE (a154c5e).
 - [fork] At war the AI often has no cannons for its towers: it sells the 12 it starts
   with (no requirement) and its towers wait until it buys or makes two (the tower's
   materials go first on its buy list), and it needs 500 gold, which it seldom has.
@@ -342,9 +385,8 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   fork's). Only one player is handled per long tick (the first with the top condition).
 - [fork] AI international trade does not look at diplomacy (it trades at an enemy's
   warehouse too); the player's ships cannot (shiptabs: can_trade).
-- [port] Navy and combat: NavyPlanner, fleets, CombatManager, coastal towers.
-- [port] AI buildings do not change their look on the AI's tier-ups (the look change on
-  a tier-up is the local player's only); buildings have no owner colour (only ships).
+- [port] DONE (4568ef7, cd3944e): AI buildings and trails change their look on the AI's
+  tier-ups. Buildings have no owner colour in the fork either (only the huker).
 - [port] Speed (2026-11-22): an AI tick (every 2 s at normal speed) took 65 ms on
   average and up to 1 s while building - the stutter every two seconds the user saw.
   Now 13 ms on average, at most ~180 ms when it builds, with caches like the fork's
@@ -505,6 +547,10 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   animals and pirate a loaded game goes on exactly.
 - [fork] Old saves of the port (before several players) load as one player; old saves
   of the fork cannot be loaded by the port (different format) - [idea] an importer.
+
+## Order of the big parts (user, 2026-11-29)
+
+Finish the AI, then look over all that is ported, then multiplayer; the map editor last of all.
 
 ## Postponed ideas of the user
 

@@ -9,6 +9,7 @@ const AMOUNT_MIN := 2              # BUY/SELL_AMOUNT_MIN/MAX: tons per good and 
 const AMOUNT_MAX := 10
 const PRICE_MODIFIER := 1.0        # PRICE_MODIFIER_BUY/SELL
 const TRADING_SECONDS := 4         # TRADING_DURATION: loading and unloading
+const SETTLEMENTS_PER_SHIP := 2   # another ship when there are more settlements than that per ship
 const SLOTS := 3                   # TradePostComponent.slots
 const ITEMS_PER_TRADE_SLOT := 50   # STORAGE.ITEMS_PER_TRADE_SLOT: the limit slider's end
 const SIGNAL_FIRE_FORGET := 60     # seconds before a ship may be allured again
@@ -78,6 +79,12 @@ func start() -> void:
 	while map_size > 0:
 		create_ship()
 		map_size -= TILES_PER_TRADER
+	sim.settlement_founded.connect(_on_new_settlement)
+
+
+func _on_new_settlement(_st: Dictionary) -> void:
+	if sim.settlements.size() > ships.size() * SETTLEMENTS_PER_SHIP:
+		create_ship()
 
 
 func create_ship(cell = null, id := -1) -> Dictionary:
@@ -139,7 +146,7 @@ func send_random(ship: Dictionary) -> void:
 func send_to_warehouse(ship: Dictionary, wh = null) -> void:
 	ship.erase("next")
 	if wh == null:
-		var all: Array = sim.warehouses()
+		var all: Array = sim.warehouses().filter(_is_warehouse_safe)
 		if all.size() == 1:
 			wh = all[0]
 		elif all.size() > 1:
@@ -166,6 +173,11 @@ func send_to_warehouse(ship: Dictionary, wh = null) -> void:
 	send_random(ship)
 
 
+## is_warehouse_safe: no plague in its settlement.
+func _is_warehouse_safe(w: Dictionary) -> bool:
+	return not sim.disasters.has_plague(sim.settlement_of(w))
+
+
 ## Trader.send_ship_random + conditional callback: a signal fire within the ship's radius
 ## calls it to a warehouse of the fire's owner within the fire's radius.
 func _look_for_signal_fire(ship: Dictionary, walk_id: int) -> void:
@@ -177,7 +189,7 @@ func _look_for_signal_fire(ship: Dictionary, walk_id: int) -> void:
 		for f in sim.buildings:
 			if f.kind != "signalfire" or sim.rect_distance2(f.origin, sim.size_of(f), here) > r * r:
 				continue
-			var wh = sim.nearest_warehouse(f.origin)
+			var wh = sim.nearest_warehouse(f.origin, sim.building_owner(f))
 			var fr: int = int(sim.data(f).radius)
 			if wh != null and sim.rects_distance2(wh, f) <= fr * fr:
 				allured[ship.id] = true
@@ -406,6 +418,8 @@ func save_state() -> Dictionary:
 ## Older saves: the ships start anew from where they were (as idle), like the fork's.
 func load_state(d: Dictionary) -> void:
 	rng.state = int(d.rng)
+	if not d.ships.is_empty() and not sim.settlement_founded.is_connected(_on_new_settlement):
+		sim.settlement_founded.connect(_on_new_settlement)
 	lured = int(d.get("lured", 0))
 	if d.has("slots") and not sim.settlements.is_empty():  # an old save: the one trade post
 		load_post(sim.settlements[0].trade, d)

@@ -328,7 +328,8 @@ func _ready() -> void:
 	else:
 		# UH World.init_new_world: the player starts with a ship carrying the start goods
 		var ship: Dictionary = sim.add_ship(ships.ship_start(int(args.get("seed", "1"))), world.start.ship)
-		_add_ai_players(int(args.get("ai", "0")), int(args.get("seed", "1")), str(args.get("aidiff", "easy")))
+		_add_ai_players(int(args.get("ai", "0")), int(args.get("seed", "1")), str(args.get("aidiff", "easy")),
+			str(args.get("aipers", "")))
 		camera.position = to_screen(Vector2(ship.cell))
 		ui.add_toolbar()
 		ui.select(ship)
@@ -2016,7 +2017,7 @@ func _use_player(args: Dictionary) -> void:
 ## StartGameOptions._get_player_list + World.init_new_world: each AI player with an unused
 ## default colour (not black) and a name of the ainames table, and a ship with the start
 ## goods at a random spot of the sea.
-func _add_ai_players(count: int, seed: int, level := "easy") -> void:
+func _add_ai_players(count: int, seed: int, level := "easy", personality := "") -> void:
 	var name_rng := RandomNumberGenerator.new()
 	name_rng.seed = seed + 71
 	var used_names := [player_name]
@@ -2034,7 +2035,7 @@ func _add_ai_players(count: int, seed: int, level := "easy") -> void:
 		var p: Dictionary = sim.add_player("ai%d" % (i + 1), name, color, true)
 		p.gold = int(world.start.gold)
 		sim.add_ship(ships.ship_start(seed * 31 + i + 7), world.start.ship, -1, {}, "HUKER_SHIP", "", p.id)
-		var ai = preload("res://scripts/ai/aiplayer.gd").new(self, p, seed * 97 + i, level)
+		var ai = preload("res://scripts/ai/aiplayer.gd").new(self, p, seed * 97 + i, level, personality)
 		ais.append(ai)
 	for i in ais.size():
 		ais[i].start(i, ais.size())

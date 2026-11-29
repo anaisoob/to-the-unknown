@@ -77,11 +77,27 @@ var cleanup  # cleanup.gd: tears what is not needed any more (Standard and Hard)
 var difficulty  # difficulty.gd: easy (the fork's), standard (mirrors the player), hard
 
 
-func _init(view, p: Dictionary, seed: int, level := "easy") -> void:
+# PersonalityManager (personality/default.py, other.py): chosen at random when the game starts,
+# saved; "other" builds larger settlements. Its own stream, the other choices stay as before.
+const DO_NOTHING_LIKELIHOOD := 0.1  # DoNothingGoal: the share of ticks it builds nothing
+var idle_rng := RandomNumberGenerator.new()
+const PERSONALITIES := ["default", "other"]
+const RANDOM_PERSONALITY := false  # true as in the fork: the user decides (ROADMAP); --aipers sets one
+var personality := "default"
+
+
+func _init(view, p: Dictionary, seed: int, level := "easy", wanted := "") -> void:
 	main = view
 	sim = view.sim
 	player = p
 	rng.seed = seed
+	idle_rng.seed = seed * 4241 + 43
+	var personality_rng := RandomNumberGenerator.new()
+	personality_rng.seed = seed * 6151 + 29
+	if RANDOM_PERSONALITY:
+		personality = PERSONALITIES[personality_rng.randi_range(0, PERSONALITIES.size() - 1)]
+	if wanted in PERSONALITIES:
+		personality = wanted
 	difficulty = preload("res://scripts/ai/difficulty.gd").new(self, level)
 	cleanup = preload("res://scripts/ai/cleanup.gd").new(self)
 	strategy = preload("res://scripts/ai/strategymanager.gd").new(self, seed * 7919 + 17)
@@ -89,6 +105,7 @@ func _init(view, p: Dictionary, seed: int, level := "easy") -> void:
 	combat_manager = preload("res://scripts/ai/combatmanager.gd").new(self)
 	sim.settlement_range_changed.connect(_on_settlement_range_changed)
 	sim.building_removed.connect(_on_building_removed)
+	sim.combat.flight_over.connect(_on_flight_over)
 	sim.mine_empty.connect(_on_mine_empty)
 	sim.new_disaster.connect(_on_new_disaster)
 
@@ -184,12 +201,15 @@ func handle_settlements() -> void:
 	if not difficulty.builds_now():
 		goals = []
 	goals = difficulty.adjust_goals(goals)
+	# DoNothingGoal: above all others (a priority of about 1500, the others at most 1000)
+	if idle_rng.randf() < DO_NOTHING_LIKELIHOOD:
+		goals = []
 	# sort(reverse=True) by (priority, sequence number)
 	goals.sort_custom(func(a, b): return a[0] > b[0] or (a[0] == b[0] and a[1] > b[1]))
 	var blocked := {}
 	for g in goals:
 		var sm = g[2]
-		if blocked.has(sm) and g[3] != "TradingShipGoal":  # the player's goal, not the settlement's
+		if blocked.has(sm):
 			continue
 		var tg := Time.get_ticks_usec()
 		var result: String = sm.execute_goal(g[3])
@@ -1165,7 +1185,8 @@ func num_combat_ships_being_built() -> int:
 
 
 func save_state() -> Dictionary:
-	return {"player": player.id, "rng": str(rng.state), "ships": ship_states.duplicate(),
+	return {"player": player.id, "personality": personality, "rng": str(rng.state),
+		"idle_rng": str(idle_rng.state), "ships": ship_states.duplicate(),
 		"need_more_ships": need_more_ships, "need_feeder_island": need_feeder_island,
 		"need_more_combat_ships": need_more_combat_ships,
 		"islands": islands.values().map(func(lm): return lm.save_state()),
@@ -1189,7 +1210,7 @@ func _save_mission(m: Dictionary) -> Dictionary:
 		if m.get("feeder", false):
 			e.feeder = true
 	var ship = sim_ship(m.ship)
-	if ship != null:
+	if ship != null and ship.get("flight") == null:
 		e.voyage = sim.save_voyage(ship)
 	return e
 
@@ -1212,6 +1233,22 @@ func _resume_mission(m: Dictionary, voyage) -> void:
 	if ship != null and voyage is Dictionary:
 		sim.load_voyage(ship, voyage, _arrival(m))
 		return
+	if ship != null and ship.get("flight") != null:
+		return  # _on_flight_over
+	_sail(m)
+
+
+## A ship of ours fled from a warship and may go on: its mission sails on.
+func _on_flight_over(ship: Dictionary) -> void:
+	if str(ship.get("owner", "")) != str(player.id):
+		return
+	for m in missions:
+		if int(m.ship) == int(ship.id):
+			_sail(m)
+			return
+
+
+func _sail(m: Dictionary) -> void:
 	match m.type:
 		"domestic_trade", "special_domestic_trade":
 			_sail_domestic(m)
@@ -1226,6 +1263,8 @@ func _resume_mission(m: Dictionary, voyage) -> void:
 ## After the ships and buildings: the plans, and the missions under way sail on.
 func load_state(d: Dictionary) -> void:
 	rng.state = int(d.get("rng", rng.state))
+	personality = str(d.get("personality", "default"))  # older saves knew only this one
+	idle_rng.state = int(d.get("idle_rng", idle_rng.state))
 	need_more_ships = bool(d.get("need_more_ships", false))
 	need_feeder_island = bool(d.get("need_feeder_island", false))
 	strategy.load_state(d.get("strategy", {}))
@@ -1245,6 +1284,8 @@ func load_state(d: Dictionary) -> void:
 		var sm = SettlementManager.new(self, lm, false)
 		sm.load_state(e)
 		settlement_managers.append(sm)
+		if not d.has("idle_rng"):
+			sm.production.resume_other_buildings()
 	for e in d.get("missions", []):
 		if str(e.type) in ["domestic_trade", "special_domestic_trade"]:
 			var t := {"type": str(e.type), "ship": int(e.ship), "source": int(e.source),

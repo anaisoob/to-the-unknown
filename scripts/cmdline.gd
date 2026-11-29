@@ -771,8 +771,8 @@ func ai_trace(ai) -> String:
 			limit = int(st.limit)
 			break
 	var free: Array = ai.settlement_managers.map(func(sm): return int(sm.production.count_available_squares(3, 30)[1]))
-	return "aitrace %s min %3d gold %6d balance %5d mode %s people %s buildings %d limit %d food %s textile %s tools %s boards %s bricks %s settlements %d free %s feeder %s missions %s" % [
-		ai.player.id, main.sim.tick / 960, int(ai.player.gold), ai.difficulty.ai_balance(), ai.difficulty.mode,
+	return "aitrace %s (%s) min %3d gold %6d balance %5d mode %s people %s buildings %d limit %d food %s textile %s tools %s boards %s bricks %s settlements %d free %s feeder %s missions %s" % [
+		ai.player.id, ai.personality, main.sim.tick / 960, int(ai.player.gold), ai.difficulty.ai_balance(), ai.difficulty.mode,
 		people, n, limit, inv.get("5", 0), inv.get("3", 0), inv.get("6", 0), inv.get("4", 0), inv.get("7", 0),
 		ai.settlement_managers.size(), free, ai.need_feeder_island, ai.missions.map(func(m): return m.type)]
 

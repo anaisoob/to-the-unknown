@@ -1219,7 +1219,7 @@ func _add_collector(unit_type: String, home: Dictionary) -> void:
 	next_unit += 1
 	var u := {"id": next_unit, "type": unit_type, "home": home, "cell": home.origin,
 		"job": null, "inv": {}, "visible": false, "seg": null, "action": "idle", "facing": 0,
-		"set": weighted(rng, unit_weights(unit_type, home))}
+		"set": weighted(rng, unit_weights(unit_type, home)), "born": tick + 1}
 	_unit_joins(u)
 	unit_added.emit(u)
 	schedule_search(u, 1)
@@ -1440,8 +1440,76 @@ func _search_job(u: Dictionary) -> void:
 			job.target.incoming.append(u)
 			u.visible = true
 			_walk(u, path, "move", _begin_working.bind(u))
+			if is_storage(home):
+				_note_use(u, _job_use(u))
 			return
+	if is_storage(home):
+		_note_use(u, 0.0)
 	schedule_search(u, WAIT_TICKS)
+
+
+## BuildingCollector.begin_current_job: how full the collector will be, of the goods' mean.
+func _job_use(u: Dictionary) -> float:
+	var target: Dictionary = u.job.target
+	var limit := int(_unit_data(u).limit)
+	var total := 0.0
+	for r in u.job.res:
+		var most := limit
+		if is_storage(target):
+			most = mini(most, int(_store(target).limit))
+		else:
+			most = mini(most, int(data(target).storage.get(r, 0)) + int(target.get("extra", {}).get(r, 0)))
+		if most > 0:
+			total += int(u.job.res[r]) / float(most)
+	return total / maxi(1, u.job.res.size())
+
+
+## BuildingCollector._job_history (the storages' collectors): [tick, how full], when it changes.
+func _note_use(u: Dictionary, use: float) -> void:
+	var history: Array = u.get("history", [])
+	if not history.is_empty() and absf(float(history[-1][1]) - use) <= 1e-9:
+		return
+	history.append([tick, use])
+	u.history = history
+	var first: int = tick - _use_length(u)
+	while history.size() > 1 and int(history[1][0]) < first:
+		history.pop_front()
+
+
+const USE_WINDOW := 1000  # COLLECTORS.STATISTICAL_WINDOW
+
+
+## BuildingCollector.get_utilization_history_length
+func _use_length(u: Dictionary) -> int:
+	return mini(USE_WINDOW, tick - int(u.get("born", tick)))
+
+
+## StorageBuilding.get_utilization_history_length: that of its first collector.
+func collector_use_length(b: Dictionary) -> int:
+	var units: Array = _units_by_home.get(int(b.id), [])
+	return 0 if units.is_empty() else _use_length(units[0])
+
+
+## StorageBuilding.get_collector_utilization: how busy its collectors were lately (0 to 1).
+func collector_utilization(b: Dictionary) -> float:
+	var units: Array = _units_by_home.get(int(b.id), [])
+	if units.is_empty():
+		return 0.0
+	var total := 0.0
+	for u in units:
+		var length := _use_length(u)
+		if length <= 0:
+			continue
+		var first := tick - length
+		var history: Array = u.get("history", [])
+		var sum := 0.0
+		for i in history.size():
+			var start := maxi(int(history[i][0]), first)
+			var end: int = int(history[i + 1][0]) if i + 1 < history.size() else tick
+			if end > start:
+				sum += (end - start) * float(history[i][1])
+		total += sum / length
+	return total / units.size()
 
 
 func _sort_jobs(u: Dictionary, jobs: Array) -> void:
@@ -2740,6 +2808,9 @@ func restore_building(b: Dictionary, d: Dictionary) -> void:
 func _save_unit(u: Dictionary) -> Dictionary:
 	var e := {"id": u.id, "type": u.type, "set": u.set, "home": u.home.id, "inv": u.inv,
 		"phase": "home", "seq": int(u.get("call_seq", -1))}
+	if is_storage(u.home):
+		e.born = int(u.get("born", tick)) - tick
+		e.history = u.get("history", []).map(func(h): return [int(h[0]) - tick, h[1]])
 	var hunter: bool = _unit_data(u).get("hunts", false)
 	var done := ""
 	if u.get("walk_path") != null and u.has("walk_done"):
@@ -2854,7 +2925,9 @@ func finish_load(d: Dictionary, by_id: Dictionary) -> void:
 			su.set = weighted(rng, unit.weights)
 		var u := {"id": int(su.id), "type": su.type, "home": home, "cell": home.origin,
 			"job": null, "inv": {}, "visible": false, "seg": null, "action": "idle", "facing": 0,
-			"set": su.set}
+			"set": su.set, "born": tick + int(su.get("born", 0))}
+		if su.has("history"):
+			u.history = su.history.map(func(h): return [tick + int(h[0]), float(h[1])])
 		_unit_joins(u)
 		_load_unit(u, su, by_id)
 		unit_added.emit(u)
