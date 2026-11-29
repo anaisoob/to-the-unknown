@@ -140,9 +140,12 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   routes at war; a war sends the ship under way home; idle warships under enemy shore guns
   sail home. [port] FightingShip.shelled_from was missing: the player's warships without
   orders now pull back from shore guns that fire at them.
-- [fork] A house without a fire station / doctor in reach is torn when it burns or has the
-  plague, also one standing alone, where nothing can spread (handle_disaster); it is built again
-  later. Proposed for Standard/Hard: leave those.
+- [fork] DONE 2026-11-29 (Standard, Hard): a new village section starts with its main square,
+  once it and a tent can be paid (villagebuilder._start_section). The fork starts with a tent
+  (100 gold); without the square (1000 gold) its people moved out again after minutes. People
+  after 90 min, 3 Hard AIs: random 11 472 -> 434, random 23 758 -> 882.
+- [fork] Houses of a section whose main square land another player took stay without a square
+  and die (random 23, minute 12, five tents). Not changed.
 - [fork] The pavilion becomes the clinker church from the settlers on (user's wish
   2026-11-28, 70751ce56 on hd-buildings), the citizens' church from the citizens on
   (border town chapel, e8ccd3902; the merchants' cathedral waits for that tier); the name stays "Pavilion".

@@ -642,6 +642,22 @@ func build_roads() -> void:
 	roads_built = all_built
 
 
+## Standard and Hard: a new section starts with its main square, once it and a tent can be
+## paid. (The fork starts with a tent; without the 1000 gold for the square its people
+## moved out again.) "ok": a tent may be built, else what build_tent returns.
+func _start_section(section: int) -> String:
+	if not plan.values().any(func(e): return e[0] == "main_square" and int(e[1]) == section):
+		return "ok"
+	var costs := {}
+	for kind in ["mainsquare", "tent"]:
+		for r in main().world.buildings[kind].costs:
+			costs[r] = int(costs.get(r, 0)) + int(main().world.buildings[kind].costs[r])
+	if not sm.ai.sim.can_afford(costs, 1, sm.settlement):
+		return "skip"
+	current_section = section
+	return build_village_building("main_square") if village_building_missing("main_square") else "ok"
+
+
 ## build_tent: the next tent of the queue (or that spot); outside the settlement a storage
 ## tent extends it first. Returns a BUILD_RESULT name.
 func build_tent(coords = null) -> String:
@@ -651,6 +667,10 @@ func build_tent(coords = null) -> String:
 	if coords == null:
 		coords = tent_queue[0]
 		can_trigger_next_section = true
+		if int(plan[coords][1]) > current_section and sm.ai.difficulty.level != "easy":
+			var first := _start_section(int(plan[coords][1]))
+			if first != "ok":
+				return first
 	var ok := true
 	var owned_by_other := false
 	for d in TENT_SQUARES:
