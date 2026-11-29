@@ -159,6 +159,11 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
 
 ## AI: what is not ported yet (branch ai-players)
 
+- [port] OPEN (found 2026-11-29): OtherPersonality. The fork gives each AI player one of two
+  personalities at random (PersonalityManager, saved): Default, or Other with twice the village
+  area (LandManager.village_area_*). The port's landmanager.gd knows only Default. Porting it
+  changes Easy too (as in the fork).
+- [fork] Not started by the fork either, so not ported: ScoutingMission (nobody creates it).
 - [port] DONE 2026-11-28: what the fork's AI tears - an empty mine (handle_mine_empty), the
   fields no farm serves any more (_handle_farm_removal), a house on fire or with the plague
   without a fire station / doctor in reach (handle_disaster); land of buildings that are
