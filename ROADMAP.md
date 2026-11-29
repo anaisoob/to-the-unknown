@@ -60,6 +60,9 @@ Last full review: 2026-11-22.
 - [port] DONE 2026-11-29 (user): a storage tent of the player no road joins to the warehouse has an
   icon (the fork's "no main square") and one message a minute after it was built. Nothing else
   changes (sim.storage_warned).
+- [port] TO FIX (user, 2026-11-29): the chicken run's animation is not smooth, it seems to stutter while
+  everything else runs normally. To look at: 12 frames a second (96 in 8 s), the loop's joint, atlas pages
+  loaded while it runs.
 - [port] DONE 2026-11-29 (user; not in the fork): the chicken run, a field of the farm (pioneers, 100
   gold, 1 board): an egg every 28 s, the farm makes one food of two eggs (a potato field: a potato
   every 26 s, two a food). tools/extras (yaml, icons, render_chickens.py), EXTRA_* in convert_uh.py,
@@ -158,6 +161,11 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   Open: about half the butcheries still wait with their food ("full").
 
 ## AI: what is not ported yet (branch ai-players)
+
+The list of every function of the fork's AI and its state: audit/README.md (audit/audit.py). Reading only;
+the next step is the proof, the same input through the fork and the port (village plan, island value,
+building choice). Missing ones are there, the biggest: roads of the production area are not in
+land_manager.roads (areabuilder.register_change).
 
 - [port] DONE 2026-11-29, found by reading the fork's AI beside the port's (all levels, Easy too):
   1. DoNothingGoal: in a tenth of its ticks (random) the fork's AI builds nothing (priority about
