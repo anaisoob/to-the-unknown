@@ -94,6 +94,18 @@ func is_warship(ship: Dictionary) -> bool:
 
 
 ## Every ship that can be shot at: the player's and the pirate's (the trader's have no health).
+var _warships := []
+var _warships_tick := -1
+
+
+## The warships of this tick, in the order of all_ships (the guns look every second).
+func warships_now() -> Array:
+	if _warships_tick != sim.tick:
+		_warships_tick = sim.tick
+		_warships = all_ships().filter(is_warship)
+	return _warships
+
+
 func all_ships() -> Array:
 	var out: Array = []
 	for s in sim.ships:
@@ -539,7 +551,7 @@ func takes_cannon_fire(b: Dictionary) -> bool:
 ## shooter.
 func _buildings_hit(at: Vector2, radius: float, owner: String) -> Array:
 	var out := []
-	for b in sim.buildings:
+	for b in sim._buildings_near(Rect2i(Vector2i(at.floor()), Vector2i.ONE), ceili(radius) + 1):
 		if not takes_cannon_fire(b) or not enemies(owner, sim.building_owner(b)):
 			continue
 		for c in sim.cells_of(b):
@@ -655,12 +667,12 @@ func _battery_tick(b: Dictionary) -> void:
 	var owner: String = sim.building_owner(b)
 	var target = null
 	var tid := int(b.get("battery_target", -1))
-	for s in all_ships():
+	for s in (warships_now() if tid >= 0 else []):
 		if int(s.id) == tid:
 			target = s
 	if target == null or pos(target).distance_to(centre) > BATTERY_RANGE or not _is_battery_target(target, owner):
 		target = null
-		for s in all_ships():
+		for s in warships_now():
 			if _is_battery_target(s, owner) and pos(s).distance_to(centre) <= BATTERY_RANGE and (target == null
 					or pos(s).distance_to(centre) < pos(target).distance_to(centre)
 					or (pos(s).distance_to(centre) == pos(target).distance_to(centre) and int(s.id) < int(target.id))):
@@ -781,8 +793,8 @@ func _tower_tick(b: Dictionary) -> void:
 	var reach := int(sim.world.weapons[CANNON].max_range)
 	var owner: String = sim.building_owner(b)
 	var target = null
-	for s in all_ships():
-		if s.get("removed", false) or not is_warship(s) or not enemies(owner, s.owner):
+	for s in warships_now():
+		if s.get("removed", false) or not enemies(owner, s.owner):
 			continue
 		var d := pos(s).distance_to(centre)
 		if d <= reach and (target == null or d < pos(target).distance_to(centre)

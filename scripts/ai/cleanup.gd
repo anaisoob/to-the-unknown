@@ -32,7 +32,7 @@ func tick() -> void:
 		for kind in KINDS:
 			var own: Array = sm.production.own_buildings(kind)
 			for b in own:
-				if b.lines.any(func(p): return ai.sim.producing_share(p) > 0.0):
+				if b.lines.any(func(p): return ai.sim.produced_lately(p)):
 					continue
 				var id := int(b.id)
 				idle[id] = int(idle_since.get(id, now))

@@ -1699,15 +1699,20 @@ func production_buildings() -> Array:
 
 func _production_buildings() -> Array:
 	var out := []
-	for b in sm.ai.sim.buildings:
-		if b.kind in ["tent", "tree", "warehouse", "storagetent", "mainsquare"] or not b.has("lines"):
+	var all := []
+	for kind in sm.ai.sim.by_kind:
+		if kind in ["tent", "tree", "warehouse", "storagetent", "mainsquare"]:
 			continue
-		var d := data(b.kind)
-		if d.get("field", false) or b.kind.ends_with("deposit") or b.kind in ["mountain", "ambient", "ruin", "rubble"]:
+		if data(kind).get("field", false) or kind.ends_with("deposit") or kind in ["mountain", "ambient", "ruin", "rubble"]:
 			continue  # nature regrows by itself; fields are their farm's
+		all.append_array(sm.ai.sim.by_kind[kind])
+	all.sort_custom(func(x, y): return int(x.bseq) < int(y.bseq))  # the order of sim.buildings
+	for b in all:
+		if not b.has("lines"):
+			continue
 		if not is_same(sm.ai.sim.settlement_of(b), sm.settlement):
 			continue
-		if d.get("productions", []).any(func(l): return not l.produces.is_empty()):
+		if data(b.kind).get("productions", []).any(func(l): return not l.produces.is_empty()):
 			out.append(b)
 	return out
 
@@ -1729,18 +1734,22 @@ func manage_production() -> void:
 		if b.kind == "cannonfoundry":
 			_manage_cannon_foundry(b)
 			continue
+		var b_data: Dictionary = sim.world.buildings[b.kind]  # sim.free_space, spelled out
+		var storage: Dictionary = b_data.storage
+		var extra: Dictionary = b.get("extra", {})
+		var inv: Dictionary = b.inv
 		for i in b.lines.size():
 			var p: Dictionary = b.lines[i]
 			if p.line.produces.is_empty():
 				continue
 			var all_full := true
 			for r in p.line.produces:
-				if sim.free_space(b, r) >= int(p.line.produces[r]):
+				if int(storage.get(r, 0)) + int(extra.get(r, 0)) - int(inv.get(r, 0)) >= int(p.line.produces[r]):
 					all_full = false
 					break
-			if all_full and data(b.kind).get("mine_for") == null:
+			if all_full and b_data.get("mine_for") == null:
 				for r in p.line.consumes:
-					if sim.free_space(b, r) > 0:
+					if int(storage.get(r, 0)) + int(extra.get(r, 0)) - int(inv.get(r, 0)) > 0:
 						all_full = false
 						break
 			if all_full != bool(p.get("paused", false)):

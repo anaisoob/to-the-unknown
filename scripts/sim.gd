@@ -571,7 +571,7 @@ func alter(b: Dictionary, r: String, n: int) -> void:
 		st.inventory[r] = clampi(int(st.inventory.get(r, 0)) + n, 0, int(st.limit))
 		inventory_changed.emit()
 		for s in _storages():  # the warehouse's own lines (community) use this storage
-			if is_same(settlement_of(s), st):
+			if not s.lines.is_empty() and is_same(settlement_of(s), st):
 				_check_production(s)
 	else:
 		b.inv[r] = clampi(int(b.inv.get(r, 0)) + n, 0, limit(b, r))
@@ -605,12 +605,21 @@ func _provided(b: Dictionary) -> Array:
 
 
 ## UH get_needed_resources: what it consumes (storages: what they provide) and has room for.
+var _tradeable_goods := []
+
+
+func _tradeable() -> Array:
+	if _tradeable_goods.is_empty():
+		_tradeable_goods = world.resources.keys().filter(func(r): return world.resources[r].tradeable)
+	return _tradeable_goods
+
+
 func needed(b: Dictionary) -> Array:
 	if shipyard.is_shipyard(b):
 		return shipyard.needed(b)
 	var consumed := []
 	if is_storage(b):
-		consumed = world.resources.keys().filter(func(r): return world.resources[r].tradeable)
+		consumed = _tradeable()
 	else:
 		for p in b.lines:
 			for r in p.line.consumes:
@@ -852,6 +861,21 @@ func producing_share(p: Dictionary) -> float:
 		if history[i][1] == "producing":
 			producing += end - start
 	return 0.0 if total == 0 else float(producing) / total
+
+
+## producing_share(p) > 0, without adding it all up.
+func produced_lately(p: Dictionary) -> bool:
+	var first := tick - mini(STATISTICAL_WINDOW, tick - int(p.created))
+	var history: Array = p.history
+	var end := tick
+	for i in range(history.size() - 1, -1, -1):
+		var start := int(history[i][0])
+		if history[i][1] == "producing" and mini(end, tick) > maxi(start, first):
+			return true
+		if start <= first:
+			return false  # what is older lies outside the window
+		end = start
+	return false
 
 
 ## Producer.capacity_utilization: Utilization (the lines' average) or, for a farm,
@@ -1311,8 +1335,18 @@ func _search_job(u: Dictionary) -> void:
 	if _unit_data(u).recovers and not disasters.affects_settlement(settlement_of(u.home)):
 		schedule_search(u, WAIT_TICKS)  # DisasterRecoveryCollector: nothing to do
 		return
-	var wanted := needed(u.home)
 	var jobs := []
+	var home: Dictionary = u.home
+	var stored: Dictionary = home.inv
+	var limits = null  # a storage: one limit for all goods
+	var wanted: Array
+	if is_storage(home) and not shipyard.is_shipyard(home):  # needed(), spelled out
+		var st := _store(home)
+		stored = st.inventory
+		limits = int(st.limit)
+		wanted = _tradeable().filter(func(r): return limits - int(stored.get(r, 0)) > 0)
+	else:
+		wanted = needed(home)
 	if not wanted.is_empty():
 		# _job_amount, with what is the same for all targets taken out of the loop
 		var registered := _registered(u)
@@ -1320,20 +1354,24 @@ func _search_job(u: Dictionary) -> void:
 		var recovers: bool = _unit_data(u).recovers
 		var room := {}  # wanted good -> what this collector could bring home at most
 		for r in wanted:
-			var n := mini(free_space(u.home, r) - int(registered.get(r, 0)), own_limit - int(u.inv.get(r, 0)))
+			var free: int = free_space(home, r) if limits == null else limits - int(stored.get(r, 0))
+			var n := mini(free - int(registered.get(r, 0)), own_limit - int(u.inv.get(r, 0)))
 			if n > 0 and (recovers or not disasters.is_disaster_res(r)):
 				room[r] = n
 		var offers := {}  # kind -> the wanted goods it provides (most buildings are trees)
 		for target in (_targets_in_range(u) if not room.is_empty() else []):
 			var kind: String = target.kind
-			if not offers.has(kind):
+			var offer = offers.get(kind)
+			if offer == null:
 				var gives := provided(target)
-				offers[kind] = room.keys().filter(func(r): return r in gives)
-			if offers[kind].is_empty():
+				offer = room.keys().filter(func(r): return r in gives)
+				offers[kind] = offer
+			if offer.is_empty():
 				continue
+			var has: Dictionary = _store(target).inventory if is_storage(target) else target.inv
 			var res := {}
-			for r in offers[kind]:
-				var n := amount(target, r)
+			for r in offer:
+				var n := int(has.get(r, 0))
 				if n <= 0:
 					continue
 				for c in target.incoming:
@@ -1479,6 +1517,10 @@ func _walk(u: Dictionary, path: Array, action: String, done: Callable) -> void:
 	_walk_step(u, path, 0, done, u.walk_id)
 
 
+const FACING := {Vector2i(1, 0): 0, Vector2i(1, -1): 45, Vector2i(0, -1): 90, Vector2i(-1, -1): 135,
+	Vector2i(-1, 0): 180, Vector2i(-1, 1): 225, Vector2i(0, 1): 270, Vector2i(1, 1): 315}
+
+
 func _walk_step(u: Dictionary, path: Array, i: int, done: Callable, walk_id: int) -> void:
 	if u.walk_id != walk_id or u.get("removed", false):
 		return
@@ -1507,7 +1549,8 @@ func _walk_step(u: Dictionary, path: Array, i: int, done: Callable, walk_id: int
 	u.cell = a
 	u.seg = [a, b, tick, ticks]
 	# FIFE getAngleBetween: atan2(-dy, dx) on map coordinates
-	u.facing = posmod(roundi(rad_to_deg(atan2(-(b.y - a.y), b.x - a.x))), 360)
+	var facing = FACING.get(b - a)
+	u.facing = facing if facing != null else posmod(roundi(rad_to_deg(atan2(-(b.y - a.y), b.x - a.x))), 360)
 	_remember_step(u, path, i + 1, ticks)
 	add_call(_walk_step.bind(u, path, i + 1, done, walk_id), ticks)
 	u.call_seq = last_call_seq
