@@ -982,6 +982,8 @@ def main():
 	      f'{len(sea)} sea blocks, {len(packer.pages)} atlas pages')
 
 
+# BC7 (VRAM compressed, high quality): about 1 GB of graphics memory for all pages instead
+# of 4, no visible difference (user, 2026-11-29). Importing them takes 2-3 minutes.
 IMPORT = '''[remap]
 
 importer="texture"
@@ -995,7 +997,8 @@ dest_files=["res://.godot/imported/atlas_{i}.png.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
+compress/high_quality=true
 mipmaps/generate=true
 mipmaps/limit=-1
 process/fix_alpha_border=true

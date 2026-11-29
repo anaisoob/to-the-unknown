@@ -350,6 +350,10 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
 
 ## Drawing
 
+- [port] DONE 2026-11-29 (user saw no difference): the atlas is BC7 compressed, about 1.0 GB of
+  graphics memory with mipmaps instead of 4.1 (process memory under software GL 2994 -> 1124 MB).
+  Import 2 min 20 s; the .pck 1.2 GB (zipped 0.28 instead of 0.45). Cards without BC7 (older
+  than about 2012) would need the old amount (not tried). What was before:
 - [port] Graphics memory (2026-11-28, 50 atlas pages): 2.86 GB as raw pixels, about 3.8 GB
   with mipmaps (a headless run held 3.8 GB). The largest: pasture 452 MB, ground tiles
   414, cattle run 342, pigsty 184, main square 152, mine 107. Decision of the user: leave

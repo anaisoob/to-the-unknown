@@ -18,7 +18,6 @@ stays black or still for a few seconds), then the game goes on and you can play.
 | Command | What it shows |
 |---|---|
 | `G` | The main menu: Continue, Singleplayer, Load game, Quit. A normal game: the ship with its goods, the pirate (he attacks only after 10 minutes). |
-| `dist/godot-ttu-bc7-export/linux/ToTheUnknown.x86_64` (with `prime-run` before it: the NVIDIA card) | Trial build with BC7 compressed images (about 1 GB of graphics memory instead of 4). |
 | `G -- --quickstart` | A game that starts with the warehouse already built. |
 | `G -- --loadfrom=/path/save.json` | Loads a saved game (also autosaves from `~/.local/share/godot/app_userdata/...`). |
 | `G -- --autotest=300 --pavilion --clay --saveto=/tmp/a.json --report=200`, then `G -- --loadfrom=/tmp/a.json --report=200` | Save and load: both print the same storage after 200 s. Carriers on their way, at work or waiting go on where they were. |
