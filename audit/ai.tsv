@@ -1,0 +1,1171 @@
+file	name	hash	state	place	date	note
+ai/aiplayer/__init__.py	AIPlayer.(constants)	59558e0dd8	same	ai/aiplayer.gd:TICK_INTERVAL,ai/aiplayer.gd:TICK_LONG_INTERVAL	2026-11-29	
+ai/aiplayer/__init__.py	AIPlayer.__init__	ba5a815671	same	ai/aiplayer.gd:_init	2026-11-29	
+ai/aiplayer/__init__.py	AIPlayer.start	9bf0f9ceb3	same	ai/aiplayer.gd:start	2026-11-29	
+ai/aiplayer/__init__.py	AIPlayer.finish_init	2882bacc99	same	ai/aiplayer.gd:prepare	2026-11-29	
+ai/aiplayer/__init__.py	AIPlayer.refresh_ships	d76b2e994b	different	ai/aiplayer.gd:refresh_ships	2026-11-29	looked at every tick, not when a ship is added; NoneStance and the navy update as there
+ai/aiplayer/__init__.py	AIPlayer.__init	d1f46553ba	same	ai/aiplayer.gd:_init	2026-11-29	
+ai/aiplayer/__init__.py	AIPlayer.get_random_profile	9dd5679111	same	ai/aiplayer.gd:_init	2026-11-29	
+ai/aiplayer/__init__.py	AIPlayer.start_mission	141d0d6973	same	ai/aiplayer.gd:start_domestic_trade	2026-11-29	
+ai/aiplayer/__init__.py	AIPlayer.report_success	23a0baeb96	same	ai/aiplayer.gd:_trade_done,ai/aiplayer.gd:_prepare_done,ai/aiplayer.gd:_mission_failed	2026-11-29	
+ai/aiplayer/__init__.py	AIPlayer.report_failure	64c9117315	same	ai/aiplayer.gd:_trade_done,ai/aiplayer.gd:_prepare_done,ai/aiplayer.gd:_mission_failed	2026-11-29	
+ai/aiplayer/__init__.py	AIPlayer.save	f4258297f6	different	ai/aiplayer.gd:save_state	2026-11-29	saved as JSON, not in the SQLite tables
+ai/aiplayer/__init__.py	AIPlayer._load	816a928dc8	different	ai/aiplayer.gd:load_state	2026-11-29	saved as JSON, not in the SQLite tables
+ai/aiplayer/__init__.py	AIPlayer.finish_loading	3902ff0403	different	ai/aiplayer.gd:load_state	2026-11-29	saved as JSON, not in the SQLite tables
+ai/aiplayer/__init__.py	AIPlayer.tick	b15f11001f	different	ai/aiplayer.gd:tick	2026-11-29	also ends trade with enemies and pulls idle warships back from shore guns (user, 2026-11-29); dead fleets are removed when the ship sinks
+ai/aiplayer/__init__.py	AIPlayer.tick_long	7c334d0f84	same	ai/aiplayer.gd:tick_long	2026-11-29	
+ai/aiplayer/__init__.py	AIPlayer.handle_settlements	c3ecafe2bb	different	ai/aiplayer.gd:handle_settlements	2026-11-29	Standard and Hard adjust the goals (difficulty.gd); Easy the same
+ai/aiplayer/__init__.py	AIPlayer.request_ship	4350ad6c2c	same	ai/aiplayer.gd:request_ship	2026-11-29	
+ai/aiplayer/__init__.py	AIPlayer.request_combat_ship	a0821af842	unneeded		2026-11-29	nobody calls it in the fork
+ai/aiplayer/__init__.py	AIPlayer.add_building	e6af377603	different	ai/production.gd:own_buildings	2026-11-29	the buildings are looked up, no lists are kept
+ai/aiplayer/__init__.py	AIPlayer.remove_building	73e4f9e386	same	ai/aiplayer.gd:_on_building_removed	2026-11-29	
+ai/aiplayer/__init__.py	AIPlayer.remove_unit	2908469cb9	same	ai/aiplayer.gd:_cancel_missions_of_lost_ships,ai/combatmanager.gd:_on_sunk	2026-11-29	
+ai/aiplayer/__init__.py	AIPlayer.count_buildings	cad5e7c22a	different	ai/production.gd:own_buildings	2026-11-29	the buildings are looked up, no lists are kept
+ai/aiplayer/__init__.py	AIPlayer.notify_mine_empty	4ff47728b9	different	ai/aiplayer.gd:_on_mine_empty	2026-11-29	torn a tick later, the mine is being worked on
+ai/aiplayer/__init__.py	AIPlayer.notify_new_disaster	d8e6f8e3ab	same	ai/aiplayer.gd:_on_new_disaster	2026-11-29	
+ai/aiplayer/__init__.py	AIPlayer._on_settlement_range_changed	255fcfb22d	same	ai/aiplayer.gd:_on_settlement_range_changed	2026-11-29	
+ai/aiplayer/__init__.py	AIPlayer.handle_enemy_expansions	da81976d86	same	ai/aiplayer.gd:handle_enemy_expansions	2026-11-29	
+ai/aiplayer/__init__.py	AIPlayer.handle_enemy_settling_on_our_chosen_island	48f1d67cfb	same	ai/aiplayer.gd:_handle_enemy_settling_on_our_chosen_island	2026-11-29	
+ai/aiplayer/__init__.py	AIPlayer.load_abstract_buildings	aadd6b7cca	unneeded		2026-11-29	Python objects and caches; the port frees the simulation as a whole
+ai/aiplayer/__init__.py	AIPlayer.clear_caches	3b282d91b9	unneeded		2026-11-29	Python objects and caches; the port frees the simulation as a whole
+ai/aiplayer/__init__.py	AIPlayer.__str__	f404aab81d	unneeded		2026-11-29	log or debug text only
+ai/aiplayer/__init__.py	AIPlayer.early_end	273a451bbc	unneeded		2026-11-29	Python objects and caches; the port frees the simulation as a whole
+ai/aiplayer/__init__.py	AIPlayer.end	18b36f9a70	unneeded		2026-11-29	Python objects and caches; the port frees the simulation as a whole
+ai/aiplayer/areabuilder.py	AreaBuilder.__init__	85ea3a4ea9	todo			
+ai/aiplayer/areabuilder.py	AreaBuilder.__init	ddd3896616	todo			
+ai/aiplayer/areabuilder.py	AreaBuilder.load	767e558a8d	todo			
+ai/aiplayer/areabuilder.py	AreaBuilder._load	ee7d0f93da	todo			
+ai/aiplayer/areabuilder.py	AreaBuilder.iter_neighbor_tiles	6e54ce380a	todo			
+ai/aiplayer/areabuilder.py	AreaBuilder._road_tile_available	53a1fa3f08	todo			
+ai/aiplayer/areabuilder.py	AreaBuilder.iter_possible_road_coords	c760de1818	todo			
+ai/aiplayer/areabuilder.py	AreaBuilder.__fill_distance	7273dac9fb	todo			
+ai/aiplayer/areabuilder.py	AreaBuilder.get_path_nodes	2d13aafbb3	todo			
+ai/aiplayer/areabuilder.py	AreaBuilder._get_road_to_builder	cffaadac9a	todo			
+ai/aiplayer/areabuilder.py	AreaBuilder.build_road	5a6b133ec9	todo			
+ai/aiplayer/areabuilder.py	AreaBuilder.build_road_connection	16e3d950de	todo			
+ai/aiplayer/areabuilder.py	AreaBuilder.get_road_cost	c30f909f3e	todo			
+ai/aiplayer/areabuilder.py	AreaBuilder.get_road_connection_cost	905dc53427	todo			
+ai/aiplayer/areabuilder.py	AreaBuilder.have_resources	8c4d30ec43	todo			
+ai/aiplayer/areabuilder.py	AreaBuilder.build_best_option	d8517f9086	todo			
+ai/aiplayer/areabuilder.py	AreaBuilder.extend_settlement	42c3d7e288	todo			
+ai/aiplayer/areabuilder.py	AreaBuilder.handle_lost_area	29029cc8cc	todo			
+ai/aiplayer/areabuilder.py	AreaBuilder.add_building	5725f98c08	todo			
+ai/aiplayer/areabuilder.py	AreaBuilder.remove_building	0d0d2e17ad	todo			
+ai/aiplayer/areabuilder.py	AreaBuilder.display	cb4ed8b0c2	todo			
+ai/aiplayer/areabuilder.py	AreaBuilder._init_cache	c515f6486b	todo			
+ai/aiplayer/areabuilder.py	AreaBuilder.register_change	b96af350cd	todo			
+ai/aiplayer/areabuilder.py	AreaBuilder.register_change_list	3bb1e2b5a7	todo			
+ai/aiplayer/basicbuilder.py	BasicBuilder.(constants)	12dd496bc0	todo			
+ai/aiplayer/basicbuilder.py	BasicBuilder.__init__	8e3d6315fe	todo			
+ai/aiplayer/basicbuilder.py	BasicBuilder._get_rotation	416f38db97	todo			
+ai/aiplayer/basicbuilder.py	BasicBuilder.get_loading_area	376c6b3ce5	todo			
+ai/aiplayer/basicbuilder.py	BasicBuilder.execute	1d261408ae	todo			
+ai/aiplayer/basicbuilder.py	BasicBuilder.have_resources	8b4ae7a4d4	todo			
+ai/aiplayer/basicbuilder.py	BasicBuilder.__str__	82e9e53cc2	todo			
+ai/aiplayer/basicbuilder.py	BasicBuilder.clear_cache	33fa4cad23	todo			
+ai/aiplayer/basicbuilder.py	BasicBuilder.create	abdb475464	todo			
+ai/aiplayer/behavior/__init__.py	BehaviorManager.(constants)	732068468e	todo			
+ai/aiplayer/behavior/__init__.py	BehaviorManager.__init__	9d6725f870	todo			
+ai/aiplayer/behavior/__init__.py	BehaviorManager.__init	6874dd845b	todo			
+ai/aiplayer/behavior/__init__.py	BehaviorManager.save	1b7b8435b1	todo			
+ai/aiplayer/behavior/__init__.py	BehaviorManager.load	d401698d0b	todo			
+ai/aiplayer/behavior/__init__.py	BehaviorManager._load	c68e803484	todo			
+ai/aiplayer/behavior/__init__.py	BehaviorManager.request_behavior	0cde2180ee	todo			
+ai/aiplayer/behavior/__init__.py	BehaviorManager.request_action	dd2f02c6aa	todo			
+ai/aiplayer/behavior/__init__.py	BehaviorManager.request_strategy	41d655ceb9	todo			
+ai/aiplayer/behavior/__init__.py	BehaviorManager.get_conditions	3be651edb5	todo			
+ai/aiplayer/behavior/__init__.py	BehaviorManager.get_best_behavior	942ca5d65b	todo			
+ai/aiplayer/behavior/__init__.py	BehaviorManager.get_profile_token	c61db19b1c	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorComponent.(constants)	b3917cbd31	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorComponent.__init__	b227d3a96e	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorComponent.certainty	0b9388e9d2	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorComponent._certainty_has_boat_builder	75dddf5c39	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorComponent._certainty_has_fleet	647ccb2faa	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorDoNothing.__init__	8aa997ea2f	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorDoNothing.no_one_in_sight	94c7d70451	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorPirateRoutine.(constants)	48c59e8891	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorPirateRoutine.__init__	8aa997ea2f	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorPirateRoutine.no_one_in_sight	9f5b2d4b7f	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorPirateRoutine.trading_ships_in_sight	bcfb3f3081	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorPirateRoutine._arrived	2cf9f4ba65	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorPirateRoutine._chase_closest_ship	873061992a	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorPirateRoutine._sail_home	322dacc91e	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorPirateRoutine._sail_random	93c2bdda16	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	certainty_power_balance_exp	0b8cf6bf9b	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	certainty_power_balance_inverse	4ad86d69dc	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorRegular.(constants)	286c976158	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorRegular.__init__	f0e1bd7b5f	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorRegular.pirate_ships_in_sight	84189edef2	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorRegular.fighting_ships_in_sight	33ff43ec9d	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorRegular.working_ships_in_sight	bbac5700b9	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorRegular._certainty_player_shares_island	99ab3ad7af	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorRegular._certainty_ship_amount	16768ec5d6	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorRegular._certainty_hostile_player	457afcadff	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorRegular.player_shares_island	f470e28688	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorRegular.hostile_player	50227ff9fb	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorRegular.neutral_player	5b0d233fff	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorAggressive.(constants)	3ed33782ec	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorAggressive.__init__	1f409fd8b5	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorAggressive._certainty_fighting_ships_in_sight	3e55ef4eb2	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorAggressive.fighting_ships_in_sight	87c819eca6	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorAggressive._certainty_neutral_player	71f8250dfe	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorAggressive.neutral_player	dade86fe9b	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorCautious.__init__	8aa997ea2f	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorCautious.neutral_player	5b0d233fff	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorSmart.fighting_ships_in_sight	c38f19e77b	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorSmart.working_ships_in_sight	b83faa7dbc	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorDiplomatic.(constants)	a686be73e1	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorDiplomatic.calculate_relationship_score	25562eac29	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorDiplomatic._move_f	e8d1c229a8	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorDiplomatic.handle_diplomacy	415b6c4721	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorDiplomatic._perform_action	9e04b17e20	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorDiplomatic._get_quadratic_function	7f3fc0cad6	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorDiplomatic.get_enemy_function	1c355b35a6	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorDiplomatic.get_ally_function	c075391e1b	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorDiplomatic.get_neutral_function	5e48d29845	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorDiplomatic._choose_random_from_tuple	a2e89a6ff3	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorDiplomatic._get_action	056ba60bc6	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorDiplomatic.hostile_player	7e1879d233	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorDiplomatic.neutral_player	a0f4f15161	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorDiplomatic.allied_player	7f4ba9602e	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorEvil.(constants)	7b5a7590b3	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorEvil.__init__	fced4f86e1	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorGood.(constants)	febeadaa52	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorNeutral.(constants)	e0a4a8f7e6	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorDebug.__init__	8aa997ea2f	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorDebug.debug	1185a3f324	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorRegularPirate.(constants)	286c976158	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorRegularPirate.__init__	84b13f5af2	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorRegularPirate.fighting_ships_in_sight	bbed75e08b	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorRegularPirate._certainty_pirate_routine	642affd074	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorRegularPirate.pirate_routine	94be14759f	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorAggressivePirate.__init__	ff14d3ebbd	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorAggressivePirate.fighting_ships_in_sight	cb5e178945	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorBreakDiplomacy.__init__	8aa997ea2f	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorBreakDiplomacy.fighting_ships_in_sight	2438a91eed	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorCoward.__init__	5592f269ad	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorCoward.pirate_ships_in_sight	cbb695d7ef	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	certainty_are_enemies	d01314e339	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorPirateHater.__init__	14011a13ca	todo			
+ai/aiplayer/behavior/behaviorcomponents.py	BehaviorPirateHater.pirate_ships_in_sight	873261c3fe	todo			
+ai/aiplayer/behavior/diplomacysettings.py	DiplomacySettings.(constants)	478ad018da	todo			
+ai/aiplayer/behavior/diplomacysettings.py	DiplomacySettings.Evil.(constants)	d46ebe39a1	todo			
+ai/aiplayer/behavior/diplomacysettings.py	DiplomacySettings.Good.(constants)	a0a94c82c6	todo			
+ai/aiplayer/behavior/diplomacysettings.py	DiplomacySettings.Neutral.(constants)	158e36e052	todo			
+ai/aiplayer/behavior/movecallbacks.py	BehaviorMoveCallback._get_annulus	19c6d862b5	todo			
+ai/aiplayer/behavior/movecallbacks.py	BehaviorMoveCallback._arrived	7a76362ec5	todo			
+ai/aiplayer/behavior/movecallbacks.py	BehaviorMoveCallback.maintain_distance_and_attack	125a3529bb	todo			
+ai/aiplayer/behavior/profile.py	BehaviorProfile.__init__	c101620559	todo			
+ai/aiplayer/behavior/profile.py	BehaviorProfileAggressive.__init__	be5fb83ea5	todo			
+ai/aiplayer/behavior/profile.py	BehaviorProfileBalanced.__init__	e80a47ab5e	todo			
+ai/aiplayer/behavior/profile.py	BehaviorProfileCautious.__init__	d66ead484d	todo			
+ai/aiplayer/behavior/profile.py	BehaviorProfilePirateRegular.__init__	53374962b0	todo			
+ai/aiplayer/behavior/profile.py	BehaviorProfileManager.get_random_player_profile	f7bba7bf0f	todo			
+ai/aiplayer/behavior/profile.py	BehaviorProfileManager.get_random_pirate_profile	0f71b848b0	todo			
+ai/aiplayer/behavior/profile.py	BehaviorProfileManager._get_random_profile	1d7e563e34	todo			
+ai/aiplayer/behavior/profile.py	BehaviorProfileDebug.__init__	ad492daf49	todo			
+ai/aiplayer/behavior/profile.py	get_available_player_profiles	c283e1d614	todo			
+ai/aiplayer/behavior/profile.py	get_available_pirate_profiles	d2c0d3fa31	todo			
+ai/aiplayer/building/__init__.py	AbstractBuilding.(constants)	c4737e0577	todo			
+ai/aiplayer/building/__init__.py	AbstractBuilding.__init__	f6a4b27b4a	todo			
+ai/aiplayer/building/__init__.py	AbstractBuilding.__init_production_lines	750d0bf89a	todo			
+ai/aiplayer/building/__init__.py	AbstractBuilding._get_producer_building	b57db4829f	todo			
+ai/aiplayer/building/__init__.py	AbstractBuilding.load_all	a2a60a6d6b	todo			
+ai/aiplayer/building/__init__.py	AbstractBuilding._load_name	7a2e990331	todo			
+ai/aiplayer/building/__init__.py	AbstractBuilding._load_settler_level	59d9f9d2d1	todo			
+ai/aiplayer/building/__init__.py	AbstractBuilding.load	3185461b48	todo			
+ai/aiplayer/building/__init__.py	AbstractBuilding.get_expected_building_cost	7043998476	todo			
+ai/aiplayer/building/__init__.py	AbstractBuilding.get_expected_cost	39fe2057d0	todo			
+ai/aiplayer/building/__init__.py	AbstractBuilding.get_expected_production_level	b6d8d46bcf	todo			
+ai/aiplayer/building/__init__.py	AbstractBuilding.get_production_level	e19476276f	todo			
+ai/aiplayer/building/__init__.py	AbstractBuilding.have_resources	13337b7744	todo			
+ai/aiplayer/building/__init__.py	AbstractBuilding._get_buildability_intersection	0a4b8649a6	todo			
+ai/aiplayer/building/__init__.py	AbstractBuilding.iter_potential_locations	cf8a5df8df	todo			
+ai/aiplayer/building/__init__.py	AbstractBuilding.evaluator_class	2602ca03bf	todo			
+ai/aiplayer/building/__init__.py	AbstractBuilding.directly_buildable	46d81b646b	todo			
+ai/aiplayer/building/__init__.py	AbstractBuilding.coverage_building	59e170d1b2	todo			
+ai/aiplayer/building/__init__.py	AbstractBuilding.ignore_production	4ef7f85a82	todo			
+ai/aiplayer/building/__init__.py	AbstractBuilding.producer_building	0c23ee693d	todo			
+ai/aiplayer/building/__init__.py	AbstractBuilding.get_evaluators	15c2e44102	todo			
+ai/aiplayer/building/__init__.py	AbstractBuilding.build	7998e2ef8c	todo			
+ai/aiplayer/building/__init__.py	AbstractBuilding.need_to_build_more_buildings	d6be764c72	todo			
+ai/aiplayer/building/boatbuilder.py	AbstractBoatBuilder.evaluator_class	072cc61297	todo			
+ai/aiplayer/building/boatbuilder.py	AbstractBoatBuilder.producer_building	595afe31ff	todo			
+ai/aiplayer/building/boatbuilder.py	AbstractBoatBuilder.register_buildings	dd3bbdbf28	todo			
+ai/aiplayer/building/boatbuilder.py	BoatBuilderEvaluator.create	7cdf0ebbef	todo			
+ai/aiplayer/building/boatbuilder.py	BoatBuilderEvaluator.purpose	2abf46196a	todo			
+ai/aiplayer/building/brickyard.py	AbstractBrickyard.evaluator_class	7d69bc6bab	todo			
+ai/aiplayer/building/brickyard.py	AbstractBrickyard.register_buildings	0aaf0eebbb	todo			
+ai/aiplayer/building/brickyard.py	BrickyardEvaluator.create	83c4757e11	todo			
+ai/aiplayer/building/brickyard.py	BrickyardEvaluator.purpose	59656b6ddb	todo			
+ai/aiplayer/building/cannonfoundry.py	AbstractCannonFoundry.evaluator_class	e29beff32a	todo			
+ai/aiplayer/building/cannonfoundry.py	AbstractCannonFoundry.register_buildings	c4dbb60a0e	todo			
+ai/aiplayer/building/cannonfoundry.py	CannonFoundryEvaluator.create	251aa34b6a	todo			
+ai/aiplayer/building/cannonfoundry.py	CannonFoundryEvaluator.purpose	16dc76ffec	todo			
+ai/aiplayer/building/charcoalburner.py	AbstractCharcoalBurner.evaluator_class	e6a6664d59	todo			
+ai/aiplayer/building/charcoalburner.py	AbstractCharcoalBurner.register_buildings	e84a5e234c	todo			
+ai/aiplayer/building/charcoalburner.py	CharcoalBurnerEvaluator.create	538d17499b	todo			
+ai/aiplayer/building/charcoalburner.py	CharcoalBurnerEvaluator.purpose	4cb58747d6	todo			
+ai/aiplayer/building/claydeposit.py	AbstractClayDeposit.get_higher_level_building_id	14b3be8f3f	todo			
+ai/aiplayer/building/claydeposit.py	AbstractClayDeposit.register_buildings	9f0c61713d	todo			
+ai/aiplayer/building/claypit.py	AbstractClayPit.iter_potential_locations	5fd3ab8b69	todo			
+ai/aiplayer/building/claypit.py	AbstractClayPit.evaluator_class	51861fab72	todo			
+ai/aiplayer/building/claypit.py	AbstractClayPit.register_buildings	22bd044b5a	todo			
+ai/aiplayer/building/claypit.py	ClayPitEvaluator.create	adbbfd7cfb	todo			
+ai/aiplayer/building/claypit.py	ClayPitEvaluator.purpose	7c7509bc6d	todo			
+ai/aiplayer/building/distillery.py	AbstractDistillery.evaluator_class	7567096a7d	todo			
+ai/aiplayer/building/distillery.py	AbstractDistillery.register_buildings	9d840a40fb	todo			
+ai/aiplayer/building/distillery.py	DistilleryEvaluator.create	adb3d08ffa	todo			
+ai/aiplayer/building/distillery.py	DistilleryEvaluator.purpose	dad4a7a4c8	todo			
+ai/aiplayer/building/doctor.py	AbstractDoctor.iter_potential_locations	6587f8825e	todo			
+ai/aiplayer/building/doctor.py	AbstractDoctor.producer_building	595afe31ff	todo			
+ai/aiplayer/building/doctor.py	AbstractDoctor.evaluator_class	d0ae4e6052	todo			
+ai/aiplayer/building/doctor.py	AbstractDoctor.register_buildings	144b5cf845	todo			
+ai/aiplayer/building/doctor.py	DoctorEvaluator.(constants)	e2311f3d49	todo			
+ai/aiplayer/building/doctor.py	DoctorEvaluator.create	44b07d5687	todo			
+ai/aiplayer/building/doctor.py	DoctorEvaluator.purpose	67e3a86ce0	todo			
+ai/aiplayer/building/fakeresourcedeposit.py	AbstractFakeResourceDeposit.__init__	d54d632230	todo			
+ai/aiplayer/building/fakeresourcedeposit.py	AbstractFakeResourceDeposit.get_higher_level_building_id	517de19dfb	todo			
+ai/aiplayer/building/fakeresourcedeposit.py	AbstractFakeResourceDeposit.__init_production_lines	57d39bdf57	todo			
+ai/aiplayer/building/fakeresourcedeposit.py	AbstractFakeResourceDeposit._get_producer_building	655c571d3c	todo			
+ai/aiplayer/building/fakeresourcedeposit.py	AbstractFakeResourceDeposit.load	3185461b48	todo			
+ai/aiplayer/building/fakeresourcedeposit.py	AbstractFakeResourceDeposit.get_expected_cost	6cfac85767	todo			
+ai/aiplayer/building/fakeresourcedeposit.py	AbstractFakeResourceDeposit.directly_buildable	594bc6909f	todo			
+ai/aiplayer/building/fakeresourcedeposit.py	AbstractFakeResourceDeposit.ignore_production	7a7c5728ef	todo			
+ai/aiplayer/building/farm.py	FarmOptionCache.__init__	92431d4d32	todo			
+ai/aiplayer/building/farm.py	FarmOptionCache._get_raw_options	b938f1c89b	todo			
+ai/aiplayer/building/farm.py	FarmOptionCache._get_max_fields	5a9a0a90f0	todo			
+ai/aiplayer/building/farm.py	FarmOptionCache.get_positive_alignment	9f9d981234	todo			
+ai/aiplayer/building/farm.py	AbstractFarm.(constants)	426404b633	todo			
+ai/aiplayer/building/farm.py	AbstractFarm.directly_buildable	594bc6909f	todo			
+ai/aiplayer/building/farm.py	AbstractFarm.evaluator_class	3860fb2ec4	todo			
+ai/aiplayer/building/farm.py	AbstractFarm.get_expected_cost	6cfac85767	todo			
+ai/aiplayer/building/farm.py	AbstractFarm.get_purpose	835aac93f5	todo			
+ai/aiplayer/building/farm.py	AbstractFarm.get_evaluators	0ff055e422	todo			
+ai/aiplayer/building/farm.py	AbstractFarm._get_option_cache	fffe941d99	todo			
+ai/aiplayer/building/farm.py	AbstractFarm.clear_cache	33fa4cad23	todo			
+ai/aiplayer/building/farm.py	AbstractFarm.get_max_fields	83a7b1b196	todo			
+ai/aiplayer/building/farm.py	AbstractFarm.register_buildings	5de439d915	todo			
+ai/aiplayer/building/farm.py	FarmEvaluator.(constants)	ac20531b87	todo			
+ai/aiplayer/building/farm.py	FarmEvaluator.__init__	aab944c9f1	todo			
+ai/aiplayer/building/farm.py	FarmEvaluator.init_field_offsets	4221936f99	todo			
+ai/aiplayer/building/farm.py	FarmEvaluator._suitable_for_road	ad841c3f68	todo			
+ai/aiplayer/building/farm.py	FarmEvaluator.create	0038df262e	todo			
+ai/aiplayer/building/farm.py	FarmEvaluator._register_changes	74badbb8a6	todo			
+ai/aiplayer/building/farm.py	FarmEvaluator.execute	e444ddda50	todo			
+ai/aiplayer/building/farm.py	ModifiedFieldEvaluator.__init__	4c0e764c24	todo			
+ai/aiplayer/building/farm.py	ModifiedFieldEvaluator.create	d56c2c2431	todo			
+ai/aiplayer/building/farm.py	ModifiedFieldEvaluator.execute	3a25870451	todo			
+ai/aiplayer/building/field.py	AbstractField.get_expected_cost	edbf3628d4	todo			
+ai/aiplayer/building/field.py	AbstractField.get_purpose	e7afe4d23d	todo			
+ai/aiplayer/building/field.py	AbstractField.get_higher_level_resource	cbe1eef455	todo			
+ai/aiplayer/building/field.py	AbstractField.build	4c6a8ff705	todo			
+ai/aiplayer/building/field.py	AbstractField.register_buildings	be19d7de3e	todo			
+ai/aiplayer/building/firestation.py	AbstractFireStation.iter_potential_locations	9a24f27640	todo			
+ai/aiplayer/building/firestation.py	AbstractFireStation.producer_building	595afe31ff	todo			
+ai/aiplayer/building/firestation.py	AbstractFireStation.evaluator_class	0dd1b7365c	todo			
+ai/aiplayer/building/firestation.py	AbstractFireStation.register_buildings	81109c5f1f	todo			
+ai/aiplayer/building/firestation.py	FireStationEvaluator.(constants)	e2311f3d49	todo			
+ai/aiplayer/building/firestation.py	FireStationEvaluator.create	24e077bf9b	todo			
+ai/aiplayer/building/firestation.py	FireStationEvaluator.purpose	ad3904e2df	todo			
+ai/aiplayer/building/fishdeposit.py	AbstractFishDeposit.get_expected_cost	6cfac85767	todo			
+ai/aiplayer/building/fishdeposit.py	AbstractFishDeposit.directly_buildable	594bc6909f	todo			
+ai/aiplayer/building/fishdeposit.py	AbstractFishDeposit.ignore_production	7a7c5728ef	todo			
+ai/aiplayer/building/fishdeposit.py	AbstractFishDeposit.register_buildings	54e3644847	todo			
+ai/aiplayer/building/fisher.py	AbstractFisher.get_production_level	3bb43d9ae0	todo			
+ai/aiplayer/building/fisher.py	AbstractFisher.get_expected_cost	61b384c718	todo			
+ai/aiplayer/building/fisher.py	AbstractFisher.iter_potential_locations	ae494d114a	todo			
+ai/aiplayer/building/fisher.py	AbstractFisher.evaluator_class	3eba82eb2b	todo			
+ai/aiplayer/building/fisher.py	AbstractFisher.register_buildings	1bbb9fc8a5	todo			
+ai/aiplayer/building/fisher.py	FisherEvaluator.(constants)	5c19e3cec9	todo			
+ai/aiplayer/building/fisher.py	FisherEvaluator.__init__	153c305d3f	todo			
+ai/aiplayer/building/fisher.py	FisherEvaluator.get_expected_production_level	1aa380cdec	todo			
+ai/aiplayer/building/fisher.py	FisherEvaluator.create	0fa2c26765	todo			
+ai/aiplayer/building/fisher.py	FisherEvaluator.purpose	7a66db490d	todo			
+ai/aiplayer/building/fisher.py	FisherSimulator.(constants)	7ae528ce16	todo			
+ai/aiplayer/building/fisher.py	FisherSimulator.extra_productivity	263260bea7	todo			
+ai/aiplayer/building/fisher.py	FisherSimulator.simulate	0010cc45de	todo			
+ai/aiplayer/building/irondeposit.py	AbstractIronDeposit.get_higher_level_building_id	c80119a5cf	todo			
+ai/aiplayer/building/irondeposit.py	AbstractIronDeposit.register_buildings	dd125cf100	todo			
+ai/aiplayer/building/ironmine.py	AbstractIronMine.iter_potential_locations	14f36ad37e	todo			
+ai/aiplayer/building/ironmine.py	AbstractIronMine.evaluator_class	5900df1138	todo			
+ai/aiplayer/building/ironmine.py	AbstractIronMine.register_buildings	41fdf5f7a6	todo			
+ai/aiplayer/building/ironmine.py	IronMineEvaluator.create	91ecb1b197	todo			
+ai/aiplayer/building/ironmine.py	IronMineEvaluator.purpose	71c5e6bd82	todo			
+ai/aiplayer/building/lumberjack.py	AbstractLumberjack.evaluator_class	903ba4f20a	todo			
+ai/aiplayer/building/lumberjack.py	AbstractLumberjack.register_buildings	486b2b330b	todo			
+ai/aiplayer/building/lumberjack.py	LumberjackEvaluator.(constants)	8da827fc5a	todo			
+ai/aiplayer/building/lumberjack.py	LumberjackEvaluator.__init_outline	8b9692c082	todo			
+ai/aiplayer/building/lumberjack.py	LumberjackEvaluator._get_outline	dc1a14f414	todo			
+ai/aiplayer/building/lumberjack.py	LumberjackEvaluator.create	e7901a54bd	todo			
+ai/aiplayer/building/lumberjack.py	LumberjackEvaluator.purpose	674228009c	todo			
+ai/aiplayer/building/lumberjack.py	LumberjackEvaluator.execute	c1c0637412	todo			
+ai/aiplayer/building/saltponds.py	AbstractSaltPonds.evaluator_class	f707153b94	todo			
+ai/aiplayer/building/saltponds.py	AbstractSaltPonds.register_buildings	5b1720cdde	todo			
+ai/aiplayer/building/saltponds.py	SaltPondsEvaluator.create	40ca51eaa1	todo			
+ai/aiplayer/building/saltponds.py	SaltPondsEvaluator.purpose	43e7af039f	todo			
+ai/aiplayer/building/signalfire.py	AbstractSignalFire._get_buildability_intersection	4ba67ec837	todo			
+ai/aiplayer/building/signalfire.py	AbstractSignalFire.evaluator_class	338bd5608f	todo			
+ai/aiplayer/building/signalfire.py	AbstractSignalFire.producer_building	595afe31ff	todo			
+ai/aiplayer/building/signalfire.py	AbstractSignalFire.register_buildings	8322cf5aee	todo			
+ai/aiplayer/building/signalfire.py	SignalFireEvaluator.(constants)	3838ea90ca	todo			
+ai/aiplayer/building/signalfire.py	SignalFireEvaluator.create	ef3aaae20e	todo			
+ai/aiplayer/building/signalfire.py	SignalFireEvaluator.purpose	358504590d	todo			
+ai/aiplayer/building/smeltery.py	AbstractSmeltery.evaluator_class	b0e66f45a3	todo			
+ai/aiplayer/building/smeltery.py	AbstractSmeltery.register_buildings	4cf0d18eca	todo			
+ai/aiplayer/building/smeltery.py	SmelteryEvaluator.create	ea8fd4bea7	todo			
+ai/aiplayer/building/smeltery.py	SmelteryEvaluator.purpose	035c751b4b	todo			
+ai/aiplayer/building/stonedeposit.py	AbstractStoneDeposit.get_higher_level_building_id	66b1a14e49	todo			
+ai/aiplayer/building/stonedeposit.py	AbstractStoneDeposit.register_buildings	a111363335	todo			
+ai/aiplayer/building/stonemason.py	AbstractStonemason.evaluator_class	3482738176	todo			
+ai/aiplayer/building/stonemason.py	AbstractStonemason.register_buildings	216e5917d8	todo			
+ai/aiplayer/building/stonemason.py	StonemasonEvaluator.create	a4f15c5159	todo			
+ai/aiplayer/building/stonemason.py	StonemasonEvaluator.purpose	d4ccaa755c	todo			
+ai/aiplayer/building/stonepit.py	AbstractStonePit.iter_potential_locations	f212b059b7	todo			
+ai/aiplayer/building/stonepit.py	AbstractStonePit.evaluator_class	8ad7351742	todo			
+ai/aiplayer/building/stonepit.py	AbstractStonePit.register_buildings	9591937ef4	todo			
+ai/aiplayer/building/stonepit.py	StonePitEvaluator.create	244af52403	todo			
+ai/aiplayer/building/stonepit.py	StonePitEvaluator.purpose	d4ccaa755c	todo			
+ai/aiplayer/building/tobacconist.py	AbstractTobacconist.evaluator_class	aad7711bc2	todo			
+ai/aiplayer/building/tobacconist.py	AbstractTobacconist.register_buildings	e07f2ae7cc	todo			
+ai/aiplayer/building/tobacconist.py	TobacconistEvaluator.create	22a3cbda6f	todo			
+ai/aiplayer/building/tobacconist.py	TobacconistEvaluator.purpose	0849cd9123	todo			
+ai/aiplayer/building/toolmaker.py	AbstractToolmaker.evaluator_class	d7e3daef51	todo			
+ai/aiplayer/building/toolmaker.py	AbstractToolmaker.register_buildings	9903e1fe04	todo			
+ai/aiplayer/building/toolmaker.py	ToolmakerEvaluator.create	b4d8956332	todo			
+ai/aiplayer/building/toolmaker.py	ToolmakerEvaluator.purpose	59656b6ddb	todo			
+ai/aiplayer/building/tower.py	(constants)	f6423463dc	todo			
+ai/aiplayer/building/tower.py	AbstractTower._get_buildability_intersection	baf41b7bbf	todo			
+ai/aiplayer/building/tower.py	AbstractTower.evaluator_class	267fc250ff	todo			
+ai/aiplayer/building/tower.py	AbstractTower.producer_building	595afe31ff	todo			
+ai/aiplayer/building/tower.py	AbstractTower.register_buildings	f206d15813	todo			
+ai/aiplayer/building/tower.py	TowerEvaluator.(constants)	3838ea90ca	todo			
+ai/aiplayer/building/tower.py	TowerEvaluator.create	3e7cfafb5b	todo			
+ai/aiplayer/building/tower.py	TowerEvaluator.purpose	be7f6cf9f4	todo			
+ai/aiplayer/building/tree.py	AbstractTree.directly_buildable	594bc6909f	todo			
+ai/aiplayer/building/tree.py	AbstractTree.ignore_production	7a7c5728ef	todo			
+ai/aiplayer/building/tree.py	AbstractTree.register_buildings	c1d4c1ca87	todo			
+ai/aiplayer/building/villagebuilding.py	AbstractVillageBuilding.get_purpose	72c8e6b073	todo			
+ai/aiplayer/building/villagebuilding.py	AbstractVillageBuilding.in_settlement	b7c2a2f14c	todo			
+ai/aiplayer/building/villagebuilding.py	AbstractVillageBuilding._need_producer	c74361ef70	todo			
+ai/aiplayer/building/villagebuilding.py	AbstractVillageBuilding.build	3fb9ba4755	todo			
+ai/aiplayer/building/villagebuilding.py	AbstractVillageBuilding.need_to_build_more_buildings	49b758a3ac	todo			
+ai/aiplayer/building/villagebuilding.py	AbstractVillageBuilding.coverage_building	bbc5213efe	todo			
+ai/aiplayer/building/villagebuilding.py	AbstractVillageBuilding._get_producer_building	109b1a989e	todo			
+ai/aiplayer/building/villagebuilding.py	AbstractVillageBuilding.register_buildings	90cfe85480	todo			
+ai/aiplayer/building/weaver.py	AbstractWeaver.evaluator_class	68536cec28	todo			
+ai/aiplayer/building/weaver.py	AbstractWeaver.register_buildings	c7af024dc5	todo			
+ai/aiplayer/building/weaver.py	WeaverEvaluator.create	c53537fa4c	todo			
+ai/aiplayer/building/weaver.py	WeaverEvaluator.purpose	929dc7f317	todo			
+ai/aiplayer/buildingevaluator.py	BuildingEvaluator.(constants)	ff468b4ad8	todo			
+ai/aiplayer/buildingevaluator.py	BuildingEvaluator.__init__	69aac3cd50	todo			
+ai/aiplayer/buildingevaluator.py	BuildingEvaluator._weighted_distance	bacb19a86b	todo			
+ai/aiplayer/buildingevaluator.py	BuildingEvaluator._distance_to_nearest_building	486efeef6c	todo			
+ai/aiplayer/buildingevaluator.py	BuildingEvaluator._distance_to_nearest_collector	9914fc92f6	todo			
+ai/aiplayer/buildingevaluator.py	BuildingEvaluator._get_outline_coords_list	27ffafbdf2	todo			
+ai/aiplayer/buildingevaluator.py	BuildingEvaluator._get_alignment_from_outline	8112c023d3	todo			
+ai/aiplayer/buildingevaluator.py	BuildingEvaluator._get_alignment	b16bf1cf90	todo			
+ai/aiplayer/buildingevaluator.py	BuildingEvaluator.purpose	75d6a01133	todo			
+ai/aiplayer/buildingevaluator.py	BuildingEvaluator.have_resources	9b31800172	todo			
+ai/aiplayer/buildingevaluator.py	BuildingEvaluator._register_builder_position	ba175105dd	todo			
+ai/aiplayer/buildingevaluator.py	BuildingEvaluator.execute	34ebf52cfc	todo			
+ai/aiplayer/buildingevaluator.py	BuildingEvaluator.__str__	340cc2c784	todo			
+ai/aiplayer/buildingevaluator.py	BuildingEvaluator.get_best_evaluator	7de46f5636	todo			
+ai/aiplayer/combat/combatmanager.py	CombatManager.(constants)	23e2ca10a5	todo			
+ai/aiplayer/combat/combatmanager.py	CombatManager.__init__	ed6f542b5d	todo			
+ai/aiplayer/combat/combatmanager.py	CombatManager.__init	cbd899abb7	todo			
+ai/aiplayer/combat/combatmanager.py	CombatManager.close_range	7646c9dd54	todo			
+ai/aiplayer/combat/combatmanager.py	CombatManager.fallback_range	c0ba473098	todo			
+ai/aiplayer/combat/combatmanager.py	CombatManager.save	8f0173cd66	todo			
+ai/aiplayer/combat/combatmanager.py	CombatManager.set_ship_state	725cec7101	todo			
+ai/aiplayer/combat/combatmanager.py	CombatManager.get_ship_state	ad1d35903c	todo			
+ai/aiplayer/combat/combatmanager.py	CombatManager.add_new_unit	0e4daca7bb	todo			
+ai/aiplayer/combat/combatmanager.py	CombatManager.remove_unit	ca1f8fa9c1	todo			
+ai/aiplayer/combat/combatmanager.py	CombatManager.load	42e8badfa4	todo			
+ai/aiplayer/combat/combatmanager.py	CombatManager._load	86d8d3d565	todo			
+ai/aiplayer/combat/combatmanager.py	CombatManager._init_fake_tile	5fbf805faa	todo			
+ai/aiplayer/combat/combatmanager.py	CombatManager._add_fake_tile	0fcb448743	todo			
+ai/aiplayer/combat/combatmanager.py	CombatManager._add_tile	8674c8f739	todo			
+ai/aiplayer/combat/combatmanager.py	CombatManager._clear_fake_tiles	dd8b74d8c6	todo			
+ai/aiplayer/combat/combatmanager.py	CombatManager._highlight_points	e4ba7087dd	todo			
+ai/aiplayer/combat/combatmanager.py	CombatManager._highlight_circle	df957c441e	todo			
+ai/aiplayer/combat/combatmanager.py	CombatManager.display	ab85b994ce	todo			
+ai/aiplayer/combat/combatmanager.py	CombatManager.handle_mission_combat	6a43202b42	todo			
+ai/aiplayer/combat/combatmanager.py	CombatManager.handle_uncertain_combat	c1f3a842ef	todo			
+ai/aiplayer/combat/combatmanager.py	CombatManager.handle_casual_combat	e692ec179f	todo			
+ai/aiplayer/combat/combatmanager.py	CombatManager.lookout	7d381be1f9	todo			
+ai/aiplayer/combat/combatmanager.py	CombatManager.tick	92a619762c	todo			
+ai/aiplayer/combat/combatmanager.py	PirateCombatManager.(constants)	a9544da5c5	todo			
+ai/aiplayer/combat/combatmanager.py	PirateCombatManager.__init__	8a62abd528	todo			
+ai/aiplayer/combat/combatmanager.py	PirateCombatManager.__init	d5d67a09aa	todo			
+ai/aiplayer/combat/combatmanager.py	PirateCombatManager.save	bae2afccb5	todo			
+ai/aiplayer/combat/combatmanager.py	PirateCombatManager._load	a3dc1cf2d1	todo			
+ai/aiplayer/combat/combatmanager.py	PirateCombatManager.remove_unit	3be1571369	todo			
+ai/aiplayer/combat/combatmanager.py	PirateCombatManager._now	1b7e230232	todo			
+ai/aiplayer/combat/combatmanager.py	PirateCombatManager._health_share	104fee4f63	todo			
+ai/aiplayer/combat/combatmanager.py	PirateCombatManager._hostile	69846881e7	todo			
+ai/aiplayer/combat/combatmanager.py	PirateCombatManager._warships_near	c67b9838d3	todo			
+ai/aiplayer/combat/combatmanager.py	PirateCombatManager.in_peace_time	5afad84574	todo			
+ai/aiplayer/combat/combatmanager.py	PirateCombatManager.in_safe_zone	68c24547be	todo			
+ai/aiplayer/combat/combatmanager.py	PirateCombatManager.is_prey	768428a810	todo			
+ai/aiplayer/combat/combatmanager.py	PirateCombatManager._give_up	53156425fe	todo			
+ai/aiplayer/combat/combatmanager.py	PirateCombatManager.decide	2de18c300f	todo			
+ai/aiplayer/combat/combatmanager.py	PirateCombatManager._act	faf3781ade	todo			
+ai/aiplayer/combat/combatmanager.py	PirateCombatManager._flee_home	7f52536a38	todo			
+ai/aiplayer/combat/combatmanager.py	PirateCombatManager.handle_mission_combat	965306498d	todo			
+ai/aiplayer/combat/combatmanager.py	PirateCombatManager.handle_uncertain_combat	dd17a7d773	todo			
+ai/aiplayer/combat/combatmanager.py	PirateCombatManager.handle_casual_combat	d0c4e4e653	todo			
+ai/aiplayer/combat/fleet.py	Fleet.(constants)	0bc86d7b8e	todo			
+ai/aiplayer/combat/fleet.py	Fleet.__init__	53fcbe3518	todo			
+ai/aiplayer/combat/fleet.py	Fleet.__init	63778935fd	todo			
+ai/aiplayer/combat/fleet.py	Fleet.save	5e830c350a	todo			
+ai/aiplayer/combat/fleet.py	Fleet._load	b7b6a414bd	todo			
+ai/aiplayer/combat/fleet.py	Fleet.load	9a26b29daa	todo			
+ai/aiplayer/combat/fleet.py	Fleet.get_ships	48f80a30dd	todo			
+ai/aiplayer/combat/fleet.py	Fleet.destroy	fb0d626684	todo			
+ai/aiplayer/combat/fleet.py	Fleet._lost_ship	889e6cc9ca	todo			
+ai/aiplayer/combat/fleet.py	Fleet._get_ship_states_count	43e902ee5e	todo			
+ai/aiplayer/combat/fleet.py	Fleet._was_target_reached	7f789d42f4	todo			
+ai/aiplayer/combat/fleet.py	Fleet._ship_reached	ca4c2c4d41	todo			
+ai/aiplayer/combat/fleet.py	Fleet._fleet_reached	dc9f403b8a	todo			
+ai/aiplayer/combat/fleet.py	Fleet._move_ship	3650047f1c	todo			
+ai/aiplayer/combat/fleet.py	Fleet._get_circle_size	22defa963b	todo			
+ai/aiplayer/combat/fleet.py	Fleet._retry_moving_blocked_ships	c49d75799e	todo			
+ai/aiplayer/combat/fleet.py	Fleet.move	5b2cb0ae1c	todo			
+ai/aiplayer/combat/fleet.py	Fleet.size	387f010416	todo			
+ai/aiplayer/combat/fleet.py	Fleet.__str__	1d99e54a34	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager.__init__	ed6f542b5d	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager.__init	b57aacf8d2	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager.get_ships	12ad42624c	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager.remove_unit	ca1f8fa9c1	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager.save	e9e82ca402	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager._load	2d94c160cc	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager.load	42e8badfa4	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager.create_fleet	60cf13bc01	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager.destroy_fleet	7d294a65b5	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager.check_for_dead_fleets	8dd13e3ae5	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager._is_fighter	a315ecf8e6	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager._is_pirate	e7be8e29a7	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager._is_worker	cc8ce6e92b	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager._ship_type_rule	e2bceb4644	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager._not_owned_rule	47f773d86c	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager._hostile_rule	9390d87814	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager._ship_state_rule	24ede51245	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager._ship_not_in_fleet	58e8e4781e	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager._selectable_rule	22154cb2c1	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager.filter_ships	dcfe45c4b4	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager.get_lowest_hp_ship	d9c6723395	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager.get_closest_ships_for_each	6aa48055ce	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager.get_best_targets_for_each	828d51a340	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager.calculate_power_balance	acbec029ec	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager.calculate_ship_dispersion	61eafdec2c	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager.find_ships_near_group	5c2a45d7ab	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager.tick	03f225e262	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager.get_player_islands	d2bf93378d	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager.get_player_ships	0bc495312d	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager.get_warehouse_point	3255eb677d	todo			
+ai/aiplayer/combat/unitmanager.py	UnitManager.get_warehouse_area	41c339be8d	todo			
+ai/aiplayer/constants.py	BUILD_RESULT.(constants)	567751c858	unneeded		2026-11-29	names; the port uses strings
+ai/aiplayer/constants.py	GOAL_RESULT.(constants)	5ce788e2cd	unneeded		2026-11-29	names; the port uses strings
+ai/aiplayer/constants.py	BUILDING_PURPOSE.(constants)	06ffa5b7e3	unneeded		2026-11-29	names; the port uses strings
+ai/aiplayer/constants.py	BUILDING_PURPOSE.init_translation	fe9b72ecef	unneeded		2026-11-29	names; the port uses strings
+ai/aiplayer/constants.py	BUILDING_PURPOSE.get_building	a44d310557	unneeded		2026-11-29	names; the port uses strings
+ai/aiplayer/constants.py	BUILDING_PURPOSE.get_purpose	9ff2786c57	unneeded		2026-11-29	names; the port uses strings
+ai/aiplayer/goal/__init__.py	Goal.__init__	5256050ca8	unneeded		2026-11-29	base class; the goals are lists
+ai/aiplayer/goal/__init__.py	Goal.get_personality_name	b042df1a39	unneeded		2026-11-29	base class; the goals are lists
+ai/aiplayer/goal/__init__.py	Goal.priority	1ea8e9d8db	unneeded		2026-11-29	base class; the goals are lists
+ai/aiplayer/goal/__init__.py	Goal.active	abf0b9d6ae	unneeded		2026-11-29	base class; the goals are lists
+ai/aiplayer/goal/__init__.py	Goal.can_be_activated	7c685e5ad6	unneeded		2026-11-29	base class; the goals are lists
+ai/aiplayer/goal/__init__.py	Goal.execute	4da687415f	unneeded		2026-11-29	base class; the goals are lists
+ai/aiplayer/goal/__init__.py	Goal.update	44ec26969c	unneeded		2026-11-29	base class; the goals are lists
+ai/aiplayer/goal/__init__.py	Goal._translate_build_result	5760b75e97	same	ai/settlementmanager.gd:execute_goal	2026-11-29	
+ai/aiplayer/goal/__init__.py	Goal.__lt__	3597fe3c8e	same	ai/aiplayer.gd:handle_settlements	2026-11-29	the sequence is the place in the list
+ai/aiplayer/goal/__init__.py	Goal.__str__	162bc58fde	unneeded		2026-11-29	base class; the goals are lists
+ai/aiplayer/goal/boatbuilder.py	BoatBuilderGoal.get_personality_name	6293571b25	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/boatbuilder.py	BoatBuilderGoal.active	7aa8991c4b	same	ai/production.gd:add_goals	2026-11-29	
+ai/aiplayer/goal/boatbuilder.py	BoatBuilderGoal.execute	7f55ac18a3	same	ai/production.gd:add_goals	2026-11-29	
+ai/aiplayer/goal/combatship.py	(constants)	2e802072d7	same	ai/settlementmanager.gd:add_goals	2026-11-29	
+ai/aiplayer/goal/combatship.py	CombatShipGoal.get_personality_name	f2dd2a4fa7	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/combatship.py	CombatShipGoal.priority	1b18490d51	same	ai/settlementmanager.gd:add_goals	2026-11-29	
+ai/aiplayer/goal/combatship.py	CombatShipGoal._has_cannons	58b32ce1a5	same	ai/settlementmanager.gd:add_goals	2026-11-29	
+ai/aiplayer/goal/combatship.py	CombatShipGoal.active	9577dd583a	same	ai/settlementmanager.gd:add_goals	2026-11-29	
+ai/aiplayer/goal/combatship.py	CombatShipGoal.execute	2f664ffb17	same	ai/settlementmanager.gd:add_goals	2026-11-29	
+ai/aiplayer/goal/depositcoverage.py	DepositCoverageGoal.(constants)	20529cd8d8	same	ai/production.gd:_free_deposits,ai/production.gd:DEPOSIT_KINDS	2026-11-29	but see landmanager.refresh_resource_deposits
+ai/aiplayer/goal/depositcoverage.py	DepositCoverageGoal._have_reachable_deposit	9c08d6b10e	same	ai/production.gd:_free_deposits,ai/production.gd:DEPOSIT_KINDS	2026-11-29	but see landmanager.refresh_resource_deposits
+ai/aiplayer/goal/depositcoverage.py	DepositCoverageGoal.active	355d91d7b8	same	ai/production.gd:_free_deposits,ai/production.gd:DEPOSIT_KINDS	2026-11-29	but see landmanager.refresh_resource_deposits
+ai/aiplayer/goal/depositcoverage.py	DepositCoverageGoal._improve_deposit_coverage	dc1c45404e	missing	ai/production.gd:_improve_deposit_coverage	2026-11-29	tiles off the island count as aligned in the port; the fork skips them
+ai/aiplayer/goal/depositcoverage.py	DepositCoverageGoal.execute	abedd48eff	same	ai/production.gd:_free_deposits,ai/production.gd:DEPOSIT_KINDS	2026-11-29	but see landmanager.refresh_resource_deposits
+ai/aiplayer/goal/depositcoverage.py	ClayDepositCoverageGoal.(constants)	d3ab9c9a25	same	ai/production.gd:_free_deposits,ai/production.gd:DEPOSIT_KINDS	2026-11-29	but see landmanager.refresh_resource_deposits
+ai/aiplayer/goal/depositcoverage.py	ClayDepositCoverageGoal.get_personality_name	e83487281a	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/depositcoverage.py	StoneDepositCoverageGoal.(constants)	fbc617b797	same	ai/production.gd:_free_deposits,ai/production.gd:DEPOSIT_KINDS	2026-11-29	but see landmanager.refresh_resource_deposits
+ai/aiplayer/goal/depositcoverage.py	StoneDepositCoverageGoal.get_personality_name	06959f6bee	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/depositcoverage.py	MountainCoverageGoal.(constants)	10c968f714	same	ai/production.gd:_free_deposits,ai/production.gd:DEPOSIT_KINDS	2026-11-29	but see landmanager.refresh_resource_deposits
+ai/aiplayer/goal/depositcoverage.py	MountainCoverageGoal.get_personality_name	69477fe6bc	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/doctor.py	DoctorGoal.get_personality_name	32f6eb9bce	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/doctor.py	DoctorGoal.can_be_activated	0505b6d901	same	ai/settlementmanager.gd:_service_locations	2026-11-29	
+ai/aiplayer/goal/doctor.py	DoctorGoal.active	a159d74a96	same	ai/settlementmanager.gd:_service_locations	2026-11-29	
+ai/aiplayer/goal/doctor.py	DoctorGoal.update	3e649dc2bf	same	ai/settlementmanager.gd:_service_locations	2026-11-29	
+ai/aiplayer/goal/doctor.py	DoctorGoal.execute	4e9c8e3805	same	ai/settlementmanager.gd:_service_locations	2026-11-29	
+ai/aiplayer/goal/donothing.py	DoNothingGoal.get_personality_name	4ecaafa268	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/donothing.py	DoNothingGoal.priority	2a267f2505	same	ai/aiplayer.gd:DO_NOTHING_LIKELIHOOD	2026-11-29	
+ai/aiplayer/goal/donothing.py	DoNothingGoal.active	a159d74a96	same	ai/aiplayer.gd:DO_NOTHING_LIKELIHOOD	2026-11-29	
+ai/aiplayer/goal/donothing.py	DoNothingGoal.update	1dcca3cc83	same	ai/aiplayer.gd:DO_NOTHING_LIKELIHOOD	2026-11-29	
+ai/aiplayer/goal/donothing.py	DoNothingGoal.execute	555e2680d3	same	ai/aiplayer.gd:DO_NOTHING_LIKELIHOOD	2026-11-29	
+ai/aiplayer/goal/enlargecollectorarea.py	EnlargeCollectorAreaGoal.(constants)	24efa00668	todo			
+ai/aiplayer/goal/enlargecollectorarea.py	EnlargeCollectorAreaGoal._init_radius_offsets	8fbbb3b8ce	todo			
+ai/aiplayer/goal/enlargecollectorarea.py	EnlargeCollectorAreaGoal.get_personality_name	1819f5794c	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/enlargecollectorarea.py	EnlargeCollectorAreaGoal.active	a159d74a96	same	ai/production.gd:enlarge_active	2026-11-29	
+ai/aiplayer/goal/enlargecollectorarea.py	EnlargeCollectorAreaGoal.update	c060075b67	same	ai/production.gd:enlarge_active	2026-11-29	
+ai/aiplayer/goal/enlargecollectorarea.py	EnlargeCollectorAreaGoal._enlarge_collector_area	055d452441	same	ai/production.gd:enlarge_collector_area	2026-11-29	
+ai/aiplayer/goal/enlargecollectorarea.py	EnlargeCollectorAreaGoal.execute	02ead8dc47	same	ai/production.gd:enlarge_collector_area	2026-11-29	
+ai/aiplayer/goal/feederchaingoal.py	FeederChainGoal.__init__	a7764e8ba8	same	ai/production.gd:_feeder_goal_update,ai/production.gd:_feeder_goal_execute	2026-11-29	
+ai/aiplayer/goal/feederchaingoal.py	FeederChainGoal.priority	5e82a97201	same	ai/production.gd:_feeder_goal_update,ai/production.gd:_feeder_goal_execute	2026-11-29	
+ai/aiplayer/goal/feederchaingoal.py	FeederChainGoal.execute	494c1277ce	same	ai/production.gd:_feeder_goal_update,ai/production.gd:_feeder_goal_execute	2026-11-29	
+ai/aiplayer/goal/feederchaingoal.py	FeederChainGoal._update_needed_amount	125075788c	same	ai/production.gd:_feeder_goal_update,ai/production.gd:_feeder_goal_execute	2026-11-29	
+ai/aiplayer/goal/feederchaingoal.py	FeederChainGoal.update	3014a5c671	same	ai/production.gd:_feeder_goal_update,ai/production.gd:_feeder_goal_execute	2026-11-29	
+ai/aiplayer/goal/feederchaingoal.py	FeederFoodGoal.__init__	576ab542c7	same	ai/production.gd:_feeder_goal_update,ai/production.gd:_feeder_goal_execute	2026-11-29	
+ai/aiplayer/goal/feederchaingoal.py	FeederFoodGoal.get_personality_name	bb0bfb7429	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/feederchaingoal.py	FeederTextileGoal.__init__	ff7f153704	same	ai/production.gd:_feeder_goal_update,ai/production.gd:_feeder_goal_execute	2026-11-29	
+ai/aiplayer/goal/feederchaingoal.py	FeederTextileGoal.get_personality_name	c3a73bb630	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/feederchaingoal.py	FeederLiquorGoal.__init__	30eb81f975	same	ai/production.gd:_feeder_goal_update,ai/production.gd:_feeder_goal_execute	2026-11-29	
+ai/aiplayer/goal/feederchaingoal.py	FeederLiquorGoal.get_personality_name	52ce5e5c30	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/feederchaingoal.py	FeederLiquorGoal.can_be_activated	0505b6d901	same	ai/production.gd:_feeder_goal_update,ai/production.gd:_feeder_goal_execute	2026-11-29	
+ai/aiplayer/goal/feederchaingoal.py	FeederTobaccoProductsGoal.__init__	543b661884	same	ai/production.gd:_feeder_goal_update,ai/production.gd:_feeder_goal_execute	2026-11-29	
+ai/aiplayer/goal/feederchaingoal.py	FeederTobaccoProductsGoal.get_personality_name	22635fe605	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/feederchaingoal.py	FeederTobaccoProductsGoal.can_be_activated	0505b6d901	same	ai/production.gd:_feeder_goal_update,ai/production.gd:_feeder_goal_execute	2026-11-29	
+ai/aiplayer/goal/feederchaingoal.py	FeederMedicalProductsGoal.__init__	cf31059174	unneeded		2026-11-29	never active
+ai/aiplayer/goal/feederchaingoal.py	FeederMedicalProductsGoal.get_personality_name	542aff418d	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/feederchaingoal.py	FeederMedicalProductsGoal.can_be_activated	0505b6d901	unneeded		2026-11-29	never active
+ai/aiplayer/goal/feederchaingoal.py	FeederSaltGoal.__init__	99283de05b	same	ai/production.gd:_feeder_goal_update,ai/production.gd:_feeder_goal_execute	2026-11-29	
+ai/aiplayer/goal/feederchaingoal.py	FeederSaltGoal.get_personality_name	1014f81c59	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/firestation.py	FireStationGoal.get_personality_name	3b71743615	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/firestation.py	FireStationGoal.can_be_activated	0505b6d901	same	ai/settlementmanager.gd:_service_locations	2026-11-29	
+ai/aiplayer/goal/firestation.py	FireStationGoal.active	a159d74a96	same	ai/settlementmanager.gd:_service_locations	2026-11-29	
+ai/aiplayer/goal/firestation.py	FireStationGoal.update	bd9b32bef9	same	ai/settlementmanager.gd:_service_locations	2026-11-29	
+ai/aiplayer/goal/firestation.py	FireStationGoal.execute	a736c6c804	same	ai/settlementmanager.gd:_service_locations	2026-11-29	
+ai/aiplayer/goal/foundfeederisland.py	FoundFeederIslandGoal.get_personality_name	c0f164551e	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/foundfeederisland.py	FoundFeederIslandGoal._need_feeder_island	bdd8eb98c0	same	ai/settlementmanager.gd:_need_feeder_island	2026-11-29	
+ai/aiplayer/goal/foundfeederisland.py	FoundFeederIslandGoal._have_feeder_island	537b91dc9f	same	ai/settlementmanager.gd:_need_feeder_island	2026-11-29	
+ai/aiplayer/goal/foundfeederisland.py	FoundFeederIslandGoal.active	5dddcdeab9	same	ai/settlementmanager.gd:_need_feeder_island	2026-11-29	
+ai/aiplayer/goal/foundfeederisland.py	FoundFeederIslandGoal.execute	04b2543d05	same	ai/settlementmanager.gd:_need_feeder_island	2026-11-29	
+ai/aiplayer/goal/improvecollectorcoverage.py	ImproveCollectorCoverageGoal.get_personality_name	e7ddb33e48	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/improvecollectorcoverage.py	ImproveCollectorCoverageGoal.active	a159d74a96	same	ai/production.gd:add_goals	2026-11-29	
+ai/aiplayer/goal/improvecollectorcoverage.py	ImproveCollectorCoverageGoal._get_problematic_collector_coverage_buildings	7b27f128a1	same	ai/production.gd:problematic_buildings	2026-11-29	
+ai/aiplayer/goal/improvecollectorcoverage.py	ImproveCollectorCoverageGoal.update	7f3a742a28	same	ai/production.gd:add_goals	2026-11-29	
+ai/aiplayer/goal/improvecollectorcoverage.py	ImproveCollectorCoverageGoal._build_extra_road_connection	0556243dea	missing	ai/production.gd:improve_collector_coverage	2026-11-29	a mine: the fork takes its loading area, the port its whole rectangle
+ai/aiplayer/goal/improvecollectorcoverage.py	ImproveCollectorCoverageGoal._build_extra_road	a3225e917f	same	ai/production.gd:improve_collector_coverage	2026-11-29	
+ai/aiplayer/goal/improvecollectorcoverage.py	ImproveCollectorCoverageGoal._build_extra_storage	3c0544f8ce	missing	ai/production.gd:improve_collector_coverage	2026-11-29	a mine: the fork takes its loading area, the port its whole rectangle
+ai/aiplayer/goal/improvecollectorcoverage.py	ImproveCollectorCoverageGoal.execute	8cc01c95fa	same	ai/production.gd:improve_collector_coverage	2026-11-29	
+ai/aiplayer/goal/productionchaingoal.py	ProductionChainGoal.__init__	9bdb43af69	same	ai/production.gd:_chain_goal_update,ai/production.gd:add_goals,ai/production.gd:execute	2026-11-29	
+ai/aiplayer/goal/productionchaingoal.py	ProductionChainGoal.active	a159d74a96	same	ai/production.gd:_chain_goal_update,ai/production.gd:add_goals,ai/production.gd:execute	2026-11-29	
+ai/aiplayer/goal/productionchaingoal.py	ProductionChainGoal.execute	fdf6eb2bc1	same	ai/production.gd:_chain_goal_update,ai/production.gd:add_goals,ai/production.gd:execute	2026-11-29	
+ai/aiplayer/goal/productionchaingoal.py	ProductionChainGoal._update_needed_amount	f486159043	same	ai/production.gd:_chain_goal_update,ai/production.gd:add_goals,ai/production.gd:execute	2026-11-29	
+ai/aiplayer/goal/productionchaingoal.py	ProductionChainGoal.update	c59cc1ed68	same	ai/production.gd:_chain_goal_update,ai/production.gd:add_goals,ai/production.gd:execute	2026-11-29	
+ai/aiplayer/goal/productionchaingoal.py	FaithGoal.__init__	f2fb447e8f	same	ai/settlementmanager.gd:add_goals	2026-11-29	through village_building_missing
+ai/aiplayer/goal/productionchaingoal.py	FaithGoal.get_personality_name	f8a9e1c631	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/productionchaingoal.py	TextileGoal.__init__	ff7f153704	same	ai/production.gd:_chain_goal_update,ai/production.gd:add_goals,ai/production.gd:execute	2026-11-29	
+ai/aiplayer/goal/productionchaingoal.py	TextileGoal.get_personality_name	c3a73bb630	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/productionchaingoal.py	BricksGoal.__init__	892730b43b	same	ai/production.gd:_chain_goal_update,ai/production.gd:add_goals,ai/production.gd:execute	2026-11-29	
+ai/aiplayer/goal/productionchaingoal.py	BricksGoal.get_personality_name	c66d6ccdcf	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/productionchaingoal.py	EducationGoal.__init__	27c948e93d	same	ai/settlementmanager.gd:add_goals	2026-11-29	through village_building_missing
+ai/aiplayer/goal/productionchaingoal.py	EducationGoal.get_personality_name	d56c754ee4	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/productionchaingoal.py	EducationGoal.can_be_activated	0505b6d901	same	ai/settlementmanager.gd:add_goals	2026-11-29	through village_building_missing
+ai/aiplayer/goal/productionchaingoal.py	GetTogetherGoal.__init__	15b9dd978f	same	ai/production.gd:_chain_goal_update,ai/production.gd:add_goals,ai/production.gd:execute	2026-11-29	
+ai/aiplayer/goal/productionchaingoal.py	GetTogetherGoal.get_personality_name	04056b7cf6	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/productionchaingoal.py	GetTogetherGoal.can_be_activated	0505b6d901	same	ai/production.gd:_chain_goal_update,ai/production.gd:add_goals,ai/production.gd:execute	2026-11-29	
+ai/aiplayer/goal/productionchaingoal.py	ToolsGoal.__init__	7c06d8d93c	same	ai/production.gd:_chain_goal_update,ai/production.gd:add_goals,ai/production.gd:execute	2026-11-29	
+ai/aiplayer/goal/productionchaingoal.py	ToolsGoal.get_personality_name	1a33b35e33	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/productionchaingoal.py	ToolsGoal.can_be_activated	4925df1dc4	same	ai/production.gd:_chain_goal_update,ai/production.gd:add_goals,ai/production.gd:execute	2026-11-29	
+ai/aiplayer/goal/productionchaingoal.py	CannonGoal.__init__	d6bc7ff5f6	same	ai/production.gd:_chain_goal_update,ai/production.gd:add_goals,ai/production.gd:execute	2026-11-29	
+ai/aiplayer/goal/productionchaingoal.py	CannonGoal.get_personality_name	11cd0932d9	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/productionchaingoal.py	CannonGoal.priority	1b18490d51	same	ai/production.gd:_chain_goal_update,ai/production.gd:add_goals,ai/production.gd:execute	2026-11-29	
+ai/aiplayer/goal/productionchaingoal.py	CannonGoal.can_be_activated	abc09ffaa6	same	ai/production.gd:_chain_goal_update,ai/production.gd:add_goals,ai/production.gd:execute	2026-11-29	
+ai/aiplayer/goal/productionchaingoal.py	BoardsGoal.__init__	1269995201	same	ai/production.gd:_chain_goal_update,ai/production.gd:add_goals,ai/production.gd:execute	2026-11-29	
+ai/aiplayer/goal/productionchaingoal.py	BoardsGoal.get_personality_name	c730738809	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/productionchaingoal.py	FoodGoal.__init__	576ab542c7	same	ai/production.gd:_chain_goal_update,ai/production.gd:add_goals,ai/production.gd:execute	2026-11-29	
+ai/aiplayer/goal/productionchaingoal.py	FoodGoal.get_personality_name	bb0bfb7429	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/productionchaingoal.py	CommunityGoal.__init__	e8754f0a8e	same	ai/settlementmanager.gd:add_goals	2026-11-29	through village_building_missing
+ai/aiplayer/goal/productionchaingoal.py	CommunityGoal.get_personality_name	2b4ff66ae7	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/productionchaingoal.py	TobaccoProductsGoal.__init__	543b661884	same	ai/production.gd:_chain_goal_update,ai/production.gd:add_goals,ai/production.gd:execute	2026-11-29	
+ai/aiplayer/goal/productionchaingoal.py	TobaccoProductsGoal.get_personality_name	ce87537581	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/productionchaingoal.py	MedicalHerbsProductsGoal.__init__	e17e20225f	unneeded		2026-11-29	never active
+ai/aiplayer/goal/productionchaingoal.py	MedicalHerbsProductsGoal.get_personality_name	d8a3500a95	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/productionchaingoal.py	SaltGoal.__init__	99283de05b	same	ai/production.gd:_chain_goal_update,ai/production.gd:add_goals,ai/production.gd:execute	2026-11-29	
+ai/aiplayer/goal/productionchaingoal.py	SaltGoal.get_personality_name	52e1beee26	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/settlementgoal.py	SettlementGoal.__init__	53aa8aa66a	unneeded		2026-11-29	log or debug text only
+ai/aiplayer/goal/settlementgoal.py	SettlementGoal.can_be_activated	722a004f61	same	ai/settlementmanager.gd:add_goals,ai/production.gd:add_goals	2026-11-29	
+ai/aiplayer/goal/settlementgoal.py	SettlementGoal.__str__	593de71697	unneeded		2026-11-29	log or debug text only
+ai/aiplayer/goal/settlementgoal.py	SettlementGoal._log_generic_build_result	edaeb537a4	unneeded		2026-11-29	log or debug text only
+ai/aiplayer/goal/signalfire.py	SignalFireGoal.get_personality_name	a5951b4d0b	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/signalfire.py	SignalFireGoal.active	ab88e49fcf	same	ai/production.gd:add_goals	2026-11-29	
+ai/aiplayer/goal/signalfire.py	SignalFireGoal.execute	24cbbfc32a	same	ai/production.gd:add_goals	2026-11-29	
+ai/aiplayer/goal/storagespace.py	StorageSpaceGoal.get_personality_name	cfc38c46c5	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/storagespace.py	StorageSpaceGoal._need_more_storage	d243066530	same	ai/production.gd:_storage_space_update	2026-11-29	
+ai/aiplayer/goal/storagespace.py	StorageSpaceGoal.update	e8206d62b3	same	ai/production.gd:_storage_space_update	2026-11-29	
+ai/aiplayer/goal/storagespace.py	StorageSpaceGoal.execute	4279c56473	same	ai/production.gd:_storage_space_update	2026-11-29	
+ai/aiplayer/goal/tent.py	TentGoal.get_personality_name	a5712ad480	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/tent.py	TentGoal.active	33bc6d96fb	same	ai/settlementmanager.gd:add_goals	2026-11-29	
+ai/aiplayer/goal/tent.py	TentGoal.execute	274e4ed563	same	ai/settlementmanager.gd:add_goals	2026-11-29	
+ai/aiplayer/goal/tower.py	CoastalTowerGoal.get_personality_name	dff068a92f	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/tower.py	CoastalTowerGoal.priority	1b18490d51	same	ai/production.gd:wants_tower	2026-11-29	
+ai/aiplayer/goal/tower.py	CoastalTowerGoal.wants_tower	55178ce8e2	same	ai/production.gd:wants_tower	2026-11-29	
+ai/aiplayer/goal/tower.py	CoastalTowerGoal.missing_materials	9ea833b71f	same	ai/production.gd:wants_tower	2026-11-29	
+ai/aiplayer/goal/tower.py	CoastalTowerGoal.active	9a096479b1	same	ai/production.gd:wants_tower	2026-11-29	
+ai/aiplayer/goal/tower.py	CoastalTowerGoal.execute	b9f2257cc1	same	ai/production.gd:wants_tower	2026-11-29	
+ai/aiplayer/goal/tradingship.py	TradingShipGoal.get_personality_name	8450ca5049	unneeded		2026-11-29	names a personality class; the port has the values in the goal lists
+ai/aiplayer/goal/tradingship.py	TradingShipGoal.active	20649b9245	same	ai/settlementmanager.gd:add_goals	2026-11-29	
+ai/aiplayer/goal/tradingship.py	TradingShipGoal.execute	251a2ea354	same	ai/settlementmanager.gd:add_goals	2026-11-29	
+ai/aiplayer/internationaltrademanager.py	InternationalTradeManager.__init__	15b9f2c25c	unneeded		2026-11-29	part of aiplayer.gd
+ai/aiplayer/internationaltrademanager.py	InternationalTradeManager._trade_mission_exists	d1c50e5951	same	ai/aiplayer.gd:_international_mission_exists	2026-11-29	
+ai/aiplayer/internationaltrademanager.py	InternationalTradeManager._add_route	c956d7c194	different	ai/aiplayer.gd:international_trade_tick	2026-11-29	no routes to enemies (user, 2026-11-29)
+ai/aiplayer/internationaltrademanager.py	InternationalTradeManager.tick	93df72154f	same	ai/aiplayer.gd:international_trade_tick	2026-11-29	
+ai/aiplayer/landmanager.py	LandManager.purpose.(constants)	aae6101dcd	unneeded		2026-11-29	the database values and debug drawing
+ai/aiplayer/landmanager.py	LandManager.__init__	14acf58c1b	same	ai/landmanager.gd:_init	2026-11-29	
+ai/aiplayer/landmanager.py	LandManager.__init	f11c041c7f	same	ai/landmanager.gd:_init	2026-11-29	
+ai/aiplayer/landmanager.py	LandManager.save	a0ede3e746	different	ai/landmanager.gd:save_state	2026-11-29	saved as JSON, not in the SQLite tables
+ai/aiplayer/landmanager.py	LandManager.load	73c18dd832	different	ai/landmanager.gd:from_state	2026-11-29	saved as JSON, not in the SQLite tables
+ai/aiplayer/landmanager.py	LandManager._load	6a226b2bab	different	ai/landmanager.gd:from_state	2026-11-29	saved as JSON, not in the SQLite tables
+ai/aiplayer/landmanager.py	LandManager._get_coastline	114deca45b	different	ai/landmanager.gd:coast_cells	2026-11-29	made again when buildings change; the fork keeps the first list. Looks harmless, to be proven
+ai/aiplayer/landmanager.py	LandManager.refresh_resource_deposits	1d660ae4e0	missing	ai/production.gd:have_deposit	2026-11-29	an empty deposit still counts in have_deposit and _free_deposits (the fork leaves out those with nothing in them)
+ai/aiplayer/landmanager.py	LandManager._divide_island	6cb14b8cc3	same	ai/landmanager.gd:_divide_island	2026-11-29	
+ai/aiplayer/landmanager.py	LandManager.coords_usable	28020805c8	same	ai/landmanager.gd:coords_usable	2026-11-29	
+ai/aiplayer/landmanager.py	LandManager.legal_for_production	8aaba9f7bb	same	ai/landmanager.gd:legal_for_production	2026-11-29	
+ai/aiplayer/landmanager.py	LandManager._get_usability_map	b25a025a8b	same	ai/landmanager.gd:_divide	2026-11-29	
+ai/aiplayer/landmanager.py	LandManager._divide	e42d67d3cd	same	ai/landmanager.gd:_divide	2026-11-29	
+ai/aiplayer/landmanager.py	LandManager._prepare_feeder_island	bfaa06f881	same	ai/landmanager.gd:_prepare_feeder_island	2026-11-29	
+ai/aiplayer/landmanager.py	LandManager.add_to_production	9a77218ea5	same	ai/landmanager.gd:add_to_production	2026-11-29	
+ai/aiplayer/landmanager.py	LandManager.handle_lost_area	f51b32bfc2	same	ai/landmanager.gd:handle_lost_area	2026-11-29	
+ai/aiplayer/landmanager.py	LandManager.display	eaea52fda6	unneeded		2026-11-29	the database values and debug drawing
+ai/aiplayer/landmanager.py	LandManager.__str__	5766875471	unneeded		2026-11-29	the database values and debug drawing
+ai/aiplayer/mission/__init__.py	Mission.__init__	6b47396f3d	todo			
+ai/aiplayer/mission/__init__.py	Mission.__init	9912e36345	todo			
+ai/aiplayer/mission/__init__.py	Mission.report_success	b96036385e	todo			
+ai/aiplayer/mission/__init__.py	Mission.report_failure	3687989291	todo			
+ai/aiplayer/mission/__init__.py	Mission.save	91d19e559d	todo			
+ai/aiplayer/mission/__init__.py	Mission.load	b9c307c758	todo			
+ai/aiplayer/mission/__init__.py	Mission.cancel	f1a96fabf0	todo			
+ai/aiplayer/mission/__init__.py	Mission.__str__	662fb14cec	todo			
+ai/aiplayer/mission/__init__.py	Mission.end	cc23336e51	todo			
+ai/aiplayer/mission/__init__.py	ShipMission.__init__	17b2780bec	todo			
+ai/aiplayer/mission/__init__.py	ShipMission.__init	b1f90ca5b7	todo			
+ai/aiplayer/mission/__init__.py	ShipMission.load	54044f4f7a	todo			
+ai/aiplayer/mission/__init__.py	ShipMission.report_success	f3305e8a3c	todo			
+ai/aiplayer/mission/__init__.py	ShipMission.report_failure	194da97651	todo			
+ai/aiplayer/mission/__init__.py	ShipMission.cancel	ccaf4a57a6	todo			
+ai/aiplayer/mission/__init__.py	ShipMission.move_resource	e0ec68f3f6	todo			
+ai/aiplayer/mission/__init__.py	ShipMission._unload_all_resources	718514f1f0	todo			
+ai/aiplayer/mission/__init__.py	ShipMission._move_to_warehouse_area	70f19429b8	todo			
+ai/aiplayer/mission/__init__.py	ShipMission.__str__	7f76d825b1	todo			
+ai/aiplayer/mission/domestictrade.py	DomesticTrade.(constants)	db2db128e9	todo			
+ai/aiplayer/mission/domestictrade.py	DomesticTrade.__init__	d6027c0234	todo			
+ai/aiplayer/mission/domestictrade.py	DomesticTrade.save	b68d658a5c	todo			
+ai/aiplayer/mission/domestictrade.py	DomesticTrade.load	5a651880d8	todo			
+ai/aiplayer/mission/domestictrade.py	DomesticTrade._load	2f1f965b06	todo			
+ai/aiplayer/mission/domestictrade.py	DomesticTrade.start	669a77b8f5	todo			
+ai/aiplayer/mission/domestictrade.py	DomesticTrade._move_to_source_warehouse_area	7c118599d5	todo			
+ai/aiplayer/mission/domestictrade.py	DomesticTrade._reached_source_warehouse_area	ab7526e6d7	todo			
+ai/aiplayer/mission/domestictrade.py	DomesticTrade._move_to_destination_warehouse_area	262983f1f6	todo			
+ai/aiplayer/mission/domestictrade.py	DomesticTrade._reached_destination_warehouse_area	de8bab796f	todo			
+ai/aiplayer/mission/foundsettlement.py	FoundSettlement.(constants)	46885839fd	todo			
+ai/aiplayer/mission/foundsettlement.py	FoundSettlement.__init__	6ab6f21406	todo			
+ai/aiplayer/mission/foundsettlement.py	FoundSettlement.save	0852ad33f3	todo			
+ai/aiplayer/mission/foundsettlement.py	FoundSettlement.load	5a651880d8	todo			
+ai/aiplayer/mission/foundsettlement.py	FoundSettlement._load	da59f22509	todo			
+ai/aiplayer/mission/foundsettlement.py	FoundSettlement.start	c60d29f577	todo			
+ai/aiplayer/mission/foundsettlement.py	FoundSettlement._move_to_destination_area	d871e0aa57	todo			
+ai/aiplayer/mission/foundsettlement.py	FoundSettlement._reached_destination_area	31b9782172	todo			
+ai/aiplayer/mission/foundsettlement.py	FoundSettlement.find_warehouse_location	1fc2741f7c	todo			
+ai/aiplayer/mission/foundsettlement.py	FoundSettlement.create	855b56f39d	todo			
+ai/aiplayer/mission/internationaltrade.py	InternationalTrade.(constants)	565386e84e	todo			
+ai/aiplayer/mission/internationaltrade.py	InternationalTrade.__init__	c470c2af4a	todo			
+ai/aiplayer/mission/internationaltrade.py	InternationalTrade.save	4519d5fb6d	todo			
+ai/aiplayer/mission/internationaltrade.py	InternationalTrade.load	5a651880d8	todo			
+ai/aiplayer/mission/internationaltrade.py	InternationalTrade._load	361331aaf2	todo			
+ai/aiplayer/mission/internationaltrade.py	InternationalTrade.start	5ffb3c2e33	todo			
+ai/aiplayer/mission/internationaltrade.py	InternationalTrade._move_to_my_settlement	aba0d7e636	todo			
+ai/aiplayer/mission/internationaltrade.py	InternationalTrade._get_max_sellable_amount	dfea05e027	todo			
+ai/aiplayer/mission/internationaltrade.py	InternationalTrade._reached_my_settlement	60495c1222	todo			
+ai/aiplayer/mission/internationaltrade.py	InternationalTrade._move_to_other_settlement	458b5ff58c	todo			
+ai/aiplayer/mission/internationaltrade.py	InternationalTrade._get_max_buyable_amount	7aa186da88	todo			
+ai/aiplayer/mission/internationaltrade.py	InternationalTrade._reached_other_settlement	53cc27dbea	todo			
+ai/aiplayer/mission/internationaltrade.py	InternationalTrade._return_to_my_settlement	66b180cfcf	todo			
+ai/aiplayer/mission/internationaltrade.py	InternationalTrade._returned_to_my_settlement	0ab6405b83	todo			
+ai/aiplayer/mission/preparefoundationship.py	PrepareFoundationShip.(constants)	46885839fd	todo			
+ai/aiplayer/mission/preparefoundationship.py	PrepareFoundationShip.__init__	57a6ca6035	todo			
+ai/aiplayer/mission/preparefoundationship.py	PrepareFoundationShip.save	c3760e566f	todo			
+ai/aiplayer/mission/preparefoundationship.py	PrepareFoundationShip.load	5a651880d8	todo			
+ai/aiplayer/mission/preparefoundationship.py	PrepareFoundationShip._load	d64c921804	todo			
+ai/aiplayer/mission/preparefoundationship.py	PrepareFoundationShip.start	c60d29f577	todo			
+ai/aiplayer/mission/preparefoundationship.py	PrepareFoundationShip._move_to_destination_area	95239b91a5	todo			
+ai/aiplayer/mission/preparefoundationship.py	PrepareFoundationShip._load_foundation_resources	1532cd535f	todo			
+ai/aiplayer/mission/preparefoundationship.py	PrepareFoundationShip._reached_destination_area	489b069293	todo			
+ai/aiplayer/mission/preparefoundationship.py	PrepareFoundationShip.cancel	ccaf4a57a6	todo			
+ai/aiplayer/mission/specialdomestictrade.py	SpecialDomesticTrade.(constants)	c8fa2f3ab9	todo			
+ai/aiplayer/mission/specialdomestictrade.py	SpecialDomesticTrade.__init__	d6027c0234	todo			
+ai/aiplayer/mission/specialdomestictrade.py	SpecialDomesticTrade.save	bf26660389	todo			
+ai/aiplayer/mission/specialdomestictrade.py	SpecialDomesticTrade.load	5a651880d8	todo			
+ai/aiplayer/mission/specialdomestictrade.py	SpecialDomesticTrade._load	36774bf729	todo			
+ai/aiplayer/mission/specialdomestictrade.py	SpecialDomesticTrade.start	f1a62bb5bb	todo			
+ai/aiplayer/mission/specialdomestictrade.py	SpecialDomesticTrade._move_to_source_settlement	cd11411fab	todo			
+ai/aiplayer/mission/specialdomestictrade.py	SpecialDomesticTrade._load_resources	a3522cebfa	todo			
+ai/aiplayer/mission/specialdomestictrade.py	SpecialDomesticTrade._reached_source_settlement	8a02c26a43	todo			
+ai/aiplayer/mission/specialdomestictrade.py	SpecialDomesticTrade._move_to_destination_settlement	66eddc8978	todo			
+ai/aiplayer/mission/specialdomestictrade.py	SpecialDomesticTrade._reached_destination_settlement	a8283af05a	todo			
+ai/aiplayer/navyplanner.py	NavyPlanner.(constants)	85e9491e2b	same	ai/navyplanner.gd:TICK_SECONDS,ai/navyplanner.gd:HOME_GUARD,ai/navyplanner.gd:SIGHT,ai/navyplanner.gd:ATTACK_SIGHT,ai/navyplanner.gd:DANGER_CELL	2026-11-29	
+ai/aiplayer/navyplanner.py	NavyPlanner.__init__	3c5864582a	same	ai/navyplanner.gd:_init	2026-11-29	
+ai/aiplayer/navyplanner.py	NavyPlanner.end	ec9749875a	unneeded		2026-11-29	the simulation is freed as a whole
+ai/aiplayer/navyplanner.py	NavyPlanner.alarmed	b6475bdf52	same	ai/navyplanner.gd:alarmed	2026-11-29	
+ai/aiplayer/navyplanner.py	NavyPlanner.at_war	6223b259ba	same	ai/navyplanner.gd:at_war	2026-11-29	
+ai/aiplayer/navyplanner.py	NavyPlanner.note_danger	63d4d48ed5	same	ai/navyplanner.gd:note_danger	2026-11-29	
+ai/aiplayer/navyplanner.py	NavyPlanner._danger_weight	19481bd1ca	same	ai/navyplanner.gd:_danger_weight	2026-11-29	
+ai/aiplayer/navyplanner.py	NavyPlanner.danger_near	fb9971d085	same	ai/navyplanner.gd:danger_near	2026-11-29	
+ai/aiplayer/navyplanner.py	NavyPlanner._forget_danger	9f57ab31b5	same	ai/navyplanner.gd:_forget_danger	2026-11-29	
+ai/aiplayer/navyplanner.py	NavyPlanner.warships	bba54b0d88	same	ai/navyplanner.gd:warships	2026-11-29	
+ai/aiplayer/navyplanner.py	NavyPlanner.tick	53b8ca89c7	same	ai/navyplanner.gd:tick	2026-11-29	
+ai/aiplayer/navyplanner.py	NavyPlanner.update	f77013dac7	same	ai/navyplanner.gd:update	2026-11-29	
+ai/aiplayer/navyplanner.py	NavyPlanner._is_hostile	9fe75d1070	same	ai/navyplanner.gd:_is_hostile	2026-11-29	
+ai/aiplayer/navyplanner.py	NavyPlanner._weight	1bc78a65b0	same	ai/navyplanner.gd:_weight	2026-11-29	
+ai/aiplayer/navyplanner.py	NavyPlanner._lookout_points	4c92573e4e	same	ai/navyplanner.gd:_lookout_points	2026-11-29	
+ai/aiplayer/navyplanner.py	NavyPlanner._settlement_points	29e0c03d8b	same	ai/navyplanner.gd:_settlement_points	2026-11-29	
+ai/aiplayer/navyplanner.py	NavyPlanner._look_around	97d5a7d1a1	same	ai/navyplanner.gd:_look_around	2026-11-29	
+ai/aiplayer/navyplanner.py	NavyPlanner._hostile_warship_near	5efc41faef	same	ai/navyplanner.gd:_hostile_warship_near	2026-11-29	
+ai/aiplayer/navyplanner.py	NavyPlanner._notice_attacks	daaf2fc4c8	same	ai/navyplanner.gd:_notice_attacks	2026-11-29	
+ai/aiplayer/navyplanner.py	NavyPlanner.ship_removed	3879a39218	same	ai/navyplanner.gd:_on_sunk	2026-11-29	
+ai/aiplayer/navyplanner.py	NavyPlanner.cannons_wanted	8d6d98057f	same	ai/navyplanner.gd:cannons_wanted	2026-11-29	
+ai/aiplayer/navyplanner.py	NavyPlanner.threat	d0a74ee454	same	ai/navyplanner.gd:threat	2026-11-29	
+ai/aiplayer/navyplanner.py	NavyPlanner._wanted	3051a29345	same	ai/navyplanner.gd:_wanted	2026-11-29	
+ai/aiplayer/personality/default.py	DefaultPersonality.SettlementFounder.(constants)	eafa2756ff	same	ai/aiplayer.gd	2026-11-29	the stone deposit and feeder minimums are not read in the fork
+ai/aiplayer/personality/default.py	DefaultPersonality.InternationalTradeManager.(constants)	7e58e269f8	same	ai/aiplayer.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.AreaBuilder.(constants)	3f2e392855	same	ai/productionbuilder.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.VillageBuilder.(constants)	554cd36be2	same	ai/villagebuilder.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.LandManager.(constants)	4e59025310	same	ai/landmanager.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.ResourceManager.(constants)	d09dd725c1	same	ai/resourcemanager.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.RoadPlanner.(constants)	c1cf8c67c1	same	ai/productionbuilder.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.SettlementManager.(constants)	c7102200c4	same	ai/settlementmanager.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.FoundSettlement.(constants)	6e622e4c8d	same	ai/aiplayer.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.FeederChainGoal.(constants)	18ecba4f14	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.BoatBuilderGoal.(constants)	429f105743	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.ClayDepositCoverageGoal.(constants)	a162ca620c	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.StoneDepositCoverageGoal.(constants)	a162ca620c	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.DoNothingGoal.(constants)	cbca6339bf	same	ai/aiplayer.gd	2026-11-29	always above the others (1500 +- 50 against at most 1000), so without a priority
+ai/aiplayer/personality/default.py	DefaultPersonality.EnlargeCollectorAreaGoal.(constants)	2aa6c8b9ef	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.FoundFeederIslandGoal.(constants)	00b74f3e70	same	ai/settlementmanager.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.ImproveCollectorCoverageGoal.(constants)	9ab384459f	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.MountainCoverageGoal.(constants)	12a208c5f4	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.SignalFireGoal.(constants)	cf49ad4caa	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.StorageSpaceGoal.(constants)	1662a08ac6	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.TentGoal.(constants)	04cafaa2a2	same	ai/settlementmanager.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.TradingShipGoal.(constants)	6476e5d4e3	same	ai/settlementmanager.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.CombatShipGoal.(constants)	47a11c0ff6	same	ai/settlementmanager.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.CoastalTowerGoal.(constants)	f4bd724403	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.CannonGoal.(constants)	aaeb2b2c12	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.NavyPlanner.(constants)	bdee402a71	same	ai/navyplanner.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.FaithGoal.(constants)	00753ce298	same	ai/settlementmanager.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.TextileGoal.(constants)	4dac002784	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.BricksGoal.(constants)	99a10393d5	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.EducationGoal.(constants)	9f6e2fb0c5	same	ai/settlementmanager.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.GetTogetherGoal.(constants)	35ba8b685c	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.ToolsGoal.(constants)	2b2a2b0193	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.BoardsGoal.(constants)	6fc581e225	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.FoodGoal.(constants)	8b5eeccf28	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.CommunityGoal.(constants)	260180bc3e	same	ai/settlementmanager.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.LiquorGoal.(constants)	db92c59e6f	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.SaltGoal.(constants)	c24fdbdaf9	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.FeederSaltGoal.(constants)	edf089102e	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.TobaccoProductsGoal.(constants)	0931ee26c1	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.FeederTobaccoProductsGoal.(constants)	ba3ab57325	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.MedicalHerbsProductsGoal.(constants)	da6b741912	unneeded		2026-11-29	the goal is never active: nothing but the doctor uses medical herbs
+ai/aiplayer/personality/default.py	DefaultPersonality.FeederMedicalProductsGoal.(constants)	edf089102e	unneeded		2026-11-29	the goal is never active: nothing but the doctor uses medical herbs
+ai/aiplayer/personality/default.py	DefaultPersonality.AbstractVillageBuilding.(constants)	44f5a04e45	same	ai/villagebuilder.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.BuildingEvaluator.(constants)	38fd2633f6	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.BoatBuilderEvaluator.(constants)	ed993bdd56	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.BrickyardEvaluator.(constants)	efb592883a	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.CharcoalBurnerEvaluator.(constants)	362705d065	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.DistilleryEvaluator.(constants)	8062cad230	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.FarmEvaluator.(constants)	b8712f2f97	different	ai/production.gd:FARM_MAX_OPTIONS	2026-11-29	max_options 10 instead of 100 (speed)
+ai/aiplayer/personality/default.py	DefaultPersonality.LumberjackEvaluator.(constants)	947aec3536	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.TowerEvaluator.(constants)	3a51160ba5	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.SignalFireEvaluator.(constants)	9ba220cb97	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.SmelteryEvaluator.(constants)	b3d23c8cf1	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.CannonFoundryEvaluator.(constants)	3a2a23004b	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.ToolmakerEvaluator.(constants)	3a2a23004b	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.WeaverEvaluator.(constants)	8062cad230	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.TobacconistEvaluator.(constants)	8062cad230	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.ModifiedFieldEvaluator.(constants)	8b956e7b38	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.FireStationGoal.(constants)	5f88f675a8	same	ai/settlementmanager.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.DoctorGoal.(constants)	057fea4f9b	same	ai/settlementmanager.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.AbstractFireStation.(constants)	0c8a15d8a1	same	ai/settlementmanager.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.AbstractDoctor.(constants)	0c8a15d8a1	same	ai/settlementmanager.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.AbstractFisher.(constants)	6bb4594195	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/default.py	DefaultPersonality.StonemasonEvaluator.(constants)	b8fe00f992	same	ai/production.gd	2026-11-29	values compared by a script, 2026-11-29
+ai/aiplayer/personality/other.py	OtherPersonality.LandManager.(constants)	9f47314568	different	ai/landmanager.gd:OTHER_VILLAGE_FACTOR	2026-11-29	written, off until the user decides (RANDOM_PERSONALITY)
+ai/aiplayer/personalitymanager.py	PersonalityManager.(constants)	2fdd574589	different	ai/aiplayer.gd:PERSONALITIES	2026-11-29	written, off until the user decides (RANDOM_PERSONALITY)
+ai/aiplayer/personalitymanager.py	PersonalityManager.__init__	cfadeca8a8	different	ai/aiplayer.gd:PERSONALITIES	2026-11-29	written, off until the user decides (RANDOM_PERSONALITY)
+ai/aiplayer/personalitymanager.py	PersonalityManager.save	4876e183a8	different	ai/aiplayer.gd:save_state	2026-11-29	saved as JSON, not in the SQLite tables
+ai/aiplayer/personalitymanager.py	PersonalityManager._load	a57f6ad114	different	ai/aiplayer.gd:load_state	2026-11-29	saved as JSON, not in the SQLite tables
+ai/aiplayer/personalitymanager.py	PersonalityManager.load	b9f841361a	different	ai/aiplayer.gd:load_state	2026-11-29	saved as JSON, not in the SQLite tables
+ai/aiplayer/personalitymanager.py	PersonalityManager.get	b1acbd1974	unneeded		2026-11-29	constants in the files that use them
+ai/aiplayer/personalitymanager.py	PersonalityManager.prepare_personalities_list	cc3b8b1a26	different	ai/aiplayer.gd:PERSONALITIES	2026-11-29	written, off until the user decides (RANDOM_PERSONALITY)
+ai/aiplayer/productionbuilder.py	ProductionBuilder.(constants)	f9e43b793b	todo			
+ai/aiplayer/productionbuilder.py	ProductionBuilder.__init__	abf7024303	todo			
+ai/aiplayer/productionbuilder.py	ProductionBuilder.__init	4aefeda582	todo			
+ai/aiplayer/productionbuilder.py	ProductionBuilder._init_buildability_cache	dc5eb858b2	todo			
+ai/aiplayer/productionbuilder.py	ProductionBuilder._init_simple_collector_area_cache	f2062a1895	todo			
+ai/aiplayer/productionbuilder.py	ProductionBuilder._init_road_connectivity_cache	efea7c9856	todo			
+ai/aiplayer/productionbuilder.py	ProductionBuilder.save	a7aa0f1fdd	todo			
+ai/aiplayer/productionbuilder.py	ProductionBuilder._load	ef967f9f8b	todo			
+ai/aiplayer/productionbuilder.py	ProductionBuilder.have_deposit	22f9be755f	todo			
+ai/aiplayer/productionbuilder.py	ProductionBuilder.extend_settlement_with_storage	d911bd57ee	todo			
+ai/aiplayer/productionbuilder.py	ProductionBuilder.get_collector_area	9a82593169	todo			
+ai/aiplayer/productionbuilder.py	ProductionBuilder.count_available_squares	d1bc03d777	todo			
+ai/aiplayer/productionbuilder.py	ProductionBuilder._refresh_unused_fields	05fa9bdcf2	todo			
+ai/aiplayer/productionbuilder.py	ProductionBuilder.display	ab75768fda	todo			
+ai/aiplayer/productionbuilder.py	ProductionBuilder._init_cache	3b91516f90	todo			
+ai/aiplayer/productionbuilder.py	ProductionBuilder.register_change	4854efb7c1	todo			
+ai/aiplayer/productionbuilder.py	ProductionBuilder.register_change_list	b7d1218577	todo			
+ai/aiplayer/productionbuilder.py	ProductionBuilder.handle_lost_area	33b0993a3b	todo			
+ai/aiplayer/productionbuilder.py	ProductionBuilder.handle_new_area	68ac6a2457	todo			
+ai/aiplayer/productionbuilder.py	ProductionBuilder.add_building	8e9710e1a9	todo			
+ai/aiplayer/productionbuilder.py	ProductionBuilder._handle_lumberjack_removal	6886ad7832	todo			
+ai/aiplayer/productionbuilder.py	ProductionBuilder._handle_farm_removal	86d49d7acd	todo			
+ai/aiplayer/productionbuilder.py	ProductionBuilder.remove_building	7a98447e59	todo			
+ai/aiplayer/productionbuilder.py	ProductionBuilder.manage_production	6737cad675	todo			
+ai/aiplayer/productionbuilder.py	ProductionBuilder._manage_cannon_foundry	f2760a2a45	todo			
+ai/aiplayer/productionbuilder.py	ProductionBuilder.handle_mine_empty	a86d547279	todo			
+ai/aiplayer/productionbuilder.py	ProductionBuilder.__str__	8aae88156a	todo			
+ai/aiplayer/productionchain.py	ProductionChain.__init__	00be9775a0	same	ai/chain.gd:chain	2026-11-29	
+ai/aiplayer/productionchain.py	ProductionChain._get_chain	371153f592	todo			
+ai/aiplayer/productionchain.py	ProductionChain.create	6d9f9516d0	todo			
+ai/aiplayer/productionchain.py	ProductionChain.__str__	364b9d7d52	unneeded		2026-11-29	log or debug text only
+ai/aiplayer/productionchain.py	ProductionChain.build	3479225eb6	same	ai/chain.gd:build	2026-11-29	
+ai/aiplayer/productionchain.py	ProductionChain.reserve	9d47e6e7cc	same	ai/chain.gd:reserve	2026-11-29	
+ai/aiplayer/productionchain.py	ProductionChain.need_to_build_more_buildings	87055b19fc	same	ai/chain.gd:need_to_build_more	2026-11-29	
+ai/aiplayer/productionchain.py	ProductionChain.get_final_production_level	ed233449db	same	ai/chain.gd:choice_final	2026-11-29	
+ai/aiplayer/productionchain.py	ProductionChain.get_ratio	f624e80941	same	ai/chain.gd:get_ratio	2026-11-29	
+ai/aiplayer/productionchain.py	ProductionChainSubtreeChoice.(constants)	70cf8eae7f	different	ai/chain.gd:COVERAGE_RESOURCES	2026-11-29	only get-together; the square, pavilion and school go through village_building_missing
+ai/aiplayer/productionchain.py	ProductionChainSubtreeChoice.__init__	e0d7c94837	unneeded		2026-11-29	dictionaries in the port
+ai/aiplayer/productionchain.py	ProductionChainSubtreeChoice.assign_identifier	cddb8773ce	different	ai/chain.gd:_assign_choice	2026-11-29	eggs have their own name (the chicken run)
+ai/aiplayer/productionchain.py	ProductionChainSubtreeChoice.__str__	b2b864eed6	unneeded		2026-11-29	log or debug text only
+ai/aiplayer/productionchain.py	ProductionChainSubtreeChoice.get_root_import_level	c76fd5a236	same	ai/chain.gd:import_level	2026-11-29	
+ai/aiplayer/productionchain.py	ProductionChainSubtreeChoice.get_final_production_level	e43db147cc	same	ai/chain.gd:choice_final	2026-11-29	
+ai/aiplayer/productionchain.py	ProductionChainSubtreeChoice.get_expected_cost	712d2ccdfa	same	ai/chain.gd:choice_cost	2026-11-29	
+ai/aiplayer/productionchain.py	ProductionChainSubtreeChoice._get_available_options	d5de0e6156	same	ai/chain.gd:available	2026-11-29	
+ai/aiplayer/productionchain.py	ProductionChainSubtreeChoice.build	0cf44720a4	different	ai/chain.gd:choice_build	2026-11-29	Standard and Hard: butcheries only for the MeatGoal, potatoes and chickens mixed; Easy the same
+ai/aiplayer/productionchain.py	ProductionChainSubtreeChoice.reserve	7510779f90	different	ai/chain.gd:choice_reserve	2026-11-29	Standard and Hard: the meat first; Easy the same
+ai/aiplayer/productionchain.py	ProductionChainSubtreeChoice.need_to_build_more_buildings	4fb74b4080	same	ai/chain.gd:choice_need_more	2026-11-29	
+ai/aiplayer/productionchain.py	ProductionChainSubtreeChoice.get_ratio	fc573c4118	same	ai/chain.gd:get_ratio	2026-11-29	
+ai/aiplayer/productionchain.py	ProductionChainSubtree.__init__	6cb0ff5e1b	unneeded		2026-11-29	dictionaries in the port
+ai/aiplayer/productionchain.py	ProductionChainSubtree.assign_identifier	b930de0f31	different	ai/chain.gd:_assign_choice	2026-11-29	eggs have their own name (the chicken run)
+ai/aiplayer/productionchain.py	ProductionChainSubtree.available	b9a0b7d737	same	ai/chain.gd:available	2026-11-29	
+ai/aiplayer/productionchain.py	ProductionChainSubtree.__str__	f40efe484a	unneeded		2026-11-29	log or debug text only
+ai/aiplayer/productionchain.py	ProductionChainSubtree.get_expected_children_cost	ab467f7d65	same	ai/chain.gd:subtree_cost	2026-11-29	
+ai/aiplayer/productionchain.py	ProductionChainSubtree.get_expected_cost	d709f38c3c	same	ai/chain.gd:subtree_cost	2026-11-29	
+ai/aiplayer/productionchain.py	ProductionChainSubtree.get_root_production_level	9380a2644f	same	ai/chain.gd:root_level	2026-11-29	
+ai/aiplayer/productionchain.py	ProductionChainSubtree.get_final_production_level	5b260f9332	same	ai/chain.gd:subtree_final	2026-11-29	
+ai/aiplayer/productionchain.py	ProductionChainSubtree.need_more_buildings	ee7ac3c842	same	ai/chain.gd:_need_more_buildings	2026-11-29	
+ai/aiplayer/productionchain.py	ProductionChainSubtree.build	2cb969adc1	same	ai/chain.gd:subtree_build	2026-11-29	out of the settlement: village_builder.build_village_building extends it
+ai/aiplayer/productionchain.py	ProductionChainSubtree.reserve	2a2acf23bc	same	ai/chain.gd:subtree_reserve	2026-11-29	
+ai/aiplayer/productionchain.py	ProductionChainSubtree.need_to_build_more_buildings	eb5df9a3fa	same	ai/chain.gd:subtree_need_more	2026-11-29	
+ai/aiplayer/productionchain.py	ProductionChainSubtree.get_ratio	01b11ac765	same	ai/chain.gd:_subtree_ratio	2026-11-29	
+ai/aiplayer/resourcemanager.py	ResourceManager.__init__	85ea3a4ea9	same	ai/resourcemanager.gd:_init	2026-11-29	
+ai/aiplayer/resourcemanager.py	ResourceManager.__init	87b6f50ee6	same	ai/resourcemanager.gd:_init	2026-11-29	
+ai/aiplayer/resourcemanager.py	ResourceManager.save	400a2ed1af	different	ai/resourcemanager.gd:save_state	2026-11-29	saved as JSON, not in the SQLite tables
+ai/aiplayer/resourcemanager.py	ResourceManager._load	3a9c2d0e0e	different	ai/resourcemanager.gd:load_state	2026-11-29	saved as JSON, not in the SQLite tables
+ai/aiplayer/resourcemanager.py	ResourceManager.load	767e558a8d	different	ai/resourcemanager.gd:load_state	2026-11-29	saved as JSON, not in the SQLite tables
+ai/aiplayer/resourcemanager.py	ResourceManager._get_chain	d63581d57f	todo			
+ai/aiplayer/resourcemanager.py	ResourceManager._make_chain	5fa7cf5b98	todo			
+ai/aiplayer/resourcemanager.py	ResourceManager.refresh	4eaeda1395	same	ai/resourcemanager.gd:refresh	2026-11-29	
+ai/aiplayer/resourcemanager.py	ResourceManager.request_quota_change	941b611dc0	same	ai/resourcemanager.gd:request_quota_change	2026-11-29	
+ai/aiplayer/resourcemanager.py	ResourceManager.get_quota	bcea63c756	same	ai/resourcemanager.gd:get_quota	2026-11-29	
+ai/aiplayer/resourcemanager.py	ResourceManager.request_deep_quota_change	e0712d1b47	same	ai/resourcemanager.gd:request_deep_quota_change	2026-11-29	
+ai/aiplayer/resourcemanager.py	ResourceManager.get_deep_quota	7f0058aaa5	same	ai/resourcemanager.gd:get_deep_quota	2026-11-29	
+ai/aiplayer/resourcemanager.py	ResourceManager.replay_deep_low_priority_requests	ea4826e118	same	ai/resourcemanager.gd:replay_deep_low_priority_requests	2026-11-29	
+ai/aiplayer/resourcemanager.py	ResourceManager.record_expected_exportable_production	8c628c0db4	same	ai/resourcemanager.gd:record_expected_exportable_production	2026-11-29	
+ai/aiplayer/resourcemanager.py	ResourceManager.get_total_export	3e9f1cb522	same	ai/resourcemanager.gd:get_total_export	2026-11-29	
+ai/aiplayer/resourcemanager.py	ResourceManager.get_total_trade_storage	0e3d853ac0	same	ai/resourcemanager.gd:get_total_trade_storage	2026-11-29	
+ai/aiplayer/resourcemanager.py	ResourceManager.get_default_resource_requirement	2144ac8c0b	same	ai/resourcemanager.gd:_default_requirement	2026-11-29	
+ai/aiplayer/resourcemanager.py	ResourceManager.get_unit_building_costs	dcf956e327	unneeded		2026-11-29	always 0 in the fork
+ai/aiplayer/resourcemanager.py	ResourceManager.get_required_upgrade_resources	45c9a5c969	same	ai/resourcemanager.gd:_upgrade_needs	2026-11-29	
+ai/aiplayer/resourcemanager.py	ResourceManager.get_required_building_resources	05708a7e79	unneeded		2026-11-29	always 0 in the fork
+ai/aiplayer/resourcemanager.py	ResourceManager.get_current_resource_requirement	9263ed6bf5	same	ai/resourcemanager.gd:current_requirement	2026-11-29	
+ai/aiplayer/resourcemanager.py	ResourceManager.manager_buysell	5ddfa9a093	different	ai/resourcemanager.gd:manager_buysell	2026-11-29	never sells the last 4 cannons (user, 2026-11-28); Hard buys materials to expand
+ai/aiplayer/resourcemanager.py	ResourceManager.finish_tick	7193f93f03	same	ai/resourcemanager.gd:finish_tick	2026-11-29	
+ai/aiplayer/resourcemanager.py	ResourceManager.__str__	fd491d2922	unneeded		2026-11-29	log or debug text only
+ai/aiplayer/resourcemanager.py	SingleResourceManager.(constants)	070f81270f	same	ai/resourcemanager.gd:VIRTUAL_RESOURCES,ai/resourcemanager.gd:VIRTUAL_PRODUCTION,ai/resourcemanager.gd:EPSILON	2026-11-29	
+ai/aiplayer/resourcemanager.py	SingleResourceManager.__init__	91a12102a3	same	ai/resourcemanager.gd:_single	2026-11-29	
+ai/aiplayer/resourcemanager.py	SingleResourceManager.__init	772f54934a	same	ai/resourcemanager.gd:_single	2026-11-29	
+ai/aiplayer/resourcemanager.py	SingleResourceManager.save	8458325224	different	ai/resourcemanager.gd:save_state	2026-11-29	saved as JSON, not in the SQLite tables
+ai/aiplayer/resourcemanager.py	SingleResourceManager._load	4880c14f55	different	ai/resourcemanager.gd:load_state	2026-11-29	saved as JSON, not in the SQLite tables
+ai/aiplayer/resourcemanager.py	SingleResourceManager.load	e2d1d2a6cd	different	ai/resourcemanager.gd:load_state	2026-11-29	saved as JSON, not in the SQLite tables
+ai/aiplayer/resourcemanager.py	SingleResourceManager._get_current_production	8e8769abe0	same	ai/resourcemanager.gd:_current_production	2026-11-29	
+ai/aiplayer/resourcemanager.py	SingleResourceManager.refresh	8aa46de456	same	ai/resourcemanager.gd:refresh	2026-11-29	
+ai/aiplayer/resourcemanager.py	SingleResourceManager.get_quota	eb38791efd	same	ai/resourcemanager.gd:get_quota	2026-11-29	
+ai/aiplayer/resourcemanager.py	SingleResourceManager.request_quota_change	32d944304e	same	ai/resourcemanager.gd:request_quota_change	2026-11-29	
+ai/aiplayer/resourcemanager.py	SingleResourceManager.get_total_export	325faa5f49	same	ai/resourcemanager.gd:get_total_export	2026-11-29	
+ai/aiplayer/resourcemanager.py	SingleResourceManager.__str__	538211c80d	unneeded		2026-11-29	log or debug text only
+ai/aiplayer/resourcemanager.py	SimpleProductionChainSubtreeChoice.__init__	de8c8a61de	same	ai/resourcemanager.gd:_deep_chain	2026-11-29	
+ai/aiplayer/resourcemanager.py	SimpleProductionChainSubtreeChoice.assign_identifier	cddb8773ce	different	ai/chain.gd:_assign_choice	2026-11-29	eggs have their own name (the chicken run)
+ai/aiplayer/resourcemanager.py	SimpleProductionChainSubtreeChoice.request_quota_change	8d9c28c646	same	ai/resourcemanager.gd:_deep_choice_request	2026-11-29	
+ai/aiplayer/resourcemanager.py	SimpleProductionChainSubtreeChoice.get_quota	a5e2eda955	same	ai/resourcemanager.gd:_deep_choice_quota	2026-11-29	
+ai/aiplayer/resourcemanager.py	SimpleProductionChainSubtree.__init__	83916d64de	same	ai/resourcemanager.gd:_deep_chain	2026-11-29	
+ai/aiplayer/resourcemanager.py	SimpleProductionChainSubtree.assign_identifier	b930de0f31	different	ai/chain.gd:_assign_choice	2026-11-29	eggs have their own name (the chicken run)
+ai/aiplayer/resourcemanager.py	SimpleProductionChainSubtree.request_quota_change	738639deaf	same	ai/resourcemanager.gd:_deep_subtree_request	2026-11-29	
+ai/aiplayer/resourcemanager.py	SimpleProductionChainSubtree.get_quota	9600845a52	same	ai/resourcemanager.gd:_deep_subtree_quota	2026-11-29	
+ai/aiplayer/roadplanner.py	RoadPlanner.__call__	0ab875aeda	same	ai/productionbuilder.gd:road_planner	2026-11-29	
+ai/aiplayer/settlementfounder.py	SettlementFounder.__init__	297f48a63d	unneeded		2026-11-29	part of aiplayer.gd
+ai/aiplayer/settlementfounder.py	SettlementFounder._evaluate_island	969d86376f	same	ai/aiplayer.gd:_evaluate_island	2026-11-29	
+ai/aiplayer/settlementfounder.py	SettlementFounder._get_available_islands	c45c0dac6d	same	ai/aiplayer.gd:choose_island	2026-11-29	
+ai/aiplayer/settlementfounder.py	SettlementFounder._choose_island	a0af075bca	same	ai/aiplayer.gd:choose_island	2026-11-29	
+ai/aiplayer/settlementfounder.py	SettlementFounder._found_settlement	472b45b443	same	ai/aiplayer.gd:_found_settlement	2026-11-29	
+ai/aiplayer/settlementfounder.py	SettlementFounder._have_settlement_starting_resources	0c6777fd03	same	ai/aiplayer.gd:have_starting_resources	2026-11-29	
+ai/aiplayer/settlementfounder.py	SettlementFounder.have_starting_resources	049b8837a4	same	ai/aiplayer.gd:have_starting_resources	2026-11-29	
+ai/aiplayer/settlementfounder.py	SettlementFounder.have_feeder_island_starting_resources	c24ad58b7c	same	ai/aiplayer.gd:have_starting_resources	2026-11-29	
+ai/aiplayer/settlementfounder.py	SettlementFounder._prepare_foundation_ship	f88b81802a	same	ai/aiplayer.gd:start_prepare_foundation_ship	2026-11-29	
+ai/aiplayer/settlementfounder.py	SettlementFounder._want_another_village	337058e4a1	same	ai/aiplayer.gd:want_another_village	2026-11-29	
+ai/aiplayer/settlementfounder.py	SettlementFounder.tick	2a4d1989ba	same	ai/aiplayer.gd:settlement_founder_tick	2026-11-29	
+ai/aiplayer/settlementfounder.py	SettlementFounder.can_found_feeder_island	3bdae2bf6b	same	ai/aiplayer.gd:can_found_feeder_island	2026-11-29	
+ai/aiplayer/settlementfounder.py	SettlementFounder.found_feeder_island	d9bd6fba5a	same	ai/aiplayer.gd:found_feeder_island	2026-11-29	
+ai/aiplayer/settlementfounder.py	SettlementFounder.__str__	e0124dc917	unneeded		2026-11-29	part of aiplayer.gd
+ai/aiplayer/settlementmanager.py	SettlementManager.__init__	e4ac6b3996	same	ai/settlementmanager.gd:_init	2026-11-29	
+ai/aiplayer/settlementmanager.py	SettlementManager.__init	4db5efd775	same	ai/settlementmanager.gd:_init	2026-11-29	
+ai/aiplayer/settlementmanager.py	SettlementManager.__init_goals	d395c05768	same	ai/production.gd:GOALS,ai/production.gd:FEEDER_GOALS,ai/settlementmanager.gd:add_goals	2026-11-29	without the two medical herbs goals: never active
+ai/aiplayer/settlementmanager.py	SettlementManager.tower_materials_missing	42e2602f68	same	ai/production.gd:tower_materials_missing	2026-11-29	
+ai/aiplayer/settlementmanager.py	SettlementManager.save	6ae88201b6	different	ai/settlementmanager.gd:save_state	2026-11-29	saved as JSON, not in the SQLite tables
+ai/aiplayer/settlementmanager.py	SettlementManager.load	73c18dd832	different	ai/settlementmanager.gd:load_state	2026-11-29	saved as JSON, not in the SQLite tables
+ai/aiplayer/settlementmanager.py	SettlementManager._load	13b48d3178	different	ai/settlementmanager.gd:load_state	2026-11-29	saved as JSON, not in the SQLite tables
+ai/aiplayer/settlementmanager.py	SettlementManager._set_taxes_and_permissions	188b6f9a14	different	ai/settlementmanager.gd:_set_taxes_and_permissions	2026-11-29	Standard may hold upgrades back (difficulty.may_upgrade)
+ai/aiplayer/settlementmanager.py	SettlementManager._set_taxes_and_permissions_prefix	c1007cd335	same	ai/settlementmanager.gd:_set_taxes_and_permissions_prefix	2026-11-29	
+ai/aiplayer/settlementmanager.py	SettlementManager.can_provide_resources	3038157bf9	same	ai/settlementmanager.gd:can_provide_resources	2026-11-29	
+ai/aiplayer/settlementmanager.py	SettlementManager.get_resource_production	23489d08fd	same	ai/production.gd:production	2026-11-29	
+ai/aiplayer/settlementmanager.py	SettlementManager.get_resource_production_requirement	a095bcfbcb	same	ai/production.gd:requirement	2026-11-29	
+ai/aiplayer/settlementmanager.py	SettlementManager._manual_upgrade	0d33bd2c4d	same	ai/settlementmanager.gd:_manual_upgrade	2026-11-29	
+ai/aiplayer/settlementmanager.py	SettlementManager.get_ideal_production_level	ed85eb511b	same	ai/settlementmanager.gd:ideal_production_level	2026-11-29	
+ai/aiplayer/settlementmanager.py	SettlementManager._start_feeder_tick	1cdc1aea88	same	ai/settlementmanager.gd:tick	2026-11-29	
+ai/aiplayer/settlementmanager.py	SettlementManager._end_feeder_tick	efa8e20619	same	ai/settlementmanager.gd:tick	2026-11-29	
+ai/aiplayer/settlementmanager.py	SettlementManager._start_general_tick	ecb2355a07	same	ai/settlementmanager.gd:tick	2026-11-29	
+ai/aiplayer/settlementmanager.py	SettlementManager.refresh_taxes_and_upgrade_permissions	662c020bd4	same	ai/settlementmanager.gd:refresh_taxes_and_upgrade_permissions	2026-11-29	
+ai/aiplayer/settlementmanager.py	SettlementManager._end_general_tick	bcb409d96c	same	ai/settlementmanager.gd:tick	2026-11-29	
+ai/aiplayer/settlementmanager.py	SettlementManager._add_goals	c0fae700f0	same	ai/settlementmanager.gd:add_goals	2026-11-29	
+ai/aiplayer/settlementmanager.py	SettlementManager.tick	9ecfe359e4	same	ai/settlementmanager.gd:tick	2026-11-29	
+ai/aiplayer/settlementmanager.py	SettlementManager.add_building	1441e78def	different	ai/production.gd:own_buildings	2026-11-29	the buildings are looked up
+ai/aiplayer/settlementmanager.py	SettlementManager.remove_building	c01c397794	same	ai/settlementmanager.gd:remove_building	2026-11-29	
+ai/aiplayer/settlementmanager.py	SettlementManager.handle_lost_area	263e671030	same	ai/settlementmanager.gd:handle_lost_area	2026-11-29	
+ai/aiplayer/settlementmanager.py	SettlementManager.handle_disaster	69295bba49	same	ai/aiplayer.gd:_handle_disaster	2026-11-29	
+ai/aiplayer/settlementmanager.py	SettlementManager.__str__	d245735d98	unneeded		2026-11-29	log or debug text only
+ai/aiplayer/specialdomestictrademanager.py	SpecialDomesticTradeManager.__init__	75667fec1b	unneeded		2026-11-29	part of aiplayer.gd
+ai/aiplayer/specialdomestictrademanager.py	SpecialDomesticTradeManager._trade_mission_exists	af5bb4f502	same	ai/aiplayer.gd:_special_mission_exists	2026-11-29	
+ai/aiplayer/specialdomestictrademanager.py	SpecialDomesticTradeManager._add_route	176fd31bb0	same	ai/aiplayer.gd:special_domestic_trade_tick,ai/aiplayer.gd:_special_options	2026-11-29	
+ai/aiplayer/specialdomestictrademanager.py	SpecialDomesticTradeManager.tick	93df72154f	same	ai/aiplayer.gd:special_domestic_trade_tick	2026-11-29	
+ai/aiplayer/specialdomestictrademanager.py	SpecialDomesticTradeManager.__str__	b89a8c7a3a	unneeded		2026-11-29	part of aiplayer.gd
+ai/aiplayer/strategy/condition.py	Condition.(constants)	0de5364724	todo			
+ai/aiplayer/strategy/condition.py	Condition.__init__	4bd3fc5e4a	todo			
+ai/aiplayer/strategy/condition.py	Condition.check	5cd87e01e1	todo			
+ai/aiplayer/strategy/condition.py	Condition.get_identifier	be50d2cf77	todo			
+ai/aiplayer/strategy/condition.py	ConditionSharingSettlement.__init__	8aa997ea2f	todo			
+ai/aiplayer/strategy/condition.py	ConditionSharingSettlement.check	eeb83e04e6	todo			
+ai/aiplayer/strategy/condition.py	ConditionSharingSettlement.get_identifier	c52f6090f4	todo			
+ai/aiplayer/strategy/condition.py	ConditionHostile.__init__	8aa997ea2f	todo			
+ai/aiplayer/strategy/condition.py	ConditionHostile.check	05423ce1cb	todo			
+ai/aiplayer/strategy/condition.py	ConditionHostile.get_identifier	c52f6090f4	todo			
+ai/aiplayer/strategy/condition.py	ConditionNeutral.check	3d476bf461	todo			
+ai/aiplayer/strategy/condition.py	ConditionNeutral.get_identifier	c52f6090f4	todo			
+ai/aiplayer/strategy/condition.py	ConditionAllied.check	d8fa8614eb	todo			
+ai/aiplayer/strategy/condition.py	ConditionAllied.get_identifier	c52f6090f4	todo			
+ai/aiplayer/strategy/condition.py	ConditionDebug.check	06b2db1edb	todo			
+ai/aiplayer/strategy/condition.py	ConditionDebug.get_identifier	c52f6090f4	todo			
+ai/aiplayer/strategy/condition.py	ConditionPirateRoutinePossible.__init__	0ccce1e3d2	todo			
+ai/aiplayer/strategy/condition.py	ConditionPirateRoutinePossible.check	3a3ae90e45	todo			
+ai/aiplayer/strategy/condition.py	ConditionPirateRoutinePossible.get_identifier	b6711df616	todo			
+ai/aiplayer/strategy/mission/__init__.py	FleetMission.(constants)	0b713c170c	todo			
+ai/aiplayer/strategy/mission/__init__.py	FleetMission.__init__	9b8d22186a	todo			
+ai/aiplayer/strategy/mission/__init__.py	FleetMission.__init	fa134fb94f	todo			
+ai/aiplayer/strategy/mission/__init__.py	FleetMission._setup_state_callbacks	9d8ee5c5f6	todo			
+ai/aiplayer/strategy/mission/__init__.py	FleetMission._init_fleet	594f03f1ae	todo			
+ai/aiplayer/strategy/mission/__init__.py	FleetMission.save	f67e5e3aa1	todo			
+ai/aiplayer/strategy/mission/__init__.py	FleetMission.load	46d7c77ab7	todo			
+ai/aiplayer/strategy/mission/__init__.py	FleetMission._load	af53bfe129	todo			
+ai/aiplayer/strategy/mission/__init__.py	FleetMission._initialize_mission	9f859a2853	todo			
+ai/aiplayer/strategy/mission/__init__.py	FleetMission._dismiss_fleet	bc7f15fb6c	todo			
+ai/aiplayer/strategy/mission/__init__.py	FleetMission.report_success	6d8ce4d4e5	todo			
+ai/aiplayer/strategy/mission/__init__.py	FleetMission.report_failure	125c072eeb	todo			
+ai/aiplayer/strategy/mission/__init__.py	FleetMission.lost_ship	8e221ad345	todo			
+ai/aiplayer/strategy/mission/__init__.py	FleetMission.pause_mission	edd0b9c463	todo			
+ai/aiplayer/strategy/mission/__init__.py	FleetMission.continue_mission	81156a0d0c	todo			
+ai/aiplayer/strategy/mission/__init__.py	FleetMission.abort_mission	bcdb5f831a	todo			
+ai/aiplayer/strategy/mission/__init__.py	FleetMission.cancel	4b3ada115e	todo			
+ai/aiplayer/strategy/mission/__init__.py	FleetMission.__str__	de987a4899	todo			
+ai/aiplayer/strategy/mission/chaseshipsandattack.py	ChaseShipsAndAttack.(constants)	2e0c183dee	todo			
+ai/aiplayer/strategy/mission/chaseshipsandattack.py	ChaseShipsAndAttack.__init__	732c1807c3	todo			
+ai/aiplayer/strategy/mission/chaseshipsandattack.py	ChaseShipsAndAttack.__init	25848ac934	todo			
+ai/aiplayer/strategy/mission/chaseshipsandattack.py	ChaseShipsAndAttack.save	704caa5402	todo			
+ai/aiplayer/strategy/mission/chaseshipsandattack.py	ChaseShipsAndAttack._load	a40f731354	todo			
+ai/aiplayer/strategy/mission/chaseshipsandattack.py	ChaseShipsAndAttack.start	189c55fef3	todo			
+ai/aiplayer/strategy/mission/chaseshipsandattack.py	ChaseShipsAndAttack.sail_to_target	dbe136591c	todo			
+ai/aiplayer/strategy/mission/chaseshipsandattack.py	ChaseShipsAndAttack.was_reached	85ebcf53f3	todo			
+ai/aiplayer/strategy/mission/chaseshipsandattack.py	ChaseShipsAndAttack.check_ship_alive	b69aff271b	todo			
+ai/aiplayer/strategy/mission/chaseshipsandattack.py	ChaseShipsAndAttack.in_combat	b76d976c95	todo			
+ai/aiplayer/strategy/mission/chaseshipsandattack.py	ChaseShipsAndAttack.flee_home	877847eb27	todo			
+ai/aiplayer/strategy/mission/chaseshipsandattack.py	ChaseShipsAndAttack.create	fe4c6594b0	todo			
+ai/aiplayer/strategy/mission/chaseshipsandattack.py	ChaseShipsAndAttack._on_ship_destroyed	65776a127a	todo			
+ai/aiplayer/strategy/mission/chaseshipsandattack.py	ChaseShipsAndAttack.end	fd1d40a683	todo			
+ai/aiplayer/strategy/mission/pirateroutine.py	PirateRoutine.(constants)	7932e30c28	todo			
+ai/aiplayer/strategy/mission/pirateroutine.py	PirateRoutine.__init__	4731f3dc68	todo			
+ai/aiplayer/strategy/mission/pirateroutine.py	PirateRoutine._random_target	ba716dc7f9	todo			
+ai/aiplayer/strategy/mission/pirateroutine.py	PirateRoutine._setup_state_callbacks	a4ad62764a	todo			
+ai/aiplayer/strategy/mission/pirateroutine.py	PirateRoutine.save	f5b37caabf	todo			
+ai/aiplayer/strategy/mission/pirateroutine.py	PirateRoutine._load	2273353e03	todo			
+ai/aiplayer/strategy/mission/pirateroutine.py	PirateRoutine.start	189c55fef3	todo			
+ai/aiplayer/strategy/mission/pirateroutine.py	PirateRoutine.sail_to_target	95c5c2aab3	todo			
+ai/aiplayer/strategy/mission/pirateroutine.py	PirateRoutine.go_home	2914cda89c	todo			
+ai/aiplayer/strategy/mission/pirateroutine.py	PirateRoutine.chase_ship	b61d19f80e	todo			
+ai/aiplayer/strategy/mission/pirateroutine.py	PirateRoutine.flee_home	19a79ca49a	todo			
+ai/aiplayer/strategy/mission/pirateroutine.py	PirateRoutine.create	76222db505	todo			
+ai/aiplayer/strategy/mission/scouting.py	ScoutingMission.(constants)	b7f679079a	todo			
+ai/aiplayer/strategy/mission/scouting.py	ScoutingMission.__init__	baa1cc6c62	todo			
+ai/aiplayer/strategy/mission/scouting.py	ScoutingMission.__init	68ecd60215	todo			
+ai/aiplayer/strategy/mission/scouting.py	ScoutingMission.start	189c55fef3	todo			
+ai/aiplayer/strategy/mission/scouting.py	ScoutingMission.save	822222e1cc	todo			
+ai/aiplayer/strategy/mission/scouting.py	ScoutingMission._load	2e30584e98	todo			
+ai/aiplayer/strategy/mission/scouting.py	ScoutingMission.go_back	3dd95b4ed6	todo			
+ai/aiplayer/strategy/mission/scouting.py	ScoutingMission.flee_home	62e697a9e0	todo			
+ai/aiplayer/strategy/mission/scouting.py	ScoutingMission.sail_to_target	c5379428ed	todo			
+ai/aiplayer/strategy/mission/scouting.py	ScoutingMission.create	422c94bc14	todo			
+ai/aiplayer/strategy/mission/surpriseattack.py	SurpriseAttack.(constants)	690f707eb8	todo			
+ai/aiplayer/strategy/mission/surpriseattack.py	SurpriseAttack.__init__	177345f7a1	todo			
+ai/aiplayer/strategy/mission/surpriseattack.py	SurpriseAttack.__init	b1f593c2e0	todo			
+ai/aiplayer/strategy/mission/surpriseattack.py	SurpriseAttack.save	9a26723650	todo			
+ai/aiplayer/strategy/mission/surpriseattack.py	SurpriseAttack._load	27c7720811	todo			
+ai/aiplayer/strategy/mission/surpriseattack.py	SurpriseAttack.start	189c55fef3	todo			
+ai/aiplayer/strategy/mission/surpriseattack.py	SurpriseAttack.sail_to_target	3eb4a7e550	todo			
+ai/aiplayer/strategy/mission/surpriseattack.py	SurpriseAttack.break_diplomacy	b5ef7b3e88	todo			
+ai/aiplayer/strategy/mission/surpriseattack.py	SurpriseAttack.in_combat	8f53e39b77	todo			
+ai/aiplayer/strategy/mission/surpriseattack.py	SurpriseAttack.go_back	b151b3f461	todo			
+ai/aiplayer/strategy/mission/surpriseattack.py	SurpriseAttack.flee_home	ff728cc4ae	todo			
+ai/aiplayer/strategy/mission/surpriseattack.py	SurpriseAttack.create	5ac23e41e9	todo			
+ai/aiplayer/strategy/strategymanager.py	StrategyManager.__init__	ed6f542b5d	todo			
+ai/aiplayer/strategy/strategymanager.py	StrategyManager.__init	9c7b57b1f2	todo			
+ai/aiplayer/strategy/strategymanager.py	StrategyManager.conditions	fb75307189	todo			
+ai/aiplayer/strategy/strategymanager.py	StrategyManager.calculate_player_wealth_balance	12f0390e22	todo			
+ai/aiplayer/strategy/strategymanager.py	StrategyManager.calculate_player_power_balance	7b155c881c	todo			
+ai/aiplayer/strategy/strategymanager.py	StrategyManager.calculate_player_terrain_balance	ea10a72653	todo			
+ai/aiplayer/strategy/strategymanager.py	StrategyManager.calculate_player_balance	60fe947dc4	todo			
+ai/aiplayer/strategy/strategymanager.py	StrategyManager.save	e5b222bd16	todo			
+ai/aiplayer/strategy/strategymanager.py	StrategyManager.load	bcd17a765c	todo			
+ai/aiplayer/strategy/strategymanager.py	StrategyManager._load	93844d87b7	todo			
+ai/aiplayer/strategy/strategymanager.py	StrategyManager.report_success	4f854e0eec	todo			
+ai/aiplayer/strategy/strategymanager.py	StrategyManager.report_failure	38b0b8ecb7	todo			
+ai/aiplayer/strategy/strategymanager.py	StrategyManager.end_mission	9bbbb9b561	todo			
+ai/aiplayer/strategy/strategymanager.py	StrategyManager.start_mission	5a995479a7	todo			
+ai/aiplayer/strategy/strategymanager.py	StrategyManager.lock_condition	25dc7cd473	todo			
+ai/aiplayer/strategy/strategymanager.py	StrategyManager.unlock_condition	2609a14b4a	todo			
+ai/aiplayer/strategy/strategymanager.py	StrategyManager.get_missions	a601f45406	todo			
+ai/aiplayer/strategy/strategymanager.py	StrategyManager.request_to_pause_mission	62a4a24d70	todo			
+ai/aiplayer/strategy/strategymanager.py	StrategyManager.get_ships_for_mission	cf8a370e25	todo			
+ai/aiplayer/strategy/strategymanager.py	StrategyManager.handle_strategy	7d9b765f8f	todo			
+ai/aiplayer/strategy/strategymanager.py	StrategyManager.tick	7ea2b9f1a2	todo			
+ai/aiplayer/strategy/strategymanager.py	StrategyManager.end	56a4cb0aef	todo			
+ai/aiplayer/strategy/strategymanager.py	PirateStrategyManager.__init__	9198077dc0	todo			
+ai/aiplayer/strategy/strategymanager.py	PirateStrategyManager.get_ships_for_mission	bbed2dcfc2	todo			
+ai/aiplayer/strategy/strategymanager.py	PirateStrategyManager.load	1fe687001a	todo			
+ai/aiplayer/strategy/strategymanager.py	PirateStrategyManager.__init	1f84319300	todo			
+ai/aiplayer/trademanager.py	TradeManager.(constants)	28db0ec974	same	ai/trademanager.gd:LEGAL_RESOURCES	2026-11-29	
+ai/aiplayer/trademanager.py	TradeManager.__init__	85ea3a4ea9	same	ai/trademanager.gd:_init	2026-11-29	
+ai/aiplayer/trademanager.py	TradeManager.__init	9a46194e2e	same	ai/trademanager.gd:_init	2026-11-29	
+ai/aiplayer/trademanager.py	TradeManager.save	f0437868d8	different	ai/trademanager.gd:save_state	2026-11-29	saved as JSON, not in the SQLite tables; the ships under way too
+ai/aiplayer/trademanager.py	TradeManager._load	22af3f28d6	different	ai/trademanager.gd:load_state	2026-11-29	saved as JSON, not in the SQLite tables
+ai/aiplayer/trademanager.py	TradeManager.load	767e558a8d	different	ai/trademanager.gd:load_state	2026-11-29	saved as JSON, not in the SQLite tables
+ai/aiplayer/trademanager.py	TradeManager.refresh	89a21cc7d6	same	ai/trademanager.gd:refresh	2026-11-29	
+ai/aiplayer/trademanager.py	TradeManager.finalize_requests	3a189dbaec	same	ai/trademanager.gd:finalize_requests	2026-11-29	
+ai/aiplayer/trademanager.py	TradeManager.request_quota_change	89fdd1c915	same	ai/trademanager.gd:request_quota_change	2026-11-29	
+ai/aiplayer/trademanager.py	TradeManager.get_quota	a0a3c2aa3f	same	ai/trademanager.gd:get_quota	2026-11-29	
+ai/aiplayer/trademanager.py	TradeManager.get_total_import	8c4603b063	same	ai/trademanager.gd:get_total_import	2026-11-29	
+ai/aiplayer/trademanager.py	TradeManager.load_resources	33493ea2bb	same	ai/trademanager.gd:load_resources	2026-11-29	
+ai/aiplayer/trademanager.py	TradeManager._get_source_settlement_manager	8053461ba9	same	ai/trademanager.gd:_get_source	2026-11-29	
+ai/aiplayer/trademanager.py	TradeManager.organize_shipping	8b61e83561	same	ai/trademanager.gd:organize_shipping	2026-11-29	
+ai/aiplayer/trademanager.py	TradeManager.__str__	bb39b37f27	unneeded		2026-11-29	log or debug text only
+ai/aiplayer/trademanager.py	SingleResourceTradeManager.__init__	e860ff18a9	same	ai/trademanager.gd:_single,ai/trademanager.gd:identifier	2026-11-29	
+ai/aiplayer/trademanager.py	SingleResourceTradeManager.__init	7713bb8b1e	same	ai/trademanager.gd:_single,ai/trademanager.gd:identifier	2026-11-29	
+ai/aiplayer/trademanager.py	SingleResourceTradeManager.save	79a0d9f497	different	ai/trademanager.gd:save_state	2026-11-29	saved as JSON, not in the SQLite tables; the ships under way too
+ai/aiplayer/trademanager.py	SingleResourceTradeManager._load	d585dc5d17	different	ai/trademanager.gd:load_state	2026-11-29	saved as JSON, not in the SQLite tables
+ai/aiplayer/trademanager.py	SingleResourceTradeManager.load	e2d1d2a6cd	different	ai/trademanager.gd:load_state	2026-11-29	saved as JSON, not in the SQLite tables
+ai/aiplayer/trademanager.py	SingleResourceTradeManager._get_current_spare_production	f09f2a7576	same	ai/trademanager.gd:refresh	2026-11-29	
+ai/aiplayer/trademanager.py	SingleResourceTradeManager.refresh	03cf2061ea	same	ai/trademanager.gd:refresh	2026-11-29	
+ai/aiplayer/trademanager.py	SingleResourceTradeManager.finalize_requests	370b3660c0	same	ai/trademanager.gd:finalize_requests	2026-11-29	
+ai/aiplayer/trademanager.py	SingleResourceTradeManager.get_quota	526609d98f	same	ai/trademanager.gd:get_quota	2026-11-29	
+ai/aiplayer/trademanager.py	SingleResourceTradeManager.get_total_import	5f5edf6595	same	ai/trademanager.gd:get_total_import	2026-11-29	
+ai/aiplayer/trademanager.py	SingleResourceTradeManager.request_quota_change	69fbe88c2f	same	ai/trademanager.gd:request_quota_change	2026-11-29	
+ai/aiplayer/trademanager.py	SingleResourceTradeManager.__str__	6ebd0cafea	unneeded		2026-11-29	log or debug text only
+ai/aiplayer/unitbuilder.py	UnitBuilder.__init__	6bf470c0bb	unneeded		2026-11-29	part of aiplayer.gd
+ai/aiplayer/unitbuilder.py	UnitBuilder._get_boat_builders	3ba8f86c87	same	ai/aiplayer.gd:boat_builders	2026-11-29	
+ai/aiplayer/unitbuilder.py	UnitBuilder.build_ship	6163301c78	same	ai/aiplayer.gd:build_ship	2026-11-29	
+ai/aiplayer/unitbuilder.py	UnitBuilder.build_combat_ship	38df434199	same	ai/aiplayer.gd:build_combat_ship	2026-11-29	
+ai/aiplayer/unitbuilder.py	UnitBuilder._ship_built	53cade772c	different	ai/aiplayer.gd:refresh_ships	2026-11-29	the new ship is found at the next tick
+ai/aiplayer/unitbuilder.py	UnitBuilder.num_ships_being_built	f072cc1063	same	ai/aiplayer.gd:num_ships_being_built	2026-11-29	
+ai/aiplayer/unitbuilder.py	UnitBuilder.num_combat_ships_being_built	ea44d01c2c	same	ai/aiplayer.gd:num_combat_ships_being_built	2026-11-29	
+ai/aiplayer/unitbuilder.py	UnitBuilder.__str__	d3704c1f87	unneeded		2026-11-29	part of aiplayer.gd
+ai/aiplayer/villagebuilder.py	VillageBuilder.__init__	fa7a1414bb	todo			
+ai/aiplayer/villagebuilder.py	VillageBuilder.__init	91a728074d	todo			
+ai/aiplayer/villagebuilder.py	VillageBuilder.save	63f5ac2e4b	todo			
+ai/aiplayer/villagebuilder.py	VillageBuilder._load	73b86df654	todo			
+ai/aiplayer/villagebuilder.py	VillageBuilder._get_village_section_coordinates	fce3a98052	same	ai/villagebuilder.gd:_section_coordinates	2026-11-29	
+ai/aiplayer/villagebuilder.py	VillageBuilder._create_plan	5da5508def	same	ai/villagebuilder.gd:_create_plan	2026-11-29	
+ai/aiplayer/villagebuilder.py	VillageBuilder._stitch_sections_together	469d1e60c3	same	ai/villagebuilder.gd:_stitch_sections_together	2026-11-29	
+ai/aiplayer/villagebuilder.py	VillageBuilder._remove_unreachable_roads	59280c253b	same	ai/villagebuilder.gd:_remove_unreachable_roads	2026-11-29	
+ai/aiplayer/villagebuilder.py	VillageBuilder._get_possible_building_positions	93c2cc2be7	same	ai/villagebuilder.gd:_possible_positions	2026-11-29	
+ai/aiplayer/villagebuilder.py	VillageBuilder._create_section_plan	e95e339951	same	ai/villagebuilder.gd:_create_section_plan	2026-11-29	
+ai/aiplayer/villagebuilder.py	VillageBuilder._optimize_section_plan	2f8f3875e6	same	ai/villagebuilder.gd:_optimize_section_plan	2026-11-29	
+ai/aiplayer/villagebuilder.py	VillageBuilder._return_unused_space	891440a3f5	same	ai/villagebuilder.gd:_return_unused_space	2026-11-29	
+ai/aiplayer/villagebuilder.py	VillageBuilder._get_position	d284615a09	same	ai/villagebuilder.gd:_position	2026-11-29	
+ai/aiplayer/villagebuilder.py	VillageBuilder._get_sorted_building_positions	cc10c39eaf	same	ai/villagebuilder.gd:_sorted_positions	2026-11-29	
+ai/aiplayer/villagebuilder.py	VillageBuilder._replace_planned_residence	1b55224d9e	same	ai/villagebuilder.gd:_replace_planned_residence	2026-11-29	
+ai/aiplayer/villagebuilder.py	VillageBuilder._reserve_special_village_building_spots	9f6e3eb819	same	ai/villagebuilder.gd:_reserve_special_village_building_spots	2026-11-29	
+ai/aiplayer/villagebuilder.py	VillageBuilder._create_special_village_building_assignments	133d6e9c45	same	ai/villagebuilder.gd:_create_special_village_building_assignments	2026-11-29	
+ai/aiplayer/villagebuilder.py	VillageBuilder._create_tent_queue	28b9663634	same	ai/villagebuilder.gd:_create_tent_queue	2026-11-29	
+ai/aiplayer/villagebuilder.py	VillageBuilder._recreate_tent_queue	40d88320e7	same	ai/villagebuilder.gd:_recreate_tent_queue	2026-11-29	
+ai/aiplayer/villagebuilder.py	VillageBuilder.build_roads	aefac5c45f	same	ai/villagebuilder.gd:build_roads	2026-11-29	
+ai/aiplayer/villagebuilder.py	VillageBuilder.build_tent	3e40e806f5	different	ai/villagebuilder.gd:build_tent	2026-11-29	Standard and Hard: a new section begins with its main square (user, 2026-11-29); Easy the same
+ai/aiplayer/villagebuilder.py	VillageBuilder.handle_lost_area	0649e41251	same	ai/villagebuilder.gd:handle_lost_area	2026-11-29	
+ai/aiplayer/villagebuilder.py	VillageBuilder.remove_building	b0e3a34a7f	same	ai/villagebuilder.gd:remove_building	2026-11-29	
+ai/aiplayer/villagebuilder.py	VillageBuilder.display	5ececd46a4	unneeded		2026-11-29	debug drawing
+ai/aiplayer/villagebuilder.py	VillageBuilder.__str__	ac860b36c9	todo			
+ai/generic.py	GenericAI.(constants)	4fb078e862	todo			
+ai/generic.py	GenericAI.__init__	680ba2d081	todo			
+ai/generic.py	GenericAI.__init	331243db20	todo			
+ai/generic.py	GenericAI._load	2fd9263a8b	todo			
+ai/generic.py	GenericAI.send_ship	ed12cdce77	todo			
+ai/generic.py	GenericAI.send_ship_random	f817882f94	todo			
+ai/generic.py	GenericAI.ship_idle	ba136db835	todo			
+ai/generic.py	GenericAI.end	e08273ada6	todo			
+ai/pirate.py	Pirate.(constants)	01f8f26c68	todo			
+ai/pirate.py	Pirate.__init__	02944b5db5	todo			
+ai/pirate.py	Pirate.__init	99302e674e	todo			
+ai/pirate.py	Pirate.get_nearest_player_ship	257a7614ad	todo			
+ai/pirate.py	Pirate.tick	b9472a8c92	todo			
+ai/pirate.py	Pirate.tick_long	1ad5172056	todo			
+ai/pirate.py	Pirate.get_random_profile	2fc360553a	todo			
+ai/pirate.py	Pirate._distance_to_players	ad87cc6397	todo			
+ai/pirate.py	Pirate.get_spawn_position	2d669937a5	todo			
+ai/pirate.py	Pirate.create_ship_at_random_position	64b1877a36	todo			
+ai/pirate.py	Pirate.maintain_ship_count	9ecc909a66	todo			
+ai/pirate.py	Pirate.save	c09d4bdc3b	todo			
+ai/pirate.py	Pirate._load	964008644b	todo			
+ai/pirate.py	Pirate.finish_loading	8713b49c2a	todo			
+ai/pirate.py	Pirate.remove_unit	6c90381634	todo			
+ai/pirate.py	Pirate.end	5155e46840	todo			
+ai/trader.py	Trader.(constants)	c8b4900ad0	todo			
+ai/trader.py	Trader.__init__	132a31e880	todo			
+ai/trader.py	Trader.create_ship	461b3f059e	todo			
+ai/trader.py	Trader._init_state	017362f5ad	todo			
+ai/trader.py	Trader._on_new_settlement	98a92f5bcf	todo			
+ai/trader.py	Trader.save	32d1623aaa	todo			
+ai/trader.py	Trader._load	c78cba8454	todo			
+ai/trader.py	Trader.load_ship_states	dc12c9e99c	todo			
+ai/trader.py	Trader.get_ship_count	d0baeb66fa	todo			
+ai/trader.py	Trader.send_ship_random	15988f5691	todo			
+ai/trader.py	Trader._check_for_signal_fire_in_ship_range	cb2dfc6af1	todo			
+ai/trader.py	Trader._ship_found_signal_fire	2c07f33ac5	todo			
+ai/trader.py	Trader.send_ship_random_warehouse	dcf3f2febb	todo			
+ai/trader.py	Trader.is_warehouse_safe	df4cbec8d5	todo			
+ai/trader.py	Trader.reached_warehouse	0ea53b42af	todo			
+ai/trader.py	Trader.ship_idle	c30ee6de41	todo			
+ai/trader.py	Trader.end	95f85350f4	todo			
