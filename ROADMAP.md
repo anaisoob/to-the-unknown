@@ -137,7 +137,7 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   23 702 -> 694, easy s6 264 -> 272; more gold on most.
 - [fork] The pavilion becomes the clinker church from the settlers on (user's wish
   2026-11-28, 70751ce56 on hd-buildings), the citizens' church from the citizens on
-  (0efde85f0; warm stone, red roofs: a3367fd16; the merchants' cathedral waits for that tier); the name stays "Pavilion".
+  (border town chapel, e8ccd3902; the merchants' cathedral waits for that tier); the name stays "Pavilion".
   The tower ("Defense Tower") is wooden for pioneers, stone from the settlers on
   (409fee6f4), same strength. Saved buildings take their tier's images when loaded (the
   fork: only towers). Planned on hd-buildings: another tower for settlers, the stone one
