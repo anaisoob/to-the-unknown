@@ -65,7 +65,7 @@ stays black or still for a few seconds), then the game goes on and you can play.
 | `G -- --nopirate --shiptest --combat=battery:0` | A pirate ship off the warehouse: the warehouse fires at it, the huker beside it stays (own balls do not scare it). |
 | `G -- --peace=0` | A normal start without the pirate's peace time: his ship roams and may hunt your huker. |
 | `G -- --nopirate --shiptest --combat=shore:0` | A pirate ship by the warehouse shoots at the huker: the warehouse's cannons fire back, stray balls hit the buildings (health bars, messages). `--combat=shore:0:down` also shoots a storage tent down (dust, rubble for 5 minutes). |
-| `G -- --nopirate --shiptest --combat=tower:0` | A defense tower (wooden; stone from the settlers on) on the coast fires at a pirate ship (smoke on the tower). Click it: its range of 15 tiles. The tower is in the build menu (pioneers, Services), the cannon foundry on the citizens' tab (Military). |
+| `G -- --nopirate --shiptest --combat=tower:0` | A defense tower (wooden; other looks for settlers and citizens) on the coast fires at a pirate ship (smoke on the tower). Click it: its range of 15 tiles. The tower is in the build menu (pioneers, Services), the cannon foundry on the citizens' tab (Military). |
 | `G -- --nopirate --combat=far:0` then X | The demolish tool: the tearing cursor over the map, the normal one over the panels. |
 
 ## Foam and seagulls

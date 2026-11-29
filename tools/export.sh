@@ -84,4 +84,8 @@ rm -rf "$out/linux" "$out/windows"
 mkdir -p "$out/linux" "$out/windows"
 "$godot" --headless --path "$here" --export-release "Linux" "$out/linux/ToTheUnknown.x86_64"
 "$godot" --headless --path "$here" --export-release "Windows" "$out/windows/ToTheUnknown.exe"
+for target in linux windows; do  # the authors and licences of the art, sounds and fonts
+	cp "$uh/doc/LICENSE" "$out/$target/LICENSE.txt"
+	cp -r "$uh/doc/licenses" "$out/$target/licenses"
+done
 ls -la "$out/linux" "$out/windows"

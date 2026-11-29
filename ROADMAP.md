@@ -138,10 +138,9 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
 - [fork] The pavilion becomes the clinker church from the settlers on (user's wish
   2026-11-28, 70751ce56 on hd-buildings), the citizens' church from the citizens on
   (border town chapel, e8ccd3902; the merchants' cathedral waits for that tier); the name stays "Pavilion".
-  The tower ("Defense Tower") is wooden for pioneers, stone from the settlers on
-  (409fee6f4), same strength. Saved buildings take their tier's images when loaded (the
-  fork: only towers). Planned on hd-buildings: another tower for settlers, the stone one
-  for citizens.
+  The tower ("Defense Tower") is wooden for pioneers, half-timbered for settlers, a stone
+  keep for citizens (user: for now, may look for another one), same strength. Saved
+  buildings take their tier's images when loaded (the fork: only towers).
 - [fork] It never tears a building only because it is not needed any more. DONE for Standard
   and Hard (cleanup.gd): broke, a workshop without output for 10 min, not the last of its
   kind, the rest makes what the people need, one per 5 min. Never needed in seven 2 h
