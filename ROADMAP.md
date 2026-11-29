@@ -170,6 +170,9 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
 - [port] FIXED 2026-11-29 (user's screenshot: roads of two looks): a settlement founded earlier took land from one
   founded later on the same island whenever it built a storage tent (and at every load): _update_area claimed
   everything anew in founding order. Now land stays (Island.assign_settlement), and it is saved.
+  Proven with the user's save (dist/notes/saves/land-taken.json): their lookout took the AI's main square, six
+  tents, two lumberjacks, a fisherman, a storage tent and 26 roads. Possible for old saves: claim in the order of
+  the buildings' ids instead of the founding order (gives the land back, not the AI's village plan).
   Not the fork's yet: a building partly covered belongs wholly to the first settlement.
 - [fork] The AI may found on an island where somebody lives already (an island's chance by its value, 200 off for
   each settlement, at least 500 free tiles first). Offered to the user: not for Standard and Hard while another is free.
@@ -575,6 +578,10 @@ hard); people 130 107 169 -> 263 107 155, 272 279 450 -> 272 313 460, 268 -> 272
 Finish the AI, then look over all that is ported, then multiplayer; the map editor last of all.
 
 ## Postponed ideas of the user
+
+- [idea] Wind in the trees (user, 2026-11-29): a shader trial that leaned every tree all the time looked little and
+  odd; removed (dist/notes/wind.gdshader). Interesting though: perhaps only a few trees now and then, or frames
+  of swaying trees rendered in Blender.
 
 - (2026-11-28) Food variety for upgrades: people of a tier no longer advance while their
   settlement has only one kind of food (only fish or only game), so players need several
