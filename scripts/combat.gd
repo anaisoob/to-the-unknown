@@ -673,7 +673,85 @@ func _battery_tick(b: Dictionary) -> void:
 	for i in ready:
 		if _launch(centre, dest, 0, BATTERY_RANGE, owner):
 			b.battery[i] = sim.tick + cooldown
+	shelled_from(target, centre, BATTERY_RANGE)
 	battery_fired.emit(b, dest)
+
+
+# --- pulling back from shore guns (FightingShip.shelled_from, battery.py) -----------------
+
+## shore_guns: [[middle, reach]] of the guns that fire at warships of this player now: the
+## warehouses (not silent) and towers (with cannons) of the players at war with it.
+func shore_guns(player: String) -> Array:
+	var guns := []
+	for b in sim.of_kind("warehouse"):
+		if enemies(sim.building_owner(b), player) and building_health_share(b) >= SILENT_BELOW:
+			guns.append([_battery_center(b), BATTERY_RANGE])
+	for b in sim.of_kind("woodentower"):
+		if enemies(sim.building_owner(b), player) and not b.get("weapons", []).is_empty():
+			guns.append([_battery_center(b), int(sim.world.weapons[CANNON].max_range)])
+	return guns
+
+
+func gun_covering(guns: Array, p: Vector2) -> Array:
+	for g in guns:
+		if p.distance_to(g[0]) <= float(g[1]):
+			return g
+	return []
+
+
+## out_of_reach: a sea tile near p beyond the reach of all guns, a few tiles past the edge
+## and away from the gun that reaches p; p if none does; null if no such tile is found.
+func out_of_reach(guns: Array, p: Vector2, margin := 2):
+	for i in guns.size() + 1:
+		var gun := gun_covering(guns, p)
+		if gun.is_empty():
+			return p
+		var d: Vector2 = p - gun[0]
+		var base := atan2(d.y, d.x) if d != Vector2.ZERO else 0.0
+		var found = null
+		for extra in range(margin, margin + 6):
+			for turn in [0.0, 0.25, -0.25, 0.5, -0.5, 0.8, -0.8]:
+				var a: float = base + turn
+				var c := Vector2i(py_round(gun[0].x + (gun[1] + extra) * cos(a)), py_round(gun[0].y + (gun[1] + extra) * sin(a)))
+				if sim.sea.call(c):
+					found = Vector2(c)
+					break
+			if found != null:
+				break
+		if found == null:
+			return null
+		p = found
+	return p if gun_covering(guns, p).is_empty() else null
+
+
+## FightingShip.shelled_from: a ship without an order (it lies still, or attacks or sails
+## back by its stance) pulls back just out of reach of all its enemies' shore guns and
+## holds that place. Not with the passive stance (the pirate's and the AI's: see
+## AIPlayer.leave_enemy_shores).
+func shelled_from(ship: Dictionary, centre: Vector2, reach: int) -> void:
+	if ship.get("removed", false) or ship.get("stance", "none") == "none":
+		return
+	var state: String = ship.get("stance_state", "idle")
+	if not (state in ["auto_attack", "move_back"] or (state == "idle" and ship.seg == null \
+			and ship.action != "move" and not is_attacking(ship))):
+		return
+	stop_attack(ship)
+	ship.stance_state = "idle"
+	var guns := shore_guns(ship.owner)
+	if guns.is_empty():
+		guns = [[centre, reach]]
+	var held := func(): ship.return_position = sim.ship_cell(ship)  # _held_here
+	var safe = out_of_reach(guns, pos(ship))
+	if safe != null:
+		var at: Vector2 = safe
+		if sim.move_ship_to(ship, func(p: Vector2i) -> bool: return Vector2(p).distance_to(at) <= 1.0, held, sim.circle_bound(at, 1.0)):
+			return
+	for far in [4, 8]:
+		var ring := func(p: Vector2i) -> bool:
+			var d := Vector2(p).distance_to(centre)
+			return reach + 2 <= d and d <= reach + far
+		if sim.move_ship_to(ship, ring, held, sim.circle_bound(centre, reach + far)):
+			return
 
 
 # --- the wooden tower (war.Tower, a StationaryWeaponHolder) ------------------------------
@@ -741,7 +819,9 @@ func _tower_tick(b: Dictionary) -> void:
 			fired += 1
 		dx = (dx - x) * c - (dy - y) * sn + x
 		dy = (dx - x) * sn + (dy - y) * c + y
-	if fired > 0:  # the fork shows nothing here; the port puts smoke on it (user's wish)
+	if fired > 0:
+		shelled_from(target, centre, reach)
+		# the fork shows nothing here; the port puts smoke on it (user's wish)
 		tower_fired.emit(b, dest)
 
 

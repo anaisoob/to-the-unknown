@@ -135,6 +135,14 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   order, pay cost_inactive (sim.running_cost), as in the fork; before, the full cost. People
   120 min before -> after: hard s6 584 -> 553, dev 716 -> 722, random 11 560 -> 602, random
   23 702 -> 694, easy s6 264 -> 272; more gold on most.
+- [fork] DONE 2026-11-29 (all levels): the AI's international trade never looked at diplomacy:
+  it sailed to its enemies' warehouses (with frigates too, which the shore guns sink). No new
+  routes at war; a war sends the ship under way home; idle warships under enemy shore guns
+  sail home. [port] FightingShip.shelled_from was missing: the player's warships without
+  orders now pull back from shore guns that fire at them.
+- [fork] A house without a fire station / doctor in reach is torn when it burns or has the
+  plague, also one standing alone, where nothing can spread (handle_disaster); it is built again
+  later. Proposed for Standard/Hard: leave those.
 - [fork] The pavilion becomes the clinker church from the settlers on (user's wish
   2026-11-28, 70751ce56 on hd-buildings), the citizens' church from the citizens on
   (border town chapel, e8ccd3902; the merchants' cathedral waits for that tier); the name stays "Pavilion".

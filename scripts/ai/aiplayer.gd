@@ -160,6 +160,8 @@ func tick() -> void:
 	special_domestic_trade_tick()
 	_measure("special domestic trade", ts)
 	var ti := Time.get_ticks_usec()
+	_stop_trade_at_war()
+	leave_enemy_shores()
 	international_trade_tick()
 	_measure("international trade", ti)
 	var tc := Time.get_ticks_usec()
@@ -885,6 +887,8 @@ func international_trade_tick() -> void:
 	for st in sim.settlements:
 		if str(st.owner) == str(player.id) or _warehouse_of(st) == null:
 			continue  # no routes of this kind between the AI's own settlements
+		if not sim.can_trade(str(player.id), str(st.owner)):
+			continue  # at war (the fork's AI sails there all the same)
 		var their_inv: Dictionary = st.inventory
 		var their_gold := int(sim.owner_of(st).gold)
 		for sm in settlement_managers:
@@ -944,6 +948,63 @@ func international_trade_tick() -> void:
 	missions.append(m)
 	ship_states[ship.id] = "on_a_mission"
 	_sail_international(m)
+
+
+## A war ends the trade under way: the ship brings what it has on board home (the fork's
+## AI goes on trading with its enemy).
+func _stop_trade_at_war() -> void:
+	for m in missions.duplicate():
+		if m.type != "international_trade" or m.state == "returning" or not missions.has(m):
+			continue
+		var other = sim.settlement_by_id(int(m.settlement))
+		if other == null or sim.can_trade(str(player.id), str(other.owner)):
+			continue
+		var ship = sim_ship(m.ship)
+		if m.state == "to_mine":
+			if ship != null:
+				sim.stop_ship(ship)
+			_trade_done(m)
+		else:
+			m.state = "returning"
+			_sail_international(m)
+
+
+## Idle warships lying under an enemy's shore guns sail to the nearest warehouse of their own
+## out of reach of them, else just out of reach (the fork's stay until they are sunk: the
+## AI's warships have no stance that would pull them back).
+func leave_enemy_shores() -> void:
+	var guns := []
+	for id in ship_states:
+		if ship_states[id] != "idle":
+			continue
+		var ship = sim_ship(id)
+		if ship == null or not sim.combat.is_warship(ship) or ship.seg != null or ship.action == "move" \
+				or sim.combat.is_attacking(ship):
+			continue
+		if guns.is_empty():
+			guns = sim.combat.shore_guns(str(player.id))
+			if guns.is_empty():
+				return
+		var here: Vector2 = sim.combat.pos(ship)
+		if sim.combat.gun_covering(guns, here).is_empty():
+			continue
+		var homes := []
+		for w in sim.warehouses(str(player.id)):
+			var c := Vector2(w.origin)
+			if sim.combat.gun_covering(guns.map(func(g): return [g[0], g[1] + BUILD_DISTANCE]), c).is_empty():
+				homes.append([here.distance_to(c), int(w.id), w])
+		homes.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+		var sailing := false
+		for h in homes:
+			var path := _approach(ship, h[2].origin)
+			if not path.is_empty() and sim.move_ship_path(ship, path):
+				sailing = true
+				break
+		if not sailing:
+			var safe = sim.combat.out_of_reach(guns, here)
+			if safe != null:
+				var at: Vector2 = safe
+				sim.move_ship_to(ship, func(p: Vector2i) -> bool: return Vector2(p).distance_to(at) <= 1.0, Callable(), sim.circle_bound(at, 1.0))
 
 
 ## mission/internationaltrade.py: our warehouse (load what is sold), the other player's
