@@ -110,7 +110,7 @@ func may_build_houses() -> bool:
 			mine += 1
 		elif owner == ai.sim.LOCAL:
 			theirs += 1
-	return mine < maxi(SLOW_MIN_HOUSES, ceili(theirs * SLOW_HOUSES))
+	return mine < maxi(SLOW_MIN_HOUSES, ceili(theirs * SLOW_HOUSES)) or broke()  # taxes pay for the higher tiers
 
 
 ## The goals of this tick with the fixes: [priority, seq, sm, name, ...] lists.

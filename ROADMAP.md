@@ -102,7 +102,8 @@ village at 80 min). The feeder island's running costs leave seed-6 broke afterwa
 2026-11-29 (user: over 100 sailors that never advanced against an idle player): well ahead,
 Standard no longer stops all upgrades but stays at most one tier above the player, with
 1.5 houses per house of his, at least 20 (SLOW_HOUSES, SLOW_MIN_HOUSES). Idle player, 90 min:
-20 houses, 60 pioneers on seed-6 and the development map.
+20 houses, 60 pioneers on seed-6 and the development map. Broke (under 1500 gold, balance below
+0) it may build more houses: 20 citizens' houses alone did not pay for their chains.
 Still open: trade with the player, warships / diplomacy, and a test with a scripted
 player for Standard.
 
