@@ -250,3 +250,387 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `ai/trader.py` Trader._load: saved as JSON, not in the SQLite tables
 - `ai/trader.py` Trader.load_ship_states: saved as JSON, not in the SQLite tables
 - `ai/trader.py` Trader.send_ship_random_warehouse: the 12 nearest sea tiles in the circle are tried, the fork asks its route finder for the circle
+
+## command: 0 of 62 reviewed (0 %)
+
+| same | different | missing | unneeded | todo |
+|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 62 |
+
+| File | Items | Reviewed | Missing |
+|---|---|---|---|
+| command/__init__.py | 11 | 0 |  |
+| command/building.py | 9 | 0 |  |
+| command/diplomacy.py | 4 | 0 |  |
+| command/game.py | 8 | 0 |  |
+| command/misc.py | 2 | 0 |  |
+| command/production.py | 5 | 0 |  |
+| command/sounds.py | 2 | 0 |  |
+| command/uioptions.py | 12 | 0 |  |
+| command/unit.py | 9 | 0 |  |
+
+## component: 0 of 209 reviewed (0 %)
+
+| same | different | missing | unneeded | todo |
+|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 209 |
+
+| File | Items | Reviewed | Missing |
+|---|---|---|---|
+| component/__init__.py | 10 | 0 |  |
+| component/ambientsoundcomponent.py | 15 | 0 |  |
+| component/collectingcomponent.py | 12 | 0 |  |
+| component/coloroverlaycomponent.py | 13 | 0 |  |
+| component/commandablecomponent.py | 3 | 0 |  |
+| component/componentholder.py | 13 | 0 |  |
+| component/depositcomponent.py | 5 | 0 |  |
+| component/fieldbuilder.py | 7 | 0 |  |
+| component/healthcomponent.py | 10 | 0 |  |
+| component/inventoryoverlaycomponent.py | 12 | 0 |  |
+| component/namedcomponent.py | 14 | 0 |  |
+| component/restrictedpickup.py | 3 | 0 |  |
+| component/selectablecomponent.py | 30 | 0 |  |
+| component/stancecomponent.py | 35 | 0 |  |
+| component/storagecomponent.py | 8 | 0 |  |
+| component/tradepostcomponent.py | 19 | 0 |  |
+
+## editor: 0 of 50 reviewed (0 %)
+
+| same | different | missing | unneeded | todo |
+|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 50 |
+
+| File | Items | Reviewed | Missing |
+|---|---|---|---|
+| editor/gui.py | 21 | 0 |  |
+| editor/intermediatemap.py | 13 | 0 |  |
+| editor/session.py | 9 | 0 |  |
+| editor/worldeditor.py | 7 | 0 |  |
+
+## engine: 0 of 111 reviewed (0 %)
+
+| same | different | missing | unneeded | todo |
+|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 111 |
+
+| File | Items | Reviewed | Missing |
+|---|---|---|---|
+| engine/engine.py | 36 | 0 |  |
+| engine/generate_atlases.py | 30 | 0 |  |
+| engine/pychan_util.py | 5 | 0 |  |
+| engine/settings.py | 12 | 0 |  |
+| engine/sound.py | 28 | 0 |  |
+
+## ext: 0 of 63 reviewed (0 %)
+
+| same | different | missing | unneeded | todo |
+|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 63 |
+
+| File | Items | Reviewed | Missing |
+|---|---|---|---|
+| ext/enum.py | 32 | 0 |  |
+| ext/speaklater.py | 31 | 0 |  |
+
+## gui: 0 of 1118 reviewed (0 %)
+
+| same | different | missing | unneeded | todo |
+|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 1118 |
+
+| File | Items | Reviewed | Missing |
+|---|---|---|---|
+| gui/gui.py | 37 | 0 |  |
+| gui/i18n.py | 4 | 0 |  |
+| gui/ingamegui.py | 43 | 0 |  |
+| gui/keylisteners/ingamekeylistener.py | 5 | 0 |  |
+| gui/keylisteners/keyconfig.py | 13 | 0 |  |
+| gui/keylisteners/mainlistener.py | 11 | 0 |  |
+| gui/modules/aidataselection.py | 7 | 0 |  |
+| gui/modules/editorstartmenu.py | 17 | 0 |  |
+| gui/modules/help.py | 3 | 0 |  |
+| gui/modules/hotkeys_settings.py | 21 | 0 |  |
+| gui/modules/ingame.py | 17 | 0 |  |
+| gui/modules/loadingscreen.py | 9 | 0 |  |
+| gui/modules/multiplayermenu.py | 55 | 0 |  |
+| gui/modules/pausemenu.py | 14 | 0 |  |
+| gui/modules/playerdataselection.py | 8 | 0 |  |
+| gui/modules/quitsession.py | 5 | 0 |  |
+| gui/modules/select_savegame.py | 7 | 0 |  |
+| gui/modules/settings.py | 27 | 0 |  |
+| gui/modules/singleplayermenu.py | 51 | 0 |  |
+| gui/mousetools/attackingtool.py | 7 | 0 |  |
+| gui/mousetools/buildingtool.py | 52 | 0 |  |
+| gui/mousetools/cursortool.py | 21 | 0 |  |
+| gui/mousetools/navigationtool.py | 16 | 0 |  |
+| gui/mousetools/pipettetool.py | 11 | 0 |  |
+| gui/mousetools/selectiontool.py | 16 | 0 |  |
+| gui/mousetools/tearingtool.py | 14 | 0 |  |
+| gui/mousetools/tilelayingtool.py | 13 | 0 |  |
+| gui/style.py | 7 | 0 |  |
+| gui/tabs/__init__.py | 1 | 0 |  |
+| gui/tabs/barrackstabs.py | 9 | 0 |  |
+| gui/tabs/barriertab.py | 2 | 0 |  |
+| gui/tabs/boatbuildertabs.py | 25 | 0 |  |
+| gui/tabs/buildingtabs.py | 7 | 0 |  |
+| gui/tabs/buildrelatedtab.py | 5 | 0 |  |
+| gui/tabs/buildtabs.py | 15 | 0 |  |
+| gui/tabs/buyselltab.py | 20 | 0 |  |
+| gui/tabs/diplomacytab.py | 12 | 0 |  |
+| gui/tabs/enemybuildingtabs.py | 5 | 0 |  |
+| gui/tabs/inventorytab.py | 6 | 0 |  |
+| gui/tabs/mainsquaretabs.py | 27 | 0 |  |
+| gui/tabs/overviewtab.py | 11 | 0 |  |
+| gui/tabs/productiontabs.py | 20 | 0 |  |
+| gui/tabs/residentialtabs.py | 8 | 0 |  |
+| gui/tabs/selectmultitab.py | 18 | 0 |  |
+| gui/tabs/shiptabs.py | 22 | 0 |  |
+| gui/tabs/tabinterface.py | 14 | 0 |  |
+| gui/tabs/tabwidget.py | 7 | 0 |  |
+| gui/tabs/tradetab.py | 13 | 0 |  |
+| gui/translations.py | 2 | 0 |  |
+| gui/util.py | 11 | 0 |  |
+| gui/widgets/buysellinventory.py | 4 | 0 |  |
+| gui/widgets/fpsdisplay.py | 5 | 0 |  |
+| gui/widgets/icongroup.py | 10 | 0 |  |
+| gui/widgets/imagebutton.py | 18 | 0 |  |
+| gui/widgets/imagefillstatusbutton.py | 6 | 0 |  |
+| gui/widgets/inventory.py | 7 | 0 |  |
+| gui/widgets/logbook.py | 29 | 0 |  |
+| gui/widgets/menufooter.py | 2 | 0 |  |
+| gui/widgets/messagewidget.py | 16 | 0 |  |
+| gui/widgets/minimap.py | 43 | 0 |  |
+| gui/widgets/pickbeltwidget.py | 9 | 0 |  |
+| gui/widgets/playersoverview.py | 4 | 0 |  |
+| gui/widgets/playerssettlements.py | 7 | 0 |  |
+| gui/widgets/playersships.py | 6 | 0 |  |
+| gui/widgets/productionoverview.py | 12 | 0 |  |
+| gui/widgets/progressbar.py | 18 | 0 |  |
+| gui/widgets/resourceoverviewbar.py | 39 | 0 |  |
+| gui/widgets/routeconfig.py | 29 | 0 |  |
+| gui/widgets/statswidget.py | 10 | 0 |  |
+| gui/widgets/stepslider.py | 9 | 0 |  |
+| gui/widgets/textbox.py | 3 | 0 |  |
+| gui/widgets/tooltip.py | 9 | 0 |  |
+| gui/widgets/tradehistoryitem.py | 1 | 0 |  |
+| gui/widgets/unitoverview.py | 14 | 0 |  |
+| gui/windows.py | 37 | 0 |  |
+
+## i18n: 0 of 19 reviewed (0 %)
+
+| same | different | missing | unneeded | todo |
+|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 19 |
+
+| File | Items | Reviewed | Missing |
+|---|---|---|---|
+| i18n/__init__.py | 10 | 0 |  |
+| i18n/objecttranslations.py | 1 | 0 |  |
+| i18n/voice.py | 8 | 0 |  |
+
+## messaging: 0 of 53 reviewed (0 %)
+
+| same | different | missing | unneeded | todo |
+|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 53 |
+
+| File | Items | Reviewed | Missing |
+|---|---|---|---|
+| messaging/message.py | 30 | 0 |  |
+| messaging/messagebus.py | 10 | 0 |  |
+| messaging/queuingmessagebus.py | 7 | 0 |  |
+| messaging/simplemessagebus.py | 6 | 0 |  |
+
+## network: 0 of 192 reviewed (0 %)
+
+| same | different | missing | unneeded | todo |
+|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 192 |
+
+| File | Items | Reviewed | Missing |
+|---|---|---|---|
+| network/__init__.py | 4 | 0 |  |
+| network/common.py | 33 | 0 |  |
+| network/connection.py | 11 | 0 |  |
+| network/localserver.py | 7 | 0 |  |
+| network/networkinterface.py | 46 | 0 |  |
+| network/packets/__init__.py | 14 | 0 |  |
+| network/packets/client.py | 28 | 0 |  |
+| network/packets/server.py | 8 | 0 |  |
+| network/server.py | 41 | 0 |  |
+
+## root: 0 of 244 reviewed (0 %)
+
+| same | different | missing | unneeded | todo |
+|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 244 |
+
+| File | Items | Reviewed | Missing |
+|---|---|---|---|
+| constants.py | 43 | 0 |  |
+| entities.py | 9 | 0 |  |
+| extscheduler.py | 11 | 0 |  |
+| globals.py | 1 | 0 |  |
+| main.py | 21 | 0 |  |
+| manager.py | 30 | 0 |  |
+| mpsession.py | 12 | 0 |  |
+| savegamemanager.py | 31 | 0 |  |
+| scheduler.py | 18 | 0 |  |
+| session.py | 27 | 0 |  |
+| spsession.py | 9 | 0 |  |
+| timer.py | 10 | 0 |  |
+| view.py | 22 | 0 |  |
+
+## scenario: 0 of 85 reviewed (0 %)
+
+| same | different | missing | unneeded | todo |
+|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 85 |
+
+| File | Items | Reviewed | Missing |
+|---|---|---|---|
+| scenario/actions.py | 14 | 0 |  |
+| scenario/conditions.py | 38 | 0 |  |
+| scenario/scenarioeventhandler.py | 33 | 0 |  |
+
+## util: 0 of 486 reviewed (0 %)
+
+| same | different | missing | unneeded | todo |
+|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 486 |
+
+| File | Items | Reviewed | Missing |
+|---|---|---|---|
+| util/__init__.py | 1 | 0 |  |
+| util/atlasloading.py | 1 | 0 |  |
+| util/buildingindexer.py | 12 | 0 |  |
+| util/changelistener.py | 18 | 0 |  |
+| util/checkupdates.py | 7 | 0 |  |
+| util/cmdlineoptions.py | 8 | 0 |  |
+| util/color.py | 8 | 0 |  |
+| util/dbreader.py | 6 | 0 |  |
+| util/difficultysettings.py | 6 | 0 |  |
+| util/inventorychecker.py | 3 | 0 |  |
+| util/lastactiveplayersettlementmanager.py | 11 | 0 |  |
+| util/living.py | 5 | 0 |  |
+| util/loaders/actionsetloader.py | 5 | 0 |  |
+| util/loaders/jsondecoder.py | 1 | 0 |  |
+| util/loaders/loader.py | 6 | 0 |  |
+| util/loaders/ownercolor.py | 1 | 0 |  |
+| util/loaders/sqliteanimationloader.py | 7 | 0 |  |
+| util/loaders/sqliteatlasloader.py | 5 | 0 |  |
+| util/loaders/tilesetloader.py | 4 | 0 |  |
+| util/loaders/water.py | 4 | 0 |  |
+| util/migratepaths.py | 10 | 0 |  |
+| util/pathfinding/pather.py | 35 | 0 |  |
+| util/pathfinding/pathfinder.py | 3 | 0 |  |
+| util/pathfinding/pathfinding.py | 3 | 0 |  |
+| util/pathfinding/pathnodes.py | 12 | 0 |  |
+| util/platform.py | 8 | 0 |  |
+| util/preloader.py | 3 | 0 |  |
+| util/pychananimation.py | 4 | 0 |  |
+| util/pychanchildfinder.py | 3 | 0 |  |
+| util/python/__init__.py | 5 | 0 |  |
+| util/python/callback.py | 7 | 0 |  |
+| util/python/decorators.py | 9 | 0 |  |
+| util/python/defaultweakkeydictionary.py | 2 | 0 |  |
+| util/python/registry.py | 4 | 0 |  |
+| util/python/singleton.py | 5 | 0 |  |
+| util/python/weaklist.py | 28 | 0 |  |
+| util/python/weakmethod.py | 6 | 0 |  |
+| util/python/weakmethodlist.py | 7 | 0 |  |
+| util/random_map.py | 7 | 0 |  |
+| util/savegameaccessor.py | 40 | 0 |  |
+| util/savegameupgrader.py | 10 | 0 |  |
+| util/shapes/__init__.py | 5 | 0 |  |
+| util/shapes/annulus.py | 7 | 0 |  |
+| util/shapes/circle.py | 9 | 0 |  |
+| util/shapes/distances.py | 15 | 0 |  |
+| util/shapes/point.py | 13 | 0 |  |
+| util/shapes/radiusshape.py | 2 | 0 |  |
+| util/shapes/rect.py | 26 | 0 |  |
+| util/startgameoptions.py | 13 | 0 |  |
+| util/systemlocale.py | 3 | 0 |  |
+| util/tile_orientation.py | 1 | 0 |  |
+| util/uhdbaccessor.py | 31 | 0 |  |
+| util/worldobject.py | 11 | 0 |  |
+| util/yamlcache.py | 8 | 0 |  |
+| util/yamlcachestorage.py | 12 | 0 |  |
+
+## world: 0 of 1091 reviewed (0 %)
+
+| same | different | missing | unneeded | todo |
+|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 1091 |
+
+| File | Items | Reviewed | Missing |
+|---|---|---|---|
+| world/__init__.py | 41 | 0 |  |
+| world/buildability/binarycache.py | 11 | 0 |  |
+| world/buildability/connectedareacache.py | 6 | 0 |  |
+| world/buildability/freeislandcache.py | 4 | 0 |  |
+| world/buildability/partialbinarycache.py | 5 | 0 |  |
+| world/buildability/potentialroadconnectivitycache.py | 3 | 0 |  |
+| world/buildability/settlementcache.py | 3 | 0 |  |
+| world/buildability/simplecollectorareacache.py | 3 | 0 |  |
+| world/buildability/terraincache.py | 9 | 0 |  |
+| world/building/__init__.py | 7 | 0 |  |
+| world/building/battery.py | 11 | 0 |  |
+| world/building/buildable.py | 32 | 0 |  |
+| world/building/building.py | 34 | 0 |  |
+| world/building/buildingresourcehandler.py | 8 | 0 |  |
+| world/building/nature.py | 17 | 0 |  |
+| world/building/path.py | 10 | 0 |  |
+| world/building/production.py | 12 | 0 |  |
+| world/building/rubble.py | 5 | 0 |  |
+| world/building/settler.py | 37 | 0 |  |
+| world/building/storages.py | 14 | 0 |  |
+| world/building/unitproduction.py | 4 | 0 |  |
+| world/building/war.py | 15 | 0 |  |
+| world/buildingowner.py | 10 | 0 |  |
+| world/combateffects.py | 18 | 0 |  |
+| world/concreteobject.py | 13 | 0 |  |
+| world/depthshading.py | 7 | 0 |  |
+| world/diplomacy.py | 14 | 0 |  |
+| world/disaster/__init__.py | 12 | 0 |  |
+| world/disaster/blackdeathdisaster.py | 5 | 0 |  |
+| world/disaster/buildinginfluencingdisaster.py | 12 | 0 |  |
+| world/disaster/disastermanager.py | 8 | 0 |  |
+| world/disaster/firedisaster.py | 2 | 0 |  |
+| world/grass.py | 4 | 0 |  |
+| world/ground.py | 12 | 0 |  |
+| world/healthbar.py | 3 | 0 |  |
+| world/ingametype.py | 8 | 0 |  |
+| world/island.py | 22 | 0 |  |
+| world/managers/productionfinishediconmanager.py | 10 | 0 |  |
+| world/managers/statusiconmanager.py | 8 | 0 |  |
+| world/player.py | 17 | 0 |  |
+| world/playerstats.py | 10 | 0 |  |
+| world/production/producer.py | 59 | 0 |  |
+| world/production/producers.py | 5 | 0 |  |
+| world/production/production.py | 44 | 0 |  |
+| world/production/productionline.py | 8 | 0 |  |
+| world/production/unitproduction.py | 7 | 0 |  |
+| world/production/utilization.py | 5 | 0 |  |
+| world/providerhandler.py | 3 | 0 |  |
+| world/resourcehandler.py | 22 | 0 |  |
+| world/seagulls.py | 17 | 0 |  |
+| world/settlement.py | 24 | 0 |  |
+| world/status.py | 12 | 0 |  |
+| world/storage.py | 41 | 0 |  |
+| world/traderoute.py | 23 | 0 |  |
+| world/units/__init__.py | 5 | 0 |  |
+| world/units/animal.py | 33 | 0 |  |
+| world/units/collectors/animalcollector.py | 18 | 0 |  |
+| world/units/collectors/buildingcollector.py | 33 | 0 |  |
+| world/units/collectors/collector.py | 45 | 0 |  |
+| world/units/fightingship.py | 7 | 0 |  |
+| world/units/groundunit.py | 8 | 0 |  |
+| world/units/movingobject.py | 19 | 0 |  |
+| world/units/pirateship.py | 2 | 0 |  |
+| world/units/ship.py | 46 | 0 |  |
+| world/units/unit.py | 19 | 0 |  |
+| world/units/weapon.py | 22 | 0 |  |
+| world/units/weaponholder.py | 52 | 0 |  |
+| world/wakes.py | 15 | 0 |  |
+| world/worldutils.py | 11 | 0 |  |

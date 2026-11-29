@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The list of everything in the fork's Python code and its state in the port.
 
-    audit.py scan [part]          read the fork, update the list (part: ai, world, gui, ...; default ai)
+    audit.py scan [part]          read the fork, update the list (part: a folder of horizons, or root; default ai)
     audit.py todo [part] [file]   what is not reviewed yet
     audit.py show FILE            the list of one fork file
     audit.py set FILE NAME STATE PLACE [NOTE]   (PLACE: "-" or script.gd:function, several with ",")
@@ -80,7 +80,8 @@ def save(part, rows):
 def scan(part):
 	old = {(r['file'], r['name']): r for r in load(part)}
 	rows, changed, gone = [], [], set(old)
-	for path in sorted((UH / 'horizons' / part).rglob('*.py')):
+	base = UH / 'horizons'
+	for path in sorted(base.glob('*.py') if part == 'root' else (base / part).rglob('*.py')):
 		name = str(path.relative_to(UH / 'horizons'))
 		for item, h in items(path):
 			row = old.get((name, item))
