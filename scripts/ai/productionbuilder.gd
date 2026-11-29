@@ -193,11 +193,11 @@ var _collectors = null  # [sim.change_id, buildings]
 
 func collector_buildings() -> Array:
 	var sim = sm.ai.sim
-	if _collectors != null and _collectors[0] == sim.change_id:
+	if _collectors != null and _collectors[0] == sim.island_change(sm.land_manager.island):
 		return _collectors[1]
 	var st: Dictionary = sm.settlement
 	var list: Array = sim.buildings.filter(func(b): return b.kind in ["warehouse", "storagetent"] and is_same(sim.settlement_of(b), st))
-	_collectors = [sim.change_id, list]
+	_collectors = [sim.island_change(sm.land_manager.island), list]
 	return list
 
 
@@ -245,10 +245,10 @@ var _path_nodes = null  # [sim.change_id, version, nodes]
 
 
 func path_nodes() -> Dictionary:
-	if _path_nodes != null and _path_nodes[0] == sm.ai.sim.change_id and _path_nodes[1] == version:
+	if _path_nodes != null and _path_nodes[0] == sm.ai.sim.island_change(sm.land_manager.island) and _path_nodes[1] == version:
 		return _path_nodes[2]
 	var nodes := _make_path_nodes()
-	_path_nodes = [sm.ai.sim.change_id, version, nodes]
+	_path_nodes = [sm.ai.sim.island_change(sm.land_manager.island), version, nodes]
 	return nodes
 
 

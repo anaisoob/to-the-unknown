@@ -133,7 +133,7 @@ var _tick_key = null
 
 ## A result kept until buildings, roads or the production plan change.
 func _cached(name: String, f: Callable):
-	var key := [sm.ai.sim.change_id, sm.production_builder.version]
+	var key := [sm.ai.sim.island_change(sm.land_manager.island), sm.production_builder.version]
 	if key != _cache_key:
 		_cache = {}
 		_cache_key = key

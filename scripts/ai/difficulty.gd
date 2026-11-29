@@ -171,9 +171,13 @@ func broke() -> bool:
 func ai_balance() -> int:
 	var b := 0
 	var id := str(ai.player.id)
-	for building in ai.sim.buildings:
-		if ai.sim.building_owner(building) == id:
-			b += int(building.get("last_tax", 0)) - ai.sim.running_cost(building)
+	for kind in ai.sim.by_kind:
+		var d: Dictionary = ai.sim.world.buildings[kind]
+		if int(d.running_cost) == 0 and not d.settler:
+			continue  # trees and the like: no taxes, no costs
+		for building in ai.sim.by_kind[kind]:
+			if ai.sim.building_owner(building) == id:
+				b += int(building.get("last_tax", 0)) - ai.sim.running_cost(building)
 	return b
 
 

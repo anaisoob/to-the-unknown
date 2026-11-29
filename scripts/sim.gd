@@ -379,6 +379,7 @@ func _update_area() -> void:
 
 
 func _claim(st: Dictionary) -> void:
+	_other_changes += 1
 	change_id += 1  # the settlement's land changes: what belongs to it, collectors' reach
 	_range_cache.clear()
 	for b in buildings:
@@ -1568,9 +1569,22 @@ func _remember_step(u: Dictionary, path: Array, i: int, run_in: int) -> void:
 ## buildings.
 ## Something that walking depends on changed (trails, buildings, objects): the stored
 ## paths may be wrong now.
+var _island_changes := {}  # island -> how often something on it changed
+var _other_changes := 0    # changes not on one island (the sea, settlements' land, loading)
+
+
+## Like change_id, for what depends on one island only.
+func island_change(island: int) -> int:
+	return int(_island_changes.get(island, 0)) + _other_changes
+
+
 func paths_changed(at = null, road := true) -> void:
 	change_id += 1  # the AI's caches of spots and areas start again
 	var island := -1 if at == null else int(island_of.get(at, -1))
+	if island >= 0:
+		_island_changes[island] = int(_island_changes.get(island, 0)) + 1
+	else:
+		_other_changes += 1
 	if island < 0:
 		path_cache.clear()
 	else:  # only the paths of this island; those on roads only if roads changed
@@ -1642,11 +1656,15 @@ func _search_path(u: Dictionary, from: Dictionary, to: Dictionary) -> Array:
 		prev[s] = null
 		_heap_push(heap, [_path_estimate(s, g0, g1, diagonal), s, 0])
 	var found = null
+	var popped := 0
 	while not heap.is_empty():
 		var item: Array = _heap_pop(heap)
 		var c: Vector2i = item[1]
 		if item[2] > cost[c]:
 			continue
+		popped += 1
+		if popped == LONG_SEARCH and _closed_in(goals, start_set, dirs, moves, known):
+			return []
 		if goals.has(c):
 			found = c
 			break
@@ -1686,6 +1704,34 @@ func _search_path(u: Dictionary, from: Dictionary, to: Dictionary) -> Array:
 		p = prev[p]
 	path.reverse()
 	return path
+
+
+const LONG_SEARCH := 100       # tiles after which a search looks whether there is a way at all
+const CLOSED_IN_LIMIT := 300
+
+
+## Whether the goals lie in a small pocket without the starts (a search would look through
+## the whole island first). Corners are not checked: what is closed in without is so with.
+func _closed_in(goals: Dictionary, start_set: Dictionary, dirs: Array, moves: String, known: Dictionary) -> bool:
+	var queue := goals.keys()
+	var seen := goals.duplicate()
+	var i := 0
+	while i < queue.size():
+		var c: Vector2i = queue[i]
+		i += 1
+		for d in dirs:
+			var n: Vector2i = c + d
+			if seen.has(n):
+				continue
+			if start_set.has(n):
+				return false
+			if not _passable(n, moves, known):
+				continue
+			seen[n] = true
+			queue.append(n)
+			if queue.size() > CLOSED_IN_LIMIT:
+				return false
+	return true
 
 
 static func _path_estimate(n: Vector2i, g0: Vector2i, g1: Vector2i, diagonal: bool) -> int:
