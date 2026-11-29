@@ -66,7 +66,7 @@ Last full review: 2026-11-22.
   frames in external/uh-gfx/chicken/frames (96 a view, 8 s). The AI (Standard, Hard) builds potatoes
   and chickens, the sort with fewer fields first (chain._variety); Easy unchanged (identical game).
   Hard, 90 min, without -> with: seed-6 336 -> 348 people (8 runs), development 526 = 526 (it needs
-  no farm food there), random 23 864 -> 845 (11 runs). No sound yet.
+  no farm food there), random 23 864 -> 845 (11 runs). Sound: tools/extras/chickens.ogg.
 - [port] 2026-11-29: the minimap's corners (outside the diamond) are not clickable any more.
 - [port] The AI's fisher evaluator does not check the shallow water body of the fish
   (fork: unreachable fish in another water body are skipped).

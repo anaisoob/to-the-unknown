@@ -24,6 +24,8 @@ components:
 - StorageComponent:
       SlotsStorage:
         slot_sizes: {RES.EGGS: 1}
+- AmbientSoundComponent:
+    soundfiles: [chickens.ogg]
 actionsets:
   TIER.PIONEERS:
     as_chickenrun0:

@@ -717,6 +717,7 @@ def main():
 		for f in sorted((uh / 'content/audio' / sub).glob('*.ogg')):
 			if not (audio / sub / f.name).exists() or (audio / sub / f.name).stat().st_size != f.stat().st_size:
 				shutil.copyfile(f, audio / sub / f.name)
+	shutil.copyfile(EXTRAS / 'chickens.ogg', audio / 'sounds/chickens.ogg')
 	for group in ('new_world', 'new_settlement'):
 		src = uh / 'content/audio/voice/en/0' / group
 		(audio / 'voice' / group).mkdir(parents=True, exist_ok=True)
