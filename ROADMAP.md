@@ -60,9 +60,13 @@ Last full review: 2026-11-22.
 - [port] DONE 2026-11-29 (user): a storage tent of the player no road joins to the warehouse has an
   icon (the fork's "no main square") and one message a minute after it was built. Nothing else
   changes (sim.storage_warned).
-- [idea] Chickens (user: a field of the farm like the pigsty): pioneers, 100 gold, 1 board, eggs
-  straight to food, no butchery; the AI (Standard, Hard) builds them too. Waits for models the
-  user downloads (dist/previews/chicken-candidates.png).
+- [port] DONE 2026-11-29 (user; not in the fork): the chicken run, a field of the farm (pioneers, 100
+  gold, 1 board): an egg every 28 s, the farm makes one food of two eggs (a potato field: a potato
+  every 26 s, two a food). tools/extras (yaml, icons, render_chickens.py), EXTRA_* in convert_uh.py,
+  frames in external/uh-gfx/chicken/frames (96 a view, 8 s). The AI (Standard, Hard) builds potatoes
+  and chickens, the sort with fewer fields first (chain._variety); Easy unchanged (identical game).
+  Hard, 90 min, without -> with: seed-6 336 -> 348 people (8 runs), development 526 = 526 (it needs
+  no farm food there), random 23 864 -> 845 (11 runs). No sound yet.
 - [port] 2026-11-29: the minimap's corners (outside the diamond) are not clickable any more.
 - [port] The AI's fisher evaluator does not check the shallow water body of the fish
   (fork: unreachable fish in another water body are skipped).

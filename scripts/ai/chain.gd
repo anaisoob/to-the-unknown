@@ -16,12 +16,17 @@ const NOT_DIRECTLY_BUILDABLE := ["farm", "tree", "fishdeposit", "claydeposit", "
 # their capacity does not limit the chain (ignore_production)
 const IGNORE_PRODUCTION := ["tree", "fishdeposit", "claydeposit", "mountain", "stonedeposit"]
 const FIELDS := {"potatofield": "15", "pasture": "2", "sugarfield": "17", "tobaccofield": "30",
-	"pigsty": "34", "cattlerun": "33"}  # field kind -> its good
+	"pigsty": "34", "cattlerun": "33", "chickenrun": "150"}  # field kind -> its good
 # the port's own (Standard and Hard, not the fork's AI): food from pigs and cattle through
 # the butchery (farm + pigsty / cattle run + butchery, settlers), so not only fish and
 # potatoes: only for production.gd MeatGoal, which wants MEAT_SHARE of the food from them
 const MEAT_KINDS := ["butchery", "pigsty", "cattlerun"]
 const MEAT_SHARE := 0.25
+# the port's own too (Standard and Hard): chickens, a field of the farm; of the two sorts of
+# farm food the one with fewer fields looks cheaper, so that it builds both
+const CHICKEN_KINDS := ["chickenrun"]
+const EGGS := "150"
+const FEWER_FIELDS := 0.7
 const FOOD := "5"
 # coverage goods (ProductionChainSubtreeChoice.coverage_resources) and the village buildings
 # that make them: built where the village plan has a spot for them, even if the goods suffice
@@ -52,7 +57,7 @@ func tier_of(kind: String) -> int:
 
 func known() -> Array:
 	if _known == null:
-		_known = KNOWN + (MEAT_KINDS if meat() else [])
+		_known = KNOWN + (MEAT_KINDS + CHICKEN_KINDS if meat() else [])
 	return _known
 
 
@@ -74,7 +79,8 @@ func chain(res: String):
 func _assign_choice(ch: Dictionary, prefix: String) -> void:
 	ch.identifier = prefix + ("/choice" if ch.options.size() > 1 else "")
 	for o in ch.options:
-		o.identifier = "%s/%s,%s" % [ch.identifier, o.res, o.kind]
+		# two ways through the same farm (potatoes, eggs) hold their quotas apart
+		o.identifier = "%s/%s,%s%s" % [ch.identifier, o.res, o.kind, ",eggs" if o.line.consumes.has(EGGS) else ""]
 		for c in o.children:
 			_assign_choice(c, o.identifier)
 
@@ -313,7 +319,7 @@ func choice_build(ch: Dictionary, amount: float) -> String:
 	for i in opts.size():
 		var c = subtree_cost(opts[i], amount - current + subtree_final(opts[i]))
 		if c != null:
-			costs.append([float(c), i, opts[i]])
+			costs.append([float(c) * _variety(opts[i]), i, opts[i]])
 	if costs.is_empty():
 		return "impossible"
 	costs.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
@@ -322,6 +328,16 @@ func choice_build(ch: Dictionary, amount: float) -> String:
 		if r != "impossible":
 			return r
 	return "impossible"
+
+
+## Standard and Hard: of potatoes and chickens the one with fewer fields first.
+func _variety(sub: Dictionary) -> float:
+	if sub.res != FOOD or sub.kind != "farm" or not meat():
+		return 1.0
+	var chickens: int = production.own_buildings("chickenrun").size()
+	var potatoes: int = production.own_buildings("potatofield").size()
+	var fewer: bool = chickens < potatoes if sub.line.consumes.has(EGGS) else potatoes <= chickens
+	return FEWER_FIELDS if fewer else 1.0
 
 
 ## MeatGoal (the port's): the food the butcheries' chains make.
@@ -366,6 +382,8 @@ func subtree_build(sub: Dictionary, amount: float) -> String:
 			break
 		return result
 	if result == "need_parent_first" or _need_more_buildings(sub, amount):
+		if sub.kind == "farm" and sub.line.consumes.has(EGGS):
+			return production.build_farm("chickenrun")
 		return production.build_kind(sub.kind, sub.res)
 	return "all_built"
 

@@ -87,6 +87,20 @@ BUILDINGS = {
 }
 # the storage tent is drawn with its HD re-render (see storagetent.yaml), not the old image
 SET_OVERRIDE = {'storagetent': 'as_storagetent_modern0'}
+# --- the port's own additions (tools/extras; not in the fork) ---
+EXTRAS = Path(__file__).resolve().parent / 'extras'
+BUILDINGS['chickenrun'] = str(EXTRAS / 'chickenrun.yaml')  # an absolute path stays one when joined
+EXTRA_RES = {'EGGS': 150}                   # beside the RES constants and game.sql's resources
+EXTRA_RESOURCES = {'150': {'name': 'eggs', 'tradeable': False, 'value': 2.0, 'inventory': True}}
+EXTRA_BUILDING_IDS = {'CHICKEN_RUN': 150}
+EXTRA_ICONS = {'resources/32/150.png': 'eggs.png', 'resources/32/greyscale/150.png': 'eggs_grey.png',
+               '150.png': 'chickenrun.png', '150_h.png': 'chickenrun_h.png',
+               'greyscale/150.png': 'chickenrun_grey.png'}
+EXTRA_FRAMES = {'as_chickenrun0': 'external/uh-gfx/chicken/frames'}  # a_<angle>_<frame>.png, 12 a second
+# the farm: two eggs are one ton of food (as two potatoes)
+EXTRA_FARM_LINE = {'levels': None, 'time': 1, 'consumes': {'150': 2}, 'produces': {'5': 1}}
+EXTRA_FARM_STORAGE = {'150': 6}
+
 UNITS = ('collectors/storagecollector.yaml', 'collectors/lumberjackcollector.yaml',
          'collectors/buildingcollector.yaml',
          'collectors/settlercollector.yaml', 'collectors/fieldcollector.yaml', 'collectors/hunter.yaml',
@@ -340,7 +354,8 @@ class Packer:
 			if trim:
 				self.rare.append(c[0])
 		self.pages[c[0]].paste(img, (c[1], c[2]))
-		entry = [c[0], c[1], c[2], w, h, 0.5 if HD_MARK in path.name else 1.0] + (crop or [])
+		hd = HD_MARK in path.name or 'uh-gfx/chicken/frames' in str(path)
+		entry = [c[0], c[1], c[2], w, h, 0.5 if hd else 1.0] + (crop or [])
 		c[1] = aligned(c[1] + w)
 		c[3] = max(c[3], h)
 		self.done[key] = entry
@@ -368,6 +383,13 @@ def main():
 	tile_sets, classes = read_sql(uh / 'content/game.sql')
 	tilesets = json.loads((uh / 'content/tilesets.json').read_text())
 	actionsets = json.loads((uh / 'content/actionsets.json').read_text())
+	for set_id, folder in EXTRA_FRAMES.items():
+		actionsets[set_id] = {'idle': {}, 'work': {}}
+		for r in ROTATIONS:
+			files = sorted((uh / folder).glob(f'a_{r}_*.png'))
+			names = [str(f.relative_to(uh)) for f in files]
+			actionsets[set_id]['idle'][r] = {names[0]: [0.0]}
+			actionsets[set_id]['work'][r] = {n: [(i + 1) / 12] for i, n in enumerate(names)}
 	packer = Packer()
 	tiles = {}
 
@@ -434,7 +456,7 @@ def main():
 	def rotations(set_id, action):
 		return {r: still(uh, f, packer) for r, f in actionsets[set_id][action].items()}
 
-	res = read_constants(uh / 'horizons/constants.py', 'RES')
+	res = read_constants(uh / 'horizons/constants.py', 'RES') | EXTRA_RES
 	unit_ids = read_constants(uh / 'horizons/constants.py', 'UNITS')
 	objects = uh / 'content/objects'
 
@@ -623,7 +645,7 @@ def main():
 			first = frames['45'] if '45' in frames else next(iter(frames.values()))
 			path = uh / min(first, key=lambda f: float(first[f][0]))
 			path = hd_path(path)
-			scale = 0.5 if HD_MARK in path.name else 1.0
+			scale = 0.5 if HD_MARK in path.name or set_id in EXTRA_FRAMES else 1.0
 			with Image.open(path) as image:
 				y = round(image.width * scale) // 4 - round(image.height * scale)
 				if scale == 1.0:
@@ -645,6 +667,8 @@ def main():
 			set_name: {str(res[r.removeprefix('RES.')]): [[n, a and rotations(set_name, a)] for n, a in steps]
 			           for r, steps in overlays[set_name].get('idle', {}).items()}
 			for set_name in overlays if set_name in all_sets}
+	buildings['farm']['productions'].append(EXTRA_FARM_LINE)
+	buildings['farm']['storage'].update(EXTRA_FARM_STORAGE)
 	# the farm keeps the lines of the fields ported so far (pasture: lamb wool -> wool)
 	from_fields = {r for b in buildings.values() if b['field'] for p in b['productions'] for r in p['produces']}
 	for b in buildings.values():
@@ -672,6 +696,7 @@ def main():
 		value = 0.0 if m[3].strip() == 'NULL' else float(m[3])
 		resources[m[1]] = {'name': m[2], 'tradeable': m[4] == '1', 'value': value,
 		                   'inventory': m[5] == '1'}  # shown_in_inventory
+	resources.update(EXTRA_RESOURCES)
 	gui_icons = {name: packer.add(uh / path) for name, path in GUI_ICONS.items()}
 	# the top bar's icons and those of every good the ported production lines use (panel)
 	used = {int(r) for b in buildings.values() for p in b['productions']
@@ -679,6 +704,8 @@ def main():
 	used |= {int(r) for r, v in resources.items() if v['tradeable']}  # the trade slots' menu
 	for r in sorted(set(ICONS) | used):
 		path = uh / f'content/gui/icons/resources/32/{r:03d}.png'
+		if str(r) in EXTRA_RESOURCES:
+			path = EXTRAS / EXTRA_ICONS[f'resources/32/{r:03d}.png']
 		if path.exists():
 			resources[str(r)]['icon'] = packer.add(path)
 	# sound (horizons/engine/sound.py, ambientsoundcomponent.py): the effects, the music with
@@ -711,7 +738,7 @@ def main():
 	start = dict(balance.execute('SELECT resource, amount FROM start_resources').fetchall())
 	start_gold = balance.execute('SELECT amount FROM player_start_res WHERE resource = 1').fetchone()[0]
 	capacity = dict(balance.execute('SELECT type, size FROM storage_building_capacity').fetchall())
-	building_ids = read_constants(uh / 'horizons/constants.py', 'BUILDINGS')
+	building_ids = read_constants(uh / 'horizons/constants.py', 'BUILDINGS') | EXTRA_BUILDING_IDS
 	game = (uh / 'content/game.sql').read_text()
 	tier_rows = re.findall(
 		r'INSERT INTO "tier" VALUES\(\d+, \'(\w+)\',\s*(\d+),\s*(\d+)\);', game)
@@ -734,6 +761,10 @@ def main():
 			buildings[kind_of[int(owner)]]['related'].append(kind_of[int(related)])
 			if menu == '1':
 				buildings[kind_of[int(owner)]]['related_menu'].append(kind_of[int(related)])
+
+	for b, l in (('farm', 'chickenrun'),):  # the port's own field of the farm
+		buildings[b]['related'].append(l)
+		buildings[b]['related_menu'].append(l)
 
 	# the build menu (horizons/gui/tabs/buildtabs.py, build_menu_per_tier.yaml): one tab per
 	# tier, rows of a headline and up to four buildings; only ported buildings (and the
@@ -776,6 +807,8 @@ def main():
 		for state in 'uah':
 			shutil.copyfile(uh / f'content/gui/icons/tabwidget/buildmenu/tier/{entry["icon"]}_{state}.png',
 			                gui / f'{entry["icon"]}_{state}.png')
+	# the chicken run: the pioneers' services have no room in "Fields" (four a row), so a row of its own
+	build_menu[1]['rows'].append({'label': 'Animals', 'kinds': ['chickenrun'], 'ids': [150]})
 	for b in buildings.values():  # the related buildings' buttons use the build menu icons too
 		for sub, name in (('', f'{b["bid"]:03d}.png'), ('', f'{b["bid"]:03d}_h.png')):
 			src = uh / 'content/gui/icons/buildmenu' / sub / name
@@ -811,6 +844,8 @@ def main():
 	            'images/tabwidget/emblems'):  # the diplomacy tabs (one per player colour)
 		if (uh / 'content/gui' / sub).is_dir():
 			shutil.copytree(uh / 'content/gui' / sub, gui / sub, dirs_exist_ok=True)
+	for name, src in EXTRA_ICONS.items():
+		shutil.copyfile(EXTRAS / src, gui / ('icons/' + name if name.startswith('resources/') else name))
 	for src in ('icons/resources/running_costs.png', 'icons/resources/cap_util.png',
 	            'images/tabwidget/green_line.png', 'images/buttons/msg_button.png',
 	            'images/background/widgets/progressbar_fill.png', 'images/background/inv_bg.png',

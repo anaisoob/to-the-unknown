@@ -75,9 +75,9 @@ const FARM_IMMEDIATE_CONNECTION_IMPORTANCE := 0.005
 const FARM_IMMEDIATE_CONNECTION_ROAD := 3
 const FARM_IMMEDIATE_CONNECTION_FREE := 1
 const ADD_FIELD_VALUE := {"potatofield": 1.5, "pasture": 2.5, "sugarfield": 3.5, "tobaccofield": 3.5,
-	"pigsty": 2.5, "cattlerun": 2.5}  # ModifiedFieldEvaluator (pigsty, cattle run: the port's, as the pasture)
+	"pigsty": 2.5, "cattlerun": 2.5, "chickenrun": 1.5}  # ModifiedFieldEvaluator (pigsty, cattle run: the port's, as the pasture)
 const REMOVE_UNUSED_FIELD_PENALTY := {"potatofield": 0.0, "pasture": 1.0, "sugarfield": 1.5, "tobaccofield": 1.5,
-	"pigsty": 1.0, "cattlerun": 1.0}
+	"pigsty": 1.0, "cattlerun": 1.0, "chickenrun": 0.0}
 const WV_ALIGNMENT_IMPORTANCE := 0.02        # WeaverEvaluator
 const WV_FARM_DISTANCE_IMPORTANCE := 0.3
 const WV_DISTANCE_PENALTY := 2
@@ -896,7 +896,7 @@ func build_kind(kind: String, res: String) -> String:
 			return sm.village_builder.build_village_building("tavern")
 		"farm":
 			return build_farm(FIELD_FOR.get(res, ""))
-		"potatofield", "pasture", "sugarfield", "tobaccofield", "pigsty", "cattlerun":
+		"potatofield", "pasture", "sugarfield", "tobaccofield", "pigsty", "cattlerun", "chickenrun":
 			return build_field(kind)
 	return "impossible"
 
@@ -1425,7 +1425,7 @@ func build_farm(field_kind: String) -> String:
 
 
 const PENS := ["pigsty", "cattlerun"]
-const FIELDS_KINDS := ["potatofield", "pasture", "sugarfield", "tobaccofield", "pigsty", "cattlerun"]
+const FIELDS_KINDS := ["potatofield", "pasture", "sugarfield", "tobaccofield", "pigsty", "cattlerun", "chickenrun"]
 
 
 func _positive_alignment() -> Dictionary:

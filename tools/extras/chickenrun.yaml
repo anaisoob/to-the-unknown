@@ -1,0 +1,29 @@
+# The port's own (user, 2026-11-29; not in the fork): a field of the farm like the pasture.
+# Numbers and resources: tools/convert_uh.py, EXTRA_*; images: render_chickens.py.
+id: BUILDINGS.CHICKEN_RUN
+name: _ Chicken Run
+baseclass: nature.Field
+radius: 0
+cost: 0
+cost_inactive: 0
+size_x: 3
+size_y: 3
+inhabitants: 0
+tooltip_text: _ Keeps chickens, which lay eggs. Needs a farm.
+tier: TIER.PIONEERS
+buildingcosts: {RES.GOLD: 100, RES.BOARDS: 1}
+show_status_icons: false
+components:
+- HealthComponent: {maxhealth: 10}
+- ProducerComponent:
+    productionlines:
+      EGGS:
+        produces:
+        - [RES.EGGS, 1]
+        time: 28
+- StorageComponent:
+      SlotsStorage:
+        slot_sizes: {RES.EGGS: 1}
+actionsets:
+  TIER.PIONEERS:
+    as_chickenrun0:
