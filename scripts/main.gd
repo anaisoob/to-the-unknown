@@ -218,6 +218,7 @@ func _ready() -> void:
 	sim.player_level_changed.connect(_on_player_level)
 	sim.tier_reached.connect(update_looks)
 	sim.sea = func(p): return sea_cells.has(p)
+	sim.object_at = func(p): return occupied.get(p)
 
 	await _stage("world_init_water")
 	_add_sea()
@@ -1307,9 +1308,10 @@ func _road_buildable(p: Vector2i) -> bool:
 	return roads.has(p) or sim.area.has(p)
 
 
-## Where collectors may walk: land without buildings (trees and stones are fine).
+## Where collectors may walk (IslandPathNodes): land without buildings (trees and stones are
+## fine), no beach.
 func _walkable(p: Vector2i) -> bool:
-	if not ground.has(p) or not (_land(p) or world.coastline.has(float(ground[p]))):
+	if not _land(p):
 		return false
 	return roads.has(p) or not occupied.has(p) or _buildable_upon(occupied[p])
 

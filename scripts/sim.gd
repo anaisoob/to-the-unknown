@@ -191,6 +191,7 @@ var _next_bseq := 0
 var units: Array = []
 var roads: Dictionary      # the view's Vector2i -> road action
 var path_cells := {}       # main square tiles, walkable like trails
+var object_at: Callable    # Vector2i -> what stands there or null, set by the view
 var walkable: Callable     # Vector2i -> bool, set by the view
 var land: Callable         # Vector2i -> bool
 var water: Callable        # Vector2i -> bool, where boats go
@@ -416,6 +417,9 @@ func _building_reach(b: Dictionary, st: Dictionary) -> Dictionary:
 	return out
 
 
+const DEPOSITS := ["claydeposit", "mountain", "stonedeposit"]
+
+
 func _claim_tile(p: Vector2i, st: Dictionary) -> void:
 	if claimed.has(p):
 		return
@@ -423,6 +427,12 @@ func _claim_tile(p: Vector2i, st: Dictionary) -> void:
 	st.area[p] = true
 	if st.owner == LOCAL:
 		area[p] = true
+	# Island.assign_settlement: a deposit (or the pit, the mine on it) partly in reach belongs
+	# to the settlement as a whole
+	var o = object_at.call(p) if object_at.is_valid() else null
+	if o != null and (o.kind in DEPOSITS or world.buildings.get(o.kind, {}).get("mine_for") != null):
+		for c in cells_of(o):
+			_claim_tile(c, st)
 
 
 ## Island.add_settlement: a new settlement of that player on the warehouse's island.
@@ -1172,14 +1182,20 @@ func _settler_month(b: Dictionary) -> void:
 		b.month_seq = last_call_seq
 
 
+## EasySettings.tax_multiplier: the AI players, whatever their difficulty level.
+const AI_TAX_MULTIPLIER := 1.5
+
+
 func _pay_tax(b: Dictionary) -> void:
 	var happiness_modifier := 0.5 + happiness(b) / 70.0
 	var inhabitants_modifier := float(b.inhabitants) / inhabitants_max(b)
 	var st = settlement_of(b)
 	var setting: float = st.tax[b.level] if st != null else 1.0
 	var taxes: float = float(world.tiers[b.level][0]) * setting * happiness_modifier * inhabitants_modifier
-	b.last_tax = roundi(taxes)
 	var earner := owner_of(st)
+	if bool(earner.get("ai", false)):
+		taxes *= AI_TAX_MULTIPLIER
+	b.last_tax = roundi(taxes)
 	earner.gold = int(earner.gold) + b.last_tax
 	note_gold(earner, "taxes", b.last_tax)
 	var difference := 1.0 - setting

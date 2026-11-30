@@ -1198,7 +1198,7 @@ func _fish_near(c: Vector2i) -> Array:
 		_fish_deposits = sm.ai.main.objects.filter(func(o): return o.kind == "fishdeposit")
 	var found := []
 	for o in _fish_deposits:
-		var r := Rect2i(o.origin, Vector2i(int(o.get("w", 1)), int(o.get("h", 1))))
+		var r := Rect2i(o.origin, size_of("fishdeposit"))
 		var d := Geom.distance_rect_rect_sq(Rect2i(c, Vector2i.ONE), r)
 		if d <= radius * radius:
 			found.append([d, r.position.y, r.end.y - 1, r.position.x, r.end.x - 1, o])
@@ -1232,7 +1232,7 @@ func _fisher_options() -> Array:
 				continue  # the fish deposit seems to be in use already
 			if not bodies.has(sm.ai.main.shallow_water_body(f.origin)):
 				continue  # in another water: out of its reach
-			var d := Geom.distance_rect_rect(Rect2i(c, r_size), Rect2i(f.origin, Vector2i.ONE)) + 1.0
+			var d := Geom.distance_rect_rect(Rect2i(c, r_size), Rect2i(f.origin, size_of("fishdeposit"))) + 1.0
 			if tiles_used >= REFILL_CYCLE_IN_TILES:
 				value += minf(1.0, (3 * REFILL_CYCLE_IN_TILES - tiles_used) / d) / 10.0
 			else:
@@ -1710,7 +1710,8 @@ func best_fisher_extra_level() -> float:
 	if options.is_empty():
 		return 0.0
 	options.sort_custom(func(a, b): return a[0] > b[0])
-	var existing: Array = own_buildings("fisherman").map(func(b): return b.origin)
+	# Easy as the fork, whose AIPlayer.fishers is always empty (its mistake)
+	var existing: Array = [] if sm.ai.difficulty.level == "easy" else own_buildings("fisherman").map(func(b): return b.origin)
 	return _simulate_fishers(existing + [options[0][1]]) - _simulate_fishers(existing)
 
 

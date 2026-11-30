@@ -218,8 +218,8 @@ def building_data(data, res, units, kinds=None):
 		# BuildableSingleOnCoast (fisher) and its subclass BuildableSingleFromShip (warehouse)
 		'coast': data['baseclass'] in ('production.Fisher', 'storages.Warehouse', 'unitproduction.BoatBuilder',
 		                               'production.CoastalProducer'),
-		# BuildableSingleOnOcean (boat builder; the warehouse checks it as from_ship): sea within 3
-		'ocean': data['baseclass'] == 'unitproduction.BoatBuilder',
+		# BuildableSingleOnOcean (boat builder, salt ponds; the warehouse checks it as from_ship): sea within 3
+		'ocean': data['baseclass'] in ('unitproduction.BoatBuilder', 'production.CoastalProducer'),
 		'from_ship': data['baseclass'] == 'storages.Warehouse',
 		'path': data['baseclass'] == 'storages.MainSquare',  # walkable like a trail
 		# BUILDINGS.EXPAND_RANGE: their radius makes the settlement

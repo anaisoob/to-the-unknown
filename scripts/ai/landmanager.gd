@@ -37,7 +37,7 @@ func cells() -> Array:
 	return ai.main.islands[island]
 
 
-## coords_usable: flat land (or coast if asked), nothing that cannot be built upon, not
+## coords_usable: flat land (or coast if asked), no road, nothing that cannot be built upon, not
 ## another player's settlement.
 func coords_usable(c: Vector2i, use_coast := false) -> bool:
 	var main = ai.main
@@ -49,7 +49,7 @@ func coords_usable(c: Vector2i, use_coast := false) -> bool:
 	elif not main._land(c):
 		return false
 	var o = main.occupied.get(c)
-	if o != null and not main._buildable_upon(o):
+	if main.roads.has(c) or o != null and not main._buildable_upon(o):
 		return false
 	var st = ai.sim.settlement_at(c)
 	return st == null or st.owner == ai.player.id

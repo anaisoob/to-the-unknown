@@ -428,17 +428,20 @@ func _replace_planned_residence(new_purpose: String, max_buildings: int, capacit
 
 
 func _centroid_distance_pairs(planned: Array, blocked: Rect2i) -> Array:
-	var total := Vector2.ZERO
+	var x := 0.0  # not a Vector2: its floats have 32 bits
+	var y := 0.0
 	var n := 0
 	for r in planned:
 		if r != blocked:
-			total += Vector2(r.position)
+			x += r.position.x
+			y += r.position.y
 			n += 1
-	var centroid := total / float(maxi(1, n))
+	x /= maxi(1, n)
+	y /= maxi(1, n)
 	var out := []
 	for r in planned:
 		if r != blocked:
-			out.append([Geom.distance_rect_tuple(r, centroid), r])
+			out.append([Geom.distance_rect_xy(r, x, y), r])
 	# sort(reverse=True): farthest first (ties: the larger rect first)
 	out.sort_custom(func(a, b): return a[0] > b[0] or (a[0] == b[0] and b[1].position < a[1].position))
 	return out
@@ -587,7 +590,7 @@ func _create_tent_queue(sp: Dictionary) -> Dictionary:
 		for c in b:
 			d += Geom.distance_rect_tuple(main_square, Vector2(c)) if main_square != null else 0.0
 		block_distances.append([d / b.size(), b])
-	block_distances.sort_custom(func(a, b): return a[0] < b[0])
+	block_distances.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
 	var result := {}
 	for e in block_distances:
 		var b: Array = e[1].duplicate()

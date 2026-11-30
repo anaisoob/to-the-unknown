@@ -22,8 +22,12 @@ static func distance_rect_rect(a: Rect2i, b: Rect2i) -> float:
 
 
 static func distance_rect_tuple(r: Rect2i, p: Vector2) -> float:
-	var dx := maxf(0.0, maxf(r.position.x - p.x, p.x - rect_right(r)))
-	var dy := maxf(0.0, maxf(r.position.y - p.y, p.y - rect_bottom(r)))
+	return distance_rect_xy(r, p.x, p.y)
+
+
+static func distance_rect_xy(r: Rect2i, x: float, y: float) -> float:
+	var dx := maxf(0.0, maxf(r.position.x - x, x - rect_right(r)))
+	var dy := maxf(0.0, maxf(r.position.y - y, y - rect_bottom(r)))
 	return sqrt(dx * dx + dy * dy)
 
 
