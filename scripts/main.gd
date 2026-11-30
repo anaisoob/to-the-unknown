@@ -860,7 +860,8 @@ func _quick_warehouse_ok(origin: Vector2i) -> bool:
 	return true
 
 
-## The sea: every water tile (no land, no beach) connected to the map's corner.
+## The sea, where ships sail (World.water): the water outside the islands, whose ground also
+## holds a ring of shallow water, connected to the map's corner.
 func _find_sea() -> void:
 	var b: Array = world.bounds
 	var todo := [Vector2i(int(b[0]), int(b[1]))]
@@ -868,7 +869,7 @@ func _find_sea() -> void:
 		var c: Vector2i = todo.pop_back()
 		if sea_cells.has(c) or c.x < int(b[0]) or c.y < int(b[1]) or c.x >= int(b[2]) or c.y >= int(b[3]):
 			continue
-		if ground.has(c) and (_land(c) or _coast(c)):
+		if ground.has(c):
 			continue
 		sea_cells[c] = true
 		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:

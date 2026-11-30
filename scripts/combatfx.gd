@@ -100,7 +100,7 @@ func impact(p: Vector2, hit) -> void:
 	elif hit != null and hit.has("ticks") and main.ships.ship_position(hit).distance_to(p) <= HIT_DISTANCE:
 		show("hit", main.ships.ship_position(hit) + Vector2(rng.randf_range(-0.4, 0.4), rng.randf_range(-0.4, 0.4)))
 		Audio.play_at("cannon_hit.ogg", p)
-	elif not main.sea_cells.has(Vector2i(roundi(p.x), roundi(p.y))) and main.ground.has(Vector2i(roundi(p.x), roundi(p.y))):
+	elif main._land(Vector2i(roundi(p.x), roundi(p.y))) or main._coast(Vector2i(roundi(p.x), roundi(p.y))):
 		show("ground_hit", p)  # earth, not a column of water
 		Audio.play_at("ground_hit.ogg", p)
 	else:
