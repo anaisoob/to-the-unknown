@@ -1,6 +1,7 @@
 # Roadmap: what to change after the 1:1 port
 
-The port follows our fork (To The Unknown) 1:1. What looks illogical, broken or
+The port follows our fork (To The Unknown); since 2026-11-30 (user) bugs and illogical things are
+fixed at once, it need not be a 1:1 copy. Larger questions come here. Until then: what looks illogical, broken or
 unfinished - in the fork's own design or in the port - is written down here instead of
 being changed on the way. Each entry is marked:
 
@@ -71,8 +72,7 @@ Last full review: 2026-11-22.
   Hard, 90 min, without -> with: seed-6 336 -> 348 people (8 runs), development 526 = 526 (it needs
   no farm food there), random 23 864 -> 845 (11 runs). Sound: tools/extras/chickens.ogg.
 - [port] 2026-11-29: the minimap's corners (outside the diamond) are not clickable any more.
-- [port] The AI's fisher evaluator does not check the shallow water body of the fish
-  (fork: unreachable fish in another water body are skipped).
+- [port] DONE 2026-11-29: the AI's fisher evaluator skips fish in another water body.
 
 ## AI players: difficulty levels (user's direction 2026-11-22)
 
@@ -271,7 +271,7 @@ hard); people 130 107 169 -> 263 107 155, 272 279 450 -> 272 313 460, 268 -> 272
 
 - [port] 2026-11-30: the AI proven against the fork on 11 saves (audit/proof/README.md): twelve
   differences found, above all the AI players' taxes (the fork's AI gets x 1.5, the port's x 1) and
-  a deposit partly in reach; not fixed yet (the user decides).
+  a deposit partly in reach. Fixed the same day (two commits; what was left as it is: README.md there).
 
 - [port] Done 2026-11-30 (user): on Standard and Hard the AI settles an island where somebody lives
   only when no free one is as big (by the fork's steps of 500, 300, 150 free tiles). With any free

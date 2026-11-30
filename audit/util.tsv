@@ -65,7 +65,7 @@ util/difficultysettings.py	DifficultySettings.get_settings	6867e06f2a	todo
 util/difficultysettings.py	DifficultySettings.register_levels	d4f50c84ff	todo			
 util/difficultysettings.py	DifficultyClass.__init__	989d92a17e	todo			
 util/difficultysettings.py	DefaultSettings.(constants)	32733f68c0	todo			
-util/difficultysettings.py	EasySettings.(constants)	c0aa2c71be	missing		2026-11-30	proof 2026-11-30: AI players' taxes x 1.5
+util/difficultysettings.py	EasySettings.(constants)	c0aa2c71be	same	sim.gd:_pay_tax	2026-11-30	fixed 2026-11-30 (proof)
 util/inventorychecker.py	InventoryChecker.__init__	dea4d95454	todo			
 util/inventorychecker.py	InventoryChecker.check_inventory_changed	2ac7793bd1	todo			
 util/inventorychecker.py	InventoryChecker.remove	862444f2ce	todo			

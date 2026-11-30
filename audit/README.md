@@ -6,12 +6,12 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 747 | 113 | 9 | 301 | 0 |
+| 751 | 118 | 0 | 301 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
 | ai/aiplayer/__init__.py | 32 | 32 |  |
-| ai/aiplayer/areabuilder.py | 24 | 24 | 1 |
+| ai/aiplayer/areabuilder.py | 24 | 24 |  |
 | ai/aiplayer/basicbuilder.py | 9 | 9 |  |
 | ai/aiplayer/behavior/__init__.py | 12 | 12 |  |
 | ai/aiplayer/behavior/behaviorcomponents.py | 72 | 72 |  |
@@ -32,19 +32,19 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | ai/aiplayer/building/field.py | 5 | 5 |  |
 | ai/aiplayer/building/firestation.py | 7 | 7 |  |
 | ai/aiplayer/building/fishdeposit.py | 4 | 4 |  |
-| ai/aiplayer/building/fisher.py | 13 | 13 | 2 |
+| ai/aiplayer/building/fisher.py | 13 | 13 |  |
 | ai/aiplayer/building/irondeposit.py | 2 | 2 |  |
 | ai/aiplayer/building/ironmine.py | 5 | 5 |  |
 | ai/aiplayer/building/lumberjack.py | 8 | 8 |  |
 | ai/aiplayer/building/saltponds.py | 4 | 4 |  |
-| ai/aiplayer/building/signalfire.py | 7 | 7 | 1 |
+| ai/aiplayer/building/signalfire.py | 7 | 7 |  |
 | ai/aiplayer/building/smeltery.py | 4 | 4 |  |
 | ai/aiplayer/building/stonedeposit.py | 2 | 2 |  |
 | ai/aiplayer/building/stonemason.py | 4 | 4 |  |
 | ai/aiplayer/building/stonepit.py | 5 | 5 |  |
 | ai/aiplayer/building/tobacconist.py | 4 | 4 |  |
 | ai/aiplayer/building/toolmaker.py | 4 | 4 |  |
-| ai/aiplayer/building/tower.py | 8 | 8 | 2 |
+| ai/aiplayer/building/tower.py | 8 | 8 |  |
 | ai/aiplayer/building/tree.py | 3 | 3 |  |
 | ai/aiplayer/building/villagebuilding.py | 8 | 8 |  |
 | ai/aiplayer/building/weaver.py | 4 | 4 |  |
@@ -72,7 +72,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | ai/aiplayer/goal/tower.py | 6 | 6 |  |
 | ai/aiplayer/goal/tradingship.py | 3 | 3 |  |
 | ai/aiplayer/internationaltrademanager.py | 4 | 4 |  |
-| ai/aiplayer/landmanager.py | 18 | 18 | 1 |
+| ai/aiplayer/landmanager.py | 18 | 18 |  |
 | ai/aiplayer/mission/__init__.py | 19 | 19 |  |
 | ai/aiplayer/mission/domestictrade.py | 10 | 10 |  |
 | ai/aiplayer/mission/foundsettlement.py | 10 | 10 |  |
@@ -99,22 +99,10 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | ai/aiplayer/strategy/strategymanager.py | 26 | 26 |  |
 | ai/aiplayer/trademanager.py | 27 | 27 |  |
 | ai/aiplayer/unitbuilder.py | 8 | 8 |  |
-| ai/aiplayer/villagebuilder.py | 25 | 25 | 2 |
+| ai/aiplayer/villagebuilder.py | 25 | 25 |  |
 | ai/generic.py | 8 | 8 |  |
 | ai/pirate.py | 16 | 16 |  |
 | ai/trader.py | 17 | 17 |  |
-
-### Missing
-
-- `ai/aiplayer/areabuilder.py` AreaBuilder.get_path_nodes: proof 2026-11-30: beaches are walked on in the port
-- `ai/aiplayer/building/fisher.py` FisherEvaluator.create: proof 2026-11-30: fish are 2 x 2 tiles
-- `ai/aiplayer/building/fisher.py` FisherSimulator.extra_productivity: proof 2026-11-30: owner.fishers is always empty in the fork (its bug); the port counts the settlement's
-- `ai/aiplayer/building/signalfire.py` SignalFireEvaluator.create: proof 2026-11-30: lakes are water too, the shelf is not
-- `ai/aiplayer/building/tower.py` AbstractTower._get_buildability_intersection: proof 2026-11-30: lakes are water too, the shelf is not
-- `ai/aiplayer/building/tower.py` TowerEvaluator.create: proof 2026-11-30: lakes are water too, the shelf is not
-- `ai/aiplayer/landmanager.py` LandManager.coords_usable: proof 2026-11-30: roads are not usable
-- `ai/aiplayer/villagebuilder.py` VillageBuilder._replace_planned_residence: proof 2026-11-30: the centroid (count, 32 bit floats)
-- `ai/aiplayer/villagebuilder.py` VillageBuilder._create_tent_queue: proof 2026-11-30: ties of blocks
 
 ### Different on purpose
 
@@ -137,6 +125,10 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `ai/aiplayer/building/farm.py` FarmOptionCache.get_positive_alignment: the fork leaves the production plan out by a mistake; weight 0.001
 - `ai/aiplayer/building/farm.py` AbstractFarm.get_evaluators: at most 10 plans looked at, the fork 100 (speed)
 - `ai/aiplayer/building/fisher.py` FisherEvaluator.get_expected_production_level: the fork's owner.fishers is never filled; the port counts the standing fishermen
+- `ai/aiplayer/building/fisher.py` FisherSimulator.extra_productivity: Easy the same; Standard and Hard count the settlement's fishermen (the fork's list is empty by mistake)
+- `ai/aiplayer/building/signalfire.py` SignalFireEvaluator.create: lakes do not count as water
+- `ai/aiplayer/building/tower.py` AbstractTower._get_buildability_intersection: lakes do not count as water
+- `ai/aiplayer/building/tower.py` TowerEvaluator.create: lakes do not count as water
 - `ai/aiplayer/combat/combatmanager.py` CombatManager.save: saved as JSON, not in the SQLite tables; the states never change
 - `ai/aiplayer/combat/combatmanager.py` CombatManager.load: saved as JSON, not in the SQLite tables
 - `ai/aiplayer/combat/combatmanager.py` CombatManager._load: saved as JSON, not in the SQLite tables
@@ -223,6 +215,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `ai/aiplayer/unitbuilder.py` UnitBuilder._ship_built: the new ship is found at the next tick
 - `ai/aiplayer/villagebuilder.py` VillageBuilder.save: saved as JSON, not in the SQLite tables
 - `ai/aiplayer/villagebuilder.py` VillageBuilder._load: saved as JSON, not in the SQLite tables
+- `ai/aiplayer/villagebuilder.py` VillageBuilder._replace_planned_residence: the middle divides by the right count (the fork by one less when the place is covered already)
 - `ai/aiplayer/villagebuilder.py` VillageBuilder.build_tent: Standard and Hard: a new section begins with its main square (user, 2026-11-29); Easy the same
 - `ai/pirate.py` Pirate.save: saved as JSON, not in the SQLite tables
 - `ai/pirate.py` Pirate._load: saved as JSON, not in the SQLite tables
@@ -478,7 +471,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 0 | 0 | 1 | 0 | 485 |
+| 1 | 0 | 0 | 0 | 485 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
@@ -490,7 +483,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | util/cmdlineoptions.py | 8 | 0 |  |
 | util/color.py | 8 | 0 |  |
 | util/dbreader.py | 6 | 0 |  |
-| util/difficultysettings.py | 6 | 1 | 1 |
+| util/difficultysettings.py | 6 | 1 |  |
 | util/inventorychecker.py | 3 | 0 |  |
 | util/lastactiveplayersettlementmanager.py | 11 | 0 |  |
 | util/living.py | 5 | 0 |  |
@@ -537,10 +530,6 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | util/worldobject.py | 11 | 0 |  |
 | util/yamlcache.py | 8 | 0 |  |
 | util/yamlcachestorage.py | 12 | 0 |  |
-
-### Missing
-
-- `util/difficultysettings.py` EasySettings.(constants): proof 2026-11-30: AI players' taxes x 1.5
 
 ## world: 0 of 1091 reviewed (0 %)
 

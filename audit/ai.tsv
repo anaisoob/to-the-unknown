@@ -39,7 +39,7 @@ ai/aiplayer/areabuilder.py	AreaBuilder.iter_neighbor_tiles	6e54ce380a	same	ai/pr
 ai/aiplayer/areabuilder.py	AreaBuilder._road_tile_available	53a1fa3f08	different	ai/productionbuilder.gd:_road_tile_available	2026-11-29	the fork also refuses a tile a unit stands on (not seen as worth it, 2026-11-29)
 ai/aiplayer/areabuilder.py	AreaBuilder.iter_possible_road_coords	c760de1818	same	ai/productionbuilder.gd:_possible_road_cells	2026-11-29	
 ai/aiplayer/areabuilder.py	AreaBuilder.__fill_distance	7273dac9fb	same	ai/productionbuilder.gd:_fill_distance	2026-11-29	
-ai/aiplayer/areabuilder.py	AreaBuilder.get_path_nodes	2d13aafbb3	missing	ai/productionbuilder.gd:_make_path_nodes	2026-11-30	proof 2026-11-30: beaches are walked on in the port
+ai/aiplayer/areabuilder.py	AreaBuilder.get_path_nodes	2d13aafbb3	same	ai/productionbuilder.gd:_make_path_nodes	2026-11-30	fixed 2026-11-30 (proof)
 ai/aiplayer/areabuilder.py	AreaBuilder._get_road_to_builder	cffaadac9a	same	ai/productionbuilder.gd:road_to	2026-11-29	fixed 2026-11-29 (was: a mine: the fork takes its loading area, the port its whole rectangle)
 ai/aiplayer/areabuilder.py	AreaBuilder.build_road	5a6b133ec9	same	ai/productionbuilder.gd:build_road	2026-11-29	production roads: fixed 2026-11-29
 ai/aiplayer/areabuilder.py	AreaBuilder.build_road_connection	16e3d950de	same	ai/production.gd:_execute	2026-11-29	
@@ -280,10 +280,10 @@ ai/aiplayer/building/fisher.py	AbstractFisher.register_buildings	1bbb9fc8a5	unne
 ai/aiplayer/building/fisher.py	FisherEvaluator.(constants)	5c19e3cec9	same	ai/production.gd:REFILL_CYCLE_IN_TILES	2026-11-29	
 ai/aiplayer/building/fisher.py	FisherEvaluator.__init__	153c305d3f	unneeded		2026-11-29	a class method of the Python structure; the port has it in the kind lists
 ai/aiplayer/building/fisher.py	FisherEvaluator.get_expected_production_level	1aa380cdec	different	ai/production.gd:best_fisher_extra_level	2026-11-29	the fork's owner.fishers is never filled; the port counts the standing fishermen
-ai/aiplayer/building/fisher.py	FisherEvaluator.create	0fa2c26765	missing	ai/production.gd:_fisher_options	2026-11-30	proof 2026-11-30: fish are 2 x 2 tiles
+ai/aiplayer/building/fisher.py	FisherEvaluator.create	0fa2c26765	same	ai/production.gd:_fisher_options	2026-11-30	fixed 2026-11-30 (proof)
 ai/aiplayer/building/fisher.py	FisherEvaluator.purpose	7a66db490d	unneeded		2026-11-29	a class method of the Python structure; the port has it in the kind lists
 ai/aiplayer/building/fisher.py	FisherSimulator.(constants)	7ae528ce16	same	ai/production.gd:SIM_TIME	2026-11-29	
-ai/aiplayer/building/fisher.py	FisherSimulator.extra_productivity	263260bea7	missing	ai/production.gd:best_fisher_extra_level	2026-11-30	proof 2026-11-30: owner.fishers is always empty in the fork (its bug); the port counts the settlement's
+ai/aiplayer/building/fisher.py	FisherSimulator.extra_productivity	263260bea7	different	ai/production.gd:best_fisher_extra_level	2026-11-30	Easy the same; Standard and Hard count the settlement's fishermen (the fork's list is empty by mistake)
 ai/aiplayer/building/fisher.py	FisherSimulator.simulate	0010cc45de	same	ai/production.gd:_simulate_fishers	2026-11-29	
 ai/aiplayer/building/irondeposit.py	AbstractIronDeposit.get_higher_level_building_id	c80119a5cf	same	ai/chain.gd:IGNORE_PRODUCTION,ai/chain.gd:NOT_DIRECTLY_BUILDABLE	2026-11-29	
 ai/aiplayer/building/irondeposit.py	AbstractIronDeposit.register_buildings	dd125cf100	same	ai/chain.gd:IGNORE_PRODUCTION,ai/chain.gd:NOT_DIRECTLY_BUILDABLE	2026-11-29	
@@ -309,7 +309,7 @@ ai/aiplayer/building/signalfire.py	AbstractSignalFire.evaluator_class	338bd5608f
 ai/aiplayer/building/signalfire.py	AbstractSignalFire.producer_building	595afe31ff	unneeded		2026-11-29	a class method of the Python structure; the port has it in the kind lists
 ai/aiplayer/building/signalfire.py	AbstractSignalFire.register_buildings	8322cf5aee	unneeded		2026-11-29	a class method of the Python structure; the port has it in the kind lists
 ai/aiplayer/building/signalfire.py	SignalFireEvaluator.(constants)	3838ea90ca	same	ai/production.gd:_signal_fire_options	2026-11-29	
-ai/aiplayer/building/signalfire.py	SignalFireEvaluator.create	ef3aaae20e	missing	ai/production.gd:_signal_fire_options	2026-11-30	proof 2026-11-30: lakes are water too, the shelf is not
+ai/aiplayer/building/signalfire.py	SignalFireEvaluator.create	ef3aaae20e	different	ai/production.gd:_signal_fire_options	2026-11-30	lakes do not count as water
 ai/aiplayer/building/signalfire.py	SignalFireEvaluator.purpose	358504590d	unneeded		2026-11-29	a class method of the Python structure; the port has it in the kind lists
 ai/aiplayer/building/smeltery.py	AbstractSmeltery.evaluator_class	b0e66f45a3	unneeded		2026-11-29	a class method of the Python structure; the port has it in the kind lists
 ai/aiplayer/building/smeltery.py	AbstractSmeltery.register_buildings	4cf0d18eca	unneeded		2026-11-29	a class method of the Python structure; the port has it in the kind lists
@@ -335,12 +335,12 @@ ai/aiplayer/building/toolmaker.py	AbstractToolmaker.register_buildings	9903e1fe0
 ai/aiplayer/building/toolmaker.py	ToolmakerEvaluator.create	b4d8956332	same	ai/production.gd:_toolmaker_options	2026-11-29	
 ai/aiplayer/building/toolmaker.py	ToolmakerEvaluator.purpose	59656b6ddb	unneeded		2026-11-29	a class method of the Python structure; the port has it in the kind lists
 ai/aiplayer/building/tower.py	(constants)	f6423463dc	same	ai/production.gd:_tower_options	2026-11-29	
-ai/aiplayer/building/tower.py	AbstractTower._get_buildability_intersection	baf41b7bbf	missing	ai/production.gd:_tower_options	2026-11-30	proof 2026-11-30: lakes are water too, the shelf is not
+ai/aiplayer/building/tower.py	AbstractTower._get_buildability_intersection	baf41b7bbf	different	ai/production.gd:_tower_options	2026-11-30	lakes do not count as water
 ai/aiplayer/building/tower.py	AbstractTower.evaluator_class	267fc250ff	unneeded		2026-11-29	a class method of the Python structure; the port has it in the kind lists
 ai/aiplayer/building/tower.py	AbstractTower.producer_building	595afe31ff	same	ai/production.gd:_tower_options	2026-11-29	
 ai/aiplayer/building/tower.py	AbstractTower.register_buildings	f206d15813	unneeded		2026-11-29	a class method of the Python structure; the port has it in the kind lists
 ai/aiplayer/building/tower.py	TowerEvaluator.(constants)	3838ea90ca	same	ai/production.gd:_tower_options	2026-11-29	
-ai/aiplayer/building/tower.py	TowerEvaluator.create	3e7cfafb5b	missing	ai/production.gd:_tower_options	2026-11-30	proof 2026-11-30: lakes are water too, the shelf is not
+ai/aiplayer/building/tower.py	TowerEvaluator.create	3e7cfafb5b	different	ai/production.gd:_tower_options	2026-11-30	lakes do not count as water
 ai/aiplayer/building/tower.py	TowerEvaluator.purpose	be7f6cf9f4	unneeded		2026-11-29	a class method of the Python structure; the port has it in the kind lists
 ai/aiplayer/building/tree.py	AbstractTree.directly_buildable	594bc6909f	same	ai/chain.gd:IGNORE_PRODUCTION,ai/chain.gd:NOT_DIRECTLY_BUILDABLE	2026-11-29	
 ai/aiplayer/building/tree.py	AbstractTree.ignore_production	7a7c5728ef	same	ai/chain.gd:IGNORE_PRODUCTION,ai/chain.gd:NOT_DIRECTLY_BUILDABLE	2026-11-29	
@@ -628,7 +628,7 @@ ai/aiplayer/landmanager.py	LandManager._load	6a226b2bab	different	ai/landmanager
 ai/aiplayer/landmanager.py	LandManager._get_coastline	114deca45b	different	ai/landmanager.gd:coast_cells	2026-11-29	made again when buildings change; the fork keeps the first list. Looks harmless, to be proven
 ai/aiplayer/landmanager.py	LandManager.refresh_resource_deposits	1d660ae4e0	same	ai/production.gd:have_deposit	2026-11-29	fixed 2026-11-29 (was: an empty deposit still counts in have_deposit and _free_deposits (the fork leaves out thos)
 ai/aiplayer/landmanager.py	LandManager._divide_island	6cb14b8cc3	same	ai/landmanager.gd:_divide_island	2026-11-29	
-ai/aiplayer/landmanager.py	LandManager.coords_usable	28020805c8	missing	ai/landmanager.gd:coords_usable	2026-11-30	proof 2026-11-30: roads are not usable
+ai/aiplayer/landmanager.py	LandManager.coords_usable	28020805c8	same	ai/landmanager.gd:coords_usable	2026-11-30	fixed 2026-11-30 (proof)
 ai/aiplayer/landmanager.py	LandManager.legal_for_production	8aaba9f7bb	same	ai/landmanager.gd:legal_for_production	2026-11-29	
 ai/aiplayer/landmanager.py	LandManager._get_usability_map	b25a025a8b	same	ai/landmanager.gd:_divide	2026-11-29	
 ai/aiplayer/landmanager.py	LandManager._divide	e42d67d3cd	same	ai/landmanager.gd:_divide	2026-11-29	
@@ -1117,10 +1117,10 @@ ai/aiplayer/villagebuilder.py	VillageBuilder._optimize_section_plan	2f8f3875e6	s
 ai/aiplayer/villagebuilder.py	VillageBuilder._return_unused_space	891440a3f5	same	ai/villagebuilder.gd:_return_unused_space	2026-11-29	
 ai/aiplayer/villagebuilder.py	VillageBuilder._get_position	d284615a09	same	ai/villagebuilder.gd:_position	2026-11-29	
 ai/aiplayer/villagebuilder.py	VillageBuilder._get_sorted_building_positions	cc10c39eaf	same	ai/villagebuilder.gd:_sorted_positions	2026-11-29	
-ai/aiplayer/villagebuilder.py	VillageBuilder._replace_planned_residence	1b55224d9e	missing	ai/villagebuilder.gd:_replace_planned_residence	2026-11-30	proof 2026-11-30: the centroid (count, 32 bit floats)
+ai/aiplayer/villagebuilder.py	VillageBuilder._replace_planned_residence	1b55224d9e	different	ai/villagebuilder.gd:_replace_planned_residence	2026-11-30	the middle divides by the right count (the fork by one less when the place is covered already)
 ai/aiplayer/villagebuilder.py	VillageBuilder._reserve_special_village_building_spots	9f6e3eb819	same	ai/villagebuilder.gd:_reserve_special_village_building_spots	2026-11-29	
 ai/aiplayer/villagebuilder.py	VillageBuilder._create_special_village_building_assignments	133d6e9c45	same	ai/villagebuilder.gd:_create_special_village_building_assignments	2026-11-29	
-ai/aiplayer/villagebuilder.py	VillageBuilder._create_tent_queue	28b9663634	missing	ai/villagebuilder.gd:_create_tent_queue	2026-11-30	proof 2026-11-30: ties of blocks
+ai/aiplayer/villagebuilder.py	VillageBuilder._create_tent_queue	28b9663634	same	ai/villagebuilder.gd:_create_tent_queue	2026-11-30	fixed 2026-11-30 (proof)
 ai/aiplayer/villagebuilder.py	VillageBuilder._recreate_tent_queue	40d88320e7	same	ai/villagebuilder.gd:_recreate_tent_queue	2026-11-29	
 ai/aiplayer/villagebuilder.py	VillageBuilder.build_roads	aefac5c45f	same	ai/villagebuilder.gd:build_roads	2026-11-29	
 ai/aiplayer/villagebuilder.py	VillageBuilder.build_tent	3e40e806f5	different	ai/villagebuilder.gd:build_tent	2026-11-29	Standard and Hard: a new section begins with its main square (user, 2026-11-29); Easy the same
