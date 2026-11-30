@@ -269,6 +269,15 @@ hard); people 130 107 169 -> 263 107 155, 272 279 450 -> 272 313 460, 268 -> 272
   games, nor after losing most houses (its surplus goes to the trader); with the farms gone
   it tore the idle distilleries and weavers and did not rebuild them.
 
+- [port] 2026-11-30: the AI proven against the fork on 11 saves (audit/proof/README.md): twelve
+  differences found, above all the AI players' taxes (the fork's AI gets x 1.5, the port's x 1) and
+  a deposit partly in reach; not fixed yet (the user decides).
+
+- [port] Done 2026-11-30 (user): on Standard and Hard the AI settles an island where somebody lives
+  only when no free one is as big (by the fork's steps of 500, 300, 150 free tiles). With any free
+  island of 150 tiles first the third AI of two maps got only tiny islands: 167 -> 27 people on random
+  23, 25 -> 13 on random 24 after 40 min; with the steps 541 people in all (before 536) and 423 (423).
+
 - [port] Done 2026-11-28: other players taking land the AI planned with
   (SettlementRangeChanged -> AIPlayer.handle_enemy_expansions): the settlement's land
   manager, village builder (sections whose main square is lost, impossible buildings)

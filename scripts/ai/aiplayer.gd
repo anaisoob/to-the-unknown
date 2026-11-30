@@ -323,11 +323,12 @@ func _warehouse_of(st: Dictionary):
 	return null
 
 
-## _choose_island: a random big enough island, chance by its value.
-func choose_island(min_land: int):
+## _choose_island: a random big enough island, chance by its value (only_free: where
+## nobody has a settlement).
+func choose_island(min_land: int, only_free := false):
 	var options := []
 	for i in main.islands.size():
-		if islands.has(i):
+		if islands.has(i) or only_free and sim.settlements.any(func(st): return int(st.island) == i):
 			continue
 		var e := evaluate_island(i)
 		if int(e[0]) >= min_land:
@@ -400,10 +401,12 @@ func settlement_founder_tick() -> void:
 	if ship == null and not ship_states.is_empty():
 		return  # all ships are in use
 	var island = null
+	# Standard and Hard: an island where somebody lives only when no free one is as big
+	var ways := [false] if difficulty.level == "easy" else [true, false]
 	for min_size in ISLAND_SIZE_SEQUENCE:
-		island = choose_island(min_size)
-		if island != null:
-			break
+		for only_free in ways:
+			if island == null:
+				island = choose_island(min_size, only_free)
 	if island == null:
 		return
 	if need_feeder_island:
