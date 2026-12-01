@@ -117,16 +117,13 @@ func _finished(b: Dictionary) -> void:
 	var job: Dictionary = b.ship_job
 	var size: Vector2i = sim.size_of(b)
 	var center := Vector2(b.origin) + Vector2(size) / 2.0
-	var taken := {}
-	for s in sim.ships + sim.trader.ships:
-		taken[sim.ship_cell(s)] = true
 	for radius in range(1, 30):
 		for x in range(int(center.x) - radius, int(center.x) + radius + 1):
 			for y in range(int(center.y) - radius, int(center.y) + radius + 1):
 				var c := Vector2i(x, y)
 				if Vector2(c).distance_squared_to(center) > radius * radius:
 					continue
-				if sim.sea.call(c) and not taken.has(c):
+				if sim.sea.call(c) and sim.traffic.on(c) == null:
 					var owner: String = sim.building_owner(b)
 					var ship: Dictionary = sim.add_ship(c, {}, -1, {}, job.unit, "",
 							owner if owner != "" else sim.LOCAL)

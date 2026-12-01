@@ -213,6 +213,7 @@ var ships: Array = []
 var sea: Callable          # Vector2i -> bool, where ships sail (UH world.water)
 var trader                 # trader.gd: the free trader and the warehouse's trade slots
 var animals                # animals.gd: wild animals and the hunters
+var traffic                # traffic.gd: ships keep clear of each other
 var shipyard               # shipyard.gd: the boat builder's orders
 var disasters              # disasters.gd: fire breaking out, spreading, put out
 var combat                 # combat.gd: cannons, health, the pirate's ships
@@ -234,6 +235,7 @@ func _init(world_data: Dictionary, road_map: Dictionary) -> void:
 	rng.seed = 1
 	trader = preload("res://scripts/trader.gd").new(self, 1)
 	animals = preload("res://scripts/animals.gd").new(self, 1)
+	traffic = preload("res://scripts/traffic.gd").new(self)
 	shipyard = preload("res://scripts/shipyard.gd").new(self)
 	combat = preload("res://scripts/combat.gd").new(self, 1)
 	pirate = preload("res://scripts/pirate.gd").new(self, 1)
@@ -1858,14 +1860,32 @@ func _walk_step(u: Dictionary, path: Array, i: int, done: Callable, walk_id: int
 		u.cell = path[-1]
 		u.seg = null
 		u.walk_path = null
+		if traffic.sails(u):
+			traffic.claim(u)
 		done.call()
 		return
+	if traffic.sails(u):
+		var way: Array = traffic.way_on(u, path, i)
+		if way.is_empty():  # taken, and no way around: wait
+			u.cell = path[i]
+			u.seg = null
+			traffic.claim(u)
+			var wait: int = traffic.RETRY * TICKS_PER_SECOND
+			_remember_step(u, path, i, wait)
+			add_call(_walk_step.bind(u, path, i, done, walk_id), wait)
+			u.call_seq = last_call_seq
+			return
+		if not is_same(way, path):
+			path = way
+			i = 0
 	var a: Vector2i = path[i]
 	var b: Vector2i = path[i + 1]
 	var speed: Array = u.get("ticks", [STRAIGHT_TICKS, DIAGONAL_TICKS])
 	var ticks: int = speed[1] if a.x != b.x and a.y != b.y else speed[0]
 	u.cell = a
 	u.seg = [a, b, tick, ticks]
+	if traffic.sails(u):
+		traffic.claim(u)
 	# FIFE getAngleBetween: atan2(-dy, dx) on map coordinates
 	var facing = FACING.get(b - a)
 	u.facing = facing if facing != null else posmod(roundi(rad_to_deg(atan2(-(b.y - a.y), b.x - a.x))), 360)
@@ -2148,6 +2168,7 @@ func add_ship(cell: Vector2i, cargo: Dictionary, id := -1, unit_data := {}, unit
 		"facing": 0, "action": "idle", "ticks": [int(v), roundi(v * 17 / 12)], "visible": true,
 		"unit": unit if own or pirate else "TRADER_SHIP", "name": name if name != "" else _ship_name()}
 	names_used.append(ship.name)
+	traffic.claim(ship)
 	for r in ship.inv:
 		ship.inv[r] = int(ship.inv[r])
 	if own:
@@ -2198,10 +2219,14 @@ func ship_cell(ship: Dictionary) -> Vector2i:
 	return ship.seg[1] if ship.seg != null else ship.cell
 
 
-func move_ship(ship: Dictionary, target: Vector2i, arrived := Callable()) -> bool:
+## A tile another ship lies on is out of reach (force: no matter, for loaded games).
+func move_ship(ship: Dictionary, target: Vector2i, arrived := Callable(), force := false) -> bool:
+	if not force and traffic.on(target, ship) != null:
+		return false
 	var path := sea_path(ship_cell(ship), target)
 	if path.is_empty():
 		return false
+	path = traffic.clear_course(ship, path)
 	ship.erase("step_check")
 	ship.action = "move"
 	ship.target = target
@@ -2251,6 +2276,7 @@ func load_step(ship: Dictionary, e) -> void:
 		return
 	ship.seg = [_p(e.seg[0]), _p(e.seg[1]), tick + int(e.seg[2]), int(e.seg[3])]
 	ship.cell = ship.seg[0]
+	traffic.claim(ship)
 	stop_ship(ship)  # it ends there unless a course follows
 
 
@@ -2261,6 +2287,7 @@ func load_voyage(ship: Dictionary, e: Dictionary, arrived: Callable) -> void:
 	ship.facing = int(e.get("facing", 0))
 	if e.has("seg"):
 		ship.seg = [_p(e.seg[0]), _p(e.seg[1]), tick + int(e.seg[2]), int(e.seg[3])]
+	traffic.claim(ship)
 	var done := func():
 		ship.action = "idle"
 		ship.erase("target")
@@ -2302,6 +2329,7 @@ func move_ship_to(ship: Dictionary, goal: Callable, arrived := Callable(), withi
 
 ## move_ship with a path already found.
 func move_ship_path(ship: Dictionary, path: Array, arrived := Callable()) -> bool:
+	path = traffic.clear_course(ship, path)
 	ship.action = "move"
 	ship.target = path[-1]
 	var done := func():
@@ -2325,6 +2353,8 @@ func move_ship_path(ship: Dictionary, path: Array, arrived := Callable()) -> boo
 func sea_path_to(a: Vector2i, goal: Callable, limit := 40000, within := Rect2i()) -> Array:
 	var started := Time.get_ticks_usec()
 	var path := _sea_path_to(a, goal, limit) if _goal_possible(goal, within) else []
+	if _end_taken(a, path):
+		path = _sea_path_to(a, _free_goal(a, goal), limit)
 	measure_path("sea_path_to", started)
 	return path
 
@@ -2397,8 +2427,20 @@ func sea_path_near(a: Vector2i, centre: Vector2, radius: float, limit := 40000) 
 			path = _sea_path_to(a, goal, limit)
 		else:
 			path = _sea_path_to_packed(a, goal, limit, centre, radius)
+		if _end_taken(a, path):
+			path = _sea_path_to(a, _free_goal(a, goal), limit)
 	measure_path("sea_path_near", started)
 	return path
+
+
+## Another ship lies where the way ends (the one that starts at a is itself).
+func _end_taken(a: Vector2i, path: Array) -> bool:
+	return path.size() > 1 and traffic.on(path[-1], traffic.on(a)) != null
+
+
+func _free_goal(a: Vector2i, goal: Callable) -> Callable:
+	var me = traffic.on(a)
+	return func(p: Vector2i) -> bool: return goal.call(p) and traffic.on(p, me) == null
 
 
 func _goal_possible(goal: Callable, within: Rect2i) -> bool:
@@ -3226,7 +3268,7 @@ func finish_load(d: Dictionary, by_id: Dictionary) -> void:
 		combat.load_ship(ship, ss.get("combat", {}))
 		load_step(ship, ss.get("step"))
 		if ss.target != null:
-			move_ship(ship, _p(ss.target))
+			move_ship(ship, _p(ss.target), Callable(), true)
 		routes.load_route(ship, ss.get("route"))
 	combat.load_state(d.get("combat", {}))
 	pirate.load_state(d.get("pirate", {}))

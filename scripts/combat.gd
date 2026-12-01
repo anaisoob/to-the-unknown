@@ -410,7 +410,7 @@ func _check_pursuit(ship: Dictionary, pid: int) -> void:
 	if ship.get("pursuit_id", 0) != pid or ship.get("removed", false):
 		return
 	var t = target_of(ship)
-	if not _alive(t) or ship.get("chased_from") == null or ship.seg == null:
+	if not _alive(t) or ship.get("chased_from") == null or (ship.seg == null and ship.action != "move"):
 		return
 	if attack_in_engage_range(ship):
 		return
@@ -1175,7 +1175,10 @@ func _end_flight(ship: Dictionary, resume: bool) -> void:
 			if sim.move_ship_to(ship, func(p: Vector2i) -> bool: return Vector2(p).distance_to(wc) <= r,
 					Callable(), sim.circle_bound(wc, r)):
 				return
-	sim.move_ship(ship, flight.resume)
+	if not sim.move_ship(ship, flight.resume):  # another ship lies there: near it
+		var near_to := Vector2(flight.resume)
+		sim.move_ship_to(ship, func(p: Vector2i) -> bool: return Vector2(p).distance_to(near_to) <= 4.0,
+				Callable(), sim.circle_bound(near_to, 4.0))
 	flight_over.emit(ship)  # a mission of the AI goes on (the fork's flight keeps the move's callbacks)
 
 
@@ -1296,4 +1299,4 @@ func load_state(d: Dictionary) -> void:
 		load_ship(ship, p.combat)
 		sim.load_step(ship, p.get("step"))
 		if p.target != null:
-			sim.move_ship(ship, Vector2i(int(p.target[0]), int(p.target[1])))
+			sim.move_ship(ship, Vector2i(int(p.target[0]), int(p.target[1])), Callable(), true)
