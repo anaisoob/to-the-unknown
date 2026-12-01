@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The fork's function beside the port's for every unconfirmed row of a file: pair.py FILE [NAME]."""
+"""The fork's function beside the port's for every unconfirmed row of a file: pair.py FILE [NAME] [--all] [--todo]."""
 import ast
 import re
 import sys
@@ -64,8 +64,8 @@ def main():
 	shown = set()
 	for part in A.parts():
 		for r in A.load(part):
-			names = [x for x in sys.argv[2:] if x != '--all']
-			if r['file'] != sys.argv[1] or ('--all' not in sys.argv and 'not yet confirmed' not in r['note']) or (names and r['name'] not in names):
+			names = [x for x in sys.argv[2:] if not x.startswith('--')]
+			if r['file'] != sys.argv[1] or ('--all' not in sys.argv and 'not yet confirmed' not in r['note'] and not ('--todo' in sys.argv and r['state'] == 'todo')) or (names and r['name'] not in names):
 				continue
 			funcs = fork_functions(FORK / r['file'])
 			print('=====', r['name'], '|', r['state'], '|', r['place'], '|', r['note'].partition('draft: ')[2])

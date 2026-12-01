@@ -108,7 +108,12 @@ func _build(view: Main, s: Dictionary) -> void:
 	start_button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 	start_button.pressed.connect(_toggle_route)
 	row.add_child(start_button)
-	Dialogs.ok_button(row, "Exit", close)
+	Dialogs._keys(Dialogs.ok_button(row, "Exit", close), [KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE])
+	var timer := Timer.new()  # on_route_change: the route may stop by itself
+	timer.wait_time = 0.5
+	timer.autostart = true
+	timer.timeout.connect(_update_start)
+	layer.add_child(timer)
 
 	for wp in r.waypoints:
 		var w = routes.warehouse(wp)
@@ -123,7 +128,7 @@ func close() -> void:
 	if layer != null:
 		layer.queue_free()
 		layer = null
-	if not routes.enabled(ship) and routes.can_enable(ship):
+	if not ship.get("removed", false) and not routes.enabled(ship) and routes.can_enable(ship):
 		main.ui.add_message("ROUTE_DISABLED")
 	if is_same(main.ui.route_window, self):
 		main.ui.route_window = null
@@ -195,7 +200,8 @@ func _add_entry(w: Dictionary, resource_list: Dictionary) -> void:
 	nl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	nl.position = Vector2(0, 0)
 	c.add_child(nl)
-	var player: String = main.player_name
+	var owner = main.sim.player_by_id(main.sim.building_owner(w))
+	var player: String = str(owner.name) if owner != null else ""
 	if player.length() > PLAYER_CHARS:
 		player = player.substr(0, PLAYER_CHARS) + "..."
 	var pl := Dialogs.label(player, 16)
@@ -386,7 +392,7 @@ func _show_picker(entry: Dictionary, slot: Dictionary) -> void:
 		cell.add_theme_constant_override("separation", 0)
 		var b := TextureButton.new()
 		b.texture_normal = _tex("icons/resources/32/%03d.png" % int(r))
-		b.tooltip_text = str(main.world.resources[r].name).capitalize()
+		b.tooltip_text = "%s: %d gold" % [str(main.world.resources[r].name).capitalize(), int(main.world.resources[r].value)]
 		b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(func(): _set_resource(entry, slot, r))
 		cell.add_child(b)
@@ -419,7 +425,7 @@ func _map_image() -> Image:
 			var p := _to_world(Vector2(x, y))
 			var colour := WATER
 			if main.ground.has(p):
-				colour = own if main.sim.area.has(p) else ISLAND
+				colour = own if main.sim.area.has(p) else (main.owner_color(str(main.sim.claimed[p].owner)) if main.sim.claimed.has(p) else ISLAND)
 			img.set_pixel(x, y, colour)
 	return img
 

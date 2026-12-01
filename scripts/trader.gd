@@ -262,7 +262,7 @@ func settlement_buys(st: Dictionary, res: String, amount: int, price: int) -> bo
 	sim.note_gold(owner, "buy " + res, -price)
 	st.inventory[res] = have + amount
 	st.trade.expenses += price
-	_note(st.trade, res, amount, -price)
+	_note(st.trade, res, amount, -price, "")
 	return true
 
 
@@ -277,7 +277,7 @@ func settlement_sells(st: Dictionary, res: String, amount: int, price: int) -> b
 	sim.note_gold(owner, "sell " + res, price)
 	st.inventory[res] = have - amount
 	st.trade.income += price
-	_note(st.trade, res, -amount, price)
+	_note(st.trade, res, -amount, price, "")
 	return true
 
 
@@ -308,7 +308,7 @@ func post_sells_to_ship(st: Dictionary, ship: Dictionary, res: String, amount: i
 	st.inventory[res] = have - amount
 	ship.inv[res] = int(ship.inv.get(res, 0)) + amount
 	st.trade.income += total
-	_note(st.trade, res, -amount, total)
+	_note(st.trade, res, -amount, total, str(ship.get("owner", sim.LOCAL)))
 	return amount
 
 
@@ -344,7 +344,7 @@ func post_buys_from_ship(st: Dictionary, ship: Dictionary, res: String, amount: 
 	if int(ship.inv[res]) <= 0:
 		ship.inv.erase(res)
 	st.trade.expenses += total
-	_note(st.trade, res, amount, -total)
+	_note(st.trade, res, amount, -total, str(ship.get("owner", sim.LOCAL)))
 	return amount
 
 
@@ -373,8 +373,9 @@ func last_month(post: Dictionary) -> Array:
 	return [sold, bought]
 
 
-func _note(post: Dictionary, res: String, amount: int, gold: int) -> void:
-	post.history.append([sim.tick, res, amount, gold])
+## who: the player it was traded with ("": the free trader).
+func _note(post: Dictionary, res: String, amount: int, gold: int, who: String) -> void:
+	post.history.append([sim.tick, res, amount, gold, who])
 	# the last 20 and, for the month's balance, all of the last month
 	while post.history.size() > 20 and int(post.history[0][0]) < sim.tick - sim.MONTH:
 		post.history.pop_front()

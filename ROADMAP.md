@@ -567,7 +567,16 @@ hard); people 130 107 169 -> 263 107 155, 272 279 450 -> 272 313 460, 268 -> 272
 
 ## Interface and settings
 
-- [port] Not ported: multiplayer (estimate 5-7 sessions, after the AI), the map editor,
+- [port] MULTIPLAYER, DECIDED (user, 2026-12-01): the fork's principle (lockstep: every computer runs the simulation, only commands travel),
+  written anew, not ported (horizons/network, manager.py stay the reference for what a command is). The host is the server (Godot's ENet,
+  no extra program) and numbers the commands; a slow player falls behind and catches up, the others play on; the delay follows the
+  connection; on a desync, for a rejoin or a late join the host sends the state (the save); the AI runs on the host only and sends
+  commands; who leaves: his settlement goes to the AI or stays quiet. Steps: 1. commands + measure Linux against Windows (sin, cos, log,
+  pow, atan2: some 19 places in sim, combat, animals, ai), 2. LAN / by address, 3. state repair and rejoin, 4. lobby, 5. internet without open
+  ports (relay or Steam: a decision of its own). Estimate 6-8 sessions for 1-4. To prepare: the interface changes the simulation
+  directly (must become commands); sim.gd assumes one local player in some 20 places (LOCAL). During the gui review every place that
+  must become a command is listed in audit/COMMANDS.md.
+- [port] Not ported: multiplayer (see DECIDED above), the map editor,
   scenarios and the tutorials, diplomacy (comes with the AI), translations (later: only
   German and English, from the fork's .po files).
 - [port] Settings left out because the port has no such thing yet: frame limit, mouse

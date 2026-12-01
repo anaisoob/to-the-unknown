@@ -57,7 +57,7 @@ func open(which := "logbook", widget := "") -> void:
 	if widget != "":
 		stats_widget = widget
 	if not is_open():
-		_speed = main.tick_rate if main.tick_rate > 0 else 16
+		_speed = main.tick_rate  # 0: paused before, and afterwards too
 		main.set_speed(0)  # the logbook pauses the game (LogBook.hide unpauses it)
 		_build()
 	_show(which)
@@ -328,8 +328,15 @@ func _players(table: GridContainer) -> void:
 		["Settlers", "Value denoting the progress of the settlement(s) in terms of inhabitants, buildings and overall happiness"],
 		["Units", "Value of all the units owned by the player"],
 		["Total", "The total value from all individual entities or in short: Total Player Score"]])
-	for p in main.sim.players:  # PlayersOverview: every player, his colour first
-		var s := player_stats(p.id)
+	var all: Array = main.sim.players.map(func(p): return [p, player_stats(p.id)])
+	var place := {}
+	for i in all.size():
+		place[str(all[i][0].id)] = i
+	all.sort_custom(func(a, b):  # the best first
+		return a[1].total > b[1].total or (a[1].total == b[1].total and place[str(a[0].id)] < place[str(b[0].id)]))
+	for e in all:  # PlayersOverview: every player, his colour first
+		var p: Dictionary = e[0]
+		var s: Dictionary = e[1]
 		var swatch := ColorRect.new()
 		var c: Array = main.color_by_id(int(p.color)).rgb
 		swatch.color = Color(c[0], c[1], c[2])

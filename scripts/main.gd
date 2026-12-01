@@ -1264,6 +1264,11 @@ func _on_settler_level(b: Dictionary) -> void:
 
 func _on_player_level(_level: int) -> void:
 	ui.update_toolbar()
+	# MainSquareTab.on_player_level_upgrade: a main square shown gets the new tier's tab
+	if selected != null and not selected.has("ticks") and selected.get("kind", "") == "mainsquare" and not ui.tab_names.is_empty():
+		var tab: String = ui.tab_names[ui.tab_index]
+		ui.tab_names = ui.tabs.tabs_of(selected)
+		ui._show_tab(maxi(0, ui.tab_names.find(tab)))
 	redraw_fields()  # the roads' new look
 
 
@@ -2260,7 +2265,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			"SETTLEMENTS_OVERVIEW":
 				logbook.toggle_stats("settlements")
 			"PAUSE":
-				set_speed(0 if tick_rate > 0 else 16)
+				toggle_pause()
 			"SPEED_UP":
 				_change_speed(1)
 			"SPEED_DOWN":
@@ -2307,7 +2312,7 @@ func _unhandled_input(event: InputEvent) -> void:
 					KEY_F:
 						_toggle("fisherman")
 					KEY_SPACE:
-						set_speed(0 if tick_rate > 0 else 16)
+						toggle_pause()
 					KEY_PLUS:
 						_change_speed(1)
 
@@ -2617,7 +2622,17 @@ func _run_ticks(delta: float) -> void:
 		ui.show_info()
 
 
+var _rate_before := 16  # Session.paused_ticks_per_second
+
+
+## TogglePauseCommand: the speed before comes back.
+func toggle_pause() -> void:
+	set_speed(0 if tick_rate > 0 else _rate_before)
+
+
 func set_speed(rate: int) -> void:
+	if rate == 0 and tick_rate > 0:
+		_rate_before = tick_rate
 	tick_rate = rate
 	Audio.set_game_paused(rate == 0)
 	ui.update_hud()

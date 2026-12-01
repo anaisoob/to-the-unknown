@@ -116,6 +116,8 @@ func on_sunk(ship: Dictionary) -> void:
 	if ship_sprites.has(ship.id):
 		ship_sprites[ship.id][1].queue_free()
 		ship_sprites.erase(ship.id)
+	if main.ui.route_window != null and is_same(main.ui.route_window.ship, ship):  # RouteConfig.on_instance_removed
+		main.ui.route_window.close()
 	main.multi.removed(ship)
 	main.bar_layer.queue_redraw()
 

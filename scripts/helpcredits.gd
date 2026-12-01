@@ -40,7 +40,7 @@ static func open_help(parent: Node) -> CanvasLayer:
 	pages.add_child(inner)
 	pages.add_child(_controls())
 	var row := Dialogs._buttons(box)
-	Dialogs.ok_button(row, "Return", func(): layer.queue_free())
+	Dialogs._keys(Dialogs.ok_button(row, "Return", func(): layer.queue_free()), [KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE])
 	return layer
 
 
@@ -121,7 +121,7 @@ static func open_credits(parent: Node) -> CanvasLayer:
 				p.visible = p == page)
 		belts.add_child(b)
 	var row := Dialogs._buttons(box)
-	Dialogs.ok_button(row, "Return", func(): layer.queue_free())
+	Dialogs._keys(Dialogs.ok_button(row, "Return", func(): layer.queue_free()), [KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE])
 	return layer
 
 

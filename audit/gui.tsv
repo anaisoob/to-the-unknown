@@ -522,31 +522,31 @@ gui/tabs/barrackstabs.py	BarracksConfirmTab.init_widget	4646b4d439	unneeded		202
 gui/tabs/barrackstabs.py	BarracksConfirmTab.start_production	0110479cc6	unneeded		2026-12-01	no soldiers
 gui/tabs/barriertab.py	BarrierOverviewTab.(constants)	cbc79f064c	unneeded		2026-12-01	no barriers
 gui/tabs/barriertab.py	BarrierOverviewTab.init_widget	7724363b2f	unneeded		2026-12-01	no barriers
-gui/tabs/boatbuildertabs.py	ProducerOverviewTabBase.producer	6f8cc02284	todo			
-gui/tabs/boatbuildertabs.py	UnitbuilderTabBase.(constants)	41528622d5	todo			
-gui/tabs/boatbuildertabs.py	UnitbuilderTabBase.show	6914f8baa6	todo			
-gui/tabs/boatbuildertabs.py	UnitbuilderTabBase.hide	da9d6c5c58	todo			
-gui/tabs/boatbuildertabs.py	UnitbuilderTabBase.refresh	db5b433a33	todo			
-gui/tabs/boatbuildertabs.py	UnitbuilderTabBase.show_production_is_active_container	7939fcd103	todo			
-gui/tabs/boatbuildertabs.py	UnitbuilderTabBase.update_production_is_active_container	1dcbef7f9f	todo			
-gui/tabs/boatbuildertabs.py	UnitbuilderTabBase.show_production_is_inactive_container	909b3a58ea	todo			
-gui/tabs/boatbuildertabs.py	UnitbuilderTabBase.update_buttons	232f92168c	todo			
-gui/tabs/boatbuildertabs.py	UnitbuilderTabBase.update_unit_icon	4194a701b0	todo			
-gui/tabs/boatbuildertabs.py	UnitbuilderTabBase.update_queue	8d0d5334aa	todo			
-gui/tabs/boatbuildertabs.py	UnitbuilderTabBase.update_needed_resources	b15da30ed6	todo			
-gui/tabs/boatbuildertabs.py	UnitbuilderTabBase.update_progress	990fe41802	todo			
-gui/tabs/boatbuildertabs.py	BoatbuilderTab.(constants)	4c2e85ce59	todo			
-gui/tabs/boatbuildertabs.py	BoatbuilderSelectTab.(constants)	efb20aa8ae	todo			
-gui/tabs/boatbuildertabs.py	BoatbuilderSelectTab.init_widget	dcd495e14a	todo			
-gui/tabs/boatbuildertabs.py	BoatbuilderSelectTab.build_ship_info	648cda3fb3	todo			
-gui/tabs/boatbuildertabs.py	BoatbuilderSelectTab.start_production	c4540bdf5b	todo			
-gui/tabs/boatbuildertabs.py	BoatbuilderFisherTab.(constants)	08dad3fbb4	todo			
-gui/tabs/boatbuildertabs.py	BoatbuilderTradeTab.(constants)	9a396f29dc	todo			
-gui/tabs/boatbuildertabs.py	BoatbuilderWar1Tab.(constants)	cd193948ce	todo			
-gui/tabs/boatbuildertabs.py	BoatbuilderWar2Tab.(constants)	978e39ad7b	todo			
-gui/tabs/boatbuildertabs.py	BoatbuilderConfirmTab.(constants)	6f49bd83b3	todo			
-gui/tabs/boatbuildertabs.py	BoatbuilderConfirmTab.init_widget	4646b4d439	todo			
-gui/tabs/boatbuildertabs.py	BoatbuilderConfirmTab.start_production	0110479cc6	todo			
+gui/tabs/boatbuildertabs.py	ProducerOverviewTabBase.producer	6f8cc02284	unneeded		2026-12-01	a getter
+gui/tabs/boatbuildertabs.py	UnitbuilderTabBase.(constants)	41528622d5	same	tabs.gd:QUEUE_ICONS	2026-12-01	
+gui/tabs/boatbuildertabs.py	UnitbuilderTabBase.show	6914f8baa6	same	ui.gd:_show_tab	2026-12-01	
+gui/tabs/boatbuildertabs.py	UnitbuilderTabBase.hide	da9d6c5c58	same	ui.gd:_drop_tab	2026-12-01	
+gui/tabs/boatbuildertabs.py	UnitbuilderTabBase.refresh	db5b433a33	same	tabs.gd:_boatbuilder	2026-12-01	
+gui/tabs/boatbuildertabs.py	UnitbuilderTabBase.show_production_is_active_container	7939fcd103	same	tabs.gd:_boatbuilder	2026-12-01	
+gui/tabs/boatbuildertabs.py	UnitbuilderTabBase.update_production_is_active_container	1dcbef7f9f	same	tabs.gd:_boatbuilder	2026-12-01	
+gui/tabs/boatbuildertabs.py	UnitbuilderTabBase.show_production_is_inactive_container	909b3a58ea	same	tabs.gd:_boatbuilder	2026-12-01	
+gui/tabs/boatbuildertabs.py	UnitbuilderTabBase.update_buttons	232f92168c	same	tabs.gd:_boatbuilder	2026-12-01	
+gui/tabs/boatbuildertabs.py	UnitbuilderTabBase.update_unit_icon	4194a701b0	same	tabs.gd:_boatbuilder	2026-12-01	
+gui/tabs/boatbuildertabs.py	UnitbuilderTabBase.update_queue	8d0d5334aa	same	tabs.gd:_boatbuilder	2026-12-01	
+gui/tabs/boatbuildertabs.py	UnitbuilderTabBase.update_needed_resources	b15da30ed6	same	tabs.gd:_boatbuilder	2026-12-01	
+gui/tabs/boatbuildertabs.py	UnitbuilderTabBase.update_progress	990fe41802	same	tabs.gd:_boatbuilder	2026-12-01	
+gui/tabs/boatbuildertabs.py	BoatbuilderTab.(constants)	4c2e85ce59	same	tabs.gd:HELP	2026-12-01	
+gui/tabs/boatbuildertabs.py	BoatbuilderSelectTab.(constants)	efb20aa8ae	same	tabs.gd:_showcase	2026-12-01	
+gui/tabs/boatbuildertabs.py	BoatbuilderSelectTab.init_widget	dcd495e14a	same	tabs.gd:_showcase	2026-12-01	
+gui/tabs/boatbuildertabs.py	BoatbuilderSelectTab.build_ship_info	648cda3fb3	same	tabs.gd:_showcase	2026-12-01	
+gui/tabs/boatbuildertabs.py	BoatbuilderSelectTab.start_production	c4540bdf5b	same	tabs.gd:_showcase	2026-12-01	
+gui/tabs/boatbuildertabs.py	BoatbuilderFisherTab.(constants)	08dad3fbb4	same	tabs.gd:SHOWCASES	2026-12-01	
+gui/tabs/boatbuildertabs.py	BoatbuilderTradeTab.(constants)	9a396f29dc	same	tabs.gd:SHOWCASES	2026-12-01	
+gui/tabs/boatbuildertabs.py	BoatbuilderWar1Tab.(constants)	cd193948ce	same	tabs.gd:SHOWCASES	2026-12-01	
+gui/tabs/boatbuildertabs.py	BoatbuilderWar2Tab.(constants)	978e39ad7b	same	tabs.gd:SHOWCASES	2026-12-01	
+gui/tabs/boatbuildertabs.py	BoatbuilderConfirmTab.(constants)	6f49bd83b3	unneeded		2026-12-01	no building has this tab
+gui/tabs/boatbuildertabs.py	BoatbuilderConfirmTab.init_widget	4646b4d439	unneeded		2026-12-01	no building has this tab
+gui/tabs/boatbuildertabs.py	BoatbuilderConfirmTab.start_production	0110479cc6	unneeded		2026-12-01	no building has this tab
 gui/tabs/buildingtabs.py	TowerOverviewTab.(constants)	89417260f9	same	tabs.gd:HELP	2026-12-01	
 gui/tabs/buildingtabs.py	TowerOverviewTab.init_widget	ac4899f661	same	tabs.gd:make	2026-12-01	
 gui/tabs/buildingtabs.py	SignalFireOverviewTab.(constants)	42a352da45	same	tabs.gd:HELP	2026-12-01	
@@ -574,26 +574,26 @@ gui/tabs/buildtabs.py	BuildTab._set_switch_layout_button_image	10e574eb70	same	b
 gui/tabs/buildtabs.py	BuildTab._switch_build_menu_config	8331896b37	same	buildmenu.gd:_switch_button	2026-12-01	added 2026-12-01
 gui/tabs/buildtabs.py	BuildTab.create_tabs	9b2d5cfae4	same	buildmenu.gd:_rebuild	2026-12-01	
 gui/tabs/buildtabs.py	BuildTab.get_building_tiers	ff6dc87f90	same	buildmenu.gd:kinds	2026-12-01	
-gui/tabs/buyselltab.py	BuySellTab.(constants)	952b2df7b6	todo			
-gui/tabs/buyselltab.py	BuySellTab.__init__	1dfb6acea4	todo			
-gui/tabs/buyselltab.py	BuySellTab.init_widget	f3f74d8ecf	todo			
-gui/tabs/buyselltab.py	BuySellTab.hide	fcdd6b8f23	todo			
-gui/tabs/buyselltab.py	BuySellTab.show	713e01f3e8	todo			
-gui/tabs/buyselltab.py	BuySellTab.is_visible	9ea7e6f161	todo			
-gui/tabs/buyselltab.py	BuySellTab._refresh_trade_history	c9fbf3ef90	todo			
-gui/tabs/buyselltab.py	BuySellTab.refresh	b02e42493e	todo			
-gui/tabs/buyselltab.py	BuySellTab.add_slots	053b550555	todo			
-gui/tabs/buyselltab.py	BuySellTab.add_resource	62034a3a0b	todo			
-gui/tabs/buyselltab.py	BuySellTab.toggle_buysell	5812c99cdc	todo			
-gui/tabs/buyselltab.py	BuySellTab.set_slot_info	1740a2d6f5	todo			
-gui/tabs/buyselltab.py	BuySellTab.clear_slot	b283a6defe	todo			
-gui/tabs/buyselltab.py	BuySellTab.slider_adjust	befdb19476	todo			
-gui/tabs/buyselltab.py	BuySellTab.handle_click	4dac4b1702	todo			
-gui/tabs/buyselltab.py	BuySellTab.show_resource_menu	a8b7936455	todo			
-gui/tabs/buyselltab.py	BuySellTab._update_hint	5d5f95feb1	todo			
-gui/tabs/buyselltab.py	BuySellTab._set_hint	9e32f3f4b2	todo			
-gui/tabs/buyselltab.py	BuySellTab._show_buy	c4e18b0203	todo			
-gui/tabs/buyselltab.py	BuySellTab._show_sell	2e3d1823a1	todo			
+gui/tabs/buyselltab.py	BuySellTab.(constants)	952b2df7b6	same	tabs.gd:_buysell	2026-12-01	
+gui/tabs/buyselltab.py	BuySellTab.__init__	1dfb6acea4	same	tabs.gd:_buysell	2026-12-01	
+gui/tabs/buyselltab.py	BuySellTab.init_widget	f3f74d8ecf	same	tabs.gd:_buysell	2026-12-01	
+gui/tabs/buyselltab.py	BuySellTab.hide	fcdd6b8f23	same	ui.gd:_drop_tab	2026-12-01	
+gui/tabs/buyselltab.py	BuySellTab.show	713e01f3e8	same	ui.gd:_show_tab	2026-12-01	
+gui/tabs/buyselltab.py	BuySellTab.is_visible	9ea7e6f161	unneeded		2026-12-01	pychan
+gui/tabs/buyselltab.py	BuySellTab._refresh_trade_history	c9fbf3ef90	same	tabs.gd:_buysell	2026-12-01	
+gui/tabs/buyselltab.py	BuySellTab.refresh	b02e42493e	same	tabs.gd:_buysell	2026-12-01	
+gui/tabs/buyselltab.py	BuySellTab.add_slots	053b550555	same	tabs.gd:_buysell	2026-12-01	
+gui/tabs/buyselltab.py	BuySellTab.add_resource	62034a3a0b	different	tabs.gd:_buysell	2026-12-01	a new offer begins a little over what is there (_trade_start), not at the slider's 0
+gui/tabs/buyselltab.py	BuySellTab.toggle_buysell	5812c99cdc	different	tabs.gd:_buysell	2026-12-01	nothing happens on an empty slot
+gui/tabs/buyselltab.py	BuySellTab.set_slot_info	1740a2d6f5	same	trader.gd:set_slot	2026-12-01	
+gui/tabs/buyselltab.py	BuySellTab.clear_slot	b283a6defe	same	trader.gd:clear_slot	2026-12-01	
+gui/tabs/buyselltab.py	BuySellTab.slider_adjust	befdb19476	same	tabs.gd:_buysell	2026-12-01	
+gui/tabs/buyselltab.py	BuySellTab.handle_click	4dac4b1702	same	tabs.gd:_buysell	2026-12-01	
+gui/tabs/buyselltab.py	BuySellTab.show_resource_menu	a8b7936455	different	tabs.gd:_buysell	2026-12-01	the goods to choose from open within the tab
+gui/tabs/buyselltab.py	BuySellTab._update_hint	5d5f95feb1	same	tabs.gd:_buysell	2026-12-01	
+gui/tabs/buyselltab.py	BuySellTab._set_hint	9e32f3f4b2	same	tabs.gd:_buysell	2026-12-01	
+gui/tabs/buyselltab.py	BuySellTab._show_buy	c4e18b0203	same	tabs.gd:_buysell	2026-12-01	
+gui/tabs/buyselltab.py	BuySellTab._show_sell	2e3d1823a1	same	tabs.gd:_buysell	2026-12-01	
 gui/tabs/diplomacytab.py	PlayerDiplomacyTab.(constants)	6365c387c6	same	diplomacy.gd:_emblem	2026-12-01	
 gui/tabs/diplomacytab.py	PlayerDiplomacyTab.__init__	b8f12bd0ee	unneeded		2026-12-01	pychan / FIFE structure
 gui/tabs/diplomacytab.py	PlayerDiplomacyTab.init_widget	51b9deb43b	same	diplomacy.gd:_show_tab	2026-12-01	
@@ -606,44 +606,44 @@ gui/tabs/diplomacytab.py	PlayerDiplomacyTab.check_diplomacy_state	690a56e9a5	sam
 gui/tabs/diplomacytab.py	DiplomacyTab.(constants)	6c9121d07f	unneeded		2026-12-01	class structure
 gui/tabs/diplomacytab.py	DiplomacyTab.__init__	5df39abd53	unneeded		2026-12-01	pychan / FIFE structure
 gui/tabs/diplomacytab.py	DiplomacyTab.is_useable	7b64f1edeb	same	diplomacy.gd:others	2026-12-01	
-gui/tabs/enemybuildingtabs.py	EnemyBuildingOverviewTab.(constants)	e5c51ac1df	todo			
-gui/tabs/enemybuildingtabs.py	EnemyBuildingOverviewTab.init_widget	8e21d86dda	todo			
-gui/tabs/enemybuildingtabs.py	EnemyWarehouseOverviewTab.(constants)	9c0011b75f	todo			
-gui/tabs/enemybuildingtabs.py	EnemyWarehouseOverviewTab.init_widget	ac4899f661	todo			
-gui/tabs/enemybuildingtabs.py	EnemyWarehouseOverviewTab.refresh	c13f5a4e4c	todo			
-gui/tabs/inventorytab.py	InventoryTab.(constants)	f75cd96014	todo			
-gui/tabs/inventorytab.py	InventoryTab.__init__	829055df79	todo			
-gui/tabs/inventorytab.py	InventoryTab.init_widget	98761c6d23	todo			
-gui/tabs/inventorytab.py	InventoryTab.refresh	c8c51cd504	todo			
-gui/tabs/inventorytab.py	InventoryTab.show	c832237ebf	todo			
-gui/tabs/inventorytab.py	InventoryTab.hide	db16ed9190	todo			
-gui/tabs/mainsquaretabs.py	MainSquareTab.settlement	e7d6d53c61	todo			
-gui/tabs/mainsquaretabs.py	MainSquareTab.show	08bf9e9aa7	todo			
-gui/tabs/mainsquaretabs.py	MainSquareTab.hide	30f2cd6527	todo			
-gui/tabs/mainsquaretabs.py	MainSquareTab.on_player_level_upgrade	f8db425e66	todo			
-gui/tabs/mainsquaretabs.py	AccountTab.(constants)	4d294d65fe	todo			
-gui/tabs/mainsquaretabs.py	AccountTab.init_widget	d7b194b3e8	todo			
-gui/tabs/mainsquaretabs.py	AccountTab.show_production_overview	c1174abc63	todo			
-gui/tabs/mainsquaretabs.py	AccountTab.refresh	a494a629b6	todo			
-gui/tabs/mainsquaretabs.py	AccountTab.refresh_collector_utilization	53d5e74754	todo			
-gui/tabs/mainsquaretabs.py	MainSquareOverviewTab.(constants)	44a82d1b5b	todo			
-gui/tabs/mainsquaretabs.py	MainSquareOverviewTab.init_widget	ee4bb87e64	todo			
-gui/tabs/mainsquaretabs.py	MainSquareSettlerLevelTab.(constants)	7380e9144c	todo			
-gui/tabs/mainsquaretabs.py	MainSquareSettlerLevelTab.__init__	549b4341dc	todo			
-gui/tabs/mainsquaretabs.py	MainSquareSettlerLevelTab.init_widget	f0ce42168a	todo			
-gui/tabs/mainsquaretabs.py	MainSquareSettlerLevelTab.shown_for	d4102c14be	todo			
-gui/tabs/mainsquaretabs.py	MainSquareSettlerLevelTab.show	50a687ee2a	todo			
-gui/tabs/mainsquaretabs.py	MainSquareSettlerLevelTab.hide	fb5636b8d0	todo			
-gui/tabs/mainsquaretabs.py	MainSquareSettlerLevelTab._get_last_tax_paid	68d2d9b6ff	todo			
-gui/tabs/mainsquaretabs.py	MainSquareSettlerLevelTab._get_resident_counts	2085069331	todo			
-gui/tabs/mainsquaretabs.py	MainSquareSettlerLevelTab.refresh_via_message	6667673cee	todo			
-gui/tabs/mainsquaretabs.py	MainSquareSettlerLevelTab.refresh	2f628ff459	todo			
-gui/tabs/mainsquaretabs.py	MainSquareSettlerLevelTab.toggle_upgrades	e1ca196c53	todo			
-gui/tabs/mainsquaretabs.py	MainSquareSailorsTab.(constants)	5f9fc1a70c	todo			
-gui/tabs/mainsquaretabs.py	MainSquarePioneersTab.(constants)	0aedb5226a	todo			
-gui/tabs/mainsquaretabs.py	MainSquareSettlersTab.(constants)	d855656fda	todo			
-gui/tabs/mainsquaretabs.py	MainSquareCitizensTab.(constants)	d3654d72d9	todo			
-gui/tabs/mainsquaretabs.py	MainSquareMerchantsTab.(constants)	6e5ac6ba46	todo			
+gui/tabs/enemybuildingtabs.py	EnemyBuildingOverviewTab.(constants)	e5c51ac1df	same	tabs.gd:_enemy_building	2026-12-01	
+gui/tabs/enemybuildingtabs.py	EnemyBuildingOverviewTab.init_widget	8e21d86dda	same	tabs.gd:_enemy_building	2026-12-01	
+gui/tabs/enemybuildingtabs.py	EnemyWarehouseOverviewTab.(constants)	9c0011b75f	same	tabs.gd:HELP	2026-12-01	
+gui/tabs/enemybuildingtabs.py	EnemyWarehouseOverviewTab.init_widget	ac4899f661	same	tabs.gd:_enemy_warehouse	2026-12-01	
+gui/tabs/enemybuildingtabs.py	EnemyWarehouseOverviewTab.refresh	c13f5a4e4c	same	tabs.gd:_enemy_warehouse	2026-12-01	
+gui/tabs/inventorytab.py	InventoryTab.(constants)	f75cd96014	same	tabs.gd:HELP	2026-12-01	
+gui/tabs/inventorytab.py	InventoryTab.__init__	829055df79	unneeded		2026-12-01	Python structure
+gui/tabs/inventorytab.py	InventoryTab.init_widget	98761c6d23	same	tabs.gd:_inventory	2026-12-01	
+gui/tabs/inventorytab.py	InventoryTab.refresh	c8c51cd504	same	tabs.gd:_inventory	2026-12-01	
+gui/tabs/inventorytab.py	InventoryTab.show	c832237ebf	same	ui.gd:_show_tab	2026-12-01	
+gui/tabs/inventorytab.py	InventoryTab.hide	db16ed9190	same	ui.gd:_drop_tab	2026-12-01	
+gui/tabs/mainsquaretabs.py	MainSquareTab.settlement	e7d6d53c61	same	tabs.gd:make	2026-12-01	
+gui/tabs/mainsquaretabs.py	MainSquareTab.show	08bf9e9aa7	same	ui.gd:_show_tab	2026-12-01	
+gui/tabs/mainsquaretabs.py	MainSquareTab.hide	30f2cd6527	same	ui.gd:_drop_tab	2026-12-01	
+gui/tabs/mainsquaretabs.py	MainSquareTab.on_player_level_upgrade	f8db425e66	same	main.gd:_on_player_level	2026-12-01	
+gui/tabs/mainsquaretabs.py	AccountTab.(constants)	4d294d65fe	same	tabs.gd:HELP	2026-12-01	
+gui/tabs/mainsquaretabs.py	AccountTab.init_widget	d7b194b3e8	same	tabs.gd:_account	2026-12-01	
+gui/tabs/mainsquaretabs.py	AccountTab.show_production_overview	c1174abc63	same	prodoverview.gd:open	2026-12-01	
+gui/tabs/mainsquaretabs.py	AccountTab.refresh	a494a629b6	same	tabs.gd:_account	2026-12-01	
+gui/tabs/mainsquaretabs.py	AccountTab.refresh_collector_utilization	53d5e74754	same	tabs.gd:_account	2026-12-01	
+gui/tabs/mainsquaretabs.py	MainSquareOverviewTab.(constants)	44a82d1b5b	same	tabs.gd:HELP	2026-12-01	
+gui/tabs/mainsquaretabs.py	MainSquareOverviewTab.init_widget	ee4bb87e64	same	tabs.gd:_account	2026-12-01	
+gui/tabs/mainsquaretabs.py	MainSquareSettlerLevelTab.(constants)	7380e9144c	same	tabs.gd:_tier	2026-12-01	
+gui/tabs/mainsquaretabs.py	MainSquareSettlerLevelTab.__init__	549b4341dc	same	tabs.gd:button_of	2026-12-01	
+gui/tabs/mainsquaretabs.py	MainSquareSettlerLevelTab.init_widget	f0ce42168a	same	tabs.gd:_tier	2026-12-01	
+gui/tabs/mainsquaretabs.py	MainSquareSettlerLevelTab.shown_for	d4102c14be	same	tabs.gd:tabs_of	2026-12-01	
+gui/tabs/mainsquaretabs.py	MainSquareSettlerLevelTab.show	50a687ee2a	unneeded		2026-12-01	signals
+gui/tabs/mainsquaretabs.py	MainSquareSettlerLevelTab.hide	fb5636b8d0	unneeded		2026-12-01	signals
+gui/tabs/mainsquaretabs.py	MainSquareSettlerLevelTab._get_last_tax_paid	68d2d9b6ff	same	tabs.gd:_tier	2026-12-01	
+gui/tabs/mainsquaretabs.py	MainSquareSettlerLevelTab._get_resident_counts	2085069331	same	tabs.gd:_tier	2026-12-01	
+gui/tabs/mainsquaretabs.py	MainSquareSettlerLevelTab.refresh_via_message	6667673cee	unneeded		2026-12-01	signals
+gui/tabs/mainsquaretabs.py	MainSquareSettlerLevelTab.refresh	2f628ff459	same	tabs.gd:_tier	2026-12-01	
+gui/tabs/mainsquaretabs.py	MainSquareSettlerLevelTab.toggle_upgrades	e1ca196c53	same	tabs.gd:_tier	2026-12-01	
+gui/tabs/mainsquaretabs.py	MainSquareSailorsTab.(constants)	5f9fc1a70c	same	tabs.gd:TIER_TABS	2026-12-01	
+gui/tabs/mainsquaretabs.py	MainSquarePioneersTab.(constants)	0aedb5226a	same	tabs.gd:TIER_TABS	2026-12-01	
+gui/tabs/mainsquaretabs.py	MainSquareSettlersTab.(constants)	d855656fda	same	tabs.gd:TIER_TABS	2026-12-01	
+gui/tabs/mainsquaretabs.py	MainSquareCitizensTab.(constants)	d3654d72d9	same	tabs.gd:TIER_TABS	2026-12-01	
+gui/tabs/mainsquaretabs.py	MainSquareMerchantsTab.(constants)	6e5ac6ba46	same	tabs.gd:TIER_TABS	2026-12-01	
 gui/tabs/overviewtab.py	OverviewTab.(constants)	3e13f3cfb0	same	tabs.gd:HELP	2026-12-01	
 gui/tabs/overviewtab.py	OverviewTab.__init__	dadac8f3cd	unneeded		2026-12-01	pychan / FIFE structure
 gui/tabs/overviewtab.py	OverviewTab.init_widget	69160fa2ec	different	tabs.gd:_emblem_icon	2026-12-01	the emblem only over others' things
@@ -675,14 +675,14 @@ gui/tabs/productiontabs.py	LumberjackOverviewTab.init_widget	6b42c1dd91	same	tab
 gui/tabs/productiontabs.py	LumberjackOverviewTab.update_data	85aa45a2c4	same	tabs.gd:_tree_area	2026-12-01	
 gui/tabs/productiontabs.py	SmallProductionOverviewTab.(constants)	304af9e729	same	tabs.gd:_production	2026-12-01	
 gui/tabs/productiontabs.py	SmallProductionOverviewTab.get_displayed_productions	f3f45fbf98	same	tabs.gd:_displayed_lines	2026-12-01	
-gui/tabs/residentialtabs.py	SettlerOverviewTab.(constants)	2731170813	todo			
-gui/tabs/residentialtabs.py	SettlerOverviewTab.init_widget	aaf5d13238	todo			
-gui/tabs/residentialtabs.py	SettlerOverviewTab.on_settler_level_change	61628623cf	todo			
-gui/tabs/residentialtabs.py	SettlerOverviewTab.show	027c227c2f	todo			
-gui/tabs/residentialtabs.py	SettlerOverviewTab.hide	2f55ad8b83	todo			
-gui/tabs/residentialtabs.py	SettlerOverviewTab.refresh	4530237cfb	todo			
-gui/tabs/residentialtabs.py	SettlerOverviewTab.update_consumed_res	ccc167bf50	todo			
-gui/tabs/residentialtabs.py	setup_tax_slider	4484910468	todo			
+gui/tabs/residentialtabs.py	SettlerOverviewTab.(constants)	2731170813	same	tabs.gd:HELP	2026-12-01	
+gui/tabs/residentialtabs.py	SettlerOverviewTab.init_widget	aaf5d13238	same	tabs.gd:_settler	2026-12-01	
+gui/tabs/residentialtabs.py	SettlerOverviewTab.on_settler_level_change	61628623cf	same	tabs.gd:_settler	2026-12-01	
+gui/tabs/residentialtabs.py	SettlerOverviewTab.show	027c227c2f	unneeded		2026-12-01	signals
+gui/tabs/residentialtabs.py	SettlerOverviewTab.hide	2f55ad8b83	unneeded		2026-12-01	signals
+gui/tabs/residentialtabs.py	SettlerOverviewTab.refresh	4530237cfb	same	tabs.gd:_settler	2026-12-01	
+gui/tabs/residentialtabs.py	SettlerOverviewTab.update_consumed_res	ccc167bf50	same	tabs.gd:_settler	2026-12-01	
+gui/tabs/residentialtabs.py	setup_tax_slider	4484910468	same	tabs.gd:tax_slider	2026-12-01	
 gui/tabs/selectmultitab.py	SelectMultiTab.(constants)	df812b9140	same	tabs.gd:_multi	2026-12-01	added 2026-12-01
 gui/tabs/selectmultitab.py	SelectMultiTab.__init__	7e64b1d9d7	unneeded		2026-12-01	pychan / FIFE structure
 gui/tabs/selectmultitab.py	SelectMultiTab.init_widget	b3a1b6d698	same	tabs.gd:_multi	2026-12-01	added 2026-12-01
@@ -723,27 +723,27 @@ gui/tabs/shiptabs.py	TradeShipOverviewTab.refresh	94aa4f8623	same	tabs.gd:_ship	
 gui/tabs/shiptabs.py	TraderShipOverviewTab.(constants)	252902edee	same	tabs.gd:make	2026-12-01	
 gui/tabs/shiptabs.py	EnemyShipOverviewTab.(constants)	ae2e8427f5	same	tabs.gd:tabs_of	2026-12-01	
 gui/tabs/shiptabs.py	EnemyShipOverviewTab.init_widget	92052d2051	same	tabs.gd:_enemy_ship	2026-12-01	
-gui/tabs/tabinterface.py	TabInterface.(constants)	5181facce1	todo			
-gui/tabs/tabinterface.py	TabInterface.__init__	7db68583c7	todo			
-gui/tabs/tabinterface.py	TabInterface._setup_widget	661d89c0e0	todo			
-gui/tabs/tabinterface.py	TabInterface.get_widget	6b96363357	todo			
-gui/tabs/tabinterface.py	TabInterface.init_widget	c24ef444cf	todo			
-gui/tabs/tabinterface.py	TabInterface.show	f0e1d81850	todo			
-gui/tabs/tabinterface.py	TabInterface.hide	330afbbf1d	todo			
-gui/tabs/tabinterface.py	TabInterface.is_visible	435981facd	todo			
-gui/tabs/tabinterface.py	TabInterface.refresh	1ffb14ffc5	todo			
-gui/tabs/tabinterface.py	TabInterface._schedule_refresh	41924993db	todo			
-gui/tabs/tabinterface.py	TabInterface.shown_for	738f7db1e7	todo			
-gui/tabs/tabinterface.py	TabInterface.ensure_loaded	6656f682a8	todo			
-gui/tabs/tabinterface.py	TabInterface._get_position	914ae1eff8	todo			
-gui/tabs/tabinterface.py	TabInterface._set_position	85ae646b1d	todo			
-gui/tabs/tabwidget.py	TabWidget.__init__	70c6f9142e	todo			
-gui/tabs/tabwidget.py	TabWidget._init_tab_buttons	ac50ad1161	todo			
-gui/tabs/tabwidget.py	TabWidget.show_tab	fb7a47e310	todo			
-gui/tabs/tabwidget.py	TabWidget._apply_layout_hack	9dfe8c5746	todo			
-gui/tabs/tabwidget.py	TabWidget._draw_widget	31b2f41ac7	todo			
-gui/tabs/tabwidget.py	TabWidget.show	05cdd4294b	todo			
-gui/tabs/tabwidget.py	TabWidget.hide	9722ebae5c	todo			
+gui/tabs/tabinterface.py	TabInterface.(constants)	5181facce1	same	hud.gd:show_panel	2026-12-01	
+gui/tabs/tabinterface.py	TabInterface.__init__	7db68583c7	same	hud.gd:show_panel	2026-12-01	
+gui/tabs/tabinterface.py	TabInterface._setup_widget	661d89c0e0	unneeded		2026-12-01	pychan
+gui/tabs/tabinterface.py	TabInterface.get_widget	6b96363357	unneeded		2026-12-01	pychan
+gui/tabs/tabinterface.py	TabInterface.init_widget	c24ef444cf	unneeded		2026-12-01	empty
+gui/tabs/tabinterface.py	TabInterface.show	f0e1d81850	same	ui.gd:_show_tab	2026-12-01	
+gui/tabs/tabinterface.py	TabInterface.hide	330afbbf1d	same	ui.gd:_drop_tab	2026-12-01	
+gui/tabs/tabinterface.py	TabInterface.is_visible	435981facd	unneeded		2026-12-01	pychan
+gui/tabs/tabinterface.py	TabInterface.refresh	1ffb14ffc5	unneeded		2026-12-01	empty
+gui/tabs/tabinterface.py	TabInterface._schedule_refresh	41924993db	different	tabs.gd:refresh	2026-12-01	refreshed every frame while it shows
+gui/tabs/tabinterface.py	TabInterface.shown_for	738f7db1e7	same	tabs.gd:tabs_of	2026-12-01	
+gui/tabs/tabinterface.py	TabInterface.ensure_loaded	6656f682a8	unneeded		2026-12-01	pychan
+gui/tabs/tabinterface.py	TabInterface._get_position	914ae1eff8	unneeded		2026-12-01	pychan
+gui/tabs/tabinterface.py	TabInterface._set_position	85ae646b1d	unneeded		2026-12-01	pychan
+gui/tabs/tabwidget.py	TabWidget.__init__	70c6f9142e	same	ui.gd:select	2026-12-01	
+gui/tabs/tabwidget.py	TabWidget._init_tab_buttons	ac50ad1161	same	hud.gd:show_panel	2026-12-01	
+gui/tabs/tabwidget.py	TabWidget.show_tab	fb7a47e310	same	ui.gd:_show_tab	2026-12-01	
+gui/tabs/tabwidget.py	TabWidget._apply_layout_hack	9dfe8c5746	unneeded		2026-12-01	pychan
+gui/tabs/tabwidget.py	TabWidget._draw_widget	31b2f41ac7	unneeded		2026-12-01	pychan
+gui/tabs/tabwidget.py	TabWidget.show	05cdd4294b	same	ui.gd:_show_tab	2026-12-01	
+gui/tabs/tabwidget.py	TabWidget.hide	9722ebae5c	same	ui.gd:_drop_tab	2026-12-01	
 gui/tabs/tradetab.py	TradeTab.(constants)	4be1f7735a	same	tabs.gd:_trade	2026-12-01	
 gui/tabs/tradetab.py	TradeTab.__init__	d1c0d1a31a	unneeded		2026-12-01	pychan / FIFE structure
 gui/tabs/tradetab.py	TradeTab.init_widget	9d3b071866	same	tabs.gd:_trade	2026-12-01	
@@ -770,25 +770,25 @@ gui/util.py	create_resource_selection_dialog	32e769ea2d	todo
 gui/util.py	capitalize_first	e2d1e3e013	todo			
 gui/util.py	show_too_many_players	edfbeca31a	todo			
 gui/util.py	too_many_players_text	23a039b042	todo			
-gui/widgets/buysellinventory.py	BuySellInventory.__init__	338ca6f662	todo			
-gui/widgets/buysellinventory.py	BuySellInventory.init	89387867d8	todo			
-gui/widgets/buysellinventory.py	BuySellInventory.init_needed	29e4056b23	todo			
-gui/widgets/buysellinventory.py	BuySellInventory._draw	c4163ac7c6	todo			
+gui/widgets/buysellinventory.py	BuySellInventory.__init__	338ca6f662	unneeded		2026-12-01	Python structure
+gui/widgets/buysellinventory.py	BuySellInventory.init	89387867d8	same	tabs.gd:_offers	2026-12-01	
+gui/widgets/buysellinventory.py	BuySellInventory.init_needed	29e4056b23	unneeded		2026-12-01	pychan
+gui/widgets/buysellinventory.py	BuySellInventory._draw	c4163ac7c6	same	tabs.gd:_offers,tabs.gd:slot_row	2026-12-01	
 gui/widgets/fpsdisplay.py	FPSDisplay.__init__	3ffa962358	todo			
 gui/widgets/fpsdisplay.py	FPSDisplay._update	8d7c8d5158	todo			
 gui/widgets/fpsdisplay.py	FPSDisplay.show	3434cc441b	todo			
 gui/widgets/fpsdisplay.py	FPSDisplay.hide	8d59e1d31c	todo			
 gui/widgets/fpsdisplay.py	FPSDisplay.toggle	b3f9809c49	todo			
-gui/widgets/icongroup.py	TilingBackground.(constants)	ab0c8ef291	todo			
-gui/widgets/icongroup.py	TilingBackground.__init__	beb24ecb4d	todo			
-gui/widgets/icongroup.py	TilingBackground._get_tile_amount	f554e2f4b8	todo			
-gui/widgets/icongroup.py	TilingBackground._set_tile_amount	1887e593cf	todo			
-gui/widgets/icongroup.py	TooltipBG.__init__	691d99a095	todo			
-gui/widgets/icongroup.py	TabBG.(constants)	c81d537e88	todo			
-gui/widgets/icongroup.py	TabBG.__init__	9f4e605ee7	todo			
-gui/widgets/icongroup.py	TilingHBox.(constants)	fd8fc7329a	todo			
-gui/widgets/icongroup.py	TilingHBox.__init__	161d03a084	todo			
-gui/widgets/icongroup.py	hr.__init__	18ed9d9e45	todo			
+gui/widgets/icongroup.py	TilingBackground.(constants)	ab0c8ef291	unneeded		2026-12-01	pychan backgrounds
+gui/widgets/icongroup.py	TilingBackground.__init__	beb24ecb4d	unneeded		2026-12-01	pychan backgrounds
+gui/widgets/icongroup.py	TilingBackground._get_tile_amount	f554e2f4b8	unneeded		2026-12-01	pychan backgrounds
+gui/widgets/icongroup.py	TilingBackground._set_tile_amount	1887e593cf	unneeded		2026-12-01	pychan backgrounds
+gui/widgets/icongroup.py	TooltipBG.__init__	691d99a095	unneeded		2026-12-01	pychan backgrounds
+gui/widgets/icongroup.py	TabBG.(constants)	c81d537e88	unneeded		2026-12-01	pychan backgrounds
+gui/widgets/icongroup.py	TabBG.__init__	9f4e605ee7	unneeded		2026-12-01	pychan backgrounds
+gui/widgets/icongroup.py	TilingHBox.(constants)	fd8fc7329a	unneeded		2026-12-01	pychan backgrounds
+gui/widgets/icongroup.py	TilingHBox.__init__	161d03a084	unneeded		2026-12-01	pychan backgrounds
+gui/widgets/icongroup.py	hr.__init__	18ed9d9e45	same	tabs.gd:_hr	2026-12-01	
 gui/widgets/imagebutton.py	ImageButton.(constants)	4f39d45128	todo			
 gui/widgets/imagebutton.py	ImageButton.__init__	fc54bbccaf	todo			
 gui/widgets/imagebutton.py	ImageButton.toggle	62d2ef3249	todo			
@@ -807,48 +807,48 @@ gui/widgets/imagebutton.py	MainmenuButton.(constants)	26f892a204	todo
 gui/widgets/imagebutton.py	MainmenuButton.__init__	c650fe82b9	todo			
 gui/widgets/imagebutton.py	MainmenuButton._get_icon	1b911b79cf	todo			
 gui/widgets/imagebutton.py	MainmenuButton._set_icon	debeabfadb	todo			
-gui/widgets/imagefillstatusbutton.py	ImageFillStatusButton.(constants)	3cf16eab65	todo			
-gui/widgets/imagefillstatusbutton.py	ImageFillStatusButton.__init__	334d07a438	todo			
-gui/widgets/imagefillstatusbutton.py	ImageFillStatusButton.init_for_res	014ade23b8	todo			
-gui/widgets/imagefillstatusbutton.py	ImageFillStatusButton._set_filled	30f75159bb	todo			
-gui/widgets/imagefillstatusbutton.py	ImageFillStatusButton._get_filled	bdb626a9c0	todo			
-gui/widgets/imagefillstatusbutton.py	ImageFillStatusButton._draw	2ea1402b21	todo			
-gui/widgets/inventory.py	Inventory.(constants)	fd2eaa6b16	todo			
-gui/widgets/inventory.py	Inventory.__init__	bdecf18568	todo			
-gui/widgets/inventory.py	Inventory.init_needed	b95b912348	todo			
-gui/widgets/inventory.py	Inventory.init	294beb8f86	todo			
-gui/widgets/inventory.py	Inventory.update	dc0f872544	todo			
-gui/widgets/inventory.py	Inventory._draw	30138757e3	todo			
-gui/widgets/inventory.py	Inventory.apply_to_buttons	0f1ccd4d64	todo			
-gui/widgets/logbook.py	LogBook.(constants)	4115ef0656	todo			
-gui/widgets/logbook.py	LogBook.__init__	61535f3f36	todo			
-gui/widgets/logbook.py	LogBook._init_gui	453a659d15	todo			
-gui/widgets/logbook.py	LogBook.update_view	2a1175e9ff	todo			
-gui/widgets/logbook.py	LogBook.save	7979ded94f	todo			
-gui/widgets/logbook.py	LogBook.load	8800960962	todo			
-gui/widgets/logbook.py	LogBook.show	7a3a713d6c	todo			
-gui/widgets/logbook.py	LogBook.display_messages	7952eee5c9	todo			
-gui/widgets/logbook.py	LogBook.hide	ff5eb9c957	todo			
-gui/widgets/logbook.py	LogBook.is_visible	9066285f12	todo			
-gui/widgets/logbook.py	LogBook._redraw_captainslog	28dd94a2fb	todo			
-gui/widgets/logbook.py	LogBook.parse_logbook_item	9eb2286c29	todo			
-gui/widgets/logbook.py	LogBook._display_parameters_on_page	a132db2fab	todo			
-gui/widgets/logbook.py	LogBook.add_captainslog_entry	3c0c98324b	todo			
-gui/widgets/logbook.py	LogBook.clear	a7fa191f85	todo			
-gui/widgets/logbook.py	LogBook.get_cur_entry	dbd14ec3a5	todo			
-gui/widgets/logbook.py	LogBook.set_cur_entry	1bc2160af3	todo			
-gui/widgets/logbook.py	LogBook._scroll	de626697b7	todo			
-gui/widgets/logbook.py	LogBook.show_logbookwidget	f227bdaa8e	todo			
-gui/widgets/logbook.py	LogBook.show_statswidget	feefc75585	todo			
-gui/widgets/logbook.py	LogBook.toggle_stats_visibility	9df1e28308	todo			
-gui/widgets/logbook.py	LogBook._show_ships	203c76939f	todo			
-gui/widgets/logbook.py	LogBook._show_settlements	1ae7c3d42b	todo			
-gui/widgets/logbook.py	LogBook._show_players	ad36984f70	todo			
-gui/widgets/logbook.py	LogBook._hide_statswidgets	76507e6787	todo			
-gui/widgets/logbook.py	LogBook._send_chat_message	f69c32a190	todo			
-gui/widgets/logbook.py	LogBook.display_message_history	72b0bebefc	todo			
-gui/widgets/logbook.py	LogBook._display_chat_history	2990fef67d	todo			
-gui/widgets/logbook.py	LogBook._chatfield_onfocus	27f87283ee	todo			
+gui/widgets/imagefillstatusbutton.py	ImageFillStatusButton.(constants)	3cf16eab65	same	tabs.gd:CELL	2026-12-01	
+gui/widgets/imagefillstatusbutton.py	ImageFillStatusButton.__init__	334d07a438	same	tabs.gd:fill_button	2026-12-01	
+gui/widgets/imagefillstatusbutton.py	ImageFillStatusButton.init_for_res	014ade23b8	same	tabs.gd:fill_button,tabs.gd:price_tip	2026-12-01	
+gui/widgets/imagefillstatusbutton.py	ImageFillStatusButton._set_filled	30f75159bb	same	tabs.gd:fill_button	2026-12-01	
+gui/widgets/imagefillstatusbutton.py	ImageFillStatusButton._get_filled	bdb626a9c0	unneeded		2026-12-01	a getter
+gui/widgets/imagefillstatusbutton.py	ImageFillStatusButton._draw	2ea1402b21	same	tabs.gd:fill_button	2026-12-01	
+gui/widgets/inventory.py	Inventory.(constants)	fd2eaa6b16	same	tabs.gd:slot_row	2026-12-01	
+gui/widgets/inventory.py	Inventory.__init__	bdecf18568	unneeded		2026-12-01	pychan
+gui/widgets/inventory.py	Inventory.init_needed	b95b912348	unneeded		2026-12-01	pychan
+gui/widgets/inventory.py	Inventory.init	294beb8f86	same	tabs.gd:_inventory	2026-12-01	
+gui/widgets/inventory.py	Inventory.update	dc0f872544	same	tabs.gd:_inventory	2026-12-01	
+gui/widgets/inventory.py	Inventory._draw	30138757e3	different	tabs.gd:slot_row	2026-12-01	sorted by the good, a good does not keep its slot; a ship's goods have a bar
+gui/widgets/inventory.py	Inventory.apply_to_buttons	0f1ccd4d64	same	tabs.gd:slot_row	2026-12-01	
+gui/widgets/logbook.py	LogBook.(constants)	4115ef0656	same	logbook.gd:SECTIONS	2026-12-01	
+gui/widgets/logbook.py	LogBook.__init__	61535f3f36	unneeded		2026-12-01	Python structure
+gui/widgets/logbook.py	LogBook._init_gui	453a659d15	same	logbook.gd:_build	2026-12-01	
+gui/widgets/logbook.py	LogBook.update_view	2a1175e9ff	same	logbook.gd:_show	2026-12-01	
+gui/widgets/logbook.py	LogBook.save	7979ded94f	same	logbook.gd:save_state	2026-12-01	
+gui/widgets/logbook.py	LogBook.load	8800960962	same	logbook.gd:load_state	2026-12-01	
+gui/widgets/logbook.py	LogBook.show	7a3a713d6c	different	logbook.gd:open	2026-12-01	the game is paused while it is open
+gui/widgets/logbook.py	LogBook.display_messages	7952eee5c9	missing		2026-12-01	scenarios
+gui/widgets/logbook.py	LogBook.hide	ff5eb9c957	different	logbook.gd:close	2026-12-01	the speed before comes back (there a game paused before goes on)
+gui/widgets/logbook.py	LogBook.is_visible	9066285f12	same	logbook.gd:is_open	2026-12-01	
+gui/widgets/logbook.py	LogBook._redraw_captainslog	28dd94a2fb	same	logbook.gd:_logbook	2026-12-01	
+gui/widgets/logbook.py	LogBook.parse_logbook_item	9eb2286c29	missing		2026-12-01	Gallery, Message and the tick of done headlines: with the scenarios
+gui/widgets/logbook.py	LogBook._display_parameters_on_page	a132db2fab	same	logbook.gd:_page	2026-12-01	
+gui/widgets/logbook.py	LogBook.add_captainslog_entry	3c0c98324b	same	logbook.gd:add_entry	2026-12-01	
+gui/widgets/logbook.py	LogBook.clear	a7fa191f85	unneeded		2026-12-01	nobody calls it outside of scenarios
+gui/widgets/logbook.py	LogBook.get_cur_entry	dbd14ec3a5	unneeded		2026-12-01	a getter
+gui/widgets/logbook.py	LogBook.set_cur_entry	1bc2160af3	unneeded		2026-12-01	a setter
+gui/widgets/logbook.py	LogBook._scroll	de626697b7	same	logbook.gd:_scroll	2026-12-01	
+gui/widgets/logbook.py	LogBook.show_logbookwidget	f227bdaa8e	same	logbook.gd:_show	2026-12-01	
+gui/widgets/logbook.py	LogBook.show_statswidget	feefc75585	same	logbook.gd:_statistics	2026-12-01	
+gui/widgets/logbook.py	LogBook.toggle_stats_visibility	9df1e28308	same	logbook.gd:toggle_stats	2026-12-01	
+gui/widgets/logbook.py	LogBook._show_ships	203c76939f	same	logbook.gd:_ships	2026-12-01	
+gui/widgets/logbook.py	LogBook._show_settlements	1ae7c3d42b	same	logbook.gd:_settlements	2026-12-01	
+gui/widgets/logbook.py	LogBook._show_players	ad36984f70	same	logbook.gd:_players	2026-12-01	
+gui/widgets/logbook.py	LogBook._hide_statswidgets	76507e6787	same	logbook.gd:_show	2026-12-01	
+gui/widgets/logbook.py	LogBook._send_chat_message	f69c32a190	same	logbook.gd:_chat	2026-12-01	
+gui/widgets/logbook.py	LogBook.display_message_history	72b0bebefc	same	logbook.gd:_chat	2026-12-01	
+gui/widgets/logbook.py	LogBook._display_chat_history	2990fef67d	same	logbook.gd:_chat	2026-12-01	
+gui/widgets/logbook.py	LogBook._chatfield_onfocus	27f87283ee	unneeded		2026-12-01	a placeholder text
 gui/widgets/menufooter.py	(constants)	7509f0267a	todo			
 gui/widgets/menufooter.py	layout_menu_footer	b8b3f01a2c	todo			
 gui/widgets/messagewidget.py	MessageWidget.(constants)	b5c2e31796	same	ui.gd:SHOW_TEXT_MS	2026-12-01	
@@ -919,35 +919,35 @@ gui/widgets/pickbeltwidget.py	CreditsPickbeltWidget.(constants)	f14ecf90e5	todo
 gui/widgets/pickbeltwidget.py	CreditsPickbeltWidget.__init__	d4a25a6cff	todo			
 gui/widgets/pickbeltwidget.py	CreditsPickbeltWidget.show	2ab179d0fb	todo			
 gui/widgets/pickbeltwidget.py	CreditsPickbeltWidget.hide	aa7fb98c13	todo			
-gui/widgets/playersoverview.py	PlayersOverview.(constants)	38a41c50b5	todo			
-gui/widgets/playersoverview.py	PlayersOverview.__init__	7c5f8f8ea7	todo			
-gui/widgets/playersoverview.py	PlayersOverview.refresh	a8fa9600d5	todo			
-gui/widgets/playersoverview.py	PlayersOverview._add_line_to_gui	bda7d42bed	todo			
-gui/widgets/playerssettlements.py	PlayersSettlements.(constants)	1dea462b81	todo			
-gui/widgets/playerssettlements.py	PlayersSettlements.__init__	7c5f8f8ea7	todo			
-gui/widgets/playerssettlements.py	PlayersSettlements.refresh	3da8561721	todo			
-gui/widgets/playerssettlements.py	PlayersSettlements._go_to_settlement	8054cd38ef	todo			
-gui/widgets/playerssettlements.py	PlayersSettlements._add_generic_line_to_gui	851c68047d	todo			
-gui/widgets/playerssettlements.py	PlayersSettlements._add_line_to_gui	e1e2483289	todo			
-gui/widgets/playerssettlements.py	PlayersSettlements._add_summary_line_to_gui	99dd211335	todo			
-gui/widgets/playersships.py	PlayersShips.(constants)	9132eb563e	todo			
-gui/widgets/playersships.py	PlayersShips.__init__	7c5f8f8ea7	todo			
-gui/widgets/playersships.py	PlayersShips.refresh	8edb19b2a7	todo			
-gui/widgets/playersships.py	PlayersShips._go_to_ship	73c1ccf7bf	todo			
-gui/widgets/playersships.py	PlayersShips._go_to_point	9a2a1bdfce	todo			
-gui/widgets/playersships.py	PlayersShips._add_line_to_gui	295da243a0	todo			
-gui/widgets/productionoverview.py	MultiPageStatsWidget.(constants)	effd693a26	todo			
-gui/widgets/productionoverview.py	MultiPageStatsWidget._init_gui	c7e7c15a84	todo			
-gui/widgets/productionoverview.py	MultiPageStatsWidget._clear_entries	3fe4ac0042	todo			
-gui/widgets/productionoverview.py	ProductionOverview.(constants)	3483ad9f84	todo			
-gui/widgets/productionoverview.py	ProductionOverview.__init__	32ca49fd4a	todo			
-gui/widgets/productionoverview.py	ProductionOverview._init_gui	f325288294	todo			
-gui/widgets/productionoverview.py	ProductionOverview.displayed_resources	9b32ead741	todo			
-gui/widgets/productionoverview.py	ProductionOverview.max_pages	75bbd37a32	todo			
-gui/widgets/productionoverview.py	ProductionOverview.go_to_next_page	c8370960e5	todo			
-gui/widgets/productionoverview.py	ProductionOverview.go_to_previous_page	97554e0057	todo			
-gui/widgets/productionoverview.py	ProductionOverview.refresh	ff9f7903cf	todo			
-gui/widgets/productionoverview.py	ProductionOverview._add_line_to_gui	09e7b11589	todo			
+gui/widgets/playersoverview.py	PlayersOverview.(constants)	38a41c50b5	same	logbook.gd:_players	2026-12-01	
+gui/widgets/playersoverview.py	PlayersOverview.__init__	7c5f8f8ea7	unneeded		2026-12-01	Python structure
+gui/widgets/playersoverview.py	PlayersOverview.refresh	a8fa9600d5	same	logbook.gd:_players	2026-12-01	
+gui/widgets/playersoverview.py	PlayersOverview._add_line_to_gui	bda7d42bed	same	logbook.gd:_players	2026-12-01	
+gui/widgets/playerssettlements.py	PlayersSettlements.(constants)	1dea462b81	same	logbook.gd:_settlements	2026-12-01	
+gui/widgets/playerssettlements.py	PlayersSettlements.__init__	7c5f8f8ea7	unneeded		2026-12-01	Python structure
+gui/widgets/playerssettlements.py	PlayersSettlements.refresh	3da8561721	same	logbook.gd:_settlements	2026-12-01	
+gui/widgets/playerssettlements.py	PlayersSettlements._go_to_settlement	8054cd38ef	same	logbook.gd:_look	2026-12-01	
+gui/widgets/playerssettlements.py	PlayersSettlements._add_generic_line_to_gui	851c68047d	same	logbook.gd:_settlements	2026-12-01	
+gui/widgets/playerssettlements.py	PlayersSettlements._add_line_to_gui	e1e2483289	same	logbook.gd:_settlements	2026-12-01	
+gui/widgets/playerssettlements.py	PlayersSettlements._add_summary_line_to_gui	99dd211335	same	logbook.gd:_settlements	2026-12-01	
+gui/widgets/playersships.py	PlayersShips.(constants)	9132eb563e	same	logbook.gd:_ships	2026-12-01	
+gui/widgets/playersships.py	PlayersShips.__init__	7c5f8f8ea7	unneeded		2026-12-01	Python structure
+gui/widgets/playersships.py	PlayersShips.refresh	8edb19b2a7	same	logbook.gd:_ships	2026-12-01	
+gui/widgets/playersships.py	PlayersShips._go_to_ship	73c1ccf7bf	same	logbook.gd:_look	2026-12-01	
+gui/widgets/playersships.py	PlayersShips._go_to_point	9a2a1bdfce	same	logbook.gd:_look	2026-12-01	
+gui/widgets/playersships.py	PlayersShips._add_line_to_gui	295da243a0	same	logbook.gd:_ships	2026-12-01	
+gui/widgets/productionoverview.py	MultiPageStatsWidget.(constants)	effd693a26	unneeded		2026-12-01	pychan
+gui/widgets/productionoverview.py	MultiPageStatsWidget._init_gui	c7e7c15a84	same	prodoverview.gd:_build	2026-12-01	
+gui/widgets/productionoverview.py	MultiPageStatsWidget._clear_entries	3fe4ac0042	same	prodoverview.gd:_refresh	2026-12-01	
+gui/widgets/productionoverview.py	ProductionOverview.(constants)	3483ad9f84	same	prodoverview.gd:LINES_PER_PAGE	2026-12-01	
+gui/widgets/productionoverview.py	ProductionOverview.__init__	32ca49fd4a	same	prodoverview.gd:open	2026-12-01	
+gui/widgets/productionoverview.py	ProductionOverview._init_gui	f325288294	same	prodoverview.gd:_build	2026-12-01	
+gui/widgets/productionoverview.py	ProductionOverview.displayed_resources	9b32ead741	same	prodoverview.gd:goods	2026-12-01	
+gui/widgets/productionoverview.py	ProductionOverview.max_pages	75bbd37a32	same	prodoverview.gd:_last_page	2026-12-01	
+gui/widgets/productionoverview.py	ProductionOverview.go_to_next_page	c8370960e5	same	prodoverview.gd:_build	2026-12-01	
+gui/widgets/productionoverview.py	ProductionOverview.go_to_previous_page	97554e0057	same	prodoverview.gd:_build	2026-12-01	
+gui/widgets/productionoverview.py	ProductionOverview.refresh	ff9f7903cf	same	prodoverview.gd:_refresh	2026-12-01	
+gui/widgets/productionoverview.py	ProductionOverview._add_line_to_gui	09e7b11589	same	prodoverview.gd:_refresh	2026-12-01	
 gui/widgets/progressbar.py	ProgressBar.(constants)	2952894a0e	todo			
 gui/widgets/progressbar.py	ProgressBar.__init__	1a1d7301c6	todo			
 gui/widgets/progressbar.py	ProgressBar._set_progress	f575f2d06f	todo			
@@ -1005,54 +1005,54 @@ gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._get_gold_background_icon
 gui/widgets/resourceoverviewbar.py	ResBarMouseTool.__init__	b61997a490	same	hud.gd:_choose_resource	2026-12-01	added 2026-12-01
 gui/widgets/resourceoverviewbar.py	ResBarMouseTool.mousePressed	0438125ac6	same	hud.gd:_choose_resource	2026-12-01	added 2026-12-01
 gui/widgets/resourceoverviewbar.py	ResBarMouseTool.reset	c8525c5953	same	hud.gd:_choose_resource	2026-12-01	added 2026-12-01
-gui/widgets/routeconfig.py	RouteConfig.(constants)	7cf0ed48f5	todo			
-gui/widgets/routeconfig.py	RouteConfig.__init__	a36310628a	todo			
-gui/widgets/routeconfig.py	RouteConfig.session	0fac82b0ec	todo			
-gui/widgets/routeconfig.py	RouteConfig.show	c97c0c7639	todo			
-gui/widgets/routeconfig.py	RouteConfig.hide	ee447ef09c	todo			
-gui/widgets/routeconfig.py	RouteConfig.on_instance_removed	c4776676a5	todo			
-gui/widgets/routeconfig.py	RouteConfig.on_route_change	c8d6ef7343	todo			
-gui/widgets/routeconfig.py	RouteConfig.start_button_set_active	a802a25288	todo			
-gui/widgets/routeconfig.py	RouteConfig.start_button_set_inactive	9cc7862520	todo			
-gui/widgets/routeconfig.py	RouteConfig.start_route	38bbf362d6	todo			
-gui/widgets/routeconfig.py	RouteConfig.stop_route	9b91a9d7af	todo			
-gui/widgets/routeconfig.py	RouteConfig.toggle_route	e1bdc1e911	todo			
-gui/widgets/routeconfig.py	RouteConfig.remove_entry	6fbb151efa	todo			
-gui/widgets/routeconfig.py	RouteConfig._check_no_entries_label	bb45eb99f3	todo			
-gui/widgets/routeconfig.py	RouteConfig.move_entry	3057f37294	todo			
-gui/widgets/routeconfig.py	RouteConfig.show_load_icon	cfeae82fcb	todo			
-gui/widgets/routeconfig.py	RouteConfig.show_unload_icon	ae545f0725	todo			
-gui/widgets/routeconfig.py	RouteConfig.toggle_load_unload	3f05b0fe92	todo			
-gui/widgets/routeconfig.py	RouteConfig.slider_adjust	d07cddf1c5	todo			
-gui/widgets/routeconfig.py	RouteConfig.add_resource	72451ffd52	todo			
-gui/widgets/routeconfig.py	RouteConfig.handle_resource_click	a90311fc17	todo			
-gui/widgets/routeconfig.py	RouteConfig.show_resource_menu	ff610b32a1	todo			
-gui/widgets/routeconfig.py	RouteConfig.hide_resource_menu	3bd589bb81	todo			
-gui/widgets/routeconfig.py	RouteConfig.add_trade_slots	bbc0755295	todo			
-gui/widgets/routeconfig.py	RouteConfig.add_gui_entry	32e7185a69	todo			
-gui/widgets/routeconfig.py	RouteConfig.append_warehouse	c0961b4b6e	todo			
-gui/widgets/routeconfig.py	RouteConfig.on_map_click	c3058dbcc0	todo			
-gui/widgets/routeconfig.py	RouteConfig._init_gui	79c7b69d5d	todo			
-gui/widgets/routeconfig.py	RouteConfig._route_cmd	d23a0ae7e0	todo			
-gui/widgets/statswidget.py	StatsWidget.(constants)	effd693a26	todo			
-gui/widgets/statswidget.py	StatsWidget.__init__	a7e980456c	todo			
-gui/widgets/statswidget.py	StatsWidget.refresh	c312a596d8	todo			
-gui/widgets/statswidget.py	StatsWidget._refresh_tick	d0f39dbe4f	todo			
-gui/widgets/statswidget.py	StatsWidget.show	c84612082f	todo			
-gui/widgets/statswidget.py	StatsWidget.hide	57f6eef1da	todo			
-gui/widgets/statswidget.py	StatsWidget.is_visible	0d5164ac1e	todo			
-gui/widgets/statswidget.py	StatsWidget.toggle_visibility	116774f111	todo			
-gui/widgets/statswidget.py	StatsWidget._init_gui	5382cde86b	todo			
-gui/widgets/statswidget.py	StatsWidget._clear_entries	5bdab96277	todo			
-gui/widgets/stepslider.py	StepSlider.(constants)	424d6c46d0	todo			
-gui/widgets/stepslider.py	StepSlider.__init__	68eb1b62c6	todo			
-gui/widgets/stepslider.py	StepSlider._mouse_released_snap	b568e66222	todo			
-gui/widgets/stepslider.py	StepSlider.capture	7e5b341984	todo			
-gui/widgets/stepslider.py	StepSlider._update	3d7190998c	todo			
-gui/widgets/stepslider.py	StepSlider._set_steps	7db956bebc	todo			
-gui/widgets/stepslider.py	StepSlider._get_steps	e48f8814ee	todo			
-gui/widgets/stepslider.py	StepSlider._get_value	0489660b76	todo			
-gui/widgets/stepslider.py	StepSlider._set_value	097446372e	todo			
+gui/widgets/routeconfig.py	RouteConfig.(constants)	7cf0ed48f5	same	routeconfig.gd:_add_slot	2026-12-01	
+gui/widgets/routeconfig.py	RouteConfig.__init__	a36310628a	same	routeconfig.gd:open	2026-12-01	
+gui/widgets/routeconfig.py	RouteConfig.session	0fac82b0ec	unneeded		2026-12-01	a getter
+gui/widgets/routeconfig.py	RouteConfig.show	c97c0c7639	same	routeconfig.gd:_build	2026-12-01	
+gui/widgets/routeconfig.py	RouteConfig.hide	ee447ef09c	same	routeconfig.gd:close	2026-12-01	
+gui/widgets/routeconfig.py	RouteConfig.on_instance_removed	c4776676a5	same	ships.gd:on_sunk	2026-12-01	
+gui/widgets/routeconfig.py	RouteConfig.on_route_change	c8d6ef7343	same	routeconfig.gd:_update_start	2026-12-01	
+gui/widgets/routeconfig.py	RouteConfig.start_button_set_active	a802a25288	same	routeconfig.gd:_update_start	2026-12-01	
+gui/widgets/routeconfig.py	RouteConfig.start_button_set_inactive	9cc7862520	same	routeconfig.gd:_update_start	2026-12-01	
+gui/widgets/routeconfig.py	RouteConfig.start_route	38bbf362d6	same	routeconfig.gd:_toggle_route	2026-12-01	
+gui/widgets/routeconfig.py	RouteConfig.stop_route	9b91a9d7af	same	routeconfig.gd:_toggle_route	2026-12-01	
+gui/widgets/routeconfig.py	RouteConfig.toggle_route	e1bdc1e911	same	routeconfig.gd:_toggle_route	2026-12-01	
+gui/widgets/routeconfig.py	RouteConfig.remove_entry	6fbb151efa	same	routeconfig.gd:_remove	2026-12-01	
+gui/widgets/routeconfig.py	RouteConfig._check_no_entries_label	bb45eb99f3	same	routeconfig.gd:_check_hint	2026-12-01	
+gui/widgets/routeconfig.py	RouteConfig.move_entry	3057f37294	different	routeconfig.gd:_move	2026-12-01	the error sound at the last one too
+gui/widgets/routeconfig.py	RouteConfig.show_load_icon	cfeae82fcb	same	routeconfig.gd:_show_action	2026-12-01	
+gui/widgets/routeconfig.py	RouteConfig.show_unload_icon	ae545f0725	same	routeconfig.gd:_show_action	2026-12-01	
+gui/widgets/routeconfig.py	RouteConfig.toggle_load_unload	3f05b0fe92	same	routeconfig.gd:_toggle_load_unload	2026-12-01	
+gui/widgets/routeconfig.py	RouteConfig.slider_adjust	d07cddf1c5	same	routeconfig.gd:_slider_adjust	2026-12-01	
+gui/widgets/routeconfig.py	RouteConfig.add_resource	72451ffd52	same	routeconfig.gd:_set_resource	2026-12-01	
+gui/widgets/routeconfig.py	RouteConfig.handle_resource_click	a90311fc17	same	routeconfig.gd:_add_slot	2026-12-01	
+gui/widgets/routeconfig.py	RouteConfig.show_resource_menu	ff610b32a1	same	routeconfig.gd:_show_picker	2026-12-01	
+gui/widgets/routeconfig.py	RouteConfig.hide_resource_menu	3bd589bb81	same	routeconfig.gd:_hide_picker	2026-12-01	
+gui/widgets/routeconfig.py	RouteConfig.add_trade_slots	bbc0755295	same	routeconfig.gd:_add_slot	2026-12-01	
+gui/widgets/routeconfig.py	RouteConfig.add_gui_entry	32e7185a69	same	routeconfig.gd:_add_entry	2026-12-01	
+gui/widgets/routeconfig.py	RouteConfig.append_warehouse	c0961b4b6e	same	routeconfig.gd:append_warehouse	2026-12-01	
+gui/widgets/routeconfig.py	RouteConfig.on_map_click	c3058dbcc0	same	routeconfig.gd:_on_map_input	2026-12-01	
+gui/widgets/routeconfig.py	RouteConfig._init_gui	79c7b69d5d	same	routeconfig.gd:_build	2026-12-01	
+gui/widgets/routeconfig.py	RouteConfig._route_cmd	d23a0ae7e0	same	traderoute.gd:route	2026-12-01	
+gui/widgets/statswidget.py	StatsWidget.(constants)	effd693a26	unneeded		2026-12-01	pychan
+gui/widgets/statswidget.py	StatsWidget.__init__	a7e980456c	unneeded		2026-12-01	Python structure
+gui/widgets/statswidget.py	StatsWidget.refresh	c312a596d8	same	logbook.gd:_statistics	2026-12-01	
+gui/widgets/statswidget.py	StatsWidget._refresh_tick	d0f39dbe4f	same	logbook.gd:_build	2026-12-01	
+gui/widgets/statswidget.py	StatsWidget.show	c84612082f	same	logbook.gd:_statistics	2026-12-01	
+gui/widgets/statswidget.py	StatsWidget.hide	57f6eef1da	same	logbook.gd:close	2026-12-01	
+gui/widgets/statswidget.py	StatsWidget.is_visible	0d5164ac1e	same	logbook.gd:is_open	2026-12-01	
+gui/widgets/statswidget.py	StatsWidget.toggle_visibility	116774f111	unneeded		2026-12-01	nobody calls it
+gui/widgets/statswidget.py	StatsWidget._init_gui	5382cde86b	same	logbook.gd:_statistics	2026-12-01	
+gui/widgets/statswidget.py	StatsWidget._clear_entries	5bdab96277	same	logbook.gd:_statistics	2026-12-01	
+gui/widgets/stepslider.py	StepSlider.(constants)	424d6c46d0	unneeded		2026-12-01	Godot's sliders have steps
+gui/widgets/stepslider.py	StepSlider.__init__	68eb1b62c6	unneeded		2026-12-01	Godot's sliders have steps
+gui/widgets/stepslider.py	StepSlider._mouse_released_snap	b568e66222	unneeded		2026-12-01	Godot's sliders have steps
+gui/widgets/stepslider.py	StepSlider.capture	7e5b341984	unneeded		2026-12-01	Godot's sliders have steps
+gui/widgets/stepslider.py	StepSlider._update	3d7190998c	unneeded		2026-12-01	Godot's sliders have steps
+gui/widgets/stepslider.py	StepSlider._set_steps	7db956bebc	unneeded		2026-12-01	Godot's sliders have steps
+gui/widgets/stepslider.py	StepSlider._get_steps	e48f8814ee	unneeded		2026-12-01	Godot's sliders have steps
+gui/widgets/stepslider.py	StepSlider._get_value	0489660b76	unneeded		2026-12-01	Godot's sliders have steps
+gui/widgets/stepslider.py	StepSlider._set_value	097446372e	unneeded		2026-12-01	Godot's sliders have steps
 gui/widgets/textbox.py	(constants)	cc81637591	todo			
 gui/widgets/textbox.py	create_box_layers	5d1df38c61	todo			
 gui/widgets/textbox.py	size_box_layers	0ee735f226	todo			
@@ -1065,21 +1065,21 @@ gui/widgets/tooltip.py	_Tooltip.position_tooltip	e9fd98b9a3	todo
 gui/widgets/tooltip.py	_Tooltip.show_tooltip	2820b52c24	todo			
 gui/widgets/tooltip.py	_Tooltip._check_hover_alive	fc1df5868d	todo			
 gui/widgets/tooltip.py	_Tooltip.hide_tooltip	a2c1a12492	todo			
-gui/widgets/tradehistoryitem.py	TradeHistoryItem.__init__	75e7a2f7ef	todo			
-gui/widgets/unitoverview.py	StanceWidget.__init__	2194872bc3	todo			
-gui/widgets/unitoverview.py	StanceWidget.init	33ed5d4f40	todo			
-gui/widgets/unitoverview.py	StanceWidget.beforeShow	92d76345ff	todo			
-gui/widgets/unitoverview.py	StanceWidget.refresh	07323caa37	todo			
-gui/widgets/unitoverview.py	StanceWidget.remove	189e1b7edc	todo			
-gui/widgets/unitoverview.py	StanceWidget.set_stance	121d8f7f04	todo			
-gui/widgets/unitoverview.py	StanceWidget.toggle_stance	471581b5d0	todo			
-gui/widgets/unitoverview.py	HealthWidget.__init__	7047435e38	todo			
-gui/widgets/unitoverview.py	HealthWidget.init	62cebca89a	todo			
-gui/widgets/unitoverview.py	HealthWidget.draw_health	3b7c525726	todo			
-gui/widgets/unitoverview.py	HealthWidget.remove	684d14bc7f	todo			
-gui/widgets/unitoverview.py	WeaponStorageWidget.init	d6ef1ced83	todo			
-gui/widgets/unitoverview.py	WeaponStorageWidget.remove	b0006c3d65	todo			
-gui/widgets/unitoverview.py	WeaponStorageWidget.update	8ae69b95a3	todo			
+gui/widgets/tradehistoryitem.py	TradeHistoryItem.__init__	75e7a2f7ef	same	tabs.gd:_buysell	2026-12-01	
+gui/widgets/unitoverview.py	StanceWidget.__init__	2194872bc3	same	tabs.gd:_stances	2026-12-01	
+gui/widgets/unitoverview.py	StanceWidget.init	33ed5d4f40	same	tabs.gd:_stances	2026-12-01	
+gui/widgets/unitoverview.py	StanceWidget.beforeShow	92d76345ff	unneeded		2026-12-01	pychan
+gui/widgets/unitoverview.py	StanceWidget.refresh	07323caa37	same	tabs.gd:_stances	2026-12-01	
+gui/widgets/unitoverview.py	StanceWidget.remove	189e1b7edc	unneeded		2026-12-01	pychan
+gui/widgets/unitoverview.py	StanceWidget.set_stance	121d8f7f04	same	tabs.gd:_stances	2026-12-01	
+gui/widgets/unitoverview.py	StanceWidget.toggle_stance	471581b5d0	same	tabs.gd:_stances	2026-12-01	
+gui/widgets/unitoverview.py	HealthWidget.__init__	7047435e38	same	tabs.gd:health_widget	2026-12-01	
+gui/widgets/unitoverview.py	HealthWidget.init	62cebca89a	same	tabs.gd:health_widget	2026-12-01	
+gui/widgets/unitoverview.py	HealthWidget.draw_health	3b7c525726	same	tabs.gd:health_widget	2026-12-01	
+gui/widgets/unitoverview.py	HealthWidget.remove	684d14bc7f	unneeded		2026-12-01	pychan
+gui/widgets/unitoverview.py	WeaponStorageWidget.init	d6ef1ced83	unneeded		2026-12-01	ground units
+gui/widgets/unitoverview.py	WeaponStorageWidget.remove	b0006c3d65	unneeded		2026-12-01	ground units
+gui/widgets/unitoverview.py	WeaponStorageWidget.update	8ae69b95a3	unneeded		2026-12-01	ground units
 gui/windows.py	Window.__init__	b6a1ac5631	todo			
 gui/windows.py	Window.open	d7a7f01bd3	todo			
 gui/windows.py	Window.show	1418ee3bae	todo			

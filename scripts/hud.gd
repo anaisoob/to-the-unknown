@@ -418,7 +418,7 @@ func _choose_resource(i: int) -> void:
 		b.custom_minimum_size = Vector2(50, 40)
 		b.stretch_mode = TextureButton.STRETCH_KEEP_CENTERED
 		b.focus_mode = Control.FOCUS_NONE
-		b.tooltip_text = "No resource" if r == "" else main.world.resources[r].name.capitalize()
+		b.tooltip_text = "No resource" if r == "" else main.ui.tabs.price_tip(r)
 		b.pressed.connect(func(): _set_slot.call_deferred(i, r))
 		grid.add_child(b)
 	var row := HBoxContainer.new()

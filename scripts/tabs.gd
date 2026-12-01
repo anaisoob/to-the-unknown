@@ -24,6 +24,7 @@ const SHOWCASES := {
 	"BoatbuilderWar1Tab": ["War boats", "icons/tabwidget/boatbuilder/war1", []],
 	"BoatbuilderWar2Tab": ["War ships", "icons/tabwidget/boatbuilder/war2", ["FRIGATE"]],
 }
+const QUEUE_ICONS := 4  # UnitbuilderTabBase: the room for the queue's thumbnails
 const ICONS := {"SelectMultiTab": "icons/tabwidget/common/inventory", 
 	"BuildRelatedTab": "icons/tabwidget/production/related",
 	"InventoryTab": "icons/tabwidget/common/inventory",
@@ -36,7 +37,7 @@ const ICONS := {"SelectMultiTab": "icons/tabwidget/common/inventory",
 	"EnemyShipOverviewTab": "icons/tabwidget/ship/ship_inv",
 	"BoatbuilderTab": "icons/tabwidget/boatbuilder/fisher",
 }
-const HELP := {"SelectMultiTab": "Selected Units", 
+const HELP := {"SettlerOverviewTab": "Settler overview", "SelectMultiTab": "Selected Units", 
 	"BuildRelatedTab": "Build related buildings", "SignalFireOverviewTab": "Overview",
 	"BoatbuilderTab": "Boat builder overview",
 	"ProductionOverviewTab": "Production overview", "LumberjackOverviewTab": "Production overview",
@@ -481,6 +482,9 @@ func _deposit(o: Dictionary, box: Control) -> void:
 		var top := int(ranges[r][1])
 		var fb := fill_button(r, func(): return main.sim.amount(o, r), func(): return top)
 		fb.position = Vector2(4, 4)
+		for l in fb.get_children():  # Inventory: the exact amount of a deposit is not told
+			if l is Label:
+				l.visible = false
 		cell.add_child(fb)
 		row.add_child(cell)
 
@@ -675,7 +679,7 @@ func _inventory(box: Control) -> void:
 			u.call()
 		var inv: Dictionary = _st_inv()
 		var goods: Array = inv.keys().filter(func(r):
-			return int(inv[r]) > 0 and main.world.resources.has(r))
+			return int(inv[r]) > 0 and main.world.resources.get(r, {}).get("inventory", false))
 		goods.sort_custom(func(a, b): return int(a) < int(b))
 		var key := str(goods)
 		if key != shown[0]:  # Inventory._draw: only the goods there are
@@ -735,6 +739,16 @@ func _account(o: Dictionary, box: Control) -> void:
 	value_row("scales_icon.png", "Balance:", func():
 		var b: int = int(taxes.call()) - int(costs.call()) + int(_st_trade()[0]) - int(_st_trade()[1])
 		return ("+ " if b >= 0 else "- ") + str(absi(b)), box)
+	if st != null:  # AccountTab.show_production_overview
+		var overview := TextureButton.new()
+		var owner = main.sim.owner_of(st)
+		overview.texture_normal = _tex("emblems/settlement_%s.png" % str(main.color_by_id(int(owner.get("color", 1))).name))
+		overview.tooltip_text = "Show resources produced in this settlement"
+		overview.focus_mode = Control.FOCUS_NONE
+		overview.size_flags_horizontal = Control.SIZE_SHRINK_END
+		var of: Dictionary = st
+		overview.pressed.connect(func(): preload("res://scripts/prodoverview.gd").open(main, of))
+		box.add_child(overview)
 
 
 # --- SettlerOverviewTab (overview_settler.xml) -----------------------------------------------------
@@ -1016,14 +1030,16 @@ func round_button(icon_base: String, tip: String, action: Callable, offset := Ve
 
 
 ## Inventory: up to `slots` cells (inv_bg) with the goods; a click calls on_click(res).
-func slot_row(goods: Callable, slots: int, limit: Callable, on_click := Callable()) -> Control:
+## full: true when nothing more fits (the empty slots of a full ship are greyed).
+func slot_row(goods: Callable, slots: int, limit: Callable, on_click := Callable(), full := Callable()) -> Control:
 	var grid := GridContainer.new()
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 1)
 	grid.add_theme_constant_override("v_separation", 1)
 	refreshers.append(func():
 		var list: Array = goods.call()
-		var key := str(list) + str(slots)
+		var is_full: bool = full.is_valid() and full.call()
+		var key := str(list) + str(slots) + str(is_full)
 		if grid.get_meta("key", "") == key:
 			return  # the amounts are part of the key: a change rebuilds the cells
 		grid.set_meta("key", key)
@@ -1037,14 +1053,27 @@ func slot_row(goods: Callable, slots: int, limit: Callable, on_click := Callable
 			if k < list.size():
 				var r: String = list[k][0]
 				var fb := fill_button(r, func(): return int(list[k][1]), limit, 0, false)
+				if int(list[k][1]) == 0:  # use_inactive_icon
+					fb.get_child(0).texture = _tex("icons/resources/32/greyscale/%03d.png" % int(r))
 				fb.position = Vector2(4, 4)
 				cell.add_child(fb)
 				if on_click.is_valid():
 					fb.gui_input.connect(func(e):
 						if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 							on_click.call(r))
+			elif is_full:
+				var gray := icon("icons/resources/none_gray.png")
+				gray.position = Vector2(4, 4)
+				cell.add_child(gray)
 			grid.add_child(cell))
 	return grid
+
+
+func _ship_full(ship: Dictionary) -> bool:
+	var total := 0
+	for r in ship.inv:
+		total += int(ship.inv[r])
+	return total >= int(main.sim.ship_data(ship).limit)
 
 
 func _ship_goods(ship: Dictionary) -> Array:
@@ -1227,7 +1256,7 @@ func _ship(ship: Dictionary, box: Control, fighting := false) -> void:
 			if r == main.sim.combat.CANNON:
 				Dialogs.popup(main, "Cannot equip trade ship with weapons",
 						"It is not possible to equip a trade ship with weapons.")
-	box.add_child(slot_row(func(): return _ship_goods(ship), int(data.slots), func(): return int(data.limit), equip))
+	box.add_child(slot_row(func(): return _ship_goods(ship), int(data.slots), func(): return int(data.limit), equip, func(): return _ship_full(ship)))
 	var load := Label.new()
 	load.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	box.add_child(load)
@@ -1285,7 +1314,7 @@ func _trade(ship: Dictionary, box: Control) -> void:
 				if fp != null:
 					main.sim.trader.post_buys_from_ship(fp, ship, r, exchange)
 				elif not main.sim.transfer(ship, r, exchange):
-					Audio.special("error")))
+					Audio.special("error"), func(): return _ship_full(ship)))
 	box.add_child(_hr())
 	var ex := Label.new()
 	ex.text = "Exchange:"
@@ -1423,11 +1452,11 @@ func _buysell(box: Control) -> void:
 	var hint_for := func(i: int) -> String:
 		var s = post.slots[i]
 		if s == null:
-			return "Click on one of the resource slots to add a trade offer."
+			return "" if post.slots.any(func(x): return x != null) else "Click on one of the resource slots to add a trade offer."
 		var price: float = float(main.world.resources[s.res].value) * float(t.PRICE_MODIFIER)
 		if s.selling:
-			return "Will sell %s for %s gold/t whenever more than %dt are available." % [res_name(s.res), str(price), int(s.limit)]
-		return "Will buy %s for %s gold/t whenever less than %dt are in stock." % [res_name(s.res), str(price), int(s.limit)]
+			return "Will sell %s for %d gold/t whenever more than %dt are available." % [res_name(s.res), int(price), int(s.limit)]
+		return "Will buy %s for %d gold/t whenever less than %dt are in stock." % [res_name(s.res), int(price), int(s.limit)]
 	var untouched := {}  # new offers whose slider was not moved yet
 	for i in t.SLOTS:
 		var slot := Control.new()
@@ -1470,6 +1499,13 @@ func _buysell(box: Control) -> void:
 				untouched.erase(i)
 				t.set_slot(post, i, s.res, s.selling, int(v))
 				hint.text = hint_for.call(i))
+		res_button.gui_input.connect(func(ev: InputEvent):  # handle_click: the right button takes the offer away
+			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_RIGHT:
+				t.clear_slot(post, i)
+				untouched.erase(i)
+				picker.visible = false
+				hint.text = hint_for.call(i)
+				refresh())
 		res_button.pressed.connect(func():  # show_resource_menu
 			for c in picker.get_children():
 				c.queue_free()
@@ -1487,9 +1523,14 @@ func _buysell(box: Control) -> void:
 				return main.world.resources[r].tradeable and t._slot_of(post, r) == null)
 			goods.sort_custom(func(a, b): return int(a) < int(b))
 			for r in goods:
+				var cell := fill_button(r, func(): return int(_st_inv().get(r, 0)), func(): return _st_limit(), 0, false)
+				cell.tooltip_text = price_tip(r)
+				cell.custom_minimum_size = Vector2(42, 46)
 				var b := TextureButton.new()
 				b.texture_normal = _tex("icons/resources/32/%03d.png" % int(r))
-				b.tooltip_text = res_name(r)
+				b.tooltip_text = cell.tooltip_text
+				b.focus_mode = Control.FOCUS_NONE
+				cell.add_child(b)
 				b.pressed.connect(func():
 					var old = post.slots[i]
 					if old == null:
@@ -1499,7 +1540,7 @@ func _buysell(box: Control) -> void:
 					picker.visible = false
 					hint.text = "Set to buy or sell by clicking on that label, then adjust the amount via the slider to the right."
 					refresh())
-				picker.add_child(b)
+				picker.add_child(cell)
 			picker.visible = true)
 		refreshers.append(func():
 			var s = post.slots[i]
@@ -1514,7 +1555,7 @@ func _buysell(box: Control) -> void:
 				slider.set_value_no_signal(0)
 				return
 			mode.texture_normal = _tex("images/tabwidget/%s.png" % ("warehouse_to_ship" if s.selling else "ship_to_warehouse"))
-			mode.tooltip_text = "Sell" if s.selling else "Buy"
+			mode.tooltip_text = "Selling" if s.selling else "Buying"
 			res_button.texture_normal = _tex("icons/resources/32/%03d.png" % int(s.res))
 			res_button.tooltip_text = res_name(s.res)
 			amount.text = "%5dt" % int(s.limit)
@@ -1538,8 +1579,15 @@ func _buysell(box: Control) -> void:
 		last.reverse()
 		for e in last:
 			var line := HBoxContainer.new()
+			var with = main.sim.player_by_id(str(e[4])) if e.size() > 4 else null
+			var emblem := ColorRect.new()  # TradeHistoryItem: the partner's colour
+			emblem.color = main.owner_color(str(e[4])) if with != null else Color.BLACK
+			emblem.custom_minimum_size = Vector2(10, 16)
+			emblem.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			line.add_child(emblem)
 			var who := Label.new()
-			who.text = "Free trader"
+			who.text = str(with.name) if with != null else "Free trader"
+			who.clip_text = true
 			who.custom_minimum_size = Vector2(80, 0)
 			line.add_child(who)
 			var ra := Label.new()
@@ -1739,7 +1787,8 @@ func _boatbuilder(o: Dictionary, box: Control) -> void:
 			queue.set_meta("key", key)
 			for c in queue.get_children():
 				c.queue_free()
-			for k in q.size():
+			var room: int = q.size() if q.size() <= QUEUE_ICONS else QUEUE_ICONS - 1
+			for k in room:
 				var th := TextureButton.new()
 				var uid := int(main.world.ship_units[q[k]].uid)
 				th.texture_normal = _tex("icons/thumbnails/%d.png" % uid)
@@ -1751,6 +1800,10 @@ func _boatbuilder(o: Dictionary, box: Control) -> void:
 					yard.remove_from_queue(o, k)
 					refresh())
 				queue.add_child(th)
+			if room < q.size():
+				var more := Label.new()
+				more.text = "+%d" % (q.size() - room)
+				queue.add_child(more)
 			for c in needed.get_children():
 				c.queue_free()
 			var still: Array = job.remaining.keys().filter(func(r): return int(job.remaining[r]) > 0)
@@ -1842,6 +1895,11 @@ func _st_limit() -> int:
 
 func _st_buildings() -> Array:
 	return main.sim.buildings.filter(func(b): return is_same(main.sim.settlement_of(b), st))
+
+
+## ImageFillStatusButton.init_for_res with its price (the goods to choose from).
+func price_tip(r: String) -> String:
+	return "%s: %d gold" % [res_name(r), int(main.world.resources[r].value)]
 
 
 ## [sale, buying] of the settlement's trade post in the last month.
