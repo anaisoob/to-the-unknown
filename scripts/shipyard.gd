@@ -61,10 +61,7 @@ func _produce(b: Dictionary, job_id: int) -> void:
 	if _still(job) == 0:
 		_finished(b)
 		return
-	if job.get("paused", false):  # Producer.set_active(False): nothing more is taken
-		job.state = "paused"
-		sim.add_call(_produce.bind(b, job_id), WAIT_TICKS)
-		sim.building_changed.emit(b)
+	if job.get("paused", false):
 		return
 	var taken := 0              # removed_res
 	var taken_goods := 0        # removed_res_without_gold
@@ -149,8 +146,8 @@ func progress(b: Dictionary) -> float:
 		return 0.0
 	var total := _non_gold(_line(b, job.unit).consumes)
 	var done := 1.0 - float(_non_gold(job.remaining)) / maxi(1, total)
-	if job.state == "producing" and int(job.step_end) > int(job.step_start):
-		var left := float(int(job.step_end) - sim.tick) / float(int(job.step_end) - int(job.step_start))
+	if (job.state == "producing" or job.has("left")) and int(job.step_end) > int(job.step_start):
+		var left := float(int(job.get("left", int(job.step_end) - sim.tick))) / float(int(job.step_end) - int(job.step_start))
 		var step := float(int(job.get("step_goods", 0))) / maxi(1, total)
 		done -= clampf(left, 0.0, 1.0) * step
 	return clampf(done, 0.0, 1.0)
@@ -159,7 +156,7 @@ func progress(b: Dictionary) -> float:
 ## What the boat builder's collector fetches: the goods the current ship still needs.
 func needed(b: Dictionary) -> Array:
 	var job = b.get("ship_job")
-	if job == null:
+	if job == null or job.get("paused", false):  # an inactive production needs nothing
 		return []
 	var out := []
 	for r in job.remaining:
@@ -168,12 +165,30 @@ func needed(b: Dictionary) -> Array:
 	return out
 
 
-## The toggle of the boat builder tab (the step in progress still ends).
+## The toggle of the boat builder tab: the step in progress waits too (Production.pause).
+## A new job id drops the call of the step that was stopped.
 func toggle_pause(b: Dictionary) -> void:
 	var job = b.get("ship_job")
-	if job != null:
-		job.paused = not job.get("paused", false)
-		sim.building_changed.emit(b)
+	if job == null:
+		return
+	job.paused = not job.get("paused", false)
+	job.id = int(b.get("next_job", 0))
+	b.next_job = int(job.id) + 1
+	if job.paused:
+		if job.state == "producing":
+			job.left = maxi(1, int(job.step_end) - sim.tick)
+		job.state = "paused"
+	elif job.has("left"):
+		job.state = "producing"
+		var length := int(job.step_end) - int(job.step_start)
+		job.step_end = sim.tick + int(job.left)
+		job.step_start = int(job.step_end) - length
+		job.erase("left")
+		sim.add_call(_produce.bind(b, int(job.id)), int(job.step_end) - sim.tick)
+	else:
+		job.state = "waiting"
+		_produce(b, int(job.id))
+	sim.building_changed.emit(b)
 
 
 func cancel_current(b: Dictionary) -> void:
@@ -197,5 +212,7 @@ func restore(b: Dictionary) -> void:
 		remaining[r] = int(job.remaining[r])
 	job.remaining = remaining
 	job.id = int(job.id)
+	if job.get("paused", false):
+		return  # goes on when the player lets it
 	var wait: int = maxi(1, int(job.get("step_end", sim.tick)) - sim.tick) if job.state == "producing" else WAIT_TICKS
 	sim.add_call(_produce.bind(b, int(job.id)), wait)

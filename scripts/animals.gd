@@ -37,6 +37,36 @@ func _init(simulation, seed: int) -> void:
 	rng.seed = seed + 21
 
 
+const CHECK_POPULATION := 120 * 16   # Island.check_wild_animal_population: every 2 minutes
+
+
+## check_wild_animal_population: every species that died out on an island comes back, at
+## a tree of it.
+func check_population() -> void:
+	next_check = sim.tick + CHECK_POPULATION
+	sim.add_call(check_population, CHECK_POPULATION)
+	var first_tree := {}  # island -> its first tree
+	for t in sim.of_kind("tree"):
+		var island := int(sim.island_of.get(t.origin, -1))
+		if island >= 0 and not first_tree.has(island):
+			first_tree[island] = t
+	var living := {}
+	for a in list:
+		living["%d %s" % [int(sim.island_of.get(a.cell, -1)), a.type]] = true
+	for island in first_tree:
+		for s in SPECIES_SHARE:
+			if not living.has("%d %s" % [island, s[0]]):
+				add(s[0], first_tree[island].origin, false)
+
+
+var next_check := 0
+
+
+func start(run_in := CHECK_POPULATION) -> void:
+	next_check = sim.tick + run_in
+	sim.add_call(check_population, run_in)
+
+
 func species(a: Dictionary) -> Dictionary:
 	return sim.world.units[a.type].animal
 
@@ -145,11 +175,25 @@ func _get_job(a: Dictionary):
 
 func _begin_working(a: Dictionary) -> void:
 	a.action = "idle"  # no "work" images: FIFE falls back to idle
-	sim.add_call(_finish_working.bind(a), WORK_DURATION)
+	a.eating = int(a.get("eating", 0)) + 1
+	sim.add_call(_finish_working.bind(a, a.eating), WORK_DURATION)
 
 
-func _finish_working(a: Dictionary) -> void:
-	if a.get("removed", false) or a.job == null:
+## Collector.cancel: its tree is gone: it ends the step it is in and looks for another.
+func cancel(a: Dictionary) -> void:
+	sim.erase_same(a.job.target.incoming, a)
+	a.job = null
+	a.eating = int(a.get("eating", 0)) + 1  # drops a meal's call
+	a.state = "idle"
+	if a.seg == null:
+		a.walk_id = int(a.get("walk_id", 0)) + 1
+		sim.add_call(search_job.bind(a), 1)
+		return
+	sim.finish_step(a, search_job.bind(a))
+
+
+func _finish_working(a: Dictionary, meal: int) -> void:
+	if a.get("removed", false) or a.job == null or meal != int(a.get("eating", 0)):
 		return
 	var t: Dictionary = a.job.target
 	sim.erase_same(t.incoming, a)
@@ -207,9 +251,10 @@ func _digested(a: Dictionary) -> void:
 
 ## _has_room_for_offspring: the island's trees / 15, this species' share of it.
 func _room_for_offspring(a: Dictionary) -> bool:
+	var island := int(sim.island_of.get(a.cell, -1))
 	var trees := 0
-	for b in sim.buildings:
-		if b.kind == "tree":
+	for b in sim.of_kind("tree"):
+		if int(sim.island_of.get(b.origin, -1)) == island:
 			trees += 1
 	var limit := trees / TREES_PER_ANIMAL
 	for s in SPECIES_SHARE:
@@ -217,7 +262,7 @@ func _room_for_offspring(a: Dictionary) -> bool:
 			limit = maxi(1, limit * int(s[1]) / 100)
 	var same := 0
 	for o in list:
-		if o.type == a.type:
+		if o.type == a.type and int(sim.island_of.get(o.cell, -1)) == island:
 			same += 1
 	return same < limit
 
@@ -330,9 +375,7 @@ func _hunter_kill(u: Dictionary) -> void:
 
 ## The animal died before the hunter got there (old age, hunger): look again.
 func _hunter_lost_target(u: Dictionary) -> void:
-	u.walk_id = int(u.get("walk_id", 0)) + 1  # stops a walk in progress
-	u.inv = {}
-	sim._end_job(u)
+	sim._cancel(u)
 
 
 # --- saving --------------------------------------------------------------------------------

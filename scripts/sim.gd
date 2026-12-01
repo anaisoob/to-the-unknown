@@ -394,6 +394,37 @@ func _update_area(added = null, all := false) -> void:
 			settlement_range_changed.emit(st, got[int(st.id)])
 
 
+## Tear.additional_removals_after_tear: the settlement's tiles that go with an expanding
+## building (no other one reaches them, nor a whole deposit it reaches a part of).
+func land_lost_with(b: Dictionary) -> Array:
+	if not data(b).expands or not b.has("st_id"):
+		return []
+	var st = settlement_by_id(int(b.st_id))
+	if st == null:
+		return []
+	var kept := {}
+	for o in buildings:
+		if data(o).expands and int(o.get("st_id", -1)) == int(st.id) and not is_same(o, b):
+			kept.merge(_building_reach(o, st))
+	var own := {}
+	for c in cells_of(b):
+		own[c] = true
+	var out := []
+	for p in st.area:
+		if kept.has(p) or own.has(p):
+			continue
+		var o = object_at.call(p) if object_at.is_valid() else null
+		if o != null and _whole(o) and cells_of(o).any(func(c): return kept.has(c)):
+			continue
+		out.append(p)
+	return out
+
+
+## Deposits (and the pit, the mine on one) belong to a settlement as a whole.
+func _whole(o: Dictionary) -> bool:
+	return o.kind in DEPOSITS or world.buildings.get(o.kind, {}).get("mine_for") != null
+
+
 func _reach(st: Dictionary) -> Dictionary:
 	var out := {}
 	for b in buildings:
@@ -430,7 +461,7 @@ func _claim_tile(p: Vector2i, st: Dictionary) -> void:
 	# Island.assign_settlement: a deposit (or the pit, the mine on it) partly in reach belongs
 	# to the settlement as a whole
 	var o = object_at.call(p) if object_at.is_valid() else null
-	if o != null and (o.kind in DEPOSITS or world.buildings.get(o.kind, {}).get("mine_for") != null):
+	if o != null and _whole(o):
 		for c in cells_of(o):
 			_claim_tile(c, st)
 
@@ -658,6 +689,8 @@ func needed(b: Dictionary) -> Array:
 		consumed = _tradeable()
 	else:
 		for p in b.lines:
+			if p.get("paused", false):
+				continue  # get_consumed_resources: only what the active lines use
 			for r in p.line.consumes:
 				if not r in consumed:
 					consumed.append(r)
@@ -789,21 +822,29 @@ func remove_building(b: Dictionary) -> void:
 			erase_same(units, u)
 			erase_same(_units_by_home.get(int(u.home.id), []), u)
 			unit_removed.emit(u)
-		elif u.job != null and is_same(u.job.target, b):
+	for u in b.incoming.duplicate():  # not those already on their way home from it
+		if u.get("animal", false):
+			animals.cancel(u)
+		else:
 			_cancel(u)
 	if data(b).expands:
 		_update_area()
+		for st in settlements:  # adjust_limit: what does not fit any more is lost
+			for r in st.inventory:
+				st.inventory[r] = mini(int(st.inventory[r]), int(st.limit))
 
 
 ## The production lines of the building's level (settler needs change per tier).
 func _rebuild_lines(b: Dictionary) -> void:
-	var factor := 1.0
-	if not b.lines.is_empty():
-		factor = b.lines[0].time_factor
+	var old: Array = b.lines
 	b.lines = []
 	for line in data(b).productions:
 		if line.levels == null or int(b.level) in line.levels.map(func(l): return int(l)):
-			b.lines.append({"line": line, "state": "idle", "started": tick, "time_factor": factor,
+			var kept := old.filter(func(p): return is_same(p.line, line))
+			if not kept.is_empty():  # Settler._update_level_data: lines of both levels go on
+				b.lines.append(kept[0])
+				continue
+			b.lines.append({"line": line, "state": "idle", "started": tick, "time_factor": 1.0,
 				"created": tick, "history": [[tick, "idle"]], "paused": false})
 
 
@@ -932,15 +973,28 @@ func utilization(b: Dictionary) -> float:
 	return total / b.lines.size()
 
 
-## ToggleActive: a paused line ends what it is making, then waits.
+## ToggleActive (Production.pause): what a paused line is making waits with it.
 func toggle_line(b: Dictionary, i: int) -> void:
 	var p: Dictionary = b.lines[i]
-	if p.get("paused", false) and data(b).mine_for != null:
+	if p.get("paused", false) and data(b).mine_for != null and not p.has("left"):
 		for r in p.line.consumes:
 			if amount(b, r) < int(p.line.consumes[r]):
 				return  # MineProducer.set_active: an empty mine stays off
 	p.paused = not p.get("paused", false)
-	if not p.paused and p.state == "paused":
+	if p.paused:
+		if p.state == "producing":
+			p.left = maxi(1, int(p.ends) - tick)
+			p.done_ticks = tick - int(p.started)
+		_set_line_state(b, i, "paused")
+	elif p.has("left"):
+		p.started = tick - int(p.get("done_ticks", 0))
+		_set_line_state(b, i, "producing")
+		p.ends = tick + int(p.left)
+		add_call(_finish_production.bind(b, p), int(p.left))
+		p.seq = last_call_seq
+		p.erase("left")
+		p.erase("done_ticks")
+	elif p.state == "paused":
 		_set_line_state(b, i, "idle")
 	_check_production(b)
 	building_changed.emit(b)
@@ -949,6 +1003,8 @@ func toggle_line(b: Dictionary, i: int) -> void:
 ## p is the line itself: after a level change the old lines' calls find nothing to finish.
 func _finish_production(b: Dictionary, p: Dictionary) -> void:
 	if b.get("removed", false) or not b.lines.any(func(q): return is_same(q, p)):
+		return
+	if p.state != "producing" or int(p.ends) != tick:  # it was paused meanwhile
 		return
 	if not data(b).settler:
 		for r in p.line.produces:
@@ -968,10 +1024,23 @@ func _set_line_state(b: Dictionary, i: int, s: String) -> void:
 		return
 	p.state = s
 	_record(p, s)
-	if i == 0:  # the view shows the first line (tree growth)
-		b.state = s
-		b.started = p.started
+	_update_state(b)
 	building_changed.emit(b)
+
+
+## Producer._get_current_state, what the building shows: working if any line works (a tree:
+## its first line, the growth).
+func _update_state(b: Dictionary) -> void:
+	var shown: Dictionary = b.lines[0]
+	if b.kind != "tree":
+		for s in ["producing", "full"]:
+			var those: Array = b.lines.filter(func(p): return p.state == s)
+			if not those.is_empty():
+				shown = those[0]
+				break
+	if shown.state != "producing" or b.state != "producing" or b.lines.size() == 1:
+		b.started = shown.started
+	b.state = shown.state
 
 
 # --- settlers (UH Settler, sailors and pioneers) ---------------------------------------
@@ -1055,7 +1124,7 @@ func status_of(b: Dictionary) -> String:
 		return disaster                # FireStatusIcon, priority 3000
 	if b.kind == "storagetent":
 		return "not_connected" if storage_warned(b) else ""
-	if not data(b).status_icons:
+	if not data(b).status_icons or building_owner(b) != LOCAL:  # ConcreteObject.has_status_icon
 		return ""
 	if data(b).settler:
 		if happiness(b) < _balance("happiness_inhabitants_decrease_limit"):
@@ -1063,9 +1132,11 @@ func status_of(b: Dictionary) -> String:
 		if not b.get("connected", true):
 			return "no_main_square"    # SettlerNotConnectedStatus, 1700
 		return ""
-	for p in b.lines:
-		if p.state == "full":
-			return "full"              # InventoryFullStatus, 1200
+	if b.state == "full":
+		return "full"                  # InventoryFullStatus, 1200: no line works, one is full
+	var paused: bool = not b.lines.is_empty() and b.lines.all(func(p): return p.get("paused", false))
+	if paused or (b.get("ship_job") != null and b.ship_job.get("paused", false)):
+		return "decommissioned"        # DecommissionedStatus, 800
 	# ProductivityLowStatus, 400: producers below 25 %; new ones count as full for 15 s
 	if not data(b).productions.is_empty() and tick - int(b.get("built_at", -LOW_GRACE)) >= LOW_GRACE \
 			and utilization(b) < LOW_PRODUCTIVITY:
@@ -1571,7 +1642,8 @@ func _sort_jobs(u: Dictionary, jobs: Array) -> void:
 			if free_space(job.target, r) == 0:
 				full += 1
 			lowest = mini(lowest, amount(u.home, r))
-		return [-full if order == "storage" else 0, rects_distance2(u.home, job.target), lowest]
+		return [-full if order == "storage" else 0, rects_distance2(u.home, job.target), lowest,
+				int(job.target.bseq)]  # the rest in the order they were built (sort_custom is not stable)
 	if jobs.size() < 2:
 		return
 	for job in jobs:
@@ -1579,7 +1651,7 @@ func _sort_jobs(u: Dictionary, jobs: Array) -> void:
 	jobs.sort_custom(func(a, b):
 		var ka: Array = a.key
 		var kb: Array = b.key
-		for i in 3:
+		for i in 4:
 			if ka[i] != kb[i]:
 				return ka[i] < kb[i]
 		return false)
@@ -1619,7 +1691,7 @@ func _finish_working(u: Dictionary) -> void:
 	if not res.is_empty():
 		u.job.res = res
 	for r in u.job.res:
-		var got := mini(int(u.job.res[r]), maxi(0, amount(target, r)))
+		var got := mini(int(u.job.res[r]), maxi(0, _available(target, r, u)))  # pickup_resources
 		u.job.res[r] = got
 		u.inv[r] = int(u.inv.get(r, 0)) + got
 		alter(target, r, -got)
@@ -1655,12 +1727,41 @@ func _end_job(u: Dictionary) -> void:
 	schedule_search(u, WAIT_TICKS)
 
 
-## The target went away: back home at once.
+## The target went away (BuildingCollector.cancel): walk back home with empty hands.
 func _cancel(u: Dictionary) -> void:
 	erase_same(u.job.target.incoming, u)
-	u.walk_id = int(u.get("walk_id", 0)) + 1  # stops the walk in progress
+	var working: bool = u.action == "work"
+	var back: Array = u.job.get("path", []).duplicate()
+	u.job = null
 	u.inv = {}
-	_end_job(u)
+	if not working and u.get("walk_path") != null:  # ends the step it is in, then turns round
+		back = u.walk_path.slice(0, int(u.walk_i) + 1)
+	elif not working:
+		back = []
+	back.reverse()
+	u.walk_id = int(u.get("walk_id", 0)) + 1  # stops the walk in progress
+	if back.is_empty():
+		_end_job(u)
+		return
+	var done := _end_job.bind(u)
+	u.action = "move"
+	u.walk_done = done.get_method()
+	if working:
+		_walk_step(u, back, 0, done, u.walk_id)
+		return
+	var wait := maxi(1, int(u.walk_at) - tick)
+	_remember_step(u, back, 0, wait)
+	add_call(_walk_step.bind(u, back, 0, done, u.walk_id), wait)
+	u.call_seq = last_call_seq
+
+
+## Stops a walk at the end of the step it is in.
+func finish_step(u: Dictionary, done: Callable) -> void:
+	var at: Array = [u.walk_path[int(u.walk_i)]]
+	var wait := maxi(1, int(u.walk_at) - tick)
+	u.walk_id = int(u.get("walk_id", 0)) + 1
+	_remember_step(u, at, 0, wait)
+	add_call(_walk_step.bind(u, at, 0, done, u.walk_id), wait)
 
 
 # --- walking -------------------------------------------------------------------------
@@ -2622,6 +2723,7 @@ func save_building(b: Dictionary) -> Dictionary:
 	# ticks from now
 	out.lines = b.lines.map(func(p): return {"state": p.state, "started": p.started,
 			"ends": p.get("ends", 0), "time_factor": p.time_factor, "paused": p.get("paused", false),
+			"left": p.get("left", 0), "done_ticks": p.get("done_ticks", 0),
 			"seq": int(p.get("seq", -1)),
 			"created": int(p.created) - tick, "history": p.history.map(func(h): return [int(h[0]) - tick, h[1]])})
 	out.built_ago = int(b.get("built_at", tick)) - tick
@@ -2653,6 +2755,7 @@ func save_state() -> Dictionary:
 		"city_rng": str(city_rng.state),
 		"trader": trader.save_state(),
 		"animals": animals.save_state(),
+		"animals_check": animals.next_check - tick,
 		"disasters": disasters.save_state(),
 	}
 
@@ -2829,6 +2932,9 @@ func restore_building(b: Dictionary, d: Dictionary) -> void:
 		p.time_factor = float(saved.time_factor)
 		p.ends = int(saved.ends)
 		p.paused = bool(saved.get("paused", false))
+		if int(saved.get("left", 0)) > 0:
+			p.left = int(saved.left)
+			p.done_ticks = int(saved.get("done_ticks", 0))
 		if saved.has("history"):  # older saves: the statistics start again
 			p.history = saved.history.map(func(h): return [tick + int(h[0]), str(h[1])])
 			p.created = tick + int(saved.get("created", 0))
@@ -2836,8 +2942,10 @@ func restore_building(b: Dictionary, d: Dictionary) -> void:
 			p.history = [[tick, p.state]]
 		if p.state == "producing":
 			_add_load_call(int(saved.get("seq", -1)), int(p.started), _finish_production.bind(b, p), int(p.ends), p, "seq")
-	b.state = b.lines[0].state if not b.lines.is_empty() else "idle"
-	b.started = b.lines[0].started if not b.lines.is_empty() else tick
+	b.state = "idle"
+	b.started = tick
+	if not b.lines.is_empty():
+		_update_state(b)
 	buildings.append(b)
 	_index_building(b)
 	_range_added(b)
@@ -2887,7 +2995,8 @@ func _save_unit(u: Dictionary) -> Dictionary:
 			e.seg = [_v(u.seg[0]), _v(u.seg[1]), int(u.seg[2]) - tick, u.seg[3]]
 	if e.phase in ["work", "walk"]:
 		# the hunter's animal is gone once he walks home: nothing to find again
-		e.job = {"target": -1 if hunter else u.job.target.id, "res": u.job.res,
+		var gone: bool = hunter or (done == "_reached_home" and u.job.target.get("removed", false))
+		e.job = {"target": -1 if gone else u.job.target.id, "res": u.job.res,
 			"path": u.job.get("path", []).map(_v)}
 	return e
 
@@ -3013,6 +3122,7 @@ func finish_load(d: Dictionary, by_id: Dictionary) -> void:
 	if d.has("city_rng"):
 		city_rng.state = int(d.city_rng)
 	animals.load_state(d.get("animals", []))
+	animals.start(maxi(1, int(d.get("animals_check", 1))))
 	disasters.load_state(d.get("disasters", {}), by_id)
 	if d.has("trader"):
 		trader.load_state(d.trader)

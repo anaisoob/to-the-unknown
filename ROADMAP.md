@@ -74,6 +74,19 @@ Last full review: 2026-11-22.
 - [port] 2026-11-29: the minimap's corners (outside the diamond) are not clickable any more.
 - [port] DONE 2026-11-29: the AI's fisher evaluator skips fish in another water body.
 
+- [port] Audit of the part world, 2026-12-01 (audit/README.md), fixed: buildings left outside when a storage tent or
+  lookout goes are torn (the player is asked first; before they stayed without an owner and cost him money); the
+  storage's lost room; goods on the way home no longer lost with their source, carriers walk home instead of
+  jumping; pausing stops what is being made, nothing is fetched for a paused line, icon "decommissioned"; houses
+  keep the goods in use when their tier changes; animals per island and species that died out come back; a felled
+  tree feeds nobody; warships keep out of shore guns by themselves; repairs only at an own warehouse; shelling
+  messages per settlement, not silenced by the AI's; rubble of the AI's buildings; icons, production signs and sounds only of
+  the player's buildings; monthly trade beyond 20 deals; houses and fields by dragging, tearing by dragging,
+  deposits cannot be torn; trees on flowers, ruins and rubble; pastry shop works whichever line runs; a fallen
+  building fades in the dust.
+- [port] MISSING, to decide (2026-12-01): ships do not see each other and sail through one another (the fork:
+  ship_map, ShipPather with a gap of one tile, 6 s patience).
+
 ## AI players: difficulty levels (user's direction 2026-11-22)
 
 The AI is being ported 1:1 first (branch ai-players); the fork's AI is the yardstick

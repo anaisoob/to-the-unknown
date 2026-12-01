@@ -79,6 +79,15 @@ func collapse(b: Dictionary) -> void:
 	var centre := Vector2(b.origin) + Vector2(s - Vector2i.ONE) / 2.0
 	if not near_view(centre):
 		return
+	if b.has("sprite") and is_instance_valid(b.sprite) and effects.size() < MAX_EFFECTS:
+		# a copy of it fades beneath the dust, the rubble shows through
+		var copy: Sprite2D = b.sprite.duplicate()
+		copy.modulate = Color.WHITE
+		b.sprite.get_parent().add_child(copy)
+		var t := copy.create_tween()
+		t.tween_interval(0.15)
+		t.tween_property(copy, "modulate:a", 0.0, 0.5)
+		t.tween_callback(copy.queue_free)
 	show("collapse", centre, true)
 	Audio.play_at("building_collapse.ogg", centre)
 	if maxi(s.x, s.y) > 2:

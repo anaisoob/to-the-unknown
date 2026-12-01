@@ -225,48 +225,61 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `ai/trader.py` Trader.load_ship_states: saved as JSON, not in the SQLite tables
 - `ai/trader.py` Trader.send_ship_random_warehouse: the 12 nearest sea tiles in the circle are tried, the fork asks its route finder for the circle
 
-## command: 0 of 62 reviewed (0 %)
+## command: 54 of 62 reviewed (87 %)
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 0 | 0 | 0 | 0 | 62 |
+| 42 | 0 | 0 | 12 | 8 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
-| command/__init__.py | 11 | 0 |  |
-| command/building.py | 9 | 0 |  |
-| command/diplomacy.py | 4 | 0 |  |
+| command/__init__.py | 11 | 11 |  |
+| command/building.py | 9 | 9 |  |
+| command/diplomacy.py | 4 | 4 |  |
 | command/game.py | 8 | 0 |  |
-| command/misc.py | 2 | 0 |  |
-| command/production.py | 5 | 0 |  |
-| command/sounds.py | 2 | 0 |  |
-| command/uioptions.py | 12 | 0 |  |
-| command/unit.py | 9 | 0 |  |
+| command/misc.py | 2 | 2 |  |
+| command/production.py | 5 | 5 |  |
+| command/sounds.py | 2 | 2 |  |
+| command/uioptions.py | 12 | 12 |  |
+| command/unit.py | 9 | 9 |  |
 
-## component: 0 of 209 reviewed (0 %)
+## component: 139 of 209 reviewed (66 %)
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 0 | 0 | 0 | 0 | 209 |
+| 104 | 10 | 0 | 25 | 70 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
-| component/__init__.py | 10 | 0 |  |
+| component/__init__.py | 10 | 10 |  |
 | component/ambientsoundcomponent.py | 15 | 0 |  |
-| component/collectingcomponent.py | 12 | 0 |  |
+| component/collectingcomponent.py | 12 | 12 |  |
 | component/coloroverlaycomponent.py | 13 | 0 |  |
-| component/commandablecomponent.py | 3 | 0 |  |
-| component/componentholder.py | 13 | 0 |  |
-| component/depositcomponent.py | 5 | 0 |  |
-| component/fieldbuilder.py | 7 | 0 |  |
-| component/healthcomponent.py | 10 | 0 |  |
+| component/commandablecomponent.py | 3 | 3 |  |
+| component/componentholder.py | 13 | 13 |  |
+| component/depositcomponent.py | 5 | 5 |  |
+| component/fieldbuilder.py | 7 | 7 |  |
+| component/healthcomponent.py | 10 | 10 |  |
 | component/inventoryoverlaycomponent.py | 12 | 0 |  |
-| component/namedcomponent.py | 14 | 0 |  |
-| component/restrictedpickup.py | 3 | 0 |  |
+| component/namedcomponent.py | 14 | 14 |  |
+| component/restrictedpickup.py | 3 | 3 |  |
 | component/selectablecomponent.py | 30 | 0 |  |
-| component/stancecomponent.py | 35 | 0 |  |
-| component/storagecomponent.py | 8 | 0 |  |
-| component/tradepostcomponent.py | 19 | 0 |  |
+| component/stancecomponent.py | 35 | 35 |  |
+| component/storagecomponent.py | 8 | 8 |  |
+| component/tradepostcomponent.py | 19 | 19 |  |
+
+### Different on purpose
+
+- `component/collectingcomponent.py` CollectingComponent.save: saved as JSON, not in the SQLite tables
+- `component/collectingcomponent.py` CollectingComponent.load: saved as JSON, not in the SQLite tables
+- `component/healthcomponent.py` HealthComponent.save: saved as JSON, not in the SQLite tables
+- `component/healthcomponent.py` HealthComponent.load: saved as JSON, not in the SQLite tables
+- `component/namedcomponent.py` NamedComponent.save: saved as JSON, not in the SQLite tables
+- `component/namedcomponent.py` NamedComponent.load: saved as JSON, not in the SQLite tables
+- `component/storagecomponent.py` StorageComponent.save: saved as JSON, not in the SQLite tables
+- `component/storagecomponent.py` StorageComponent.load: saved as JSON, not in the SQLite tables
+- `component/tradepostcomponent.py` TradePostComponent.save: saved as JSON, not in the SQLite tables
+- `component/tradepostcomponent.py` TradePostComponent.load: saved as JSON, not in the SQLite tables
 
 ## editor: 0 of 50 reviewed (0 %)
 
@@ -402,18 +415,18 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | i18n/objecttranslations.py | 1 | 0 |  |
 | i18n/voice.py | 8 | 0 |  |
 
-## messaging: 0 of 53 reviewed (0 %)
+## messaging: 53 of 53 reviewed (100 %)
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 0 | 0 | 0 | 0 | 53 |
+| 0 | 0 | 0 | 53 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
-| messaging/message.py | 30 | 0 |  |
-| messaging/messagebus.py | 10 | 0 |  |
-| messaging/queuingmessagebus.py | 7 | 0 |  |
-| messaging/simplemessagebus.py | 6 | 0 |  |
+| messaging/message.py | 30 | 30 |  |
+| messaging/messagebus.py | 10 | 10 |  |
+| messaging/queuingmessagebus.py | 7 | 7 |  |
+| messaging/simplemessagebus.py | 6 | 6 |  |
 
 ## network: 0 of 192 reviewed (0 %)
 
@@ -531,11 +544,11 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | util/yamlcache.py | 8 | 0 |  |
 | util/yamlcachestorage.py | 12 | 0 |  |
 
-## world: 0 of 1091 reviewed (0 %)
+## world: 927 of 1091 reviewed (84 %)
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 0 | 0 | 0 | 0 | 1091 |
+| 739 | 99 | 5 | 84 | 164 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
@@ -548,63 +561,173 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | world/buildability/settlementcache.py | 3 | 0 |  |
 | world/buildability/simplecollectorareacache.py | 3 | 0 |  |
 | world/buildability/terraincache.py | 9 | 0 |  |
-| world/building/__init__.py | 7 | 0 |  |
-| world/building/battery.py | 11 | 0 |  |
-| world/building/buildable.py | 32 | 0 |  |
-| world/building/building.py | 34 | 0 |  |
-| world/building/buildingresourcehandler.py | 8 | 0 |  |
-| world/building/nature.py | 17 | 0 |  |
-| world/building/path.py | 10 | 0 |  |
-| world/building/production.py | 12 | 0 |  |
-| world/building/rubble.py | 5 | 0 |  |
-| world/building/settler.py | 37 | 0 |  |
-| world/building/storages.py | 14 | 0 |  |
-| world/building/unitproduction.py | 4 | 0 |  |
-| world/building/war.py | 15 | 0 |  |
-| world/buildingowner.py | 10 | 0 |  |
-| world/combateffects.py | 18 | 0 |  |
+| world/building/__init__.py | 7 | 7 |  |
+| world/building/battery.py | 11 | 11 |  |
+| world/building/buildable.py | 32 | 30 |  |
+| world/building/building.py | 34 | 34 |  |
+| world/building/buildingresourcehandler.py | 8 | 8 |  |
+| world/building/nature.py | 17 | 17 |  |
+| world/building/path.py | 10 | 10 |  |
+| world/building/production.py | 12 | 12 |  |
+| world/building/rubble.py | 5 | 5 |  |
+| world/building/settler.py | 37 | 37 |  |
+| world/building/storages.py | 14 | 14 |  |
+| world/building/unitproduction.py | 4 | 4 |  |
+| world/building/war.py | 15 | 15 |  |
+| world/buildingowner.py | 10 | 10 |  |
+| world/combateffects.py | 18 | 18 |  |
 | world/concreteobject.py | 13 | 0 |  |
 | world/depthshading.py | 7 | 0 |  |
-| world/diplomacy.py | 14 | 0 |  |
-| world/disaster/__init__.py | 12 | 0 |  |
-| world/disaster/blackdeathdisaster.py | 5 | 0 |  |
-| world/disaster/buildinginfluencingdisaster.py | 12 | 0 |  |
-| world/disaster/disastermanager.py | 8 | 0 |  |
-| world/disaster/firedisaster.py | 2 | 0 |  |
+| world/diplomacy.py | 14 | 14 |  |
+| world/disaster/__init__.py | 12 | 12 |  |
+| world/disaster/blackdeathdisaster.py | 5 | 5 |  |
+| world/disaster/buildinginfluencingdisaster.py | 12 | 12 |  |
+| world/disaster/disastermanager.py | 8 | 8 |  |
+| world/disaster/firedisaster.py | 2 | 2 |  |
 | world/grass.py | 4 | 0 |  |
 | world/ground.py | 12 | 0 |  |
-| world/healthbar.py | 3 | 0 |  |
-| world/ingametype.py | 8 | 0 |  |
-| world/island.py | 22 | 0 |  |
-| world/managers/productionfinishediconmanager.py | 10 | 0 |  |
-| world/managers/statusiconmanager.py | 8 | 0 |  |
-| world/player.py | 17 | 0 |  |
-| world/playerstats.py | 10 | 0 |  |
-| world/production/producer.py | 59 | 0 |  |
+| world/healthbar.py | 3 | 3 |  |
+| world/ingametype.py | 8 | 8 |  |
+| world/island.py | 22 | 22 |  |
+| world/managers/productionfinishediconmanager.py | 10 | 10 |  |
+| world/managers/statusiconmanager.py | 8 | 8 |  |
+| world/player.py | 17 | 17 |  |
+| world/playerstats.py | 10 | 10 |  |
+| world/production/producer.py | 59 | 59 |  |
 | world/production/producers.py | 5 | 0 |  |
-| world/production/production.py | 44 | 0 |  |
-| world/production/productionline.py | 8 | 0 |  |
-| world/production/unitproduction.py | 7 | 0 |  |
-| world/production/utilization.py | 5 | 0 |  |
-| world/providerhandler.py | 3 | 0 |  |
-| world/resourcehandler.py | 22 | 0 |  |
+| world/production/production.py | 44 | 44 |  |
+| world/production/productionline.py | 8 | 8 |  |
+| world/production/unitproduction.py | 7 | 7 |  |
+| world/production/utilization.py | 5 | 5 |  |
+| world/providerhandler.py | 3 | 3 |  |
+| world/resourcehandler.py | 22 | 22 |  |
 | world/seagulls.py | 17 | 0 |  |
-| world/settlement.py | 24 | 0 |  |
-| world/status.py | 12 | 0 |  |
-| world/storage.py | 41 | 0 |  |
-| world/traderoute.py | 23 | 0 |  |
-| world/units/__init__.py | 5 | 0 |  |
-| world/units/animal.py | 33 | 0 |  |
-| world/units/collectors/animalcollector.py | 18 | 0 |  |
-| world/units/collectors/buildingcollector.py | 33 | 0 |  |
-| world/units/collectors/collector.py | 45 | 0 |  |
-| world/units/fightingship.py | 7 | 0 |  |
-| world/units/groundunit.py | 8 | 0 |  |
-| world/units/movingobject.py | 19 | 0 |  |
-| world/units/pirateship.py | 2 | 0 |  |
-| world/units/ship.py | 46 | 0 |  |
-| world/units/unit.py | 19 | 0 |  |
-| world/units/weapon.py | 22 | 0 |  |
-| world/units/weaponholder.py | 52 | 0 |  |
+| world/settlement.py | 24 | 24 |  |
+| world/status.py | 12 | 12 |  |
+| world/storage.py | 41 | 41 |  |
+| world/traderoute.py | 23 | 23 |  |
+| world/units/__init__.py | 5 | 5 |  |
+| world/units/animal.py | 33 | 33 |  |
+| world/units/collectors/animalcollector.py | 18 | 18 |  |
+| world/units/collectors/buildingcollector.py | 33 | 33 |  |
+| world/units/collectors/collector.py | 45 | 45 |  |
+| world/units/fightingship.py | 7 | 7 |  |
+| world/units/groundunit.py | 8 | 8 |  |
+| world/units/movingobject.py | 19 | 19 | 1 |
+| world/units/pirateship.py | 2 | 2 |  |
+| world/units/ship.py | 46 | 44 | 4 |
+| world/units/unit.py | 19 | 19 |  |
+| world/units/weapon.py | 22 | 22 |  |
+| world/units/weaponholder.py | 52 | 52 |  |
 | world/wakes.py | 15 | 0 |  |
-| world/worldutils.py | 11 | 0 |  |
+| world/worldutils.py | 11 | 9 |  |
+
+### Missing
+
+- `world/units/movingobject.py` MovingObject.add_blocked_callback: ships wait for and sail around each other (see ship.py)
+- `world/units/ship.py` Ship._claim: ships do not see each other: they sail through one another (ship_map, ShipPather)
+- `world/units/ship.py` Ship._release: ships do not see each other: they sail through one another (ship_map, ShipPather)
+- `world/units/ship.py` Ship._move_tick: ships do not see each other: they sail through one another (ship_map, ShipPather)
+- `world/units/ship.py` Ship._movement_finished: ships do not see each other: they sail through one another (ship_map, ShipPather)
+
+### Different on purpose
+
+- `world/building/building.py` BasicBuilding.get_payout: all of them once a month, not each building on its own day
+- `world/building/building.py` BasicBuilding.save: saved as JSON, not in the SQLite tables
+- `world/building/building.py` BasicBuilding.load: saved as JSON, not in the SQLite tables
+- `world/building/building.py` BasicBuilding.load_location: saved as JSON, not in the SQLite tables
+- `world/building/buildingresourcehandler.py` BuildingResourceHandler.load: saved as JSON, not in the SQLite tables
+- `world/building/nature.py` Tree.load: saved as JSON, not in the SQLite tables
+- `world/building/nature.py` Fish.load: saved as JSON, not in the SQLite tables
+- `world/building/nature.py` Fish.save: saved as JSON, not in the SQLite tables
+- `world/building/path.py` Path.load: saved as JSON, not in the SQLite tables
+- `world/building/path.py` Road.load: saved as JSON, not in the SQLite tables
+- `world/building/production.py` Mine.save: saved as JSON, not in the SQLite tables
+- `world/building/production.py` Mine.load: saved as JSON, not in the SQLite tables
+- `world/building/rubble.py` Rubble.save: saved as JSON, not in the SQLite tables
+- `world/building/rubble.py` Rubble.load: saved as JSON, not in the SQLite tables
+- `world/building/settler.py` Settler.save: saved as JSON, not in the SQLite tables
+- `world/building/settler.py` Settler.load: saved as JSON, not in the SQLite tables
+- `world/building/settler.py` Settler._load_upgrade_data: saved as JSON, not in the SQLite tables
+- `world/building/storages.py` StorageBuilding.load: saved as JSON, not in the SQLite tables
+- `world/building/storages.py` Warehouse.load: saved as JSON, not in the SQLite tables
+- `world/building/storages.py` MainSquare._load_provided_resources: saved as JSON, not in the SQLite tables
+- `world/building/war.py` Tower.load: saved as JSON, not in the SQLite tables
+- `world/buildingowner.py` BuildingOwner.save: saved as JSON, not in the SQLite tables
+- `world/diplomacy.py` Diplomacy.load: saved as JSON, not in the SQLite tables
+- `world/diplomacy.py` Diplomacy.save: saved as JSON, not in the SQLite tables
+- `world/disaster/__init__.py` Disaster.save: saved as JSON, not in the SQLite tables
+- `world/disaster/__init__.py` Disaster.load: saved as JSON, not in the SQLite tables
+- `world/disaster/buildinginfluencingdisaster.py` BuildingInfluencingDisaster.save: saved as JSON, not in the SQLite tables
+- `world/disaster/buildinginfluencingdisaster.py` BuildingInfluencingDisaster.load: saved as JSON, not in the SQLite tables
+- `world/disaster/disastermanager.py` DisasterManager.save: saved as JSON, not in the SQLite tables
+- `world/disaster/disastermanager.py` DisasterManager.load: saved as JSON, not in the SQLite tables
+- `world/island.py` Island.save: saved as JSON, not in the SQLite tables
+- `world/player.py` Player.save: saved as JSON, not in the SQLite tables
+- `world/player.py` Player.load: saved as JSON, not in the SQLite tables
+- `world/player.py` Player._load: saved as JSON, not in the SQLite tables
+- `world/production/producer.py` Producer.load: saved as JSON, not in the SQLite tables
+- `world/production/producer.py` Producer.save: saved as JSON, not in the SQLite tables
+- `world/production/producer.py` Producer._get_current_state: a paused line does not hide that another works; before 2026-12-01 only the first line was shown
+- `world/production/producer.py` Producer._update_decommissioned_icon: fixed 2026-12-01 (it was missing); not on a boat builder that merely has no order
+- `world/production/producer.py` Producer._on_production_change: a paused line does not hide that another works; before 2026-12-01 only the first line was shown
+- `world/production/production.py` Production.save: saved as JSON, not in the SQLite tables
+- `world/production/production.py` Production.load: saved as JSON, not in the SQLite tables
+- `world/production/production.py` ChangingProduction.save: saved as JSON, not in the SQLite tables
+- `world/production/production.py` ChangingProduction.load: saved as JSON, not in the SQLite tables
+- `world/production/productionline.py` ProductionLine.save: saved as JSON, not in the SQLite tables
+- `world/production/productionline.py` ProductionLine.load: saved as JSON, not in the SQLite tables
+- `world/resourcehandler.py` ResourceHandler.save: saved as JSON, not in the SQLite tables
+- `world/resourcehandler.py` ResourceHandler.load: saved as JSON, not in the SQLite tables
+- `world/resourcehandler.py` ResourceHandler._load_provided_resources: saved as JSON, not in the SQLite tables
+- `world/resourcehandler.py` StorageResourceHandler._load_provided_resources: saved as JSON, not in the SQLite tables
+- `world/settlement.py` Settlement.save: saved as JSON, not in the SQLite tables
+- `world/settlement.py` Settlement.load: saved as JSON, not in the SQLite tables
+- `world/storage.py` GenericStorage.save: saved as JSON, not in the SQLite tables
+- `world/storage.py` GenericStorage.load: saved as JSON, not in the SQLite tables
+- `world/storage.py` SizedSpecializedStorage.save: saved as JSON, not in the SQLite tables
+- `world/storage.py` SizedSpecializedStorage.load: saved as JSON, not in the SQLite tables
+- `world/storage.py` GlobalLimitStorage.save: saved as JSON, not in the SQLite tables
+- `world/storage.py` GlobalLimitStorage.load: saved as JSON, not in the SQLite tables
+- `world/traderoute.py` TradeRoute.load: saved as JSON, not in the SQLite tables
+- `world/traderoute.py` TradeRoute.save: saved as JSON, not in the SQLite tables
+- `world/units/animal.py` CollectorAnimal.load: saved as JSON, not in the SQLite tables
+- `world/units/animal.py` CollectorAnimal.apply_state: saved as JSON, not in the SQLite tables
+- `world/units/animal.py` WildAnimal.save: saved as JSON, not in the SQLite tables
+- `world/units/animal.py` WildAnimal.load: saved as JSON, not in the SQLite tables
+- `world/units/animal.py` WildAnimal.apply_state: saved as JSON, not in the SQLite tables
+- `world/units/collectors/animalcollector.py` AnimalCollector.load: saved as JSON, not in the SQLite tables
+- `world/units/collectors/animalcollector.py` AnimalCollector.apply_state: saved as JSON, not in the SQLite tables
+- `world/units/collectors/buildingcollector.py` BuildingCollector.save: saved as JSON, not in the SQLite tables
+- `world/units/collectors/buildingcollector.py` BuildingCollector.load: saved as JSON, not in the SQLite tables
+- `world/units/collectors/buildingcollector.py` BuildingCollector.apply_state: saved as JSON, not in the SQLite tables
+- `world/units/collectors/buildingcollector.py` BuildingCollector.get_colleague_collectors: all collectors of the settlement storage, so that no good is fetched in vain
+- `world/units/collectors/buildingcollector.py` BuildingCollector.handle_path_home_blocked: the way back is the way there
+- `world/units/collectors/buildingcollector.py` BuildingCollector.move_home: the way back is the way there
+- `world/units/collectors/collector.py` Collector.save: saved as JSON, not in the SQLite tables
+- `world/units/collectors/collector.py` Collector.load: saved as JSON, not in the SQLite tables
+- `world/units/collectors/collector.py` Collector.apply_state: saved as JSON, not in the SQLite tables
+- `world/units/collectors/collector.py` Collector.resume_movement: a way that was built over is walked to its end
+- `world/units/collectors/collector.py` Collector.handle_path_to_job_blocked: a way that was built over is walked to its end
+- `world/units/collectors/collector.py` JobList._sort_jobs_random: distance from the home, not from where the collector stands; ties by age (2026-12-01)
+- `world/units/collectors/collector.py` JobList._sort_jobs_amount: distance from the home, not from where the collector stands; ties by age (2026-12-01)
+- `world/units/collectors/collector.py` JobList._sort_jobs_fewest_available: distance from the home, not from where the collector stands; ties by age (2026-12-01)
+- `world/units/collectors/collector.py` JobList._sort_jobs_fewest_available_and_distance: distance from the home, not from where the collector stands; ties by age (2026-12-01)
+- `world/units/collectors/collector.py` JobList._sort_jobs_for_storage_collector: distance from the home, not from where the collector stands; ties by age (2026-12-01)
+- `world/units/collectors/collector.py` JobList._sort_jobs_distance: distance from the home, not from where the collector stands; ties by age (2026-12-01)
+- `world/units/movingobject.py` MovingObject.save: saved as JSON, not in the SQLite tables
+- `world/units/movingobject.py` MovingObject.load: saved as JSON, not in the SQLite tables
+- `world/units/pirateship.py` PirateShip.load: saved as JSON, not in the SQLite tables
+- `world/units/ship.py` Ship.save: saved as JSON, not in the SQLite tables
+- `world/units/ship.py` Ship.load: saved as JSON, not in the SQLite tables
+- `world/units/ship.py` Ship._load_flight: saved as JSON, not in the SQLite tables
+- `world/units/ship.py` Ship._loading_resume: saved as JSON, not in the SQLite tables
+- `world/units/unit.py` Unit.save: saved as JSON, not in the SQLite tables
+- `world/units/unit.py` Unit.load: saved as JSON, not in the SQLite tables
+- `world/units/weapon.py` Weapon.load_attacks: saved as JSON, not in the SQLite tables
+- `world/units/weapon.py` Weapon.save_attacks: saved as JSON, not in the SQLite tables
+- `world/units/weaponholder.py` WeaponHolder.save: saved as JSON, not in the SQLite tables
+- `world/units/weaponholder.py` WeaponHolder.load_target: saved as JSON, not in the SQLite tables
+- `world/units/weaponholder.py` WeaponHolder.load: saved as JSON, not in the SQLite tables
+- `world/units/weaponholder.py` MovingWeaponHolder.save: saved as JSON, not in the SQLite tables
+- `world/units/weaponholder.py` MovingWeaponHolder.load: saved as JSON, not in the SQLite tables

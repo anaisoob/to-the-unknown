@@ -375,7 +375,8 @@ func last_month(post: Dictionary) -> Array:
 
 func _note(post: Dictionary, res: String, amount: int, gold: int) -> void:
 	post.history.append([sim.tick, res, amount, gold])
-	if post.history.size() > 20:
+	# the last 20 and, for the month's balance, all of the last month
+	while post.history.size() > 20 and int(post.history[0][0]) < sim.tick - sim.MONTH:
 		post.history.pop_front()
 	sim.inventory_changed.emit()
 

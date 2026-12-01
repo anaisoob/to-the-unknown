@@ -75,7 +75,9 @@ var next_id := 0
 var view_rng := RandomNumberGenerator.new()  # looks only (which tent image)
 var animated := {}      # buildings with animated images (main square, fish): id -> object
 var fish_layer: Node2D  # fish deposits swim below the ships (UH LAYERS.FIELDS)
-var hover = null        # object under the demolish tool
+var hover := []         # objects under the demolish tool
+var drag_start = null   # tile where a drag began: houses, fields (BuildableRect), tearing
+var drag_ghosts: Array = []  # the preview of a dragged area: sprites
 var selected = null     # object shown in the panel
 # LastActivePlayerSettlementManager: the settlement under the mouse (any) and the last of
 # the player's the mouse was over (a new one counts at once); was_none: off it now
@@ -311,6 +313,7 @@ func _ready() -> void:
 				func(p): return world.coastline.has(float(ground[p])),
 				_fish_fits, world.buildings.fishdeposit.weights, density)
 	await _stage("world_load_units")
+	sim.animals.start()
 	if not args.has("notrader"):  # MapSettingsFreeTraderEnabled: his ships appear on a new map
 		sim.trader.start()
 	if not args.has("nopirate"):  # MapSettingsPirateEnabled (on by default)
@@ -1063,11 +1066,14 @@ func _add_object(kind: String, set: String, origin: Vector2i, rot: int, id := -1
 func _remove_object(o: Dictionary) -> void:
 	Audio.remove_loop(o.id)
 	if o.has("lines"):
-		sim.remove_building(o)
+		if not sim.data(o).expands:
+			sim.remove_building(o)
+		else:
+			_abandon(sim.land_lost_with(o))  # Island.remove_settlement
+			sim.remove_building(o)
 	growing.erase(o.id)
 	animated.erase(o.id)
-	if hover != null and is_same(hover, o):
-		hover = null
+	sim.erase_same(hover, o)
 	if selected != null and is_same(selected, o):
 		ui.select(null)
 	o.sprite.queue_free()
@@ -1078,6 +1084,28 @@ func _remove_object(o: Dictionary) -> void:
 	if o.kind == "tree":
 		trees_at.erase(o.origin)
 		_fields_changed(o.origin)
+
+
+## What stands on land that goes with a storage tent or a lookout (nature stays).
+func _left_outside(cells: Array) -> Array:
+	var out := []
+	for c in cells:
+		var o = occupied.get(c)
+		if o != null and o.has("lines") and not o.kind in NATURE and not out.any(func(x): return is_same(x, o)):
+			out.append(o)
+	return out
+
+
+const NATURE := ["tree", "fishdeposit", "claydeposit", "stonedeposit", "mountain"]
+
+
+## Island.abandon_buildings: they are torn down, trails too.
+func _abandon(cells: Array) -> void:
+	for o in _left_outside(cells):
+		_tear_down(o)
+	for c in cells:
+		if roads.has(c):
+			_remove_road(c)
 
 
 ## A building; trees and ambient objects under it go away, as in UH.
@@ -1152,12 +1180,14 @@ var rubble: Array = []  # rubble objects, each with its vanish_at tick
 func _on_shot_down(b: Dictionary) -> void:
 	combatfx.collapse(b)
 	var cells := _footprint(b.kind, b.origin, b.rot)
+	var owner: String = sim.building_owner(b)
 	_tear_down(b)
 	if not world.buildings[b.kind].get("leaves_rubble", true):
 		return
 	cells.sort()
 	for c in cells:
-		if occupied.has(c) or not sim.area.has(c):
+		var st = sim.settlement_at(c)
+		if occupied.has(c) or st == null or st.owner != owner:
 			continue  # the land went with the building (a storage tent's range held it)
 		var r := _add_object("rubble", "", c, 45)
 		r.vanish_at = sim.tick + RUBBLE_LIFETIME * 16
@@ -1599,6 +1629,9 @@ func start_building(kind: String) -> void:
 func stop_building() -> void:
 	build_type = ""
 	tree_start = null
+	drag_start = null
+	_clear_drag_ghosts()
+	_update_hover()
 	road_start = null
 	road_path = []
 	for k in ui.buttons:
@@ -1635,6 +1668,9 @@ func _update_construction() -> void:
 			n = _rect_cells(tree_start, _tile_under_mouse()).filter(_tree_ok).size()
 	else:
 		costs = world.buildings[build_type].costs
+		var dragged := _drag_spots()
+		if not dragged.is_empty():
+			n = dragged.filter(func(p): return can_build(build_type, p, build_rot, false)).size()
 		if world.buildings[build_type].from_ship and not sim.ships.is_empty():
 			ship = sim.ships[0]
 	var total := {}
@@ -1657,6 +1693,12 @@ func _move_preview() -> void:
 		return
 	if not ghost:
 		return
+	_clear_drag_ghosts()
+	var dragged := _drag_spots()
+	ghost.visible = dragged.is_empty()
+	if not dragged.is_empty():
+		_show_drag(dragged)
+		return
 	var spot := fuzzy_spot(build_type, _origin_under_mouse(build_type))
 	var origin: Vector2i = spot[0]
 	var rot: int = spot[1]
@@ -1668,6 +1710,93 @@ func _move_preview() -> void:
 	if ghost.get_meta("origin", Vector2i(-99999, 0)) != origin:
 		ghost.set_meta("origin", origin)
 		area_layer.queue_redraw()
+
+
+# --- dragging houses and fields (BuildableRect.check_build_line) -----------------------------
+
+func _draggable(kind: String) -> bool:
+	var d: Dictionary = world.buildings.get(kind, {})
+	return bool(d.get("settler", false)) or bool(d.get("field", false))
+
+
+## The origins under the dragged area, from where the drag began; empty for a single spot.
+func _drag_spots() -> Array:
+	var here := _tile_under_mouse()
+	if drag_start == null or ghost == null or here == drag_start:
+		return []
+	var size := _size(build_type, build_rot)
+	var offset := (size - Vector2i.ONE) / 2
+	var a: Vector2i = drag_start - offset
+	var b: Vector2i = here - offset
+	var out := []
+	var x := a.x
+	while (x <= b.x if a.x <= b.x else x >= b.x):
+		var y := a.y
+		while (y <= b.y if a.y <= b.y else y >= b.y):
+			out.append(Vector2i(x, y))
+			y += size.y if a.y <= b.y else -size.y
+		x += size.x if a.x <= b.x else -size.x
+	return out
+
+
+func _clear_drag_ghosts() -> void:
+	for g in drag_ghosts:
+		g.queue_free()
+	drag_ghosts.clear()
+
+
+## How many of it the settlement there and its owner can pay.
+func _affordable(kind: String, at: Vector2i) -> int:
+	var st = sim.settlement_at(at)
+	var n := 0
+	while st != null and n < 1000 and sim.can_afford(world.buildings[kind].costs, n + 1, st):
+		n += 1
+	return n
+
+
+func _show_drag(spots: Array) -> void:
+	var left := _affordable(build_type, drag_start)
+	for p in spots:
+		var ok := can_build(build_type, p, build_rot, false) and left > 0
+		if ok:
+			left -= 1
+		var g := _new_ghost(build_type)
+		g.position = to_screen(_middle(build_type, p, build_rot))
+		g.modulate = OK_TINT if ok else BAD_TINT
+		drag_ghosts.append(g)
+	hints.update(spots[-1], build_rot, true)
+
+
+func _finish_drag() -> void:
+	var spots := _drag_spots()
+	var built := 0
+	if spots.is_empty():
+		var spot := fuzzy_spot(build_type, _origin_under_mouse(build_type))
+		built += int(_build_paid(build_type, spot[0], spot[1]))
+	else:
+		ui.explain_missing(build_type)
+		for p in spots:
+			built += int(_build_paid(build_type, p, build_rot, false))
+	drag_start = null
+	_clear_drag_ghosts()
+	if built > 0:
+		Audio.special("build")
+		hints.refresh()
+		if not _keep_building():
+			_cancel_tool()
+			return
+	_update_ghost()
+
+
+func _build_paid(kind: String, origin: Vector2i, rot: int, explain := true) -> bool:
+	if explain:
+		ui.explain_missing(kind)
+	if not can_build(kind, origin, rot):
+		return false
+	sim.pay(world.buildings[kind].costs, sim.settlement_at(origin))
+	_place(kind, origin, rot, ghost_set)
+	ghost_set = _build_set(kind)  # the next preview: a new look
+	return true
 
 
 func _finish_road() -> void:
@@ -1819,9 +1948,8 @@ func _unhandled_input(event: InputEvent) -> void:
 					_set_zoom(camera.zoom.x / 1.25, _zoom_point(event.position))
 				MOUSE_BUTTON_LEFT:
 					if build_type == "demolish":
-						_demolish(_tile_under_mouse())
-						if not _keep_building():
-							stop_building()
+						drag_start = _tile_under_mouse()
+						_update_hover()
 					elif build_type == "tree":
 						tree_start = _tile_under_mouse()
 						preview.queue_redraw()
@@ -1835,6 +1963,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 					elif build_type == "trail":
 						road_start = _tile_under_mouse()
+						_update_ghost()
+					elif build_type != "" and _draggable(build_type):
+						drag_start = _tile_under_mouse()
 						_update_ghost()
 					elif build_type != "":
 						var spot := fuzzy_spot(build_type, _origin_under_mouse(build_type))
@@ -1882,6 +2013,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_LEFT and road_start != null:
 			_update_ghost()
 			_finish_road()
+		elif event.button_index == MOUSE_BUTTON_LEFT and drag_start != null and build_type == "demolish":
+			var from: Vector2i = drag_start
+			drag_start = null
+			_demolish_area(from, _tile_under_mouse())
+			if not _keep_building():
+				stop_building()
+		elif event.button_index == MOUSE_BUTTON_LEFT and drag_start != null and ghost:
+			_finish_drag()
 		elif event.button_index == MOUSE_BUTTON_LEFT and tree_start != null:
 			_plant_trees(tree_start, _tile_under_mouse())
 			tree_start = null
@@ -2130,6 +2269,8 @@ func color_by_id(id: int) -> Dictionary:
 
 ## AmbientSoundComponent of a building: its sound now and then at its middle.
 func start_sounds(o: Dictionary, loaded := false) -> void:
+	if sim.building_owner(o) != sim.LOCAL:
+		return  # AmbientSoundComponent._init_playing: only the local player's
 	for f in world.buildings.get(o.kind, {}).get("sounds", []):
 		Audio.add_loop(o.id, f, _middle(o.kind, o.origin, o.rot), loaded)
 
@@ -2368,7 +2509,7 @@ func _draw_range() -> void:
 ## TearingTool: only what is the local player's (b.owner.is_local_player): buildings of
 ## other players and trees or trails outside the own settlement stay.
 func _demolishable(o) -> bool:
-	return o != null and o.kind not in ["warehouse", "fishdeposit"] and _own_tile(o.origin)
+	return o != null and o.kind != "warehouse" and (o.kind == "tree" or not o.kind in NATURE) and _own_tile(o.origin)
 
 
 func _own_tile(p: Vector2i) -> bool:
@@ -2377,16 +2518,16 @@ func _own_tile(p: Vector2i) -> bool:
 
 
 func _update_hover() -> void:
-	var o = null
+	for o in hover:
+		o.sprite.modulate = Color.WHITE
+	hover.clear()
 	if build_type == "demolish":
-		o = occupied.get(_tile_under_mouse())
-		if not _demolishable(o):
-			o = null
-	if hover != null and (o == null or not is_same(hover, o)):
-		hover.sprite.modulate = Color.WHITE
-	hover = o
-	if hover != null:
-		hover.sprite.modulate = BAD_TINT
+		var here := _tile_under_mouse()
+		for p in _rect_cells(drag_start if drag_start != null else here, here):
+			var o = occupied.get(p)
+			if _demolishable(o) and not hover.any(func(x): return is_same(x, o)):
+				hover.append(o)
+				o.sprite.modulate = BAD_TINT
 	preview.queue_redraw()
 
 
@@ -2409,17 +2550,59 @@ func _tear_down(o: Dictionary) -> void:
 ## UH tear tool: buildings, nature and trails go; the warehouse stays. No refund.
 func _demolish(p: Vector2i) -> void:
 	var o = occupied.get(p)
-	if o != null and o.kind == "warehouse" and _own_tile(o.origin):  # TearingTool: the settlement needs it
-		ui.add_message("WAREHOUSE_NOT_TEARABLE", o.origin)
 	if _demolishable(o):
 		_tear_down(o)
 	elif roads.has(p) and _own_tile(p):
-		roads.erase(p)
-		sim.paths_changed(p)
-		_fields_changed(p)
-		for e in ROAD_OFFSETS:
-			_recalc_road(p + e[1])
+		_remove_road(p)
+
+
+func _remove_road(p: Vector2i) -> void:
+	roads.erase(p)
+	sim.paths_changed(p)
+	_fields_changed(p)
+	for e in ROAD_OFFSETS:
+		_recalc_road(p + e[1])
+
+
+## TearingTool.mouseReleased: everything under the dragged rectangle; asked first when other
+## buildings would be left outside the settlement (confirm_ranged_delete).
+func _demolish_area(a: Vector2i, b: Vector2i) -> void:
+	var ranged := []
+	var warehouse = null
+	var any := false
+	for p in _rect_cells(a, b):
+		var o = occupied.get(p)
+		if o != null and o.kind == "warehouse" and _own_tile(o.origin):
+			warehouse = o
+		any = any or _demolishable(o) or (roads.has(p) and _own_tile(p))
+		if _demolishable(o) and world.buildings.get(o.kind, {}).get("expands", false):
+			if not ranged.any(func(x): return is_same(x, o)):
+				ranged.append(o)
+			continue
+		_demolish(p)
+	if warehouse != null and not any:  # the settlement needs it
+		ui.add_message("WAREHOUSE_NOT_TEARABLE", warehouse.origin)
+	_demolish_ranged(ranged)
 	_update_hover()
+
+
+func _demolish_ranged(ranged: Array) -> void:
+	while not ranged.is_empty():
+		var o: Dictionary = ranged.pop_front()
+		if o.get("removed", false):
+			continue
+		var lost: Array = sim.land_lost_with(o)
+		var n: int = _left_outside(lost).size() + lost.filter(func(c): return roads.has(c)).size()
+		if n == 0:
+			_tear_down(o)
+			continue
+		var text := "This will destroy all the buildings that fall outside of the settlement range.\n\n" + \
+				("%d additional building will be destroyed." if n == 1 else "%d additional buildings will be destroyed.") % n
+		Dialogs.confirm(self, "Destroy all buildings", text, func():
+			if not o.get("removed", false):
+				_tear_down(o)
+			_demolish_ranged(ranged))
+		return
 
 
 # --- planting trees (UH BuildableRect: drag an area) -----------------------------------------
@@ -2434,7 +2617,8 @@ static func _rect_cells(a: Vector2i, b: Vector2i) -> Array:
 
 func _tree_ok(p: Vector2i, owner := "player") -> bool:
 	var st = sim.settlement_at(p)
-	return _land(p) and st != null and st.owner == owner and not occupied.has(p) and not roads.has(p)
+	return _land(p) and st != null and st.owner == owner and not trees_at.has(p) and not roads.has(p) \
+			and (not occupied.has(p) or _buildable_upon(occupied[p]))
 
 
 func _draw_tile(ci: CanvasItem, p: Vector2i, color: Color) -> void:
@@ -2457,6 +2641,8 @@ func _plant_tree(p: Vector2i, owner := "player") -> bool:
 	if not _tree_ok(p, owner) or not sim.can_afford(costs, 1, st):
 		return false
 	sim.pay(costs, st)
+	if occupied.has(p):  # flowers, stones, ruins, rubble
+		_remove_object(occupied[p])
 	var o := _add_object("tree", sim.weighted(view_rng, world.nature.tree.weights), p,
 			45 + view_rng.randi_range(0, 3) * 90)
 	sim.add_building(o)
@@ -2474,7 +2660,7 @@ func tree_area_cells(b: Dictionary) -> Array:
 		for y in range(b.origin.y - r, b.origin.y + size.y + r):
 			var p := Vector2i(x, y)
 			var d2: int = sim.rect_distance2(b.origin, size, p)
-			if d2 > 0 and d2 <= r * r and _tree_ok(p):
+			if d2 > 0 and d2 <= r * r and not occupied.has(p) and _tree_ok(p):
 				out.append(p)
 	return out
 
@@ -2499,6 +2685,7 @@ const STATUS_HELP := {  # horizons/world/status.py helptexts
 	"no_main_square": "These residents don't have access to a main square.",
 	"full": "The inventory of this building is full.",
 	"low_productivity": "This building has a very low productivity.",
+	"decommissioned": "This building is decommissioned.",
 	"not_connected": "No road leads from here to the warehouse.",
 }
 
@@ -2576,7 +2763,7 @@ var produced_icons: Array = []  # [node, building, start (s), offset]
 ## Only tradeable goods shown in inventories; one after another if there are several. The
 ## animation keeps the normal game speed's pace whatever the speed (as the fork's).
 func _on_resource_produced(b: Dictionary, produced: Dictionary) -> void:
-	if not Settings.option("ShowResourceIcons") or not b.has("sprite"):
+	if not Settings.option("ShowResourceIcons") or not b.has("sprite") or sim.building_owner(b) != sim.LOCAL:
 		return
 	var delay: float = 1.0 / sim.TICKS_PER_SECOND
 	for r in produced:

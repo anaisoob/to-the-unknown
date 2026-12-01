@@ -63,7 +63,7 @@ var rng := RandomNumberGenerator.new()  # where the balls fall (own stream)
 var pirates: Array = []                 # the pirate's ships
 var balls: Array = []                   # balls in the air: {"at", "dest", "damage", "weapon", "owner", "id"}
 var next_ball := 0
-var last_shelling_message = null       # Settlement._last_shelling_message (one settlement)
+var last_shelling_message := {}        # Settlement._last_shelling_message: settlement id -> tick
 
 
 func _init(simulation, seed: int) -> void:
@@ -616,13 +616,17 @@ func _shot_down(b: Dictionary) -> void:
 			shot_down.emit(b), 1)
 
 
-## BasicBuilding._tell_owner: hits once per SHELLING_MESSAGE_INTERVAL seconds.
+## BasicBuilding._tell_owner: the local player; hits once per SHELLING_MESSAGE_INTERVAL
+## seconds and settlement.
 func _tell_owner(b: Dictionary, id: String, force := false) -> void:
-	if not force and last_shelling_message != null and sim.tick - int(last_shelling_message) < TPS * SHELLING_MESSAGE_INTERVAL:
-		return
-	last_shelling_message = sim.tick
 	var st = sim.settlement_of(b)
-	sim.notify(id, b.origin, {"settlement": st.name if st != null else ""})
+	if st == null or st.owner != sim.LOCAL:
+		return
+	var last = last_shelling_message.get(int(st.id))
+	if not force and last != null and sim.tick - int(last) < TPS * SHELLING_MESSAGE_INTERVAL:
+		return
+	last_shelling_message[int(st.id)] = sim.tick
+	sim.notify(id, b.origin, {"settlement": st.name})
 
 
 # --- the warehouse's cannons (battery.py) -------------------------------------------------
@@ -871,7 +875,7 @@ func sink(ship: Dictionary) -> void:
 	sim.erase_same(sim.ships, ship)
 	sim.erase_same(pirates, ship)
 	for other in all_ships():
-		if int(other.get("attack_target", -1)) == int(ship.id):
+		if int(other.get("attack_target", -1)) == int(ship.id) and not other.get("attack_building", false):
 			stop_attack(other)
 	sunk.emit(ship)
 
@@ -900,7 +904,7 @@ func _repair_tick(ship: Dictionary) -> void:
 			return
 		_repair(ship, PIRATE_REPAIR_SHARE * max_health)
 		return
-	var w = sim.nearest_warehouse(sim.ship_cell(ship))
+	var w = sim.nearest_warehouse(sim.ship_cell(ship), str(ship.owner))  # its owner's
 	if w == null or sim.ship_distance(ship, w.origin, sim.size_of(w)) > float(sim.ship_data(ship).radius):
 		return
 	_repair(ship, REPAIR_SHARE * max_health)
@@ -979,6 +983,7 @@ func _stance_tick(ship: Dictionary) -> void:
 			var home := Vector2(ship.return_position)
 			if pos(ship).distance_to(home) > move_range or not is_attacking(ship):
 				stop_attack(ship)
+				home = _keep_out_of_shore_guns(ship)
 				if not sim.move_ship(ship, ship.return_position):
 					var r := float(sr)
 					sim.move_ship_to(ship, func(p: Vector2i): return Vector2(p).distance_to(home) <= r)
@@ -1161,7 +1166,7 @@ func _end_flight(ship: Dictionary, resume: bool) -> void:
 	# our change: a damaged ship that had no orders sails to the nearest own warehouse,
 	# where it is repaired (the fork left it where it had fled to)
 	if flight.get("back", false) and health_share(ship) < 1.0 and ship.get("owner") == "player":
-		var w = sim.nearest_warehouse(Vector2i(pos(ship)))
+		var w = sim.nearest_warehouse(Vector2i(pos(ship)), "player")
 		if w != null:
 			var wc := Vector2(w.origin) + Vector2(sim.size_of(w) - Vector2i.ONE) / 2.0
 			var r := float(sim.ship_data(ship).radius)
@@ -1172,12 +1177,32 @@ func _end_flight(ship: Dictionary, resume: bool) -> void:
 	flight_over.emit(ship)  # a mission of the AI goes on (the fork's flight keeps the move's callbacks)
 
 
-## LimitedMoveStance.get_target: the nearest enemy within radius of centre (the ship).
+## LimitedMoveStance._keep_out_of_shore_guns: the place it holds lies under the guns of an
+## enemy's warehouse or tower: it holds one just out of their reach instead.
+func _keep_out_of_shore_guns(ship: Dictionary) -> Vector2:
+	var home := Vector2(ship.return_position)
+	var guns := shore_guns(ship.owner)
+	if not guns.is_empty() and not gun_covering(guns, home).is_empty():
+		var safe = out_of_reach(guns, home)
+		if safe != null:
+			ship.return_position = Vector2i(safe)
+	return Vector2(ship.return_position)
+
+
+## LimitedMoveStance.get_target: the nearest enemy within radius of centre (the ship), not
+## one under its enemies' shore guns: by itself the ship does not sail in there.
 func get_target(ship: Dictionary, radius: float, centre = null):
 	var c: Vector2 = pos(ship) if centre == null else centre
 	var best = null
+	var guns = null
 	for u in health_instances(c, radius):
-		if enemies(u.owner, ship.owner) and (best == null or pos(ship).distance_to(pos(u)) < pos(ship).distance_to(pos(best))):
+		if not enemies(u.owner, ship.owner):
+			continue
+		if guns == null:
+			guns = shore_guns(ship.owner)
+		if not gun_covering(guns, pos(u)).is_empty():
+			continue
+		if (best == null or pos(ship).distance_to(pos(u)) < pos(ship).distance_to(pos(best))):
 			best = u
 	return best
 

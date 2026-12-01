@@ -108,8 +108,11 @@ func burning(b: Dictionary) -> bool:
 
 ## The disaster going on where the building is, or null.
 func _of(b: Dictionary):
-	var st = sim.settlement_of(b)
-	return actives.get(st.id) if st != null else null
+	for d in actives.values():  # not by its settlement: its land may be gone already
+		for o in d.affected:
+			if is_same(o, b):
+				return d
+	return null
 
 
 func infect(d: Dictionary, b: Dictionary, havoc_in := TIME_BEFORE_HAVOC) -> void:

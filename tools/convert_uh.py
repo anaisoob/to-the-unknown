@@ -120,6 +120,7 @@ STATUS_ICONS = {
 	'no_main_square': 'as_mainsquare_access',  # SettlerNotConnectedStatus
 	'full': 'as_inventory_full',              # InventoryFullStatus
 	'low_productivity': 'as_attention_please',  # ProductivityLowStatus
+	'decommissioned': 'as_decommissioned',    # DecommissionedStatus
 	'on_fire': 'as_on_fire',                  # FireStatusIcon
 	'black_death': 'as_pestilence',           # BlackDeathStatusIcon
 }
