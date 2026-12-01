@@ -1,40 +1,40 @@
 file	name	hash	state	place	date	note
-engine/engine.py	window_icon	c21d0beb9f	todo			
-engine/engine.py	Fife.__init__	e24b206cea	todo			
-engine/engine.py	Fife.load_settings	d1208df838	todo			
-engine/engine.py	Fife.init_logging	ded03e7fc4	todo			
-engine/engine.py	Fife.init	fbb8a41951	todo			
-engine/engine.py	Fife._setup_engine_change_listener	657dd649b3	todo			
-engine/engine.py	Fife._auto_detect_resolution	51e54a3cc5	todo			
-engine/engine.py	Fife._load_font_manifest	66ec8f5980	todo			
-engine/engine.py	Fife.init_animation_loader	1ac02591b4	todo			
-engine/engine.py	Fife.set_cursor_image	9402651374	todo			
-engine/engine.py	Fife.set_tool_cursor	ba9c8bce8d	todo			
-engine/engine.py	Fife.set_widget_cursor_image	e2e5c074fb	todo			
-engine/engine.py	Fife.set_cursor_over_gui	9054b2fd83	todo			
-engine/engine.py	Fife._apply_cursor	0c6a61c1e3	todo			
-engine/engine.py	Fife.get_screen_size	e9ec155d99	todo			
-engine/engine.py	Fife.get_fife_setting	3a110471c8	todo			
-engine/engine.py	Fife.set_fife_setting	5a67a0b739	todo			
-engine/engine.py	Fife.get_uh_setting	241077e5d1	todo			
-engine/engine.py	Fife.set_uh_setting	24bdb5e3b3	todo			
-engine/engine.py	Fife.get_hotkey_settings	fd94af2270	todo			
-engine/engine.py	Fife.get_keys_for_action	7ed6c2fb0f	todo			
-engine/engine.py	Fife.get_key_bindings	44938f56bf	todo			
-engine/engine.py	Fife.set_key_bindings	22e2e6fff6	todo			
-engine/engine.py	Fife.set_key_for_action	0677ca15ea	todo			
-engine/engine.py	Fife.add_key_for_action	e8e13b4f1b	todo			
-engine/engine.py	Fife.remove_key_for_action	1dd15b6198	todo			
-engine/engine.py	Fife.replace_key_for_action	7444a825de	todo			
-engine/engine.py	Fife.save_settings	6ce38fd740	todo			
-engine/engine.py	Fife.play_sound	a96ade09ce	todo			
-engine/engine.py	Fife.get_locale	b972e7a879	todo			
-engine/engine.py	Fife.run	30d27f970f	todo			
-engine/engine.py	Fife.loop	699186b30b	todo			
-engine/engine.py	Fife.__kill_engine	572e66c254	todo			
-engine/engine.py	Fife.breakLoop	b474117869	todo			
-engine/engine.py	Fife.quit	0bb18f81bc	todo			
-engine/engine.py	Fife.getVersion	42fe3f2a7f	todo			
+engine/engine.py	window_icon	c21d0beb9f	unneeded		2026-12-01	Python / FIFE structure
+engine/engine.py	Fife.__init__	e24b206cea	unneeded		2026-12-01	Python / FIFE structure
+engine/engine.py	Fife.load_settings	d1208df838	same	settings.gd:apply_display	2026-12-01	
+engine/engine.py	Fife.init_logging	ded03e7fc4	unneeded		2026-12-01	Python / FIFE structure
+engine/engine.py	Fife.init	fbb8a41951	unneeded		2026-12-01	Python / FIFE structure
+engine/engine.py	Fife._setup_engine_change_listener	657dd649b3	unneeded		2026-12-01	Python / FIFE structure
+engine/engine.py	Fife._auto_detect_resolution	51e54a3cc5	different	settings.gd:resolution	2026-12-01	the first time a window of 1280x800, not the screen's size
+engine/engine.py	Fife._load_font_manifest	66ec8f5980	same	menutheme.gd:font	2026-12-01	
+engine/engine.py	Fife.init_animation_loader	1ac02591b4	unneeded		2026-12-01	Python / FIFE structure
+engine/engine.py	Fife.set_cursor_image	9402651374	same	cursors.gd:install	2026-12-01	
+engine/engine.py	Fife.set_tool_cursor	ba9c8bce8d	same	cursors.gd:install	2026-12-01	
+engine/engine.py	Fife.set_widget_cursor_image	e2e5c074fb	same	cursors.gd:install	2026-12-01	
+engine/engine.py	Fife.set_cursor_over_gui	9054b2fd83	same	cursors.gd:install	2026-12-01	
+engine/engine.py	Fife._apply_cursor	0c6a61c1e3	same	cursors.gd:install	2026-12-01	
+engine/engine.py	Fife.get_screen_size	e9ec155d99	unneeded		2026-12-01	Python / FIFE structure
+engine/engine.py	Fife.get_fife_setting	3a110471c8	same	settings.gd:option	2026-12-01	
+engine/engine.py	Fife.set_fife_setting	5a67a0b739	same	settings.gd:set_option	2026-12-01	
+engine/engine.py	Fife.get_uh_setting	241077e5d1	same	settings.gd:option	2026-12-01	
+engine/engine.py	Fife.set_uh_setting	24bdb5e3b3	same	settings.gd:set_option	2026-12-01	
+engine/engine.py	Fife.get_hotkey_settings	fd94af2270	same	hotkeys.gd:bindings	2026-12-01	
+engine/engine.py	Fife.get_keys_for_action	7ed6c2fb0f	same	hotkeys.gd:bindings	2026-12-01	
+engine/engine.py	Fife.get_key_bindings	44938f56bf	same	hotkeys.gd:bindings	2026-12-01	
+engine/engine.py	Fife.set_key_bindings	22e2e6fff6	same	hotkeys.gd:save	2026-12-01	
+engine/engine.py	Fife.set_key_for_action	0677ca15ea	same	hotkeys.gd:save	2026-12-01	
+engine/engine.py	Fife.add_key_for_action	e8e13b4f1b	unneeded		2026-12-01	Python / FIFE structure
+engine/engine.py	Fife.remove_key_for_action	1dd15b6198	unneeded		2026-12-01	Python / FIFE structure
+engine/engine.py	Fife.replace_key_for_action	7444a825de	unneeded		2026-12-01	Python / FIFE structure
+engine/engine.py	Fife.save_settings	6ce38fd740	same	settings.gd:set_option	2026-12-01	
+engine/engine.py	Fife.play_sound	a96ade09ce	unneeded		2026-12-01	Python / FIFE structure
+engine/engine.py	Fife.get_locale	b972e7a879	missing		2026-12-01	translations later
+engine/engine.py	Fife.run	30d27f970f	unneeded		2026-12-01	Python / FIFE structure
+engine/engine.py	Fife.loop	699186b30b	unneeded		2026-12-01	Python / FIFE structure
+engine/engine.py	Fife.__kill_engine	572e66c254	same	shutdown.gd:quit	2026-12-01	
+engine/engine.py	Fife.breakLoop	b474117869	unneeded		2026-12-01	Python / FIFE structure
+engine/engine.py	Fife.quit	0bb18f81bc	same	shutdown.gd:quit	2026-12-01	
+engine/engine.py	Fife.getVersion	42fe3f2a7f	unneeded		2026-12-01	Python / FIFE structure
 engine/generate_atlases.py	(constants)	33c24b7f7e	todo			
 engine/generate_atlases.py	DummyFife.(constants)	c26c2372dd	todo			
 engine/generate_atlases.py	AtlasEntry.__init__	d5b232d620	todo			
@@ -65,11 +65,11 @@ engine/generate_atlases.py	AtlasGenerator._save_metadata	bdf0b79d10	todo
 engine/generate_atlases.py	AtlasGenerator.check_files	2d89833bbb	todo			
 engine/generate_atlases.py	AtlasGenerator.load	d34258b542	todo			
 engine/generate_atlases.py	AtlasGenerator.clear_everything	8a65e27829	todo			
-engine/pychan_util.py	handle_gcn_exception	9218559b83	todo			
-engine/pychan_util.py	init_pychan	38b1cf0baa	todo			
-engine/pychan_util.py	setup_cursor_change_on_hover	633cac08bb	todo			
-engine/pychan_util.py	setup_trigger_signals_on_action	8833d098b9	todo			
-engine/pychan_util.py	setup_trigger_signals_on_hover	b6b762c6d2	todo			
+engine/pychan_util.py	handle_gcn_exception	9218559b83	unneeded		2026-12-01	Python / FIFE structure
+engine/pychan_util.py	init_pychan	38b1cf0baa	unneeded		2026-12-01	Python / FIFE structure
+engine/pychan_util.py	setup_cursor_change_on_hover	633cac08bb	same	cursors.gd:install	2026-12-01	
+engine/pychan_util.py	setup_trigger_signals_on_action	8833d098b9	same	audio.gd:_on_node_added	2026-12-01	
+engine/pychan_util.py	setup_trigger_signals_on_hover	b6b762c6d2	same	audio.gd:_on_node_added	2026-12-01	
 engine/settings.py	Settings.(constants)	e2c7ade622	same	settings.gd:option	2026-12-01	
 engine/settings.py	Settings.__init__	f3ce886573	unneeded		2026-12-01	Python / FIFE structure
 engine/settings.py	Settings.get	78a4f9aa12	same	settings.gd:option	2026-12-01	

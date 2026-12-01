@@ -1,6 +1,6 @@
 file	name	hash	state	place	date	note
-util/__init__.py	create_user_dirs	d24baa33db	todo			
-util/atlasloading.py	generate_atlases	9e2f99d3af	todo			
+util/__init__.py	create_user_dirs	d24baa33db	unneeded		2026-12-01	user:// is Godot's
+util/atlasloading.py	generate_atlases	9e2f99d3af	unneeded		2026-12-01	the exporter
 util/buildingindexer.py	BuildingIndexer.__init__	985e341645	unneeded		2026-12-01	Python structure (caches, signals, ids)
 util/buildingindexer.py	BuildingIndexer.add	ce7d2ee396	unneeded		2026-12-01	Python structure (caches, signals, ids)
 util/buildingindexer.py	BuildingIndexer.remove	7b1a78269f	unneeded		2026-12-01	Python structure (caches, signals, ids)
@@ -38,14 +38,14 @@ util/checkupdates.py	check_for_updates	cd3ec292d3	missing		2026-12-01	the questi
 util/checkupdates.py	VersionHint.__init__	63344534b4	missing		2026-12-01	the question of a new version: when the port is published
 util/checkupdates.py	VersionHint.prepare	6dff936341	missing		2026-12-01	the question of a new version: when the port is published
 util/checkupdates.py	setup_async_update_check	d460c2397b	missing		2026-12-01	the question of a new version: when the port is published
-util/cmdlineoptions.py	get_option_parser	74fe80b2c0	todo			
-util/cmdlineoptions.py	ManPageFormatter.__init__	4ffc2fba5b	todo			
-util/cmdlineoptions.py	ManPageFormatter._markup	a8332f1401	todo			
-util/cmdlineoptions.py	ManPageFormatter.optmarkup	d5bfbb7edc	todo			
-util/cmdlineoptions.py	ManPageFormatter.format_text	c5b45bcd66	todo			
-util/cmdlineoptions.py	ManPageFormatter.format_usage	84c35608eb	todo			
-util/cmdlineoptions.py	ManPageFormatter.format_heading	dcc8fdfc35	todo			
-util/cmdlineoptions.py	ManPageFormatter.format_option	6568735e2e	todo			
+util/cmdlineoptions.py	get_option_parser	74fe80b2c0	unneeded		2026-12-01	the port has its own (cmdline.gd)
+util/cmdlineoptions.py	ManPageFormatter.__init__	4ffc2fba5b	unneeded		2026-12-01	the port has its own (cmdline.gd)
+util/cmdlineoptions.py	ManPageFormatter._markup	a8332f1401	unneeded		2026-12-01	the port has its own (cmdline.gd)
+util/cmdlineoptions.py	ManPageFormatter.optmarkup	d5bfbb7edc	unneeded		2026-12-01	the port has its own (cmdline.gd)
+util/cmdlineoptions.py	ManPageFormatter.format_text	c5b45bcd66	unneeded		2026-12-01	the port has its own (cmdline.gd)
+util/cmdlineoptions.py	ManPageFormatter.format_usage	84c35608eb	unneeded		2026-12-01	the port has its own (cmdline.gd)
+util/cmdlineoptions.py	ManPageFormatter.format_heading	dcc8fdfc35	unneeded		2026-12-01	the port has its own (cmdline.gd)
+util/cmdlineoptions.py	ManPageFormatter.format_option	6568735e2e	unneeded		2026-12-01	the port has its own (cmdline.gd)
 util/color.py	Color.get_defaults	99f25e5067	unneeded		2026-12-01	exported: player_colors
 util/color.py	Color.get	3dc4c739f4	unneeded		2026-12-01	exported: player_colors
 util/color.py	Color.__init__	7f46b7d630	unneeded		2026-12-01	exported: player_colors
@@ -54,12 +54,12 @@ util/color.py	Color.is_default_color	9ca38af95f	unneeded		2026-12-01	exported: p
 util/color.py	Color.__str__	97d16b8ed9	unneeded		2026-12-01	exported: player_colors
 util/color.py	Color.__eq__	9bb7afdf5f	unneeded		2026-12-01	exported: player_colors
 util/color.py	Color.__hash__	8b8db53912	unneeded		2026-12-01	exported: player_colors
-util/dbreader.py	DbReader.__init__	87fdf01748	todo			
-util/dbreader.py	DbReader.__call__	418ac2812e	todo			
-util/dbreader.py	DbReader.cached_query	2a8efa4634	todo			
-util/dbreader.py	DbReader.execute_many	3ed96de548	todo			
-util/dbreader.py	DbReader.execute_script	5effa3a601	todo			
-util/dbreader.py	DbReader.close	bd0295e0d4	todo			
+util/dbreader.py	DbReader.__init__	87fdf01748	unneeded		2026-12-01	the exporter reads the fork's data
+util/dbreader.py	DbReader.__call__	418ac2812e	unneeded		2026-12-01	the exporter reads the fork's data
+util/dbreader.py	DbReader.cached_query	2a8efa4634	unneeded		2026-12-01	the exporter reads the fork's data
+util/dbreader.py	DbReader.execute_many	3ed96de548	unneeded		2026-12-01	the exporter reads the fork's data
+util/dbreader.py	DbReader.execute_script	5effa3a601	unneeded		2026-12-01	the exporter reads the fork's data
+util/dbreader.py	DbReader.close	bd0295e0d4	unneeded		2026-12-01	the exporter reads the fork's data
 util/difficultysettings.py	DifficultySettings.(constants)	93ea75833c	unneeded		2026-12-01	Python structure
 util/difficultysettings.py	DifficultySettings.get_settings	6867e06f2a	unneeded		2026-12-01	Python structure
 util/difficultysettings.py	DifficultySettings.register_levels	d4f50c84ff	unneeded		2026-12-01	Python structure
@@ -85,49 +85,49 @@ util/living.py	livingProperty.__get__	61a71fb627	unneeded		2026-12-01	Python str
 util/living.py	livingProperty.__set__	5b7939ca14	unneeded		2026-12-01	Python structure (caches, signals, ids)
 util/living.py	livingProperty.__delete__	a782236658	unneeded		2026-12-01	Python structure (caches, signals, ids)
 util/living.py	LivingObject.end	cc23336e51	unneeded		2026-12-01	Python structure (caches, signals, ids)
-util/loaders/actionsetloader.py	ActionSetLoader.(constants)	c358f4d98b	todo			
-util/loaders/actionsetloader.py	ActionSetLoader._find_action_sets	361d34d1d6	todo			
-util/loaders/actionsetloader.py	ActionSetLoader.load	7973881b30	todo			
-util/loaders/actionsetloader.py	ActionSetLoader.get_sets	f0a0402b1a	todo			
-util/loaders/actionsetloader.py	ActionSetLoader.get_set	93d2acbfec	todo			
-util/loaders/jsondecoder.py	JsonDecoder.load	81b14b089c	todo			
-util/loaders/loader.py	GeneralLoader._load_files	cb55751fb1	todo			
-util/loaders/loader.py	GeneralLoader._load_rotation	c94a9e34e7	todo			
-util/loaders/loader.py	GeneralLoader._load_action	47f54e44d2	todo			
-util/loaders/loader.py	GeneralLoader._load_mirrored_roads	6a93db911e	todo			
-util/loaders/loader.py	GeneralLoader._rotate_roads	758bfc49a1	todo			
-util/loaders/loader.py	GeneralLoader._action_set_directories	50af590523	todo			
+util/loaders/actionsetloader.py	ActionSetLoader.(constants)	c358f4d98b	unneeded		2026-12-01	the exporter makes the images and their placing (gen/)
+util/loaders/actionsetloader.py	ActionSetLoader._find_action_sets	361d34d1d6	unneeded		2026-12-01	the exporter makes the images and their placing (gen/)
+util/loaders/actionsetloader.py	ActionSetLoader.load	7973881b30	unneeded		2026-12-01	the exporter makes the images and their placing (gen/)
+util/loaders/actionsetloader.py	ActionSetLoader.get_sets	f0a0402b1a	unneeded		2026-12-01	the exporter makes the images and their placing (gen/)
+util/loaders/actionsetloader.py	ActionSetLoader.get_set	93d2acbfec	unneeded		2026-12-01	the exporter makes the images and their placing (gen/)
+util/loaders/jsondecoder.py	JsonDecoder.load	81b14b089c	unneeded		2026-12-01	the exporter makes the images and their placing (gen/)
+util/loaders/loader.py	GeneralLoader._load_files	cb55751fb1	unneeded		2026-12-01	the exporter makes the images and their placing (gen/)
+util/loaders/loader.py	GeneralLoader._load_rotation	c94a9e34e7	unneeded		2026-12-01	the exporter makes the images and their placing (gen/)
+util/loaders/loader.py	GeneralLoader._load_action	47f54e44d2	unneeded		2026-12-01	the exporter makes the images and their placing (gen/)
+util/loaders/loader.py	GeneralLoader._load_mirrored_roads	6a93db911e	unneeded		2026-12-01	the exporter makes the images and their placing (gen/)
+util/loaders/loader.py	GeneralLoader._rotate_roads	758bfc49a1	unneeded		2026-12-01	the exporter makes the images and their placing (gen/)
+util/loaders/loader.py	GeneralLoader._action_set_directories	50af590523	unneeded		2026-12-01	the exporter makes the images and their placing (gen/)
 util/loaders/ownercolor.py	owner_colored_frame	87e2742835	same	ships.gd:on_ship_added	2026-12-01	a mask, not a new image
-util/loaders/sqliteanimationloader.py	(constants)	6bd54c6dc8	todo			
-util/loaders/sqliteanimationloader.py	image_scale	588e2553b0	todo			
-util/loaders/sqliteanimationloader.py	place_image	ce1d6d8a1c	todo			
-util/loaders/sqliteanimationloader.py	SQLiteAnimationLoader.__init__	5c437c6b1e	todo			
-util/loaders/sqliteanimationloader.py	SQLiteAnimationLoader.loadResource	a4a69b6822	todo			
-util/loaders/sqliteanimationloader.py	SQLiteAnimationLoader._get_loader	90854d1d58	todo			
-util/loaders/sqliteanimationloader.py	SQLiteAnimationLoader.load_image	1a4a9a29b4	todo			
-util/loaders/sqliteatlasloader.py	SQLiteAtlasLoader.__init__	c292c21b9a	todo			
-util/loaders/sqliteatlasloader.py	SQLiteAtlasLoader.init	ee1af0da1e	todo			
-util/loaders/sqliteatlasloader.py	SQLiteAtlasLoader.loadResource	8471cbb65f	todo			
-util/loaders/sqliteatlasloader.py	SQLiteAtlasLoader._get_loader	90854d1d58	todo			
-util/loaders/sqliteatlasloader.py	SQLiteAtlasLoader.load_image	a0c581a42c	todo			
-util/loaders/tilesetloader.py	TileSetLoader.(constants)	aa2fa20d6b	todo			
-util/loaders/tilesetloader.py	TileSetLoader._find_tile_sets	385b6a3971	todo			
-util/loaders/tilesetloader.py	TileSetLoader.load	0398c149e0	todo			
-util/loaders/tilesetloader.py	TileSetLoader.get_sets	1474dddb3e	todo			
+util/loaders/sqliteanimationloader.py	(constants)	6bd54c6dc8	unneeded		2026-12-01	the exporter makes the images and their placing (gen/)
+util/loaders/sqliteanimationloader.py	image_scale	588e2553b0	unneeded		2026-12-01	the exporter makes the images and their placing (gen/)
+util/loaders/sqliteanimationloader.py	place_image	ce1d6d8a1c	unneeded		2026-12-01	the exporter makes the images and their placing (gen/)
+util/loaders/sqliteanimationloader.py	SQLiteAnimationLoader.__init__	5c437c6b1e	unneeded		2026-12-01	the exporter makes the images and their placing (gen/)
+util/loaders/sqliteanimationloader.py	SQLiteAnimationLoader.loadResource	a4a69b6822	unneeded		2026-12-01	the exporter makes the images and their placing (gen/)
+util/loaders/sqliteanimationloader.py	SQLiteAnimationLoader._get_loader	90854d1d58	unneeded		2026-12-01	the exporter makes the images and their placing (gen/)
+util/loaders/sqliteanimationloader.py	SQLiteAnimationLoader.load_image	1a4a9a29b4	unneeded		2026-12-01	the exporter makes the images and their placing (gen/)
+util/loaders/sqliteatlasloader.py	SQLiteAtlasLoader.__init__	c292c21b9a	unneeded		2026-12-01	the exporter makes the images and their placing (gen/)
+util/loaders/sqliteatlasloader.py	SQLiteAtlasLoader.init	ee1af0da1e	unneeded		2026-12-01	the exporter makes the images and their placing (gen/)
+util/loaders/sqliteatlasloader.py	SQLiteAtlasLoader.loadResource	8471cbb65f	unneeded		2026-12-01	the exporter makes the images and their placing (gen/)
+util/loaders/sqliteatlasloader.py	SQLiteAtlasLoader._get_loader	90854d1d58	unneeded		2026-12-01	the exporter makes the images and their placing (gen/)
+util/loaders/sqliteatlasloader.py	SQLiteAtlasLoader.load_image	a0c581a42c	unneeded		2026-12-01	the exporter makes the images and their placing (gen/)
+util/loaders/tilesetloader.py	TileSetLoader.(constants)	aa2fa20d6b	unneeded		2026-12-01	the exporter makes the images and their placing (gen/)
+util/loaders/tilesetloader.py	TileSetLoader._find_tile_sets	385b6a3971	unneeded		2026-12-01	the exporter makes the images and their placing (gen/)
+util/loaders/tilesetloader.py	TileSetLoader.load	0398c149e0	unneeded		2026-12-01	the exporter makes the images and their placing (gen/)
+util/loaders/tilesetloader.py	TileSetLoader.get_sets	1474dddb3e	unneeded		2026-12-01	the exporter makes the images and their placing (gen/)
 util/loaders/water.py	(constants)	d7ac920c2f	same	main.gd:is_water_synced	2026-12-01	
 util/loaders/water.py	share_sea_views	838b3bf64a	unneeded		2026-12-01	by the exporter
 util/loaders/water.py	synchronised	fec3409f88	same	main.gd:is_water_synced	2026-12-01	
 util/loaders/water.py	start_animation	f491601d12	same	ground_chunk.gd:add_tile	2026-12-01	
-util/migratepaths.py	migrate_paths	8d98ea5b37	todo			
-util/migratepaths.py	check_cache_migration	2a102863db	todo			
-util/migratepaths.py	migrate_cache	5df1f749e2	todo			
-util/migratepaths.py	check_config_migration	f6ff5c915f	todo			
-util/migratepaths.py	migrate_config	9a9ae4f12c	todo			
-util/migratepaths.py	link_config	23f849a1e6	todo			
-util/migratepaths.py	check_data_migration	af51f6eb4e	todo			
-util/migratepaths.py	migrate_data	886f7e3bcf	todo			
-util/migratepaths.py	link_data	32f08aae27	todo			
-util/migratepaths.py	leave_note	1868268b4b	todo			
+util/migratepaths.py	migrate_paths	8d98ea5b37	unneeded		2026-12-01	no old folders
+util/migratepaths.py	check_cache_migration	2a102863db	unneeded		2026-12-01	no old folders
+util/migratepaths.py	migrate_cache	5df1f749e2	unneeded		2026-12-01	no old folders
+util/migratepaths.py	check_config_migration	f6ff5c915f	unneeded		2026-12-01	no old folders
+util/migratepaths.py	migrate_config	9a9ae4f12c	unneeded		2026-12-01	no old folders
+util/migratepaths.py	link_config	23f849a1e6	unneeded		2026-12-01	no old folders
+util/migratepaths.py	check_data_migration	af51f6eb4e	unneeded		2026-12-01	no old folders
+util/migratepaths.py	migrate_data	886f7e3bcf	unneeded		2026-12-01	no old folders
+util/migratepaths.py	link_data	32f08aae27	unneeded		2026-12-01	no old folders
+util/migratepaths.py	leave_note	1868268b4b	unneeded		2026-12-01	no old folders
 util/pathfinding/pather.py	AbstractPather.__init__	610d008bd8	unneeded		2026-12-01	Python structure
 util/pathfinding/pather.py	AbstractPather.unit	97b49ef852	unneeded		2026-12-01	Python structure
 util/pathfinding/pather.py	AbstractPather._get_path_nodes	c1bbf2dc20	unneeded		2026-12-01	Python structure
@@ -181,97 +181,97 @@ util/pathfinding/pathnodes.py	IslandPathNodes.reset_tile_walkability	26bee1bec4	
 util/pathfinding/pathnodes.py	IslandBarrierNodes.__init__	d471c0f4d2	unneeded		2026-12-01	barriers are not in the build menu
 util/pathfinding/pathnodes.py	IslandBarrierNodes.register	5fa4255466	unneeded		2026-12-01	barriers are not in the build menu
 util/pathfinding/pathnodes.py	IslandBarrierNodes.unregister	1b35adaf99	unneeded		2026-12-01	barriers are not in the build menu
-util/platform.py	(constants)	174ae69941	todo			
-util/platform.py	get_home_directory	374410c401	todo			
-util/platform.py	get_old_user_game_directory	ca7983ea7b	todo			
-util/platform.py	_try_directories	9f10e43344	todo			
-util/platform.py	_resolve_directories_with_env	b225be481b	todo			
-util/platform.py	_default_directories	78310f9445	todo			
-util/platform.py	_take_over_original_directories	6af9afd596	todo			
-util/platform.py	get_user_game_directories	354a161382	todo			
-util/preloader.py	PreloadingThread.__init__	8e3734da68	todo			
-util/preloader.py	PreloadingThread.run	2ea5fce781	todo			
-util/preloader.py	PreloadingThread.wait_for_finish	c2ac251918	todo			
-util/pychananimation.py	PychanAnimation.__init__	0ba6e0909b	todo			
-util/pychananimation.py	PychanAnimation.start	2bc641feaa	todo			
-util/pychananimation.py	PychanAnimation.stop	4b73339778	todo			
-util/pychananimation.py	PychanAnimation._next	a669ad1190	todo			
-util/pychanchildfinder.py	PychanChildFinder.__init__	463553bea2	todo			
-util/pychanchildfinder.py	PychanChildFinder.__getitem__	26d3f07bc5	todo			
-util/pychanchildfinder.py	PychanChildFinder.__call__	caf2a402b8	todo			
-util/python/__init__.py	Const.__setattr__	3b0a934601	todo			
-util/python/__init__.py	parse_port	ad38ff1d3d	todo			
-util/python/__init__.py	get_all_subclasses	e8a4c3d1b6	todo			
-util/python/__init__.py	map_balance	65b81dbe9e	todo			
-util/python/__init__.py	trim_value	ed689fde64	todo			
-util/python/callback.py	Callback.__init__	dbd8124f08	todo			
-util/python/callback.py	Callback.ChainedCallbacks	8d2093bf86	todo			
-util/python/callback.py	Callback.__call__	5efa7f89da	todo			
-util/python/callback.py	Callback.__eq__	5e47798fcb	todo			
-util/python/callback.py	Callback.__ne__	bd9b45af8c	todo			
-util/python/callback.py	Callback.__hash__	2036dadc50	todo			
-util/python/callback.py	Callback.__str__	4d0c0a3be2	todo			
-util/python/decorators.py	(constants)	dd021a1d3f	todo			
-util/python/decorators.py	_key	a2e7adeaae	todo			
-util/python/decorators.py	cachedmethod.__init__	9f56cb43df	todo			
-util/python/decorators.py	cachedmethod._cache	044c8c2666	todo			
-util/python/decorators.py	cachedmethod._call	d80ae9634b	todo			
-util/python/decorators.py	cachedmethod.__get__	ea4a70b9bf	todo			
-util/python/decorators.py	_temporary_cachedmethod.__init__	f318d00eb6	todo			
-util/python/decorators.py	_temporary_cachedmethod._call	07fa1a8a9b	todo			
-util/python/decorators.py	temporary_cachedmethod	53e6db0fc4	todo			
-util/python/defaultweakkeydictionary.py	DefaultWeakKeyDictionary.__init__	c83211ce3a	todo			
-util/python/defaultweakkeydictionary.py	DefaultWeakKeyDictionary.__getitem__	31718cb34c	todo			
-util/python/registry.py	Registry.__init__	f63a5f9817	todo			
-util/python/registry.py	Registry.register	9db10684a6	todo			
-util/python/registry.py	Registry.register_function	8b1937a14e	todo			
-util/python/registry.py	Registry.get	031e26f8c6	todo			
-util/python/singleton.py	Singleton.__init__	2b8b6f1e5e	todo			
-util/python/singleton.py	Singleton.__call__	9667fde720	todo			
-util/python/singleton.py	Singleton.destroy_instance	3706373077	todo			
-util/python/singleton.py	ManualConstructionSingleton.__call__	c23b666054	todo			
-util/python/singleton.py	ManualConstructionSingleton.create_instance	08466a4cd1	todo			
-util/python/weaklist.py	_CopyDocFromParentClass.__init__	d0c9751b96	todo			
-util/python/weaklist.py	WeakList.__init__	8ae3e4b5c0	todo			
-util/python/weaklist.py	WeakList.__str__	5995318c3d	todo			
-util/python/weaklist.py	WeakList.__repr__	07343a6683	todo			
-util/python/weaklist.py	WeakList.__new_weakref	95f15954b4	todo			
-util/python/weaklist.py	WeakList.__iter_over_weakref	de527a4d71	todo			
-util/python/weaklist.py	WeakList.__remove_ref	932ad39c81	todo			
-util/python/weaklist.py	WeakList.extend	3ec792bb56	todo			
-util/python/weaklist.py	WeakList.append	00c1eedb30	todo			
-util/python/weaklist.py	WeakList.remove	13198506a3	todo			
-util/python/weaklist.py	WeakList.count	b3799c3042	todo			
-util/python/weaklist.py	WeakList.index	e1222752dc	todo			
-util/python/weaklist.py	WeakList.pop	32e6e331b0	todo			
-util/python/weaklist.py	WeakList.sort	701790acaf	todo			
-util/python/weaklist.py	WeakList.insert	474e802339	todo			
-util/python/weaklist.py	WeakList.__getitem__	3a33d43176	todo			
-util/python/weaklist.py	WeakList.__setitem__	1e88eb9338	todo			
-util/python/weaklist.py	WeakList.__iter__	aee303de3e	todo			
-util/python/weaklist.py	WeakList.__contains__	b9a9df09e0	todo			
-util/python/weaklist.py	WeakList.__reversed__	35f3c19c0c	todo			
-util/python/weaklist.py	WeakList.__iadd__	7983ab6ad4	todo			
-util/python/weaklist.py	WeakList.__add__	911dfb1b1b	todo			
-util/python/weaklist.py	WeakList.__eq__	c4090d1ae4	todo			
-util/python/weaklist.py	WeakList.__ge__	90949d9107	todo			
-util/python/weaklist.py	WeakList.__le__	c2258ce95b	todo			
-util/python/weaklist.py	WeakList.__gt__	142d485c41	todo			
-util/python/weaklist.py	WeakList.__ne__	0f0aad327f	todo			
-util/python/weaklist.py	WeakList.__lt__	6627c38953	todo			
-util/python/weakmethod.py	WeakMethod.__init__	518a0f4b0e	todo			
-util/python/weakmethod.py	WeakMethod.__call__	23c9ad4799	todo			
-util/python/weakmethod.py	WeakMethod.__eq__	e3b845f148	todo			
-util/python/weakmethod.py	WeakMethod.__ne__	bd9b45af8c	todo			
-util/python/weakmethod.py	WeakMethod.__hash__	f565497103	todo			
-util/python/weakmethod.py	WeakMethod.__str__	e8f662259d	todo			
-util/python/weakmethodlist.py	WeakMethodList.(constants)	f47a1ecaca	todo			
-util/python/weakmethodlist.py	WeakMethodList.__init__	63a41c0ccc	todo			
-util/python/weakmethodlist.py	WeakMethodList.append	474aa5ef51	todo			
-util/python/weakmethodlist.py	WeakMethodList.execute	76541a731c	todo			
-util/python/weakmethodlist.py	WeakMethodList.remove	14d43779c7	todo			
-util/python/weakmethodlist.py	WeakMethodList.__contains__	981d508d22	todo			
-util/python/weakmethodlist.py	WeakMethodList.__str__	69f7e408d1	todo			
+util/platform.py	(constants)	174ae69941	unneeded		2026-12-01	user:// is Godot's
+util/platform.py	get_home_directory	374410c401	unneeded		2026-12-01	user:// is Godot's
+util/platform.py	get_old_user_game_directory	ca7983ea7b	unneeded		2026-12-01	user:// is Godot's
+util/platform.py	_try_directories	9f10e43344	unneeded		2026-12-01	user:// is Godot's
+util/platform.py	_resolve_directories_with_env	b225be481b	unneeded		2026-12-01	user:// is Godot's
+util/platform.py	_default_directories	78310f9445	unneeded		2026-12-01	user:// is Godot's
+util/platform.py	_take_over_original_directories	6af9afd596	unneeded		2026-12-01	user:// is Godot's
+util/platform.py	get_user_game_directories	354a161382	unneeded		2026-12-01	user:// is Godot's
+util/preloader.py	PreloadingThread.__init__	8e3734da68	unneeded		2026-12-01	main.gd loads its pages in the background
+util/preloader.py	PreloadingThread.run	2ea5fce781	unneeded		2026-12-01	main.gd loads its pages in the background
+util/preloader.py	PreloadingThread.wait_for_finish	c2ac251918	unneeded		2026-12-01	main.gd loads its pages in the background
+util/pychananimation.py	PychanAnimation.__init__	0ba6e0909b	unneeded		2026-12-01	drawn by tabs.gd (cogs)
+util/pychananimation.py	PychanAnimation.start	2bc641feaa	unneeded		2026-12-01	drawn by tabs.gd (cogs)
+util/pychananimation.py	PychanAnimation.stop	4b73339778	unneeded		2026-12-01	drawn by tabs.gd (cogs)
+util/pychananimation.py	PychanAnimation._next	a669ad1190	unneeded		2026-12-01	drawn by tabs.gd (cogs)
+util/pychanchildfinder.py	PychanChildFinder.__init__	463553bea2	unneeded		2026-12-01	Python / FIFE structure
+util/pychanchildfinder.py	PychanChildFinder.__getitem__	26d3f07bc5	unneeded		2026-12-01	Python / FIFE structure
+util/pychanchildfinder.py	PychanChildFinder.__call__	caf2a402b8	unneeded		2026-12-01	Python / FIFE structure
+util/python/__init__.py	Const.__setattr__	3b0a934601	unneeded		2026-12-01	Python / FIFE structure
+util/python/__init__.py	parse_port	ad38ff1d3d	unneeded		2026-12-01	Python / FIFE structure
+util/python/__init__.py	get_all_subclasses	e8a4c3d1b6	unneeded		2026-12-01	Python / FIFE structure
+util/python/__init__.py	map_balance	65b81dbe9e	unneeded		2026-12-01	Python / FIFE structure
+util/python/__init__.py	trim_value	ed689fde64	unneeded		2026-12-01	Python / FIFE structure
+util/python/callback.py	Callback.__init__	dbd8124f08	unneeded		2026-12-01	Python / FIFE structure
+util/python/callback.py	Callback.ChainedCallbacks	8d2093bf86	unneeded		2026-12-01	Python / FIFE structure
+util/python/callback.py	Callback.__call__	5efa7f89da	unneeded		2026-12-01	Python / FIFE structure
+util/python/callback.py	Callback.__eq__	5e47798fcb	unneeded		2026-12-01	Python / FIFE structure
+util/python/callback.py	Callback.__ne__	bd9b45af8c	unneeded		2026-12-01	Python / FIFE structure
+util/python/callback.py	Callback.__hash__	2036dadc50	unneeded		2026-12-01	Python / FIFE structure
+util/python/callback.py	Callback.__str__	4d0c0a3be2	unneeded		2026-12-01	Python / FIFE structure
+util/python/decorators.py	(constants)	dd021a1d3f	unneeded		2026-12-01	Python / FIFE structure
+util/python/decorators.py	_key	a2e7adeaae	unneeded		2026-12-01	Python / FIFE structure
+util/python/decorators.py	cachedmethod.__init__	9f56cb43df	unneeded		2026-12-01	Python / FIFE structure
+util/python/decorators.py	cachedmethod._cache	044c8c2666	unneeded		2026-12-01	Python / FIFE structure
+util/python/decorators.py	cachedmethod._call	d80ae9634b	unneeded		2026-12-01	Python / FIFE structure
+util/python/decorators.py	cachedmethod.__get__	ea4a70b9bf	unneeded		2026-12-01	Python / FIFE structure
+util/python/decorators.py	_temporary_cachedmethod.__init__	f318d00eb6	unneeded		2026-12-01	Python / FIFE structure
+util/python/decorators.py	_temporary_cachedmethod._call	07fa1a8a9b	unneeded		2026-12-01	Python / FIFE structure
+util/python/decorators.py	temporary_cachedmethod	53e6db0fc4	unneeded		2026-12-01	Python / FIFE structure
+util/python/defaultweakkeydictionary.py	DefaultWeakKeyDictionary.__init__	c83211ce3a	unneeded		2026-12-01	Python / FIFE structure
+util/python/defaultweakkeydictionary.py	DefaultWeakKeyDictionary.__getitem__	31718cb34c	unneeded		2026-12-01	Python / FIFE structure
+util/python/registry.py	Registry.__init__	f63a5f9817	unneeded		2026-12-01	Python / FIFE structure
+util/python/registry.py	Registry.register	9db10684a6	unneeded		2026-12-01	Python / FIFE structure
+util/python/registry.py	Registry.register_function	8b1937a14e	unneeded		2026-12-01	Python / FIFE structure
+util/python/registry.py	Registry.get	031e26f8c6	unneeded		2026-12-01	Python / FIFE structure
+util/python/singleton.py	Singleton.__init__	2b8b6f1e5e	unneeded		2026-12-01	Python / FIFE structure
+util/python/singleton.py	Singleton.__call__	9667fde720	unneeded		2026-12-01	Python / FIFE structure
+util/python/singleton.py	Singleton.destroy_instance	3706373077	unneeded		2026-12-01	Python / FIFE structure
+util/python/singleton.py	ManualConstructionSingleton.__call__	c23b666054	unneeded		2026-12-01	Python / FIFE structure
+util/python/singleton.py	ManualConstructionSingleton.create_instance	08466a4cd1	unneeded		2026-12-01	Python / FIFE structure
+util/python/weaklist.py	_CopyDocFromParentClass.__init__	d0c9751b96	unneeded		2026-12-01	Python / FIFE structure
+util/python/weaklist.py	WeakList.__init__	8ae3e4b5c0	unneeded		2026-12-01	Python / FIFE structure
+util/python/weaklist.py	WeakList.__str__	5995318c3d	unneeded		2026-12-01	Python / FIFE structure
+util/python/weaklist.py	WeakList.__repr__	07343a6683	unneeded		2026-12-01	Python / FIFE structure
+util/python/weaklist.py	WeakList.__new_weakref	95f15954b4	unneeded		2026-12-01	Python / FIFE structure
+util/python/weaklist.py	WeakList.__iter_over_weakref	de527a4d71	unneeded		2026-12-01	Python / FIFE structure
+util/python/weaklist.py	WeakList.__remove_ref	932ad39c81	unneeded		2026-12-01	Python / FIFE structure
+util/python/weaklist.py	WeakList.extend	3ec792bb56	unneeded		2026-12-01	Python / FIFE structure
+util/python/weaklist.py	WeakList.append	00c1eedb30	unneeded		2026-12-01	Python / FIFE structure
+util/python/weaklist.py	WeakList.remove	13198506a3	unneeded		2026-12-01	Python / FIFE structure
+util/python/weaklist.py	WeakList.count	b3799c3042	unneeded		2026-12-01	Python / FIFE structure
+util/python/weaklist.py	WeakList.index	e1222752dc	unneeded		2026-12-01	Python / FIFE structure
+util/python/weaklist.py	WeakList.pop	32e6e331b0	unneeded		2026-12-01	Python / FIFE structure
+util/python/weaklist.py	WeakList.sort	701790acaf	unneeded		2026-12-01	Python / FIFE structure
+util/python/weaklist.py	WeakList.insert	474e802339	unneeded		2026-12-01	Python / FIFE structure
+util/python/weaklist.py	WeakList.__getitem__	3a33d43176	unneeded		2026-12-01	Python / FIFE structure
+util/python/weaklist.py	WeakList.__setitem__	1e88eb9338	unneeded		2026-12-01	Python / FIFE structure
+util/python/weaklist.py	WeakList.__iter__	aee303de3e	unneeded		2026-12-01	Python / FIFE structure
+util/python/weaklist.py	WeakList.__contains__	b9a9df09e0	unneeded		2026-12-01	Python / FIFE structure
+util/python/weaklist.py	WeakList.__reversed__	35f3c19c0c	unneeded		2026-12-01	Python / FIFE structure
+util/python/weaklist.py	WeakList.__iadd__	7983ab6ad4	unneeded		2026-12-01	Python / FIFE structure
+util/python/weaklist.py	WeakList.__add__	911dfb1b1b	unneeded		2026-12-01	Python / FIFE structure
+util/python/weaklist.py	WeakList.__eq__	c4090d1ae4	unneeded		2026-12-01	Python / FIFE structure
+util/python/weaklist.py	WeakList.__ge__	90949d9107	unneeded		2026-12-01	Python / FIFE structure
+util/python/weaklist.py	WeakList.__le__	c2258ce95b	unneeded		2026-12-01	Python / FIFE structure
+util/python/weaklist.py	WeakList.__gt__	142d485c41	unneeded		2026-12-01	Python / FIFE structure
+util/python/weaklist.py	WeakList.__ne__	0f0aad327f	unneeded		2026-12-01	Python / FIFE structure
+util/python/weaklist.py	WeakList.__lt__	6627c38953	unneeded		2026-12-01	Python / FIFE structure
+util/python/weakmethod.py	WeakMethod.__init__	518a0f4b0e	unneeded		2026-12-01	Python / FIFE structure
+util/python/weakmethod.py	WeakMethod.__call__	23c9ad4799	unneeded		2026-12-01	Python / FIFE structure
+util/python/weakmethod.py	WeakMethod.__eq__	e3b845f148	unneeded		2026-12-01	Python / FIFE structure
+util/python/weakmethod.py	WeakMethod.__ne__	bd9b45af8c	unneeded		2026-12-01	Python / FIFE structure
+util/python/weakmethod.py	WeakMethod.__hash__	f565497103	unneeded		2026-12-01	Python / FIFE structure
+util/python/weakmethod.py	WeakMethod.__str__	e8f662259d	unneeded		2026-12-01	Python / FIFE structure
+util/python/weakmethodlist.py	WeakMethodList.(constants)	f47a1ecaca	unneeded		2026-12-01	Python / FIFE structure
+util/python/weakmethodlist.py	WeakMethodList.__init__	63a41c0ccc	unneeded		2026-12-01	Python / FIFE structure
+util/python/weakmethodlist.py	WeakMethodList.append	474aa5ef51	unneeded		2026-12-01	Python / FIFE structure
+util/python/weakmethodlist.py	WeakMethodList.execute	76541a731c	unneeded		2026-12-01	Python / FIFE structure
+util/python/weakmethodlist.py	WeakMethodList.remove	14d43779c7	unneeded		2026-12-01	Python / FIFE structure
+util/python/weakmethodlist.py	WeakMethodList.__contains__	981d508d22	unneeded		2026-12-01	Python / FIFE structure
+util/python/weakmethodlist.py	WeakMethodList.__str__	69f7e408d1	unneeded		2026-12-01	Python / FIFE structure
 util/random_map.py	(constants)	0350a2537d	same	randommap.gd:map_id	2026-12-01	
 util/random_map.py	create_random_island	aef2f0b3da	same	randommap.gd:island_tiles	2026-12-01	the same maps tile by tile (compared 2026-11-21)
 util/random_map.py	_simplify_seed	9e2af4e295	same	randommap.gd:simplify_seed	2026-12-01	
@@ -279,61 +279,61 @@ util/random_map.py	generate_random_map	c3d5ee3a88	same	randommap.gd:islands	2026
 util/random_map.py	generate_random_seed	babcb9cfc4	different	newgame.gd:new_seed	2026-12-01	a number
 util/random_map.py	generate_map_from_seed	1160e67a49	unneeded		2026-12-01	for starting from the command line
 util/random_map.py	generate_huge_map_from_seed	ecd9d2fb17	unneeded		2026-12-01	for starting from the command line
-util/savegameaccessor.py	MapFileNotFound.__init__	c5727cd325	todo			
-util/savegameaccessor.py	SavegameAccessor.__init__	b86882a6ae	todo			
-util/savegameaccessor.py	SavegameAccessor._map_file_exists	5cddd4e4e5	todo			
-util/savegameaccessor.py	SavegameAccessor._use_embedded_map	c4282115b4	todo			
-util/savegameaccessor.py	SavegameAccessor.get_map_data	5b6da73e1b	todo			
-util/savegameaccessor.py	SavegameAccessor.close	fd930aca36	todo			
-util/savegameaccessor.py	SavegameAccessor._load_building	92a2454685	todo			
-util/savegameaccessor.py	SavegameAccessor.get_building_row	2ee6b29ad7	todo			
-util/savegameaccessor.py	SavegameAccessor.get_building_location	be30f3af76	todo			
-util/savegameaccessor.py	SavegameAccessor._load_settlement	d22b8ffbe5	todo			
-util/savegameaccessor.py	SavegameAccessor.get_settlement_owner	ca9c66f5d4	todo			
-util/savegameaccessor.py	SavegameAccessor.get_settlement_island	dae8e41ac4	todo			
-util/savegameaccessor.py	SavegameAccessor._load_concrete_object	009e37f3f7	todo			
-util/savegameaccessor.py	SavegameAccessor.get_concrete_object_data	fc9f4696b5	todo			
-util/savegameaccessor.py	SavegameAccessor._load_production	f6fd791086	todo			
-util/savegameaccessor.py	SavegameAccessor.get_production_by_id_and_owner	d52997e1b4	todo			
-util/savegameaccessor.py	SavegameAccessor.get_production_line_id	8fa37a3d0b	todo			
-util/savegameaccessor.py	SavegameAccessor.get_production_lines_by_owner	3728f1bb51	todo			
-util/savegameaccessor.py	SavegameAccessor.get_production_state_history	73a79c12b2	todo			
-util/savegameaccessor.py	SavegameAccessor._load_storage	5b85094ae5	todo			
-util/savegameaccessor.py	SavegameAccessor.get_storage_rowids_by_ownerid	fcde6d5c1b	todo			
-util/savegameaccessor.py	SavegameAccessor._load_wildanimal	648f7d9cda	todo			
-util/savegameaccessor.py	SavegameAccessor.get_wildanimal_row	3ae5eac8a7	todo			
-util/savegameaccessor.py	SavegameAccessor._load_unit	84a7748dbd	todo			
-util/savegameaccessor.py	SavegameAccessor.get_unit_owner	b7951b39c4	todo			
-util/savegameaccessor.py	SavegameAccessor._load_building_collector	81305e79b4	todo			
-util/savegameaccessor.py	SavegameAccessor.get_building_collectors_data	fd7870b97c	todo			
-util/savegameaccessor.py	SavegameAccessor.get_building_collector_job_history	5937c8c8f6	todo			
-util/savegameaccessor.py	SavegameAccessor._load_production_line	4f07de8210	todo			
-util/savegameaccessor.py	SavegameAccessor.get_production_line_row	f741fb4b86	todo			
-util/savegameaccessor.py	SavegameAccessor._load_unit_path	12bcf1ffe3	todo			
-util/savegameaccessor.py	SavegameAccessor.get_unit_path	a3b6b060c2	todo			
-util/savegameaccessor.py	SavegameAccessor._load_storage_global_limit	9f3aec0425	todo			
-util/savegameaccessor.py	SavegameAccessor.get_storage_global_limit	c2ad4ee019	todo			
-util/savegameaccessor.py	SavegameAccessor._load_health	dc47148592	todo			
-util/savegameaccessor.py	SavegameAccessor.get_health	332ab9e0a9	todo			
-util/savegameaccessor.py	SavegameAccessor._load_fish_data	987ab03feb	todo			
-util/savegameaccessor.py	SavegameAccessor.get_last_fish_usage_tick	491e79dda0	todo			
-util/savegameaccessor.py	SavegameAccessor.get_players_num	77223628cc	todo			
-util/savegameaccessor.py	SavegameAccessor.get_hash	37b6067ca4	todo			
-util/savegameupgrader.py	SavegameTooOld.__init__	6ad1fb812a	todo			
-util/savegameupgrader.py	SavegameUpgrader.__init__	06108fbf96	todo			
-util/savegameupgrader.py	SavegameUpgrader._upgrade_to_rev77	9c8d616fd9	todo			
-util/savegameupgrader.py	SavegameUpgrader._upgrade_to_rev78	8346a6ed4a	todo			
-util/savegameupgrader.py	SavegameUpgrader._upgrade_to_rev79	38abe421a1	todo			
-util/savegameupgrader.py	SavegameUpgrader._upgrade_to_rev80	9548c4e5b6	todo			
-util/savegameupgrader.py	SavegameUpgrader._upgrade	fcbfb92fde	todo			
-util/savegameupgrader.py	SavegameUpgrader.can_upgrade	6dc119a9ae	todo			
-util/savegameupgrader.py	SavegameUpgrader.get_path	ee7c2b139b	todo			
-util/savegameupgrader.py	SavegameUpgrader.close	03811e4384	todo			
-util/shapes/__init__.py	Shape.get_coordinates	ce2059d0c5	todo			
-util/shapes/__init__.py	Shape.__iter__	047047646e	todo			
-util/shapes/__init__.py	Shape.tuple_iter	459beadfd2	todo			
-util/shapes/__init__.py	Shape.distance	9fa44d3d58	todo			
-util/shapes/__init__.py	Shape.get_distance_function	10cfa95a3c	todo			
+util/savegameaccessor.py	MapFileNotFound.__init__	c5727cd325	same	savegame.gd:read	2026-12-01	
+util/savegameaccessor.py	SavegameAccessor.__init__	b86882a6ae	same	savegame.gd:read	2026-12-01	
+util/savegameaccessor.py	SavegameAccessor._map_file_exists	5cddd4e4e5	missing		2026-12-01	the map in the save: with the editor (player-made maps)
+util/savegameaccessor.py	SavegameAccessor._use_embedded_map	c4282115b4	missing		2026-12-01	the map in the save: with the editor (player-made maps)
+util/savegameaccessor.py	SavegameAccessor.get_map_data	5b6da73e1b	missing		2026-12-01	the map in the save: with the editor (player-made maps)
+util/savegameaccessor.py	SavegameAccessor.close	fd930aca36	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor._load_building	92a2454685	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor.get_building_row	2ee6b29ad7	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor.get_building_location	be30f3af76	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor._load_settlement	d22b8ffbe5	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor.get_settlement_owner	ca9c66f5d4	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor.get_settlement_island	dae8e41ac4	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor._load_concrete_object	009e37f3f7	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor.get_concrete_object_data	fc9f4696b5	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor._load_production	f6fd791086	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor.get_production_by_id_and_owner	d52997e1b4	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor.get_production_line_id	8fa37a3d0b	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor.get_production_lines_by_owner	3728f1bb51	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor.get_production_state_history	73a79c12b2	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor._load_storage	5b85094ae5	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor.get_storage_rowids_by_ownerid	fcde6d5c1b	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor._load_wildanimal	648f7d9cda	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor.get_wildanimal_row	3ae5eac8a7	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor._load_unit	84a7748dbd	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor.get_unit_owner	b7951b39c4	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor._load_building_collector	81305e79b4	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor.get_building_collectors_data	fd7870b97c	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor.get_building_collector_job_history	5937c8c8f6	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor._load_production_line	4f07de8210	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor.get_production_line_row	f741fb4b86	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor._load_unit_path	12bcf1ffe3	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor.get_unit_path	a3b6b060c2	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor._load_storage_global_limit	9f3aec0425	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor.get_storage_global_limit	c2ad4ee019	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor._load_health	dc47148592	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor.get_health	332ab9e0a9	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor._load_fish_data	987ab03feb	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor.get_last_fish_usage_tick	491e79dda0	unneeded		2026-12-01	JSON, not tables
+util/savegameaccessor.py	SavegameAccessor.get_players_num	77223628cc	missing		2026-12-01	with multiplayer
+util/savegameaccessor.py	SavegameAccessor.get_hash	37b6067ca4	missing		2026-12-01	with multiplayer
+util/savegameupgrader.py	SavegameTooOld.__init__	6ad1fb812a	unneeded		2026-12-01	older saves are not cared for (user)
+util/savegameupgrader.py	SavegameUpgrader.__init__	06108fbf96	unneeded		2026-12-01	older saves are not cared for (user)
+util/savegameupgrader.py	SavegameUpgrader._upgrade_to_rev77	9c8d616fd9	unneeded		2026-12-01	older saves are not cared for (user)
+util/savegameupgrader.py	SavegameUpgrader._upgrade_to_rev78	8346a6ed4a	unneeded		2026-12-01	older saves are not cared for (user)
+util/savegameupgrader.py	SavegameUpgrader._upgrade_to_rev79	38abe421a1	unneeded		2026-12-01	older saves are not cared for (user)
+util/savegameupgrader.py	SavegameUpgrader._upgrade_to_rev80	9548c4e5b6	unneeded		2026-12-01	older saves are not cared for (user)
+util/savegameupgrader.py	SavegameUpgrader._upgrade	fcbfb92fde	unneeded		2026-12-01	older saves are not cared for (user)
+util/savegameupgrader.py	SavegameUpgrader.can_upgrade	6dc119a9ae	unneeded		2026-12-01	older saves are not cared for (user)
+util/savegameupgrader.py	SavegameUpgrader.get_path	ee7c2b139b	unneeded		2026-12-01	older saves are not cared for (user)
+util/savegameupgrader.py	SavegameUpgrader.close	03811e4384	unneeded		2026-12-01	older saves are not cared for (user)
+util/shapes/__init__.py	Shape.get_coordinates	ce2059d0c5	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/__init__.py	Shape.__iter__	047047646e	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/__init__.py	Shape.tuple_iter	459beadfd2	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/__init__.py	Shape.distance	9fa44d3d58	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/__init__.py	Shape.get_distance_function	10cfa95a3c	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
 util/shapes/annulus.py	Annulus.__init__	40c26d4a43	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
 util/shapes/annulus.py	Annulus.contains	6a739cbaf2	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
 util/shapes/annulus.py	Annulus.__str__	90a1b7475a	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
@@ -419,9 +419,9 @@ util/startgameoptions.py	StartGameOptions.create_start_map	b277a95fdb	same	newga
 util/startgameoptions.py	StartGameOptions.create_load_game	06c8f8f5a4	same	menu.gd:_load	2026-12-01	
 util/startgameoptions.py	StartGameOptions.create_game_test	5b5f3de50f	unneeded		2026-12-01	for tests and the command line
 util/startgameoptions.py	StartGameOptions.create_ai_test	cdd0e32357	unneeded		2026-12-01	for tests and the command line
-util/systemlocale.py	(constants)	60083b7973	todo			
-util/systemlocale.py	_windows_locale	c4c137b4e4	todo			
-util/systemlocale.py	get_system_locale	cc3f788549	todo			
+util/systemlocale.py	(constants)	60083b7973	missing		2026-12-01	translations later
+util/systemlocale.py	_windows_locale	c4c137b4e4	missing		2026-12-01	translations later
+util/systemlocale.py	get_system_locale	cc3f788549	missing		2026-12-01	translations later
 util/tile_orientation.py	get_tile_alignment_action	a1d12722cb	same	main.gd:road_action	2026-12-01	
 util/uhdbaccessor.py	UhDbAccessor.__init__	098b3f68a5	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
 util/uhdbaccessor.py	UhDbAccessor.get_res_name	3b21b338e2	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
@@ -465,23 +465,23 @@ util/worldobject.py	WorldObject.load	b56bcee8f5	unneeded		2026-12-01	Python stru
 util/worldobject.py	WorldObject.remove	7e709a4bc6	unneeded		2026-12-01	Python structure (caches, signals, ids)
 util/worldobject.py	WorldObject.__lt__	3b895894c4	unneeded		2026-12-01	Python structure (caches, signals, ids)
 util/worldobject.py	WorldObject.get_objs	a6567818d0	unneeded		2026-12-01	Python structure (caches, signals, ids)
-util/yamlcache.py	construct_yaml_str	b069d1cc40	todo			
-util/yamlcache.py	parse_token	e7d91f4d10	todo			
-util/yamlcache.py	convert_game_data	96bbf01545	todo			
-util/yamlcache.py	YamlCache.(constants)	28b31d7a30	todo			
-util/yamlcache.py	YamlCache.load_yaml_data	9fe888500b	todo			
-util/yamlcache.py	YamlCache.get_file	6bbbd28f31	todo			
-util/yamlcache.py	YamlCache._open_cache	5508e48e51	todo			
-util/yamlcache.py	YamlCache._do_sync	869e20e137	todo			
-util/yamlcachestorage.py	YamlCacheStorage.(constants)	038aae1948	todo			
-util/yamlcachestorage.py	YamlCacheStorage.__init__	ff608eced3	todo			
-util/yamlcachestorage.py	YamlCacheStorage._validate	8864d2f720	todo			
-util/yamlcachestorage.py	YamlCacheStorage._reload	67d5270a89	todo			
-util/yamlcachestorage.py	YamlCacheStorage._clear	679c57715c	todo			
-util/yamlcachestorage.py	YamlCacheStorage.open	61c866e2c5	todo			
-util/yamlcachestorage.py	YamlCacheStorage.sync	957c7150d5	todo			
-util/yamlcachestorage.py	YamlCacheStorage.close	29dc5cf8a8	todo			
-util/yamlcachestorage.py	YamlCacheStorage.__getitem__	9d4945a3f8	todo			
-util/yamlcachestorage.py	YamlCacheStorage.__setitem__	bfbdd1d2aa	todo			
-util/yamlcachestorage.py	YamlCacheStorage.__contains__	35e9c7441c	todo			
-util/yamlcachestorage.py	YamlCacheStorage.__str__	583ea47ec4	todo			
+util/yamlcache.py	construct_yaml_str	b069d1cc40	unneeded		2026-12-01	the exporter reads the fork's data
+util/yamlcache.py	parse_token	e7d91f4d10	unneeded		2026-12-01	the exporter reads the fork's data
+util/yamlcache.py	convert_game_data	96bbf01545	unneeded		2026-12-01	the exporter reads the fork's data
+util/yamlcache.py	YamlCache.(constants)	28b31d7a30	unneeded		2026-12-01	the exporter reads the fork's data
+util/yamlcache.py	YamlCache.load_yaml_data	9fe888500b	unneeded		2026-12-01	the exporter reads the fork's data
+util/yamlcache.py	YamlCache.get_file	6bbbd28f31	unneeded		2026-12-01	the exporter reads the fork's data
+util/yamlcache.py	YamlCache._open_cache	5508e48e51	unneeded		2026-12-01	the exporter reads the fork's data
+util/yamlcache.py	YamlCache._do_sync	869e20e137	unneeded		2026-12-01	the exporter reads the fork's data
+util/yamlcachestorage.py	YamlCacheStorage.(constants)	038aae1948	unneeded		2026-12-01	the exporter reads the fork's data
+util/yamlcachestorage.py	YamlCacheStorage.__init__	ff608eced3	unneeded		2026-12-01	the exporter reads the fork's data
+util/yamlcachestorage.py	YamlCacheStorage._validate	8864d2f720	unneeded		2026-12-01	the exporter reads the fork's data
+util/yamlcachestorage.py	YamlCacheStorage._reload	67d5270a89	unneeded		2026-12-01	the exporter reads the fork's data
+util/yamlcachestorage.py	YamlCacheStorage._clear	679c57715c	unneeded		2026-12-01	the exporter reads the fork's data
+util/yamlcachestorage.py	YamlCacheStorage.open	61c866e2c5	unneeded		2026-12-01	the exporter reads the fork's data
+util/yamlcachestorage.py	YamlCacheStorage.sync	957c7150d5	unneeded		2026-12-01	the exporter reads the fork's data
+util/yamlcachestorage.py	YamlCacheStorage.close	29dc5cf8a8	unneeded		2026-12-01	the exporter reads the fork's data
+util/yamlcachestorage.py	YamlCacheStorage.__getitem__	9d4945a3f8	unneeded		2026-12-01	the exporter reads the fork's data
+util/yamlcachestorage.py	YamlCacheStorage.__setitem__	bfbdd1d2aa	unneeded		2026-12-01	the exporter reads the fork's data
+util/yamlcachestorage.py	YamlCacheStorage.__contains__	35e9c7441c	unneeded		2026-12-01	the exporter reads the fork's data
+util/yamlcachestorage.py	YamlCacheStorage.__str__	583ea47ec4	unneeded		2026-12-01	the exporter reads the fork's data

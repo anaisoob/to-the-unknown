@@ -42,27 +42,27 @@ constants.py	_LanguageNameDict.__getitem__	f6d657ad98	missing		2026-12-01	transl
 constants.py	_LanguageNameDict.get_english	cadf7c05ca	missing		2026-12-01	translations later
 constants.py	_LanguageNameDict.get_by_value	f180663c94	missing		2026-12-01	translations later
 constants.py	HOTKEYS.(constants)	fc2fe1294f	same	hotkeys.gd:key_name	2026-12-01	
-entities.py	_EntitiesLazyDict.__init__	c9d8d5b6ca	todo			
-entities.py	_EntitiesLazyDict.create_on_access	cf753e14a6	todo			
-entities.py	_EntitiesLazyDict.__getitem__	5dda6f823e	todo			
-entities.py	Entities.(constants)	ae5ee46417	todo			
-entities.py	Entities.reset	c9b819125f	todo			
-entities.py	Entities.load	fe10e0b195	todo			
-entities.py	Entities.load_grounds	06a30395e1	todo			
-entities.py	Entities.load_buildings	8e6c172367	todo			
-entities.py	Entities.load_units	dace0e1baa	todo			
-extscheduler.py	_ExtCallbackObject.__init__	61a147e32b	todo			
-extscheduler.py	_ExtCallbackObject.__str__	f567d81c43	todo			
-extscheduler.py	_ExtCallbackObject.__lt__	5c0108f810	todo			
-extscheduler.py	ExtScheduler.(constants)	6c1dfe2842	todo			
-extscheduler.py	ExtScheduler.__init__	1abe2ff8a7	todo			
-extscheduler.py	ExtScheduler.tick	ce11128cca	todo			
-extscheduler.py	ExtScheduler.add_object	32092f4046	todo			
-extscheduler.py	ExtScheduler.add_new_object	aad8830c3a	todo			
-extscheduler.py	ExtScheduler.rem_all_classinst_calls	e3c16258d4	todo			
-extscheduler.py	ExtScheduler.rem_call	728b3e15dc	todo			
-extscheduler.py	ExtScheduler.__del__	6e238159f0	todo			
-globals.py	(constants)	4a0e872646	todo			
+entities.py	_EntitiesLazyDict.__init__	c9d8d5b6ca	unneeded		2026-12-01	gen/world.json
+entities.py	_EntitiesLazyDict.create_on_access	cf753e14a6	unneeded		2026-12-01	gen/world.json
+entities.py	_EntitiesLazyDict.__getitem__	5dda6f823e	unneeded		2026-12-01	gen/world.json
+entities.py	Entities.(constants)	ae5ee46417	unneeded		2026-12-01	gen/world.json
+entities.py	Entities.reset	c9b819125f	unneeded		2026-12-01	gen/world.json
+entities.py	Entities.load	fe10e0b195	unneeded		2026-12-01	gen/world.json
+entities.py	Entities.load_grounds	06a30395e1	unneeded		2026-12-01	gen/world.json
+entities.py	Entities.load_buildings	8e6c172367	unneeded		2026-12-01	gen/world.json
+entities.py	Entities.load_units	dace0e1baa	unneeded		2026-12-01	gen/world.json
+extscheduler.py	_ExtCallbackObject.__init__	61a147e32b	unneeded		2026-12-01	delta in _process
+extscheduler.py	_ExtCallbackObject.__str__	f567d81c43	unneeded		2026-12-01	delta in _process
+extscheduler.py	_ExtCallbackObject.__lt__	5c0108f810	unneeded		2026-12-01	delta in _process
+extscheduler.py	ExtScheduler.(constants)	6c1dfe2842	unneeded		2026-12-01	delta in _process
+extscheduler.py	ExtScheduler.__init__	1abe2ff8a7	unneeded		2026-12-01	delta in _process
+extscheduler.py	ExtScheduler.tick	ce11128cca	unneeded		2026-12-01	delta in _process
+extscheduler.py	ExtScheduler.add_object	32092f4046	unneeded		2026-12-01	delta in _process
+extscheduler.py	ExtScheduler.add_new_object	aad8830c3a	unneeded		2026-12-01	delta in _process
+extscheduler.py	ExtScheduler.rem_all_classinst_calls	e3c16258d4	unneeded		2026-12-01	delta in _process
+extscheduler.py	ExtScheduler.rem_call	728b3e15dc	unneeded		2026-12-01	delta in _process
+extscheduler.py	ExtScheduler.__del__	6e238159f0	unneeded		2026-12-01	delta in _process
+globals.py	(constants)	4a0e872646	unneeded		2026-12-01	Python / FIFE structure
 main.py	(constants)	e51d0791d7	unneeded		2026-12-01	the command line and logs of the fork
 main.py	start	a0273a25fc	same	menu.gd:_ready	2026-12-01	
 main.py	setup_AI_settings	36eee56233	unneeded		2026-12-01	the command line and logs of the fork
@@ -84,79 +84,79 @@ main.py	edit_map	ddd9dfb035	missing		2026-12-01	the map editor
 main.py	edit_game_map	0da9bbb2e9	missing		2026-12-01	the map editor
 main.py	_create_main_db	ac2710262d	unneeded		2026-12-01	the command line and logs of the fork
 main.py	set_debug_log	45be873296	unneeded		2026-12-01	the command line and logs of the fork
-manager.py	SPManager.__init__	b5e9b6a8a5	todo			
-manager.py	SPManager.execute	cb0bd79326	todo			
-manager.py	SPManager.load	19e93eb242	todo			
-manager.py	SPManager.end	cef72dba3a	todo			
-manager.py	MPManager.(constants)	2a74d8ec27	todo			
-manager.py	MPManager.__init__	51c74a51fb	todo			
-manager.py	MPManager.end	cc23336e51	todo			
-manager.py	MPManager.can_tick	ca0c0ad3c4	todo			
-manager.py	MPManager.tick	5ab1bd5746	todo			
-manager.py	MPManager.can_hash_value_check	b41c2e6865	todo			
-manager.py	MPManager.hash_value_check	b6a15fa3ba	todo			
-manager.py	MPManager.hash_value_diff	5c782040d1	todo			
-manager.py	MPManager.calculate_execution_tick	848a009d66	todo			
-manager.py	MPManager.calculate_hash_tick	6d632af689	todo			
-manager.py	MPManager.execute	c7c04347be	todo			
-manager.py	MPManager.get_player_count	f572af945d	todo			
-manager.py	MPManager.get_builds_in_construction	c7cfe5e5e8	todo			
-manager.py	MPManager.load	19e93eb242	todo			
-manager.py	MPPacketmanager.__init__	dfa98d70a3	todo			
-manager.py	MPPacketmanager.is_tick_ready	1c8699009e	todo			
-manager.py	MPPacketmanager.get_packets_for_tick	a040123abb	todo			
-manager.py	MPPacketmanager.get_packets_from_player	65f65e0e15	todo			
-manager.py	MPPacketmanager.add_packet	2d4629b253	todo			
-manager.py	MPCheckupHashManager.is_tick_ready	e2458168f8	todo			
-manager.py	MPCheckupHashManager.are_checkup_hash_values_equal	1b9a32edd2	todo			
-manager.py	MPPacket.__init__	916e274f88	todo			
-manager.py	MPPacket.allow_network	2a6255da86	todo			
-manager.py	MPPacket.__str__	a438950a75	todo			
-manager.py	CommandPacket.__init__	d53da16609	todo			
-manager.py	CheckupHashPacket.__init__	e0f8d25dc8	todo			
-mpsession.py	MPSession.__init__	158dd0e9b5	todo			
-mpsession.py	MPSession._start_game	630552ebdb	todo			
-mpsession.py	MPSession._on_error	d74a049be1	todo			
-mpsession.py	MPSession.speed_set	ab643d5828	todo			
-mpsession.py	MPSession.create_manager	eaf0011a02	todo			
-mpsession.py	MPSession.create_rng	b182fdebb8	todo			
-mpsession.py	MPSession.create_timer	1d9a907888	todo			
-mpsession.py	MPSession.end	fcef13fb6a	todo			
-mpsession.py	MPSession.autosave	e352ca9160	todo			
-mpsession.py	MPSession.quicksave	84f3d326cc	todo			
-mpsession.py	MPSession.quickload	c9539da9e8	todo			
-mpsession.py	MPSession.save	70d7cb24c7	todo			
-savegamemanager.py	_get_horizons_main	26d18d1309	todo			
-savegamemanager.py	parse_max_recommended_players	acb9bff222	todo			
-savegamemanager.py	SavegameManager.(constants)	63f72517c0	todo			
-savegamemanager.py	SavegameManager.init	0b6cff8438	todo			
-savegamemanager.py	SavegameManager.__get_displaynames	1f9761faed	todo			
-savegamemanager.py	SavegameManager.__get_saves_from_dirs	3aad1edb05	todo			
-savegamemanager.py	SavegameManager.create_filename	e26f813043	todo			
-savegamemanager.py	SavegameManager.create_autosave_filename	d0b07e04e6	todo			
-savegamemanager.py	SavegameManager.create_quicksave_filename	ee792a1f8b	todo			
-savegamemanager.py	SavegameManager.create_multiplayer_quicksave_name	82385e71f6	todo			
-savegamemanager.py	SavegameManager.create_multiplayer_autosave_name	a17e57d578	todo			
-savegamemanager.py	SavegameManager.create_multiplayersave_filename	883e0360b7	todo			
-savegamemanager.py	SavegameManager.delete_dispensable_savegames	ed4f14ea38	todo			
-savegamemanager.py	SavegameManager.get_recommended_number_of_players	bcfa77b147	todo			
-savegamemanager.py	SavegameManager.get_max_recommended_players	ab748ff06d	todo			
-savegamemanager.py	SavegameManager.get_metadata	d5f0a536ae	todo			
-savegamemanager.py	SavegameManager._write_screenshot	8c216e5f34	todo			
-savegamemanager.py	SavegameManager.write_metadata	5639fca3f4	todo			
-savegamemanager.py	SavegameManager.get_regular_saves	fd692c6309	todo			
-savegamemanager.py	SavegameManager.get_maps	64b7076cda	todo			
-savegamemanager.py	SavegameManager.get_map	5346955d56	todo			
-savegamemanager.py	SavegameManager.get_multiplayersave_map	069b1723b8	todo			
-savegamemanager.py	SavegameManager.get_saves	0140a5fd0d	todo			
-savegamemanager.py	SavegameManager.get_newest_save	a440af0f3f	todo			
-savegamemanager.py	SavegameManager.get_multiplayersaves	41c654047e	todo			
-savegamemanager.py	SavegameManager.get_quicksaves	f126d519c3	todo			
-savegamemanager.py	SavegameManager.get_scenarios	fc12ca4300	todo			
-savegamemanager.py	SavegameManager.get_available_scenarios	4b62f17974	todo			
-savegamemanager.py	SavegameManager.get_scenario_metadata	ed95086686	todo			
-savegamemanager.py	SavegameManager.get_savegamename_from_filename	357a02d3f6	todo			
-savegamemanager.py	SavegameManager.get_filename_from_map_name	511ffdbdc6	todo			
+manager.py	SPManager.__init__	b5e9b6a8a5	unneeded		2026-12-01	commands are calls in a single player game
+manager.py	SPManager.execute	cb0bd79326	unneeded		2026-12-01	commands are calls in a single player game
+manager.py	SPManager.load	19e93eb242	unneeded		2026-12-01	commands are calls in a single player game
+manager.py	SPManager.end	cef72dba3a	unneeded		2026-12-01	commands are calls in a single player game
+manager.py	MPManager.(constants)	2a74d8ec27	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+manager.py	MPManager.__init__	51c74a51fb	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+manager.py	MPManager.end	cc23336e51	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+manager.py	MPManager.can_tick	ca0c0ad3c4	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+manager.py	MPManager.tick	5ab1bd5746	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+manager.py	MPManager.can_hash_value_check	b41c2e6865	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+manager.py	MPManager.hash_value_check	b6a15fa3ba	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+manager.py	MPManager.hash_value_diff	5c782040d1	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+manager.py	MPManager.calculate_execution_tick	848a009d66	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+manager.py	MPManager.calculate_hash_tick	6d632af689	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+manager.py	MPManager.execute	c7c04347be	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+manager.py	MPManager.get_player_count	f572af945d	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+manager.py	MPManager.get_builds_in_construction	c7cfe5e5e8	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+manager.py	MPManager.load	19e93eb242	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+manager.py	MPPacketmanager.__init__	dfa98d70a3	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+manager.py	MPPacketmanager.is_tick_ready	1c8699009e	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+manager.py	MPPacketmanager.get_packets_for_tick	a040123abb	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+manager.py	MPPacketmanager.get_packets_from_player	65f65e0e15	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+manager.py	MPPacketmanager.add_packet	2d4629b253	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+manager.py	MPCheckupHashManager.is_tick_ready	e2458168f8	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+manager.py	MPCheckupHashManager.are_checkup_hash_values_equal	1b9a32edd2	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+manager.py	MPPacket.__init__	916e274f88	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+manager.py	MPPacket.allow_network	2a6255da86	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+manager.py	MPPacket.__str__	a438950a75	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+manager.py	CommandPacket.__init__	d53da16609	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+manager.py	CheckupHashPacket.__init__	e0f8d25dc8	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+mpsession.py	MPSession.__init__	158dd0e9b5	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+mpsession.py	MPSession._start_game	630552ebdb	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+mpsession.py	MPSession._on_error	d74a049be1	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+mpsession.py	MPSession.speed_set	ab643d5828	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+mpsession.py	MPSession.create_manager	eaf0011a02	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+mpsession.py	MPSession.create_rng	b182fdebb8	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+mpsession.py	MPSession.create_timer	1d9a907888	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+mpsession.py	MPSession.end	fcef13fb6a	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+mpsession.py	MPSession.autosave	e352ca9160	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+mpsession.py	MPSession.quicksave	84f3d326cc	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+mpsession.py	MPSession.quickload	c9539da9e8	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+mpsession.py	MPSession.save	70d7cb24c7	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+savegamemanager.py	_get_horizons_main	26d18d1309	unneeded		2026-12-01	Python / FIFE structure
+savegamemanager.py	parse_max_recommended_players	acb9bff222	same	newgame.gd:max_players	2026-12-01	
+savegamemanager.py	SavegameManager.(constants)	63f72517c0	same	savegame.gd:AUTOSAVE_DIR	2026-12-01	
+savegamemanager.py	SavegameManager.init	0b6cff8438	same	savegame.gd:AUTOSAVE_DIR	2026-12-01	
+savegamemanager.py	SavegameManager.__get_displaynames	1f9761faed	same	savegame.gd:list_saves	2026-12-01	
+savegamemanager.py	SavegameManager.__get_saves_from_dirs	3aad1edb05	same	savegame.gd:list_saves	2026-12-01	
+savegamemanager.py	SavegameManager.create_filename	e26f813043	same	dialogs.gd:save_name	2026-12-01	
+savegamemanager.py	SavegameManager.create_autosave_filename	d0b07e04e6	same	savegame.gd:autosave	2026-12-01	
+savegamemanager.py	SavegameManager.create_quicksave_filename	ee792a1f8b	same	savegame.gd:quicksave	2026-12-01	
+savegamemanager.py	SavegameManager.create_multiplayer_quicksave_name	82385e71f6	missing		2026-12-01	with multiplayer
+savegamemanager.py	SavegameManager.create_multiplayer_autosave_name	a17e57d578	missing		2026-12-01	with multiplayer
+savegamemanager.py	SavegameManager.create_multiplayersave_filename	883e0360b7	missing		2026-12-01	with multiplayer
+savegamemanager.py	SavegameManager.delete_dispensable_savegames	ed4f14ea38	same	savegame.gd:_delete_dispensable	2026-12-01	
+savegamemanager.py	SavegameManager.get_recommended_number_of_players	bcfa77b147	same	newgame.gd:playable_maps	2026-12-01	
+savegamemanager.py	SavegameManager.get_max_recommended_players	ab748ff06d	same	newgame.gd:max_players	2026-12-01	
+savegamemanager.py	SavegameManager.get_metadata	d5f0a536ae	same	savegame.gd:details	2026-12-01	
+savegamemanager.py	SavegameManager._write_screenshot	8c216e5f34	same	savegame.gd:take_screen	2026-12-01	
+savegamemanager.py	SavegameManager.write_metadata	5639fca3f4	same	savegame.gd:save_game	2026-12-01	
+savegamemanager.py	SavegameManager.get_regular_saves	fd692c6309	same	savegame.gd:list_saves	2026-12-01	
+savegamemanager.py	SavegameManager.get_maps	64b7076cda	same	newgame.gd:playable_maps	2026-12-01	
+savegamemanager.py	SavegameManager.get_map	5346955d56	unneeded		2026-12-01	Python / FIFE structure
+savegamemanager.py	SavegameManager.get_multiplayersave_map	069b1723b8	missing		2026-12-01	with multiplayer
+savegamemanager.py	SavegameManager.get_saves	0140a5fd0d	same	savegame.gd:list_saves	2026-12-01	
+savegamemanager.py	SavegameManager.get_newest_save	a440af0f3f	same	savegame.gd:newest_save	2026-12-01	
+savegamemanager.py	SavegameManager.get_multiplayersaves	41c654047e	missing		2026-12-01	with multiplayer
+savegamemanager.py	SavegameManager.get_quicksaves	f126d519c3	same	savegame.gd:list_saves	2026-12-01	
+savegamemanager.py	SavegameManager.get_scenarios	fc12ca4300	missing		2026-12-01	scenarios
+savegamemanager.py	SavegameManager.get_available_scenarios	4b62f17974	missing		2026-12-01	scenarios
+savegamemanager.py	SavegameManager.get_scenario_metadata	ed95086686	missing		2026-12-01	scenarios
+savegamemanager.py	SavegameManager.get_savegamename_from_filename	357a02d3f6	unneeded		2026-12-01	Python / FIFE structure
+savegamemanager.py	SavegameManager.get_filename_from_map_name	511ffdbdc6	unneeded		2026-12-01	Python / FIFE structure
 scheduler.py	_get_horizons_main	26d18d1309	unneeded		2026-12-01	Python / FIFE structure; calls that are no longer wanted see it themselves
 scheduler.py	Scheduler.(constants)	f63987d3ae	unneeded		2026-12-01	Python / FIFE structure; calls that are no longer wanted see it themselves
 scheduler.py	Scheduler.__init__	f7ca9e0023	unneeded		2026-12-01	Python / FIFE structure; calls that are no longer wanted see it themselves
