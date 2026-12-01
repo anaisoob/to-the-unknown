@@ -243,16 +243,16 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | command/uioptions.py | 12 | 12 |  |
 | command/unit.py | 9 | 9 |  |
 
-## component: 139 of 209 reviewed (66 %)
+## component: 166 of 209 reviewed (79 %)
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 104 | 10 | 0 | 25 | 70 |
+| 129 | 12 | 0 | 25 | 43 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
 | component/__init__.py | 10 | 10 |  |
-| component/ambientsoundcomponent.py | 15 | 0 |  |
+| component/ambientsoundcomponent.py | 15 | 15 |  |
 | component/collectingcomponent.py | 12 | 12 |  |
 | component/coloroverlaycomponent.py | 13 | 0 |  |
 | component/commandablecomponent.py | 3 | 3 |  |
@@ -260,7 +260,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | component/depositcomponent.py | 5 | 5 |  |
 | component/fieldbuilder.py | 7 | 7 |  |
 | component/healthcomponent.py | 10 | 10 |  |
-| component/inventoryoverlaycomponent.py | 12 | 0 |  |
+| component/inventoryoverlaycomponent.py | 12 | 12 |  |
 | component/namedcomponent.py | 14 | 14 |  |
 | component/restrictedpickup.py | 3 | 3 |  |
 | component/selectablecomponent.py | 30 | 0 |  |
@@ -270,10 +270,12 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 ### Different on purpose
 
+- `component/ambientsoundcomponent.py` AmbientSoundComponent.load: saved as JSON, not in the SQLite tables
 - `component/collectingcomponent.py` CollectingComponent.save: saved as JSON, not in the SQLite tables
 - `component/collectingcomponent.py` CollectingComponent.load: saved as JSON, not in the SQLite tables
 - `component/healthcomponent.py` HealthComponent.save: saved as JSON, not in the SQLite tables
 - `component/healthcomponent.py` HealthComponent.load: saved as JSON, not in the SQLite tables
+- `component/inventoryoverlaycomponent.py` InventoryOverlayComponent.load: saved as JSON, not in the SQLite tables
 - `component/namedcomponent.py` NamedComponent.save: saved as JSON, not in the SQLite tables
 - `component/namedcomponent.py` NamedComponent.load: saved as JSON, not in the SQLite tables
 - `component/storagecomponent.py` StorageComponent.save: saved as JSON, not in the SQLite tables
@@ -544,15 +546,15 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | util/yamlcache.py | 8 | 0 |  |
 | util/yamlcachestorage.py | 12 | 0 |  |
 
-## world: 927 of 1091 reviewed (84 %)
+## world: 970 of 1091 reviewed (88 %)
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 739 | 99 | 5 | 84 | 164 |
+| 771 | 107 | 5 | 87 | 121 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
-| world/__init__.py | 41 | 0 |  |
+| world/__init__.py | 41 | 30 |  |
 | world/buildability/binarycache.py | 11 | 0 |  |
 | world/buildability/connectedareacache.py | 6 | 0 |  |
 | world/buildability/freeislandcache.py | 4 | 0 |  |
@@ -576,7 +578,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | world/building/war.py | 15 | 15 |  |
 | world/buildingowner.py | 10 | 10 |  |
 | world/combateffects.py | 18 | 18 |  |
-| world/concreteobject.py | 13 | 0 |  |
+| world/concreteobject.py | 13 | 13 |  |
 | world/depthshading.py | 7 | 0 |  |
 | world/diplomacy.py | 14 | 14 |  |
 | world/disaster/__init__.py | 12 | 12 |  |
@@ -632,6 +634,12 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 ### Different on purpose
 
+- `world/__init__.py` World._load_combat: saved as JSON, not in the SQLite tables
+- `world/__init__.py` World._load_diplomacy: saved as JSON, not in the SQLite tables
+- `world/__init__.py` World._load_disasters: saved as JSON, not in the SQLite tables
+- `world/__init__.py` World.load_raw_map: saved as JSON, not in the SQLite tables
+- `world/__init__.py` World._load_players: saved as JSON, not in the SQLite tables
+- `world/__init__.py` World.save: saved as JSON, not in the SQLite tables
 - `world/building/building.py` BasicBuilding.get_payout: all of them once a month, not each building on its own day
 - `world/building/building.py` BasicBuilding.save: saved as JSON, not in the SQLite tables
 - `world/building/building.py` BasicBuilding.load: saved as JSON, not in the SQLite tables
@@ -654,6 +662,8 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `world/building/storages.py` MainSquare._load_provided_resources: saved as JSON, not in the SQLite tables
 - `world/building/war.py` Tower.load: saved as JSON, not in the SQLite tables
 - `world/buildingowner.py` BuildingOwner.save: saved as JSON, not in the SQLite tables
+- `world/concreteobject.py` ConcreteObject.save: saved as JSON, not in the SQLite tables
+- `world/concreteobject.py` ConcreteObject.load: saved as JSON, not in the SQLite tables
 - `world/diplomacy.py` Diplomacy.load: saved as JSON, not in the SQLite tables
 - `world/diplomacy.py` Diplomacy.save: saved as JSON, not in the SQLite tables
 - `world/disaster/__init__.py` Disaster.save: saved as JSON, not in the SQLite tables

@@ -1,44 +1,44 @@
 file	name	hash	state	place	date	note
-world/__init__.py	(constants)	5be31b1268	todo			
-world/__init__.py	World.__init__	47de5819dd	todo			
-world/__init__.py	World.end	252f06273d	todo			
-world/__init__.py	World._init	58652947a4	todo			
-world/__init__.py	World._load_combat	c80fa1c2ef	todo			
-world/__init__.py	World._load_diplomacy	a2eb68444c	todo			
-world/__init__.py	World._load_disasters	0d2632cf78	todo			
-world/__init__.py	World.load_raw_map	786d408e6e	todo			
-world/__init__.py	World._load_players	f16e957ef2	todo			
-world/__init__.py	World._recognize_water_bodies	02bc7fea35	todo			
+world/__init__.py	(constants)	5be31b1268	same	main.gd:_find_sea	2026-12-01	
+world/__init__.py	World.__init__	47de5819dd	same	main.gd:_find_sea	2026-12-01	
+world/__init__.py	World.end	252f06273d	unneeded		2026-12-01	Python / FIFE structure
+world/__init__.py	World._init	58652947a4	same	main.gd:_find_sea	2026-12-01	
+world/__init__.py	World._load_combat	c80fa1c2ef	different	savegame.gd:load_game	2026-12-01	saved as JSON, not in the SQLite tables
+world/__init__.py	World._load_diplomacy	a2eb68444c	different	savegame.gd:load_game	2026-12-01	saved as JSON, not in the SQLite tables
+world/__init__.py	World._load_disasters	0d2632cf78	different	savegame.gd:load_game	2026-12-01	saved as JSON, not in the SQLite tables
+world/__init__.py	World.load_raw_map	786d408e6e	different	savegame.gd:load_game	2026-12-01	saved as JSON, not in the SQLite tables
+world/__init__.py	World._load_players	f16e957ef2	different	savegame.gd:load_game	2026-12-01	saved as JSON, not in the SQLite tables
+world/__init__.py	World._recognize_water_bodies	02bc7fea35	same	main.gd:_find_sea	2026-12-01	
 world/__init__.py	World._init_depth_shading	1c6a2b7bc0	todo			
-world/__init__.py	World._init_water_bodies	32eaea2f4c	todo			
-world/__init__.py	World._init_shallow_water_bodies	0ce23ee2fa	todo			
+world/__init__.py	World._init_water_bodies	32eaea2f4c	same	main.gd:_find_sea	2026-12-01	
+world/__init__.py	World._init_shallow_water_bodies	0ce23ee2fa	same	main.gd:shallow_water_body	2026-12-01	
 world/__init__.py	World.init_fish_indexer	8bb25633bb	todo			
-world/__init__.py	World.init_new_world	f2d170a252	todo			
-world/__init__.py	World._add_nature_objects	0bab31badf	todo			
+world/__init__.py	World.init_new_world	f2d170a252	same	main.gd:_find_sea	2026-12-01	
+world/__init__.py	World._add_nature_objects	0bab31badf	same	main.gd:_find_sea	2026-12-01	
 world/__init__.py	World.set_forced_player	3fe0e2464a	todo			
-world/__init__.py	World.get_random_possible_ground_unit_position	a4666b3c2a	todo			
-world/__init__.py	World.get_random_possible_ship_position	40b218ca94	todo			
-world/__init__.py	World.get_random_possible_coastal_ship_position	d22215f184	todo			
-world/__init__.py	World.get_tiles_in_radius	50d9665f2c	todo			
-world/__init__.py	World.get_points_in_radius	cb6df0711f	todo			
+world/__init__.py	World.get_random_possible_ground_unit_position	a4666b3c2a	unneeded		2026-12-01	no soldiers
+world/__init__.py	World.get_random_possible_ship_position	40b218ca94	same	ships.gd:ship_start	2026-12-01	
+world/__init__.py	World.get_random_possible_coastal_ship_position	d22215f184	same	ships.gd:ship_start	2026-12-01	
+world/__init__.py	World.get_tiles_in_radius	50d9665f2c	same	main.gd:_find_sea	2026-12-01	
+world/__init__.py	World.get_points_in_radius	cb6df0711f	same	main.gd:_find_sea	2026-12-01	
 world/__init__.py	World.setup_player	5fc54f6926	todo			
-world/__init__.py	World.get_tile	4de0182c06	todo			
-world/__init__.py	World.settlements	32e8ee3e83	todo			
-world/__init__.py	World.get_island	90d2e414e8	todo			
-world/__init__.py	World.get_island_tuple	b6165a2efb	todo			
-world/__init__.py	World.get_islands_in_radius	3a73144a49	todo			
-world/__init__.py	World.get_warehouses	fa4072ee6a	todo			
-world/__init__.py	World.get_ships	d687928767	todo			
-world/__init__.py	World.get_ground_units	dc5597e5af	todo			
+world/__init__.py	World.get_tile	4de0182c06	same	main.gd:_find_sea	2026-12-01	
+world/__init__.py	World.settlements	32e8ee3e83	same	main.gd:_find_sea	2026-12-01	
+world/__init__.py	World.get_island	90d2e414e8	same	main.gd:_find_sea	2026-12-01	
+world/__init__.py	World.get_island_tuple	b6165a2efb	same	main.gd:_find_sea	2026-12-01	
+world/__init__.py	World.get_islands_in_radius	3a73144a49	same	sim.gd:islands_near	2026-12-01	
+world/__init__.py	World.get_warehouses	fa4072ee6a	same	sim.gd:warehouses	2026-12-01	
+world/__init__.py	World.get_ships	d687928767	same	combat.gd:health_instances	2026-12-01	
+world/__init__.py	World.get_ground_units	dc5597e5af	unneeded		2026-12-01	no soldiers
 world/__init__.py	World.get_buildings	4e66d1f43f	todo			
 world/__init__.py	World.get_all_buildings	a72bc132a9	todo			
-world/__init__.py	World.get_health_instances	97016391b1	todo			
-world/__init__.py	World.save	12e86d3bc1	todo			
+world/__init__.py	World.get_health_instances	97016391b1	same	combat.gd:health_instances	2026-12-01	
+world/__init__.py	World.save	12e86d3bc1	different	savegame.gd:load_game	2026-12-01	saved as JSON, not in the SQLite tables
 world/__init__.py	World.get_checkup_hash	b1da620c79	todo			
 world/__init__.py	World.toggle_owner_highlight	ff4f688893	todo			
 world/__init__.py	World.toggle_translucency	4d12499425	todo			
 world/__init__.py	World.toggle_health_for_all_health_instances	8a48ef400c	todo			
-world/__init__.py	load_building	d00e52af3b	todo			
+world/__init__.py	load_building	d00e52af3b	same	main.gd:_find_sea	2026-12-01	
 world/__init__.py	load_raw_world	855c639ec0	todo			
 world/buildability/binarycache.py	LazyBinaryBuildabilityCacheElement.__init__	32fb19d64c	todo			
 world/buildability/binarycache.py	LazyBinaryBuildabilityCacheElement._init_size_cache	33fe4d9521	todo			
@@ -318,19 +318,19 @@ world/combateffects.py	CombatEffects._real_time_multiplier	b064cd6cfa	same	comba
 world/combateffects.py	CombatEffects._play_in_real_time	85bfcb9d83	same	combatfx.gd:show	2026-12-01	
 world/combateffects.py	CombatEffects.show	d124b8fd17	same	combatfx.gd:show	2026-12-01	
 world/combateffects.py	CombatEffects._update	533ccd4ac1	same	combatfx.gd:show	2026-12-01	
-world/concreteobject.py	ConcreteObject.(constants)	5a554cb249	todo			
-world/concreteobject.py	ConcreteObject.__init__	4ab8cf8be3	todo			
-world/concreteobject.py	ConcreteObject.__init	6c3771dd89	todo			
-world/concreteobject.py	ConcreteObject.fife_instance	45e1bc108f	todo			
-world/concreteobject.py	ConcreteObject.save	2c81bd7d5c	todo			
-world/concreteobject.py	ConcreteObject.load	f0500cf4d8	todo			
-world/concreteobject.py	ConcreteObject.act	de5edc801f	todo			
-world/concreteobject.py	ConcreteObject.has_action	02eccda62f	todo			
-world/concreteobject.py	ConcreteObject.remove	8186e51075	todo			
-world/concreteobject.py	ConcreteObject.weighted_choice	7051330dfc	todo			
-world/concreteobject.py	ConcreteObject.has_action_set	2344e3313e	todo			
-world/concreteobject.py	ConcreteObject.get_random_action_set	41bd6ec1e9	todo			
-world/concreteobject.py	ConcreteObject.name	a7f280be3d	todo			
+world/concreteobject.py	ConcreteObject.(constants)	5a554cb249	same	main.gd:_add_object	2026-12-01	
+world/concreteobject.py	ConcreteObject.__init__	4ab8cf8be3	same	main.gd:_add_object	2026-12-01	
+world/concreteobject.py	ConcreteObject.__init	6c3771dd89	same	main.gd:_add_object	2026-12-01	
+world/concreteobject.py	ConcreteObject.fife_instance	45e1bc108f	same	main.gd:_add_object	2026-12-01	
+world/concreteobject.py	ConcreteObject.save	2c81bd7d5c	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
+world/concreteobject.py	ConcreteObject.load	f0500cf4d8	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
+world/concreteobject.py	ConcreteObject.act	de5edc801f	same	main.gd:_add_object	2026-12-01	
+world/concreteobject.py	ConcreteObject.has_action	02eccda62f	same	main.gd:_add_object	2026-12-01	
+world/concreteobject.py	ConcreteObject.remove	8186e51075	same	main.gd:_add_object	2026-12-01	
+world/concreteobject.py	ConcreteObject.weighted_choice	7051330dfc	same	sim.gd:weighted	2026-12-01	
+world/concreteobject.py	ConcreteObject.has_action_set	2344e3313e	same	main.gd:_add_object	2026-12-01	
+world/concreteobject.py	ConcreteObject.get_random_action_set	41bd6ec1e9	same	main.gd:_add_object	2026-12-01	
+world/concreteobject.py	ConcreteObject.name	a7f280be3d	same	main.gd:_add_object	2026-12-01	
 world/depthshading.py	(constants)	a68c7a7801	todo			
 world/depthshading.py	enabled	477a7983aa	todo			
 world/depthshading.py	distance_to_land	31a1020641	todo			
