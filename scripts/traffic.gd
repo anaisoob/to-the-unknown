@@ -7,7 +7,11 @@ extends RefCounted
 
 const PATIENCE := 6       # ShipPather.patience, seconds
 const RETRY := 2          # MovingObject._move_tick: blocked, again in 2 seconds
-const DETOUR := 3000      # tiles a fishing boat looks at for a way around
+const WINDOW := 8         # tiles around a ship in which it looks for a way past another
+const BACK_AFTER := 4     # it comes back onto its course so many tiles ahead,
+const BACK_WITHIN := 8    # at most so many
+const NEAR_END := 25      # tiles before the end: look for another place to end
+const GOAL_TILES := 1500  # and so many tiles for it
 
 var sim:
 	get:
@@ -67,7 +71,8 @@ func _taken(me: Dictionary) -> Dictionary:
 func _is_crowded(p: Vector2i, me: Dictionary) -> bool:
 	for dx in [-1, 0, 1]:
 		for dy in [-1, 0, 1]:
-			if on(p + Vector2i(dx, dy), me) != null:
+			var q := p + Vector2i(dx, dy)
+			if _map.has(q) and on(q, me) != null:
 				return true
 	return false
 
@@ -150,47 +155,57 @@ func way_on(u: Dictionary, path: Array, i: int) -> Array:
 	if not _obstacle(u, path, i):
 		return path
 	var a: Vector2i = path[i]
-	var b: Vector2i = path[-1]
-	var around := []
-	if is_boat(u):
-		around = _boat_around(u, path, i)
-	else:
-		u.keeps_clear = true
-		around = _around(u, a, b, true)
-		if around.is_empty():
-			u.keeps_clear = false
-			around = _around(u, a, b, false)
-	if around.size() > 1:
-		u.erase("blocked_since")
-		return around
-	if u.get("goal") != null and on(b, u) != null:  # another place that is as good
-		around = sim.sea_path_to(a, u.goal)
-		if around.size() == 1 or (around.size() > 1 and on(around[-1], u) == null and on(around[1], u) == null):
-			u.target = around[-1]
+	var last := path.size() - 1
+	var b: Vector2i = path[last]
+	if u.get("goal") != null and last - i <= NEAR_END and on(b, u) != null:  # another place that is as good
+		var other: Array = sim.sea_path_to(a, u.goal, GOAL_TILES)
+		if other.size() == 1 or (other.size() > 1 and on(other[-1], u) == null and on(other[1], u) == null):
+			u.target = other[-1]
 			u.erase("blocked_since")
-			return around
+			return other
+	# around what is in the way and back onto the course (a search over the whole sea that
+	# finds no way took up to 100 ms)
+	for gap in ([false] if is_boat(u) else [true, false]):
+		var to := -1
+		for k in range(mini(i + BACK_AFTER, last), mini(i + BACK_WITHIN, last) + 1):
+			if on(path[k], u) == null and not (gap and k < last and _is_crowded(path[k], u)):
+				to = k
+				break
+		if to < 0:
+			continue
+		var around := _local(u, path, i, to, gap)
+		if around.size() > 1:
+			u.keeps_clear = gap
+			u.erase("blocked_since")
+			return around + path.slice(to + 1)
 	if on(path[i + 1], u) == null:
 		return path  # only too near: better than waiting
 	return []
 
 
-## The same for a fishing boat, which may also sail over the shallows; its way ends in the
-## house or at the fish.
-func _boat_around(u: Dictionary, path: Array, i: int) -> Array:
+## A way from path[i] to path[to] near path[i], clear of the other ships (gap: one tile).
+func _local(u: Dictionary, path: Array, i: int, to: int, gap: bool) -> Array:
 	var a: Vector2i = path[i]
-	var b: Vector2i = path[-1]
-	if on(b, u) != null:
-		return []
-	var own := {}  # the tiles of its way are open to it also where they are a building's
-	for k in range(i, path.size()):
-		own[path[k]] = true
+	var b: Vector2i = path[to]
+	var boat := is_boat(u)
+	var own := {}  # a boat's way leads into its house and to the fish: also open
+	if boat:
+		for k in range(i, path.size()):
+			own[path[k]] = true
 	var known := {}
+	var open := {}
+	var is_open := func(n: Vector2i) -> bool:
+		var k = open.get(n)
+		if k == null:
+			k = (own.has(n) or sim._passable(n, "water", known)) if boat else sim.sea.call(n)
+			open[n] = k
+		return k
+	var near_a := gap and _is_crowded(a, u)
 	var cost := {a: 0}
 	var prev := {a: null}
 	var heap := []
 	sim._heap_push(heap, [0, a, 0])
-	var seen := 0
-	while not heap.is_empty() and seen < DETOUR:
+	while not heap.is_empty():
 		var item: Array = sim._heap_pop(heap)
 		var c: Vector2i = item[1]
 		if item[2] > cost[c]:
@@ -203,19 +218,22 @@ func _boat_around(u: Dictionary, path: Array, i: int) -> Array:
 				p = prev[p]
 			out.reverse()
 			return out
-		seen += 1
 		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
 				Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]:
 			var n: Vector2i = c + d
-			if not (own.has(n) or sim._passable(n, "water", known)) or on(n, u) != null:
+			if absi(n.x - a.x) > WINDOW or absi(n.y - a.y) > WINDOW or not is_open.call(n):
 				continue
-			if d.x != 0 and d.y != 0:  # no squeezing past corners
-				var sa: Vector2i = c + Vector2i(d.x, 0)
-				var sb: Vector2i = c + Vector2i(0, d.y)
-				if not (own.has(sa) or sim._passable(sa, "water", known)) or not (own.has(sb) or sim._passable(sb, "water", known)):
+			if n != b:
+				var beside: bool = absi(n.x - a.x) <= 1 and absi(n.y - a.y) <= 1
+				if on(n, u) != null or (gap and not (near_a and beside) and _is_crowded(n, u)):
 					continue
+			if d.x != 0 and d.y != 0:
+				var open_x: bool = is_open.call(c + Vector2i(d.x, 0))
+				var open_y: bool = is_open.call(c + Vector2i(0, d.y))
+				if not (open_x and open_y) and (gap or boat or not (open_x or open_y)):
+					continue  # no squeezing past corners, but in a tight place
 			var step: int = sim.DIAGONAL_TICKS if d.x != 0 and d.y != 0 else sim.STRAIGHT_TICKS
-			if sim.beach_edge.call(n):
+			if boat and sim.beach_edge.call(n):
 				step *= sim.BEACH_EDGE_COST
 			var nc: int = item[2] + step
 			if not cost.has(n) or cost[n] > nc:
