@@ -122,14 +122,26 @@ static func add_left(row: HBoxContainer, b: Control) -> void:
 static func ok_button(row: HBoxContainer, tip: String, action: Callable) -> TextureButton:
 	var b := MenuTheme.action_button("ok", tip)
 	b.pressed.connect(action)
+	_keys(b, [KEY_ENTER, KEY_KP_ENTER])  # WindowManager.on_return
 	row.add_child(b)
 	return b
+
+
+static func _keys(b: BaseButton, codes: Array) -> void:
+	var s := Shortcut.new()
+	s.events = codes.map(func(code):
+		var e := InputEventKey.new()
+		e.keycode = code
+		return e)
+	b.shortcut = s
+	b.shortcut_in_tooltip = false
 
 
 static func cancel_button(row: HBoxContainer, tip: String, action: Callable) -> TextureButton:
 	var b := MenuTheme.action_button("close", tip)
 	b.set_meta("cancel", true)  # GuiCancelAction: another sound
 	b.pressed.connect(action)
+	_keys(b, [KEY_ESCAPE])  # WindowManager.on_escape
 	row.add_child(b)
 	return b
 
@@ -151,9 +163,11 @@ static func confirm(parent: Node, title: String, text: String, on_yes: Callable,
 	var row := _buttons(box)
 	if show_cancel:
 		cancel_button(row, "Cancel", func(): m[0].queue_free())
-	ok_button(row, "OK", func():
+	var ok := ok_button(row, "OK", func():
 		m[0].queue_free()
 		on_yes.call())
+	if not show_cancel:
+		_keys(ok, [KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE])
 
 
 ## open_popup: a message with ✓ only.

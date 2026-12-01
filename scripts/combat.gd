@@ -201,7 +201,9 @@ func unequip(ship: Dictionary) -> bool:
 
 func add_pirate(cell: Vector2i, id := -1, name := "") -> Dictionary:
 	if name == "":  # PirateShipNameComponent
-		var names: Array = sim.world.pirate_ship_names
+		var names: Array = sim.world.pirate_ship_names.filter(func(n): return not n in sim.names_used)
+		if names.is_empty():
+			names = sim.world.pirate_ship_names
 		name = names[rng.randi_range(0, names.size() - 1)] if not names.is_empty() else "Pirate"
 	var ship: Dictionary = sim.add_ship(cell, {}, id, sim.world.ship_units.PIRATE_SHIP, "PIRATE_SHIP", name)
 	ship.look = rng.randi_range(0, sim.world.ship_units.PIRATE_SHIP.looks.size())

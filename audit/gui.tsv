@@ -40,78 +40,78 @@ gui/i18n.py	(constants)	bc1a47c84d	todo
 gui/i18n.py	translate_widget	95f65d51ba	todo			
 gui/i18n.py	replace_attribute	1b9b0b8cec	todo			
 gui/i18n.py	update_translations	518eb66659	todo			
-gui/ingamegui.py	IngameGui.(constants)	894d8271fd	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: class structure
+gui/ingamegui.py	IngameGui.(constants)	894d8271fd	unneeded		2026-12-01	class structure
 gui/ingamegui.py	IngameGui.__init__	ac18c6ffb9	unneeded		2026-12-01	pychan / FIFE structure
 gui/ingamegui.py	IngameGui.end	f8579b595f	unneeded		2026-12-01	pychan / FIFE structure
-gui/ingamegui.py	IngameGui.show_select_savegame	39c4bbd5db	same	dialogs.gd:load_game	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/ingamegui.py	IngameGui.toggle_pause	5286911689	same	pausemenu.gd:open	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/ingamegui.py	IngameGui.toggle_help	c50e7c87e0	same	main.gd:toggle_help	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/ingamegui.py	IngameGui.rotate	765d9c3510	same	main.gd:_rotate	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/ingamegui.py	IngameGui.minimap_to_front	bd1d972d10	same	hud.gd:build	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/ingamegui.py	IngameGui.show_diplomacy_menu	345bdc5508	same	diplomacy.gd:toggle	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/ingamegui.py	IngameGui.show_multi_select_tab	d32807846c	same	ui.gd:select_many	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/ingamegui.py	IngameGui.show_build_menu	aac6ab8719	same	buildmenu.gd:toggle	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/ingamegui.py	IngameGui.show_build_related_menu	0a08276a62	same	ui.gd:show_build_related	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/ingamegui.py	IngameGui.deselect_all	3a663a9d9e	same	ui.gd:select	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/ingamegui.py	IngameGui.start_building	2e23dd654a	same	main.gd:start_building	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/ingamegui.py	IngameGui._build	8437fb812d	same	buildmenu.gd:_choose	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/ingamegui.py	IngameGui.toggle_road_tool	484d82bb6c	same	main.gd:_toggle	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/ingamegui.py	IngameGui.get_cur_menu	efbf59ebf5	same	buildmenu.gd:is_open	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/ingamegui.py	IngameGui.show_menu	31b358d172	same	hud.gd:show_panel	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/ingamegui.py	IngameGui.hide_menu	5a28cce75b	same	hud.gd:hide_panel	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/ingamegui.py	IngameGui.save	fe17b794c8	same	savegame.gd:save_game	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/ingamegui.py	IngameGui.show_select_savegame	39c4bbd5db	same	dialogs.gd:load_game	2026-12-01	
+gui/ingamegui.py	IngameGui.toggle_pause	5286911689	same	pausemenu.gd:open	2026-12-01	
+gui/ingamegui.py	IngameGui.toggle_help	c50e7c87e0	same	main.gd:toggle_help	2026-12-01	
+gui/ingamegui.py	IngameGui.rotate	765d9c3510	same	main.gd:_rotate	2026-12-01	
+gui/ingamegui.py	IngameGui.minimap_to_front	bd1d972d10	same	hud.gd:build	2026-12-01	
+gui/ingamegui.py	IngameGui.show_diplomacy_menu	345bdc5508	same	diplomacy.gd:toggle	2026-12-01	
+gui/ingamegui.py	IngameGui.show_multi_select_tab	d32807846c	same	ui.gd:select_many	2026-12-01	
+gui/ingamegui.py	IngameGui.show_build_menu	aac6ab8719	same	buildmenu.gd:toggle	2026-12-01	
+gui/ingamegui.py	IngameGui.show_build_related_menu	0a08276a62	same	ui.gd:show_build_related	2026-12-01	
+gui/ingamegui.py	IngameGui.deselect_all	3a663a9d9e	same	ui.gd:select	2026-12-01	
+gui/ingamegui.py	IngameGui.start_building	2e23dd654a	same	main.gd:start_building	2026-12-01	
+gui/ingamegui.py	IngameGui._build	8437fb812d	same	buildmenu.gd:_choose	2026-12-01	
+gui/ingamegui.py	IngameGui.toggle_road_tool	484d82bb6c	same	main.gd:_toggle	2026-12-01	
+gui/ingamegui.py	IngameGui.get_cur_menu	efbf59ebf5	same	buildmenu.gd:is_open	2026-12-01	
+gui/ingamegui.py	IngameGui.show_menu	31b358d172	same	hud.gd:show_panel	2026-12-01	
+gui/ingamegui.py	IngameGui.hide_menu	5a28cce75b	same	hud.gd:hide_panel	2026-12-01	
+gui/ingamegui.py	IngameGui.save	fe17b794c8	same	savegame.gd:save_game	2026-12-01	
 gui/ingamegui.py	IngameGui.save_selection	7ece55ed7e	same	selection.gd:group_key	2026-12-01	added 2026-12-01; the selection itself is not saved, the groups are
-gui/ingamegui.py	IngameGui.load	ff82827a54	same	savegame.gd:load_game	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/ingamegui.py	IngameGui.load	ff82827a54	different	savegame.gd:load_game	2026-12-01	the message icons shown are not saved, the history is
 gui/ingamegui.py	IngameGui.load_selection	cae2cc2873	same	selection.gd:group_key	2026-12-01	added 2026-12-01; the selection itself is not saved, the groups are
-gui/ingamegui.py	IngameGui.show_change_name_dialog	e2385af8bb	same	main.gd:rename	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/ingamegui.py	IngameGui.on_escape	34cd65b350	same	main.gd:_unhandled_input	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/ingamegui.py	IngameGui.on_return	a3200d898e	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: checked with gui/windows.py
-gui/ingamegui.py	IngameGui._on_speed_changed	9c2d48f815	same	main.gd:set_speed	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/ingamegui.py	IngameGui.show_change_name_dialog	e2385af8bb	same	main.gd:rename	2026-12-01	
+gui/ingamegui.py	IngameGui.on_escape	34cd65b350	same	main.gd:_unhandled_input	2026-12-01	
+gui/ingamegui.py	IngameGui.on_return	a3200d898e	same	dialogs.gd:_keys	2026-12-01	added 2026-12-01
+gui/ingamegui.py	IngameGui._on_speed_changed	9c2d48f815	same	main.gd:set_speed	2026-12-01	
 gui/ingamegui.py	IngameGui._display_speed	7d6c342a65	same	hud.gd:update_ends	2026-12-01	added 2026-12-01
-gui/ingamegui.py	IngameGui.on_key_press	9deac94305	same	main.gd:_unhandled_input	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/ingamegui.py	IngameGui.on_key_press	9deac94305	same	main.gd:_unhandled_input	2026-12-01	
 gui/ingamegui.py	IngameGui.handle_selection_group	26b30f9549	same	selection.gd:group_key	2026-12-01	added 2026-12-01; the selection itself is not saved, the groups are
-gui/ingamegui.py	IngameGui.toggle_cursor	37bd5d7ed5	same	main.gd:_toggle	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/ingamegui.py	IngameGui.set_cursor	2066af3775	same	main.gd:stop_building	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/ingamegui.py	IngameGui.toggle_destroy_tool	011c46535f	same	main.gd:_toggle	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/ingamegui.py	IngameGui.toggle_cursor	37bd5d7ed5	same	main.gd:_toggle	2026-12-01	
+gui/ingamegui.py	IngameGui.set_cursor	2066af3775	same	main.gd:stop_building	2026-12-01	
+gui/ingamegui.py	IngameGui.toggle_destroy_tool	011c46535f	same	main.gd:_toggle	2026-12-01	
 gui/ingamegui.py	IngameGui._update_zoom	e42610658c	same	hud.gd:update_ends	2026-12-01	added 2026-12-01
-gui/ingamegui.py	IngameGui._on_new_disaster	96b5e0fc36	same	disasters.gd:infect	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/ingamegui.py	IngameGui._on_new_disaster	96b5e0fc36	same	disasters.gd:infect	2026-12-01	
 gui/ingamegui.py	IngameGui._on_new_settlement	3b98beb9c7	same	main.gd:_tell_settlement	2026-12-01	added 2026-12-01 for other players
-gui/ingamegui.py	IngameGui._on_player_level_upgrade	321f0ad6d4	same	sim.gd:_level_up	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/ingamegui.py	IngameGui._on_mine_empty	4f1a018a11	same	sim.gd:_check_production	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/ingamegui.py	IngameGui._on_gui_click_action	a8002ed2bd	same	audio.gd:_on_node_added	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/ingamegui.py	IngameGui._on_gui_cancel_action	7bc34690f8	same	audio.gd:_on_node_added	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/ingamegui.py	IngameGui._on_gui_hover_action	71be7a2af8	same	audio.gd:_on_node_added	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/ingamegui.py	IngameGui._replace_hotkeys_in_widgets	95595cfba2	same	hud.gd:_tip	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/ingamegui.py	IngameGui._on_language_changed	8d2007b473	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: one language so far
+gui/ingamegui.py	IngameGui._on_player_level_upgrade	321f0ad6d4	same	sim.gd:_level_up	2026-12-01	
+gui/ingamegui.py	IngameGui._on_mine_empty	4f1a018a11	same	sim.gd:_check_production	2026-12-01	
+gui/ingamegui.py	IngameGui._on_gui_click_action	a8002ed2bd	same	audio.gd:_on_node_added	2026-12-01	
+gui/ingamegui.py	IngameGui._on_gui_cancel_action	7bc34690f8	same	audio.gd:_on_node_added	2026-12-01	
+gui/ingamegui.py	IngameGui._on_gui_hover_action	71be7a2af8	same	audio.gd:_on_node_added	2026-12-01	
+gui/ingamegui.py	IngameGui._replace_hotkeys_in_widgets	95595cfba2	same	hud.gd:_tip	2026-12-01	
+gui/ingamegui.py	IngameGui._on_language_changed	8d2007b473	unneeded		2026-12-01	one language so far
 gui/keylisteners/ingamekeylistener.py	IngameKeyListener.__init__	3fad7b5919	unneeded		2026-12-01	pychan / FIFE structure
 gui/keylisteners/ingamekeylistener.py	IngameKeyListener.end	198c5fed83	unneeded		2026-12-01	pychan / FIFE structure
-gui/keylisteners/ingamekeylistener.py	IngameKeyListener.updateAutoscroll	7ac75f9f1b	same	main.gd:_process	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/keylisteners/ingamekeylistener.py	IngameKeyListener.keyPressed	cd842644b8	same	main.gd:_unhandled_input	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/keylisteners/ingamekeylistener.py	IngameKeyListener.keyReleased	c894dd2a43	same	main.gd:_process	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/keylisteners/keyconfig.py	(constants)	2cb93dbc45	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: FIFE key names
-gui/keylisteners/keyconfig.py	KeyConfig.(constants)	c537691227	same	hotkeys.gd:ACTIONS	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/keylisteners/ingamekeylistener.py	IngameKeyListener.updateAutoscroll	7ac75f9f1b	same	main.gd:_process	2026-12-01	
+gui/keylisteners/ingamekeylistener.py	IngameKeyListener.keyPressed	cd842644b8	same	main.gd:_unhandled_input	2026-12-01	
+gui/keylisteners/ingamekeylistener.py	IngameKeyListener.keyReleased	c894dd2a43	same	main.gd:_process	2026-12-01	
+gui/keylisteners/keyconfig.py	(constants)	2cb93dbc45	unneeded		2026-12-01	FIFE key names
+gui/keylisteners/keyconfig.py	KeyConfig.(constants)	c537691227	same	hotkeys.gd:ACTIONS	2026-12-01	
 gui/keylisteners/keyconfig.py	KeyConfig.__init__	fd8389864b	unneeded		2026-12-01	pychan / FIFE structure
-gui/keylisteners/keyconfig.py	KeyConfig.loadKeyConfiguration	e1b244071d	same	hotkeys.gd:bindings	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/keylisteners/keyconfig.py	KeyConfig.translate	d1fbf4cf40	same	hotkeys.gd:action_of	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/keylisteners/keyconfig.py	KeyConfig.get_key_by_name	148d0ad65a	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: FIFE key names
-gui/keylisteners/keyconfig.py	KeyConfig.get_keys_by_name	5a064d2612	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: FIFE key names
-gui/keylisteners/keyconfig.py	KeyConfig.get_keys_by_value	1ae10f3a64	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: FIFE key names
-gui/keylisteners/keyconfig.py	KeyConfig.get_keyval_to_actionid_map	bfbfbe6fd0	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: FIFE key names
-gui/keylisteners/keyconfig.py	KeyConfig.get_current_keys	e93bcd7fc6	same	hotkeys.gd:bindings	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/keylisteners/keyconfig.py	KeyConfig.get_default_keys	30cfca813a	same	hotkeys.gd:defaults	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/keylisteners/keyconfig.py	KeyConfig.get_actions_by_name	6bcb8562f2	same	hotkeys.gd:ACTIONS	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/keylisteners/keyconfig.py	KeyConfig.get_bindable_actions_by_name	80ebfc800c	same	hotkeys.gd:ACTIONS	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/keylisteners/mainlistener.py	_get_horizons_main	26d18d1309	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: imports
+gui/keylisteners/keyconfig.py	KeyConfig.loadKeyConfiguration	e1b244071d	same	hotkeys.gd:bindings	2026-12-01	
+gui/keylisteners/keyconfig.py	KeyConfig.translate	d1fbf4cf40	same	hotkeys.gd:action_of	2026-12-01	
+gui/keylisteners/keyconfig.py	KeyConfig.get_key_by_name	148d0ad65a	unneeded		2026-12-01	FIFE key names
+gui/keylisteners/keyconfig.py	KeyConfig.get_keys_by_name	5a064d2612	unneeded		2026-12-01	FIFE key names
+gui/keylisteners/keyconfig.py	KeyConfig.get_keys_by_value	1ae10f3a64	unneeded		2026-12-01	FIFE key names
+gui/keylisteners/keyconfig.py	KeyConfig.get_keyval_to_actionid_map	bfbfbe6fd0	unneeded		2026-12-01	FIFE key names
+gui/keylisteners/keyconfig.py	KeyConfig.get_current_keys	e93bcd7fc6	same	hotkeys.gd:bindings	2026-12-01	
+gui/keylisteners/keyconfig.py	KeyConfig.get_default_keys	30cfca813a	same	hotkeys.gd:defaults	2026-12-01	
+gui/keylisteners/keyconfig.py	KeyConfig.get_actions_by_name	6bcb8562f2	same	hotkeys.gd:ACTIONS	2026-12-01	
+gui/keylisteners/keyconfig.py	KeyConfig.get_bindable_actions_by_name	80ebfc800c	same	hotkeys.gd:ACTIONS	2026-12-01	
+gui/keylisteners/mainlistener.py	_get_horizons_main	26d18d1309	unneeded		2026-12-01	imports
 gui/keylisteners/mainlistener.py	MainListener.__init__	c62c75ae74	unneeded		2026-12-01	pychan / FIFE structure
 gui/keylisteners/mainlistener.py	MainListener.end	ee6632ebe7	unneeded		2026-12-01	pychan / FIFE structure
-gui/keylisteners/mainlistener.py	MainListener.keyPressed	a5acff2127	same	main.gd:_unhandled_input	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/keylisteners/mainlistener.py	MainListener.keyPressed	a5acff2127	same	main.gd:_unhandled_input	2026-12-01	
 gui/keylisteners/mainlistener.py	MainListener._finish_screenshot	1a535e2f73	same	main.gd:_screenshot	2026-12-01	added 2026-12-01
-gui/keylisteners/mainlistener.py	MainListener.keyReleased	bf47e83aa7	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: empty
-gui/keylisteners/mainlistener.py	MainListener._show_music_message	1992788071	same	ui.gd:add_custom	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/keylisteners/mainlistener.py	MainListener._next_music_track	9edb30f870	same	main.gd:_unhandled_input	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/keylisteners/mainlistener.py	MainListener._mute_music_track	06df5cf39d	same	main.gd:_unhandled_input	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/keylisteners/mainlistener.py	MainListener._may_quit	6c5258d74b	same	main.gd:_ask_quit	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/keylisteners/mainlistener.py	MainListener.onCommand	b7c50e181d	same	main.gd:_notification	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/keylisteners/mainlistener.py	MainListener.keyReleased	bf47e83aa7	unneeded		2026-12-01	empty
+gui/keylisteners/mainlistener.py	MainListener._show_music_message	1992788071	same	ui.gd:add_custom	2026-12-01	
+gui/keylisteners/mainlistener.py	MainListener._next_music_track	9edb30f870	same	main.gd:_unhandled_input	2026-12-01	
+gui/keylisteners/mainlistener.py	MainListener._mute_music_track	06df5cf39d	same	main.gd:_unhandled_input	2026-12-01	
+gui/keylisteners/mainlistener.py	MainListener._may_quit	6c5258d74b	same	main.gd:_ask_quit	2026-12-01	
+gui/keylisteners/mainlistener.py	MainListener.onCommand	b7c50e181d	same	main.gd:_notification	2026-12-01	
 gui/modules/aidataselection.py	AIDataSelection.__init__	8d125ffe08	todo			
 gui/modules/aidataselection.py	AIDataSelection.get_ai_players	0a5a23e103	todo			
 gui/modules/aidataselection.py	AIDataSelection.set_ai_players	bc26d54d27	todo			
@@ -353,102 +353,102 @@ gui/modules/singleplayermenu.py	ScenarioMapWidget.find_map_filename	c4a0d9341d	t
 gui/modules/singleplayermenu.py	ScenarioMapWidget.get_available_languages	8f077e7dd9	todo			
 gui/modules/singleplayermenu.py	ScenarioMapWidget._get_selected_map	a6b9f8e4bc	todo			
 gui/modules/singleplayermenu.py	generate_random_minimap	f6ae1af5ef	todo			
-gui/mousetools/attackingtool.py	(constants)	b46e341dfc	same	main.gd:_unhandled_input	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/attackingtool.py	AttackingTool.(constants)	8715f7f78d	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: class switch
+gui/mousetools/attackingtool.py	(constants)	b46e341dfc	same	main.gd:_unhandled_input	2026-12-01	
+gui/mousetools/attackingtool.py	AttackingTool.(constants)	8715f7f78d	unneeded		2026-12-01	class switch
 gui/mousetools/attackingtool.py	AttackingTool.__init__	7c5f8f8ea7	unneeded		2026-12-01	pychan / FIFE structure
 gui/mousetools/attackingtool.py	AttackingTool.remove	310b74ea29	unneeded		2026-12-01	pychan / FIFE structure
-gui/mousetools/attackingtool.py	AttackingTool.mousePressed	b1f0658ecc	same	selection.gd:attack	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/attackingtool.py	AttackingTool.mouseMoved	3a218a23b9	same	main.gd:_update_cursor	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/attackingtool.py	AttackingTool._get_attackable_instance	8fec57d7df	same	main.gd:attackable_under_mouse	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/buildingtool.py	BuildingTool.(constants)	d2c3ab0ad5	same	buildhints.gd:BUILDABLE_COLOR	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/mousetools/attackingtool.py	AttackingTool.mousePressed	b1f0658ecc	same	selection.gd:attack	2026-12-01	
+gui/mousetools/attackingtool.py	AttackingTool.mouseMoved	3a218a23b9	same	main.gd:_update_cursor	2026-12-01	
+gui/mousetools/attackingtool.py	AttackingTool._get_attackable_instance	8fec57d7df	same	main.gd:attackable_under_mouse	2026-12-01	fixed 2026-12-01: only the first of several selected ships counted
+gui/mousetools/buildingtool.py	BuildingTool.(constants)	d2c3ab0ad5	same	buildhints.gd:BUILDABLE_COLOR	2026-12-01	
 gui/mousetools/buildingtool.py	BuildingTool.__init__	4d66a92556	unneeded		2026-12-01	pychan / FIFE structure
-gui/mousetools/buildingtool.py	BuildingTool.__init_selectable_component	7a4cab6380	same	buildhints.gd:range_cells	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/mousetools/buildingtool.py	BuildingTool.__init_selectable_component	7a4cab6380	same	buildhints.gd:range_cells	2026-12-01	
 gui/mousetools/buildingtool.py	BuildingTool.highlight_buildable	fdae2240d6	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
 gui/mousetools/buildingtool.py	BuildingTool._color_buildable_tile	bbdd0fd9e2	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
 gui/mousetools/buildingtool.py	BuildingTool.remove	472071bc42	unneeded		2026-12-01	pychan / FIFE structure
-gui/mousetools/buildingtool.py	BuildingTool._on_worldobject_deleted	404b909bb6	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: sprites are asked with is_instance_valid
+gui/mousetools/buildingtool.py	BuildingTool._on_worldobject_deleted	404b909bb6	unneeded		2026-12-01	sprites are asked with is_instance_valid
 gui/mousetools/buildingtool.py	BuildingTool.load_gui	5d1c91b1e7	same	placepanel.gd:open	2026-12-01	added 2026-12-01
 gui/mousetools/buildingtool.py	BuildingTool.draw_gui	3858b66d91	same	placepanel.gd:open	2026-12-01	added 2026-12-01
-gui/mousetools/buildingtool.py	BuildingTool.preview_build	a2e3b67652	same	main.gd:_move_preview	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/mousetools/buildingtool.py	BuildingTool.preview_build	a2e3b67652	same	main.gd:_move_preview	2026-12-01	
 gui/mousetools/buildingtool.py	BuildingTool._color_preview_building	8954bbf82e	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
-gui/mousetools/buildingtool.py	BuildingTool._draw_preview_building_range	dd0a1681f9	same	buildhints.gd:update	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/mousetools/buildingtool.py	BuildingTool._draw_preview_building_range	dd0a1681f9	same	buildhints.gd:update	2026-12-01	
 gui/mousetools/buildingtool.py	BuildingTool._highlight_related_buildings_in_range	5b1fa70f26	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
 gui/mousetools/buildingtool.py	BuildingTool._make_surrounding_transparent	86310ca7fa	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
 gui/mousetools/buildingtool.py	BuildingTool._highlight_inversely_related_buildings	728102de8a	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
 gui/mousetools/buildingtool.py	BuildingTool._restore_highlighted_buildings	bf1ebed1b3	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
-gui/mousetools/buildingtool.py	BuildingTool.on_escape	7cbda431df	same	main.gd:_cancel_tool	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/buildingtool.py	BuildingTool.mouseMoved	ec190c5c8d	same	main.gd:_update_ghost	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/buildingtool.py	BuildingTool.mousePressed	75fbc3230d	same	main.gd:_unhandled_input	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/buildingtool.py	BuildingTool.mouseDragged	e315b4b2e4	same	main.gd:_show_drag	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/buildingtool.py	BuildingTool.mouseReleased	fc5050ec1b	same	main.gd:_finish_drag	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/buildingtool.py	BuildingTool.do_build	49b573584c	same	main.gd:_build_paid	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/buildingtool.py	BuildingTool._check_update_preview	288248e104	same	main.gd:_update_ghost	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/buildingtool.py	BuildingTool._remove_listeners	332bd25967	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: signals
-gui/mousetools/buildingtool.py	BuildingTool._add_listeners	87d249ff7c	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: signals
-gui/mousetools/buildingtool.py	BuildingTool.force_update	731beb2dd5	same	ui.gd:update_hud	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/buildingtool.py	BuildingTool.update_preview	4e7abc7dc6	same	main.gd:_update_ghost	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/buildingtool.py	BuildingTool._rotate	d42b557f8d	same	main.gd:_rotate_building	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/buildingtool.py	BuildingTool.rotate_left	5b1a5b540f	same	main.gd:_rotate	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/buildingtool.py	BuildingTool.rotate_right	24c5291f93	same	main.gd:_rotate	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/buildingtool.py	BuildingTool._remove_building_instances	0df0f6c8ed	same	main.gd:stop_building	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/mousetools/buildingtool.py	BuildingTool.on_escape	7cbda431df	same	main.gd:_cancel_tool	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool.mouseMoved	ec190c5c8d	same	main.gd:_update_ghost	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool.mousePressed	75fbc3230d	same	main.gd:_unhandled_input	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool.mouseDragged	e315b4b2e4	same	main.gd:_show_drag	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool.mouseReleased	fc5050ec1b	same	main.gd:_finish_drag	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool.do_build	49b573584c	same	main.gd:_build_paid	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool._check_update_preview	288248e104	same	main.gd:_update_ghost	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool._remove_listeners	332bd25967	unneeded		2026-12-01	signals
+gui/mousetools/buildingtool.py	BuildingTool._add_listeners	87d249ff7c	unneeded		2026-12-01	signals
+gui/mousetools/buildingtool.py	BuildingTool.force_update	731beb2dd5	same	ui.gd:update_hud	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool.update_preview	4e7abc7dc6	same	main.gd:_update_ghost	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool._rotate	d42b557f8d	same	main.gd:_rotate_building	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool.rotate_left	5b1a5b540f	same	main.gd:_rotate	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool.rotate_right	24c5291f93	same	main.gd:_rotate	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool._remove_building_instances	0df0f6c8ed	same	main.gd:stop_building	2026-12-01	
 gui/mousetools/buildingtool.py	BuildingTool._restore_transparencified_instances	a69760fc9a	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
 gui/mousetools/buildingtool.py	BuildingTool._remove_coloring	5005052d37	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
 gui/mousetools/buildingtool.py	ShipBuildingToolLogic.__init__	bb21188f45	unneeded		2026-12-01	pychan / FIFE structure
 gui/mousetools/buildingtool.py	ShipBuildingToolLogic.highlight_buildable	59914fa6cf	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
-gui/mousetools/buildingtool.py	ShipBuildingToolLogic.on_escape	229fc43556	same	main.gd:_cancel_tool	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/mousetools/buildingtool.py	ShipBuildingToolLogic.on_escape	229fc43556	same	main.gd:_cancel_tool	2026-12-01	
 gui/mousetools/buildingtool.py	ShipBuildingToolLogic.remove	4bbebf5bde	unneeded		2026-12-01	pychan / FIFE structure
-gui/mousetools/buildingtool.py	ShipBuildingToolLogic.add_change_listener	efe66b8fff	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: signals
-gui/mousetools/buildingtool.py	ShipBuildingToolLogic.remove_change_listener	1904f850a7	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: signals
-gui/mousetools/buildingtool.py	ShipBuildingToolLogic.continue_build	4952e2d1cc	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: empty
+gui/mousetools/buildingtool.py	ShipBuildingToolLogic.add_change_listener	efe66b8fff	unneeded		2026-12-01	signals
+gui/mousetools/buildingtool.py	ShipBuildingToolLogic.remove_change_listener	1904f850a7	unneeded		2026-12-01	signals
+gui/mousetools/buildingtool.py	ShipBuildingToolLogic.continue_build	4952e2d1cc	unneeded		2026-12-01	empty
 gui/mousetools/buildingtool.py	SettlementBuildingToolLogic.__init__	7c10d3e304	unneeded		2026-12-01	pychan / FIFE structure
 gui/mousetools/buildingtool.py	SettlementBuildingToolLogic.highlight_buildable	eefeb3f17e	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
-gui/mousetools/buildingtool.py	SettlementBuildingToolLogic._on_update	a004750bed	same	buildhints.gd:refresh	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/buildingtool.py	SettlementBuildingToolLogic.on_escape	b26c92d070	same	main.gd:_cancel_tool	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/mousetools/buildingtool.py	SettlementBuildingToolLogic._on_update	a004750bed	same	buildhints.gd:refresh	2026-12-01	
+gui/mousetools/buildingtool.py	SettlementBuildingToolLogic.on_escape	b26c92d070	same	main.gd:_cancel_tool	2026-12-01	
 gui/mousetools/buildingtool.py	SettlementBuildingToolLogic.remove	e65e9a2e5e	unneeded		2026-12-01	pychan / FIFE structure
-gui/mousetools/buildingtool.py	SettlementBuildingToolLogic.add_change_listener	abcb1ffd51	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: empty
-gui/mousetools/buildingtool.py	SettlementBuildingToolLogic.remove_change_listener	24da7ea17c	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: empty
-gui/mousetools/buildingtool.py	SettlementBuildingToolLogic.continue_build	4952e2d1cc	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: empty
+gui/mousetools/buildingtool.py	SettlementBuildingToolLogic.add_change_listener	abcb1ffd51	unneeded		2026-12-01	empty
+gui/mousetools/buildingtool.py	SettlementBuildingToolLogic.remove_change_listener	24da7ea17c	unneeded		2026-12-01	empty
+gui/mousetools/buildingtool.py	SettlementBuildingToolLogic.continue_build	4952e2d1cc	unneeded		2026-12-01	empty
 gui/mousetools/buildingtool.py	BuildRelatedBuildingToolLogic.__init__	aa7549688f	unneeded		2026-12-01	pychan / FIFE structure
-gui/mousetools/buildingtool.py	BuildRelatedBuildingToolLogic._reshow_tab	89b9f3bfb0	same	main.gd:_cancel_tool	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/buildingtool.py	BuildRelatedBuildingToolLogic.on_escape	33c8c1874d	same	main.gd:_cancel_tool	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/buildingtool.py	BuildRelatedBuildingToolLogic.continue_build	dc32fba507	different	main.gd:_cancel_tool	2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: the tab comes back when the tool ends, not between two buildings
-gui/mousetools/cursortool.py	(constants)	2793561060	same	main.gd:_tile_under_mouse	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/mousetools/buildingtool.py	BuildRelatedBuildingToolLogic._reshow_tab	89b9f3bfb0	same	main.gd:_cancel_tool	2026-12-01	
+gui/mousetools/buildingtool.py	BuildRelatedBuildingToolLogic.on_escape	33c8c1874d	same	main.gd:_cancel_tool	2026-12-01	fixed 2026-12-01: another tool started meanwhile came back to the old building
+gui/mousetools/buildingtool.py	BuildRelatedBuildingToolLogic.continue_build	dc32fba507	different	main.gd:_cancel_tool	2026-12-01	the tab comes back when the tool ends, not between two buildings
+gui/mousetools/cursortool.py	(constants)	2793561060	same	main.gd:_tile_under_mouse	2026-12-01	
 gui/mousetools/cursortool.py	CursorTool.__init__	4990b6361d	unneeded		2026-12-01	pychan / FIFE structure
 gui/mousetools/cursortool.py	CursorTool.enable	f0f3b89145	unneeded		2026-12-01	pychan / FIFE structure
 gui/mousetools/cursortool.py	CursorTool.disable	8f9ab704bd	unneeded		2026-12-01	pychan / FIFE structure
 gui/mousetools/cursortool.py	CursorTool.remove	2503b65e14	unneeded		2026-12-01	pychan / FIFE structure
-gui/mousetools/cursortool.py	CursorTool.mousePressed	adfca91bd9	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: empty
-gui/mousetools/cursortool.py	CursorTool.mouseReleased	dff2e8988b	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: empty
-gui/mousetools/cursortool.py	CursorTool.mouseEntered	82b61e15dc	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: empty
-gui/mousetools/cursortool.py	CursorTool.mouseExited	5c3020fb68	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: empty
-gui/mousetools/cursortool.py	CursorTool.mouseClicked	6087ebcd7d	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: empty
-gui/mousetools/cursortool.py	CursorTool.mouseWheelMovedUp	c91c3288d2	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: empty
-gui/mousetools/cursortool.py	CursorTool.mouseWheelMovedDown	ee423aca8a	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: empty
-gui/mousetools/cursortool.py	CursorTool.mouseWheelMovedLeft	37cc89ffe9	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: empty
-gui/mousetools/cursortool.py	CursorTool.mouseWheelMovedRight	f17170e2fb	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: empty
-gui/mousetools/cursortool.py	CursorTool.mouseMoved	a9a3eaa6de	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: empty
-gui/mousetools/cursortool.py	CursorTool.mouseDragged	4ba126cddf	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: empty
-gui/mousetools/cursortool.py	CursorTool._round_map_coords	19eb8fb4f6	same	main.gd:_tile_under_mouse	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/cursortool.py	CursorTool.get_world_location	10777e9a62	same	main.gd:_tile_under_mouse	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/cursortool.py	CursorTool.get_exact_world_location	071533c1df	same	main.gd:to_tile	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/cursortool.py	CursorTool._get_screenpoint	b80e487344	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: FIFE
+gui/mousetools/cursortool.py	CursorTool.mousePressed	adfca91bd9	unneeded		2026-12-01	empty
+gui/mousetools/cursortool.py	CursorTool.mouseReleased	dff2e8988b	unneeded		2026-12-01	empty
+gui/mousetools/cursortool.py	CursorTool.mouseEntered	82b61e15dc	unneeded		2026-12-01	empty
+gui/mousetools/cursortool.py	CursorTool.mouseExited	5c3020fb68	unneeded		2026-12-01	empty
+gui/mousetools/cursortool.py	CursorTool.mouseClicked	6087ebcd7d	unneeded		2026-12-01	empty
+gui/mousetools/cursortool.py	CursorTool.mouseWheelMovedUp	c91c3288d2	unneeded		2026-12-01	empty
+gui/mousetools/cursortool.py	CursorTool.mouseWheelMovedDown	ee423aca8a	unneeded		2026-12-01	empty
+gui/mousetools/cursortool.py	CursorTool.mouseWheelMovedLeft	37cc89ffe9	unneeded		2026-12-01	empty
+gui/mousetools/cursortool.py	CursorTool.mouseWheelMovedRight	f17170e2fb	unneeded		2026-12-01	empty
+gui/mousetools/cursortool.py	CursorTool.mouseMoved	a9a3eaa6de	unneeded		2026-12-01	empty
+gui/mousetools/cursortool.py	CursorTool.mouseDragged	4ba126cddf	unneeded		2026-12-01	empty
+gui/mousetools/cursortool.py	CursorTool._round_map_coords	19eb8fb4f6	same	main.gd:_tile_under_mouse	2026-12-01	
+gui/mousetools/cursortool.py	CursorTool.get_world_location	10777e9a62	same	main.gd:_tile_under_mouse	2026-12-01	
+gui/mousetools/cursortool.py	CursorTool.get_exact_world_location	071533c1df	same	main.gd:to_tile	2026-12-01	
+gui/mousetools/cursortool.py	CursorTool._get_screenpoint	b80e487344	unneeded		2026-12-01	FIFE
 gui/mousetools/cursortool.py	CursorTool.end	a56824c7e3	unneeded		2026-12-01	pychan / FIFE structure
-gui/mousetools/navigationtool.py	(constants)	330e68896a	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: FIFE picking
+gui/mousetools/navigationtool.py	(constants)	330e68896a	unneeded		2026-12-01	FIFE picking
 gui/mousetools/navigationtool.py	get_hover_matches	9858d1e241	different	main.gd:_tile_under_mouse	2026-12-01	the tile under the mouse is picked, not the pixel of a picture (ships: near the picture)
-gui/mousetools/navigationtool.py	NavigationTool.(constants)	ccb572fc21	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: FIFE picking
+gui/mousetools/navigationtool.py	NavigationTool.(constants)	ccb572fc21	unneeded		2026-12-01	FIFE picking
 gui/mousetools/navigationtool.py	NavigationTool.__init__	c512e7da19	unneeded		2026-12-01	pychan / FIFE structure
 gui/mousetools/navigationtool.py	NavigationTool.remove	c7348ad421	unneeded		2026-12-01	pychan / FIFE structure
-gui/mousetools/navigationtool.py	NavigationTool.mousePressed	10ee3ce5bf	same	main.gd:_input	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/navigationtool.py	NavigationTool.mouseReleased	af6e886dc9	same	main.gd:_input	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/navigationtool.py	NavigationTool.mouseDragged	299d483855	same	main.gd:_input	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/navigationtool.py	NavigationTool.mouseMoved	b800d4e657	same	main.gd:_update_hover_settlement	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/navigationtool.py	NavigationTool.mouseWheelMovedUp	755a876a65	same	main.gd:_set_zoom	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/navigationtool.py	NavigationTool.mouseWheelMovedDown	16c2f2ebc1	same	main.gd:_set_zoom	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/navigationtool.py	NavigationTool.onCommand	4f0c6f70bb	same	main.gd:_edge_scroll	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/mousetools/navigationtool.py	NavigationTool.mousePressed	10ee3ce5bf	same	main.gd:_input	2026-12-01	
+gui/mousetools/navigationtool.py	NavigationTool.mouseReleased	af6e886dc9	same	main.gd:_input	2026-12-01	
+gui/mousetools/navigationtool.py	NavigationTool.mouseDragged	299d483855	same	main.gd:_input	2026-12-01	
+gui/mousetools/navigationtool.py	NavigationTool.mouseMoved	b800d4e657	same	main.gd:_update_hover_settlement	2026-12-01	
+gui/mousetools/navigationtool.py	NavigationTool.mouseWheelMovedUp	755a876a65	same	main.gd:_set_zoom	2026-12-01	
+gui/mousetools/navigationtool.py	NavigationTool.mouseWheelMovedDown	16c2f2ebc1	same	main.gd:_set_zoom	2026-12-01	
+gui/mousetools/navigationtool.py	NavigationTool.onCommand	4f0c6f70bb	same	main.gd:_edge_scroll	2026-12-01	
 gui/mousetools/navigationtool.py	NavigationTool.get_hover_instances	124bf0dca2	different	main.gd:_tile_under_mouse	2026-12-01	the tile under the mouse is picked, not the pixel of a picture (ships: near the picture)
 gui/mousetools/navigationtool.py	NavigationTool.end	cf5c70d5a7	unneeded		2026-12-01	pychan / FIFE structure
-gui/mousetools/navigationtool.py	NavigationTool._schedule_hover_instance_update	26832ad768	same	main.gd:_update_status_tip	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/navigationtool.py	NavigationTool._send_hover_instance_upate	26285d859e	same	main.gd:_update_status_tip	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/mousetools/navigationtool.py	NavigationTool._schedule_hover_instance_update	26832ad768	same	main.gd:_update_status_tip	2026-12-01	
+gui/mousetools/navigationtool.py	NavigationTool._send_hover_instance_upate	26285d859e	same	main.gd:_update_status_tip	2026-12-01	
 gui/mousetools/pipettetool.py	PipetteTool.(constants)	615af6478c	same	main.gd:_use_pipette	2026-12-01	added 2026-12-01
 gui/mousetools/pipettetool.py	PipetteTool.__init__	faad7a2089	unneeded		2026-12-01	pychan / FIFE structure
 gui/mousetools/pipettetool.py	PipetteTool.remove	9a42e5a487	unneeded		2026-12-01	pychan / FIFE structure
@@ -476,20 +476,20 @@ gui/mousetools/selectiontool.py	SelectionTool.mousePressed	e45fc8152e	same	selec
 gui/mousetools/selectiontool.py	SelectionTool._draw_rect_line	f8a724f4b9	same	selection.gd:press	2026-12-01	added 2026-12-01
 gui/mousetools/selectiontool.py	SelectionTool._redraw_ranges	e962586f59	same	selection.gd:press	2026-12-01	added 2026-12-01
 gui/mousetools/selectiontool.py	SelectionTool._update_selection	1f8660bf48	same	selection.gd:press	2026-12-01	added 2026-12-01
-gui/mousetools/tearingtool.py	TearingTool.(constants)	643d362d90	same	main.gd:BAD_TINT	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/mousetools/tearingtool.py	TearingTool.(constants)	643d362d90	same	main.gd:BAD_TINT	2026-12-01	
 gui/mousetools/tearingtool.py	TearingTool.__init__	d41f25369b	unneeded		2026-12-01	pychan / FIFE structure
 gui/mousetools/tearingtool.py	TearingTool.remove	0359ef51a3	unneeded		2026-12-01	pychan / FIFE structure
-gui/mousetools/tearingtool.py	TearingTool.mouseDragged	72a5bbcba7	same	main.gd:_update_hover	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/tearingtool.py	TearingTool.mouseMoved	f9199ae20e	same	main.gd:_update_hover	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/tearingtool.py	TearingTool.on_escape	3f1ba34f59	same	main.gd:_cancel_tool	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/tearingtool.py	TearingTool.mouseReleased	8e33135c53	same	main.gd:_demolish_area	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/tearingtool.py	TearingTool.confirm_ranged_delete	e4a04d24a5	same	main.gd:_demolish_ranged	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/tearingtool.py	TearingTool.mousePressed	5acfbdbb23	same	main.gd:_unhandled_input	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/tearingtool.py	TearingTool._mark	391398fcf3	different	main.gd:_update_hover	2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: trails are not tinted
-gui/mousetools/tearingtool.py	TearingTool._remove_object_transparency	3c0c687c8c	same	main.gd:_see_through_around	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/tearingtool.py	TearingTool._make_surrounding_transparent	5f3f44be1e	same	main.gd:_see_through_around	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/tearingtool.py	TearingTool._restore_transparent_instances	f6f10033e4	same	main.gd:_update_hover	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/mousetools/tearingtool.py	TearingTool._on_object_deleted	3d1ccfcd5d	same	main.gd:_remove_object	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/mousetools/tearingtool.py	TearingTool.mouseDragged	72a5bbcba7	same	main.gd:_update_hover	2026-12-01	
+gui/mousetools/tearingtool.py	TearingTool.mouseMoved	f9199ae20e	same	main.gd:_update_hover	2026-12-01	
+gui/mousetools/tearingtool.py	TearingTool.on_escape	3f1ba34f59	same	main.gd:_cancel_tool	2026-12-01	
+gui/mousetools/tearingtool.py	TearingTool.mouseReleased	8e33135c53	same	main.gd:_demolish_area	2026-12-01	
+gui/mousetools/tearingtool.py	TearingTool.confirm_ranged_delete	e4a04d24a5	same	main.gd:_demolish_ranged	2026-12-01	
+gui/mousetools/tearingtool.py	TearingTool.mousePressed	5acfbdbb23	same	main.gd:_unhandled_input	2026-12-01	
+gui/mousetools/tearingtool.py	TearingTool._mark	391398fcf3	different	main.gd:_update_hover	2026-12-01	trails are not tinted
+gui/mousetools/tearingtool.py	TearingTool._remove_object_transparency	3c0c687c8c	same	main.gd:_see_through_around	2026-12-01	
+gui/mousetools/tearingtool.py	TearingTool._make_surrounding_transparent	5f3f44be1e	same	main.gd:_see_through_around	2026-12-01	
+gui/mousetools/tearingtool.py	TearingTool._restore_transparent_instances	f6f10033e4	same	main.gd:plain	2026-12-01	fixed 2026-12-01: took the T key's transparency away
+gui/mousetools/tearingtool.py	TearingTool._on_object_deleted	3d1ccfcd5d	same	main.gd:_remove_object	2026-12-01	
 gui/mousetools/tilelayingtool.py	TileLayingTool.(constants)	3acdc0e4e7	unneeded		2026-12-01	map editor
 gui/mousetools/tilelayingtool.py	TileLayingTool.__init__	d9b3b6bce4	unneeded		2026-12-01	map editor
 gui/mousetools/tilelayingtool.py	TileLayingTool._set_cursor_image	46ba82079f	unneeded		2026-12-01	map editor
@@ -510,7 +510,7 @@ gui/style.py	preview_menu_theme	531aa3d484	todo
 gui/style.py	refresh_menu_theme	a9a0409d67	todo			
 gui/style.py	_card_path	72ffb3866f	todo			
 gui/style.py	apply_menu_theme	f70644d09f	todo			
-gui/tabs/__init__.py	resolve_tab	3541b2c097	same	tabs.gd:make	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/tabs/__init__.py	resolve_tab	3541b2c097	same	tabs.gd:make	2026-12-01	
 gui/tabs/barrackstabs.py	BarracksTab.(constants)	d44b9fece4	unneeded		2026-12-01	no soldiers
 gui/tabs/barrackstabs.py	BarracksSelectTab.(constants)	ed9d040d0a	unneeded		2026-12-01	no soldiers
 gui/tabs/barrackstabs.py	BarracksSelectTab.init_widget	a56b6d0811	unneeded		2026-12-01	no soldiers
@@ -547,33 +547,33 @@ gui/tabs/boatbuildertabs.py	BoatbuilderWar2Tab.(constants)	978e39ad7b	todo
 gui/tabs/boatbuildertabs.py	BoatbuilderConfirmTab.(constants)	6f49bd83b3	todo			
 gui/tabs/boatbuildertabs.py	BoatbuilderConfirmTab.init_widget	4646b4d439	todo			
 gui/tabs/boatbuildertabs.py	BoatbuilderConfirmTab.start_production	0110479cc6	todo			
-gui/tabs/buildingtabs.py	TowerOverviewTab.(constants)	89417260f9	same	tabs.gd:HELP	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/buildingtabs.py	TowerOverviewTab.init_widget	ac4899f661	same	tabs.gd:make	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/buildingtabs.py	SignalFireOverviewTab.(constants)	42a352da45	same	tabs.gd:HELP	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/buildingtabs.py	SignalFireOverviewTab.init_widget	4be53a317e	same	tabs.gd:_signalfire	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/buildingtabs.py	ResourceDepositOverviewTab.(constants)	3ffe3a9118	same	tabs.gd:HELP	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/buildingtabs.py	ResourceDepositOverviewTab.init_widget	15930c5360	same	tabs.gd:_deposit	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/buildingtabs.py	ResourceDepositOverviewTab.refresh	4486cd0b03	same	tabs.gd:_deposit	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/buildrelatedtab.py	BuildRelatedTab.(constants)	90f55b7f91	same	tabs.gd:ICONS	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/buildrelatedtab.py	BuildRelatedTab.refresh	af6157b79b	same	tabs.gd:_related	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/buildrelatedtab.py	BuildRelatedTab.__get_new_container	87908be37a	same	tabs.gd:_related	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/buildrelatedtab.py	BuildRelatedTab._create_build_buttons	5cc7837417	same	tabs.gd:_related	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/buildrelatedtab.py	BuildRelatedTab.build_related	fbcc5818d0	same	tabs.gd:build_related	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/buildtabs.py	BuildTab.(constants)	8e76e73b86	same	buildmenu.gd:SLOT	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/tabs/buildingtabs.py	TowerOverviewTab.(constants)	89417260f9	same	tabs.gd:HELP	2026-12-01	
+gui/tabs/buildingtabs.py	TowerOverviewTab.init_widget	ac4899f661	same	tabs.gd:make	2026-12-01	
+gui/tabs/buildingtabs.py	SignalFireOverviewTab.(constants)	42a352da45	same	tabs.gd:HELP	2026-12-01	
+gui/tabs/buildingtabs.py	SignalFireOverviewTab.init_widget	4be53a317e	same	tabs.gd:_signalfire	2026-12-01	
+gui/tabs/buildingtabs.py	ResourceDepositOverviewTab.(constants)	3ffe3a9118	same	tabs.gd:HELP	2026-12-01	
+gui/tabs/buildingtabs.py	ResourceDepositOverviewTab.init_widget	15930c5360	same	tabs.gd:_deposit	2026-12-01	
+gui/tabs/buildingtabs.py	ResourceDepositOverviewTab.refresh	4486cd0b03	same	tabs.gd:_deposit	2026-12-01	
+gui/tabs/buildrelatedtab.py	BuildRelatedTab.(constants)	90f55b7f91	same	tabs.gd:ICONS	2026-12-01	
+gui/tabs/buildrelatedtab.py	BuildRelatedTab.refresh	af6157b79b	same	tabs.gd:_related	2026-12-01	
+gui/tabs/buildrelatedtab.py	BuildRelatedTab.__get_new_container	87908be37a	same	tabs.gd:_related	2026-12-01	
+gui/tabs/buildrelatedtab.py	BuildRelatedTab._create_build_buttons	5cc7837417	same	tabs.gd:_related	2026-12-01	
+gui/tabs/buildrelatedtab.py	BuildRelatedTab.build_related	fbcc5818d0	same	tabs.gd:build_related	2026-12-01	
+gui/tabs/buildtabs.py	BuildTab.(constants)	8e76e73b86	same	buildmenu.gd:SLOT	2026-12-01	
 gui/tabs/buildtabs.py	BuildTab.__init__	84259076f2	unneeded		2026-12-01	pychan / FIFE structure
-gui/tabs/buildtabs.py	BuildTab.get_saved_buildstyle	fa46a0be1e	same	buildmenu.gd:per_class	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/buildtabs.py	BuildTab.init_widget	f38997546a	same	buildmenu.gd:_headline	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/buildtabs.py	BuildTab.set_content	2bb3edfd26	different	buildmenu.gd:_slot	2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: the costs are words in the tooltip, not icons
-gui/tabs/buildtabs.py	BuildTab.refresh	7fdd293795	same	buildmenu.gd:refresh	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/buildtabs.py	BuildTab.on_settlement_change	2dc0c5fdb9	same	buildmenu.gd:refresh	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/buildtabs.py	BuildTab.__remove_changelisteners	6e87b2579e	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: signals
-gui/tabs/buildtabs.py	BuildTab.__add_changelisteners	569b7cb576	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: signals
-gui/tabs/buildtabs.py	BuildTab.show	861d4b9a1e	same	buildmenu.gd:open	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/buildtabs.py	BuildTab.hide	25273e91a9	same	buildmenu.gd:close	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/tabs/buildtabs.py	BuildTab.get_saved_buildstyle	fa46a0be1e	same	buildmenu.gd:per_class	2026-12-01	
+gui/tabs/buildtabs.py	BuildTab.init_widget	f38997546a	same	buildmenu.gd:_headline	2026-12-01	
+gui/tabs/buildtabs.py	BuildTab.set_content	2bb3edfd26	different	buildmenu.gd:_slot	2026-12-01	the costs are words in the tooltip, not icons
+gui/tabs/buildtabs.py	BuildTab.refresh	7fdd293795	same	buildmenu.gd:refresh	2026-12-01	
+gui/tabs/buildtabs.py	BuildTab.on_settlement_change	2dc0c5fdb9	same	buildmenu.gd:refresh	2026-12-01	
+gui/tabs/buildtabs.py	BuildTab.__remove_changelisteners	6e87b2579e	unneeded		2026-12-01	signals
+gui/tabs/buildtabs.py	BuildTab.__add_changelisteners	569b7cb576	unneeded		2026-12-01	signals
+gui/tabs/buildtabs.py	BuildTab.show	861d4b9a1e	same	buildmenu.gd:open	2026-12-01	
+gui/tabs/buildtabs.py	BuildTab.hide	25273e91a9	same	buildmenu.gd:close	2026-12-01	
 gui/tabs/buildtabs.py	BuildTab._set_switch_layout_button_image	10e574eb70	same	buildmenu.gd:_switch_button	2026-12-01	added 2026-12-01
 gui/tabs/buildtabs.py	BuildTab._switch_build_menu_config	8331896b37	same	buildmenu.gd:_switch_button	2026-12-01	added 2026-12-01
-gui/tabs/buildtabs.py	BuildTab.create_tabs	9b2d5cfae4	same	buildmenu.gd:_rebuild	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/buildtabs.py	BuildTab.get_building_tiers	ff6dc87f90	same	buildmenu.gd:kinds	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/tabs/buildtabs.py	BuildTab.create_tabs	9b2d5cfae4	same	buildmenu.gd:_rebuild	2026-12-01	
+gui/tabs/buildtabs.py	BuildTab.get_building_tiers	ff6dc87f90	same	buildmenu.gd:kinds	2026-12-01	
 gui/tabs/buyselltab.py	BuySellTab.(constants)	952b2df7b6	todo			
 gui/tabs/buyselltab.py	BuySellTab.__init__	1dfb6acea4	todo			
 gui/tabs/buyselltab.py	BuySellTab.init_widget	f3f74d8ecf	todo			
@@ -594,18 +594,18 @@ gui/tabs/buyselltab.py	BuySellTab._update_hint	5d5f95feb1	todo
 gui/tabs/buyselltab.py	BuySellTab._set_hint	9e32f3f4b2	todo			
 gui/tabs/buyselltab.py	BuySellTab._show_buy	c4e18b0203	todo			
 gui/tabs/buyselltab.py	BuySellTab._show_sell	2e3d1823a1	todo			
-gui/tabs/diplomacytab.py	PlayerDiplomacyTab.(constants)	6365c387c6	same	diplomacy.gd:_emblem	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/tabs/diplomacytab.py	PlayerDiplomacyTab.(constants)	6365c387c6	same	diplomacy.gd:_emblem	2026-12-01	
 gui/tabs/diplomacytab.py	PlayerDiplomacyTab.__init__	b8f12bd0ee	unneeded		2026-12-01	pychan / FIFE structure
-gui/tabs/diplomacytab.py	PlayerDiplomacyTab.init_widget	51b9deb43b	same	diplomacy.gd:_show_tab	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/diplomacytab.py	PlayerDiplomacyTab.show	cd27cd9a04	same	diplomacy.gd:refresh	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/diplomacytab.py	PlayerDiplomacyTab.hide	26de92edf2	same	diplomacy.gd:close	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/diplomacytab.py	PlayerDiplomacyTab.add_ally	bef7c07f3b	same	diplomacy.gd:_show_tab	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/diplomacytab.py	PlayerDiplomacyTab.add_neutral	b35a4b14fb	same	diplomacy.gd:_show_tab	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/diplomacytab.py	PlayerDiplomacyTab.add_enemy	52bf13b869	same	diplomacy.gd:_show_tab	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/diplomacytab.py	PlayerDiplomacyTab.check_diplomacy_state	690a56e9a5	same	diplomacy.gd:refresh	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/diplomacytab.py	DiplomacyTab.(constants)	6c9121d07f	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: class structure
+gui/tabs/diplomacytab.py	PlayerDiplomacyTab.init_widget	51b9deb43b	same	diplomacy.gd:_show_tab	2026-12-01	
+gui/tabs/diplomacytab.py	PlayerDiplomacyTab.show	cd27cd9a04	same	diplomacy.gd:refresh	2026-12-01	
+gui/tabs/diplomacytab.py	PlayerDiplomacyTab.hide	26de92edf2	same	diplomacy.gd:close	2026-12-01	
+gui/tabs/diplomacytab.py	PlayerDiplomacyTab.add_ally	bef7c07f3b	same	diplomacy.gd:_show_tab	2026-12-01	
+gui/tabs/diplomacytab.py	PlayerDiplomacyTab.add_neutral	b35a4b14fb	same	diplomacy.gd:_show_tab	2026-12-01	
+gui/tabs/diplomacytab.py	PlayerDiplomacyTab.add_enemy	52bf13b869	same	diplomacy.gd:_show_tab	2026-12-01	
+gui/tabs/diplomacytab.py	PlayerDiplomacyTab.check_diplomacy_state	690a56e9a5	same	diplomacy.gd:refresh	2026-12-01	
+gui/tabs/diplomacytab.py	DiplomacyTab.(constants)	6c9121d07f	unneeded		2026-12-01	class structure
 gui/tabs/diplomacytab.py	DiplomacyTab.__init__	5df39abd53	unneeded		2026-12-01	pychan / FIFE structure
-gui/tabs/diplomacytab.py	DiplomacyTab.is_useable	7b64f1edeb	same	diplomacy.gd:others	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/tabs/diplomacytab.py	DiplomacyTab.is_useable	7b64f1edeb	same	diplomacy.gd:others	2026-12-01	
 gui/tabs/enemybuildingtabs.py	EnemyBuildingOverviewTab.(constants)	e5c51ac1df	todo			
 gui/tabs/enemybuildingtabs.py	EnemyBuildingOverviewTab.init_widget	8e21d86dda	todo			
 gui/tabs/enemybuildingtabs.py	EnemyWarehouseOverviewTab.(constants)	9c0011b75f	todo			
@@ -644,37 +644,37 @@ gui/tabs/mainsquaretabs.py	MainSquarePioneersTab.(constants)	0aedb5226a	todo
 gui/tabs/mainsquaretabs.py	MainSquareSettlersTab.(constants)	d855656fda	todo			
 gui/tabs/mainsquaretabs.py	MainSquareCitizensTab.(constants)	d3654d72d9	todo			
 gui/tabs/mainsquaretabs.py	MainSquareMerchantsTab.(constants)	6e5ac6ba46	todo			
-gui/tabs/overviewtab.py	OverviewTab.(constants)	3e13f3cfb0	same	tabs.gd:HELP	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/tabs/overviewtab.py	OverviewTab.(constants)	3e13f3cfb0	same	tabs.gd:HELP	2026-12-01	
 gui/tabs/overviewtab.py	OverviewTab.__init__	dadac8f3cd	unneeded		2026-12-01	pychan / FIFE structure
-gui/tabs/overviewtab.py	OverviewTab.init_widget	69160fa2ec	different	tabs.gd:_emblem_icon	2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: the emblem only over others' things
-gui/tabs/overviewtab.py	OverviewTab.refresh	0feef51b54	same	tabs.gd:refresh	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/overviewtab.py	OverviewTab.show	ff489ba9f9	same	ui.gd:_show_tab	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/overviewtab.py	OverviewTab.hide	1e2f5c3e5f	same	ui.gd:_drop_tab	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/overviewtab.py	OverviewTab.on_instance_removed	acae14bae6	same	selection.gd:removed	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/overviewtab.py	OverviewTab.init_stance_widget	3e95cfd980	same	tabs.gd:_stances	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/overviewtab.py	GroundUnitOverviewTab.(constants)	022ef350ca	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: no soldiers
-gui/tabs/overviewtab.py	GroundUnitOverviewTab.init_widget	5c79a81634	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: no soldiers
-gui/tabs/overviewtab.py	GenericOverviewTab.(constants)	1edd1e617c	same	tabs.gd:_generic	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/productiontabs.py	ProductionOverviewTab.(constants)	4cac65f595	same	tabs.gd:ICON_HEIGHT	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/tabs/overviewtab.py	OverviewTab.init_widget	69160fa2ec	different	tabs.gd:_emblem_icon	2026-12-01	the emblem only over others' things
+gui/tabs/overviewtab.py	OverviewTab.refresh	0feef51b54	same	tabs.gd:refresh	2026-12-01	
+gui/tabs/overviewtab.py	OverviewTab.show	ff489ba9f9	same	ui.gd:_show_tab	2026-12-01	
+gui/tabs/overviewtab.py	OverviewTab.hide	1e2f5c3e5f	same	ui.gd:_drop_tab	2026-12-01	
+gui/tabs/overviewtab.py	OverviewTab.on_instance_removed	acae14bae6	same	selection.gd:removed	2026-12-01	
+gui/tabs/overviewtab.py	OverviewTab.init_stance_widget	3e95cfd980	same	tabs.gd:_stances	2026-12-01	
+gui/tabs/overviewtab.py	GroundUnitOverviewTab.(constants)	022ef350ca	unneeded		2026-12-01	no soldiers
+gui/tabs/overviewtab.py	GroundUnitOverviewTab.init_widget	5c79a81634	unneeded		2026-12-01	no soldiers
+gui/tabs/overviewtab.py	GenericOverviewTab.(constants)	1edd1e617c	same	tabs.gd:_generic	2026-12-01	
+gui/tabs/productiontabs.py	ProductionOverviewTab.(constants)	4cac65f595	same	tabs.gd:ICON_HEIGHT	2026-12-01	
 gui/tabs/productiontabs.py	ProductionOverviewTab.__init__	2cd07ccaeb	unneeded		2026-12-01	pychan / FIFE structure
-gui/tabs/productiontabs.py	ProductionOverviewTab.get_displayed_productions	06c460100a	same	tabs.gd:_production	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/productiontabs.py	ProductionOverviewTab.refresh	593925e485	same	tabs.gd:_line	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/productiontabs.py	ProductionOverviewTab._center_production_line	00a4811343	same	tabs.gd:_line	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/productiontabs.py	ProductionOverviewTab._draw_pretty_arrows	0292fee25b	same	tabs.gd:_arrows	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/productiontabs.py	ProductionOverviewTab._set_resource_amounts	13c632e85d	same	tabs.gd:_line	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/productiontabs.py	ProductionOverviewTab.destruct_building	abada92430	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: no button calls it
-gui/tabs/productiontabs.py	ProductionOverviewTab._refresh_utilization	0ca84902c6	same	tabs.gd:_running_costs_row	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/productiontabs.py	ProductionOverviewTab._add_resource_icons	9ea5d7fc4e	same	tabs.gd:fill_button	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/tabs/productiontabs.py	ProductionOverviewTab.get_displayed_productions	06c460100a	same	tabs.gd:_production	2026-12-01	
+gui/tabs/productiontabs.py	ProductionOverviewTab.refresh	593925e485	same	tabs.gd:_line	2026-12-01	
+gui/tabs/productiontabs.py	ProductionOverviewTab._center_production_line	00a4811343	same	tabs.gd:_line	2026-12-01	
+gui/tabs/productiontabs.py	ProductionOverviewTab._draw_pretty_arrows	0292fee25b	same	tabs.gd:_arrows	2026-12-01	
+gui/tabs/productiontabs.py	ProductionOverviewTab._set_resource_amounts	13c632e85d	same	tabs.gd:_line	2026-12-01	
+gui/tabs/productiontabs.py	ProductionOverviewTab.destruct_building	abada92430	unneeded		2026-12-01	no button calls it
+gui/tabs/productiontabs.py	ProductionOverviewTab._refresh_utilization	0ca84902c6	same	tabs.gd:_running_costs_row	2026-12-01	
+gui/tabs/productiontabs.py	ProductionOverviewTab._add_resource_icons	9ea5d7fc4e	same	tabs.gd:fill_button	2026-12-01	
 gui/tabs/productiontabs.py	ProductionOverviewTab._link_to_producers	51a9a58e53	same	tabs.gd:_link_to_producers	2026-12-01	added 2026-12-01
 gui/tabs/productiontabs.py	ProductionOverviewTab.go_to_producer	d179de3d67	same	tabs.gd:_link_to_producers	2026-12-01	added 2026-12-01
-gui/tabs/productiontabs.py	ProductionOverviewTab.show	c1d90ae0a9	same	ui.gd:_show_tab	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/productiontabs.py	ProductionOverviewTab.hide	86d81bc035	same	ui.gd:_drop_tab	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/productiontabs.py	ProductionOverviewTab.on_instance_removed	3387726c8b	same	selection.gd:removed	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/productiontabs.py	ProductionOverviewTab._cleanup	83b9f4f81a	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: signals
-gui/tabs/productiontabs.py	LumberjackOverviewTab.init_widget	6b42c1dd91	same	tabs.gd:_tree_area	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/productiontabs.py	LumberjackOverviewTab.update_data	85aa45a2c4	same	tabs.gd:_tree_area	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/productiontabs.py	SmallProductionOverviewTab.(constants)	304af9e729	same	tabs.gd:_production	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/productiontabs.py	SmallProductionOverviewTab.get_displayed_productions	f3f45fbf98	same	tabs.gd:_displayed_lines	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/tabs/productiontabs.py	ProductionOverviewTab.show	c1d90ae0a9	same	ui.gd:_show_tab	2026-12-01	
+gui/tabs/productiontabs.py	ProductionOverviewTab.hide	86d81bc035	same	ui.gd:_drop_tab	2026-12-01	
+gui/tabs/productiontabs.py	ProductionOverviewTab.on_instance_removed	3387726c8b	same	selection.gd:removed	2026-12-01	
+gui/tabs/productiontabs.py	ProductionOverviewTab._cleanup	83b9f4f81a	unneeded		2026-12-01	signals
+gui/tabs/productiontabs.py	LumberjackOverviewTab.init_widget	6b42c1dd91	same	tabs.gd:_tree_area	2026-12-01	
+gui/tabs/productiontabs.py	LumberjackOverviewTab.update_data	85aa45a2c4	same	tabs.gd:_tree_area	2026-12-01	
+gui/tabs/productiontabs.py	SmallProductionOverviewTab.(constants)	304af9e729	same	tabs.gd:_production	2026-12-01	
+gui/tabs/productiontabs.py	SmallProductionOverviewTab.get_displayed_productions	f3f45fbf98	same	tabs.gd:_displayed_lines	2026-12-01	
 gui/tabs/residentialtabs.py	SettlerOverviewTab.(constants)	2731170813	todo			
 gui/tabs/residentialtabs.py	SettlerOverviewTab.init_widget	aaf5d13238	todo			
 gui/tabs/residentialtabs.py	SettlerOverviewTab.on_settler_level_change	61628623cf	todo			
@@ -701,28 +701,28 @@ gui/tabs/selectmultitab.py	UnitEntry.get_unit_thumbnail	8ce23a2eb3	same	tabs.gd:
 gui/tabs/selectmultitab.py	UnitEntry.on_instance_removed	5c07e4d603	same	tabs.gd:_unit_entry	2026-12-01	added 2026-12-01
 gui/tabs/selectmultitab.py	UnitEntry.draw_health	3b687022d3	same	tabs.gd:_unit_entry	2026-12-01	added 2026-12-01
 gui/tabs/selectmultitab.py	UnitEntry.remove	1fef8293be	same	tabs.gd:_unit_entry	2026-12-01	added 2026-12-01
-gui/tabs/shiptabs.py	ShipOverviewTab.(constants)	803780aa24	same	tabs.gd:HELP	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/shiptabs.py	ShipOverviewTab.init_widget	d8a867156d	same	tabs.gd:_ship	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/shiptabs.py	ShipOverviewTab._configure_route	5d35aec307	same	tabs.gd:_ship	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/shiptabs.py	ShipOverviewTab._refresh_found_settlement_button	4bf30e040b	same	sim.gd:found_settlement_state	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/tabs/shiptabs.py	ShipOverviewTab.(constants)	803780aa24	same	tabs.gd:HELP	2026-12-01	
+gui/tabs/shiptabs.py	ShipOverviewTab.init_widget	d8a867156d	same	tabs.gd:_ship	2026-12-01	
+gui/tabs/shiptabs.py	ShipOverviewTab._configure_route	5d35aec307	same	tabs.gd:_ship	2026-12-01	
+gui/tabs/shiptabs.py	ShipOverviewTab._refresh_found_settlement_button	4bf30e040b	same	sim.gd:found_settlement_state	2026-12-01	
 gui/tabs/shiptabs.py	ShipOverviewTab._refresh_trade_button	3463b0d5d3	same	tabs.gd:_ship	2026-12-01	fixed 2026-12-01: other players' warehouses too
-gui/tabs/shiptabs.py	ShipOverviewTab._refresh_combat	0d18c2b33f	same	tabs.gd:_ship	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/tabs/shiptabs.py	ShipOverviewTab._refresh_combat	0d18c2b33f	same	tabs.gd:_ship	2026-12-01	
 gui/tabs/shiptabs.py	ShipOverviewTab._refresh_traderoute_config_button	7501514d40	same	tabs.gd:_ship	2026-12-01	fixed 2026-12-01: other players' warehouses too
-gui/tabs/shiptabs.py	ShipOverviewTab.refresh	dbbf8638f1	same	tabs.gd:_ship	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/shiptabs.py	ShipOverviewTab.hide	cae45fd97e	different	routeconfig.gd:open	2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: the route window stays until it is closed
-gui/tabs/shiptabs.py	FightingShipOverviewTab.(constants)	97e2ee519d	same	tabs.gd:tabs_of	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/shiptabs.py	FightingShipOverviewTab.init_widget	271467af66	same	tabs.gd:_weapons	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/shiptabs.py	FightingShipOverviewTab._refresh_combat	5583121f03	different	tabs.gd:_ship	2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: the cannons in the hold have the good's name as tooltip
-gui/tabs/shiptabs.py	FightingShipOverviewTab.equip_weapon	907b819287	same	combat.gd:equip	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/shiptabs.py	FightingShipOverviewTab.unequip_weapon	5311add200	same	combat.gd:unequip	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/shiptabs.py	FightingShipOverviewTab.on_instance_removed	bf417c2cfd	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Python structure
-gui/tabs/shiptabs.py	TradeShipOverviewTab.(constants)	dda6499892	same	tabs.gd:tabs_of	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/shiptabs.py	TradeShipOverviewTab._refresh_discard_resources	72047cf399	same	tabs.gd:_ship	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/shiptabs.py	TradeShipOverviewTab._discard_resources	58611d3511	same	sim.gd:discard_cargo	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/shiptabs.py	TradeShipOverviewTab.refresh	94aa4f8623	same	tabs.gd:_ship	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/shiptabs.py	TraderShipOverviewTab.(constants)	252902edee	same	tabs.gd:make	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/shiptabs.py	EnemyShipOverviewTab.(constants)	ae2e8427f5	same	tabs.gd:tabs_of	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/shiptabs.py	EnemyShipOverviewTab.init_widget	92052d2051	same	tabs.gd:_enemy_ship	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/tabs/shiptabs.py	ShipOverviewTab.refresh	dbbf8638f1	same	tabs.gd:_ship	2026-12-01	
+gui/tabs/shiptabs.py	ShipOverviewTab.hide	cae45fd97e	different	routeconfig.gd:open	2026-12-01	the route window stays until it is closed
+gui/tabs/shiptabs.py	FightingShipOverviewTab.(constants)	97e2ee519d	same	tabs.gd:tabs_of	2026-12-01	
+gui/tabs/shiptabs.py	FightingShipOverviewTab.init_widget	271467af66	same	tabs.gd:_weapons	2026-12-01	
+gui/tabs/shiptabs.py	FightingShipOverviewTab._refresh_combat	5583121f03	different	tabs.gd:_ship	2026-12-01	the cannons in the hold have the good's name as tooltip
+gui/tabs/shiptabs.py	FightingShipOverviewTab.equip_weapon	907b819287	same	combat.gd:equip	2026-12-01	
+gui/tabs/shiptabs.py	FightingShipOverviewTab.unequip_weapon	5311add200	same	combat.gd:unequip	2026-12-01	
+gui/tabs/shiptabs.py	FightingShipOverviewTab.on_instance_removed	bf417c2cfd	unneeded		2026-12-01	Python structure
+gui/tabs/shiptabs.py	TradeShipOverviewTab.(constants)	dda6499892	same	tabs.gd:tabs_of	2026-12-01	
+gui/tabs/shiptabs.py	TradeShipOverviewTab._refresh_discard_resources	72047cf399	same	tabs.gd:_ship	2026-12-01	
+gui/tabs/shiptabs.py	TradeShipOverviewTab._discard_resources	58611d3511	same	sim.gd:discard_cargo	2026-12-01	
+gui/tabs/shiptabs.py	TradeShipOverviewTab.refresh	94aa4f8623	same	tabs.gd:_ship	2026-12-01	
+gui/tabs/shiptabs.py	TraderShipOverviewTab.(constants)	252902edee	same	tabs.gd:make	2026-12-01	
+gui/tabs/shiptabs.py	EnemyShipOverviewTab.(constants)	ae2e8427f5	same	tabs.gd:tabs_of	2026-12-01	
+gui/tabs/shiptabs.py	EnemyShipOverviewTab.init_widget	92052d2051	same	tabs.gd:_enemy_ship	2026-12-01	
 gui/tabs/tabinterface.py	TabInterface.(constants)	5181facce1	todo			
 gui/tabs/tabinterface.py	TabInterface.__init__	7db68583c7	todo			
 gui/tabs/tabinterface.py	TabInterface._setup_widget	661d89c0e0	todo			
@@ -744,19 +744,19 @@ gui/tabs/tabwidget.py	TabWidget._apply_layout_hack	9dfe8c5746	todo
 gui/tabs/tabwidget.py	TabWidget._draw_widget	31b2f41ac7	todo			
 gui/tabs/tabwidget.py	TabWidget.show	05cdd4294b	todo			
 gui/tabs/tabwidget.py	TabWidget.hide	9722ebae5c	todo			
-gui/tabs/tradetab.py	TradeTab.(constants)	4be1f7735a	same	tabs.gd:_trade	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/tabs/tradetab.py	TradeTab.(constants)	4be1f7735a	same	tabs.gd:_trade	2026-12-01	
 gui/tabs/tradetab.py	TradeTab.__init__	d1c0d1a31a	unneeded		2026-12-01	pychan / FIFE structure
-gui/tabs/tradetab.py	TradeTab.init_widget	9d3b071866	same	tabs.gd:_trade	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/tradetab.py	TradeTab.refresh	84095197db	same	tabs.gd:refresh	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/tradetab.py	TradeTab.draw_widget	ed77d51a1e	same	tabs.gd:_trade	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/tradetab.py	TradeTab.__remove_changelisteners	302e3fdc39	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: signals
-gui/tabs/tradetab.py	TradeTab.__add_changelisteners	18b2137e22	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: signals
-gui/tabs/tradetab.py	TradeTab.hide	edd8b992ae	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: signals
-gui/tabs/tradetab.py	TradeTab.show	7445f98ead	same	ui.gd:_show_tab	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/tabs/tradetab.py	TradeTab.set_exchange	66b58e02e7	same	tabs.gd:exchange	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/tabs/tradetab.py	TradeTab.init_widget	9d3b071866	same	tabs.gd:_trade	2026-12-01	
+gui/tabs/tradetab.py	TradeTab.refresh	84095197db	same	tabs.gd:refresh	2026-12-01	
+gui/tabs/tradetab.py	TradeTab.draw_widget	ed77d51a1e	same	tabs.gd:_trade	2026-12-01	
+gui/tabs/tradetab.py	TradeTab.__remove_changelisteners	302e3fdc39	unneeded		2026-12-01	signals
+gui/tabs/tradetab.py	TradeTab.__add_changelisteners	18b2137e22	unneeded		2026-12-01	signals
+gui/tabs/tradetab.py	TradeTab.hide	edd8b992ae	unneeded		2026-12-01	signals
+gui/tabs/tradetab.py	TradeTab.show	7445f98ead	same	ui.gd:_show_tab	2026-12-01	
+gui/tabs/tradetab.py	TradeTab.set_exchange	66b58e02e7	same	tabs.gd:exchange	2026-12-01	fixed 2026-12-01: 50 t to begin with, not 10; the port keeps the choice
 gui/tabs/tradetab.py	TradeTab.transfer	19dfb3d711	same	tabs.gd:_trade	2026-12-01	2026-12-01: the error sound
-gui/tabs/tradetab.py	TradeTab.get_widgets_by_class	62a05e2035	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: pychan
-gui/tabs/tradetab.py	TradeTab.get_nearest_partner	d42bd9b2d0	same	sim.gd:trade_partner_near	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/tabs/tradetab.py	TradeTab.get_widgets_by_class	62a05e2035	unneeded		2026-12-01	pychan
+gui/tabs/tradetab.py	TradeTab.get_nearest_partner	d42bd9b2d0	same	sim.gd:trade_partner_near	2026-12-01	fixed 2026-12-01: a moving ship may trade too
 gui/translations.py	(constants)	01ae2ed4d7	todo			
 gui/translations.py	set_translations	867b4d03d8	todo			
 gui/util.py	(constants)	43d4d52ae2	todo			
@@ -851,17 +851,17 @@ gui/widgets/logbook.py	LogBook._display_chat_history	2990fef67d	todo
 gui/widgets/logbook.py	LogBook._chatfield_onfocus	27f87283ee	todo			
 gui/widgets/menufooter.py	(constants)	7509f0267a	todo			
 gui/widgets/menufooter.py	layout_menu_footer	b8b3f01a2c	todo			
-gui/widgets/messagewidget.py	MessageWidget.(constants)	b5c2e31796	same	ui.gd:SHOW_TEXT_MS	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/widgets/messagewidget.py	MessageWidget.(constants)	b5c2e31796	same	ui.gd:SHOW_TEXT_MS	2026-12-01	
 gui/widgets/messagewidget.py	MessageWidget.__init__	2b144d2c35	unneeded		2026-12-01	pychan / FIFE structure
 gui/widgets/messagewidget.py	MessageWidget.add	8a70082abe	different	ui.gd:add_message	2026-12-01	every message with a place is checked for duplicates
 gui/widgets/messagewidget.py	MessageWidget.remove	a0a607efd7	unneeded		2026-12-01	pychan / FIFE structure
-gui/widgets/messagewidget.py	MessageWidget.add_custom	32b56b4779	same	ui.gd:add_custom	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/widgets/messagewidget.py	MessageWidget.add_chat	69bdf84c06	same	main.gd:send_chat	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/widgets/messagewidget.py	MessageWidget._add_message	e54653f3b7	same	ui.gd:_show_message	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/widgets/messagewidget.py	MessageWidget.draw_widget	ad87cdcffc	same	ui.gd:_show_message	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/widgets/messagewidget.py	MessageWidget.show_text	37009eedc1	same	ui.gd:_show_message	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/widgets/messagewidget.py	MessageWidget.hide_text	c155d0ba18	same	ui.gd:expire_messages	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/widgets/messagewidget.py	MessageWidget.tick	46175cb4a8	same	ui.gd:expire_messages	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/widgets/messagewidget.py	MessageWidget.add_custom	32b56b4779	same	ui.gd:add_custom	2026-12-01	
+gui/widgets/messagewidget.py	MessageWidget.add_chat	69bdf84c06	same	main.gd:send_chat	2026-12-01	
+gui/widgets/messagewidget.py	MessageWidget._add_message	e54653f3b7	same	ui.gd:_show_message	2026-12-01	
+gui/widgets/messagewidget.py	MessageWidget.draw_widget	ad87cdcffc	same	ui.gd:_show_message	2026-12-01	
+gui/widgets/messagewidget.py	MessageWidget.show_text	37009eedc1	same	ui.gd:_show_message	2026-12-01	
+gui/widgets/messagewidget.py	MessageWidget.hide_text	c155d0ba18	same	ui.gd:expire_messages	2026-12-01	
+gui/widgets/messagewidget.py	MessageWidget.tick	46175cb4a8	same	ui.gd:expire_messages	2026-12-01	
 gui/widgets/messagewidget.py	MessageWidget.end	12c3fab11e	unneeded		2026-12-01	pychan / FIFE structure
 gui/widgets/messagewidget.py	MessageWidget.save	b9e6da99db	different	logbook.gd:note_message	2026-12-01	messages shown are not saved, the logbook keeps them
 gui/widgets/messagewidget.py	MessageWidget.load	1fe33dd4fb	different	logbook.gd:note_message	2026-12-01	messages shown are not saved, the logbook keeps them
@@ -966,32 +966,32 @@ gui/widgets/progressbar.py	TilingProgressBar._get_fill_image	d5ae347f68	todo
 gui/widgets/progressbar.py	TilingProgressBar._set_fill_image	cea851b216	todo			
 gui/widgets/progressbar.py	TilingProgressBar._get_right_image	600ea204c8	todo			
 gui/widgets/progressbar.py	TilingProgressBar._set_right_image	7cf6fb2f99	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.(constants)	86d502cf25	same	hud.gd:DEFAULT_RESOURCES	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.(constants)	86d502cf25	same	hud.gd:DEFAULT_RESOURCES	2026-12-01	
 gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.__init__	c0dbab066e	unneeded		2026-12-01	pychan / FIFE structure
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.hide	b611435307	same	hud.gd:close_resbar	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.hide	b611435307	same	hud.gd:close_resbar	2026-12-01	
 gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.end	1f2c471836	unneeded		2026-12-01	pychan / FIFE structure
 gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._update_default_configuration	63c6d0c358	same	hud.gd:_choose_resource	2026-12-01	added 2026-12-01
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.save	b5d88a54f2	same	hud.gd:save_resbar	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.load	feffaedc14	same	hud.gd:load_resbar	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.redraw	fa554014e9	same	hud.gd:update	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._on_different_settlement	ffb23a8b28	same	main.gd:_update_hover_settlement	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.set_inventory_instance	a478f0e68c	same	hud.gd:_rebuild_entries	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.set_construction_mode	0bef71fec4	same	ui.gd:set_construction	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.close_construction_mode	e92778cd69	same	ui.gd:close_construction	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._drop_cost_labels	504efddb69	same	hud.gd:update	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._update_gold	a3cc31eef6	same	hud.gd:update	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._update_balance_display	0796441dd3	same	hud.gd:balance	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._update_resources	47a12ded51	same	hud.gd:update	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._get_current_resources	608bc77d49	same	hud.gd:_resources_now	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._get_current_inventory	ff4655a896	same	ui.gd:_have	2026-12-01	the file was read as a whole, not yet confirmed function by function
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.get_size	0b73dca6ab	same	hud.gd:_place_city	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.save	b5d88a54f2	same	hud.gd:save_resbar	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.load	feffaedc14	same	hud.gd:load_resbar	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.redraw	fa554014e9	same	hud.gd:update	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._on_different_settlement	ffb23a8b28	same	main.gd:_update_hover_settlement	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.set_inventory_instance	a478f0e68c	same	hud.gd:_rebuild_entries	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.set_construction_mode	0bef71fec4	same	ui.gd:set_construction	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.close_construction_mode	e92778cd69	same	ui.gd:close_construction	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._drop_cost_labels	504efddb69	same	hud.gd:update	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._update_gold	a3cc31eef6	same	hud.gd:update	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._update_balance_display	0796441dd3	same	hud.gd:balance	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._update_resources	47a12ded51	same	hud.gd:update	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._get_current_resources	608bc77d49	same	hud.gd:_resources_now	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._get_current_inventory	ff4655a896	same	ui.gd:_have	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.get_size	0b73dca6ab	same	hud.gd:_place_city	2026-12-01	
 gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._show_resource_selection_dialog	d11c264909	same	hud.gd:_choose_resource	2026-12-01	added 2026-12-01
 gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._make_configuration_default	f6abbe8783	same	hud.gd:_choose_resource	2026-12-01	added 2026-12-01
 gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._drop_settlement_resource_configuration	e25db47984	same	hud.gd:_choose_resource	2026-12-01	added 2026-12-01
 gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._set_resource_slot	5e4cf5a84b	same	hud.gd:_choose_resource	2026-12-01	added 2026-12-01
 gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._hide_resource_selection_dialog	0e82c921ab	same	hud.gd:_choose_resource	2026-12-01	added 2026-12-01
 gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.close_resource_selection_mode	01bbab48a7	same	hud.gd:_choose_resource	2026-12-01	added 2026-12-01
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._on_tab_widget_changed	4843469663	same	hud.gd:show_panel	2026-12-01	the file was read as a whole, not yet confirmed function by function
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._on_tab_widget_changed	4843469663	same	hud.gd:show_panel	2026-12-01	
 gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._show_dummy_slot	86c3b82705	same	hud.gd:_choose_resource	2026-12-01	added 2026-12-01
 gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._hide_dummy_slot	0a2e9e1a6e	same	hud.gd:_choose_resource	2026-12-01	added 2026-12-01
 gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._on_res_slot_click	ff01485711	same	hud.gd:_choose_resource	2026-12-01	added 2026-12-01
@@ -1000,8 +1000,8 @@ gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._show_stats	d3e45518ba	sa
 gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._update_stats	0511acfd61	same	hud.gd:_toggle_stats	2026-12-01	added 2026-12-01
 gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._hide_stats	5d57f06c8c	same	hud.gd:_toggle_stats	2026-12-01	added 2026-12-01
 gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._init_stats_gui	fcd7105811	same	hud.gd:_toggle_stats	2026-12-01	added 2026-12-01
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._get_res_background_icon_position	2f637c4d1c	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: nobody calls it
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._get_gold_background_icon_position	c6261a5a1d	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: nobody calls it
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._get_res_background_icon_position	2f637c4d1c	unneeded		2026-12-01	nobody calls it
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._get_gold_background_icon_position	c6261a5a1d	unneeded		2026-12-01	nobody calls it
 gui/widgets/resourceoverviewbar.py	ResBarMouseTool.__init__	b61997a490	same	hud.gd:_choose_resource	2026-12-01	added 2026-12-01
 gui/widgets/resourceoverviewbar.py	ResBarMouseTool.mousePressed	0438125ac6	same	hud.gd:_choose_resource	2026-12-01	added 2026-12-01
 gui/widgets/resourceoverviewbar.py	ResBarMouseTool.reset	c8525c5953	same	hud.gd:_choose_resource	2026-12-01	added 2026-12-01

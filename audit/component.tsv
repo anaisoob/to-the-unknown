@@ -9,33 +9,33 @@ component/__init__.py	Component.load	729751477b	unneeded		2026-12-01	class struc
 component/__init__.py	Component.get_instance	094557135e	unneeded		2026-12-01	class structure
 component/__init__.py	Component.__gt__	59b3cd70a7	unneeded		2026-12-01	class structure
 component/__init__.py	Component.__lt__	d582ed15a3	unneeded		2026-12-01	class structure
-component/ambientsoundcomponent.py	(constants)	2dd42cf951	same	audio.gd:AMBIENT	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/ambientsoundcomponent.py	ambient_sound	eff35a4dfd	same	audio.gd:_ambient	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/ambientsoundcomponent.py	AmbientSoundComponent.(constants)	921dd9536c	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: class structure
-component/ambientsoundcomponent.py	AmbientSoundComponent.__init__	e3fca1ac0c	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Python structure
-component/ambientsoundcomponent.py	AmbientSoundComponent.__init	c51adf13f7	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Python structure
-component/ambientsoundcomponent.py	AmbientSoundComponent.__create_emitter	07ee0bbd9f	same	audio.gd:_ready	2026-12-01	the file was read as a whole, not yet confirmed function by function
+component/ambientsoundcomponent.py	(constants)	2dd42cf951	same	audio.gd:AMBIENT	2026-12-01	
+component/ambientsoundcomponent.py	ambient_sound	eff35a4dfd	same	audio.gd:_ambient	2026-12-01	
+component/ambientsoundcomponent.py	AmbientSoundComponent.(constants)	921dd9536c	unneeded		2026-12-01	class structure
+component/ambientsoundcomponent.py	AmbientSoundComponent.__init__	e3fca1ac0c	unneeded		2026-12-01	Python structure
+component/ambientsoundcomponent.py	AmbientSoundComponent.__init	c51adf13f7	unneeded		2026-12-01	Python structure
+component/ambientsoundcomponent.py	AmbientSoundComponent.__create_emitter	07ee0bbd9f	same	audio.gd:_ready	2026-12-01	
 component/ambientsoundcomponent.py	AmbientSoundComponent._init_playing	9874da70f1	same	main.gd:start_sounds	2026-12-01	fixed 2026-12-01: only the local player buildings
 component/ambientsoundcomponent.py	AmbientSoundComponent.load	11eb4bbb30	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
-component/ambientsoundcomponent.py	AmbientSoundComponent.remove	166e37bb98	same	audio.gd:remove_loop	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/ambientsoundcomponent.py	AmbientSoundComponent.play_ambient	9756a0bb89	same	audio.gd:play_at	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/ambientsoundcomponent.py	AmbientSoundComponent._played_recently	aeb2d7374e	same	audio.gd:_played_recently	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/ambientsoundcomponent.py	AmbientSoundComponent._play_again	4c8a744b42	same	audio.gd:_process	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/ambientsoundcomponent.py	AmbientSoundComponent.stop_sound	04355082ca	different	audio.gd:remove_loop	2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: a carrier's sound (the axe) ends by itself
-component/ambientsoundcomponent.py	AmbientSoundComponent.play_ambient_once	512bb7dc04	same	audio.gd:play_at	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/ambientsoundcomponent.py	AmbientSoundComponent.play_special	8c4e2f0387	same	audio.gd:special	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/collectingcomponent.py	CollectingComponent.(constants)	d4e6071d34	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: class structure
-component/collectingcomponent.py	CollectingComponent.__init__	14d69ed9a6	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Python structure
-component/collectingcomponent.py	CollectingComponent.initialize	23ad9336a1	same	sim.gd:add_building	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/collectingcomponent.py	CollectingComponent.__init	7a42e7fa3f	same	sim.gd:_units_by_home	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/collectingcomponent.py	CollectingComponent.create_collector	b9edb317bf	same	sim.gd:add_building	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/collectingcomponent.py	CollectingComponent.add_collector	6ea4ad92d3	same	sim.gd:_add_collector	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/collectingcomponent.py	CollectingComponent.remove	e1e8d1eb74	same	sim.gd:remove_building	2026-12-01	the file was read as a whole, not yet confirmed function by function
+component/ambientsoundcomponent.py	AmbientSoundComponent.remove	166e37bb98	same	audio.gd:remove_loop	2026-12-01	
+component/ambientsoundcomponent.py	AmbientSoundComponent.play_ambient	9756a0bb89	same	audio.gd:play_at	2026-12-01	
+component/ambientsoundcomponent.py	AmbientSoundComponent._played_recently	aeb2d7374e	same	audio.gd:_played_recently	2026-12-01	
+component/ambientsoundcomponent.py	AmbientSoundComponent._play_again	4c8a744b42	same	audio.gd:_process	2026-12-01	
+component/ambientsoundcomponent.py	AmbientSoundComponent.stop_sound	04355082ca	different	audio.gd:remove_loop	2026-12-01	a carrier's sound (the axe) ends by itself
+component/ambientsoundcomponent.py	AmbientSoundComponent.play_ambient_once	512bb7dc04	same	audio.gd:play_at	2026-12-01	
+component/ambientsoundcomponent.py	AmbientSoundComponent.play_special	8c4e2f0387	same	audio.gd:special	2026-12-01	
+component/collectingcomponent.py	CollectingComponent.(constants)	d4e6071d34	unneeded		2026-12-01	class structure
+component/collectingcomponent.py	CollectingComponent.__init__	14d69ed9a6	unneeded		2026-12-01	Python structure
+component/collectingcomponent.py	CollectingComponent.initialize	23ad9336a1	same	sim.gd:add_building	2026-12-01	
+component/collectingcomponent.py	CollectingComponent.__init	7a42e7fa3f	same	sim.gd:_units_by_home	2026-12-01	
+component/collectingcomponent.py	CollectingComponent.create_collector	b9edb317bf	same	sim.gd:add_building	2026-12-01	
+component/collectingcomponent.py	CollectingComponent.add_collector	6ea4ad92d3	same	sim.gd:_add_collector	2026-12-01	
+component/collectingcomponent.py	CollectingComponent.remove	e1e8d1eb74	same	sim.gd:remove_building	2026-12-01	
 component/collectingcomponent.py	CollectingComponent.save	7df0287448	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
 component/collectingcomponent.py	CollectingComponent.load	71f83c11af	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
-component/collectingcomponent.py	CollectingComponent.add_local_collector	1440591b94	same	sim.gd:_unit_joins	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/collectingcomponent.py	CollectingComponent.remove_local_collector	ea4bea83bb	same	sim.gd:remove_building	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/collectingcomponent.py	CollectingComponent.get_local_collectors	138484c87a	same	sim.gd:_units_by_home	2026-12-01	the file was read as a whole, not yet confirmed function by function
+component/collectingcomponent.py	CollectingComponent.add_local_collector	1440591b94	same	sim.gd:_unit_joins	2026-12-01	
+component/collectingcomponent.py	CollectingComponent.remove_local_collector	ea4bea83bb	same	sim.gd:remove_building	2026-12-01	
+component/collectingcomponent.py	CollectingComponent.get_local_collectors	138484c87a	same	sim.gd:_units_by_home	2026-12-01	
 component/coloroverlaycomponent.py	ColorOverlayComponent.(constants)	eee49e37f1	todo			
 component/coloroverlaycomponent.py	ColorOverlayComponent.__init__	d312b9d18c	todo			
 component/coloroverlaycomponent.py	ColorOverlayComponent.action_set	88af83baf9	todo			
@@ -49,9 +49,9 @@ component/coloroverlaycomponent.py	ColorOverlayComponent.change_color	28b4e50d23
 component/coloroverlaycomponent.py	ColorOverlayComponent.remove_overlay	ae6105cabb	todo			
 component/coloroverlaycomponent.py	ColorOverlayComponent.load	156a00f3a1	todo			
 component/coloroverlaycomponent.py	ColorOverlayComponent.remove	ed0ed46198	todo			
-component/commandablecomponent.py	CommandableComponent.(constants)	9958096615	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: class structure
-component/commandablecomponent.py	CommandableComponent.__init__	dcb5ffacae	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Python structure
-component/commandablecomponent.py	CommandableComponent.go	707849fbda	same	combat.gd:user_move	2026-12-01	the file was read as a whole, not yet confirmed function by function
+component/commandablecomponent.py	CommandableComponent.(constants)	9958096615	unneeded		2026-12-01	class structure
+component/commandablecomponent.py	CommandableComponent.__init__	dcb5ffacae	unneeded		2026-12-01	Python structure
+component/commandablecomponent.py	CommandableComponent.go	707849fbda	same	combat.gd:user_move	2026-12-01	
 component/componentholder.py	ComponentHolder.(constants)	c2ab4f9160	unneeded		2026-12-01	class structure
 component/componentholder.py	ComponentHolder.__init__	499d8d4c3b	unneeded		2026-12-01	class structure
 component/componentholder.py	ComponentHolder.initialize	c8b58d4f83	unneeded		2026-12-01	class structure
@@ -65,18 +65,18 @@ component/componentholder.py	ComponentHolder.has_component	d458e98812	unneeded		
 component/componentholder.py	ComponentHolder.get_component	73c34c2af1	unneeded		2026-12-01	class structure
 component/componentholder.py	ComponentHolder.get_component_by_name	8a88549c6a	unneeded		2026-12-01	class structure
 component/componentholder.py	ComponentHolder.get_component_template	195ee50d36	unneeded		2026-12-01	class structure
-component/depositcomponent.py	DepositComponent.(constants)	adb2f95cfe	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: class structure
-component/depositcomponent.py	DepositComponent.__init__	2db5969c89	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Python structure
-component/depositcomponent.py	DepositComponent.initialize	ebda75ce55	same	deposits.gd:place_deposits	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/depositcomponent.py	DepositComponent.get_res_ranges	1e1c604772	same	tabs.gd:_deposit	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/depositcomponent.py	DepositComponent.get_random_res_amounts	b2ab879e54	same	deposits.gd:place_deposits	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/fieldbuilder.py	FieldBuilder.(constants)	06c3c7beb1	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: class structure
-component/fieldbuilder.py	FieldBuilder.__init__	1063e48d5e	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Python structure
-component/fieldbuilder.py	FieldBuilder.how_many	91b3d7b99c	same	main.gd:tree_area_cells	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/fieldbuilder.py	FieldBuilder.total_cost	85e5ccad41	same	tabs.gd:_tree_area	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/fieldbuilder.py	FieldBuilder.check_resources	f6830440b8	same	tabs.gd:_tree_area	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/fieldbuilder.py	FieldBuilder.coords_in_range	0e2adea94e	same	main.gd:tree_area_cells	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/fieldbuilder.py	FieldBuilder.fill_range	60b5b71ddc	same	main.gd:fill_tree_area	2026-12-01	the file was read as a whole, not yet confirmed function by function
+component/depositcomponent.py	DepositComponent.(constants)	adb2f95cfe	unneeded		2026-12-01	class structure
+component/depositcomponent.py	DepositComponent.__init__	2db5969c89	unneeded		2026-12-01	Python structure
+component/depositcomponent.py	DepositComponent.initialize	ebda75ce55	same	deposits.gd:place_deposits	2026-12-01	
+component/depositcomponent.py	DepositComponent.get_res_ranges	1e1c604772	same	tabs.gd:_deposit	2026-12-01	
+component/depositcomponent.py	DepositComponent.get_random_res_amounts	b2ab879e54	same	deposits.gd:place_deposits	2026-12-01	
+component/fieldbuilder.py	FieldBuilder.(constants)	06c3c7beb1	unneeded		2026-12-01	class structure
+component/fieldbuilder.py	FieldBuilder.__init__	1063e48d5e	unneeded		2026-12-01	Python structure
+component/fieldbuilder.py	FieldBuilder.how_many	91b3d7b99c	same	main.gd:tree_area_cells	2026-12-01	
+component/fieldbuilder.py	FieldBuilder.total_cost	85e5ccad41	same	tabs.gd:_tree_area	2026-12-01	
+component/fieldbuilder.py	FieldBuilder.check_resources	f6830440b8	same	tabs.gd:_tree_area	2026-12-01	
+component/fieldbuilder.py	FieldBuilder.coords_in_range	0e2adea94e	same	main.gd:tree_area_cells	2026-12-01	
+component/fieldbuilder.py	FieldBuilder.fill_range	60b5b71ddc	same	main.gd:fill_tree_area	2026-12-01	
 component/healthcomponent.py	HealthComponent.(constants)	497975e83f	unneeded		2026-12-01	class structure
 component/healthcomponent.py	HealthComponent.__init__	f1f0bc8af5	same	sim.gd:refresh_health	2026-12-01	
 component/healthcomponent.py	HealthComponent.initialize	d76622e715	same	combat.gd:init_ship	2026-12-01	
@@ -87,35 +87,35 @@ component/healthcomponent.py	HealthComponent.deal_damage	6c3396b420	same	combat.
 component/healthcomponent.py	HealthComponent.repair	93c9b2a84f	same	combat.gd:_repair	2026-12-01	
 component/healthcomponent.py	HealthComponent.check_if_alive	7156cb6856	same	combat.gd:_shot_down	2026-12-01	
 component/healthcomponent.py	HealthComponent.redraw_health	aa4820d8a2	same	ships.gd:draw_health	2026-12-01	
-component/inventoryoverlaycomponent.py	InventoryOverlayComponent.(constants)	043a87ab98	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: class structure
-component/inventoryoverlaycomponent.py	InventoryOverlayComponent.__init__	de0344622d	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Python structure
-component/inventoryoverlaycomponent.py	InventoryOverlayComponent.action_set	88af83baf9	same	main.gd:_update_overlays	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/inventoryoverlaycomponent.py	InventoryOverlayComponent.fife_instance	c6aef9f042	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: FIFE
-component/inventoryoverlaycomponent.py	InventoryOverlayComponent.identifier	537536ce31	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: FIFE
-component/inventoryoverlaycomponent.py	InventoryOverlayComponent.initialize	95fde7aa45	same	main.gd:_on_building_changed	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/inventoryoverlaycomponent.py	InventoryOverlayComponent.add_overlay	2a014eaa6e	same	main.gd:_update_overlays	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/inventoryoverlaycomponent.py	InventoryOverlayComponent.remove_overlay	56693a91a4	same	main.gd:_update_overlays	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/inventoryoverlaycomponent.py	InventoryOverlayComponent.inventory_changed	31d61ea858	same	main.gd:_on_building_changed	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/inventoryoverlaycomponent.py	InventoryOverlayComponent.update_overlay	7e17e89e96	same	main.gd:_update_overlays	2026-12-01	the file was read as a whole, not yet confirmed function by function
+component/inventoryoverlaycomponent.py	InventoryOverlayComponent.(constants)	043a87ab98	unneeded		2026-12-01	class structure
+component/inventoryoverlaycomponent.py	InventoryOverlayComponent.__init__	de0344622d	unneeded		2026-12-01	Python structure
+component/inventoryoverlaycomponent.py	InventoryOverlayComponent.action_set	88af83baf9	same	main.gd:_update_overlays	2026-12-01	
+component/inventoryoverlaycomponent.py	InventoryOverlayComponent.fife_instance	c6aef9f042	unneeded		2026-12-01	FIFE
+component/inventoryoverlaycomponent.py	InventoryOverlayComponent.identifier	537536ce31	unneeded		2026-12-01	FIFE
+component/inventoryoverlaycomponent.py	InventoryOverlayComponent.initialize	95fde7aa45	same	main.gd:_on_building_changed	2026-12-01	
+component/inventoryoverlaycomponent.py	InventoryOverlayComponent.add_overlay	2a014eaa6e	same	main.gd:_update_overlays	2026-12-01	
+component/inventoryoverlaycomponent.py	InventoryOverlayComponent.remove_overlay	56693a91a4	same	main.gd:_update_overlays	2026-12-01	
+component/inventoryoverlaycomponent.py	InventoryOverlayComponent.inventory_changed	31d61ea858	same	main.gd:_on_building_changed	2026-12-01	
+component/inventoryoverlaycomponent.py	InventoryOverlayComponent.update_overlay	7e17e89e96	same	main.gd:_update_overlays	2026-12-01	
 component/inventoryoverlaycomponent.py	InventoryOverlayComponent.load	156a00f3a1	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
-component/inventoryoverlaycomponent.py	InventoryOverlayComponent.remove	33621d204e	same	main.gd:_remove_object	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/namedcomponent.py	NamedComponent.(constants)	b1aedfb1f7	same	sim.gd:names_used	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/namedcomponent.py	NamedComponent.__init__	7d085b8e2d	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Python structure
-component/namedcomponent.py	NamedComponent.initialize	4994583c72	same	sim.gd:_ship_name	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/namedcomponent.py	NamedComponent.set_name	34c9c6702c	same	main.gd:rename	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/namedcomponent.py	NamedComponent._possible_names	1857338b7a	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: abstract
-component/namedcomponent.py	NamedComponent.get_default_name	13c8227f39	same	sim.gd:_ship_name	2026-12-01	the file was read as a whole, not yet confirmed function by function
+component/inventoryoverlaycomponent.py	InventoryOverlayComponent.remove	33621d204e	same	main.gd:_remove_object	2026-12-01	
+component/namedcomponent.py	NamedComponent.(constants)	b1aedfb1f7	same	sim.gd:names_used	2026-12-01	
+component/namedcomponent.py	NamedComponent.__init__	7d085b8e2d	unneeded		2026-12-01	Python structure
+component/namedcomponent.py	NamedComponent.initialize	4994583c72	same	sim.gd:_ship_name	2026-12-01	
+component/namedcomponent.py	NamedComponent.set_name	34c9c6702c	same	main.gd:rename	2026-12-01	
+component/namedcomponent.py	NamedComponent._possible_names	1857338b7a	unneeded		2026-12-01	abstract
+component/namedcomponent.py	NamedComponent.get_default_name	13c8227f39	same	sim.gd:_ship_name	2026-12-01	
 component/namedcomponent.py	NamedComponent.save	fcb40bae62	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
 component/namedcomponent.py	NamedComponent.load	4ef433c35b	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
-component/namedcomponent.py	NamedComponent.reset	a05e509f4a	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: a new simulation starts empty
-component/namedcomponent.py	ShipNameComponent._possible_names	64fe995999	same	sim.gd:_ship_name	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/namedcomponent.py	PirateShipNameComponent._possible_names	07978e966f	different	combat.gd:add_pirate	2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: a name may come again
-component/namedcomponent.py	SettlementNameComponent._possible_names	d4caa52998	same	sim.gd:_city_name	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/namedcomponent.py	SoldierNameComponent._possible_names	4440f4b355	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: no soldiers
-component/namedcomponent.py	InhabitantNameComponent._possible_names	8a162442ab	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: nobody has one
-component/restrictedpickup.py	RestrictedPickup.(constants)	32ba345a85	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: class structure
-component/restrictedpickup.py	RestrictedPickup.__init__	d9822564de	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Python structure
-component/restrictedpickup.py	RestrictedPickup.pickup_allowed_at	5a28167871	same	sim.gd:_in_range	2026-12-01	the file was read as a whole, not yet confirmed function by function
+component/namedcomponent.py	NamedComponent.reset	a05e509f4a	unneeded		2026-12-01	a new simulation starts empty
+component/namedcomponent.py	ShipNameComponent._possible_names	64fe995999	same	sim.gd:_ship_name	2026-12-01	
+component/namedcomponent.py	PirateShipNameComponent._possible_names	07978e966f	same	combat.gd:add_pirate	2026-12-01	fixed 2026-12-01
+component/namedcomponent.py	SettlementNameComponent._possible_names	d4caa52998	same	sim.gd:_city_name	2026-12-01	
+component/namedcomponent.py	SoldierNameComponent._possible_names	4440f4b355	unneeded		2026-12-01	no soldiers
+component/namedcomponent.py	InhabitantNameComponent._possible_names	8a162442ab	unneeded		2026-12-01	nobody has one
+component/restrictedpickup.py	RestrictedPickup.(constants)	32ba345a85	unneeded		2026-12-01	class structure
+component/restrictedpickup.py	RestrictedPickup.__init__	d9822564de	unneeded		2026-12-01	Python structure
+component/restrictedpickup.py	RestrictedPickup.pickup_allowed_at	5a28167871	same	sim.gd:_in_range	2026-12-01	
 component/selectablecomponent.py	SelectableComponent.(constants)	773156c0a6	todo			
 component/selectablecomponent.py	SelectableComponent.get_instance	b205d9229b	todo			
 component/selectablecomponent.py	SelectableComponent.__init__	da7ada3b90	todo			
@@ -181,13 +181,13 @@ component/stancecomponent.py	FleeStance.__init__	ba5d5f0a77	same	combat.gd:FLEE_
 component/stancecomponent.py	FleeStance.act_idle	c2e244b576	same	combat.gd:_flee_stance_tick	2026-12-01	
 component/stancecomponent.py	FleeStance.act_flee	0eae10ab58	same	combat.gd:_flee_stance_tick	2026-12-01	
 component/stancecomponent.py	FleeStance.get_approaching_unit	39b4983768	same	combat.gd:_approaching	2026-12-01	
-component/storagecomponent.py	StorageComponent.(constants)	b3b907a343	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: class structure
-component/storagecomponent.py	StorageComponent.__init__	f78be10e1e	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Python structure
-component/storagecomponent.py	StorageComponent.initialize	1b497aaf7a	same	sim.gd:is_storage	2026-12-01	the file was read as a whole, not yet confirmed function by function
-component/storagecomponent.py	StorageComponent.remove	65ad578a77	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: it goes with its building
+component/storagecomponent.py	StorageComponent.(constants)	b3b907a343	unneeded		2026-12-01	class structure
+component/storagecomponent.py	StorageComponent.__init__	f78be10e1e	unneeded		2026-12-01	Python structure
+component/storagecomponent.py	StorageComponent.initialize	1b497aaf7a	same	sim.gd:is_storage	2026-12-01	
+component/storagecomponent.py	StorageComponent.remove	65ad578a77	unneeded		2026-12-01	it goes with its building
 component/storagecomponent.py	StorageComponent.save	0b5662034d	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
 component/storagecomponent.py	StorageComponent.load	212fca7e61	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
-component/storagecomponent.py	StorageComponent.something_changed	b6366fc169	same	sim.gd:alter	2026-12-01	the file was read as a whole, not yet confirmed function by function
+component/storagecomponent.py	StorageComponent.something_changed	b6366fc169	same	sim.gd:alter	2026-12-01	
 component/storagecomponent.py	StorageComponent.get_instance	3bff5722f6	unneeded		2026-12-01	Python / FIFE structure
 component/tradepostcomponent.py	TRADE_ERROR_TYPE.(constants)	4b898c8ac2	same	trader.gd:last_error_permanent	2026-12-01	
 component/tradepostcomponent.py	TradeSlotInfo.__init__	1d9e13d587	unneeded		2026-12-01	a dictionary

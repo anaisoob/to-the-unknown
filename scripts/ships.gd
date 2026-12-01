@@ -111,7 +111,8 @@ func on_fired(ship: Dictionary, dest: Vector2, side: String) -> void:
 
 ## A ship was destroyed: its sprite goes, the wreck sinks (CombatEffects.sink).
 func on_sunk(ship: Dictionary) -> void:
-	main.combatfx.sink(ship, actions_of(ship), _angle(ship))
+	if float(ship.get("health", 0.0)) <= 0.0:  # Ship.remove: not when the player gives it up
+		main.combatfx.sink(ship, actions_of(ship), _angle(ship))
 	if ship_sprites.has(ship.id):
 		ship_sprites[ship.id][1].queue_free()
 		ship_sprites.erase(ship.id)

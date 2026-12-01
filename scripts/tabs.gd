@@ -53,7 +53,7 @@ var main: Main
 var refreshers: Array = []         # callables of the shown tab, called every 0.25 s
 var cogs: Array = []               # the turning cogs (animations/cogs/large)
 var small_cogs: Array = []         # the farm's (animations/cogs/small)
-var exchange := 10                 # TradeTab: tons per click (1, 5, 10, 20, 50)
+var exchange := 50                 # TradeTab: tons per click (1, 5, 10, 20, 50)
 var found_button: TextureButton    # the ship's "Build settlement" (tests)
 var st = null                      # the settlement of the shown building (instance.settlement)
 
@@ -846,10 +846,18 @@ func _settler(o: Dictionary, box: Control) -> void:
 		rate.text = str(_tax(level))
 		# get_currently_not_consumed_resources: needs waiting for goods
 		var wants := []
+		var used := []
 		for p in o.lines:
 			for r in p.line.consumes:
-				if p.state != "producing" and int(o.inv.get(r, 0)) == 0 and not r in wants:
+				if p.state == "producing":
+					used.append(r)
+				elif not r in wants:
 					wants.append(r)
+		if o.has("extra") and not o.get("upgrading", false) and main.sim._upgrade_should_run(o):
+			for r in o.extra:  # the materials the house upgrades with
+				if not r in wants:
+					wants.append(r)
+		wants = wants.filter(func(r): return not r in used)
 		if str(wants) != shown[1]:
 			shown[1] = str(wants)
 			for c in needed.get_children():

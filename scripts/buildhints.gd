@@ -69,7 +69,7 @@ func stop() -> void:
 	_restore_dynamic()
 	for sprite in _static_tint:
 		if is_instance_valid(sprite):
-			sprite.modulate = Color.WHITE
+			sprite.modulate = main.plain(sprite)
 	_static_tint.clear()
 	kind = ""
 	buildable.clear()
@@ -85,7 +85,7 @@ func refresh() -> void:
 	_restore_dynamic()
 	for sprite in _static_tint:
 		if is_instance_valid(sprite):
-			sprite.modulate = Color.WHITE
+			sprite.modulate = main.plain(sprite)
 	_static_tint.clear()
 	buildable.clear()
 	related_range.clear()
@@ -203,7 +203,7 @@ func _mark(sprite: Sprite2D, alpha: float, color = null) -> void:
 func _restore_dynamic() -> void:
 	for sprite in _dynamic:
 		if is_instance_valid(sprite):
-			sprite.modulate = _static_tint.get(sprite, Color.WHITE)
+			sprite.modulate = _static_tint.get(sprite, main.plain(sprite))
 	_dynamic.clear()
 
 

@@ -1748,6 +1748,7 @@ func _new_ghost(kind: String) -> Sprite2D:
 
 func start_building(kind: String) -> void:
 	stop_building()
+	related_from = null  # (tabs.build_related sets it after this)
 	build_type = kind
 	build_rot = 45 + randi_range(0, 3) * 90  # BuildingTool: a random rotation to start with
 	if kind == "demolish":  # TearingTool: the menu goes, nothing stays selected
@@ -2533,8 +2534,8 @@ func _update_cursor() -> void:
 ## takes cannon fire) under the mouse, while an own warship is selected; with Shift also
 ## one of another player we are not at war with (the attack then declares war).
 func attackable_under_mouse():
-	if selected == null or not selected.has("ticks") or selected.get("owner") != "player" \
-			or not sim.combat.is_warship(selected):
+	# SelectionTool.apply_select: one of the selected that can attack is enough
+	if not multi.ships().any(func(s): return sim.combat.is_warship(s)):
 		return null
 	var enemy = ships.ship_under_mouse()
 	if enemy == null or not enemy.has("health"):
@@ -2769,10 +2770,10 @@ func _see_through_around() -> void:
 func _update_hover() -> void:
 	for sprite in _faded:
 		if is_instance_valid(sprite):
-			sprite.modulate.a = 1.0
+			sprite.modulate.a = plain(sprite).a
 	_faded.clear()
 	for o in hover:
-		o.sprite.modulate = Color.WHITE
+		o.sprite.modulate = plain(o.sprite)
 	hover.clear()
 	if pipette and get_viewport().gui_get_hovered_control() == null:
 		var o = occupied.get(_tile_under_mouse())
@@ -2980,6 +2981,14 @@ func _update_status_tip() -> void:
 
 # --- TRANSLUCENCY and GRID ----------------------------------------------------------------
 
+const TRANSLUCENT := (255.0 - 180.0) / 255.0
+
+
+## The colour of a sprite without any tint: see-through while T is on (keep_translucency).
+static func plain(sprite: CanvasItem) -> Color:
+	return Color(1, 1, 1, TRANSLUCENT) if sprite.has_meta("see_through") else Color.WHITE
+
+
 ## worldutils.toggle_translucency: the buildings of the translucent kinds there are now
 ## (trees, mountains, mines, ambient) become see-through (TRANSPARENCY_VALUE 180 of 255);
 ## the next T makes them solid again.
@@ -2987,12 +2996,14 @@ func toggle_translucency() -> void:
 	if translucent.is_empty():
 		for o in objects:
 			if world.buildings.get(o.kind, {}).get("translucent", false) and o.has("sprite"):
-				o.sprite.modulate.a = (255.0 - 180.0) / 255.0
+				o.sprite.modulate.a = TRANSLUCENT
+				o.sprite.set_meta("see_through", true)
 				translucent.append(o)
 		return
 	for o in translucent:
 		if o.has("sprite") and is_instance_valid(o.sprite):
 			o.sprite.modulate.a = 1.0
+			o.sprite.remove_meta("see_through")
 	translucent.clear()
 
 

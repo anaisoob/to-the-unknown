@@ -247,7 +247,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 93 | 14 | 0 | 59 | 43 |
+| 94 | 13 | 0 | 59 | 43 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
@@ -271,7 +271,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 ### Different on purpose
 
 - `component/ambientsoundcomponent.py` AmbientSoundComponent.load: saved as JSON, not in the SQLite tables
-- `component/ambientsoundcomponent.py` AmbientSoundComponent.stop_sound: the file was read as a whole, not yet confirmed function by function; draft: a carrier's sound (the axe) ends by itself
+- `component/ambientsoundcomponent.py` AmbientSoundComponent.stop_sound: a carrier's sound (the axe) ends by itself
 - `component/collectingcomponent.py` CollectingComponent.save: saved as JSON, not in the SQLite tables
 - `component/collectingcomponent.py` CollectingComponent.load: saved as JSON, not in the SQLite tables
 - `component/healthcomponent.py` HealthComponent.save: saved as JSON, not in the SQLite tables
@@ -279,7 +279,6 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `component/inventoryoverlaycomponent.py` InventoryOverlayComponent.load: saved as JSON, not in the SQLite tables
 - `component/namedcomponent.py` NamedComponent.save: saved as JSON, not in the SQLite tables
 - `component/namedcomponent.py` NamedComponent.load: saved as JSON, not in the SQLite tables
-- `component/namedcomponent.py` PirateShipNameComponent._possible_names: the file was read as a whole, not yet confirmed function by function; draft: a name may come again
 - `component/storagecomponent.py` StorageComponent.save: saved as JSON, not in the SQLite tables
 - `component/storagecomponent.py` StorageComponent.load: saved as JSON, not in the SQLite tables
 - `component/tradepostcomponent.py` TradePostComponent.save: saved as JSON, not in the SQLite tables
@@ -327,7 +326,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 318 | 12 | 0 | 125 | 663 |
+| 318 | 13 | 0 | 124 | 663 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
@@ -409,14 +408,15 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 ### Different on purpose
 
-- `gui/mousetools/buildingtool.py` BuildRelatedBuildingToolLogic.continue_build: the file was read as a whole, not yet confirmed function by function; draft: the tab comes back when the tool ends, not between two buildings
+- `gui/ingamegui.py` IngameGui.load: the message icons shown are not saved, the history is
+- `gui/mousetools/buildingtool.py` BuildRelatedBuildingToolLogic.continue_build: the tab comes back when the tool ends, not between two buildings
 - `gui/mousetools/navigationtool.py` get_hover_matches: the tile under the mouse is picked, not the pixel of a picture (ships: near the picture)
 - `gui/mousetools/navigationtool.py` NavigationTool.get_hover_instances: the tile under the mouse is picked, not the pixel of a picture (ships: near the picture)
-- `gui/mousetools/tearingtool.py` TearingTool._mark: the file was read as a whole, not yet confirmed function by function; draft: trails are not tinted
-- `gui/tabs/buildtabs.py` BuildTab.set_content: the file was read as a whole, not yet confirmed function by function; draft: the costs are words in the tooltip, not icons
-- `gui/tabs/overviewtab.py` OverviewTab.init_widget: the file was read as a whole, not yet confirmed function by function; draft: the emblem only over others' things
-- `gui/tabs/shiptabs.py` ShipOverviewTab.hide: the file was read as a whole, not yet confirmed function by function; draft: the route window stays until it is closed
-- `gui/tabs/shiptabs.py` FightingShipOverviewTab._refresh_combat: the file was read as a whole, not yet confirmed function by function; draft: the cannons in the hold have the good's name as tooltip
+- `gui/mousetools/tearingtool.py` TearingTool._mark: trails are not tinted
+- `gui/tabs/buildtabs.py` BuildTab.set_content: the costs are words in the tooltip, not icons
+- `gui/tabs/overviewtab.py` OverviewTab.init_widget: the emblem only over others' things
+- `gui/tabs/shiptabs.py` ShipOverviewTab.hide: the route window stays until it is closed
+- `gui/tabs/shiptabs.py` FightingShipOverviewTab._refresh_combat: the cannons in the hold have the good's name as tooltip
 - `gui/widgets/messagewidget.py` MessageWidget.add: every message with a place is checked for duplicates
 - `gui/widgets/messagewidget.py` MessageWidget.save: messages shown are not saved, the logbook keeps them
 - `gui/widgets/messagewidget.py` MessageWidget.load: messages shown are not saved, the logbook keeps them
@@ -567,7 +567,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 635 | 132 | 5 | 198 | 121 |
+| 633 | 134 | 5 | 198 | 121 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
@@ -716,7 +716,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `world/production/production.py` ChangingProduction.load: saved as JSON, not in the SQLite tables
 - `world/production/productionline.py` ProductionLine.save: saved as JSON, not in the SQLite tables
 - `world/production/productionline.py` ProductionLine.load: saved as JSON, not in the SQLite tables
-- `world/production/unitproduction.py` UnitProduction._produce: the file was read as a whole, not yet confirmed function by function; draft: waiting for goods it looks again every 2 s (there: listeners)
+- `world/production/unitproduction.py` UnitProduction._produce: waiting for goods it looks again every 2 s (there: listeners)
 - `world/production/utilization.py` Utilization.capacity_utilization_below: worked out when drawn, without the cache
 - `world/resourcehandler.py` ResourceHandler.save: saved as JSON, not in the SQLite tables
 - `world/resourcehandler.py` ResourceHandler.load: saved as JSON, not in the SQLite tables
@@ -777,9 +777,11 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `world/units/unit.py` Unit.load: saved as JSON, not in the SQLite tables
 - `world/units/weapon.py` Weapon.load_attacks: saved as JSON, not in the SQLite tables
 - `world/units/weapon.py` Weapon.save_attacks: saved as JSON, not in the SQLite tables
-- `world/units/weaponholder.py` WeaponHolder._stance_tick: a tower fires at the nearest enemy, the fork keeps the first one found
 - `world/units/weaponholder.py` WeaponHolder.save: saved as JSON, not in the SQLite tables
 - `world/units/weaponholder.py` WeaponHolder.load_target: saved as JSON, not in the SQLite tables
 - `world/units/weaponholder.py` WeaponHolder.load: saved as JSON, not in the SQLite tables
 - `world/units/weaponholder.py` MovingWeaponHolder.save: saved as JSON, not in the SQLite tables
 - `world/units/weaponholder.py` MovingWeaponHolder.load: saved as JSON, not in the SQLite tables
+- `world/worldutils.py` add_resource_deposits: kind by kind over all islands, there island by island
+- `world/worldutils.py` has_adjacent_trees: a tree that gave way to a deposit counts as a neighbour
+- `world/worldutils.py` get_random_possible_ship_position: does not look for other ships there (ship map missing)

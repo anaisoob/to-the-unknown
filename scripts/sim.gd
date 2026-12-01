@@ -2674,11 +2674,9 @@ func nearest_warehouse(p: Vector2i, owner := ""):
 	return best
 
 
-## Ship.get_tradeable_warehouses: an own warehouse within the ship's radius (the nearest),
-## while the ship is not moving; null if none.
+## Ship.get_tradeable_warehouses: an own warehouse within the ship's radius (the nearest);
+## null if none.
 func warehouse_near(ship: Dictionary):
-	if ship.seg != null:
-		return null
 	var w = nearest_warehouse(ship_cell(ship), str(ship.get("owner", LOCAL)))
 	if w != null and ship_distance(ship, w.origin, size_of(w)) <= float(ship_data(ship).radius):
 		return w
@@ -2687,10 +2685,8 @@ func warehouse_near(ship: Dictionary):
 
 ## Ship.get_tradeable_warehouses + TradeTab.get_nearest_partner: the nearest warehouse
 ## within the ship's radius, its owner's or another player's (World.get_warehouses with
-## include_tradeable: not at war), while the ship is not moving; null if none.
+## include_tradeable: not at war); null if none.
 func trade_partner_near(ship: Dictionary):
-	if ship.seg != null:
-		return null
 	var owner := str(ship.get("owner", LOCAL))
 	var best = null
 	var best_d := 0
