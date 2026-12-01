@@ -206,7 +206,7 @@ static func open(parent: Node, first_page := 0) -> void:
 			return
 		if old != "":
 			Dialogs.confirm(parent, "Confirmation for overwriting",
-					"%s is already set to %s. Would you like to overwrite it?" % [Hotkeys.key_name(code), old],
+					"%s is already set to %s. Would you like to overwrite it?" % [Hotkeys.key_name(code), Hotkeys.LABELS.get(old, old)],
 					func():
 						keys[old][keys[old].find(code)] = Hotkeys.UNASSIGNED
 						keys[action][col] = code
@@ -273,8 +273,12 @@ static func open(parent: Node, first_page := 0) -> void:
 	music_right.custom_minimum_size = Vector2(COLUMN, 0)
 	music.add_child(music_right)
 	Dialogs.headline("Your selection", music_right)
+	var key_of := func(action: String) -> String:
+		var set_keys: Array = Hotkeys.bindings()[action].filter(func(k): return k != Hotkeys.UNASSIGNED)
+		return "-" if set_keys.is_empty() else ", ".join(set_keys.map(func(k): return Hotkeys.key_name(k)))
 	music_right.add_child(Dialogs.label(
-			"In the game and in the menu, M plays the next track and N switches off the playing track."))
+			"In the game and in the menu, %s plays the next track and %s switches off the playing track. The keys can be changed under Hotkeys."
+			% [key_of.call("NEXT_TRACK"), key_of.call("MUTE_TRACK")]))
 
 	# --- reset (left), Cancel, OK ------------------------------------------------------
 	var row := Dialogs._buttons(box)

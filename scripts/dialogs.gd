@@ -79,7 +79,8 @@ static func modal(parent: Node, title: String, width := 460, card := "") -> Arra
 	layer.layer = 20
 	parent.add_child(layer)
 	var block := ColorRect.new()
-	block.color = Color(0, 0, 0, 0)
+	# in the main menu the picture behind is dimmed (Background.DIM_COLOR)
+	block.color = Color8(0, 0, 0, 120) if parent is Control else Color(0, 0, 0, 0)
 	block.set_anchors_preset(Control.PRESET_FULL_RECT)
 	block.mouse_filter = Control.MOUSE_FILTER_STOP
 	layer.add_child(block)
@@ -269,6 +270,7 @@ static func save_name(parent: Node, on_save: Callable) -> void:
 	var save := func():
 		var name := edit.text.strip_edges().validate_filename()
 		if name == "":
+			popup(parent, "No filename given", "Please enter a valid filename.")
 			return
 		var path := SaveGame.SAVE_DIR.path_join(name + ".json")
 		var go := func():

@@ -322,33 +322,33 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | ext/enum.py | 32 | 0 |  |
 | ext/speaklater.py | 31 | 0 |  |
 
-## gui: 455 of 1118 reviewed (40 %)
+## gui: 1046 of 1118 reviewed (93 %)
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 314 | 17 | 0 | 124 | 663 |
+| 710 | 33 | 29 | 274 | 72 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
-| gui/gui.py | 37 | 0 |  |
-| gui/i18n.py | 4 | 0 |  |
+| gui/gui.py | 37 | 37 | 1 |
+| gui/i18n.py | 4 | 4 | 4 |
 | gui/ingamegui.py | 43 | 43 |  |
 | gui/keylisteners/ingamekeylistener.py | 5 | 5 |  |
 | gui/keylisteners/keyconfig.py | 13 | 13 |  |
 | gui/keylisteners/mainlistener.py | 11 | 11 |  |
-| gui/modules/aidataselection.py | 7 | 0 |  |
+| gui/modules/aidataselection.py | 7 | 7 |  |
 | gui/modules/editorstartmenu.py | 17 | 0 |  |
-| gui/modules/help.py | 3 | 0 |  |
-| gui/modules/hotkeys_settings.py | 21 | 0 |  |
-| gui/modules/ingame.py | 17 | 0 |  |
-| gui/modules/loadingscreen.py | 9 | 0 |  |
+| gui/modules/help.py | 3 | 3 |  |
+| gui/modules/hotkeys_settings.py | 21 | 21 |  |
+| gui/modules/ingame.py | 17 | 17 |  |
+| gui/modules/loadingscreen.py | 9 | 9 |  |
 | gui/modules/multiplayermenu.py | 55 | 0 |  |
-| gui/modules/pausemenu.py | 14 | 0 |  |
-| gui/modules/playerdataselection.py | 8 | 0 |  |
-| gui/modules/quitsession.py | 5 | 0 |  |
-| gui/modules/select_savegame.py | 7 | 0 |  |
-| gui/modules/settings.py | 27 | 0 |  |
-| gui/modules/singleplayermenu.py | 51 | 0 |  |
+| gui/modules/pausemenu.py | 14 | 14 |  |
+| gui/modules/playerdataselection.py | 8 | 8 |  |
+| gui/modules/quitsession.py | 5 | 5 |  |
+| gui/modules/select_savegame.py | 7 | 7 | 1 |
+| gui/modules/settings.py | 27 | 27 | 5 |
+| gui/modules/singleplayermenu.py | 51 | 51 | 14 |
 | gui/mousetools/attackingtool.py | 7 | 7 |  |
 | gui/mousetools/buildingtool.py | 52 | 52 |  |
 | gui/mousetools/cursortool.py | 21 | 21 |  |
@@ -357,58 +357,96 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | gui/mousetools/selectiontool.py | 16 | 16 |  |
 | gui/mousetools/tearingtool.py | 14 | 14 |  |
 | gui/mousetools/tilelayingtool.py | 13 | 13 |  |
-| gui/style.py | 7 | 0 |  |
+| gui/style.py | 7 | 7 |  |
 | gui/tabs/__init__.py | 1 | 1 |  |
 | gui/tabs/barrackstabs.py | 9 | 9 |  |
 | gui/tabs/barriertab.py | 2 | 2 |  |
-| gui/tabs/boatbuildertabs.py | 25 | 0 |  |
+| gui/tabs/boatbuildertabs.py | 25 | 25 |  |
 | gui/tabs/buildingtabs.py | 7 | 7 |  |
 | gui/tabs/buildrelatedtab.py | 5 | 5 |  |
 | gui/tabs/buildtabs.py | 15 | 15 |  |
-| gui/tabs/buyselltab.py | 20 | 0 |  |
+| gui/tabs/buyselltab.py | 20 | 20 |  |
 | gui/tabs/diplomacytab.py | 12 | 12 |  |
-| gui/tabs/enemybuildingtabs.py | 5 | 0 |  |
-| gui/tabs/inventorytab.py | 6 | 0 |  |
-| gui/tabs/mainsquaretabs.py | 27 | 0 |  |
+| gui/tabs/enemybuildingtabs.py | 5 | 5 |  |
+| gui/tabs/inventorytab.py | 6 | 6 |  |
+| gui/tabs/mainsquaretabs.py | 27 | 27 |  |
 | gui/tabs/overviewtab.py | 11 | 11 |  |
 | gui/tabs/productiontabs.py | 20 | 20 |  |
-| gui/tabs/residentialtabs.py | 8 | 0 |  |
+| gui/tabs/residentialtabs.py | 8 | 8 |  |
 | gui/tabs/selectmultitab.py | 18 | 18 |  |
 | gui/tabs/shiptabs.py | 22 | 22 |  |
-| gui/tabs/tabinterface.py | 14 | 0 |  |
-| gui/tabs/tabwidget.py | 7 | 0 |  |
+| gui/tabs/tabinterface.py | 14 | 14 |  |
+| gui/tabs/tabwidget.py | 7 | 7 |  |
 | gui/tabs/tradetab.py | 13 | 13 |  |
-| gui/translations.py | 2 | 0 |  |
-| gui/util.py | 11 | 0 |  |
-| gui/widgets/buysellinventory.py | 4 | 0 |  |
-| gui/widgets/fpsdisplay.py | 5 | 0 |  |
-| gui/widgets/icongroup.py | 10 | 0 |  |
-| gui/widgets/imagebutton.py | 18 | 0 |  |
-| gui/widgets/imagefillstatusbutton.py | 6 | 0 |  |
-| gui/widgets/inventory.py | 7 | 0 |  |
-| gui/widgets/logbook.py | 29 | 0 |  |
-| gui/widgets/menufooter.py | 2 | 0 |  |
+| gui/translations.py | 2 | 2 | 2 |
+| gui/util.py | 11 | 11 |  |
+| gui/widgets/buysellinventory.py | 4 | 4 |  |
+| gui/widgets/fpsdisplay.py | 5 | 5 |  |
+| gui/widgets/icongroup.py | 10 | 10 |  |
+| gui/widgets/imagebutton.py | 18 | 18 |  |
+| gui/widgets/imagefillstatusbutton.py | 6 | 6 |  |
+| gui/widgets/inventory.py | 7 | 7 |  |
+| gui/widgets/logbook.py | 29 | 29 | 2 |
+| gui/widgets/menufooter.py | 2 | 2 |  |
 | gui/widgets/messagewidget.py | 16 | 16 |  |
 | gui/widgets/minimap.py | 43 | 43 |  |
-| gui/widgets/pickbeltwidget.py | 9 | 0 |  |
-| gui/widgets/playersoverview.py | 4 | 0 |  |
-| gui/widgets/playerssettlements.py | 7 | 0 |  |
-| gui/widgets/playersships.py | 6 | 0 |  |
-| gui/widgets/productionoverview.py | 12 | 0 |  |
-| gui/widgets/progressbar.py | 18 | 0 |  |
+| gui/widgets/pickbeltwidget.py | 9 | 9 |  |
+| gui/widgets/playersoverview.py | 4 | 4 |  |
+| gui/widgets/playerssettlements.py | 7 | 7 |  |
+| gui/widgets/playersships.py | 6 | 6 |  |
+| gui/widgets/productionoverview.py | 12 | 12 |  |
+| gui/widgets/progressbar.py | 18 | 18 |  |
 | gui/widgets/resourceoverviewbar.py | 39 | 39 |  |
-| gui/widgets/routeconfig.py | 29 | 0 |  |
-| gui/widgets/statswidget.py | 10 | 0 |  |
-| gui/widgets/stepslider.py | 9 | 0 |  |
-| gui/widgets/textbox.py | 3 | 0 |  |
-| gui/widgets/tooltip.py | 9 | 0 |  |
-| gui/widgets/tradehistoryitem.py | 1 | 0 |  |
-| gui/widgets/unitoverview.py | 14 | 0 |  |
-| gui/windows.py | 37 | 0 |  |
+| gui/widgets/routeconfig.py | 29 | 29 |  |
+| gui/widgets/statswidget.py | 10 | 10 |  |
+| gui/widgets/stepslider.py | 9 | 9 |  |
+| gui/widgets/textbox.py | 3 | 3 |  |
+| gui/widgets/tooltip.py | 9 | 9 |  |
+| gui/widgets/tradehistoryitem.py | 1 | 1 |  |
+| gui/widgets/unitoverview.py | 14 | 14 |  |
+| gui/windows.py | 37 | 37 |  |
+
+### Missing
+
+- `gui/gui.py` Gui.show_editor_start_menu: the map editor
+- `gui/i18n.py` (constants): translations later
+- `gui/i18n.py` translate_widget: translations later
+- `gui/i18n.py` replace_attribute: translations later
+- `gui/i18n.py` update_translations: translations later
+- `gui/modules/select_savegame.py` SelectSavegameDialog._create_show_savegame_details: the screenshot, how often saved and the version are not shown
+- `gui/modules/settings.py` SettingsDialog._init_settings: frame limit, mouse sensitivity, quicksave count, language, log, network port
+- `gui/modules/settings.py` SettingsDialog._apply_FrameLimit: frame limit
+- `gui/modules/settings.py` SettingsDialog._apply_NetworkPort: with multiplayer
+- `gui/modules/settings.py` SettingsDialog._apply_Language: translations later
+- `gui/modules/settings.py` SettingsDialog._on_Language_changed: translations later
+- `gui/modules/singleplayermenu.py` ScenarioMapWidget.__init__: scenarios are not ported
+- `gui/modules/singleplayermenu.py` ScenarioMapWidget.end: scenarios are not ported
+- `gui/modules/singleplayermenu.py` ScenarioMapWidget.get_widget: scenarios are not ported
+- `gui/modules/singleplayermenu.py` ScenarioMapWidget.act: scenarios are not ported
+- `gui/modules/singleplayermenu.py` ScenarioMapWidget.show: scenarios are not ported
+- `gui/modules/singleplayermenu.py` ScenarioMapWidget.display_name: scenarios are not ported
+- `gui/modules/singleplayermenu.py` ScenarioMapWidget._show_invalid_scenario_file_popup: scenarios are not ported
+- `gui/modules/singleplayermenu.py` ScenarioMapWidget._on_map_change: scenarios are not ported
+- `gui/modules/singleplayermenu.py` ScenarioMapWidget._update_infos: scenarios are not ported
+- `gui/modules/singleplayermenu.py` ScenarioMapWidget.guess_suitable_default_locale: scenarios are not ported
+- `gui/modules/singleplayermenu.py` ScenarioMapWidget._update_scenario_translation_infos: scenarios are not ported
+- `gui/modules/singleplayermenu.py` ScenarioMapWidget.find_map_filename: scenarios are not ported
+- `gui/modules/singleplayermenu.py` ScenarioMapWidget.get_available_languages: scenarios are not ported
+- `gui/modules/singleplayermenu.py` ScenarioMapWidget._get_selected_map: scenarios are not ported
+- `gui/translations.py` (constants): translations later (its English texts were compared with the port)
+- `gui/translations.py` set_translations: translations later (its English texts were compared with the port)
+- `gui/widgets/logbook.py` LogBook.display_messages: scenarios
+- `gui/widgets/logbook.py` LogBook.parse_logbook_item: Gallery, Message and the tick of done headlines: with the scenarios
 
 ### Different on purpose
 
+- `gui/gui.py` MainMenu.hide: the menu stays behind a window, dimmed
 - `gui/ingamegui.py` IngameGui.load: the message icons shown are not saved, the history is
+- `gui/modules/ingame.py` CityInfo._update_position: another player's is not in the middle of the top
+- `gui/modules/loadingscreen.py` (constants): without the stages the port's loading does not have
+- `gui/modules/select_savegame.py` SelectSavegameDialog.prepare: without saves the window says so (there a popup); a name by date and time to begin with
+- `gui/modules/settings.py` get_screen_resolutions: common sizes that fit, not the display's modes
+- `gui/modules/singleplayermenu.py` RandomMapWidget._on_preview_click: a seed of its own, not made from the one before
 - `gui/mousetools/buildingtool.py` ShipBuildingToolLogic.highlight_buildable: around every own ship, not only the selected one
 - `gui/mousetools/buildingtool.py` BuildRelatedBuildingToolLogic.continue_build: the tab comes back when the tool ends, not between two buildings
 - `gui/mousetools/navigationtool.py` get_hover_matches: the tile under the mouse is picked, not the pixel of a picture (ships: near the picture)
@@ -419,12 +457,22 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `gui/mousetools/tearingtool.py` TearingTool.(constants): red, not white
 - `gui/mousetools/tearingtool.py` TearingTool._mark: trails are not tinted
 - `gui/tabs/buildtabs.py` BuildTab.set_content: the costs are words in the tooltip, not icons
+- `gui/tabs/buyselltab.py` BuySellTab.add_resource: a new offer begins a little over what is there (_trade_start), not at the slider's 0
+- `gui/tabs/buyselltab.py` BuySellTab.toggle_buysell: nothing happens on an empty slot
+- `gui/tabs/buyselltab.py` BuySellTab.show_resource_menu: the goods to choose from open within the tab
 - `gui/tabs/overviewtab.py` OverviewTab.init_widget: the emblem only over others' things
 - `gui/tabs/shiptabs.py` ShipOverviewTab.hide: the route window stays until it is closed
 - `gui/tabs/shiptabs.py` FightingShipOverviewTab._refresh_combat: the cannons in the hold have the good's name as tooltip
+- `gui/tabs/tabinterface.py` TabInterface._schedule_refresh: refreshed every frame while it shows
+- `gui/widgets/inventory.py` Inventory._draw: sorted by the good, a good does not keep its slot; a ship's goods have a bar
+- `gui/widgets/logbook.py` LogBook.show: the game is paused while it is open
+- `gui/widgets/logbook.py` LogBook.hide: the speed before comes back (there a game paused before goes on)
 - `gui/widgets/messagewidget.py` MessageWidget.save: messages shown are not saved, the logbook keeps them
 - `gui/widgets/messagewidget.py` MessageWidget.load: messages shown are not saved, the logbook keeps them
 - `gui/widgets/minimap.py` Minimap.(constants): the view's frame is white, not black
+- `gui/widgets/routeconfig.py` RouteConfig.move_entry: the error sound at the last one too
+- `gui/widgets/tooltip.py` _Tooltip.show_tooltip: the costs of the build menu are words, not icons
+- `gui/windows.py` WindowManager.open: a window opens over the one before, which stays visible
 
 ## i18n: 0 of 19 reviewed (0 %)
 

@@ -1620,7 +1620,7 @@ func related_kinds(o: Dictionary) -> Array:
 
 
 func _related(o: Dictionary, box: Control) -> void:
-	headline("Build related buildings", box)
+	headline("Related buildings", box)
 	var grid := GridContainer.new()
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 0)

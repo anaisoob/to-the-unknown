@@ -33,7 +33,7 @@ func open() -> void:
 	layer.layer = 20
 	main.add_child(layer)
 	var block := ColorRect.new()
-	block.color = Color(0, 0, 0, 0)
+	block.color = Color8(5, 10, 15, 125)  # _shade
 	block.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(block)
 	var center := CenterContainer.new()
@@ -147,8 +147,10 @@ func close() -> void:
 
 func _save() -> void:
 	Dialogs.save_name(main, func(path):
-		main.saves.save_game(path, "SAVED_GAME")
-		close())
+		if main.saves.save_game(path, "SAVED_GAME"):
+			close()
+		else:
+			Dialogs.popup(main, "Error", "Failed to save."))
 
 
 func _load() -> void:

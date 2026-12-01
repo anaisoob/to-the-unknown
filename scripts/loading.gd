@@ -43,7 +43,7 @@ const FUN_QUOTES := [
 	"Take it easy, the shore is near.",
 	"Come on, let's discover new land.",
 ]
-# GAMEPLAY_TIPS of the fork without those about what the port does not have yet (AI players)
+# GAMEPLAY_TIPS
 const GAMEPLAY_TIPS := [
 	"Press 'ESC' to access Game Menu.",
 	"Use 'SHIFT' to place multiple buildings.",
@@ -57,6 +57,9 @@ const GAMEPLAY_TIPS := [
 	"Make sure every house is in range of a marketplace.",
 	"Press 'T' to make trees transparent.",
 	"Build storage tents and lookouts to expand your settlement range.",
+	"To easily see whether the pavilion's range cover all your tents, select it from the build menu and hover it over your existing pavilion. Uncovered tents are shown in yellow. It's a good idea to build a new pavilion in their neighborhood.",
+	"Make singleplayer more fun with additional computer players by increasing 'AI players' when starting a new game.",
+	"First steps are easier by looking at how AI players are setting up their settlement.",
 	"Want funny quotes only? Change the quote types shown here in the settings menu on the game page.",
 	"A marketplace links your buildings like a road.",
 ]

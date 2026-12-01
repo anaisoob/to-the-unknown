@@ -1,45 +1,45 @@
 file	name	hash	state	place	date	note
-gui/gui.py	MainMenu.(constants)	ae2f189c26	todo			
-gui/gui.py	MainMenu._visible_entries	9cc699cd07	todo			
-gui/gui.py	MainMenu.__init__	9d23af013d	todo			
-gui/gui.py	MainMenu._layout	927f1b20ba	todo			
-gui/gui.py	MainMenu.continue_game	2a2f1c37e0	todo			
-gui/gui.py	MainMenu._clear_highlights	c7d3b9c204	todo			
-gui/gui.py	MainMenu._highlight	1ae64597b3	todo			
-gui/gui.py	MainMenu.show	8b883d2783	todo			
-gui/gui.py	MainMenu.hide	b3f32d2be7	todo			
-gui/gui.py	MainMenu.visible	9dcb45d175	todo			
-gui/gui.py	MainMenu.on_escape	8f49000373	todo			
-gui/gui.py	MainMenu.mouse_entered_changebackground	943aaabefd	todo			
-gui/gui.py	MainMenu.mouse_exited_changebackground	bb354b5916	todo			
-gui/gui.py	Background.(constants)	9d6310b168	todo			
-gui/gui.py	Background.__init__	1261d05d4c	todo			
-gui/gui.py	Background.rotate_image	112348e03e	todo			
-gui/gui.py	Background._cover_window	8590d5f2ea	todo			
-gui/gui.py	Background.show	00651efe6a	todo			
-gui/gui.py	Background.hide	da76328c3a	todo			
-gui/gui.py	Background.set_dimmed	87f263a065	todo			
-gui/gui.py	Background.dimmed	9c853de945	todo			
-gui/gui.py	Background.visible	e34eac09d2	todo			
-gui/gui.py	Gui.__init__	7ed944b0fd	todo			
-gui/gui.py	Gui.show_main	fe7fde4921	todo			
-gui/gui.py	Gui.show_select_savegame	39c4bbd5db	todo			
-gui/gui.py	Gui.load_game	a3dd87dc59	todo			
-gui/gui.py	Gui.on_help	1f1840a47d	todo			
-gui/gui.py	Gui.show_credits	f54433479a	todo			
-gui/gui.py	Gui._on_window_resized	460c16977e	todo			
-gui/gui.py	Gui.on_escape	2082c2ef60	todo			
-gui/gui.py	Gui.on_return	165e9fe544	todo			
-gui/gui.py	Gui.close_all	3f74fbd626	todo			
-gui/gui.py	Gui.show_loading_screen	b0432941a8	todo			
-gui/gui.py	Gui._on_gui_click_action	a8002ed2bd	todo			
-gui/gui.py	Gui._on_gui_cancel_action	7bc34690f8	todo			
-gui/gui.py	Gui._on_gui_hover_action	71be7a2af8	todo			
-gui/gui.py	Gui.show_editor_start_menu	8db94d5a3d	todo			
-gui/i18n.py	(constants)	bc1a47c84d	todo			
-gui/i18n.py	translate_widget	95f65d51ba	todo			
-gui/i18n.py	replace_attribute	1b9b0b8cec	todo			
-gui/i18n.py	update_translations	518eb66659	todo			
+gui/gui.py	MainMenu.(constants)	ae2f189c26	same	menu.gd:ENTRY_SIZE	2026-12-01	
+gui/gui.py	MainMenu._visible_entries	9cc699cd07	same	menu.gd:_layout	2026-12-01	
+gui/gui.py	MainMenu.__init__	9d23af013d	same	menu.gd:_ready	2026-12-01	
+gui/gui.py	MainMenu._layout	927f1b20ba	same	menu.gd:_layout	2026-12-01	
+gui/gui.py	MainMenu.continue_game	2a2f1c37e0	same	menu.gd:_continue	2026-12-01	
+gui/gui.py	MainMenu._clear_highlights	c7d3b9c204	same	dialogs.gd:entry	2026-12-01	
+gui/gui.py	MainMenu._highlight	1ae64597b3	same	dialogs.gd:entry	2026-12-01	
+gui/gui.py	MainMenu.show	8b883d2783	same	menu.gd:_layout	2026-12-01	
+gui/gui.py	MainMenu.hide	b3f32d2be7	different	dialogs.gd:modal	2026-12-01	the menu stays behind a window, dimmed
+gui/gui.py	MainMenu.visible	9dcb45d175	unneeded		2026-12-01	pychan
+gui/gui.py	MainMenu.on_escape	8f49000373	same	menu.gd:_quit	2026-12-01	
+gui/gui.py	MainMenu.mouse_entered_changebackground	943aaabefd	same	menu.gd:_ready	2026-12-01	
+gui/gui.py	MainMenu.mouse_exited_changebackground	bb354b5916	same	menu.gd:_ready	2026-12-01	
+gui/gui.py	Background.(constants)	9d6310b168	same	dialogs.gd:modal	2026-12-01	
+gui/gui.py	Background.__init__	1261d05d4c	same	menu.gd:_load_backgrounds	2026-12-01	
+gui/gui.py	Background.rotate_image	112348e03e	same	menu.gd:rotate_background	2026-12-01	
+gui/gui.py	Background._cover_window	8590d5f2ea	same	menu.gd:_ready	2026-12-01	
+gui/gui.py	Background.show	00651efe6a	same	menu.gd:_ready	2026-12-01	
+gui/gui.py	Background.hide	da76328c3a	unneeded		2026-12-01	another scene
+gui/gui.py	Background.set_dimmed	87f263a065	same	dialogs.gd:modal	2026-12-01	
+gui/gui.py	Background.dimmed	9c853de945	unneeded		2026-12-01	a getter
+gui/gui.py	Background.visible	e34eac09d2	unneeded		2026-12-01	pychan
+gui/gui.py	Gui.__init__	7ed944b0fd	unneeded		2026-12-01	Python structure
+gui/gui.py	Gui.show_main	fe7fde4921	same	menu.gd:_ready	2026-12-01	
+gui/gui.py	Gui.show_select_savegame	39c4bbd5db	same	menu.gd:_load	2026-12-01	
+gui/gui.py	Gui.load_game	a3dd87dc59	same	menu.gd:_load	2026-12-01	
+gui/gui.py	Gui.on_help	1f1840a47d	same	menu.gd:_help	2026-12-01	
+gui/gui.py	Gui.show_credits	f54433479a	same	menu.gd:_credits	2026-12-01	
+gui/gui.py	Gui._on_window_resized	460c16977e	same	menu.gd:_layout	2026-12-01	
+gui/gui.py	Gui.on_escape	2082c2ef60	same	menu.gd:_unhandled_input	2026-12-01	
+gui/gui.py	Gui.on_return	165e9fe544	same	dialogs.gd:_keys	2026-12-01	
+gui/gui.py	Gui.close_all	3f74fbd626	unneeded		2026-12-01	another scene
+gui/gui.py	Gui.show_loading_screen	b0432941a8	same	loading.gd:next	2026-12-01	
+gui/gui.py	Gui._on_gui_click_action	a8002ed2bd	same	audio.gd:_on_node_added	2026-12-01	
+gui/gui.py	Gui._on_gui_cancel_action	7bc34690f8	same	audio.gd:_on_node_added	2026-12-01	
+gui/gui.py	Gui._on_gui_hover_action	71be7a2af8	same	audio.gd:_on_node_added	2026-12-01	
+gui/gui.py	Gui.show_editor_start_menu	8db94d5a3d	missing		2026-12-01	the map editor
+gui/i18n.py	(constants)	bc1a47c84d	missing		2026-12-01	translations later
+gui/i18n.py	translate_widget	95f65d51ba	missing		2026-12-01	translations later
+gui/i18n.py	replace_attribute	1b9b0b8cec	missing		2026-12-01	translations later
+gui/i18n.py	update_translations	518eb66659	missing		2026-12-01	translations later
 gui/ingamegui.py	IngameGui.(constants)	894d8271fd	unneeded		2026-12-01	class structure
 gui/ingamegui.py	IngameGui.__init__	ac18c6ffb9	unneeded		2026-12-01	pychan / FIFE structure
 gui/ingamegui.py	IngameGui.end	f8579b595f	unneeded		2026-12-01	pychan / FIFE structure
@@ -112,13 +112,13 @@ gui/keylisteners/mainlistener.py	MainListener._next_music_track	9edb30f870	same	
 gui/keylisteners/mainlistener.py	MainListener._mute_music_track	06df5cf39d	same	main.gd:_unhandled_input	2026-12-01	
 gui/keylisteners/mainlistener.py	MainListener._may_quit	6c5258d74b	same	main.gd:_ask_quit	2026-12-01	
 gui/keylisteners/mainlistener.py	MainListener.onCommand	b7c50e181d	same	main.gd:_notification	2026-12-01	
-gui/modules/aidataselection.py	AIDataSelection.__init__	8d125ffe08	todo			
-gui/modules/aidataselection.py	AIDataSelection.get_ai_players	0a5a23e103	todo			
-gui/modules/aidataselection.py	AIDataSelection.set_ai_players	bc26d54d27	todo			
-gui/modules/aidataselection.py	AIDataSelection.set_on_change	4e355b1705	todo			
-gui/modules/aidataselection.py	AIDataSelection.show	5c2ed89b19	todo			
-gui/modules/aidataselection.py	AIDataSelection.hide	d08005e4a4	todo			
-gui/modules/aidataselection.py	AIDataSelection.get_widget	41a19c6203	todo			
+gui/modules/aidataselection.py	AIDataSelection.__init__	8d125ffe08	same	newgame.gd:open	2026-12-01	
+gui/modules/aidataselection.py	AIDataSelection.get_ai_players	0a5a23e103	same	newgame.gd:open	2026-12-01	
+gui/modules/aidataselection.py	AIDataSelection.set_ai_players	bc26d54d27	same	newgame.gd:open	2026-12-01	
+gui/modules/aidataselection.py	AIDataSelection.set_on_change	4e355b1705	same	newgame.gd:open	2026-12-01	
+gui/modules/aidataselection.py	AIDataSelection.show	5c2ed89b19	unneeded		2026-12-01	pychan
+gui/modules/aidataselection.py	AIDataSelection.hide	d08005e4a4	unneeded		2026-12-01	pychan
+gui/modules/aidataselection.py	AIDataSelection.get_widget	41a19c6203	unneeded		2026-12-01	pychan
 gui/modules/editorstartmenu.py	_get_horizons_main	26d18d1309	todo			
 gui/modules/editorstartmenu.py	EditorStartMenu.__init__	ab237828d8	todo			
 gui/modules/editorstartmenu.py	EditorStartMenu.show	00d6273913	todo			
@@ -136,56 +136,56 @@ gui/modules/editorstartmenu.py	EditorSelectMapWidget.act	eade342769	todo
 gui/modules/editorstartmenu.py	EditorSelectSavedGameWidget.__init__	53aaf0f4f2	todo			
 gui/modules/editorstartmenu.py	EditorSelectSavedGameWidget.show	66598576a5	todo			
 gui/modules/editorstartmenu.py	EditorSelectSavedGameWidget.act	8e202f9867	todo			
-gui/modules/help.py	HelpDialog.__init__	a223f92302	todo			
-gui/modules/help.py	HelpDialog.show	2ab179d0fb	todo			
-gui/modules/help.py	HelpDialog.hide	aa7fb98c13	todo			
-gui/modules/hotkeys_settings.py	HotkeyConfiguration.__init__	912abd0c1a	todo			
-gui/modules/hotkeys_settings.py	HotkeyConfiguration._build_interface	d68378f17e	todo			
-gui/modules/hotkeys_settings.py	HotkeyConfiguration._create_button	30c92dbd74	todo			
-gui/modules/hotkeys_settings.py	HotkeyConfiguration._detect_click_on_button	233ed15084	todo			
-gui/modules/hotkeys_settings.py	HotkeyConfiguration._detect_keypress	841f3b89e4	todo			
-gui/modules/hotkeys_settings.py	HotkeyConfiguration.update_buttons_text	21c4304eb6	todo			
-gui/modules/hotkeys_settings.py	HotkeyConfiguration.apply_change	2d072c5903	todo			
-gui/modules/hotkeys_settings.py	HotkeyConfiguration.key_name	0e54723eec	todo			
-gui/modules/hotkeys_settings.py	HotkeyConfiguration.key_is_set	bc2f02d60e	todo			
-gui/modules/hotkeys_settings.py	HotkeyConfiguration.get_current_bindings	1cb526feda	todo			
-gui/modules/hotkeys_settings.py	HotkeyConfiguration.get_action_name	76077d4d8b	todo			
-gui/modules/hotkeys_settings.py	HotkeyConfiguration.reset_to_default	a8f7f095c8	todo			
-gui/modules/hotkeys_settings.py	HotkeyConfiguration.save_settings	84aa04840c	todo			
-gui/modules/hotkeys_settings.py	HotkeyConfiguration.show	1213a8f0ed	todo			
-gui/modules/hotkeys_settings.py	HotkeyConfiguration.hide	aa7fb98c13	todo			
-gui/modules/hotkeys_settings.py	HotkeysListener.__init__	89c68fa592	todo			
-gui/modules/hotkeys_settings.py	HotkeysListener.activate	b0ac4a83ec	todo			
-gui/modules/hotkeys_settings.py	HotkeysListener.deactivate	c2a7637a3f	todo			
-gui/modules/hotkeys_settings.py	HotkeysListener.end	ee6632ebe7	todo			
-gui/modules/hotkeys_settings.py	HotkeysListener.keyPressed	6cee8a2276	todo			
-gui/modules/hotkeys_settings.py	HotkeysListener.keyReleased	bf47e83aa7	todo			
-gui/modules/ingame.py	ChatDialog.(constants)	dfcbe2ce6a	todo			
-gui/modules/ingame.py	ChatDialog.__init__	aa223a14d2	todo			
-gui/modules/ingame.py	ChatDialog.prepare	2b53af5e50	todo			
-gui/modules/ingame.py	ChatDialog.act	e6adf5c2b8	todo			
-gui/modules/ingame.py	ChangeNameDialog.(constants)	2d0dbf2970	todo			
-gui/modules/ingame.py	ChangeNameDialog.__init__	aa223a14d2	todo			
-gui/modules/ingame.py	ChangeNameDialog.prepare	0b28cee430	todo			
-gui/modules/ingame.py	ChangeNameDialog.act	37004c5f56	todo			
-gui/modules/ingame.py	CityInfo.__init__	ee6418a7ee	todo			
-gui/modules/ingame.py	CityInfo.end	881d4158e0	todo			
-gui/modules/ingame.py	CityInfo._on_hover_settlement_change	2bfa90f6a1	todo			
-gui/modules/ingame.py	CityInfo.set_settlement	0df660cb0e	todo			
-gui/modules/ingame.py	CityInfo._on_settler_inhabitant_change	3ba50d45bb	todo			
-gui/modules/ingame.py	CityInfo._update_settlement	8d40e48e71	todo			
-gui/modules/ingame.py	CityInfo._update_position	5bc7734a7a	todo			
-gui/modules/ingame.py	CityInfo._on_resourcebar_resize	689ca6afa4	todo			
-gui/modules/ingame.py	CityInfo.hide	e40d1bf765	todo			
-gui/modules/loadingscreen.py	(constants)	ab37969081	todo			
-gui/modules/loadingscreen.py	get_random_quote	f9f974866f	todo			
-gui/modules/loadingscreen.py	LoadingScreen.(constants)	8f913ebe85	todo			
-gui/modules/loadingscreen.py	LoadingScreen.__init__	f4208ccff6	todo			
-gui/modules/loadingscreen.py	LoadingScreen._layout	198dfb32b3	todo			
-gui/modules/loadingscreen.py	LoadingScreen.show	a64613de2b	todo			
-gui/modules/loadingscreen.py	LoadingScreen.hide	165ed055ac	todo			
-gui/modules/loadingscreen.py	LoadingScreen.on_escape	a4b35cb094	todo			
-gui/modules/loadingscreen.py	LoadingScreen._update	fbd13d97c6	todo			
+gui/modules/help.py	HelpDialog.__init__	a223f92302	same	helpcredits.gd:open_help	2026-12-01	
+gui/modules/help.py	HelpDialog.show	2ab179d0fb	same	helpcredits.gd:open_help	2026-12-01	
+gui/modules/help.py	HelpDialog.hide	aa7fb98c13	same	main.gd:toggle_help	2026-12-01	
+gui/modules/hotkeys_settings.py	HotkeyConfiguration.__init__	912abd0c1a	same	settings.gd:open	2026-12-01	
+gui/modules/hotkeys_settings.py	HotkeyConfiguration._build_interface	d68378f17e	same	settings.gd:open	2026-12-01	
+gui/modules/hotkeys_settings.py	HotkeyConfiguration._create_button	30c92dbd74	same	settings.gd:open	2026-12-01	
+gui/modules/hotkeys_settings.py	HotkeyConfiguration._detect_click_on_button	233ed15084	same	settings.gd:open	2026-12-01	
+gui/modules/hotkeys_settings.py	HotkeyConfiguration._detect_keypress	841f3b89e4	same	settings.gd:open	2026-12-01	
+gui/modules/hotkeys_settings.py	HotkeyConfiguration.update_buttons_text	21c4304eb6	same	settings.gd:open	2026-12-01	
+gui/modules/hotkeys_settings.py	HotkeyConfiguration.apply_change	2d072c5903	same	settings.gd:open	2026-12-01	
+gui/modules/hotkeys_settings.py	HotkeyConfiguration.key_name	0e54723eec	same	settings.gd:open	2026-12-01	
+gui/modules/hotkeys_settings.py	HotkeyConfiguration.key_is_set	bc2f02d60e	same	settings.gd:open	2026-12-01	
+gui/modules/hotkeys_settings.py	HotkeyConfiguration.get_current_bindings	1cb526feda	same	settings.gd:open	2026-12-01	
+gui/modules/hotkeys_settings.py	HotkeyConfiguration.get_action_name	76077d4d8b	same	settings.gd:open	2026-12-01	
+gui/modules/hotkeys_settings.py	HotkeyConfiguration.reset_to_default	a8f7f095c8	same	settings.gd:open	2026-12-01	
+gui/modules/hotkeys_settings.py	HotkeyConfiguration.save_settings	84aa04840c	same	settings.gd:open	2026-12-01	
+gui/modules/hotkeys_settings.py	HotkeyConfiguration.show	1213a8f0ed	same	settings.gd:open	2026-12-01	
+gui/modules/hotkeys_settings.py	HotkeyConfiguration.hide	aa7fb98c13	same	settings.gd:open	2026-12-01	
+gui/modules/hotkeys_settings.py	HotkeysListener.__init__	89c68fa592	same	settings.gd:open	2026-12-01	
+gui/modules/hotkeys_settings.py	HotkeysListener.activate	b0ac4a83ec	same	settings.gd:open	2026-12-01	
+gui/modules/hotkeys_settings.py	HotkeysListener.deactivate	c2a7637a3f	same	settings.gd:open	2026-12-01	
+gui/modules/hotkeys_settings.py	HotkeysListener.end	ee6632ebe7	same	settings.gd:open	2026-12-01	
+gui/modules/hotkeys_settings.py	HotkeysListener.keyPressed	6cee8a2276	same	settings.gd:open	2026-12-01	
+gui/modules/hotkeys_settings.py	HotkeysListener.keyReleased	bf47e83aa7	same	settings.gd:open	2026-12-01	
+gui/modules/ingame.py	ChatDialog.(constants)	dfcbe2ce6a	same	dialogs.gd:_text_dialog	2026-12-01	
+gui/modules/ingame.py	ChatDialog.__init__	aa223a14d2	unneeded		2026-12-01	Python structure
+gui/modules/ingame.py	ChatDialog.prepare	2b53af5e50	same	dialogs.gd:chat	2026-12-01	
+gui/modules/ingame.py	ChatDialog.act	e6adf5c2b8	same	main.gd:send_chat	2026-12-01	
+gui/modules/ingame.py	ChangeNameDialog.(constants)	2d0dbf2970	same	dialogs.gd:_text_dialog	2026-12-01	
+gui/modules/ingame.py	ChangeNameDialog.__init__	aa223a14d2	unneeded		2026-12-01	Python structure
+gui/modules/ingame.py	ChangeNameDialog.prepare	0b28cee430	same	dialogs.gd:change_name	2026-12-01	
+gui/modules/ingame.py	ChangeNameDialog.act	37004c5f56	same	dialogs.gd:change_name	2026-12-01	
+gui/modules/ingame.py	CityInfo.__init__	ee6418a7ee	same	hud.gd:_build_city	2026-12-01	
+gui/modules/ingame.py	CityInfo.end	881d4158e0	unneeded		2026-12-01	signals
+gui/modules/ingame.py	CityInfo._on_hover_settlement_change	2bfa90f6a1	same	hud.gd:on_hover_settlement	2026-12-01	
+gui/modules/ingame.py	CityInfo.set_settlement	0df660cb0e	same	hud.gd:on_hover_settlement	2026-12-01	
+gui/modules/ingame.py	CityInfo._on_settler_inhabitant_change	3ba50d45bb	same	hud.gd:update	2026-12-01	
+gui/modules/ingame.py	CityInfo._update_settlement	8d40e48e71	same	hud.gd:on_hover_settlement	2026-12-01	
+gui/modules/ingame.py	CityInfo._update_position	5bc7734a7a	different	hud.gd:_place_city	2026-12-01	another player's is not in the middle of the top
+gui/modules/ingame.py	CityInfo._on_resourcebar_resize	689ca6afa4	same	hud.gd:_set_slot	2026-12-01	
+gui/modules/ingame.py	CityInfo.hide	e40d1bf765	same	main.gd:_update_hover_settlement	2026-12-01	
+gui/modules/loadingscreen.py	(constants)	ab37969081	different	loading.gd:STAGE_TEXT	2026-12-01	without the stages the port's loading does not have
+gui/modules/loadingscreen.py	get_random_quote	f9f974866f	same	loading.gd:quote_now	2026-12-01	
+gui/modules/loadingscreen.py	LoadingScreen.(constants)	8f913ebe85	same	loading.gd:TOTAL_STEPS	2026-12-01	
+gui/modules/loadingscreen.py	LoadingScreen.__init__	f4208ccff6	same	loading.gd:_init	2026-12-01	
+gui/modules/loadingscreen.py	LoadingScreen._layout	198dfb32b3	same	loading.gd:_init	2026-12-01	
+gui/modules/loadingscreen.py	LoadingScreen.show	a64613de2b	same	loading.gd:_init	2026-12-01	
+gui/modules/loadingscreen.py	LoadingScreen.hide	165ed055ac	same	loading.gd:finish	2026-12-01	
+gui/modules/loadingscreen.py	LoadingScreen.on_escape	a4b35cb094	same	main.gd:_unhandled_input	2026-12-01	
+gui/modules/loadingscreen.py	LoadingScreen._update	fbd13d97c6	same	loading.gd:next	2026-12-01	
 gui/modules/multiplayermenu.py	_get_horizons_main	26d18d1309	todo			
 gui/modules/multiplayermenu.py	parse_server_address	39ac5e0085	todo			
 gui/modules/multiplayermenu.py	MultiplayerConnect.(constants)	5826e9e495	todo			
@@ -241,118 +241,118 @@ gui/modules/multiplayermenu.py	GameLobby._on_player_toggled_ready	7bc501099b	tod
 gui/modules/multiplayermenu.py	GameLobby._on_player_changed_name	4f4639ba50	todo			
 gui/modules/multiplayermenu.py	GameLobby._on_player_changed_color	4136cbfa1c	todo			
 gui/modules/multiplayermenu.py	GameLobby._on_player_kicked	57151e4220	todo			
-gui/modules/pausemenu.py	_get_horizons_main	26d18d1309	todo			
-gui/modules/pausemenu.py	PauseMenu.(constants)	8484a703b4	todo			
-gui/modules/pausemenu.py	PauseMenu.__init__	0b46fb6562	todo			
-gui/modules/pausemenu.py	PauseMenu.entry_colors	e5efdf3ac4	todo			
-gui/modules/pausemenu.py	PauseMenu._apply_theme	1c52b942c1	todo			
-gui/modules/pausemenu.py	PauseMenu._highlight	0bf48e4aaf	todo			
-gui/modules/pausemenu.py	PauseMenu._clear_highlights	b8452b1f95	todo			
-gui/modules/pausemenu.py	PauseMenu.open	e9d2ed5301	todo			
-gui/modules/pausemenu.py	PauseMenu.show	3a1a1270a4	todo			
-gui/modules/pausemenu.py	PauseMenu.hide	3199e47267	todo			
-gui/modules/pausemenu.py	PauseMenu.close	dcffffca32	todo			
-gui/modules/pausemenu.py	PauseMenu._do_quit	cd78a49281	todo			
-gui/modules/pausemenu.py	PauseMenu._save_game	9fedc3d67e	todo			
-gui/modules/pausemenu.py	PauseMenu._load_game	11e223b500	todo			
-gui/modules/playerdataselection.py	PlayerDataSelection.__init__	37e4264382	todo			
-gui/modules/playerdataselection.py	PlayerDataSelection.set_color	dac80f992e	todo			
-gui/modules/playerdataselection.py	PlayerDataSelection.set_player_name	03e72d4245	todo			
-gui/modules/playerdataselection.py	PlayerDataSelection.get_player_name	35bd81570a	todo			
-gui/modules/playerdataselection.py	PlayerDataSelection.get_player_color	b86e90fe3b	todo			
-gui/modules/playerdataselection.py	PlayerDataSelection.get_widget	41a19c6203	todo			
-gui/modules/playerdataselection.py	PlayerDataSelection.update_data	283d5f5652	todo			
-gui/modules/playerdataselection.py	PlayerDataSelection.save_settings	832e9993be	todo			
-gui/modules/quitsession.py	(constants)	f98ad4f37c	todo			
-gui/modules/quitsession.py	QuitSessionDialog.(constants)	607385c730	todo			
-gui/modules/quitsession.py	QuitSessionDialog.__init__	58dcde964c	todo			
-gui/modules/quitsession.py	QuitSessionDialog.prepare	4e11175ac5	todo			
-gui/modules/quitsession.py	confirm_quit_session	c558a41f99	todo			
-gui/modules/select_savegame.py	SelectSavegameDialog.__init__	8acdd54b2d	todo			
-gui/modules/select_savegame.py	SelectSavegameDialog.prepare	71313a8600	todo			
-gui/modules/select_savegame.py	SelectSavegameDialog.check_double_click	590af0a541	todo			
-gui/modules/select_savegame.py	SelectSavegameDialog.reset_click_status	26c33d330a	todo			
-gui/modules/select_savegame.py	SelectSavegameDialog.act	75f8ec438b	todo			
-gui/modules/select_savegame.py	SelectSavegameDialog._create_show_savegame_details	f79f41fa16	todo			
-gui/modules/select_savegame.py	SelectSavegameDialog._delete_savegame	38355fb7b7	todo			
-gui/modules/settings.py	Setting.__init__	1d719de42a	todo			
-gui/modules/settings.py	SettingsDialog.(constants)	d2b21446d6	todo			
-gui/modules/settings.py	SettingsDialog.__init__	c908c1c248	todo			
-gui/modules/settings.py	SettingsDialog._init_settings	79f2131d8d	todo			
-gui/modules/settings.py	SettingsDialog.open	07bee601af	todo			
-gui/modules/settings.py	SettingsDialog._cancel	e7daf969ca	todo			
-gui/modules/settings.py	SettingsDialog.on_escape	e86e0fc494	todo			
-gui/modules/settings.py	SettingsDialog.show	2ab179d0fb	todo			
-gui/modules/settings.py	SettingsDialog.hide	aa7fb98c13	todo			
-gui/modules/settings.py	SettingsDialog.restart_promt	ab8200bb22	todo			
-gui/modules/settings.py	SettingsDialog.set_defaults	8f8b80145d	todo			
-gui/modules/settings.py	SettingsDialog.apply_settings	73b95b987e	todo			
-gui/modules/settings.py	SettingsDialog._fill_music_tracks	47ec488374	todo			
-gui/modules/settings.py	SettingsDialog._apply_music_tracks	7b7024c130	todo			
-gui/modules/settings.py	SettingsDialog._fill_widgets	641fa4ae67	todo			
-gui/modules/settings.py	SettingsDialog._on_slider_changed	3e851688cb	todo			
-gui/modules/settings.py	SettingsDialog._on_MenuTheme_changed	511197d3f6	todo			
-gui/modules/settings.py	SettingsDialog._apply_PlaySounds	d0b6d12432	todo			
-gui/modules/settings.py	SettingsDialog._apply_MuteUISounds	996bdbf3ec	todo			
-gui/modules/settings.py	SettingsDialog._apply_VolumeMusic	6ab3e3c6de	todo			
-gui/modules/settings.py	SettingsDialog._apply_VolumeEffects	717319b2df	todo			
-gui/modules/settings.py	SettingsDialog._apply_FrameLimit	1be2af3891	todo			
-gui/modules/settings.py	SettingsDialog._apply_NetworkPort	743ee4f022	todo			
-gui/modules/settings.py	SettingsDialog._apply_Language	c0c265eb9a	todo			
-gui/modules/settings.py	SettingsDialog._on_Language_changed	0882f86ec2	todo			
-gui/modules/settings.py	SettingsDialog._apply_DebugLog	d1d34ca63c	todo			
-gui/modules/settings.py	get_screen_resolutions	bcf8d2364f	todo			
-gui/modules/singleplayermenu.py	_get_horizons_main	26d18d1309	todo			
-gui/modules/singleplayermenu.py	SingleplayerMenu.__init__	695110741b	todo			
-gui/modules/singleplayermenu.py	SingleplayerMenu.hide	de330f5bce	todo			
-gui/modules/singleplayermenu.py	SingleplayerMenu.show	cb086005ca	todo			
-gui/modules/singleplayermenu.py	SingleplayerMenu.on_return	56acd0ae6b	todo			
-gui/modules/singleplayermenu.py	SingleplayerMenu._select_mode	974de53f19	todo			
-gui/modules/singleplayermenu.py	SingleplayerMenu.act	6f1150f5f3	todo			
-gui/modules/singleplayermenu.py	GameSettingsWidget.__init__	e69867f990	todo			
-gui/modules/singleplayermenu.py	GameSettingsWidget.get_widget	0e33298c3b	todo			
-gui/modules/singleplayermenu.py	GameSettingsWidget.show	d82804e02a	todo			
-gui/modules/singleplayermenu.py	GameSettingsWidget.natural_resource_multiplier	4c78556ec5	todo			
-gui/modules/singleplayermenu.py	GameSettingsWidget.free_trader	2247176ea3	todo			
-gui/modules/singleplayermenu.py	GameSettingsWidget.pirates	08fa0e6802	todo			
-gui/modules/singleplayermenu.py	GameSettingsWidget.disasters	7f59bba619	todo			
-gui/modules/singleplayermenu.py	RandomMapWidget.__init__	4fe5646bb8	todo			
-gui/modules/singleplayermenu.py	RandomMapWidget.end	b1c05c83ed	todo			
-gui/modules/singleplayermenu.py	RandomMapWidget._discard_preview_process	d7d5366d2d	todo			
-gui/modules/singleplayermenu.py	RandomMapWidget.get_widget	0e33298c3b	todo			
-gui/modules/singleplayermenu.py	RandomMapWidget.act	3d3bbc901d	todo			
-gui/modules/singleplayermenu.py	RandomMapWidget.show	e94e958e8d	todo			
-gui/modules/singleplayermenu.py	RandomMapWidget._get_map_parameters	87757a9852	todo			
-gui/modules/singleplayermenu.py	RandomMapWidget._on_random_parameter_changed	37d5a9b246	todo			
-gui/modules/singleplayermenu.py	RandomMapWidget._on_preview_click	70ddfe5a6a	todo			
-gui/modules/singleplayermenu.py	RandomMapWidget._update_map_preview	d261e00c5d	todo			
-gui/modules/singleplayermenu.py	RandomMapWidget._poll_preview_process	a2fbdaadb7	todo			
-gui/modules/singleplayermenu.py	RandomMapWidget._set_map_preview_status	4c024caad4	todo			
-gui/modules/singleplayermenu.py	FreeMapsWidget.(constants)	60ea7928f4	todo			
-gui/modules/singleplayermenu.py	FreeMapsWidget.__init__	650294df12	todo			
-gui/modules/singleplayermenu.py	FreeMapsWidget.end	a15be1d8bc	todo			
-gui/modules/singleplayermenu.py	FreeMapsWidget.get_widget	0e33298c3b	todo			
-gui/modules/singleplayermenu.py	FreeMapsWidget.act	95197c479a	todo			
-gui/modules/singleplayermenu.py	FreeMapsWidget.show	f3b36f8014	todo			
-gui/modules/singleplayermenu.py	FreeMapsWidget._update_map_infos	d754957f89	todo			
-gui/modules/singleplayermenu.py	FreeMapsWidget._update_player_warning	d32565265a	todo			
-gui/modules/singleplayermenu.py	FreeMapsWidget._get_selected_map	a5a22ea311	todo			
-gui/modules/singleplayermenu.py	FreeMapsWidget._update_map_preview	40f18ecc16	todo			
-gui/modules/singleplayermenu.py	ScenarioMapWidget.__init__	594a4d1a50	todo			
-gui/modules/singleplayermenu.py	ScenarioMapWidget.end	cc23336e51	todo			
-gui/modules/singleplayermenu.py	ScenarioMapWidget.get_widget	0e33298c3b	todo			
-gui/modules/singleplayermenu.py	ScenarioMapWidget.act	775f18e6c6	todo			
-gui/modules/singleplayermenu.py	ScenarioMapWidget.show	402026a806	todo			
-gui/modules/singleplayermenu.py	ScenarioMapWidget.display_name	3f0cffb256	todo			
-gui/modules/singleplayermenu.py	ScenarioMapWidget._show_invalid_scenario_file_popup	949e80efb4	todo			
-gui/modules/singleplayermenu.py	ScenarioMapWidget._on_map_change	a7fbe0cd24	todo			
-gui/modules/singleplayermenu.py	ScenarioMapWidget._update_infos	af18d22084	todo			
-gui/modules/singleplayermenu.py	ScenarioMapWidget.guess_suitable_default_locale	b13dc2055d	todo			
-gui/modules/singleplayermenu.py	ScenarioMapWidget._update_scenario_translation_infos	13d6224174	todo			
-gui/modules/singleplayermenu.py	ScenarioMapWidget.find_map_filename	c4a0d9341d	todo			
-gui/modules/singleplayermenu.py	ScenarioMapWidget.get_available_languages	8f077e7dd9	todo			
-gui/modules/singleplayermenu.py	ScenarioMapWidget._get_selected_map	a6b9f8e4bc	todo			
-gui/modules/singleplayermenu.py	generate_random_minimap	f6ae1af5ef	todo			
+gui/modules/pausemenu.py	_get_horizons_main	26d18d1309	unneeded		2026-12-01	imports
+gui/modules/pausemenu.py	PauseMenu.(constants)	8484a703b4	same	pausemenu.gd:open	2026-12-01	
+gui/modules/pausemenu.py	PauseMenu.__init__	0b46fb6562	same	pausemenu.gd:open	2026-12-01	
+gui/modules/pausemenu.py	PauseMenu.entry_colors	e5efdf3ac4	same	pausemenu.gd:_row	2026-12-01	
+gui/modules/pausemenu.py	PauseMenu._apply_theme	1c52b942c1	same	pausemenu.gd:open	2026-12-01	
+gui/modules/pausemenu.py	PauseMenu._highlight	0bf48e4aaf	same	pausemenu.gd:_row	2026-12-01	
+gui/modules/pausemenu.py	PauseMenu._clear_highlights	b8452b1f95	same	pausemenu.gd:_row	2026-12-01	
+gui/modules/pausemenu.py	PauseMenu.open	e9d2ed5301	same	pausemenu.gd:open	2026-12-01	
+gui/modules/pausemenu.py	PauseMenu.show	3a1a1270a4	same	pausemenu.gd:open	2026-12-01	
+gui/modules/pausemenu.py	PauseMenu.hide	3199e47267	same	pausemenu.gd:close	2026-12-01	
+gui/modules/pausemenu.py	PauseMenu.close	dcffffca32	same	pausemenu.gd:close	2026-12-01	
+gui/modules/pausemenu.py	PauseMenu._do_quit	cd78a49281	same	pausemenu.gd:_cancel	2026-12-01	
+gui/modules/pausemenu.py	PauseMenu._save_game	9fedc3d67e	same	pausemenu.gd:_save	2026-12-01	
+gui/modules/pausemenu.py	PauseMenu._load_game	11e223b500	same	pausemenu.gd:_load	2026-12-01	
+gui/modules/playerdataselection.py	PlayerDataSelection.__init__	37e4264382	same	newgame.gd:_player_data	2026-12-01	
+gui/modules/playerdataselection.py	PlayerDataSelection.set_color	dac80f992e	same	newgame.gd:_player_data	2026-12-01	
+gui/modules/playerdataselection.py	PlayerDataSelection.set_player_name	03e72d4245	same	newgame.gd:_player_data	2026-12-01	
+gui/modules/playerdataselection.py	PlayerDataSelection.get_player_name	35bd81570a	same	newgame.gd:_player_data	2026-12-01	
+gui/modules/playerdataselection.py	PlayerDataSelection.get_player_color	b86e90fe3b	same	newgame.gd:_player_data	2026-12-01	
+gui/modules/playerdataselection.py	PlayerDataSelection.get_widget	41a19c6203	same	newgame.gd:_player_data	2026-12-01	
+gui/modules/playerdataselection.py	PlayerDataSelection.update_data	283d5f5652	same	newgame.gd:_player_data	2026-12-01	
+gui/modules/playerdataselection.py	PlayerDataSelection.save_settings	832e9993be	same	newgame.gd:_player_data	2026-12-01	
+gui/modules/quitsession.py	(constants)	f98ad4f37c	same	dialogs.gd:quit_session	2026-12-01	
+gui/modules/quitsession.py	QuitSessionDialog.(constants)	607385c730	same	dialogs.gd:quit_session	2026-12-01	
+gui/modules/quitsession.py	QuitSessionDialog.__init__	58dcde964c	same	dialogs.gd:quit_session	2026-12-01	
+gui/modules/quitsession.py	QuitSessionDialog.prepare	4e11175ac5	same	dialogs.gd:quit_session	2026-12-01	
+gui/modules/quitsession.py	confirm_quit_session	c558a41f99	same	main.gd:_quit_choice	2026-12-01	
+gui/modules/select_savegame.py	SelectSavegameDialog.__init__	8acdd54b2d	same	dialogs.gd:load_game,dialogs.gd:save_name	2026-12-01	
+gui/modules/select_savegame.py	SelectSavegameDialog.prepare	71313a8600	different	dialogs.gd:load_game	2026-12-01	without saves the window says so (there a popup); a name by date and time to begin with
+gui/modules/select_savegame.py	SelectSavegameDialog.check_double_click	590af0a541	same	dialogs.gd:load_game	2026-12-01	
+gui/modules/select_savegame.py	SelectSavegameDialog.reset_click_status	26c33d330a	unneeded		2026-12-01	Godot's list knows double clicks
+gui/modules/select_savegame.py	SelectSavegameDialog.act	75f8ec438b	same	dialogs.gd:save_name	2026-12-01	
+gui/modules/select_savegame.py	SelectSavegameDialog._create_show_savegame_details	f79f41fa16	missing		2026-12-01	the screenshot, how often saved and the version are not shown
+gui/modules/select_savegame.py	SelectSavegameDialog._delete_savegame	38355fb7b7	same	dialogs.gd:load_game	2026-12-01	
+gui/modules/settings.py	Setting.__init__	1d719de42a	unneeded		2026-12-01	a table of the fork
+gui/modules/settings.py	SettingsDialog.(constants)	d2b21446d6	same	settings.gd:open	2026-12-01	
+gui/modules/settings.py	SettingsDialog.__init__	c908c1c248	same	settings.gd:open	2026-12-01	
+gui/modules/settings.py	SettingsDialog._init_settings	79f2131d8d	missing		2026-12-01	frame limit, mouse sensitivity, quicksave count, language, log, network port
+gui/modules/settings.py	SettingsDialog.open	07bee601af	same	settings.gd:open	2026-12-01	
+gui/modules/settings.py	SettingsDialog._cancel	e7daf969ca	same	settings.gd:open	2026-12-01	
+gui/modules/settings.py	SettingsDialog.on_escape	e86e0fc494	same	dialogs.gd:_keys	2026-12-01	
+gui/modules/settings.py	SettingsDialog.show	2ab179d0fb	unneeded		2026-12-01	pychan
+gui/modules/settings.py	SettingsDialog.hide	aa7fb98c13	unneeded		2026-12-01	pychan
+gui/modules/settings.py	SettingsDialog.restart_promt	ab8200bb22	unneeded		2026-12-01	nothing needs a restart
+gui/modules/settings.py	SettingsDialog.set_defaults	8f8b80145d	same	settings.gd:open	2026-12-01	
+gui/modules/settings.py	SettingsDialog.apply_settings	73b95b987e	same	settings.gd:open	2026-12-01	
+gui/modules/settings.py	SettingsDialog._fill_music_tracks	47ec488374	same	settings.gd:open	2026-12-01	
+gui/modules/settings.py	SettingsDialog._apply_music_tracks	7b7024c130	same	settings.gd:open	2026-12-01	
+gui/modules/settings.py	SettingsDialog._fill_widgets	641fa4ae67	same	settings.gd:open	2026-12-01	
+gui/modules/settings.py	SettingsDialog._on_slider_changed	3e851688cb	same	settings.gd:_slider,settings.gd:_steps	2026-12-01	
+gui/modules/settings.py	SettingsDialog._on_MenuTheme_changed	511197d3f6	same	settings.gd:open	2026-12-01	
+gui/modules/settings.py	SettingsDialog._apply_PlaySounds	d0b6d12432	same	settings.gd:open	2026-12-01	
+gui/modules/settings.py	SettingsDialog._apply_MuteUISounds	996bdbf3ec	unneeded		2026-12-01	empty
+gui/modules/settings.py	SettingsDialog._apply_VolumeMusic	6ab3e3c6de	same	settings.gd:open	2026-12-01	
+gui/modules/settings.py	SettingsDialog._apply_VolumeEffects	717319b2df	same	settings.gd:open	2026-12-01	
+gui/modules/settings.py	SettingsDialog._apply_FrameLimit	1be2af3891	missing		2026-12-01	frame limit
+gui/modules/settings.py	SettingsDialog._apply_NetworkPort	743ee4f022	missing		2026-12-01	with multiplayer
+gui/modules/settings.py	SettingsDialog._apply_Language	c0c265eb9a	missing		2026-12-01	translations later
+gui/modules/settings.py	SettingsDialog._on_Language_changed	0882f86ec2	missing		2026-12-01	translations later
+gui/modules/settings.py	SettingsDialog._apply_DebugLog	d1d34ca63c	unneeded		2026-12-01	the port's own frame log (Show FPS)
+gui/modules/settings.py	get_screen_resolutions	bcf8d2364f	different	settings.gd:window_sizes	2026-12-01	common sizes that fit, not the display's modes
+gui/modules/singleplayermenu.py	_get_horizons_main	26d18d1309	unneeded		2026-12-01	imports
+gui/modules/singleplayermenu.py	SingleplayerMenu.__init__	695110741b	same	newgame.gd:open	2026-12-01	
+gui/modules/singleplayermenu.py	SingleplayerMenu.hide	de330f5bce	same	newgame.gd:open	2026-12-01	
+gui/modules/singleplayermenu.py	SingleplayerMenu.show	cb086005ca	same	newgame.gd:open	2026-12-01	
+gui/modules/singleplayermenu.py	SingleplayerMenu.on_return	56acd0ae6b	same	dialogs.gd:_keys	2026-12-01	
+gui/modules/singleplayermenu.py	SingleplayerMenu._select_mode	974de53f19	same	newgame.gd:open	2026-12-01	
+gui/modules/singleplayermenu.py	SingleplayerMenu.act	6f1150f5f3	same	newgame.gd:open	2026-12-01	
+gui/modules/singleplayermenu.py	GameSettingsWidget.__init__	e69867f990	same	newgame.gd:open	2026-12-01	
+gui/modules/singleplayermenu.py	GameSettingsWidget.get_widget	0e33298c3b	unneeded		2026-12-01	pychan
+gui/modules/singleplayermenu.py	GameSettingsWidget.show	d82804e02a	same	newgame.gd:open	2026-12-01	
+gui/modules/singleplayermenu.py	GameSettingsWidget.natural_resource_multiplier	4c78556ec5	same	newgame.gd:open	2026-12-01	
+gui/modules/singleplayermenu.py	GameSettingsWidget.free_trader	2247176ea3	same	newgame.gd:open	2026-12-01	
+gui/modules/singleplayermenu.py	GameSettingsWidget.pirates	08fa0e6802	same	newgame.gd:open	2026-12-01	
+gui/modules/singleplayermenu.py	GameSettingsWidget.disasters	7f59bba619	same	newgame.gd:open	2026-12-01	
+gui/modules/singleplayermenu.py	RandomMapWidget.__init__	4fe5646bb8	same	newgame.gd:_random_page	2026-12-01	
+gui/modules/singleplayermenu.py	RandomMapWidget.end	b1c05c83ed	unneeded		2026-12-01	a process of the fork
+gui/modules/singleplayermenu.py	RandomMapWidget._discard_preview_process	d7d5366d2d	unneeded		2026-12-01	a process of the fork
+gui/modules/singleplayermenu.py	RandomMapWidget.get_widget	0e33298c3b	unneeded		2026-12-01	pychan
+gui/modules/singleplayermenu.py	RandomMapWidget.act	3d3bbc901d	same	newgame.gd:open	2026-12-01	
+gui/modules/singleplayermenu.py	RandomMapWidget.show	e94e958e8d	same	newgame.gd:_random_page	2026-12-01	
+gui/modules/singleplayermenu.py	RandomMapWidget._get_map_parameters	87757a9852	same	newgame.gd:_random_page	2026-12-01	
+gui/modules/singleplayermenu.py	RandomMapWidget._on_random_parameter_changed	37d5a9b246	same	newgame.gd:_random_page	2026-12-01	
+gui/modules/singleplayermenu.py	RandomMapWidget._on_preview_click	70ddfe5a6a	different	newgame.gd:new_seed	2026-12-01	a seed of its own, not made from the one before
+gui/modules/singleplayermenu.py	RandomMapWidget._update_map_preview	d261e00c5d	same	newgame.gd:_random_page	2026-12-01	
+gui/modules/singleplayermenu.py	RandomMapWidget._poll_preview_process	a2fbdaadb7	unneeded		2026-12-01	a process of the fork
+gui/modules/singleplayermenu.py	RandomMapWidget._set_map_preview_status	4c024caad4	unneeded		2026-12-01	a process of the fork
+gui/modules/singleplayermenu.py	FreeMapsWidget.(constants)	60ea7928f4	same	newgame.gd:playable_maps	2026-12-01	
+gui/modules/singleplayermenu.py	FreeMapsWidget.__init__	650294df12	same	newgame.gd:open	2026-12-01	
+gui/modules/singleplayermenu.py	FreeMapsWidget.end	a15be1d8bc	unneeded		2026-12-01	signals
+gui/modules/singleplayermenu.py	FreeMapsWidget.get_widget	0e33298c3b	unneeded		2026-12-01	pychan
+gui/modules/singleplayermenu.py	FreeMapsWidget.act	95197c479a	same	newgame.gd:open	2026-12-01	
+gui/modules/singleplayermenu.py	FreeMapsWidget.show	f3b36f8014	same	newgame.gd:open	2026-12-01	
+gui/modules/singleplayermenu.py	FreeMapsWidget._update_map_infos	d754957f89	same	newgame.gd:open	2026-12-01	
+gui/modules/singleplayermenu.py	FreeMapsWidget._update_player_warning	d32565265a	same	newgame.gd:open	2026-12-01	
+gui/modules/singleplayermenu.py	FreeMapsWidget._get_selected_map	a5a22ea311	same	newgame.gd:open	2026-12-01	
+gui/modules/singleplayermenu.py	FreeMapsWidget._update_map_preview	40f18ecc16	same	newgame.gd:preview_image	2026-12-01	
+gui/modules/singleplayermenu.py	ScenarioMapWidget.__init__	594a4d1a50	missing		2026-12-01	scenarios are not ported
+gui/modules/singleplayermenu.py	ScenarioMapWidget.end	cc23336e51	missing		2026-12-01	scenarios are not ported
+gui/modules/singleplayermenu.py	ScenarioMapWidget.get_widget	0e33298c3b	missing		2026-12-01	scenarios are not ported
+gui/modules/singleplayermenu.py	ScenarioMapWidget.act	775f18e6c6	missing		2026-12-01	scenarios are not ported
+gui/modules/singleplayermenu.py	ScenarioMapWidget.show	402026a806	missing		2026-12-01	scenarios are not ported
+gui/modules/singleplayermenu.py	ScenarioMapWidget.display_name	3f0cffb256	missing		2026-12-01	scenarios are not ported
+gui/modules/singleplayermenu.py	ScenarioMapWidget._show_invalid_scenario_file_popup	949e80efb4	missing		2026-12-01	scenarios are not ported
+gui/modules/singleplayermenu.py	ScenarioMapWidget._on_map_change	a7fbe0cd24	missing		2026-12-01	scenarios are not ported
+gui/modules/singleplayermenu.py	ScenarioMapWidget._update_infos	af18d22084	missing		2026-12-01	scenarios are not ported
+gui/modules/singleplayermenu.py	ScenarioMapWidget.guess_suitable_default_locale	b13dc2055d	missing		2026-12-01	scenarios are not ported
+gui/modules/singleplayermenu.py	ScenarioMapWidget._update_scenario_translation_infos	13d6224174	missing		2026-12-01	scenarios are not ported
+gui/modules/singleplayermenu.py	ScenarioMapWidget.find_map_filename	c4a0d9341d	missing		2026-12-01	scenarios are not ported
+gui/modules/singleplayermenu.py	ScenarioMapWidget.get_available_languages	8f077e7dd9	missing		2026-12-01	scenarios are not ported
+gui/modules/singleplayermenu.py	ScenarioMapWidget._get_selected_map	a6b9f8e4bc	missing		2026-12-01	scenarios are not ported
+gui/modules/singleplayermenu.py	generate_random_minimap	f6ae1af5ef	same	newgame.gd:preview_of	2026-12-01	
 gui/mousetools/attackingtool.py	(constants)	b46e341dfc	same	main.gd:_unhandled_input	2026-12-01	
 gui/mousetools/attackingtool.py	AttackingTool.(constants)	8715f7f78d	unneeded		2026-12-01	class switch
 gui/mousetools/attackingtool.py	AttackingTool.__init__	7c5f8f8ea7	unneeded		2026-12-01	pychan / FIFE structure
@@ -503,13 +503,13 @@ gui/mousetools/tilelayingtool.py	TileLayingTool.mouseDragged	ca4b965fbc	unneeded
 gui/mousetools/tilelayingtool.py	TileLayingTool.update_coloring	5742c6ee6c	unneeded		2026-12-01	map editor
 gui/mousetools/tilelayingtool.py	TileLayingTool._add_coloring	0b34f64cee	unneeded		2026-12-01	map editor
 gui/mousetools/tilelayingtool.py	TileLayingTool._remove_coloring	3d1c7d0b98	unneeded		2026-12-01	map editor
-gui/style.py	(constants)	cb83f4bc0c	todo			
-gui/style.py	current_menu_theme	00f745958f	todo			
-gui/style.py	register_action_button	fcc34a25ec	todo			
-gui/style.py	preview_menu_theme	531aa3d484	todo			
-gui/style.py	refresh_menu_theme	a9a0409d67	todo			
-gui/style.py	_card_path	72ffb3866f	todo			
-gui/style.py	apply_menu_theme	f70644d09f	todo			
+gui/style.py	(constants)	cb83f4bc0c	same	menutheme.gd:colour	2026-12-01	
+gui/style.py	current_menu_theme	00f745958f	same	menutheme.gd:current	2026-12-01	
+gui/style.py	register_action_button	fcc34a25ec	same	menutheme.gd:action_button	2026-12-01	
+gui/style.py	preview_menu_theme	531aa3d484	same	menutheme.gd:preview	2026-12-01	
+gui/style.py	refresh_menu_theme	a9a0409d67	same	menutheme.gd:refresh	2026-12-01	
+gui/style.py	_card_path	72ffb3866f	same	menutheme.gd:card_style	2026-12-01	
+gui/style.py	apply_menu_theme	f70644d09f	same	menutheme.gd:apply	2026-12-01	
 gui/tabs/__init__.py	resolve_tab	3541b2c097	same	tabs.gd:make	2026-12-01	
 gui/tabs/barrackstabs.py	BarracksTab.(constants)	d44b9fece4	unneeded		2026-12-01	no soldiers
 gui/tabs/barrackstabs.py	BarracksSelectTab.(constants)	ed9d040d0a	unneeded		2026-12-01	no soldiers
@@ -757,28 +757,28 @@ gui/tabs/tradetab.py	TradeTab.set_exchange	66b58e02e7	same	tabs.gd:exchange	2026
 gui/tabs/tradetab.py	TradeTab.transfer	19dfb3d711	same	tabs.gd:_trade	2026-12-01	2026-12-01: the error sound
 gui/tabs/tradetab.py	TradeTab.get_widgets_by_class	62a05e2035	unneeded		2026-12-01	pychan
 gui/tabs/tradetab.py	TradeTab.get_nearest_partner	d42bd9b2d0	same	sim.gd:trade_partner_near	2026-12-01	fixed 2026-12-01: a moving ship may trade too
-gui/translations.py	(constants)	01ae2ed4d7	todo			
-gui/translations.py	set_translations	867b4d03d8	todo			
-gui/util.py	(constants)	43d4d52ae2	todo			
-gui/util.py	get_gui_files_map	b719797353	todo			
-gui/util.py	get_happiness_icon_and_helptext	0bb651569e	todo			
-gui/util.py	get_widget_xml	fe45df17aa	todo			
-gui/util.py	load_uh_widget	3c7cadbbac	todo			
-gui/util.py	get_res_icon_path	5fc59fb1e8	todo			
-gui/util.py	create_resource_icon	4c9fa2e1a2	todo			
-gui/util.py	create_resource_selection_dialog	32e769ea2d	todo			
-gui/util.py	capitalize_first	e2d1e3e013	todo			
-gui/util.py	show_too_many_players	edfbeca31a	todo			
-gui/util.py	too_many_players_text	23a039b042	todo			
+gui/translations.py	(constants)	01ae2ed4d7	missing		2026-12-01	translations later (its English texts were compared with the port)
+gui/translations.py	set_translations	867b4d03d8	missing		2026-12-01	translations later (its English texts were compared with the port)
+gui/util.py	(constants)	43d4d52ae2	unneeded		2026-12-01	pychan files
+gui/util.py	get_gui_files_map	b719797353	unneeded		2026-12-01	pychan files
+gui/util.py	get_happiness_icon_and_helptext	0bb651569e	same	tabs.gd:happiness_icon	2026-12-01	
+gui/util.py	get_widget_xml	fe45df17aa	unneeded		2026-12-01	pychan files
+gui/util.py	load_uh_widget	3c7cadbbac	unneeded		2026-12-01	pychan files
+gui/util.py	get_res_icon_path	5fc59fb1e8	same	tabs.gd:fill_button	2026-12-01	
+gui/util.py	create_resource_icon	4c9fa2e1a2	same	tabs.gd:icon	2026-12-01	
+gui/util.py	create_resource_selection_dialog	32e769ea2d	same	tabs.gd:_buysell,routeconfig.gd:_show_picker,hud.gd:_choose_resource	2026-12-01	
+gui/util.py	capitalize_first	e2d1e3e013	same	tabs.gd:res_name	2026-12-01	
+gui/util.py	show_too_many_players	edfbeca31a	same	newgame.gd:open	2026-12-01	
+gui/util.py	too_many_players_text	23a039b042	same	newgame.gd:open	2026-12-01	
 gui/widgets/buysellinventory.py	BuySellInventory.__init__	338ca6f662	unneeded		2026-12-01	Python structure
 gui/widgets/buysellinventory.py	BuySellInventory.init	89387867d8	same	tabs.gd:_offers	2026-12-01	
 gui/widgets/buysellinventory.py	BuySellInventory.init_needed	29e4056b23	unneeded		2026-12-01	pychan
 gui/widgets/buysellinventory.py	BuySellInventory._draw	c4163ac7c6	same	tabs.gd:_offers,tabs.gd:slot_row	2026-12-01	
-gui/widgets/fpsdisplay.py	FPSDisplay.__init__	3ffa962358	todo			
-gui/widgets/fpsdisplay.py	FPSDisplay._update	8d7c8d5158	todo			
-gui/widgets/fpsdisplay.py	FPSDisplay.show	3434cc441b	todo			
-gui/widgets/fpsdisplay.py	FPSDisplay.hide	8d59e1d31c	todo			
-gui/widgets/fpsdisplay.py	FPSDisplay.toggle	b3f9809c49	todo			
+gui/widgets/fpsdisplay.py	FPSDisplay.__init__	3ffa962358	same	perflog.gd:enabled	2026-12-01	
+gui/widgets/fpsdisplay.py	FPSDisplay._update	8d7c8d5158	same	perflog.gd:enabled	2026-12-01	
+gui/widgets/fpsdisplay.py	FPSDisplay.show	3434cc441b	same	perflog.gd:enabled	2026-12-01	
+gui/widgets/fpsdisplay.py	FPSDisplay.hide	8d59e1d31c	same	perflog.gd:enabled	2026-12-01	
+gui/widgets/fpsdisplay.py	FPSDisplay.toggle	b3f9809c49	same	perflog.gd:enabled	2026-12-01	
 gui/widgets/icongroup.py	TilingBackground.(constants)	ab0c8ef291	unneeded		2026-12-01	pychan backgrounds
 gui/widgets/icongroup.py	TilingBackground.__init__	beb24ecb4d	unneeded		2026-12-01	pychan backgrounds
 gui/widgets/icongroup.py	TilingBackground._get_tile_amount	f554e2f4b8	unneeded		2026-12-01	pychan backgrounds
@@ -789,24 +789,24 @@ gui/widgets/icongroup.py	TabBG.__init__	9f4e605ee7	unneeded		2026-12-01	pychan b
 gui/widgets/icongroup.py	TilingHBox.(constants)	fd8fc7329a	unneeded		2026-12-01	pychan backgrounds
 gui/widgets/icongroup.py	TilingHBox.__init__	161d03a084	unneeded		2026-12-01	pychan backgrounds
 gui/widgets/icongroup.py	hr.__init__	18ed9d9e45	same	tabs.gd:_hr	2026-12-01	
-gui/widgets/imagebutton.py	ImageButton.(constants)	4f39d45128	todo			
-gui/widgets/imagebutton.py	ImageButton.__init__	fc54bbccaf	todo			
-gui/widgets/imagebutton.py	ImageButton.toggle	62d2ef3249	todo			
-gui/widgets/imagebutton.py	ImageButton.set_active	7ba0a502b6	todo			
-gui/widgets/imagebutton.py	ImageButton.set_inactive	a5faf91ff0	todo			
-gui/widgets/imagebutton.py	ImageButton.is_active	f0f0d9b46c	todo			
-gui/widgets/imagebutton.py	ImageButton._get_path	2ec8dd691e	todo			
-gui/widgets/imagebutton.py	ImageButton._set_path	fc3c6b9af2	todo			
-gui/widgets/imagebutton.py	ActionButton.(constants)	3036bba9fb	todo			
-gui/widgets/imagebutton.py	ActionButton.__init__	2747daec04	todo			
-gui/widgets/imagebutton.py	ActionButton.set_theme	ae73a75d79	todo			
-gui/widgets/imagebutton.py	OkButton.(constants)	1cf4d5f53a	todo			
-gui/widgets/imagebutton.py	CancelButton.(constants)	4f242e1b7f	todo			
-gui/widgets/imagebutton.py	DeleteButton.(constants)	23d312bc20	todo			
-gui/widgets/imagebutton.py	MainmenuButton.(constants)	26f892a204	todo			
-gui/widgets/imagebutton.py	MainmenuButton.__init__	c650fe82b9	todo			
-gui/widgets/imagebutton.py	MainmenuButton._get_icon	1b911b79cf	todo			
-gui/widgets/imagebutton.py	MainmenuButton._set_icon	debeabfadb	todo			
+gui/widgets/imagebutton.py	ImageButton.(constants)	4f39d45128	unneeded		2026-12-01	Godot's texture buttons
+gui/widgets/imagebutton.py	ImageButton.__init__	fc54bbccaf	unneeded		2026-12-01	Godot's texture buttons
+gui/widgets/imagebutton.py	ImageButton.toggle	62d2ef3249	unneeded		2026-12-01	Godot's texture buttons
+gui/widgets/imagebutton.py	ImageButton.set_active	7ba0a502b6	unneeded		2026-12-01	Godot's texture buttons
+gui/widgets/imagebutton.py	ImageButton.set_inactive	a5faf91ff0	unneeded		2026-12-01	Godot's texture buttons
+gui/widgets/imagebutton.py	ImageButton.is_active	f0f0d9b46c	unneeded		2026-12-01	Godot's texture buttons
+gui/widgets/imagebutton.py	ImageButton._get_path	2ec8dd691e	unneeded		2026-12-01	Godot's texture buttons
+gui/widgets/imagebutton.py	ImageButton._set_path	fc3c6b9af2	unneeded		2026-12-01	Godot's texture buttons
+gui/widgets/imagebutton.py	ActionButton.(constants)	3036bba9fb	unneeded		2026-12-01	Godot's texture buttons
+gui/widgets/imagebutton.py	ActionButton.__init__	2747daec04	same	menutheme.gd:action_button	2026-12-01	
+gui/widgets/imagebutton.py	ActionButton.set_theme	ae73a75d79	same	menutheme.gd:action_button	2026-12-01	
+gui/widgets/imagebutton.py	OkButton.(constants)	1cf4d5f53a	same	dialogs.gd:ok_button	2026-12-01	
+gui/widgets/imagebutton.py	CancelButton.(constants)	4f242e1b7f	same	dialogs.gd:cancel_button	2026-12-01	
+gui/widgets/imagebutton.py	DeleteButton.(constants)	23d312bc20	same	dialogs.gd:delete_button	2026-12-01	
+gui/widgets/imagebutton.py	MainmenuButton.(constants)	26f892a204	unneeded		2026-12-01	Godot's texture buttons
+gui/widgets/imagebutton.py	MainmenuButton.__init__	c650fe82b9	unneeded		2026-12-01	Godot's texture buttons
+gui/widgets/imagebutton.py	MainmenuButton._get_icon	1b911b79cf	unneeded		2026-12-01	Godot's texture buttons
+gui/widgets/imagebutton.py	MainmenuButton._set_icon	debeabfadb	unneeded		2026-12-01	Godot's texture buttons
 gui/widgets/imagefillstatusbutton.py	ImageFillStatusButton.(constants)	3cf16eab65	same	tabs.gd:CELL	2026-12-01	
 gui/widgets/imagefillstatusbutton.py	ImageFillStatusButton.__init__	334d07a438	same	tabs.gd:fill_button	2026-12-01	
 gui/widgets/imagefillstatusbutton.py	ImageFillStatusButton.init_for_res	014ade23b8	same	tabs.gd:fill_button,tabs.gd:price_tip	2026-12-01	
@@ -849,8 +849,8 @@ gui/widgets/logbook.py	LogBook._send_chat_message	f69c32a190	same	logbook.gd:_ch
 gui/widgets/logbook.py	LogBook.display_message_history	72b0bebefc	same	logbook.gd:_chat	2026-12-01	
 gui/widgets/logbook.py	LogBook._display_chat_history	2990fef67d	same	logbook.gd:_chat	2026-12-01	
 gui/widgets/logbook.py	LogBook._chatfield_onfocus	27f87283ee	unneeded		2026-12-01	a placeholder text
-gui/widgets/menufooter.py	(constants)	7509f0267a	todo			
-gui/widgets/menufooter.py	layout_menu_footer	b8b3f01a2c	todo			
+gui/widgets/menufooter.py	(constants)	7509f0267a	same	dialogs.gd:_buttons	2026-12-01	
+gui/widgets/menufooter.py	layout_menu_footer	b8b3f01a2c	same	dialogs.gd:_buttons	2026-12-01	
 gui/widgets/messagewidget.py	MessageWidget.(constants)	b5c2e31796	same	ui.gd:SHOW_TEXT_MS	2026-12-01	
 gui/widgets/messagewidget.py	MessageWidget.__init__	2b144d2c35	unneeded		2026-12-01	pychan / FIFE structure
 gui/widgets/messagewidget.py	MessageWidget.add	8a70082abe	same	ui.gd:add_message	2026-12-01	fixed 2026-12-01: every message with a place was held back as a duplicate, by the clock instead of the game
@@ -910,15 +910,15 @@ gui/widgets/minimap.py	_MinimapTransform.get_max_x	e5373e9502	same	minimap.gd:_r
 gui/widgets/minimap.py	_MinimapImage.__init__	25b6ec3e6c	unneeded		2026-12-01	pychan / FIFE structure
 gui/widgets/minimap.py	_MinimapImage.reset	b773d7f824	unneeded		2026-12-01	FIFE
 gui/widgets/minimap.py	_MinimapImage.set_drawing_enabled	ed0c8cc2e4	unneeded		2026-12-01	FIFE
-gui/widgets/pickbeltwidget.py	PickBeltWidget.(constants)	d127a0c89a	todo			
-gui/widgets/pickbeltwidget.py	PickBeltWidget.__init__	f955e448b4	todo			
-gui/widgets/pickbeltwidget.py	PickBeltWidget.get_widget	fbd976022f	todo			
-gui/widgets/pickbeltwidget.py	PickBeltWidget.update_view	58f87e677a	todo			
-gui/widgets/pickbeltwidget.py	PickBeltWidget._apply_tab_theme	b65be13b77	todo			
-gui/widgets/pickbeltwidget.py	CreditsPickbeltWidget.(constants)	f14ecf90e5	todo			
-gui/widgets/pickbeltwidget.py	CreditsPickbeltWidget.__init__	d4a25a6cff	todo			
-gui/widgets/pickbeltwidget.py	CreditsPickbeltWidget.show	2ab179d0fb	todo			
-gui/widgets/pickbeltwidget.py	CreditsPickbeltWidget.hide	aa7fb98c13	todo			
+gui/widgets/pickbeltwidget.py	PickBeltWidget.(constants)	d127a0c89a	unneeded		2026-12-01	pychan
+gui/widgets/pickbeltwidget.py	PickBeltWidget.__init__	f955e448b4	same	settings.gd:open	2026-12-01	
+gui/widgets/pickbeltwidget.py	PickBeltWidget.get_widget	fbd976022f	unneeded		2026-12-01	pychan
+gui/widgets/pickbeltwidget.py	PickBeltWidget.update_view	58f87e677a	same	settings.gd:open	2026-12-01	
+gui/widgets/pickbeltwidget.py	PickBeltWidget._apply_tab_theme	b65be13b77	same	menutheme.gd	2026-12-01	
+gui/widgets/pickbeltwidget.py	CreditsPickbeltWidget.(constants)	f14ecf90e5	same	helpcredits.gd:open_credits	2026-12-01	
+gui/widgets/pickbeltwidget.py	CreditsPickbeltWidget.__init__	d4a25a6cff	same	helpcredits.gd:open_credits	2026-12-01	
+gui/widgets/pickbeltwidget.py	CreditsPickbeltWidget.show	2ab179d0fb	same	helpcredits.gd:open_credits	2026-12-01	
+gui/widgets/pickbeltwidget.py	CreditsPickbeltWidget.hide	aa7fb98c13	same	helpcredits.gd:open_credits	2026-12-01	
 gui/widgets/playersoverview.py	PlayersOverview.(constants)	38a41c50b5	same	logbook.gd:_players	2026-12-01	
 gui/widgets/playersoverview.py	PlayersOverview.__init__	7c5f8f8ea7	unneeded		2026-12-01	Python structure
 gui/widgets/playersoverview.py	PlayersOverview.refresh	a8fa9600d5	same	logbook.gd:_players	2026-12-01	
@@ -948,24 +948,24 @@ gui/widgets/productionoverview.py	ProductionOverview.go_to_next_page	c8370960e5	
 gui/widgets/productionoverview.py	ProductionOverview.go_to_previous_page	97554e0057	same	prodoverview.gd:_build	2026-12-01	
 gui/widgets/productionoverview.py	ProductionOverview.refresh	ff9f7903cf	same	prodoverview.gd:_refresh	2026-12-01	
 gui/widgets/productionoverview.py	ProductionOverview._add_line_to_gui	09e7b11589	same	prodoverview.gd:_refresh	2026-12-01	
-gui/widgets/progressbar.py	ProgressBar.(constants)	2952894a0e	todo			
-gui/widgets/progressbar.py	ProgressBar.__init__	1a1d7301c6	todo			
-gui/widgets/progressbar.py	ProgressBar._set_progress	f575f2d06f	todo			
-gui/widgets/progressbar.py	ProgressBar._get_progress	6bedcdbb73	todo			
-gui/widgets/progressbar.py	ProgressBar._set_fill_image	215e1f5bab	todo			
-gui/widgets/progressbar.py	ProgressBar._get_fill_image	d5ae347f68	todo			
-gui/widgets/progressbar.py	ProgressBar._set_background	d70f39fa30	todo			
-gui/widgets/progressbar.py	ProgressBar._get_background	7ae9207e40	todo			
-gui/widgets/progressbar.py	TilingProgressBar.(constants)	cf3a5fd72c	todo			
-gui/widgets/progressbar.py	TilingProgressBar.__init__	1d597b378c	todo			
-gui/widgets/progressbar.py	TilingProgressBar._get_progress	6bedcdbb73	todo			
-gui/widgets/progressbar.py	TilingProgressBar._set_progress	ca3e421a8b	todo			
-gui/widgets/progressbar.py	TilingProgressBar._get_left_image	b93ac53084	todo			
-gui/widgets/progressbar.py	TilingProgressBar._set_left_image	1f5e8bc013	todo			
-gui/widgets/progressbar.py	TilingProgressBar._get_fill_image	d5ae347f68	todo			
-gui/widgets/progressbar.py	TilingProgressBar._set_fill_image	cea851b216	todo			
-gui/widgets/progressbar.py	TilingProgressBar._get_right_image	600ea204c8	todo			
-gui/widgets/progressbar.py	TilingProgressBar._set_right_image	7cf6fb2f99	todo			
+gui/widgets/progressbar.py	ProgressBar.(constants)	2952894a0e	unneeded		2026-12-01	Godot has bars
+gui/widgets/progressbar.py	ProgressBar.__init__	1a1d7301c6	unneeded		2026-12-01	Godot has bars
+gui/widgets/progressbar.py	ProgressBar._set_progress	f575f2d06f	unneeded		2026-12-01	Godot has bars
+gui/widgets/progressbar.py	ProgressBar._get_progress	6bedcdbb73	unneeded		2026-12-01	Godot has bars
+gui/widgets/progressbar.py	ProgressBar._set_fill_image	215e1f5bab	unneeded		2026-12-01	Godot has bars
+gui/widgets/progressbar.py	ProgressBar._get_fill_image	d5ae347f68	unneeded		2026-12-01	Godot has bars
+gui/widgets/progressbar.py	ProgressBar._set_background	d70f39fa30	unneeded		2026-12-01	Godot has bars
+gui/widgets/progressbar.py	ProgressBar._get_background	7ae9207e40	unneeded		2026-12-01	Godot has bars
+gui/widgets/progressbar.py	TilingProgressBar.(constants)	cf3a5fd72c	unneeded		2026-12-01	Godot has bars
+gui/widgets/progressbar.py	TilingProgressBar.__init__	1d597b378c	unneeded		2026-12-01	Godot has bars
+gui/widgets/progressbar.py	TilingProgressBar._get_progress	6bedcdbb73	unneeded		2026-12-01	Godot has bars
+gui/widgets/progressbar.py	TilingProgressBar._set_progress	ca3e421a8b	unneeded		2026-12-01	Godot has bars
+gui/widgets/progressbar.py	TilingProgressBar._get_left_image	b93ac53084	unneeded		2026-12-01	Godot has bars
+gui/widgets/progressbar.py	TilingProgressBar._set_left_image	1f5e8bc013	unneeded		2026-12-01	Godot has bars
+gui/widgets/progressbar.py	TilingProgressBar._get_fill_image	d5ae347f68	unneeded		2026-12-01	Godot has bars
+gui/widgets/progressbar.py	TilingProgressBar._set_fill_image	cea851b216	unneeded		2026-12-01	Godot has bars
+gui/widgets/progressbar.py	TilingProgressBar._get_right_image	600ea204c8	unneeded		2026-12-01	Godot has bars
+gui/widgets/progressbar.py	TilingProgressBar._set_right_image	7cf6fb2f99	unneeded		2026-12-01	Godot has bars
 gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.(constants)	86d502cf25	same	hud.gd:DEFAULT_RESOURCES	2026-12-01	
 gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.__init__	c0dbab066e	unneeded		2026-12-01	pychan / FIFE structure
 gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.hide	b611435307	same	hud.gd:close_resbar	2026-12-01	
@@ -1053,18 +1053,18 @@ gui/widgets/stepslider.py	StepSlider._set_steps	7db956bebc	unneeded		2026-12-01	
 gui/widgets/stepslider.py	StepSlider._get_steps	e48f8814ee	unneeded		2026-12-01	Godot's sliders have steps
 gui/widgets/stepslider.py	StepSlider._get_value	0489660b76	unneeded		2026-12-01	Godot's sliders have steps
 gui/widgets/stepslider.py	StepSlider._set_value	097446372e	unneeded		2026-12-01	Godot's sliders have steps
-gui/widgets/textbox.py	(constants)	cc81637591	todo			
-gui/widgets/textbox.py	create_box_layers	5d1df38c61	todo			
-gui/widgets/textbox.py	size_box_layers	0ee735f226	todo			
-gui/widgets/tooltip.py	wrap_paragraphs	3dad5c7a31	todo			
-gui/widgets/tooltip.py	_Tooltip.(constants)	f61b4aface	todo			
-gui/widgets/tooltip.py	_Tooltip.init_tooltip	415a59cc3a	todo			
-gui/widgets/tooltip.py	_Tooltip.__init_gui	48772657ab	todo			
-gui/widgets/tooltip.py	_Tooltip._wrap	33e23d316f	todo			
-gui/widgets/tooltip.py	_Tooltip.position_tooltip	e9fd98b9a3	todo			
-gui/widgets/tooltip.py	_Tooltip.show_tooltip	2820b52c24	todo			
-gui/widgets/tooltip.py	_Tooltip._check_hover_alive	fc1df5868d	todo			
-gui/widgets/tooltip.py	_Tooltip.hide_tooltip	a2c1a12492	todo			
+gui/widgets/textbox.py	(constants)	cc81637591	same	hud.gd:textbox_style	2026-12-01	
+gui/widgets/textbox.py	create_box_layers	5d1df38c61	same	hud.gd:textbox_style	2026-12-01	
+gui/widgets/textbox.py	size_box_layers	0ee735f226	same	hud.gd:textbox_style	2026-12-01	
+gui/widgets/tooltip.py	wrap_paragraphs	3dad5c7a31	same	ui.gd:tooltip	2026-12-01	
+gui/widgets/tooltip.py	_Tooltip.(constants)	f61b4aface	same	hud.gd:TOOLTIP_BROWN	2026-12-01	
+gui/widgets/tooltip.py	_Tooltip.init_tooltip	415a59cc3a	unneeded		2026-12-01	Godot's tooltips
+gui/widgets/tooltip.py	_Tooltip.__init_gui	48772657ab	same	hud.gd:textbox_style	2026-12-01	
+gui/widgets/tooltip.py	_Tooltip._wrap	33e23d316f	same	ui.gd:tooltip	2026-12-01	
+gui/widgets/tooltip.py	_Tooltip.position_tooltip	e9fd98b9a3	unneeded		2026-12-01	Godot's tooltips
+gui/widgets/tooltip.py	_Tooltip.show_tooltip	2820b52c24	different	ui.gd:cost_text	2026-12-01	the costs of the build menu are words, not icons
+gui/widgets/tooltip.py	_Tooltip._check_hover_alive	fc1df5868d	unneeded		2026-12-01	Godot's tooltips
+gui/widgets/tooltip.py	_Tooltip.hide_tooltip	a2c1a12492	unneeded		2026-12-01	Godot's tooltips
 gui/widgets/tradehistoryitem.py	TradeHistoryItem.__init__	75e7a2f7ef	same	tabs.gd:_buysell	2026-12-01	
 gui/widgets/unitoverview.py	StanceWidget.__init__	2194872bc3	same	tabs.gd:_stances	2026-12-01	
 gui/widgets/unitoverview.py	StanceWidget.init	33ed5d4f40	same	tabs.gd:_stances	2026-12-01	
@@ -1080,40 +1080,40 @@ gui/widgets/unitoverview.py	HealthWidget.remove	684d14bc7f	unneeded		2026-12-01	
 gui/widgets/unitoverview.py	WeaponStorageWidget.init	d6ef1ced83	unneeded		2026-12-01	ground units
 gui/widgets/unitoverview.py	WeaponStorageWidget.remove	b0006c3d65	unneeded		2026-12-01	ground units
 gui/widgets/unitoverview.py	WeaponStorageWidget.update	8ae69b95a3	unneeded		2026-12-01	ground units
-gui/windows.py	Window.__init__	b6a1ac5631	todo			
-gui/windows.py	Window.open	d7a7f01bd3	todo			
-gui/windows.py	Window.show	1418ee3bae	todo			
-gui/windows.py	Window.hide	bba455f225	todo			
-gui/windows.py	Window.close	acc4c07f8c	todo			
-gui/windows.py	Window.on_escape	97effe8fd9	todo			
-gui/windows.py	Window.on_return	3de6c22385	todo			
-gui/windows.py	Window._show_modal_background	4a7fd3f99d	todo			
-gui/windows.py	Window._hide_modal_background	85e5e9e361	todo			
-gui/windows.py	Dialog.(constants)	d623858823	todo			
-gui/windows.py	Dialog.__init__	cb954d4743	todo			
-gui/windows.py	Dialog.prepare	5f1d75b2a4	todo			
-gui/windows.py	Dialog.act	6e7ac81992	todo			
-gui/windows.py	Dialog.show	0d920a0715	todo			
-gui/windows.py	Dialog.hide	85b13ee1e0	todo			
-gui/windows.py	Dialog.close	3d8d8714c1	todo			
-gui/windows.py	Dialog.on_escape	a4b35cb094	todo			
-gui/windows.py	Dialog._on_keypress	199aa1e8f1	todo			
-gui/windows.py	Dialog.trigger_close	273f16970a	todo			
-gui/windows.py	Dialog._abort	d505bbd6bf	todo			
-gui/windows.py	Dialog._execute	5dbf07a7fa	todo			
-gui/windows.py	Dialog.create_from_widget	d06339eb98	todo			
-gui/windows.py	Popup.(constants)	09ab80d4f8	todo			
-gui/windows.py	Popup.__init__	34b7719926	todo			
-gui/windows.py	Popup.prepare	4b1545e29f	todo			
-gui/windows.py	WindowManager.__init__	787384ee56	todo			
-gui/windows.py	WindowManager.open	36f3afa0b0	todo			
-gui/windows.py	WindowManager.close	843b058f18	todo			
-gui/windows.py	WindowManager.toggle	351a9b55e2	todo			
-gui/windows.py	WindowManager.on_escape	c6a0dcc2cf	todo			
-gui/windows.py	WindowManager.on_return	90fe2a3d2b	todo			
-gui/windows.py	WindowManager.visible	2d5afe63b1	todo			
-gui/windows.py	WindowManager.close_all	d9e07040f6	todo			
-gui/windows.py	WindowManager.hide_all	d66d4d42ba	todo			
-gui/windows.py	WindowManager.show_all	47769dc547	todo			
-gui/windows.py	WindowManager.open_popup	9c8285e64b	todo			
-gui/windows.py	WindowManager.open_error_popup	abdcd7d313	todo			
+gui/windows.py	Window.__init__	b6a1ac5631	unneeded		2026-12-01	Python structure
+gui/windows.py	Window.open	d7a7f01bd3	same	dialogs.gd:modal	2026-12-01	
+gui/windows.py	Window.show	1418ee3bae	unneeded		2026-12-01	abstract
+gui/windows.py	Window.hide	bba455f225	unneeded		2026-12-01	abstract
+gui/windows.py	Window.close	acc4c07f8c	same	dialogs.gd:modal	2026-12-01	
+gui/windows.py	Window.on_escape	97effe8fd9	same	dialogs.gd:_keys	2026-12-01	
+gui/windows.py	Window.on_return	3de6c22385	same	dialogs.gd:_keys	2026-12-01	
+gui/windows.py	Window._show_modal_background	4a7fd3f99d	same	dialogs.gd:modal	2026-12-01	
+gui/windows.py	Window._hide_modal_background	85e5e9e361	same	dialogs.gd:modal	2026-12-01	
+gui/windows.py	Dialog.(constants)	d623858823	unneeded		2026-12-01	pychan
+gui/windows.py	Dialog.__init__	cb954d4743	unneeded		2026-12-01	pychan
+gui/windows.py	Dialog.prepare	5f1d75b2a4	unneeded		2026-12-01	abstract
+gui/windows.py	Dialog.act	6e7ac81992	unneeded		2026-12-01	abstract
+gui/windows.py	Dialog.show	0d920a0715	same	dialogs.gd:modal	2026-12-01	
+gui/windows.py	Dialog.hide	85b13ee1e0	unneeded		2026-12-01	pychan
+gui/windows.py	Dialog.close	3d8d8714c1	unneeded		2026-12-01	pychan
+gui/windows.py	Dialog.on_escape	a4b35cb094	same	dialogs.gd:_keys	2026-12-01	
+gui/windows.py	Dialog._on_keypress	199aa1e8f1	same	dialogs.gd:_keys	2026-12-01	
+gui/windows.py	Dialog.trigger_close	273f16970a	same	dialogs.gd:_keys	2026-12-01	
+gui/windows.py	Dialog._abort	d505bbd6bf	unneeded		2026-12-01	pychan's own loop
+gui/windows.py	Dialog._execute	5dbf07a7fa	unneeded		2026-12-01	pychan's own loop
+gui/windows.py	Dialog.create_from_widget	d06339eb98	unneeded		2026-12-01	pychan
+gui/windows.py	Popup.(constants)	09ab80d4f8	same	dialogs.gd:modal	2026-12-01	
+gui/windows.py	Popup.__init__	34b7719926	same	dialogs.gd:confirm	2026-12-01	
+gui/windows.py	Popup.prepare	4b1545e29f	same	dialogs.gd:confirm	2026-12-01	
+gui/windows.py	WindowManager.__init__	787384ee56	unneeded		2026-12-01	Python structure
+gui/windows.py	WindowManager.open	36f3afa0b0	different	dialogs.gd:modal	2026-12-01	a window opens over the one before, which stays visible
+gui/windows.py	WindowManager.close	843b058f18	same	dialogs.gd:modal	2026-12-01	
+gui/windows.py	WindowManager.toggle	351a9b55e2	same	main.gd:toggle_help,logbook.gd:toggle	2026-12-01	
+gui/windows.py	WindowManager.on_escape	c6a0dcc2cf	same	dialogs.gd:_keys	2026-12-01	
+gui/windows.py	WindowManager.on_return	90fe2a3d2b	same	dialogs.gd:_keys	2026-12-01	
+gui/windows.py	WindowManager.visible	2d5afe63b1	unneeded		2026-12-01	asked where needed
+gui/windows.py	WindowManager.close_all	d9e07040f6	unneeded		2026-12-01	another scene
+gui/windows.py	WindowManager.hide_all	d66d4d42ba	unneeded		2026-12-01	screenshots of saves
+gui/windows.py	WindowManager.show_all	47769dc547	unneeded		2026-12-01	screenshots of saves
+gui/windows.py	WindowManager.open_popup	9c8285e64b	same	dialogs.gd:popup,dialogs.gd:confirm	2026-12-01	
+gui/windows.py	WindowManager.open_error_popup	abdcd7d313	same	dialogs.gd:popup	2026-12-01	

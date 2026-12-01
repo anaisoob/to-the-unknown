@@ -1,0 +1,26 @@
+# What the interface changes in the simulation (for multiplayer: each becomes a command)
+
+Found while reading the gui beside the fork (2026-12-01). Decision: ROADMAP.md "MULTIPLAYER, DECIDED". In brackets the fork's command.
+
+| What | Where now |
+|---|---|
+| build a building, trail, tree; fill the range with trees (Build) | main.gd `_unhandled_input`, `_build_paid`, `_finish_road`, `_plant_tree`, `fill_tree_area` |
+| found a settlement from a ship and unload it (Build, TransferResource) | main.gd `_unhandled_input` |
+| tear down, also an area and what falls outside the range (Tear) | main.gd `_demolish`, `_tear_down`, `_remove_road`, `_abandon` |
+| give up what is selected (RemoveUnit, Tear) | selection.gd `remove_selected` |
+| sail, attack, stance (Act, Attack, SetStance) | selection.gd `sail`, `attack`; tabs.gd `_stances`, `_multi` |
+| declare war by a shift attack, ally, neutral, enemy (AddEnemyPair ...) | main.gd `_unhandled_input`; diplomacy.gd `_show_tab` |
+| cannons in and out (EquipWeaponFromInventory, UnequipWeaponToInventory) | tabs.gd `_ship`, `_weapons` |
+| cargo to and from a warehouse, buy and sell there, throw it overboard (TransferResource, BuyResource, SellResource) | tabs.gd `_trade`, `_ship` |
+| trade route: every change, start, stop (CreateRoute, RouteConfigCommand) | routeconfig.gd |
+| trade offers (SetTradeSlot, ClearTradeSlot) | tabs.gd `_buysell` |
+| pause a production line (ToggleActive) | tabs.gd `_line` |
+| ships: order, pause, cancel, out of the queue (AddProduction, CancelCurrentProduction, RemoveFromQueue) | tabs.gd `_boatbuilder`, `_showcase` |
+| taxes, upgrade permission (SetTaxSetting, SetSettlementUpgradePermissions) | tabs.gd `tax_slider`, `_tier` |
+| rename a settlement or a ship (RenameObject) | main.gd `rename` |
+| chat (Chat) | main.gd `send_chat` |
+| game speed and pause (SpeedUpCommand ...): for all | main.gd `set_speed`, pausemenu.gd, logbook.gd, main.gd `_ask_quit` |
+
+Drawing lots that change the game but use the global or the view's generator (must be the simulation's): main.gd `start_building`
+(the first rotation), `_add_object` (the look: `view_rng`, saved, but drawn with the local player's actions).
+The local player alone: sim.gd `LOCAL` (messages, `notify`, `owner_of(null)`, `status_of`), main.gd `_own_tile`, `can_build` (owner "player").

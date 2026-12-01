@@ -98,6 +98,11 @@ Last full review: 2026-11-22.
   of a line leads to its producers; the resource bar can be changed, statistics under the gold; build menu by class; minimap:
   names, rings, ships' ways; messages fold up after 7 s; new settlements of others are told. Fixed: trade button and
   trade routes also with other players' warehouses, ranges of other players' buildings no longer shown.
+- [port] Gui second half, function by function, 2026-12-01: added the production overview (account tab), the partners' names in the trade
+  history, a warning when a map is too small, prices in the goods to choose from, three gameplay tips, the main square's tab of a new tier at
+  once. Fixed: a paused game stays paused after the menu or the logbook and gets its speed back, a map for 4-6 players set 7 AI players,
+  the route window (owner's name, others' colours, closes with its ship), scores sorted, deposits tell no exact amount, the boat builder's queue
+  (+N), Enter / Esc in all windows, player name and map parameters saved when leaving the window.
 - [port] DONE 2026-12-01: the chickens stuttered: pictures of working buildings changed only twice a second (every one:
   pasture, pigsty, bakery ...), and the animation began anew with each good.
 - [port] AGREED (user, 2026-12-01), after the gui and before multiplayer: ships do not see each other and sail through one another (the fork:

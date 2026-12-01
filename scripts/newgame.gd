@@ -50,6 +50,11 @@ static func playable_maps() -> Array:
 	return world.maps.filter(func(m): return not m.hidden)
 
 
+## get_max_recommended_players: a map's "4" or "4-6" (the upper end); 0: it does not say.
+static func max_players(map: Dictionary) -> int:
+	return int(str(map.players).get_slice("-", str(map.players).get_slice_count("-") - 1))
+
+
 ## on_start gets the choices: {map, seed, density, trader, pirates, disasters}.
 static func open(parent: Node, on_start: Callable) -> void:
 	var m := Dialogs.modal(parent, "New game - Singleplayer", 760, "book")
@@ -99,6 +104,10 @@ static func open(parent: Node, on_start: Callable) -> void:
 	var players := Dialogs.label("", 18)
 	players.custom_minimum_size = Vector2(260, 0)
 	right.add_child(players)
+	# util.too_many_players_text: more players than the map is made for
+	var too_many := Dialogs.label("", 15)
+	too_many.custom_minimum_size = Vector2(260, 0)
+	right.add_child(too_many)
 	var show_map := func(i: int):
 		players.text = "Recommended number of players: %s" % maps[i].players
 		preview.texture = ImageTexture.create_from_image(preview_image(str(maps[i].name)))
@@ -127,7 +136,15 @@ static func open(parent: Node, on_start: Callable) -> void:
 		ai_count.add_item(str(n))
 	ai_count.focus_mode = Control.FOCUS_NONE
 	ai_count.select(clampi(int(setting("AIPlayers")), 0, MAX_PLAYER_COUNT - 1))
-	ai_count.item_selected.connect(func(i): save_setting("AIPlayers", i))
+	var warn := func():
+		var picked := list.get_selected_items()
+		var n: int = ai_count.selected + 1
+		var most: int = max_players(maps[picked[0]]) if not picked.is_empty() else 0
+		too_many.text = "" if most <= 0 or n <= most else \
+				"This map is too small for %d players: there is not enough land for everyone." % n
+	ai_count.item_selected.connect(func(i):
+		save_setting("AIPlayers", i)
+		warn.call())
 	ai_row.add_child(ai_count)
 	box.add_child(ai_row)
 	# the port's own: how strong the AI players are (scripts/ai/difficulty.gd)
@@ -146,9 +163,11 @@ static func open(parent: Node, on_start: Callable) -> void:
 	box.add_child(diff_row)
 	# SingleplayerMenu._update_map_infos: a map sets the AI players to its players - 1
 	var by_map := func(i: int):
-		var n := clampi(int(maps[i].players) - 1, 0, MAX_PLAYER_COUNT - 1)
-		ai_count.select(n)
-		save_setting("AIPlayers", n)
+		if max_players(maps[i]) > 0:
+			var n := clampi(max_players(maps[i]) - 1, 0, MAX_PLAYER_COUNT - 1)
+			ai_count.select(n)
+			save_setting("AIPlayers", n)
+		warn.call()
 	list.item_selected.connect(by_map)
 	if not maps.is_empty() and not list.get_selected_items().is_empty():  # the map selected at the start
 		by_map.call(list.get_selected_items()[0])
@@ -162,7 +181,14 @@ static func open(parent: Node, on_start: Callable) -> void:
 		checks[e[0]] = c
 
 	var buttons := Dialogs._buttons(box)
-	Dialogs.cancel_button(buttons, "Exit to main menu", func(): layer.queue_free())
+	var save_player := func():  # PlayerDataSelection.save_settings (SingleplayerMenu.hide)
+		var typed: String = player.name_field.text.strip_edges()
+		if typed != "":
+			save_setting("Nickname", typed)
+		save_setting("ColorID", int(player.color[0]))
+	Dialogs.cancel_button(buttons, "Exit to main menu", func():
+		save_player.call()
+		layer.queue_free())
 
 	var start := func():
 		var picked := list.get_selected_items()
@@ -172,18 +198,16 @@ static func open(parent: Node, on_start: Callable) -> void:
 		if name == "":  # SingleplayerMenu.act
 			Dialogs.popup(parent, "Invalid player name", "You entered an invalid playername.")
 			return
-		save_setting("Nickname", name)  # PlayerDataSelection.save_settings
-		save_setting("ColorID", int(player.color[0]))
+		save_player.call()
 		layer.queue_free()
 		var map_name: String = random.map_id.call() if mode_random.button_pressed else str(maps[picked[0]].name)
-		if mode_random.button_pressed:
-			random.save.call()
 		on_start.call({"map": map_name, "seed": randi() % 1000000000,
 			"player_name": name, "color_id": int(player.color[0]),
 			"density": DENSITY_STEPS[int(slider.value)], "trader": checks.trader.button_pressed,
 			"pirates": checks.pirates.button_pressed, "disasters": checks.disasters.button_pressed,
 			"ai_players": ai_count.selected, "ai_difficulty": ["easy", "standard", "hard"][ai_diff.selected]})
 	Dialogs.ok_button(buttons, "Start game", start)
+	player.name_field.text_submitted.connect(func(_t): start.call())
 	list.item_activated.connect(func(_i): start.call())
 
 
@@ -297,7 +321,7 @@ static func _radio(parent: Control, text: String, group: ButtonGroup) -> CheckBo
 
 
 ## RandomMapWidget: seed, the five map parameters (each remembered), the preview (a click
-## on it: another seed). Returns {box, update, map_id, save}.
+## on it: another seed). Returns {box, update, map_id}.
 static func _random_page(parent: Control, sets: Dictionary) -> Dictionary:
 	var box := HBoxContainer.new()
 	box.add_theme_constant_override("separation", 24)
@@ -343,10 +367,12 @@ static func _random_page(parent: Control, sets: Dictionary) -> Dictionary:
 		row.add_child(s)
 		var text: String = e[1]
 		var param: String = e[0]
+		var key: String = e[2]
 		l.text = "%s %d" % [text, steps[index]]
 		sliders.append([e, s])
 		s.value_changed.connect(func(v: float):
 			values[param] = steps[int(v)]
+			save_setting(key, steps[int(v)])
 			l.text = "%s %d" % [text, steps[int(v)]])
 	var right := VBoxContainer.new()
 	box.add_child(right)
@@ -372,10 +398,7 @@ static func _random_page(parent: Control, sets: Dictionary) -> Dictionary:
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 			seed_field.text = new_seed()
 			update.call())
-	var save := func():
-		for e in sliders:
-			save_setting(e[0][2], values[e[0][0]])
-	return {"box": box, "update": update, "map_id": map_id, "save": save}
+	return {"box": box, "update": update, "map_id": map_id}
 
 
 ## generate_random_seed: a few letters (with a dash from four on) or numbers like 12345 or
