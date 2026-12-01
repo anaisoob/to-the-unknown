@@ -163,7 +163,7 @@ func way_on(u: Dictionary, path: Array, i: int) -> Array:
 	if around.size() > 1:
 		u.erase("blocked_since")
 		return around
-	if u.get("goal") != null:  # another place that is as good
+	if u.get("goal") != null and on(b, u) != null:  # another place that is as good
 		around = sim.sea_path_to(a, u.goal)
 		if around.size() == 1 or (around.size() > 1 and on(around[-1], u) == null and on(around[1], u) == null):
 			u.target = around[-1]

@@ -185,3 +185,5 @@ Try the Windows one on Windows, or with `wine dist/godot-ttu-export/windows/ToTh
 | `G`, Settings, Game: "Scroll speed", "Mouse wheel zoom speed" | 100 % is as before; scroll with the keys and (full screen) at the edge, zoom with the wheel. |
 | `G` (a game with buildings), select a building | A yellow outline around it, as in the fork. |
 | `G`, build a trail: press, drag diagonally, then `,` / `.` | The trail bends the other way (the view turns only while no trail is being drawn). |
+| `G`, two ships, send them towards each other and one onto the other | They go around each other; onto a ship: next to it. In a channel one tile wide they wait and pass after 6 s. |
+| `G`, zoom out with the wheel to the end; scroll beyond the sea | Twice as far out as before (0.25); the middle of the view stays on the map. |

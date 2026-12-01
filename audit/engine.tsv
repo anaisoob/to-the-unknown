@@ -35,36 +35,36 @@ engine/engine.py	Fife.__kill_engine	572e66c254	same	shutdown.gd:quit	2026-12-01
 engine/engine.py	Fife.breakLoop	b474117869	unneeded		2026-12-01	Python / FIFE structure
 engine/engine.py	Fife.quit	0bb18f81bc	same	shutdown.gd:quit	2026-12-01	
 engine/engine.py	Fife.getVersion	42fe3f2a7f	unneeded		2026-12-01	Python / FIFE structure
-engine/generate_atlases.py	(constants)	33c24b7f7e	todo			
-engine/generate_atlases.py	DummyFife.(constants)	c26c2372dd	todo			
-engine/generate_atlases.py	AtlasEntry.__init__	d5b232d620	todo			
-engine/generate_atlases.py	AtlasBook.(constants)	64d632957b	todo			
-engine/generate_atlases.py	AtlasBook.__init__	9061c0bd07	todo			
-engine/generate_atlases.py	AtlasBook._clear	ade73ce7b3	todo			
-engine/generate_atlases.py	AtlasBook.add	d84f5496e5	todo			
-engine/generate_atlases.py	AtlasBook.save	9dcb2706d7	todo			
-engine/generate_atlases.py	save_atlas_book	23f573a9e9	todo			
-engine/generate_atlases.py	ImageSetManager.__init__	2b90527f0f	todo			
-engine/generate_atlases.py	ImageSetManager._add_entry	47349a6a12	todo			
-engine/generate_atlases.py	ImageSetManager.save	2d23cff549	todo			
-engine/generate_atlases.py	AtlasGenerator.(constants)	5bf72711e5	todo			
-engine/generate_atlases.py	AtlasGenerator.__init__	ea58ef12af	todo			
-engine/generate_atlases.py	AtlasGenerator._init_sets	41156befb6	todo			
-engine/generate_atlases.py	AtlasGenerator._save_sets	5f85087ba4	todo			
-engine/generate_atlases.py	AtlasGenerator._save_books	0ddfd6f223	todo			
-engine/generate_atlases.py	AtlasGenerator.save	2697518a91	todo			
-engine/generate_atlases.py	AtlasGenerator._add_atlas_book	465d320f5d	todo			
-engine/generate_atlases.py	AtlasGenerator._add_image	9df215cd1b	todo			
-engine/generate_atlases.py	AtlasGenerator._get_dimensions	d41f33db06	todo			
-engine/generate_atlases.py	AtlasGenerator._get_paths	646c599d97	todo			
-engine/generate_atlases.py	AtlasGenerator.recreate	8bfc0314da	todo			
-engine/generate_atlases.py	AtlasGenerator._update_selected_books	6943551deb	todo			
-engine/generate_atlases.py	AtlasGenerator.update	2817a0fd58	todo			
-engine/generate_atlases.py	AtlasGenerator.__getstate__	ff74473974	todo			
-engine/generate_atlases.py	AtlasGenerator._save_metadata	bdf0b79d10	todo			
-engine/generate_atlases.py	AtlasGenerator.check_files	2d89833bbb	todo			
-engine/generate_atlases.py	AtlasGenerator.load	d34258b542	todo			
-engine/generate_atlases.py	AtlasGenerator.clear_everything	8a65e27829	todo			
+engine/generate_atlases.py	(constants)	33c24b7f7e	unneeded		2026-12-01	the exporter packs the images (tools/convert_uh.py)
+engine/generate_atlases.py	DummyFife.(constants)	c26c2372dd	unneeded		2026-12-01	the exporter packs the images (tools/convert_uh.py)
+engine/generate_atlases.py	AtlasEntry.__init__	d5b232d620	unneeded		2026-12-01	the exporter packs the images (tools/convert_uh.py)
+engine/generate_atlases.py	AtlasBook.(constants)	64d632957b	unneeded		2026-12-01	the exporter packs the images (tools/convert_uh.py)
+engine/generate_atlases.py	AtlasBook.__init__	9061c0bd07	unneeded		2026-12-01	the exporter packs the images (tools/convert_uh.py)
+engine/generate_atlases.py	AtlasBook._clear	ade73ce7b3	unneeded		2026-12-01	the exporter packs the images (tools/convert_uh.py)
+engine/generate_atlases.py	AtlasBook.add	d84f5496e5	unneeded		2026-12-01	the exporter packs the images (tools/convert_uh.py)
+engine/generate_atlases.py	AtlasBook.save	9dcb2706d7	unneeded		2026-12-01	the exporter packs the images (tools/convert_uh.py)
+engine/generate_atlases.py	save_atlas_book	23f573a9e9	unneeded		2026-12-01	the exporter packs the images (tools/convert_uh.py)
+engine/generate_atlases.py	ImageSetManager.__init__	2b90527f0f	unneeded		2026-12-01	the exporter packs the images (tools/convert_uh.py)
+engine/generate_atlases.py	ImageSetManager._add_entry	47349a6a12	unneeded		2026-12-01	the exporter packs the images (tools/convert_uh.py)
+engine/generate_atlases.py	ImageSetManager.save	2d23cff549	unneeded		2026-12-01	the exporter packs the images (tools/convert_uh.py)
+engine/generate_atlases.py	AtlasGenerator.(constants)	5bf72711e5	unneeded		2026-12-01	the exporter packs the images (tools/convert_uh.py)
+engine/generate_atlases.py	AtlasGenerator.__init__	ea58ef12af	unneeded		2026-12-01	the exporter packs the images (tools/convert_uh.py)
+engine/generate_atlases.py	AtlasGenerator._init_sets	41156befb6	unneeded		2026-12-01	the exporter packs the images (tools/convert_uh.py)
+engine/generate_atlases.py	AtlasGenerator._save_sets	5f85087ba4	unneeded		2026-12-01	the exporter packs the images (tools/convert_uh.py)
+engine/generate_atlases.py	AtlasGenerator._save_books	0ddfd6f223	unneeded		2026-12-01	the exporter packs the images (tools/convert_uh.py)
+engine/generate_atlases.py	AtlasGenerator.save	2697518a91	unneeded		2026-12-01	the exporter packs the images (tools/convert_uh.py)
+engine/generate_atlases.py	AtlasGenerator._add_atlas_book	465d320f5d	unneeded		2026-12-01	the exporter packs the images (tools/convert_uh.py)
+engine/generate_atlases.py	AtlasGenerator._add_image	9df215cd1b	unneeded		2026-12-01	the exporter packs the images (tools/convert_uh.py)
+engine/generate_atlases.py	AtlasGenerator._get_dimensions	d41f33db06	unneeded		2026-12-01	the exporter packs the images (tools/convert_uh.py)
+engine/generate_atlases.py	AtlasGenerator._get_paths	646c599d97	unneeded		2026-12-01	the exporter packs the images (tools/convert_uh.py)
+engine/generate_atlases.py	AtlasGenerator.recreate	8bfc0314da	unneeded		2026-12-01	the exporter packs the images (tools/convert_uh.py)
+engine/generate_atlases.py	AtlasGenerator._update_selected_books	6943551deb	unneeded		2026-12-01	the exporter packs the images (tools/convert_uh.py)
+engine/generate_atlases.py	AtlasGenerator.update	2817a0fd58	unneeded		2026-12-01	the exporter packs the images (tools/convert_uh.py)
+engine/generate_atlases.py	AtlasGenerator.__getstate__	ff74473974	unneeded		2026-12-01	the exporter packs the images (tools/convert_uh.py)
+engine/generate_atlases.py	AtlasGenerator._save_metadata	bdf0b79d10	unneeded		2026-12-01	the exporter packs the images (tools/convert_uh.py)
+engine/generate_atlases.py	AtlasGenerator.check_files	2d89833bbb	unneeded		2026-12-01	the exporter packs the images (tools/convert_uh.py)
+engine/generate_atlases.py	AtlasGenerator.load	d34258b542	unneeded		2026-12-01	the exporter packs the images (tools/convert_uh.py)
+engine/generate_atlases.py	AtlasGenerator.clear_everything	8a65e27829	unneeded		2026-12-01	the exporter packs the images (tools/convert_uh.py)
 engine/pychan_util.py	handle_gcn_exception	9218559b83	unneeded		2026-12-01	Python / FIFE structure
 engine/pychan_util.py	init_pychan	38b1cf0baa	unneeded		2026-12-01	Python / FIFE structure
 engine/pychan_util.py	setup_cursor_change_on_hover	633cac08bb	same	cursors.gd:install	2026-12-01	

@@ -111,6 +111,8 @@ Last full review: 2026-11-22.
 - [port] The audit of world, component, command and messaging is done, 2026-12-01 (the last 426 noted and 172 new rows read). Added: outline of
   the selected building, trails bend by the rotation keys, a loaded ship keeps the step it is in, ship list: the owner of another's harbour and
   no enemy's. Fixed: T (see through) with a range shown. Still missing: ships around each other (4 rows), multiplayer, editor, scenarios.
+- [port] Ships keep clear of each other, 2026-12-01 (also fishing boats): around ships, waiting in narrow places, after 6 s through. The view stays on
+  the map, zoom out to 0.25, broken saved games are refused with a message. Audit of util, root, engine done. AI games: 5937 -> 6045 people.
 - [port] DONE 2026-12-01: the chickens stuttered: pictures of working buildings changed only twice a second (every one:
   pasture, pigsty, bakery ...), and the animation began anew with each good.
 - [port] AGREED (user, 2026-12-01), after the gui and before multiplayer: ships do not see each other and sail through one another (the fork:
