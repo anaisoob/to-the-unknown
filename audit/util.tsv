@@ -1,43 +1,43 @@
 file	name	hash	state	place	date	note
 util/__init__.py	create_user_dirs	d24baa33db	todo			
 util/atlasloading.py	generate_atlases	9e2f99d3af	todo			
-util/buildingindexer.py	BuildingIndexer.__init__	985e341645	todo			
-util/buildingindexer.py	BuildingIndexer.add	ce7d2ee396	todo			
-util/buildingindexer.py	BuildingIndexer.remove	7b1a78269f	todo			
-util/buildingindexer.py	BuildingIndexer._update	e43267789f	todo			
-util/buildingindexer.py	BuildingIndexer.get_buildings_in_range	36fcb6dc36	todo			
-util/buildingindexer.py	BuildingIndexer.get_random_building_in_range	6789b1f1ef	todo			
-util/buildingindexer.py	BuildingIndexer.get_num_buildings_in_range	9674e50f38	todo			
-util/buildingindexer.py	BuildingIndex.__init__	d14fbbb8df	todo			
-util/buildingindexer.py	BuildingIndex._update	e95244ead2	todo			
-util/buildingindexer.py	BuildingIndex.get_buildings_in_range	495937e997	todo			
-util/buildingindexer.py	BuildingIndex.get_random_building_in_range	3db661dd1f	todo			
-util/buildingindexer.py	BuildingIndex.get_num_buildings_in_range	1caba2fdd2	todo			
-util/changelistener.py	ChangeListener.__init__	57d74dbb12	todo			
-util/changelistener.py	ChangeListener.__init	07c8ba4adb	todo			
-util/changelistener.py	ChangeListener.__remove_listener	d5078e65af	todo			
-util/changelistener.py	ChangeListener.__call_listeners	e778aff475	todo			
-util/changelistener.py	ChangeListener.add_change_listener	685333ef9b	todo			
-util/changelistener.py	ChangeListener.remove_change_listener	00c4833094	todo			
-util/changelistener.py	ChangeListener.has_change_listener	af2b0705f2	todo			
-util/changelistener.py	ChangeListener.discard_change_listener	e76df5c94b	todo			
-util/changelistener.py	ChangeListener.clear_change_listeners	3ee869b335	todo			
-util/changelistener.py	ChangeListener._changed	94818d451a	todo			
-util/changelistener.py	ChangeListener.add_remove_listener	32bd6eb690	todo			
-util/changelistener.py	ChangeListener.remove_remove_listener	ab5d9b4b41	todo			
-util/changelistener.py	ChangeListener.has_remove_listener	143389094f	todo			
-util/changelistener.py	ChangeListener.discard_remove_listener	249908786b	todo			
-util/changelistener.py	ChangeListener.load	b0a90c6e55	todo			
-util/changelistener.py	ChangeListener.remove	c00ddb39c6	todo			
-util/changelistener.py	ChangeListener.end	c32121ac3d	todo			
-util/changelistener.py	metaChangeListenerDecorator	f3d386e99d	todo			
-util/checkupdates.py	(constants)	e60197419a	todo			
-util/checkupdates.py	is_system_installed	0121b6c973	todo			
-util/checkupdates.py	is_version_newer	0f04b0c1c8	todo			
-util/checkupdates.py	check_for_updates	cd3ec292d3	todo			
-util/checkupdates.py	VersionHint.__init__	63344534b4	todo			
-util/checkupdates.py	VersionHint.prepare	6dff936341	todo			
-util/checkupdates.py	setup_async_update_check	d460c2397b	todo			
+util/buildingindexer.py	BuildingIndexer.__init__	985e341645	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/buildingindexer.py	BuildingIndexer.add	ce7d2ee396	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/buildingindexer.py	BuildingIndexer.remove	7b1a78269f	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/buildingindexer.py	BuildingIndexer._update	e43267789f	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/buildingindexer.py	BuildingIndexer.get_buildings_in_range	36fcb6dc36	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/buildingindexer.py	BuildingIndexer.get_random_building_in_range	6789b1f1ef	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/buildingindexer.py	BuildingIndexer.get_num_buildings_in_range	9674e50f38	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/buildingindexer.py	BuildingIndex.__init__	d14fbbb8df	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/buildingindexer.py	BuildingIndex._update	e95244ead2	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/buildingindexer.py	BuildingIndex.get_buildings_in_range	495937e997	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/buildingindexer.py	BuildingIndex.get_random_building_in_range	3db661dd1f	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/buildingindexer.py	BuildingIndex.get_num_buildings_in_range	1caba2fdd2	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/changelistener.py	ChangeListener.__init__	57d74dbb12	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/changelistener.py	ChangeListener.__init	07c8ba4adb	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/changelistener.py	ChangeListener.__remove_listener	d5078e65af	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/changelistener.py	ChangeListener.__call_listeners	e778aff475	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/changelistener.py	ChangeListener.add_change_listener	685333ef9b	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/changelistener.py	ChangeListener.remove_change_listener	00c4833094	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/changelistener.py	ChangeListener.has_change_listener	af2b0705f2	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/changelistener.py	ChangeListener.discard_change_listener	e76df5c94b	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/changelistener.py	ChangeListener.clear_change_listeners	3ee869b335	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/changelistener.py	ChangeListener._changed	94818d451a	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/changelistener.py	ChangeListener.add_remove_listener	32bd6eb690	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/changelistener.py	ChangeListener.remove_remove_listener	ab5d9b4b41	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/changelistener.py	ChangeListener.has_remove_listener	143389094f	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/changelistener.py	ChangeListener.discard_remove_listener	249908786b	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/changelistener.py	ChangeListener.load	b0a90c6e55	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/changelistener.py	ChangeListener.remove	c00ddb39c6	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/changelistener.py	ChangeListener.end	c32121ac3d	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/changelistener.py	metaChangeListenerDecorator	f3d386e99d	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/checkupdates.py	(constants)	e60197419a	missing		2026-12-01	the question of a new version: when the port is published
+util/checkupdates.py	is_system_installed	0121b6c973	missing		2026-12-01	the question of a new version: when the port is published
+util/checkupdates.py	is_version_newer	0f04b0c1c8	missing		2026-12-01	the question of a new version: when the port is published
+util/checkupdates.py	check_for_updates	cd3ec292d3	missing		2026-12-01	the question of a new version: when the port is published
+util/checkupdates.py	VersionHint.__init__	63344534b4	missing		2026-12-01	the question of a new version: when the port is published
+util/checkupdates.py	VersionHint.prepare	6dff936341	missing		2026-12-01	the question of a new version: when the port is published
+util/checkupdates.py	setup_async_update_check	d460c2397b	missing		2026-12-01	the question of a new version: when the port is published
 util/cmdlineoptions.py	get_option_parser	74fe80b2c0	todo			
 util/cmdlineoptions.py	ManPageFormatter.__init__	4ffc2fba5b	todo			
 util/cmdlineoptions.py	ManPageFormatter._markup	a8332f1401	todo			
@@ -46,45 +46,45 @@ util/cmdlineoptions.py	ManPageFormatter.format_text	c5b45bcd66	todo
 util/cmdlineoptions.py	ManPageFormatter.format_usage	84c35608eb	todo			
 util/cmdlineoptions.py	ManPageFormatter.format_heading	dcc8fdfc35	todo			
 util/cmdlineoptions.py	ManPageFormatter.format_option	6568735e2e	todo			
-util/color.py	Color.get_defaults	99f25e5067	todo			
-util/color.py	Color.get	3dc4c739f4	todo			
-util/color.py	Color.__init__	7f46b7d630	todo			
-util/color.py	Color.to_tuple	7447fdae14	todo			
-util/color.py	Color.is_default_color	9ca38af95f	todo			
-util/color.py	Color.__str__	97d16b8ed9	todo			
-util/color.py	Color.__eq__	9bb7afdf5f	todo			
-util/color.py	Color.__hash__	8b8db53912	todo			
+util/color.py	Color.get_defaults	99f25e5067	unneeded		2026-12-01	exported: player_colors
+util/color.py	Color.get	3dc4c739f4	unneeded		2026-12-01	exported: player_colors
+util/color.py	Color.__init__	7f46b7d630	unneeded		2026-12-01	exported: player_colors
+util/color.py	Color.to_tuple	7447fdae14	unneeded		2026-12-01	exported: player_colors
+util/color.py	Color.is_default_color	9ca38af95f	unneeded		2026-12-01	exported: player_colors
+util/color.py	Color.__str__	97d16b8ed9	unneeded		2026-12-01	exported: player_colors
+util/color.py	Color.__eq__	9bb7afdf5f	unneeded		2026-12-01	exported: player_colors
+util/color.py	Color.__hash__	8b8db53912	unneeded		2026-12-01	exported: player_colors
 util/dbreader.py	DbReader.__init__	87fdf01748	todo			
 util/dbreader.py	DbReader.__call__	418ac2812e	todo			
 util/dbreader.py	DbReader.cached_query	2a8efa4634	todo			
 util/dbreader.py	DbReader.execute_many	3ed96de548	todo			
 util/dbreader.py	DbReader.execute_script	5effa3a601	todo			
 util/dbreader.py	DbReader.close	bd0295e0d4	todo			
-util/difficultysettings.py	DifficultySettings.(constants)	93ea75833c	todo			
-util/difficultysettings.py	DifficultySettings.get_settings	6867e06f2a	todo			
-util/difficultysettings.py	DifficultySettings.register_levels	d4f50c84ff	todo			
-util/difficultysettings.py	DifficultyClass.__init__	989d92a17e	todo			
-util/difficultysettings.py	DefaultSettings.(constants)	32733f68c0	todo			
+util/difficultysettings.py	DifficultySettings.(constants)	93ea75833c	unneeded		2026-12-01	Python structure
+util/difficultysettings.py	DifficultySettings.get_settings	6867e06f2a	unneeded		2026-12-01	Python structure
+util/difficultysettings.py	DifficultySettings.register_levels	d4f50c84ff	unneeded		2026-12-01	Python structure
+util/difficultysettings.py	DifficultyClass.__init__	989d92a17e	unneeded		2026-12-01	Python structure
+util/difficultysettings.py	DefaultSettings.(constants)	32733f68c0	same	sim.gd:AI_TAX_MULTIPLIER	2026-12-01	
 util/difficultysettings.py	EasySettings.(constants)	c0aa2c71be	same	sim.gd:_pay_tax	2026-11-30	fixed 2026-11-30 (proof)
-util/inventorychecker.py	InventoryChecker.__init__	dea4d95454	todo			
-util/inventorychecker.py	InventoryChecker.check_inventory_changed	2ac7793bd1	todo			
-util/inventorychecker.py	InventoryChecker.remove	862444f2ce	todo			
-util/lastactiveplayersettlementmanager.py	resolve_weakref	2d31a109c0	todo			
-util/lastactiveplayersettlementmanager.py	create_weakref	b54e90e216	todo			
-util/lastactiveplayersettlementmanager.py	LastActivePlayerSettlementManager.__init__	d79695d33c	todo			
-util/lastactiveplayersettlementmanager.py	LastActivePlayerSettlementManager.save	98335bb2ca	todo			
-util/lastactiveplayersettlementmanager.py	LastActivePlayerSettlementManager.load	0f3ee0709b	todo			
-util/lastactiveplayersettlementmanager.py	LastActivePlayerSettlementManager.remove	03c4406ad9	todo			
-util/lastactiveplayersettlementmanager.py	LastActivePlayerSettlementManager.update	380a70875d	todo			
-util/lastactiveplayersettlementmanager.py	LastActivePlayerSettlementManager.get	98af1fbc6d	todo			
-util/lastactiveplayersettlementmanager.py	LastActivePlayerSettlementManager.get_current_settlement	b527e2bbba	todo			
-util/lastactiveplayersettlementmanager.py	LastActivePlayerSettlementManager._on_scroll	cafe901a86	todo			
-util/lastactiveplayersettlementmanager.py	LastActivePlayerSettlementManager._on_new_settlement_created	0bb0434539	todo			
-util/living.py	livingProperty.__init__	4f26e18fa6	todo			
-util/living.py	livingProperty.__get__	61a71fb627	todo			
-util/living.py	livingProperty.__set__	5b7939ca14	todo			
-util/living.py	livingProperty.__delete__	a782236658	todo			
-util/living.py	LivingObject.end	cc23336e51	todo			
+util/inventorychecker.py	InventoryChecker.__init__	dea4d95454	unneeded		2026-12-01	inventory_changed
+util/inventorychecker.py	InventoryChecker.check_inventory_changed	2ac7793bd1	unneeded		2026-12-01	inventory_changed
+util/inventorychecker.py	InventoryChecker.remove	862444f2ce	unneeded		2026-12-01	inventory_changed
+util/lastactiveplayersettlementmanager.py	resolve_weakref	2d31a109c0	unneeded		2026-12-01	Python structure
+util/lastactiveplayersettlementmanager.py	create_weakref	b54e90e216	unneeded		2026-12-01	Python structure
+util/lastactiveplayersettlementmanager.py	LastActivePlayerSettlementManager.__init__	d79695d33c	unneeded		2026-12-01	Python structure
+util/lastactiveplayersettlementmanager.py	LastActivePlayerSettlementManager.save	98335bb2ca	same	savegame.gd:save_game	2026-12-01	whether the mouse was on it is not saved
+util/lastactiveplayersettlementmanager.py	LastActivePlayerSettlementManager.load	0f3ee0709b	same	savegame.gd:load_game	2026-12-01	
+util/lastactiveplayersettlementmanager.py	LastActivePlayerSettlementManager.remove	03c4406ad9	unneeded		2026-12-01	Python structure
+util/lastactiveplayersettlementmanager.py	LastActivePlayerSettlementManager.update	380a70875d	same	main.gd:_update_hover_settlement	2026-12-01	
+util/lastactiveplayersettlementmanager.py	LastActivePlayerSettlementManager.get	98af1fbc6d	same	main.gd:current_settlement	2026-12-01	
+util/lastactiveplayersettlementmanager.py	LastActivePlayerSettlementManager.get_current_settlement	b527e2bbba	unneeded		2026-12-01	Python structure
+util/lastactiveplayersettlementmanager.py	LastActivePlayerSettlementManager._on_scroll	cafe901a86	same	main.gd:_update_hover_settlement	2026-12-01	
+util/lastactiveplayersettlementmanager.py	LastActivePlayerSettlementManager._on_new_settlement_created	0bb0434539	same	main.gd:_ready	2026-12-01	
+util/living.py	livingProperty.__init__	4f26e18fa6	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/living.py	livingProperty.__get__	61a71fb627	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/living.py	livingProperty.__set__	5b7939ca14	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/living.py	livingProperty.__delete__	a782236658	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/living.py	LivingObject.end	cc23336e51	unneeded		2026-12-01	Python structure (caches, signals, ids)
 util/loaders/actionsetloader.py	ActionSetLoader.(constants)	c358f4d98b	todo			
 util/loaders/actionsetloader.py	ActionSetLoader._find_action_sets	361d34d1d6	todo			
 util/loaders/actionsetloader.py	ActionSetLoader.load	7973881b30	todo			
@@ -97,7 +97,7 @@ util/loaders/loader.py	GeneralLoader._load_action	47f54e44d2	todo
 util/loaders/loader.py	GeneralLoader._load_mirrored_roads	6a93db911e	todo			
 util/loaders/loader.py	GeneralLoader._rotate_roads	758bfc49a1	todo			
 util/loaders/loader.py	GeneralLoader._action_set_directories	50af590523	todo			
-util/loaders/ownercolor.py	owner_colored_frame	87e2742835	todo			
+util/loaders/ownercolor.py	owner_colored_frame	87e2742835	same	ships.gd:on_ship_added	2026-12-01	a mask, not a new image
 util/loaders/sqliteanimationloader.py	(constants)	6bd54c6dc8	todo			
 util/loaders/sqliteanimationloader.py	image_scale	588e2553b0	todo			
 util/loaders/sqliteanimationloader.py	place_image	ce1d6d8a1c	todo			
@@ -114,10 +114,10 @@ util/loaders/tilesetloader.py	TileSetLoader.(constants)	aa2fa20d6b	todo
 util/loaders/tilesetloader.py	TileSetLoader._find_tile_sets	385b6a3971	todo			
 util/loaders/tilesetloader.py	TileSetLoader.load	0398c149e0	todo			
 util/loaders/tilesetloader.py	TileSetLoader.get_sets	1474dddb3e	todo			
-util/loaders/water.py	(constants)	d7ac920c2f	todo			
-util/loaders/water.py	share_sea_views	838b3bf64a	todo			
-util/loaders/water.py	synchronised	fec3409f88	todo			
-util/loaders/water.py	start_animation	f491601d12	todo			
+util/loaders/water.py	(constants)	d7ac920c2f	same	main.gd:is_water_synced	2026-12-01	
+util/loaders/water.py	share_sea_views	838b3bf64a	unneeded		2026-12-01	by the exporter
+util/loaders/water.py	synchronised	fec3409f88	same	main.gd:is_water_synced	2026-12-01	
+util/loaders/water.py	start_animation	f491601d12	same	ground_chunk.gd:add_tile	2026-12-01	
 util/migratepaths.py	migrate_paths	8d98ea5b37	todo			
 util/migratepaths.py	check_cache_migration	2a102863db	todo			
 util/migratepaths.py	migrate_cache	5df1f749e2	todo			
@@ -128,59 +128,59 @@ util/migratepaths.py	check_data_migration	af51f6eb4e	todo
 util/migratepaths.py	migrate_data	886f7e3bcf	todo			
 util/migratepaths.py	link_data	32f08aae27	todo			
 util/migratepaths.py	leave_note	1868268b4b	todo			
-util/pathfinding/pather.py	AbstractPather.__init__	610d008bd8	todo			
-util/pathfinding/pather.py	AbstractPather.unit	97b49ef852	todo			
-util/pathfinding/pather.py	AbstractPather._get_path_nodes	c1bbf2dc20	todo			
-util/pathfinding/pather.py	AbstractPather._get_blocked_coords	d1c15aa44b	todo			
-util/pathfinding/pather.py	AbstractPather._check_for_obstacles	db5d6c10ea	todo			
-util/pathfinding/pather.py	AbstractPather._find_path	3ba6bc4877	todo			
-util/pathfinding/pather.py	AbstractPather._get_position	f3cc76d335	todo			
-util/pathfinding/pather.py	AbstractPather.calc_path	a3068f1ce3	todo			
-util/pathfinding/pather.py	AbstractPather.move_on_path	77f415f8f8	todo			
-util/pathfinding/pather.py	AbstractPather.get_next_step	1ea143ab38	todo			
-util/pathfinding/pather.py	AbstractPather.get_move_source	4fde53ecc0	todo			
-util/pathfinding/pather.py	AbstractPather.get_move_target	97726f51e2	todo			
-util/pathfinding/pather.py	AbstractPather.end_move	5bdc1f1149	todo			
-util/pathfinding/pather.py	AbstractPather.save	92e21555be	todo			
-util/pathfinding/pather.py	AbstractPather.load	b4c2bd0503	todo			
-util/pathfinding/pather.py	ShipPather.(constants)	6b3f9408f2	todo			
-util/pathfinding/pather.py	ShipPather.__init__	d12e96333c	todo			
-util/pathfinding/pather.py	ShipPather._get_path_nodes	6f7db6b08e	todo			
-util/pathfinding/pather.py	ShipPather._other_ships_coords	63c88a7d3d	todo			
-util/pathfinding/pather.py	ShipPather._get_blocked_coords	df351d0db9	todo			
-util/pathfinding/pather.py	ShipPather._crowded_coords	6b1cd9e038	todo			
-util/pathfinding/pather.py	ShipPather._find_path	d29ce96cc4	todo			
-util/pathfinding/pather.py	ShipPather.move_on_path	f22300b260	todo			
-util/pathfinding/pather.py	ShipPather._check_for_obstacles	bb301c4c0a	todo			
-util/pathfinding/pather.py	FisherShipPather.(constants)	1a884c8e7b	todo			
-util/pathfinding/pather.py	FisherShipPather._get_path_nodes	3d5666ba5e	todo			
-util/pathfinding/pather.py	BuildingCollectorPather.__init__	bc2883467d	todo			
-util/pathfinding/pather.py	BuildingCollectorPather._get_path_nodes	cd608d109a	todo			
-util/pathfinding/pather.py	RoadPather.__init__	5ca00df9b0	todo			
-util/pathfinding/pather.py	RoadPather._get_path_nodes	27a76e8192	todo			
-util/pathfinding/pather.py	SoldierPather.__init__	d12e96333c	todo			
-util/pathfinding/pather.py	SoldierPather._get_path_nodes	c9840fb95d	todo			
-util/pathfinding/pather.py	SoldierPather._get_blocked_coords	29344c168d	todo			
-util/pathfinding/pather.py	SoldierPather._check_for_obstacles	50c2ff6627	todo			
-util/pathfinding/pather.py	StaticPather.get_path_on_roads	11ddf23608	todo			
-util/pathfinding/pathfinder.py	(constants)	c5e9beae06	todo			
-util/pathfinding/pathfinder.py	is_preferred_turn	26cc2058bd	todo			
-util/pathfinding/pathfinder.py	a_star_find_path	571b5195cb	todo			
-util/pathfinding/pathfinding.py	FindPath.__call__	46de3fd544	todo			
-util/pathfinding/pathfinding.py	FindPath.setup	a43b5f31bb	todo			
-util/pathfinding/pathfinding.py	FindPath.execute	bea80ed4b4	todo			
-util/pathfinding/pathnodes.py	PathNodes.(constants)	4c30b09822	todo			
-util/pathfinding/pathnodes.py	PathNodes.__init__	5c437c6b1e	todo			
-util/pathfinding/pathnodes.py	ConsumerBuildingPathNodes.__init__	ab4031e97a	todo			
-util/pathfinding/pathnodes.py	IslandPathNodes.__init__	dd29747dd3	todo			
-util/pathfinding/pathnodes.py	IslandPathNodes.register_road	fe73b5290a	todo			
-util/pathfinding/pathnodes.py	IslandPathNodes.unregister_road	d6b0ba2ddb	todo			
-util/pathfinding/pathnodes.py	IslandPathNodes.is_road	dbbe2a8a98	todo			
-util/pathfinding/pathnodes.py	IslandPathNodes.is_walkable	82ab8259a0	todo			
-util/pathfinding/pathnodes.py	IslandPathNodes.reset_tile_walkability	26bee1bec4	todo			
-util/pathfinding/pathnodes.py	IslandBarrierNodes.__init__	d471c0f4d2	todo			
-util/pathfinding/pathnodes.py	IslandBarrierNodes.register	5fa4255466	todo			
-util/pathfinding/pathnodes.py	IslandBarrierNodes.unregister	1b35adaf99	todo			
+util/pathfinding/pather.py	AbstractPather.__init__	610d008bd8	unneeded		2026-12-01	Python structure
+util/pathfinding/pather.py	AbstractPather.unit	97b49ef852	unneeded		2026-12-01	Python structure
+util/pathfinding/pather.py	AbstractPather._get_path_nodes	c1bbf2dc20	unneeded		2026-12-01	Python structure
+util/pathfinding/pather.py	AbstractPather._get_blocked_coords	d1c15aa44b	unneeded		2026-12-01	Python structure
+util/pathfinding/pather.py	AbstractPather._check_for_obstacles	db5d6c10ea	unneeded		2026-12-01	Python structure
+util/pathfinding/pather.py	AbstractPather._find_path	3ba6bc4877	same	sim.gd:find_path	2026-12-01	
+util/pathfinding/pather.py	AbstractPather._get_position	f3cc76d335	same	sim.gd:ship_cell	2026-12-01	
+util/pathfinding/pather.py	AbstractPather.calc_path	a3068f1ce3	same	sim.gd:move_ship	2026-12-01	
+util/pathfinding/pather.py	AbstractPather.move_on_path	77f415f8f8	same	sim.gd:_walk	2026-12-01	
+util/pathfinding/pather.py	AbstractPather.get_next_step	1ea143ab38	same	sim.gd:_walk_step	2026-12-01	blocked ships: traffic.gd way_on
+util/pathfinding/pather.py	AbstractPather.get_move_source	4fde53ecc0	unneeded		2026-12-01	Python structure
+util/pathfinding/pather.py	AbstractPather.get_move_target	97726f51e2	same	sim.gd:move_ship	2026-12-01	
+util/pathfinding/pather.py	AbstractPather.end_move	5bdc1f1149	same	sim.gd:stop_ship	2026-12-01	
+util/pathfinding/pather.py	AbstractPather.save	92e21555be	different	sim.gd:_save_unit	2026-12-01	a ship's course is found again
+util/pathfinding/pather.py	AbstractPather.load	b4c2bd0503	different	sim.gd:_load_unit	2026-12-01	a ship's course is found again
+util/pathfinding/pather.py	ShipPather.(constants)	6b3f9408f2	same	traffic.gd:PATIENCE	2026-12-01	
+util/pathfinding/pather.py	ShipPather.__init__	d12e96333c	unneeded		2026-12-01	Python structure
+util/pathfinding/pather.py	ShipPather._get_path_nodes	6f7db6b08e	same	sim.gd:set_sea_grid	2026-12-01	
+util/pathfinding/pather.py	ShipPather._other_ships_coords	63c88a7d3d	same	traffic.gd:_taken	2026-12-01	
+util/pathfinding/pather.py	ShipPather._get_blocked_coords	df351d0db9	same	traffic.gd:on	2026-12-01	
+util/pathfinding/pather.py	ShipPather._crowded_coords	6b1cd9e038	same	traffic.gd:_is_crowded	2026-12-01	
+util/pathfinding/pather.py	ShipPather._find_path	d29ce96cc4	same	traffic.gd:clear_course	2026-12-01	
+util/pathfinding/pather.py	ShipPather.move_on_path	f22300b260	same	traffic.gd:clear_course	2026-12-01	
+util/pathfinding/pather.py	ShipPather._check_for_obstacles	bb301c4c0a	same	traffic.gd:_obstacle	2026-12-01	
+util/pathfinding/pather.py	FisherShipPather.(constants)	1a884c8e7b	same	traffic.gd:_obstacle	2026-12-01	
+util/pathfinding/pather.py	FisherShipPather._get_path_nodes	3d5666ba5e	same	sim.gd:_passable	2026-12-01	
+util/pathfinding/pather.py	BuildingCollectorPather.__init__	bc2883467d	same	sim.gd:_search_path	2026-12-01	
+util/pathfinding/pather.py	BuildingCollectorPather._get_path_nodes	cd608d109a	same	sim.gd:_passable	2026-12-01	
+util/pathfinding/pather.py	RoadPather.__init__	5ca00df9b0	same	sim.gd:_search_path	2026-12-01	
+util/pathfinding/pather.py	RoadPather._get_path_nodes	27a76e8192	same	sim.gd:_passable	2026-12-01	
+util/pathfinding/pather.py	SoldierPather.__init__	d12e96333c	same	sim.gd:_search_path	2026-12-01	
+util/pathfinding/pather.py	SoldierPather._get_path_nodes	c9840fb95d	same	sim.gd:_passable	2026-12-01	
+util/pathfinding/pather.py	SoldierPather._get_blocked_coords	29344c168d	unneeded		2026-12-01	no soldiers; a way that is built over is walked to its end
+util/pathfinding/pather.py	SoldierPather._check_for_obstacles	50c2ff6627	unneeded		2026-12-01	no soldiers; a way that is built over is walked to its end
+util/pathfinding/pather.py	StaticPather.get_path_on_roads	11ddf23608	same	sim.gd:_passable	2026-12-01	
+util/pathfinding/pathfinder.py	(constants)	c5e9beae06	same	main.gd:_preferred_turn	2026-12-01	
+util/pathfinding/pathfinder.py	is_preferred_turn	26cc2058bd	same	main.gd:_preferred_turn	2026-12-01	
+util/pathfinding/pathfinder.py	a_star_find_path	571b5195cb	same	main.gd:road_path_between	2026-12-01	164 ways compared 2026-12-01
+util/pathfinding/pathfinding.py	FindPath.__call__	46de3fd544	same	sim.gd:_search_path	2026-12-01	
+util/pathfinding/pathfinding.py	FindPath.setup	a43b5f31bb	same	sim.gd:_search_path	2026-12-01	
+util/pathfinding/pathfinding.py	FindPath.execute	bea80ed4b4	different	sim.gd:_search_path	2026-12-01	a diagonal step costs what it takes (17 to 12), there as much as a straight one
+util/pathfinding/pathnodes.py	PathNodes.(constants)	4c30b09822	same	sim.gd:_passable	2026-12-01	
+util/pathfinding/pathnodes.py	PathNodes.__init__	5c437c6b1e	unneeded		2026-12-01	Python structure
+util/pathfinding/pathnodes.py	ConsumerBuildingPathNodes.__init__	ab4031e97a	same	sim.gd:_passable	2026-12-01	
+util/pathfinding/pathnodes.py	IslandPathNodes.__init__	dd29747dd3	same	main.gd:_walkable	2026-12-01	
+util/pathfinding/pathnodes.py	IslandPathNodes.register_road	fe73b5290a	same	sim.gd:_passable	2026-12-01	
+util/pathfinding/pathnodes.py	IslandPathNodes.unregister_road	d6b0ba2ddb	same	sim.gd:_passable	2026-12-01	
+util/pathfinding/pathnodes.py	IslandPathNodes.is_road	dbbe2a8a98	same	sim.gd:_passable	2026-12-01	
+util/pathfinding/pathnodes.py	IslandPathNodes.is_walkable	82ab8259a0	same	main.gd:_walkable	2026-12-01	
+util/pathfinding/pathnodes.py	IslandPathNodes.reset_tile_walkability	26bee1bec4	same	main.gd:_walkable	2026-12-01	
+util/pathfinding/pathnodes.py	IslandBarrierNodes.__init__	d471c0f4d2	unneeded		2026-12-01	barriers are not in the build menu
+util/pathfinding/pathnodes.py	IslandBarrierNodes.register	5fa4255466	unneeded		2026-12-01	barriers are not in the build menu
+util/pathfinding/pathnodes.py	IslandBarrierNodes.unregister	1b35adaf99	unneeded		2026-12-01	barriers are not in the build menu
 util/platform.py	(constants)	174ae69941	todo			
 util/platform.py	get_home_directory	374410c401	todo			
 util/platform.py	get_old_user_game_directory	ca7983ea7b	todo			
@@ -272,13 +272,13 @@ util/python/weakmethodlist.py	WeakMethodList.execute	76541a731c	todo
 util/python/weakmethodlist.py	WeakMethodList.remove	14d43779c7	todo			
 util/python/weakmethodlist.py	WeakMethodList.__contains__	981d508d22	todo			
 util/python/weakmethodlist.py	WeakMethodList.__str__	69f7e408d1	todo			
-util/random_map.py	(constants)	0350a2537d	todo			
-util/random_map.py	create_random_island	aef2f0b3da	todo			
-util/random_map.py	_simplify_seed	9e2af4e295	todo			
-util/random_map.py	generate_random_map	c3d5ee3a88	todo			
-util/random_map.py	generate_random_seed	babcb9cfc4	todo			
-util/random_map.py	generate_map_from_seed	1160e67a49	todo			
-util/random_map.py	generate_huge_map_from_seed	ecd9d2fb17	todo			
+util/random_map.py	(constants)	0350a2537d	same	randommap.gd:map_id	2026-12-01	
+util/random_map.py	create_random_island	aef2f0b3da	same	randommap.gd:island_tiles	2026-12-01	the same maps tile by tile (compared 2026-11-21)
+util/random_map.py	_simplify_seed	9e2af4e295	same	randommap.gd:simplify_seed	2026-12-01	
+util/random_map.py	generate_random_map	c3d5ee3a88	same	randommap.gd:islands	2026-12-01	
+util/random_map.py	generate_random_seed	babcb9cfc4	different	newgame.gd:new_seed	2026-12-01	a number
+util/random_map.py	generate_map_from_seed	1160e67a49	unneeded		2026-12-01	for starting from the command line
+util/random_map.py	generate_huge_map_from_seed	ecd9d2fb17	unneeded		2026-12-01	for starting from the command line
 util/savegameaccessor.py	MapFileNotFound.__init__	c5727cd325	todo			
 util/savegameaccessor.py	SavegameAccessor.__init__	b86882a6ae	todo			
 util/savegameaccessor.py	SavegameAccessor._map_file_exists	5cddd4e4e5	todo			
@@ -334,137 +334,137 @@ util/shapes/__init__.py	Shape.__iter__	047047646e	todo
 util/shapes/__init__.py	Shape.tuple_iter	459beadfd2	todo			
 util/shapes/__init__.py	Shape.distance	9fa44d3d58	todo			
 util/shapes/__init__.py	Shape.get_distance_function	10cfa95a3c	todo			
-util/shapes/annulus.py	Annulus.__init__	40c26d4a43	todo			
-util/shapes/annulus.py	Annulus.contains	6a739cbaf2	todo			
-util/shapes/annulus.py	Annulus.__str__	90a1b7475a	todo			
-util/shapes/annulus.py	Annulus.__eq__	c66c9c5185	todo			
-util/shapes/annulus.py	Annulus.__ne__	bd9b45af8c	todo			
-util/shapes/annulus.py	Annulus.__hash__	a9e3bfe4ba	todo			
-util/shapes/annulus.py	Annulus.tuple_iter	20ef9386c6	todo			
-util/shapes/circle.py	Circle.__init__	5d5ddffea3	todo			
-util/shapes/circle.py	Circle.contains	9f7b9c43c5	todo			
-util/shapes/circle.py	Circle.intersects_rect	29d035441a	todo			
-util/shapes/circle.py	Circle.__str__	20a7a790d1	todo			
-util/shapes/circle.py	Circle.__eq__	72dcfcec6d	todo			
-util/shapes/circle.py	Circle.__ne__	bd9b45af8c	todo			
-util/shapes/circle.py	Circle.__hash__	16bd31a385	todo			
-util/shapes/circle.py	Circle.tuple_iter	8e9074da9d	todo			
-util/shapes/circle.py	Circle.get_border_coordinates	ed2f906feb	todo			
-util/shapes/distances.py	distance_point_point	032da811b1	todo			
-util/shapes/distances.py	distance_point_tuple	3187071613	todo			
-util/shapes/distances.py	distance_point_circle	138f2b0e97	todo			
-util/shapes/distances.py	distance_point_rect	2ef3e1ed21	todo			
-util/shapes/distances.py	distance_point_annulus	ddf4ce632d	todo			
-util/shapes/distances.py	distance_circle_circle	be38e507a4	todo			
-util/shapes/distances.py	distance_circle_tuple	e8ddabeb23	todo			
-util/shapes/distances.py	distance_circle_annulus	b43dc5a4e9	todo			
-util/shapes/distances.py	distance_rect_rect	daca11ab61	todo			
-util/shapes/distances.py	distance_rect_rect_sq	3b8d184be7	todo			
-util/shapes/distances.py	distance_rect_tuple	0d06a71ccf	todo			
-util/shapes/distances.py	distance_rect_circle	9552a189ed	todo			
-util/shapes/distances.py	distance_rect_annulus	6858e702ed	todo			
-util/shapes/distances.py	distance_annulus_annulus	404c5c9cdb	todo			
-util/shapes/distances.py	distance_annulus_tuple	5e30be042a	todo			
-util/shapes/point.py	Point.__init__	02a5291955	todo			
-util/shapes/point.py	Point.copy	5d66630f27	todo			
-util/shapes/point.py	Point.to_tuple	6c6a883630	todo			
-util/shapes/point.py	Point.center	1f93137182	todo			
-util/shapes/point.py	Point.offset	03b8e37631	todo			
-util/shapes/point.py	Point.contains	7b1c51bc94	todo			
-util/shapes/point.py	Point.__str__	396fa13456	todo			
-util/shapes/point.py	Point.__eq__	dff606ed52	todo			
-util/shapes/point.py	Point.__add__	f7ab67bf01	todo			
-util/shapes/point.py	Point.__sub__	b0dbf7ba26	todo			
-util/shapes/point.py	Point.__hash__	aea7d3201c	todo			
-util/shapes/point.py	Point.tuple_iter	ddae22324e	todo			
-util/shapes/point.py	Point.iter_without_border	ed1793fea3	todo			
-util/shapes/radiusshape.py	RadiusShape.__init__	c1ef76de89	todo			
-util/shapes/radiusshape.py	RadiusRect.__init__	8b51330744	todo			
-util/shapes/rect.py	Rect.__init__	e8b76c5ba8	todo			
-util/shapes/rect.py	Rect.init_from_borders	40e9dcd971	todo			
-util/shapes/rect.py	Rect.init_from_topleft_and_size	5de4a28a7a	todo			
-util/shapes/rect.py	Rect.init_from_topleft_and_size_tuples	43b3e32ded	todo			
-util/shapes/rect.py	Rect.init_from_corners	d59183fb8e	todo			
-util/shapes/rect.py	Rect.height	43f7ffe975	todo			
-util/shapes/rect.py	Rect.width	7cf08dfabf	todo			
-util/shapes/rect.py	Rect.copy	e9b7d59256	todo			
-util/shapes/rect.py	Rect.get_radius_coordinates	505e679e62	todo			
-util/shapes/rect.py	Rect.center	9a20e0c708	todo			
-util/shapes/rect.py	Rect.__contains__	2e6de5083b	todo			
-util/shapes/rect.py	Rect.contains	3658745cc4	todo			
-util/shapes/rect.py	Rect.contains_without_border	133b06384b	todo			
-util/shapes/rect.py	Rect.contains_tuple	5e0e4ba005	todo			
-util/shapes/rect.py	Rect.intersect	845aa857c3	todo			
-util/shapes/rect.py	Rect.intersects	2ec8753858	todo			
-util/shapes/rect.py	Rect.get_corners	cd763e74cb	todo			
-util/shapes/rect.py	Rect.get_surrounding	7262709f2d	todo			
-util/shapes/rect.py	Rect.__str__	62c9c90504	todo			
-util/shapes/rect.py	Rect.__eq__	aafc317b41	todo			
-util/shapes/rect.py	Rect.__ne__	bd9b45af8c	todo			
-util/shapes/rect.py	Rect.__lt__	ef02ce50dc	todo			
-util/shapes/rect.py	Rect.__hash__	40fabdefa2	todo			
-util/shapes/rect.py	Rect.tuple_iter	630ae15734	todo			
-util/shapes/rect.py	Rect.iter_without_border	ca6d3d7e69	todo			
-util/shapes/rect.py	Rect.get_surrounding_offsets	8058f35836	todo			
-util/startgameoptions.py	StartGameOptions.__init__	55a285dd95	todo			
-util/startgameoptions.py	StartGameOptions.init_new_world	3efe071647	todo			
-util/startgameoptions.py	StartGameOptions.set_human_data	4d609c7bb3	todo			
-util/startgameoptions.py	StartGameOptions._get_player_list	c7ad3e0d2d	todo			
-util/startgameoptions.py	StartGameOptions.create_start_multiplayer	469dfeeee9	todo			
-util/startgameoptions.py	StartGameOptions.create_start_singleplayer	cfd8406467	todo			
-util/startgameoptions.py	StartGameOptions.create_start_random_map	73490c8df4	todo			
-util/startgameoptions.py	StartGameOptions.create_editor_load	336490ae44	todo			
-util/startgameoptions.py	StartGameOptions.create_start_scenario	6c455f0bd1	todo			
-util/startgameoptions.py	StartGameOptions.create_start_map	b277a95fdb	todo			
-util/startgameoptions.py	StartGameOptions.create_load_game	06c8f8f5a4	todo			
-util/startgameoptions.py	StartGameOptions.create_game_test	5b5f3de50f	todo			
-util/startgameoptions.py	StartGameOptions.create_ai_test	cdd0e32357	todo			
+util/shapes/annulus.py	Annulus.__init__	40c26d4a43	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/annulus.py	Annulus.contains	6a739cbaf2	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/annulus.py	Annulus.__str__	90a1b7475a	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/annulus.py	Annulus.__eq__	c66c9c5185	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/annulus.py	Annulus.__ne__	bd9b45af8c	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/annulus.py	Annulus.__hash__	a9e3bfe4ba	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/annulus.py	Annulus.tuple_iter	20ef9386c6	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/circle.py	Circle.__init__	5d5ddffea3	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/circle.py	Circle.contains	9f7b9c43c5	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/circle.py	Circle.intersects_rect	29d035441a	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/circle.py	Circle.__str__	20a7a790d1	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/circle.py	Circle.__eq__	72dcfcec6d	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/circle.py	Circle.__ne__	bd9b45af8c	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/circle.py	Circle.__hash__	16bd31a385	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/circle.py	Circle.tuple_iter	8e9074da9d	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/circle.py	Circle.get_border_coordinates	ed2f906feb	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/distances.py	distance_point_point	032da811b1	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/distances.py	distance_point_tuple	3187071613	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/distances.py	distance_point_circle	138f2b0e97	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/distances.py	distance_point_rect	2ef3e1ed21	same	sim.gd:rect_distance2	2026-12-01	
+util/shapes/distances.py	distance_point_annulus	ddf4ce632d	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/distances.py	distance_circle_circle	be38e507a4	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/distances.py	distance_circle_tuple	e8ddabeb23	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/distances.py	distance_circle_annulus	b43dc5a4e9	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/distances.py	distance_rect_rect	daca11ab61	same	sim.gd:rects_distance2	2026-12-01	
+util/shapes/distances.py	distance_rect_rect_sq	3b8d184be7	same	sim.gd:rects_distance2	2026-12-01	
+util/shapes/distances.py	distance_rect_tuple	0d06a71ccf	same	sim.gd:rect_distance2	2026-12-01	
+util/shapes/distances.py	distance_rect_circle	9552a189ed	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/distances.py	distance_rect_annulus	6858e702ed	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/distances.py	distance_annulus_annulus	404c5c9cdb	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/distances.py	distance_annulus_tuple	5e30be042a	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/point.py	Point.__init__	02a5291955	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/point.py	Point.copy	5d66630f27	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/point.py	Point.to_tuple	6c6a883630	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/point.py	Point.center	1f93137182	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/point.py	Point.offset	03b8e37631	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/point.py	Point.contains	7b1c51bc94	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/point.py	Point.__str__	396fa13456	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/point.py	Point.__eq__	dff606ed52	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/point.py	Point.__add__	f7ab67bf01	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/point.py	Point.__sub__	b0dbf7ba26	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/point.py	Point.__hash__	aea7d3201c	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/point.py	Point.tuple_iter	ddae22324e	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/point.py	Point.iter_without_border	ed1793fea3	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/radiusshape.py	RadiusShape.__init__	c1ef76de89	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/radiusshape.py	RadiusRect.__init__	8b51330744	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/rect.py	Rect.__init__	e8b76c5ba8	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/rect.py	Rect.init_from_borders	40e9dcd971	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/rect.py	Rect.init_from_topleft_and_size	5de4a28a7a	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/rect.py	Rect.init_from_topleft_and_size_tuples	43b3e32ded	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/rect.py	Rect.init_from_corners	d59183fb8e	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/rect.py	Rect.height	43f7ffe975	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/rect.py	Rect.width	7cf08dfabf	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/rect.py	Rect.copy	e9b7d59256	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/rect.py	Rect.get_radius_coordinates	505e679e62	same	buildhints.gd:range_cells	2026-12-01	
+util/shapes/rect.py	Rect.center	9a20e0c708	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/rect.py	Rect.__contains__	2e6de5083b	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/rect.py	Rect.contains	3658745cc4	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/rect.py	Rect.contains_without_border	133b06384b	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/rect.py	Rect.contains_tuple	5e0e4ba005	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/rect.py	Rect.intersect	845aa857c3	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/rect.py	Rect.intersects	2ec8753858	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/rect.py	Rect.get_corners	cd763e74cb	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/rect.py	Rect.get_surrounding	7262709f2d	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/rect.py	Rect.__str__	62c9c90504	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/rect.py	Rect.__eq__	aafc317b41	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/rect.py	Rect.__ne__	bd9b45af8c	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/rect.py	Rect.__lt__	ef02ce50dc	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/rect.py	Rect.__hash__	40fabdefa2	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/rect.py	Rect.tuple_iter	630ae15734	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/rect.py	Rect.iter_without_border	ca6d3d7e69	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/shapes/rect.py	Rect.get_surrounding_offsets	8058f35836	unneeded		2026-12-01	Vector2i, Rect2i; distances in sim.gd
+util/startgameoptions.py	StartGameOptions.__init__	55a285dd95	same	newgame.gd:open	2026-12-01	
+util/startgameoptions.py	StartGameOptions.init_new_world	3efe071647	same	main.gd	2026-12-01	add_ai_players
+util/startgameoptions.py	StartGameOptions.set_human_data	4d609c7bb3	same	newgame.gd:open	2026-12-01	
+util/startgameoptions.py	StartGameOptions._get_player_list	c7ad3e0d2d	same	main.gd	2026-12-01	add_ai_players
+util/startgameoptions.py	StartGameOptions.create_start_multiplayer	469dfeeee9	missing		2026-12-01	with multiplayer
+util/startgameoptions.py	StartGameOptions.create_start_singleplayer	cfd8406467	same	newgame.gd:open	2026-12-01	
+util/startgameoptions.py	StartGameOptions.create_start_random_map	73490c8df4	unneeded		2026-12-01	for tests and the command line
+util/startgameoptions.py	StartGameOptions.create_editor_load	336490ae44	missing		2026-12-01	the map editor
+util/startgameoptions.py	StartGameOptions.create_start_scenario	6c455f0bd1	missing		2026-12-01	scenarios
+util/startgameoptions.py	StartGameOptions.create_start_map	b277a95fdb	same	newgame.gd:open	2026-12-01	
+util/startgameoptions.py	StartGameOptions.create_load_game	06c8f8f5a4	same	menu.gd:_load	2026-12-01	
+util/startgameoptions.py	StartGameOptions.create_game_test	5b5f3de50f	unneeded		2026-12-01	for tests and the command line
+util/startgameoptions.py	StartGameOptions.create_ai_test	cdd0e32357	unneeded		2026-12-01	for tests and the command line
 util/systemlocale.py	(constants)	60083b7973	todo			
 util/systemlocale.py	_windows_locale	c4c137b4e4	todo			
 util/systemlocale.py	get_system_locale	cc3f788549	todo			
-util/tile_orientation.py	get_tile_alignment_action	a1d12722cb	todo			
-util/uhdbaccessor.py	UhDbAccessor.__init__	098b3f68a5	todo			
-util/uhdbaccessor.py	UhDbAccessor.get_res_name	3b21b338e2	todo			
-util/uhdbaccessor.py	UhDbAccessor.get_res_inventory_display	002db2f066	todo			
-util/uhdbaccessor.py	UhDbAccessor.get_res_value	ce2ec4ff8b	todo			
-util/uhdbaccessor.py	UhDbAccessor.get_res	abe6d3af18	todo			
-util/uhdbaccessor.py	UhDbAccessor.get_sound_file	a2bec186e9	todo			
-util/uhdbaccessor.py	UhDbAccessor.get_related_building_ids	ba06b4a63b	todo			
-util/uhdbaccessor.py	UhDbAccessor.get_related_building_ids_for_menu	0307b6da8c	todo			
-util/uhdbaccessor.py	UhDbAccessor.get_inverse_related_building_ids	0ecaa49356	todo			
-util/uhdbaccessor.py	UhDbAccessor.get_buildings_with_related_buildings	55fa4b9f43	todo			
-util/uhdbaccessor.py	UhDbAccessor.get_msg_visibility	578089a2aa	todo			
-util/uhdbaccessor.py	UhDbAccessor.get_msg_text	9cd0794752	todo			
-util/uhdbaccessor.py	UhDbAccessor.get_msg_icon_id	3fb8930dda	todo			
-util/uhdbaccessor.py	UhDbAccessor.get_msg_icon_path	b425115f20	todo			
-util/uhdbaccessor.py	UhDbAccessor.get_settler_name	8da5d8bf08	todo			
-util/uhdbaccessor.py	UhDbAccessor.get_settler_house_name	f7dfc117db	todo			
-util/uhdbaccessor.py	UhDbAccessor.get_settler_tax_income	7130d4f4aa	todo			
-util/uhdbaccessor.py	UhDbAccessor.get_tier_inhabitants_max	223042064e	todo			
-util/uhdbaccessor.py	UhDbAccessor.get_tier_inhabitants_min	5e95567188	todo			
-util/uhdbaccessor.py	UhDbAccessor.get_upper_happiness_limit	7f7bbbbc41	todo			
-util/uhdbaccessor.py	UhDbAccessor.get_lower_happiness_limit	e426f37c86	todo			
-util/uhdbaccessor.py	UhDbAccessor.get_player_start_res	20ac9eaf2e	todo			
-util/uhdbaccessor.py	UhDbAccessor.get_storage_building_capacity	b7af000b73	todo			
-util/uhdbaccessor.py	UhDbAccessor.get_random_ai_name	98169948e5	todo			
-util/uhdbaccessor.py	UhDbAccessor.get_random_tile_set	afd731b41a	todo			
-util/uhdbaccessor.py	UhDbAccessor.get_translucent_buildings	1b4f5f8158	todo			
-util/uhdbaccessor.py	UhDbAccessor.get_weapon_stackable	6bd9910bb2	todo			
-util/uhdbaccessor.py	UhDbAccessor.get_weapon_attack_radius	c68e7b2c75	todo			
-util/uhdbaccessor.py	UhDbAccessor.get_unit_type_name	167f64b065	todo			
-util/uhdbaccessor.py	UhDbAccessor.get_unit_tooltip	5141b7f86c	todo			
-util/uhdbaccessor.py	read_savegame_template	8009522d0f	todo			
-util/worldobject.py	WorldObject.(constants)	88bc9fe053	todo			
-util/worldobject.py	WorldObject.__init__	56b24d280b	todo			
-util/worldobject.py	WorldObject.__init	d22cf5f90a	todo			
-util/worldobject.py	WorldObject.get_object_by_id	46e05a454a	todo			
-util/worldobject.py	WorldObject.of_fife_instance	ee1637c8cb	todo			
-util/worldobject.py	WorldObject.reset	fa4bde8d1e	todo			
-util/worldobject.py	WorldObject.save	91d19e559d	todo			
-util/worldobject.py	WorldObject.load	b56bcee8f5	todo			
-util/worldobject.py	WorldObject.remove	7e709a4bc6	todo			
-util/worldobject.py	WorldObject.__lt__	3b895894c4	todo			
-util/worldobject.py	WorldObject.get_objs	a6567818d0	todo			
+util/tile_orientation.py	get_tile_alignment_action	a1d12722cb	same	main.gd:road_action	2026-12-01	
+util/uhdbaccessor.py	UhDbAccessor.__init__	098b3f68a5	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/uhdbaccessor.py	UhDbAccessor.get_res_name	3b21b338e2	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/uhdbaccessor.py	UhDbAccessor.get_res_inventory_display	002db2f066	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/uhdbaccessor.py	UhDbAccessor.get_res_value	ce2ec4ff8b	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/uhdbaccessor.py	UhDbAccessor.get_res	abe6d3af18	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/uhdbaccessor.py	UhDbAccessor.get_sound_file	a2bec186e9	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/uhdbaccessor.py	UhDbAccessor.get_related_building_ids	ba06b4a63b	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/uhdbaccessor.py	UhDbAccessor.get_related_building_ids_for_menu	0307b6da8c	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/uhdbaccessor.py	UhDbAccessor.get_inverse_related_building_ids	0ecaa49356	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/uhdbaccessor.py	UhDbAccessor.get_buildings_with_related_buildings	55fa4b9f43	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/uhdbaccessor.py	UhDbAccessor.get_msg_visibility	578089a2aa	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/uhdbaccessor.py	UhDbAccessor.get_msg_text	9cd0794752	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/uhdbaccessor.py	UhDbAccessor.get_msg_icon_id	3fb8930dda	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/uhdbaccessor.py	UhDbAccessor.get_msg_icon_path	b425115f20	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/uhdbaccessor.py	UhDbAccessor.get_settler_name	8da5d8bf08	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/uhdbaccessor.py	UhDbAccessor.get_settler_house_name	f7dfc117db	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/uhdbaccessor.py	UhDbAccessor.get_settler_tax_income	7130d4f4aa	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/uhdbaccessor.py	UhDbAccessor.get_tier_inhabitants_max	223042064e	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/uhdbaccessor.py	UhDbAccessor.get_tier_inhabitants_min	5e95567188	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/uhdbaccessor.py	UhDbAccessor.get_upper_happiness_limit	7f7bbbbc41	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/uhdbaccessor.py	UhDbAccessor.get_lower_happiness_limit	e426f37c86	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/uhdbaccessor.py	UhDbAccessor.get_player_start_res	20ac9eaf2e	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/uhdbaccessor.py	UhDbAccessor.get_storage_building_capacity	b7af000b73	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/uhdbaccessor.py	UhDbAccessor.get_random_ai_name	98169948e5	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/uhdbaccessor.py	UhDbAccessor.get_random_tile_set	afd731b41a	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/uhdbaccessor.py	UhDbAccessor.get_translucent_buildings	1b4f5f8158	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/uhdbaccessor.py	UhDbAccessor.get_weapon_stackable	6bd9910bb2	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/uhdbaccessor.py	UhDbAccessor.get_weapon_attack_radius	c68e7b2c75	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/uhdbaccessor.py	UhDbAccessor.get_unit_type_name	167f64b065	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/uhdbaccessor.py	UhDbAccessor.get_unit_tooltip	5141b7f86c	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/uhdbaccessor.py	read_savegame_template	8009522d0f	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
+util/worldobject.py	WorldObject.(constants)	88bc9fe053	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/worldobject.py	WorldObject.__init__	56b24d280b	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/worldobject.py	WorldObject.__init	d22cf5f90a	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/worldobject.py	WorldObject.get_object_by_id	46e05a454a	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/worldobject.py	WorldObject.of_fife_instance	ee1637c8cb	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/worldobject.py	WorldObject.reset	fa4bde8d1e	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/worldobject.py	WorldObject.save	91d19e559d	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/worldobject.py	WorldObject.load	b56bcee8f5	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/worldobject.py	WorldObject.remove	7e709a4bc6	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/worldobject.py	WorldObject.__lt__	3b895894c4	unneeded		2026-12-01	Python structure (caches, signals, ids)
+util/worldobject.py	WorldObject.get_objs	a6567818d0	unneeded		2026-12-01	Python structure (caches, signals, ids)
 util/yamlcache.py	construct_yaml_str	b069d1cc40	todo			
 util/yamlcache.py	parse_token	e7d91f4d10	todo			
 util/yamlcache.py	convert_game_data	96bbf01545	todo			

@@ -917,7 +917,7 @@ world/units/movingobject.py	MovingObject._stand_still	b564e2a59a	same	main.gd:_u
 world/units/movingobject.py	MovingObject._move_tick	032a684867	same	sim.gd:_walk_step	2026-12-01	
 world/units/movingobject.py	MovingObject.teleport	054f2e4234	unneeded		2026-12-01	see the collectors
 world/units/movingobject.py	MovingObject.add_move_callback	0d9716d5b5	same	sim.gd:move_ship	2026-12-01	
-world/units/movingobject.py	MovingObject.add_blocked_callback	0da036a5e5	missing		2026-12-01	ships wait for and sail around each other (see ship.py)
+world/units/movingobject.py	MovingObject.add_blocked_callback	0da036a5e5	different	sim.gd:_walk_step	2026-12-01	waits and tries again by itself
 world/units/movingobject.py	MovingObject.add_conditional_callback	ee16f3d5a7	same	combat.gd:on_step	2026-12-01	
 world/units/movingobject.py	MovingObject.get_unit_velocity	8f8a398cd0	same	sim.gd:STRAIGHT_TICKS	2026-12-01	
 world/units/movingobject.py	MovingObject.get_move_target	96b9c51082	same	sim.gd:move_ship	2026-12-01	
@@ -932,8 +932,8 @@ world/units/ship.py	Ship._health_bar_y	233b5e0363	same	ships.gd:draw_health	2026
 world/units/ship.py	Ship.save	9084429979	different	combat.gd:save_ship	2026-12-01	saved as JSON, not in the SQLite tables
 world/units/ship.py	Ship.load	fac0a7b08e	different	combat.gd:load_ship	2026-12-01	saved as JSON, not in the SQLite tables
 world/units/ship.py	Ship.__init	57eff726d1	same	sim.gd:add_ship	2026-12-01	
-world/units/ship.py	Ship._claim	cc0cc55e0c	missing		2026-12-01	ships do not see each other: they sail through one another (ship_map, ShipPather)
-world/units/ship.py	Ship._release	79b1e711b9	missing		2026-12-01	ships do not see each other: they sail through one another (ship_map, ShipPather)
+world/units/ship.py	Ship._claim	cc0cc55e0c	same	traffic.gd:claim	2026-12-01	added 2026-12-01
+world/units/ship.py	Ship._release	79b1e711b9	same	traffic.gd:_stands	2026-12-01	added 2026-12-01
 world/units/ship.py	Ship.start_repairs	8b395d8809	same	combat.gd:start_repairs	2026-12-01	
 world/units/ship.py	Ship._schedule_repair	da682f4ee1	same	combat.gd:_repair_tick	2026-12-01	
 world/units/ship.py	Ship._health_share	3f28a11c6d	same	combat.gd:health_share	2026-12-01	
@@ -957,8 +957,8 @@ world/units/ship.py	Ship._tell_owner_attacked	049afaa59c	same	combat.gd:_tell_ow
 world/units/ship.py	Ship.set_name	9bee760a29	same	main.gd:rename	2026-12-01	
 world/units/ship.py	Ship.remove	bdfc3c2db2	same	combat.gd:sink	2026-12-01	
 world/units/ship.py	Ship.create_route	5d279d9ebb	same	traderoute.gd:route	2026-12-01	
-world/units/ship.py	Ship._move_tick	417e7c70a8	missing		2026-12-01	ships do not see each other: they sail through one another (ship_map, ShipPather)
-world/units/ship.py	Ship._movement_finished	e2bb63ec20	missing		2026-12-01	ships do not see each other: they sail through one another (ship_map, ShipPather)
+world/units/ship.py	Ship._move_tick	417e7c70a8	same	sim.gd:_walk_step	2026-12-01	added 2026-12-01
+world/units/ship.py	Ship._movement_finished	e2bb63ec20	same	sim.gd:_walk_step	2026-12-01	added 2026-12-01
 world/units/ship.py	Ship.go	bab726238e	same	combat.gd:user_move	2026-12-01	
 world/units/ship.py	Ship.move	e57c35fd26	different	combat.gd:user_move	2026-12-01	only a player's order ends a flight; the AI's missions wait for flight_over
 world/units/ship.py	Ship._update_buoy	9ce6f2a42d	same	ships.gd:update_buoy	2026-12-01	
@@ -969,7 +969,7 @@ world/units/ship.py	Ship.get_status	cd7de999b7	same	logbook.gd:status	2026-12-01
 world/units/ship.py	TradeShip.(constants)	0a75b46794	unneeded		2026-12-01	no health, no bar
 world/units/ship.py	TradeShip.__init__	65ce880c3a	same	trader.gd:create_ship	2026-12-01	
 world/units/ship.py	TradeShip._possible_names	e20cc554c5	unneeded		2026-12-01	nobody calls it (the name component does)
-world/units/ship.py	FisherShip.(constants)	d1332261c2	different	sim.gd:find_path	2026-12-01	boats are no ships in the port: see the missing ship map
+world/units/ship.py	FisherShip.(constants)	d1332261c2	same	traffic.gd:is_boat	2026-12-01	added 2026-12-01; a boat in its house is on no tile
 world/units/ship.py	FisherShip._update_buoy	8c03986657	same	ships.gd:update_buoy	2026-12-01	
 world/units/unit.py	Unit.(constants)	371e2c39a2	same	ships.gd:HEALTH_DISPLAY_MS	2026-12-01	
 world/units/unit.py	Unit.__init__	f65af925b8	unneeded		2026-12-01	Python structure
