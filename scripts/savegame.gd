@@ -1,17 +1,24 @@
 extends RefCounted
-## Quick save and load (JSON), autosave every 10 minutes (UH AutosaveInterval) keeping
-## the last 10 (AutosaveMaxCount).
+## Saved games (JSON): quicksaves and autosaves (every AutosaveInterval minutes), of which
+## the last QuicksaveMaxCount and AutosaveMaxCount stay, and those with a name. Each begins
+## with its details (SavegameManager.write_metadata): the version, how often the game was
+## saved and a picture of it.
 
 const Main := preload("res://scripts/main.gd")
 
 var main: Main  # the view this belongs to
 
-const SAVE_PATH := "user://quicksave.json"
+const OLD_QUICKSAVE := "user://quicksave.json"  # the one quicksave there was before 2026-12-01
+const QUICKSAVE_DIR := "user://quicksave"
+const SCREEN_WIDTH := 290             # savegame_screenshot_width
+const HEAD_BYTES := 400000            # what is read of a game for its details
 const SAVE_VERSION := 1
 const AUTOSAVE_DIR := "user://autosave"
 const SAVE_DIR := "user://saves"      # games saved with a name (pause menu)
 
 var autosave_seconds := -1.0  # real time, as UH's ExtScheduler; -1: the setting; --autosave-every=S
+var counter := 0  # Session.savecounter: how often this game was saved
+var _screen: Image  # the game as it was before the open dialogs
 var _autosave_timer := 0.0
 var _autosave_failure_reported := false
 
@@ -24,10 +31,10 @@ func _init(view: Main) -> void:
 ## {"path", "name", "time" (unix seconds)}.
 static func list_saves() -> Array:
 	var out := []
-	if FileAccess.file_exists(SAVE_PATH):
-		out.append({"path": SAVE_PATH, "name": "Quicksave",
-			"time": FileAccess.get_modified_time(SAVE_PATH)})
-	for dir in [AUTOSAVE_DIR, SAVE_DIR]:
+	if FileAccess.file_exists(OLD_QUICKSAVE):
+		out.append({"path": OLD_QUICKSAVE, "name": "Quicksave",
+			"time": FileAccess.get_modified_time(OLD_QUICKSAVE)})
+	for dir in [AUTOSAVE_DIR, QUICKSAVE_DIR, SAVE_DIR]:
 		if not DirAccess.dir_exists_absolute(dir):
 			continue
 		for f in DirAccess.get_files_at(dir):
@@ -35,11 +42,99 @@ static func list_saves() -> Array:
 				continue
 			var path: String = dir.path_join(f)
 			var name := f.get_basename()
-			if dir == AUTOSAVE_DIR:
-				name = "Autosave"
+			if dir == AUTOSAVE_DIR or dir == QUICKSAVE_DIR:
+				name = "Autosave" if dir == AUTOSAVE_DIR else "Quicksave"
 			out.append({"path": path, "name": name, "time": FileAccess.get_modified_time(path)})
-	out.sort_custom(func(a, b): return int(a.time) > int(b.time))
+	for s in out:
+		if s.name in ["Autosave", "Quicksave"]:
+			s.name = "%s %s" % [s.name, time_text(int(s.time))]
+	out.sort_custom(func(a, b): return int(a.time) > int(b.time) or (a.time == b.time and str(a.path) > str(b.path)))
 	return out
+
+
+static func time_text(unix: int) -> String:
+	return Time.get_datetime_string_from_unix_time(unix + int(Time.get_time_zone_from_system().bias) * 60, true)
+
+
+## SavegameManager.get_metadata: {"version", "counter" (-1: not told), "screen" (an Image or
+## null)} from the beginning of the file, without reading the whole game.
+static func details(path: String) -> Dictionary:
+	var out := {"version": 0, "counter": -1, "screen": null}
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return out
+	var head := f.get_buffer(mini(HEAD_BYTES, f.get_length())).get_string_from_ascii()
+	out.version = int(_head_value(head, "version"))
+	if _head_value(head, "savecounter") != "":
+		out.counter = int(_head_value(head, "savecounter"))
+	var data := _head_value(head, "screen")
+	if data != "":
+		var image := Image.new()
+		if image.load_jpg_from_buffer(Marshalls.base64_to_raw(data)) == OK:
+			out.screen = image
+	return out
+
+
+## A value of the first level, written before the game's data.
+static func _head_value(head: String, key: String) -> String:
+	var stop := head.find("\"map\":")
+	if stop < 0:
+		stop = head.length()
+	var i := head.find("\"%s\":" % key)
+	if i < 0 or i >= stop:
+		return ""
+	i += key.length() + 3
+	var end := head.find(",", i)
+	if end < 0:
+		return ""
+	return head.substr(i, end - i).trim_prefix("\"").trim_suffix("\"")
+
+
+## SavegameManager._write_screenshot: what the window shows now. Called before a dialog
+## opens, so that the picture shows the game.
+func take_screen() -> void:
+	_screen = null
+	if DisplayServer.get_name() == "headless":
+		return
+	var image := main.get_viewport().get_texture().get_image()
+	if image == null or image.get_width() == 0:
+		return
+	image.convert(Image.FORMAT_RGB8)
+	image.resize(SCREEN_WIDTH, maxi(1, image.get_height() * SCREEN_WIDTH / image.get_width()), Image.INTERPOLATE_LANCZOS)
+	_screen = image
+
+
+## Session.quicksave and save_on_quit: a new quicksave; the oldest beyond QuicksaveMaxCount go.
+func quicksave(message := "QUICKSAVE") -> bool:
+	DirAccess.make_dir_recursive_absolute(QUICKSAVE_DIR)
+	if not save_game(QUICKSAVE_DIR.path_join("quicksave-%s.json" % _stamp()), message):
+		return false
+	_delete_dispensable(QUICKSAVE_DIR, "quicksave-", preload("res://scripts/settings.gd").autosave_settings()[2])
+	return true
+
+
+## _load_last_quicksave: the newest one, or "".
+static func newest_quicksave() -> String:
+	if DirAccess.dir_exists_absolute(QUICKSAVE_DIR):
+		var files := Array(DirAccess.get_files_at(QUICKSAVE_DIR)).filter(
+				func(f): return f.begins_with("quicksave-") and f.ends_with(".json"))
+		files.sort()
+		if not files.is_empty():
+			return QUICKSAVE_DIR.path_join(files[-1])
+	return OLD_QUICKSAVE if FileAccess.file_exists(OLD_QUICKSAVE) else ""
+
+
+static func _stamp() -> String:
+	return Time.get_datetime_string_from_system().replace("T", "--").replace(":", "-")
+
+
+## delete_dispensable_savegames.
+static func _delete_dispensable(dir: String, prefix: String, keep: int) -> void:
+	var files := Array(DirAccess.get_files_at(dir)).filter(
+			func(f): return f.begins_with(prefix) and f.ends_with(".json"))
+	files.sort()
+	for f in files.slice(0, maxi(0, files.size() - keep)):
+		DirAccess.remove_absolute(dir.path_join(f))
 
 
 ## SavegameManager.get_newest_save: what "Continue" loads, or "".
@@ -69,20 +164,16 @@ func autosave() -> void:
 	if main.tick_rate == 0:
 		return
 	DirAccess.make_dir_recursive_absolute(AUTOSAVE_DIR)
-	var name := "autosave-%s.json" % Time.get_datetime_string_from_system().replace(":", "-")
-	if save_game(AUTOSAVE_DIR.path_join(name), "AUTOSAVE"):
-		var files := Array(DirAccess.get_files_at(AUTOSAVE_DIR)).filter(
-				func(f): return f.begins_with("autosave-") and f.ends_with(".json"))
-		files.sort()
-		var keep: int = preload("res://scripts/settings.gd").autosave_settings()[1]  # AutosaveMaxCount
-		for f in files.slice(0, maxi(0, files.size() - keep)):
-			DirAccess.remove_absolute(AUTOSAVE_DIR.path_join(f))
+	if save_game(AUTOSAVE_DIR.path_join("autosave-%s.json" % _stamp()), "AUTOSAVE"):
+		_delete_dispensable(AUTOSAVE_DIR, "autosave-", preload("res://scripts/settings.gd").autosave_settings()[1])
 	elif not _autosave_failure_reported:
 		_autosave_failure_reported = true  # tell once per game, not every interval
 		main.ui.show_toast("Your game has not been saved.")
 
 
 func save_game(path: String, message := "QUICKSAVE") -> bool:
+	if not main.pause_menu.is_open() and not main.quitting():
+		take_screen()  # else the one from before the pause menu
 	var objs := []
 	for o in main.objects:
 		var entry := {"id": o.id, "kind": o.kind, "set": o.set, "origin": [o.origin.x, o.origin.y],
@@ -92,21 +183,30 @@ func save_game(path: String, message := "QUICKSAVE") -> bool:
 		if o.has("vanish_at"):  # rubble (Rubble.save: its remaining ticks)
 			entry.vanish_at = o.vanish_at
 		objs.append(entry)
-	var data := {
-		"version": SAVE_VERSION, "map": main.world.map, "sim": main.sim.save_state(), "objects": objs,
+	var data := {  # the details first, see details()
+		"version": SAVE_VERSION, "savecounter": counter + 1,
+		"screen": Marshalls.raw_to_base64(_screen.save_jpg_to_buffer(0.85)) if _screen != null else "",
+		"map": main.world.map, "sim": main.sim.save_state(), "objects": objs,
 		"player": {"name": main.player_name, "color": main.player_color_id},
 		"logbook": main.logbook.save_state(),
 		"ai": main.ais.map(func(ai): return ai.save_state()),
 		"roads": main.roads.keys().map(func(p): return [p.x, p.y]),
 		"view": {"rot": main.view_rot, "camera": [main.to_tile(main.camera.position).x, main.to_tile(main.camera.position).y],
-			"zoom": main.camera.zoom.x, "speed": main.pause_menu.speed_before() if main.pause_menu.is_open() else main.tick_rate, "next_id": main.next_id,
+			"zoom": main.camera.zoom.x, "speed": main.speed_to_save(), "next_id": main.next_id,
 			"rng": str(main.view_rng.state), "settlement": int(main.last_settlement.id) if main.last_settlement != null else -1, "groups": main.multi.save_state(), "selected": main.multi.save_selected(), "tab": main.ui.tab_index, "resbar": main.ui.hud.save_resbar()},
 	}
-	var f := FileAccess.open(path, FileAccess.WRITE)
+	# beside the old game, which goes only when everything is written
+	var part := path + ".part"
+	var f := FileAccess.open(part, FileAccess.WRITE)
 	if f == null:
 		return false
 	f.store_string(JSON.stringify(data, "", false, true))
+	var ok := f.get_error() == OK
 	f.close()
+	if not ok or DirAccess.rename_absolute(part, path) != OK:
+		DirAccess.remove_absolute(part)
+		return false
+	counter += 1
 	main.ui.add_message(message)
 	return true
 
@@ -127,6 +227,7 @@ func _saved_set(e: Dictionary) -> String:
 func load_game(path: String) -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	main.quick = false
+	counter = int(d.get("savecounter", 0))
 	main.view_rot = int(d.view.rot)
 	main.sim.load_state(d.sim)
 	main._sync_player()

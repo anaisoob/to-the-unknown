@@ -189,7 +189,36 @@ static func _save_list(box: Control, saves: Array) -> ItemList:
 
 
 static func _when(s: Dictionary) -> String:
-	return Time.get_datetime_string_from_unix_time(int(s.time) + _utc_offset(), true)
+	return SaveGame.time_text(int(s.time))
+
+
+## _create_show_savegame_details: the picture, when and how often saved, the version.
+## Returns what shows a save (null: none).
+static func _details(box: Control) -> Callable:
+	var picture := TextureRect.new()
+	picture.stretch_mode = TextureRect.STRETCH_KEEP
+	box.add_child(picture)
+	var head := label("Details:", 20)
+	box.add_child(head)
+	var text := label("")
+	box.add_child(text)
+	return func(s) -> void:
+		head.visible = s != null
+		text.visible = s != null
+		picture.texture = null
+		picture.visible = false
+		if s == null:
+			return
+		var d: Dictionary = SaveGame.details(str(s.path))
+		if d.screen != null:
+			picture.texture = ImageTexture.create_from_image(d.screen)
+			picture.visible = true
+		var lines := ["Saved at %s" % _when(s)]
+		if int(d.counter) >= 0:
+			lines.append("Saved %d time%s" % [int(d.counter), "" if int(d.counter) == 1 else "s"])
+		lines.append("Savegame version %d%s" % [int(d.version),
+				"" if int(d.version) == SaveGame.SAVE_VERSION else " (probably incompatible)"])
+		text.text = "\n".join(lines)
 
 
 ## The load dialog: the saved games (newest first), their details; the bin deletes one.
@@ -206,14 +235,12 @@ static func load_game(parent: Node, on_load: Callable) -> void:
 	var right := VBoxContainer.new()
 	right.custom_minimum_size = Vector2(300, 0)
 	cols.add_child(right)
-	right.add_child(label("Details:", 20))
-	var details := label("")
-	right.add_child(details)
+	var details := _details(right)
+	var none := label("There are no saved games yet.")
+	right.add_child(none)
 	var show := func(i: int):
-		if i < 0 or i >= saves.size():
-			details.text = "There are no saved games yet." if saves.is_empty() else ""
-			return
-		details.text = "Saved at %s" % _when(saves[i])
+		none.visible = saves.is_empty()
+		details.call(saves[i] if i >= 0 and i < saves.size() else null)
 	list.item_selected.connect(show)
 	if not saves.is_empty():
 		list.select(0)
@@ -242,10 +269,6 @@ static func load_game(parent: Node, on_load: Callable) -> void:
 	list.item_activated.connect(func(_i): choose.call())
 
 
-static func _utc_offset() -> int:
-	return int(Time.get_time_zone_from_system().bias) * 60
-
-
 ## Save under a name (the pause menu's "Save game"): the saved games on the left (a
 ## click takes the name), "Enter filename:" on the right; on_save gets the path.
 static func save_name(parent: Node, on_save: Callable) -> void:
@@ -265,7 +288,11 @@ static func save_name(parent: Node, on_save: Callable) -> void:
 	edit.custom_minimum_size = Vector2(260, 0)
 	edit.text = Time.get_datetime_string_from_system().replace("T", " ").replace(":", "-")
 	right.add_child(edit)
-	list.item_selected.connect(func(i): edit.text = str(saves[i].name))
+	var details := _details(right)
+	details.call(null)
+	list.item_selected.connect(func(i):
+		edit.text = str(saves[i].name)
+		details.call(saves[i]))
 	var row := _buttons(box)
 	var save := func():
 		var name := edit.text.strip_edges().validate_filename()
@@ -290,7 +317,8 @@ static func save_name(parent: Node, on_save: Callable) -> void:
 		confirm(parent, "Confirm deletion", "Do you really want to delete the savegame \"%s\"?" % s.name, func():
 			DirAccess.remove_absolute(s.path)
 			saves.remove_at(picked[0])
-			list.remove_item(picked[0])))
+			list.remove_item(picked[0])
+			details.call(null)))
 	cancel_button(row, "Cancel", func(): m[0].queue_free())
 	ok_button(row, "Save", save)
 	edit.text_submitted.connect(func(_t): save.call())

@@ -180,3 +180,6 @@ Try the Windows one on Windows, or with `wine dist/godot-ttu-export/windows/ToTh
 | `G` (new game, with AI players) | No stutter in the first seconds: the first second of the game runs while the loading screen shows. |
 | `G -- --map=random:6:150:50:70:70:30 --seed=6 --ai=1`, 20x speed, ~15 minutes | Once the AI has settlers it plants sugar cane fields at its farms and builds distilleries and a tavern in its village, salt ponds on the coast, tobacco fields and tobacconists, and by 60 minutes an iron mine, a charcoal burner, a smeltery, a toolmaker and a boat builder on the coast (it builds ships once the AI founds more settlements). Between 60 and 90 minutes its ship fetches boards, food and tools and founds a second settlement on another island. |
 | `G -- --map=random:6:150:50:70:70:30 --seed=6 --ai=1 --speed=320` | The game starts at 20x (`--speed` = ticks per second, 16 is normal). With Show FPS on, `dist/perf/slow-frames.log` shows where slow frames go. |
+
+Saved games: F5 several times, then the load window (picture, times saved, version);
+Settings, "Number of quicksaves"; leave with "save" and continue from the main menu.

@@ -27,6 +27,7 @@ func open() -> void:
 		return
 	if main.build_type != "" or main.pipette:
 		main._cancel_tool()  # IngameGui.toggle_pause: the default cursor
+	main.saves.take_screen()
 	_speed = main.tick_rate  # 0: paused before (Session._pause_stack), and afterwards too
 	main.set_speed(0)  # PauseCommand
 	layer = CanvasLayer.new()
@@ -165,7 +166,7 @@ func _cancel() -> void:
 		if choice == "":
 			return
 		if choice == "save":
-			if not main.saves.save_game(main.saves.SAVE_PATH, "QUICKSAVE"):
+			if not main.saves.quicksave():
 				Dialogs.popup(main, "Error", "Failed to save.")
 				return
 			Menu.notice = "Your game has been saved."  # SAVED_GAME, shown in the main menu

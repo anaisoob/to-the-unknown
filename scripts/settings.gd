@@ -3,7 +3,7 @@ extends RefCounted
 ## hotkeys_settings.py): Graphics (window size, full screen, menu theme; sound; mouse),
 ## Hotkeys, Game (saving; uninterrupted building, auto-unload, scroll delay, quotes) and
 ## Music. Default, Cancel and OK as there; OK applies and saves. Left out (not in the port):
-## frame limit, mouse sensitivity, quicksave count, language, logging, network port.
+## frame limit, mouse sensitivity, language, logging, network port.
 
 const Dialogs := preload("res://scripts/dialogs.gd")
 const Hotkeys := preload("res://scripts/hotkeys.gd")
@@ -226,6 +226,9 @@ static func open(parent: Node, first_page := 0) -> void:
 	var count := _steps(game, "Number of autosaves:", 1.0, 30.0, 1.0,
 			float(cfg.get_value("uh", "AutosaveMaxCount", DEFAULT_AUTOSAVE_COUNT)),
 			func(v): return "%d" % int(v))
+	var quick_count := _steps(game, "Number of quicksaves:", 1.0, 30.0, 1.0,
+			float(cfg.get_value("uh", "QuicksaveMaxCount", DEFAULT_QUICKSAVE_COUNT)),
+			func(v): return "%d" % int(v))
 	Dialogs.headline("General", general)
 	var uninterrupted := _check(general, "Uninterrupted building:", option("UninterruptedBuilding"),
 			"When enabled, do not exit the build mode after successful construction")
@@ -292,7 +295,7 @@ static func open(parent: Node, first_page := 0) -> void:
 					set_fullscreen(false)  # settings-template.xml FullScreen False
 					save_fullscreen(false)
 					set_window_size(DEFAULT_SIZE)
-					save_autosave(DEFAULT_AUTOSAVE_INTERVAL, DEFAULT_AUTOSAVE_COUNT)
+					save_autosave(DEFAULT_AUTOSAVE_INTERVAL, DEFAULT_AUTOSAVE_COUNT, DEFAULT_QUICKSAVE_COUNT)
 					MenuTheme.save("light")  # settings-template.xml MenuTheme
 					var c3 := ConfigFile.new()
 					c3.load(Audio.SETTINGS)
@@ -320,7 +323,7 @@ static func open(parent: Node, first_page := 0) -> void:
 				disabled[b[0]] = true
 		Audio.apply(music_slider.value, effects_slider.value, enable.button_pressed, mute.button_pressed, disabled)
 		save_fullscreen(full.button_pressed)
-		save_autosave(interval.value, count.value)
+		save_autosave(interval.value, count.value, quick_count.value)
 		var c2 := ConfigFile.new()
 		c2.load(Audio.SETTINGS)
 		c2.set_value("uh", "QuotesType", quotes.get_selected_items()[0] if quotes.is_anything_selected() else 0)
@@ -436,27 +439,30 @@ static func set_window_size(s: Vector2i) -> void:
 
 const DEFAULT_AUTOSAVE_INTERVAL := 10.0  # settings-template.xml AutosaveInterval
 const DEFAULT_AUTOSAVE_COUNT := 10.0     # AutosaveMaxCount
+const DEFAULT_QUICKSAVE_COUNT := 10.0    # QuicksaveMaxCount
 
 
 static var _autosave := []  # the saved values, read once
 
 
-static func save_autosave(interval: float, count: float) -> void:
+static func save_autosave(interval: float, count: float, quick: float) -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(Audio.SETTINGS)
 	cfg.set_value("uh", "AutosaveInterval", interval)
 	cfg.set_value("uh", "AutosaveMaxCount", count)
+	cfg.set_value("uh", "QuicksaveMaxCount", quick)
 	cfg.save(Audio.SETTINGS)
-	_autosave = [interval, int(count)]
+	_autosave = [interval, int(count), int(quick)]
 
 
-## [minutes between autosaves (0: none), autosaves kept].
+## [minutes between autosaves (0: none), autosaves kept, quicksaves kept].
 static func autosave_settings() -> Array:
 	if _autosave.is_empty():
 		var cfg := ConfigFile.new()
 		cfg.load(Audio.SETTINGS)
 		_autosave = [float(cfg.get_value("uh", "AutosaveInterval", DEFAULT_AUTOSAVE_INTERVAL)),
-			int(cfg.get_value("uh", "AutosaveMaxCount", DEFAULT_AUTOSAVE_COUNT))]
+			int(cfg.get_value("uh", "AutosaveMaxCount", DEFAULT_AUTOSAVE_COUNT)),
+			int(cfg.get_value("uh", "QuicksaveMaxCount", DEFAULT_QUICKSAVE_COUNT))]
 	return _autosave
 
 

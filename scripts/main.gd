@@ -421,6 +421,18 @@ func _exit_tree() -> void:
 
 
 var _quitting := false
+var _quit_speed := 16
+
+
+func quitting() -> bool:
+	return _quitting
+
+
+## The speed a saved game goes on with (not the pause of the menu or the question).
+func speed_to_save() -> int:
+	if _quitting:
+		return _quit_speed
+	return pause_menu.speed_before() if pause_menu.is_open() else tick_rate
 const WARM_TICKS := 16  # one second of a new game runs during the loading screen
 var perflog  # the slow frame log (perflog.gd)
 
@@ -429,15 +441,17 @@ func _ask_quit() -> void:
 	if loading != null or sim == null or _quitting:
 		Shutdown.quit(get_tree())
 		return
+	saves.take_screen()
 	_quitting = true
-	var speed := tick_rate
+	var speed := tick_rate  # the pause menu's own pause comes back with it
+	_quit_speed = pause_menu.speed_before() if pause_menu.is_open() else tick_rate
 	set_speed(0)
 	Dialogs.quit_session(self, "Quit Game", _quit_choice.bind(speed))
 
 
 func _quit_choice(choice: String, speed: int) -> void:
 	if choice == "save":
-		if not saves.save_game(saves.SAVE_PATH, "SAVED_GAME"):
+		if not saves.quicksave("SAVED_GAME"):
 			Dialogs.popup(self, "Error", "Failed to save.")
 			_quitting = false
 			set_speed(speed)
@@ -2228,13 +2242,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			"HELP":  # the gameplay tips (the game goes on, as in the fork)
 				toggle_help()
 			"QUICKSAVE":
-				saves.save_game(saves.SAVE_PATH)
+				if not saves.quicksave():
+					Dialogs.popup(self, "Failed to quicksave.", "An error happened during quicksave.\nYour game has not been saved.")
 			"QUICKLOAD":
-				if FileAccess.file_exists(saves.SAVE_PATH):
-					pending_load = saves.SAVE_PATH
+				if saves.newest_quicksave() != "":
+					pending_load = saves.newest_quicksave()
 					get_tree().reload_current_scene()
 				else:
-					ui.show_toast("No saved game")
+					Dialogs.popup(self, "No quicksaves found", "You need to quicksave before you can quickload.")
 			"NEXT_TRACK":
 				Audio.next_track()
 				if Audio.current_track != "":

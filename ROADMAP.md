@@ -103,6 +103,8 @@ Last full review: 2026-11-22.
   once. Fixed: a paused game stays paused after the menu or the logbook and gets its speed back, a map for 4-6 players set 7 AI players,
   the route window (owner's name, others' colours, closes with its ship), scores sorted, deposits tell no exact amount, the boat builder's queue
   (+N), Enter / Esc in all windows, player name and map parameters saved when leaving the window.
+- [port] Saved games as in the fork, 2026-12-01: several quicksaves (number in the settings, 10), picture, how often saved and version in the
+  load and save windows; a failed save keeps the old file; leaving the game while paused by the menu saves its real speed.
 - [port] DONE 2026-12-01: the chickens stuttered: pictures of working buildings changed only twice a second (every one:
   pasture, pigsty, bakery ...), and the animation began anew with each good.
 - [port] AGREED (user, 2026-12-01), after the gui and before multiplayer: ships do not see each other and sail through one another (the fork:

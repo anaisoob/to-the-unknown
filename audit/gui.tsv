@@ -273,12 +273,12 @@ gui/modules/select_savegame.py	SelectSavegameDialog.prepare	71313a8600	different
 gui/modules/select_savegame.py	SelectSavegameDialog.check_double_click	590af0a541	same	dialogs.gd:load_game	2026-12-01	
 gui/modules/select_savegame.py	SelectSavegameDialog.reset_click_status	26c33d330a	unneeded		2026-12-01	Godot's list knows double clicks
 gui/modules/select_savegame.py	SelectSavegameDialog.act	75f8ec438b	same	dialogs.gd:save_name	2026-12-01	
-gui/modules/select_savegame.py	SelectSavegameDialog._create_show_savegame_details	f79f41fa16	missing		2026-12-01	the screenshot, how often saved and the version are not shown
+gui/modules/select_savegame.py	SelectSavegameDialog._create_show_savegame_details	f79f41fa16	same	dialogs.gd:_details	2026-12-01	
 gui/modules/select_savegame.py	SelectSavegameDialog._delete_savegame	38355fb7b7	same	dialogs.gd:load_game	2026-12-01	
 gui/modules/settings.py	Setting.__init__	1d719de42a	unneeded		2026-12-01	a table of the fork
 gui/modules/settings.py	SettingsDialog.(constants)	d2b21446d6	same	settings.gd:open	2026-12-01	
 gui/modules/settings.py	SettingsDialog.__init__	c908c1c248	same	settings.gd:open	2026-12-01	
-gui/modules/settings.py	SettingsDialog._init_settings	79f2131d8d	missing		2026-12-01	frame limit, mouse sensitivity, quicksave count, language, log, network port
+gui/modules/settings.py	SettingsDialog._init_settings	79f2131d8d	missing		2026-12-01	frame limit, mouse sensitivity, language, log, network port
 gui/modules/settings.py	SettingsDialog.open	07bee601af	same	settings.gd:open	2026-12-01	
 gui/modules/settings.py	SettingsDialog._cancel	e7daf969ca	same	settings.gd:open	2026-12-01	
 gui/modules/settings.py	SettingsDialog.on_escape	e86e0fc494	same	dialogs.gd:_keys	2026-12-01	
