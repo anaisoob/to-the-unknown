@@ -20,6 +20,18 @@ const ACTIONS := [
 	["GRID", [KEY_G]], ["COORD_TOOLTIP", [KEY_H]],
 	["NEXT_TRACK", [KEY_M]], ["MUTE_TRACK", [KEY_N]],
 ]
+## What the actions do, for the settings and the help (the fork shows their names).
+const LABELS := {"LEFT": "Scroll left", "RIGHT": "Scroll right", "UP": "Scroll up", "DOWN": "Scroll down",
+	"ROTATE_LEFT": "Rotate counterclockwise", "ROTATE_RIGHT": "Rotate clockwise",
+	"SPEED_UP": "Increase game speed", "SPEED_DOWN": "Decrease game speed", "PAUSE": "Pause",
+	"ZOOM_IN": "Zoom in", "ZOOM_OUT": "Zoom out", "BUILD_TOOL": "Build menu", "DESTROY_TOOL": "Tear down",
+	"ROAD_TOOL": "Build roads", "PIPETTE": "Copy a building", "PLAYERS_OVERVIEW": "Players",
+	"SETTLEMENTS_OVERVIEW": "Settlements", "SHIPS_OVERVIEW": "Ships", "LOGBOOK": "Captain's log", "CHAT": "Chat",
+	"QUICKSAVE": "Quicksave", "QUICKLOAD": "Quickload", "TRANSLUCENCY": "See through trees",
+	"TILE_OWNER_HIGHLIGHT": "Show whose land it is", "HEALTH_BAR": "Show the ships' health",
+	"SHOW_SELECTED": "Show what is selected", "REMOVE_SELECTED": "Delete what is selected", "HELP": "Help",
+	"SCREENSHOT": "Screenshot", "CONSOLE": "Frames per second", "GRID": "Grid", "COORD_TOOLTIP": "Coordinates",
+	"NEXT_TRACK": "Next music track", "MUTE_TRACK": "Never play this track again"}
 const SETTINGS := "user://settings.cfg"
 const UNASSIGNED := 0
 

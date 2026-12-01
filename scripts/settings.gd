@@ -161,7 +161,7 @@ static func open(parent: Node, first_page := 0) -> void:
 	for a in Hotkeys.ACTIONS:
 		var action: String = a[0]
 		var row := HBoxContainer.new()
-		var l := Dialogs.label(action)
+		var l := Dialogs.label(Hotkeys.LABELS.get(action, action))
 		l.custom_minimum_size = Vector2(200, 0)
 		row.add_child(l)
 		var pair := []

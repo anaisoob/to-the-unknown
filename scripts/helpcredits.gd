@@ -9,6 +9,7 @@ extends RefCounted
 
 const Dialogs := preload("res://scripts/dialogs.gd")
 const MenuTheme := preload("res://scripts/menutheme.gd")
+const Hotkeys := preload("res://scripts/hotkeys.gd")
 const Loading := preload("res://scripts/loading.gd")
 const COLUMN := Vector2(310, 424)  # help.xml / credits.xml ScrollArea
 
@@ -32,9 +33,51 @@ static func open_help(parent: Node) -> CanvasLayer:
 		l.custom_minimum_size = Vector2(COLUMN.x - 20, 0)
 		tips.add_child(l)
 	inner.add_child(_scroll(tips))
+	var pages := HBoxContainer.new()  # the book's right page: mouse and keys (the port's own)
+	pages.add_theme_constant_override("separation", 50)
+	box.remove_child(inner)
+	box.add_child(pages)
+	pages.add_child(inner)
+	pages.add_child(_controls())
 	var row := Dialogs._buttons(box)
 	Dialogs.ok_button(row, "Return", func(): layer.queue_free())
 	return layer
+
+
+const MOUSE := [["Left click", "select"], ["Drag", "select several"], ["Ctrl + click", "one more or one less"],
+	["Right click", "send the selected ships, attack, or cancel"], ["Ctrl + 0 ... 9", "make a group of the selected"],
+	["0 ... 9", "select the group"], ["Wheel", "zoom"], ["Middle button", "move the map"],
+	["Shift while building", "go on building"], ["Drag while building", "roads, houses, fields, trees, tearing down"],
+	["Click on the gold", "statistics"], ["Click on a good in the top bar", "show another one (right click: remove)"],
+	["W A S D, arrows", "move the map"]]
+
+
+## Mouse and keys, the keys as they are set now.
+static func _controls() -> Control:
+	var page := VBoxContainer.new()
+	page.add_theme_constant_override("separation", 8)
+	Dialogs.headline("Controls", page)
+	var rows := GridContainer.new()
+	rows.columns = 2
+	rows.add_theme_constant_override("h_separation", 10)
+	rows.add_theme_constant_override("v_separation", 6)
+	var list := MOUSE.duplicate()
+	var bound := Hotkeys.bindings()
+	for a in Hotkeys.ACTIONS:
+		if a[0] in ["LEFT", "RIGHT", "UP", "DOWN"]:
+			continue
+		var keys: Array = bound[a[0]].filter(func(k): return k != Hotkeys.UNASSIGNED)
+		if not keys.is_empty():
+			list.append([" / ".join(keys.map(Hotkeys.key_name)), Hotkeys.LABELS.get(a[0], a[0])])
+	for e in list:
+		for i in 2:
+			var l := Dialogs.label(e[i])
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.custom_minimum_size = Vector2(115 if i == 0 else 160, 0)
+			l.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			rows.add_child(l)
+	page.add_child(_scroll(rows))
+	return page
 
 
 static func open_credits(parent: Node) -> CanvasLayer:
