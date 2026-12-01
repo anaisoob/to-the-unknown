@@ -54,5 +54,6 @@ min; c2.json: chickens; a2.json: old).
 The parts world, component, command, messaging and the first half of gui were marked file by file: the fork's files
 were read whole, the port's side beside them only where something looked different. Those rows carry the note "not yet
 confirmed function by function". Confirm each: read both, then take the note away (or set another state).
+Done for those parts on 2026-12-01 (1192 rows). For the next ones use it from the start:
 `unconfirmed.py [PART]` lists them, `pair.py FILE` prints the fork's function with the port's (the row's place) below.
 A row's text after "draft:" is a first guess, not a confirmation.

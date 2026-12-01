@@ -88,6 +88,10 @@ Last full review: 2026-11-22.
   359 -> 309, random 23 easy 996 -> 1037, hard 1398 -> 1170 (its gold 145000 -> 41000), seed-6 hard 547 296 639 -> 505 691 555;
   together 5631 -> 5510 (one game each: noise of that size is usual). No errors. Not looked into: random 23 hard, dev 2.
 - [port] Audit of the part gui, 2026-12-01, first half (tools, keys, in-game tabs, bars, minimap): added: several things
+- [port] Rows confirmed function by function, 2026-12-01 (world, component, command, first half of gui; 1192): fixed the AI's butchery and fisher
+  figures, another settlement's main square / farm, the hunter (other island, unreachable animal), the mine's entrance, the finished ship
+  without free water, trails of two players, trading on the move, upgrade materials in the house tab, Enter / Esc in dialogs, the T key's
+  transparency kept, hotkeys in tooltips, exchange 50 t. AI games confirm1: 5937 people (before 5510).
   selected at once (rectangle, Ctrl, orders to all ships, their tab, groups Ctrl + 0..9), pipette (O), who owns the land (U; the
   fork's A scrolls here), health bars (K), show (J) and delete (Del) what is selected, coordinates (H), frames per second
   (F10), screenshot (F12; the fork's S scrolls here); what is being built in the panel; why it cannot stand here; a good
