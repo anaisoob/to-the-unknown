@@ -84,6 +84,9 @@ Last full review: 2026-11-22.
   the player's buildings; monthly trade beyond 20 deals; houses and fields by dragging, tearing by dragging,
   deposits cannot be torn; trees on flowers, ruins and rubble; pastry shop works whichever line runs; a fallen
   building fades in the dust.
+- [port] The nine AI games before -> after the part world (people): dev easy 465 405 526 -> 479 287 477, seed-6 easy
+  359 -> 309, random 23 easy 996 -> 1037, hard 1398 -> 1170 (its gold 145000 -> 41000), seed-6 hard 547 296 639 -> 505 691 555;
+  together 5631 -> 5510 (one game each: noise of that size is usual). No errors. Not looked into: random 23 hard, dev 2.
 - [port] MISSING, to decide (2026-12-01): ships do not see each other and sail through one another (the fork:
   ship_map, ShipPather with a gap of one tile, 6 s patience).
 
