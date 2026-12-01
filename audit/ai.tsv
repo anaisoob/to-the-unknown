@@ -272,7 +272,7 @@ ai/aiplayer/building/fishdeposit.py	AbstractFishDeposit.get_expected_cost	6cfac8
 ai/aiplayer/building/fishdeposit.py	AbstractFishDeposit.directly_buildable	594bc6909f	same	ai/chain.gd:IGNORE_PRODUCTION,ai/chain.gd:NOT_DIRECTLY_BUILDABLE	2026-11-29	
 ai/aiplayer/building/fishdeposit.py	AbstractFishDeposit.ignore_production	7a7c5728ef	same	ai/chain.gd:IGNORE_PRODUCTION,ai/chain.gd:NOT_DIRECTLY_BUILDABLE	2026-11-29	
 ai/aiplayer/building/fishdeposit.py	AbstractFishDeposit.register_buildings	54e3644847	same	ai/chain.gd:IGNORE_PRODUCTION,ai/chain.gd:NOT_DIRECTLY_BUILDABLE	2026-11-29	
-ai/aiplayer/building/fisher.py	AbstractFisher.get_production_level	3bb43d9ae0	same	ai/production.gd:production_of	2026-11-29	
+ai/aiplayer/building/fisher.py	AbstractFisher.get_production_level	3bb43d9ae0	same	ai/production.gd:production_of	2026-12-01	fixed 2026-12-01: took the plain utilization, pauses counted
 ai/aiplayer/building/fisher.py	AbstractFisher.get_expected_cost	61b384c718	same	ai/chain.gd:building_expected_cost	2026-11-29	
 ai/aiplayer/building/fisher.py	AbstractFisher.iter_potential_locations	ae494d114a	same	ai/production.gd:_fisher_options	2026-11-29	
 ai/aiplayer/building/fisher.py	AbstractFisher.evaluator_class	3eba82eb2b	unneeded		2026-11-29	a class method of the Python structure; the port has it in the kind lists

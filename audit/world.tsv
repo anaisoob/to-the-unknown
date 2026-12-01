@@ -104,69 +104,69 @@ world/building/battery.py	gun_covering	367ce9ef8f	same	combat.gd:gun_covering	20
 world/building/battery.py	out_of_reach	25201da74b	same	combat.gd:out_of_reach	2026-12-01	
 world/building/buildable.py	BuildableErrorTypes.(constants)	4c5f080ba2	todo			
 world/building/buildable.py	BuildableErrorTypes.get_text	374547fe01	todo			
-world/building/buildable.py	_BuildPosition.__init__	919e3073ce	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: an origin and a rotation
+world/building/buildable.py	_BuildPosition.__init__	919e3073ce	unneeded		2026-12-01	an origin and a rotation
 world/building/buildable.py	_BuildPosition.__bool__	11ad9c047e	unneeded		2026-12-01	Python / FIFE structure
 world/building/buildable.py	_BuildPosition.__eq__	c07831a974	unneeded		2026-12-01	Python / FIFE structure
 world/building/buildable.py	_BuildPosition.__ne__	bd9b45af8c	unneeded		2026-12-01	Python / FIFE structure
 world/building/buildable.py	_BuildPosition.__hash__	040ea71f38	unneeded		2026-12-01	Python / FIFE structure
-world/building/buildable.py	_NotBuildableError.__init__	7002d2ca09	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: main.gd:build_problem returns the text
-world/building/buildable.py	Buildable.(constants)	eeab1c0512	same	main.gd:NEARBY_DISTANCE	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/buildable.py	Buildable.check_build	733561b357	same	main.gd:can_build	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/building/buildable.py	_NotBuildableError.__init__	7002d2ca09	unneeded		2026-12-01	main.gd:build_problem returns the text
+world/building/buildable.py	Buildable.(constants)	eeab1c0512	same	main.gd:NEARBY_DISTANCE	2026-12-01	
+world/building/buildable.py	Buildable.check_build	733561b357	same	main.gd:can_build	2026-12-01	
 world/building/buildable.py	Buildable.check_build_line	63143bf315	same	main.gd:_drag_spots	2026-12-01	added 2026-12-01 (houses and fields)
-world/building/buildable.py	Buildable.is_tile_buildable	816ab18892	same	buildhints.gd:_find_buildable	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/buildable.py	Buildable.check_build_fuzzy	3d66c181d6	same	main.gd:fuzzy_spot	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/buildable.py	Buildable._check_island	c9fe1aaafb	same	main.gd:can_build	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/buildable.py	Buildable._check_rotation	c389182457	same	main.gd:placing_rotation	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/buildable.py	Buildable._check_settlement	d0e94a3f10	same	main.gd:can_build	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/buildable.py	Buildable._check_buildings	8dbb9584f9	same	main.gd:can_build	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/building/buildable.py	Buildable.is_tile_buildable	816ab18892	same	buildhints.gd:_find_buildable	2026-12-01	
+world/building/buildable.py	Buildable.check_build_fuzzy	3d66c181d6	same	main.gd:fuzzy_spot	2026-12-01	
+world/building/buildable.py	Buildable._check_island	c9fe1aaafb	same	main.gd:can_build	2026-12-01	
+world/building/buildable.py	Buildable._check_rotation	c389182457	same	main.gd:placing_rotation	2026-12-01	
+world/building/buildable.py	Buildable._check_settlement	d0e94a3f10	same	main.gd:can_build	2026-12-01	
+world/building/buildable.py	Buildable._check_buildings	8dbb9584f9	same	main.gd:can_build	2026-12-01	
 world/building/buildable.py	Buildable._check_units	1510fc5af6	unneeded		2026-12-01	no soldiers
 world/building/buildable.py	BuildableSingle.check_build_line	846b98d17e	same	main.gd:_drag_spots	2026-12-01	added 2026-12-01 (houses and fields)
-world/building/buildable.py	BuildableSingleEverywhere.(constants)	899416b255	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: terrain types of a cache
-world/building/buildable.py	BuildableSingleEverywhere.check_build	4e8110fb5e	different	main.gd:_fish_fits	2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: fish only where no other fish is
+world/building/buildable.py	BuildableSingleEverywhere.(constants)	899416b255	unneeded		2026-12-01	terrain types of a cache
+world/building/buildable.py	BuildableSingleEverywhere.check_build	4e8110fb5e	different	main.gd:_fish_fits	2026-12-01	fish only where no other fish is
 world/building/buildable.py	BuildableRect.check_build_line	47899b1974	same	main.gd:_drag_spots	2026-12-01	added 2026-12-01 (houses and fields)
 world/building/buildable.py	BuildableLine.check_build_line	0c07a1848a	same	main.gd:_drag_spots	2026-12-01	added 2026-12-01 (houses and fields)
-world/building/buildable.py	BuildableSingleOnCoast.(constants)	acaa62a745	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: terrain types of a cache
-world/building/buildable.py	BuildableSingleOnCoast._check_island	86dd91a5d4	same	main.gd:can_build	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/buildable.py	BuildableSingleOnCoast._check_rotation	3db91399cf	same	main.gd:placing_rotation	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/buildable.py	BuildableSingleOnOcean.(constants)	9289d7da2f	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: terrain types of a cache
-world/building/buildable.py	BuildableSingleOnOcean._check_island	6a092deeac	same	ships.gd:ocean_near	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/buildable.py	BuildableSingleFromShip._check_settlement	3dd7f37c0c	same	main.gd:can_build	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/buildable.py	BuildableSingleOnDeposit.(constants)	5cbc592bc8	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: terrain types of a cache
-world/building/buildable.py	BuildableSingleOnDeposit._check_buildings	6717821127	same	main.gd:can_build	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/buildable.py	BuildableSingleOnDeposit._check_rotation	1135bd0524	same	main.gd:placing_rotation	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/building.py	BasicBuilding.(constants)	29ebdd3222	same	combat.gd:BUILDING_REPAIR_INTERVAL	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/building.py	BasicBuilding.__init__	51f2fd247c	same	sim.gd:add_building	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/building.py	BasicBuilding.__pre_init	183149e886	same	sim.gd:size_of	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/building.py	BasicBuilding.__init	03f8cb74c3	same	main.gd:_add_object	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/building.py	BasicBuilding.toggle_costs	4fafde0874	same	sim.gd:running_cost	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/building.py	BasicBuilding.running_costs_active	e3d05b2835	same	sim.gd:running_cost	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/building.py	BasicBuilding.takes_cannon_fire	27cfefc418	same	combat.gd:takes_cannon_fire	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/building.py	BasicBuilding.start_repairs	78a55c31b0	same	combat.gd:damage_building	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/building.py	BasicBuilding._schedule_repair	f3baa86098	same	combat.gd:_building_repair_tick	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/building.py	BasicBuilding._repair_tick	296f80ac0f	same	combat.gd:_building_repair_tick	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/building.py	BasicBuilding.health_share	b359acc65a	same	combat.gd:building_health_share	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/building.py	BasicBuilding._show_health_after_hit	49a8ba62b9	same	ships.gd:draw_health	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/building.py	BasicBuilding._hide_health_after_hit	8343739552	same	ships.gd:draw_health	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/building.py	BasicBuilding.draw_health	f796d41d55	same	ships.gd:draw_health	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/building.py	BasicBuilding.health_bar_shown	5f36fbc309	different	ships.gd:draw_health	2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: a building the player attacks shows its bar for 10 s after each hit
-world/building/building.py	BasicBuilding._attacked_by	d5a8c54d17	same	ships.gd:attacked_by_player	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/building.py	BasicBuilding._health_bar_y	05873fd822	same	ships.gd:draw_health	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/building/buildable.py	BuildableSingleOnCoast.(constants)	acaa62a745	unneeded		2026-12-01	terrain types of a cache
+world/building/buildable.py	BuildableSingleOnCoast._check_island	86dd91a5d4	same	main.gd:can_build	2026-12-01	
+world/building/buildable.py	BuildableSingleOnCoast._check_rotation	3db91399cf	same	main.gd:placing_rotation	2026-12-01	
+world/building/buildable.py	BuildableSingleOnOcean.(constants)	9289d7da2f	unneeded		2026-12-01	terrain types of a cache
+world/building/buildable.py	BuildableSingleOnOcean._check_island	6a092deeac	same	ships.gd:ocean_near	2026-12-01	
+world/building/buildable.py	BuildableSingleFromShip._check_settlement	3dd7f37c0c	same	main.gd:can_build	2026-12-01	
+world/building/buildable.py	BuildableSingleOnDeposit.(constants)	5cbc592bc8	unneeded		2026-12-01	terrain types of a cache
+world/building/buildable.py	BuildableSingleOnDeposit._check_buildings	6717821127	same	main.gd:can_build	2026-12-01	
+world/building/buildable.py	BuildableSingleOnDeposit._check_rotation	1135bd0524	same	main.gd:placing_rotation	2026-12-01	
+world/building/building.py	BasicBuilding.(constants)	29ebdd3222	same	combat.gd:BUILDING_REPAIR_INTERVAL	2026-12-01	
+world/building/building.py	BasicBuilding.__init__	51f2fd247c	same	sim.gd:add_building	2026-12-01	
+world/building/building.py	BasicBuilding.__pre_init	183149e886	same	sim.gd:size_of	2026-12-01	
+world/building/building.py	BasicBuilding.__init	03f8cb74c3	same	main.gd:_add_object	2026-12-01	
+world/building/building.py	BasicBuilding.toggle_costs	4fafde0874	same	sim.gd:running_cost	2026-12-01	
+world/building/building.py	BasicBuilding.running_costs_active	e3d05b2835	same	sim.gd:running_cost	2026-12-01	
+world/building/building.py	BasicBuilding.takes_cannon_fire	27cfefc418	same	combat.gd:takes_cannon_fire	2026-12-01	
+world/building/building.py	BasicBuilding.start_repairs	78a55c31b0	same	combat.gd:damage_building	2026-12-01	
+world/building/building.py	BasicBuilding._schedule_repair	f3baa86098	same	combat.gd:_building_repair_tick	2026-12-01	
+world/building/building.py	BasicBuilding._repair_tick	296f80ac0f	same	combat.gd:_building_repair_tick	2026-12-01	
+world/building/building.py	BasicBuilding.health_share	b359acc65a	same	combat.gd:building_health_share	2026-12-01	
+world/building/building.py	BasicBuilding._show_health_after_hit	49a8ba62b9	same	ships.gd:draw_health	2026-12-01	
+world/building/building.py	BasicBuilding._hide_health_after_hit	8343739552	same	ships.gd:draw_health	2026-12-01	
+world/building/building.py	BasicBuilding.draw_health	f796d41d55	same	ships.gd:draw_health	2026-12-01	
+world/building/building.py	BasicBuilding.health_bar_shown	5f36fbc309	different	ships.gd:draw_health	2026-12-01	a building the player attacks shows its bar for 10 s after each hit
+world/building/building.py	BasicBuilding._attacked_by	d5a8c54d17	same	ships.gd:attacked_by_player	2026-12-01	
+world/building/building.py	BasicBuilding._health_bar_y	05873fd822	same	ships.gd:draw_health	2026-12-01	
 world/building/building.py	BasicBuilding.shot_down	eaf9ca4210	same	main.gd:_on_shot_down	2026-12-01	fixed 2026-12-01: rubble of the AI too
 world/building/building.py	BasicBuilding._replace_by_rubble	a2f15c3907	same	main.gd:_on_shot_down	2026-12-01	fixed 2026-12-01: rubble of the AI too
 world/building/building.py	BasicBuilding._tell_owner	89a6885d3f	same	combat.gd:_tell_owner	2026-12-01	fixed 2026-12-01: per settlement, only the local player
 world/building/building.py	BasicBuilding.get_payout	f617a904bc	different	sim.gd:_pay_running_costs	2026-12-01	all of them once a month, not each building on its own day
-world/building/building.py	BasicBuilding.remove	dc17d95c1d	same	main.gd:_remove_object	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/building/building.py	BasicBuilding.remove	dc17d95c1d	same	main.gd:_remove_object	2026-12-01	
 world/building/building.py	BasicBuilding.save	1366683f1e	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
 world/building/building.py	BasicBuilding.load	76d39a0a22	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
 world/building/building.py	BasicBuilding.load_location	5a8e61347c	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
-world/building/building.py	BasicBuilding.get_buildings_in_range	f124ba8ea4	same	sim.gd:main_square_reachable	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/building.py	BasicBuilding.update_action_set_level	443da53d0c	same	main.gd:update_looks	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/building.py	BasicBuilding.level_upgrade	361f890830	same	main.gd:update_looks	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/building.py	BasicBuilding.get_initial_level	cdb7cbcab8	same	main.gd:_add_object	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/building.py	BasicBuilding.getInstance	2480e9081e	same	main.gd:_add_object	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/building.py	BasicBuilding.have_resources	2f483b678e	same	sim.gd:can_afford	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/building.py	BasicBuilding.init	2eedb0d139	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: empty
-world/building/building.py	BasicBuilding.start	72c2aaa45c	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: empty
+world/building/building.py	BasicBuilding.get_buildings_in_range	f124ba8ea4	same	sim.gd:main_square_reachable	2026-12-01	
+world/building/building.py	BasicBuilding.update_action_set_level	443da53d0c	same	main.gd:update_looks	2026-12-01	
+world/building/building.py	BasicBuilding.level_upgrade	361f890830	same	main.gd:update_looks	2026-12-01	
+world/building/building.py	BasicBuilding.get_initial_level	cdb7cbcab8	same	main.gd:_add_object	2026-12-01	
+world/building/building.py	BasicBuilding.getInstance	2480e9081e	same	main.gd:_add_object	2026-12-01	
+world/building/building.py	BasicBuilding.have_resources	2f483b678e	same	sim.gd:can_afford	2026-12-01	
+world/building/building.py	BasicBuilding.init	2eedb0d139	unneeded		2026-12-01	empty
+world/building/building.py	BasicBuilding.start	72c2aaa45c	unneeded		2026-12-01	empty
 world/building/building.py	BasicBuilding.__str__	f75e448866	unneeded		2026-12-01	Python / FIFE structure
 world/building/buildingresourcehandler.py	BuildingResourceHandler.__init__	6755b0180e	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Python structure
 world/building/buildingresourcehandler.py	BuildingResourceHandler.initialize	68fe0f7827	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Python structure
@@ -176,48 +176,48 @@ world/building/buildingresourcehandler.py	BuildingResourceHandler.remove	4cfa2ca
 world/building/buildingresourcehandler.py	BuildingResourceHandler.on_production_finished	622ede46bc	same	sim.gd:_finish_production	2026-12-01	the file was read as a whole, not yet confirmed function by function
 world/building/buildingresourcehandler.py	BuildingResourceHandler.is_valid_tradable_resource	b95d4a5c13	same	main.gd:_on_resource_produced	2026-12-01	the file was read as a whole, not yet confirmed function by function
 world/building/buildingresourcehandler.py	BuildingResourceHandler._set_running_costs_to_status	52860cef2d	same	sim.gd:running_cost	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/nature.py	NatureBuilding.(constants)	6654459207	same	combat.gd:takes_cannon_fire	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/nature.py	Field.(constants)	8346f57ba0	same	main.gd:_walkable	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/nature.py	Field.initialize	7b897ed502	same	sim.gd:add_building	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/nature.py	Field._check_covered_by_farm	ef85a372db	same	sim.gd:_check_covered_by_farm	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/nature.py	Tree.(constants)	9063b0a865	same	main.gd:_buildable_upon	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/nature.py	Tree.initialize	bd2c5395bc	same	main.gd:_fields_changed	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/building/nature.py	NatureBuilding.(constants)	6654459207	same	combat.gd:takes_cannon_fire	2026-12-01	
+world/building/nature.py	Field.(constants)	8346f57ba0	same	main.gd:_walkable	2026-12-01	
+world/building/nature.py	Field.initialize	7b897ed502	same	sim.gd:add_building	2026-12-01	
+world/building/nature.py	Field._check_covered_by_farm	ef85a372db	same	sim.gd:_check_covered_by_farm	2026-12-01	fixed 2026-12-01: another settlement's farm counted
+world/building/nature.py	Tree.(constants)	9063b0a865	same	main.gd:_buildable_upon	2026-12-01	
+world/building/nature.py	Tree.initialize	bd2c5395bc	same	main.gd:_fields_changed	2026-12-01	
 world/building/nature.py	Tree.load	2ae9f86628	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
-world/building/nature.py	Tree.remove	c3ae125bb8	same	main.gd:_remove_object	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/nature.py	ResourceDeposit.(constants)	a214e29671	same	main.gd:_demolishable	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/nature.py	ResourceDeposit.__init__	cac4cfe859	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Python structure
-world/building/nature.py	ResourceDeposit.initialize	2d9130b301	same	main.gd:_tear_down	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/nature.py	Fish.(constants)	f0cc7e9746	same	main.gd:_add_object	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/nature.py	Fish.__init__	ab56f9a512	same	main.gd:_add_object	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/building/nature.py	Tree.remove	c3ae125bb8	same	main.gd:_remove_object	2026-12-01	
+world/building/nature.py	ResourceDeposit.(constants)	a214e29671	same	main.gd:_demolishable	2026-12-01	
+world/building/nature.py	ResourceDeposit.__init__	cac4cfe859	unneeded		2026-12-01	Python structure
+world/building/nature.py	ResourceDeposit.initialize	2d9130b301	same	main.gd:_tear_down	2026-12-01	
+world/building/nature.py	Fish.(constants)	f0cc7e9746	same	main.gd:_add_object	2026-12-01	
+world/building/nature.py	Fish.__init__	ab56f9a512	same	main.gd:_add_object	2026-12-01	
 world/building/nature.py	Fish.load	6f8c2278b4	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
 world/building/nature.py	Fish.save	047efd2563	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
-world/building/nature.py	Fish.remove_incoming_collector	796564b004	different	sim.gd:_finish_working	2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: not when a boat gives up on its way
-world/building/nature.py	Ambient.(constants)	9063b0a865	same	main.gd:_buildable_upon	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/path.py	Path.(constants)	34d24e5046	same	main.gd:_walkable	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/building/nature.py	Fish.remove_incoming_collector	796564b004	different	sim.gd:_finish_working	2026-12-01	not when a boat gives up on its way
+world/building/nature.py	Ambient.(constants)	9063b0a865	same	main.gd:_buildable_upon	2026-12-01	
+world/building/path.py	Path.(constants)	34d24e5046	same	main.gd:_walkable	2026-12-01	
 world/building/path.py	Path.load	b795ee6646	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
-world/building/path.py	Path.init	bd99c4c591	same	main.gd:_place_road	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/path.py	Path.__init	0fba734aa3	same	main.gd:_place_road	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/path.py	Path.remove	8d474b4bc4	same	main.gd:_remove_road	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/path.py	Path.is_road	2e914a4605	same	main.gd:_same_owner	2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: fixed 2026-12-01
-world/building/path.py	Path.recalculate_surrounding_tile_orientation	7d6a313b6b	same	main.gd:_recalc_road	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/path.py	Path.recalculate_orientation	390c1ae741	same	main.gd:road_action	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/path.py	Road.(constants)	3b3bea69c1	same	main.gd:_draw_road_band	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/building/path.py	Path.init	bd99c4c591	same	main.gd:_place_road	2026-12-01	
+world/building/path.py	Path.__init	0fba734aa3	same	main.gd:_place_road	2026-12-01	
+world/building/path.py	Path.remove	8d474b4bc4	same	main.gd:_remove_road	2026-12-01	
+world/building/path.py	Path.is_road	2e914a4605	same	main.gd:_same_owner	2026-12-01	fixed 2026-12-01
+world/building/path.py	Path.recalculate_surrounding_tile_orientation	7d6a313b6b	same	main.gd:_recalc_road	2026-12-01	
+world/building/path.py	Path.recalculate_orientation	390c1ae741	same	main.gd:road_action	2026-12-01	
+world/building/path.py	Road.(constants)	3b3bea69c1	same	main.gd:_draw_road_band	2026-12-01	
 world/building/path.py	Road.load	7465468103	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
-world/building/production.py	PastryShop.get_providers	2c7eb0d506	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: nobody calls it for this building
-world/building/production.py	Farm.get_providers	1a4ec9f918	same	sim.gd:_in_range	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/production.py	Fisher.get_non_paused_utilization	8d5b602d29	same	sim.gd:non_paused_utilization	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/production.py	Mine.(constants)	3b85e87586	same	main.gd:_on_shot_down	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/production.py	Mine.__init__	0077ce1f6f	same	main.gd:_place	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/production.py	Mine.initialize	987a854a0f	same	sim.gd:add_building	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/production.py	Mine.get_loading_area	36e4d8d370	same	sim.gd:loading_cells	2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: fixed 2026-12-01: carriers came to any side
-world/building/production.py	Mine.__init	d95a13e191	same	sim.gd:loading_cells	2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: fixed 2026-12-01: carriers came to any side
-world/building/production.py	Mine.get_prebuild_data	53d1b5b795	same	main.gd:_place	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/production.py	Mine.remove	5fc64b457e	same	main.gd:_tear_down	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/building/production.py	PastryShop.get_providers	2c7eb0d506	unneeded		2026-12-01	nobody calls it for this building
+world/building/production.py	Farm.get_providers	1a4ec9f918	same	sim.gd:_in_range	2026-12-01	
+world/building/production.py	Fisher.get_non_paused_utilization	8d5b602d29	same	sim.gd:non_paused_utilization	2026-12-01	
+world/building/production.py	Mine.(constants)	3b85e87586	same	main.gd:_on_shot_down	2026-12-01	
+world/building/production.py	Mine.__init__	0077ce1f6f	same	main.gd:_place	2026-12-01	
+world/building/production.py	Mine.initialize	987a854a0f	same	sim.gd:add_building	2026-12-01	
+world/building/production.py	Mine.get_loading_area	36e4d8d370	same	sim.gd:loading_cells	2026-12-01	fixed 2026-12-01: carriers came to any side
+world/building/production.py	Mine.__init	d95a13e191	same	sim.gd:loading_cells	2026-12-01	fixed 2026-12-01: carriers came to any side
+world/building/production.py	Mine.get_prebuild_data	53d1b5b795	same	main.gd:_place	2026-12-01	
+world/building/production.py	Mine.remove	5fc64b457e	same	main.gd:_tear_down	2026-12-01	
 world/building/production.py	Mine.save	f38feaa33e	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
 world/building/production.py	Mine.load	33519e4a1e	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
-world/building/rubble.py	Rubble.(constants)	3285cad59d	same	main.gd:RUBBLE_LIFETIME	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/rubble.py	Rubble.__init__	80345aff7b	same	main.gd:_on_shot_down	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/building/rubble.py	Rubble._vanish_in	1590507df1	same	main.gd:_clear_rubble	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/building/rubble.py	Rubble.(constants)	3285cad59d	same	main.gd:RUBBLE_LIFETIME	2026-12-01	
+world/building/rubble.py	Rubble.__init__	80345aff7b	same	main.gd:_on_shot_down	2026-12-01	
+world/building/rubble.py	Rubble._vanish_in	1590507df1	same	main.gd:_clear_rubble	2026-12-01	
 world/building/rubble.py	Rubble.save	660f56fb2d	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
 world/building/rubble.py	Rubble.load	e76e0485b9	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
 world/building/settler.py	SettlerRuin.(constants)	693920ee42	same	main.gd:_buildable_upon	2026-12-01	
@@ -338,59 +338,59 @@ world/depthshading.py	darkness	817cf8b53b	todo
 world/depthshading.py	corner_alphas	4ca7925856	todo			
 world/depthshading.py	sea_area	2434f44d2a	todo			
 world/depthshading.py	create	2456039bcf	todo			
-world/diplomacy.py	Diplomacy.__init__	34fe9e0250	same	sim.gd:allies	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/diplomacy.py	Diplomacy.add_ally_pair	3251797a97	same	sim.gd:set_diplomacy	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/diplomacy.py	Diplomacy.add_enemy_pair	e9cfa0dcb9	same	sim.gd:set_diplomacy	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/diplomacy.py	Diplomacy.add_neutral_pair	1a1b41b5fd	same	sim.gd:set_diplomacy	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/diplomacy.py	Diplomacy.remove_enemy_pair	e7ccd6b3fe	same	sim.gd:set_diplomacy	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/diplomacy.py	Diplomacy.remove_ally_pair	9f037d7b46	same	sim.gd:set_diplomacy	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/diplomacy.py	Diplomacy.are_allies	3454835d33	same	sim.gd:are_allies	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/diplomacy.py	Diplomacy.are_enemies	8b0f138543	same	sim.gd:are_enemies	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/diplomacy.py	Diplomacy.are_neutral	861ba2d30d	same	sim.gd:are_neutral	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/diplomacy.py	Diplomacy.can_trade	9d3f43ba74	same	sim.gd:can_trade	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/diplomacy.py	Diplomacy._get_state_string	d90cff6095	same	sim.gd:_state	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/diplomacy.py	Diplomacy.__init__	34fe9e0250	same	sim.gd:allies	2026-12-01	
+world/diplomacy.py	Diplomacy.add_ally_pair	3251797a97	same	sim.gd:set_diplomacy	2026-12-01	
+world/diplomacy.py	Diplomacy.add_enemy_pair	e9cfa0dcb9	same	sim.gd:set_diplomacy	2026-12-01	
+world/diplomacy.py	Diplomacy.add_neutral_pair	1a1b41b5fd	same	sim.gd:set_diplomacy	2026-12-01	
+world/diplomacy.py	Diplomacy.remove_enemy_pair	e7ccd6b3fe	same	sim.gd:set_diplomacy	2026-12-01	
+world/diplomacy.py	Diplomacy.remove_ally_pair	9f037d7b46	same	sim.gd:set_diplomacy	2026-12-01	
+world/diplomacy.py	Diplomacy.are_allies	3454835d33	same	sim.gd:are_allies	2026-12-01	
+world/diplomacy.py	Diplomacy.are_enemies	8b0f138543	same	sim.gd:are_enemies	2026-12-01	
+world/diplomacy.py	Diplomacy.are_neutral	861ba2d30d	same	sim.gd:are_neutral	2026-12-01	
+world/diplomacy.py	Diplomacy.can_trade	9d3f43ba74	same	sim.gd:can_trade	2026-12-01	
+world/diplomacy.py	Diplomacy._get_state_string	d90cff6095	same	sim.gd:_state	2026-12-01	
 world/diplomacy.py	Diplomacy.load	1d03f913e9	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
 world/diplomacy.py	Diplomacy.save	a8fecc9ea2	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
-world/diplomacy.py	make_tup	eb89572e35	same	sim.gd:_pair	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/disaster/__init__.py	Disaster.(constants)	61c8442087	same	disasters.gd:FIRE	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/disaster/__init__.py	Disaster.__init__	a9a430c7fb	same	disasters.gd:breakout	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/diplomacy.py	make_tup	eb89572e35	same	sim.gd:_pair	2026-12-01	
+world/disaster/__init__.py	Disaster.(constants)	61c8442087	same	disasters.gd:FIRE	2026-12-01	
+world/disaster/__init__.py	Disaster.__init__	a9a430c7fb	same	disasters.gd:breakout	2026-12-01	
 world/disaster/__init__.py	Disaster.save	ec344801f6	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
 world/disaster/__init__.py	Disaster.load	f7036beba8	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
-world/disaster/__init__.py	Disaster.evaluate	307d1398dd	same	disasters.gd:expand	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/disaster/__init__.py	Disaster.expand	3843da00d8	same	disasters.gd:expand	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/disaster/__init__.py	Disaster.infect	da413081ab	same	disasters.gd:infect	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/disaster/__init__.py	Disaster.recover	eff69ede4b	same	disasters.gd:recover	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/disaster/__init__.py	Disaster.breakout	b3afe8a8e0	same	disasters.gd:breakout	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/disaster/__init__.py	Disaster.wreak_havoc	1b89109c10	same	disasters.gd:wreak_havoc	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/disaster/__init__.py	Disaster.can_breakout	5907e97388	same	disasters.gd:can_breakout	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/disaster/__init__.py	Disaster.evaluate	307d1398dd	same	disasters.gd:expand	2026-12-01	
+world/disaster/__init__.py	Disaster.expand	3843da00d8	same	disasters.gd:expand	2026-12-01	
+world/disaster/__init__.py	Disaster.infect	da413081ab	same	disasters.gd:infect	2026-12-01	
+world/disaster/__init__.py	Disaster.recover	eff69ede4b	same	disasters.gd:recover	2026-12-01	
+world/disaster/__init__.py	Disaster.breakout	b3afe8a8e0	same	disasters.gd:breakout	2026-12-01	
+world/disaster/__init__.py	Disaster.wreak_havoc	1b89109c10	same	disasters.gd:wreak_havoc	2026-12-01	
+world/disaster/__init__.py	Disaster.can_breakout	5907e97388	same	disasters.gd:can_breakout	2026-12-01	
 world/disaster/__init__.py	Disaster.end	cc23336e51	unneeded		2026-12-01	Python / FIFE structure
-world/disaster/blackdeathdisaster.py	BlackDeathDisaster.(constants)	10c6c6cba0	same	disasters.gd:BLACK_DEATH	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/disaster/blackdeathdisaster.py	BlackDeathDisaster.__init__	ac175fd098	same	disasters.gd:breakout	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/disaster/blackdeathdisaster.py	BlackDeathDisaster.infect	917ef65766	same	disasters.gd:infect	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/disaster/blackdeathdisaster.py	BlackDeathDisaster.wreak_havoc	66753adad4	same	disasters.gd:wreak_havoc	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/disaster/blackdeathdisaster.py	BlackDeathDisaster.recover	fd3dec2457	same	disasters.gd:recover	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/disaster/buildinginfluencingdisaster.py	BuildingInfluencingDisaster.(constants)	31f5a362f7	same	disasters.gd:TIME_BEFORE_HAVOC	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/disaster/buildinginfluencingdisaster.py	BuildingInfluencingDisaster.__init__	61e212a732	same	disasters.gd:breakout	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/disaster/blackdeathdisaster.py	BlackDeathDisaster.(constants)	10c6c6cba0	same	disasters.gd:BLACK_DEATH	2026-12-01	
+world/disaster/blackdeathdisaster.py	BlackDeathDisaster.__init__	ac175fd098	same	disasters.gd:breakout	2026-12-01	
+world/disaster/blackdeathdisaster.py	BlackDeathDisaster.infect	917ef65766	same	disasters.gd:infect	2026-12-01	
+world/disaster/blackdeathdisaster.py	BlackDeathDisaster.wreak_havoc	66753adad4	same	disasters.gd:wreak_havoc	2026-12-01	
+world/disaster/blackdeathdisaster.py	BlackDeathDisaster.recover	fd3dec2457	same	disasters.gd:recover	2026-12-01	
+world/disaster/buildinginfluencingdisaster.py	BuildingInfluencingDisaster.(constants)	31f5a362f7	same	disasters.gd:TIME_BEFORE_HAVOC	2026-12-01	
+world/disaster/buildinginfluencingdisaster.py	BuildingInfluencingDisaster.__init__	61e212a732	same	disasters.gd:breakout	2026-12-01	
 world/disaster/buildinginfluencingdisaster.py	BuildingInfluencingDisaster.save	a8a2525a2d	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
 world/disaster/buildinginfluencingdisaster.py	BuildingInfluencingDisaster.load	6c1235e981	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
-world/disaster/buildinginfluencingdisaster.py	BuildingInfluencingDisaster.breakout	9a0153fce3	same	disasters.gd:breakout	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/disaster/buildinginfluencingdisaster.py	BuildingInfluencingDisaster.can_breakout	8f902ff603	same	disasters.gd:can_breakout	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/disaster/buildinginfluencingdisaster.py	BuildingInfluencingDisaster.expand	a28582902a	same	disasters.gd:expand	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/disaster/buildinginfluencingdisaster.py	BuildingInfluencingDisaster.breakout	9a0153fce3	same	disasters.gd:breakout	2026-12-01	
+world/disaster/buildinginfluencingdisaster.py	BuildingInfluencingDisaster.can_breakout	8f902ff603	same	disasters.gd:can_breakout	2026-12-01	
+world/disaster/buildinginfluencingdisaster.py	BuildingInfluencingDisaster.expand	a28582902a	same	disasters.gd:expand	2026-12-01	
 world/disaster/buildinginfluencingdisaster.py	BuildingInfluencingDisaster.end	ec9749875a	unneeded		2026-12-01	Python / FIFE structure
-world/disaster/buildinginfluencingdisaster.py	BuildingInfluencingDisaster.infect	880828724d	same	disasters.gd:infect	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/disaster/buildinginfluencingdisaster.py	BuildingInfluencingDisaster.recover	c300f34cd8	same	disasters.gd:recover	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/disaster/buildinginfluencingdisaster.py	BuildingInfluencingDisaster.evaluate	40c0a0dc5a	same	disasters.gd:expand	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/disaster/buildinginfluencingdisaster.py	BuildingInfluencingDisaster.wreak_havoc	c50989ba1e	same	disasters.gd:wreak_havoc	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/disaster/disastermanager.py	DisasterManager.(constants)	4f8096b5d1	same	disasters.gd:CALL_EVERY	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/disaster/disastermanager.py	DisasterManager.__init__	351180295c	same	disasters.gd:start	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/disaster/buildinginfluencingdisaster.py	BuildingInfluencingDisaster.infect	880828724d	same	disasters.gd:infect	2026-12-01	
+world/disaster/buildinginfluencingdisaster.py	BuildingInfluencingDisaster.recover	c300f34cd8	same	disasters.gd:recover	2026-12-01	
+world/disaster/buildinginfluencingdisaster.py	BuildingInfluencingDisaster.evaluate	40c0a0dc5a	same	disasters.gd:expand	2026-12-01	
+world/disaster/buildinginfluencingdisaster.py	BuildingInfluencingDisaster.wreak_havoc	c50989ba1e	same	disasters.gd:wreak_havoc	2026-12-01	
+world/disaster/disastermanager.py	DisasterManager.(constants)	4f8096b5d1	same	disasters.gd:CALL_EVERY	2026-12-01	
+world/disaster/disastermanager.py	DisasterManager.__init__	351180295c	same	disasters.gd:start	2026-12-01	
 world/disaster/disastermanager.py	DisasterManager.save	03616a4627	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
 world/disaster/disastermanager.py	DisasterManager.load	e5fd2f62dc	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
-world/disaster/disastermanager.py	DisasterManager.run	ada84f5470	same	disasters.gd:run	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/disaster/disastermanager.py	DisasterManager.end_disaster	765204b6d3	same	disasters.gd:end	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/disaster/disastermanager.py	DisasterManager.is_affected	eda069d994	same	disasters.gd:affects_settlement	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/disaster/disastermanager.py	DisasterManager.get_disaster	b75a1a6290	same	disasters.gd:has_plague	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/disaster/firedisaster.py	FireDisaster.(constants)	55b33cb08a	same	disasters.gd:FIRE	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/disaster/firedisaster.py	FireDisaster.wreak_havoc	2f9766a9ab	same	disasters.gd:wreak_havoc	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/disaster/disastermanager.py	DisasterManager.run	ada84f5470	same	disasters.gd:run	2026-12-01	
+world/disaster/disastermanager.py	DisasterManager.end_disaster	765204b6d3	same	disasters.gd:end	2026-12-01	
+world/disaster/disastermanager.py	DisasterManager.is_affected	eda069d994	same	disasters.gd:affects_settlement	2026-12-01	
+world/disaster/disastermanager.py	DisasterManager.get_disaster	b75a1a6290	same	disasters.gd:has_plague	2026-12-01	
+world/disaster/firedisaster.py	FireDisaster.(constants)	55b33cb08a	same	disasters.gd:FIRE	2026-12-01	
+world/disaster/firedisaster.py	FireDisaster.wreak_havoc	2f9766a9ab	same	disasters.gd:wreak_havoc	2026-12-01	
 world/grass.py	(constants)	ab8b47fb9e	todo			
 world/grass.py	habitat_set	fabb759da1	todo			
 world/grass.py	add_tree_litter	029d9013b1	todo			
@@ -418,27 +418,27 @@ world/ingametype.py	IngameType._parse_component_templates	afd07d7d50	unneeded		2
 world/ingametype.py	IngameType._fife_object	a5ff308bac	unneeded		2026-12-01	class loading
 world/ingametype.py	IngameType._loadObject	b19d67ba59	unneeded		2026-12-01	class loading
 world/ingametype.py	IngameType.name	74d229029e	unneeded		2026-12-01	class loading
-world/island.py	Island.__init__	9ebbb2bda0	same	deposits.gd:find_islands	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/island.py	Island.__init	c895d9994d	same	animals.gd:start	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/island.py	Island.__init__	9ebbb2bda0	same	deposits.gd:find_islands	2026-12-01	
+world/island.py	Island.__init	c895d9994d	different	deposits.gd:find_islands	2026-12-01	an island is found by joined tiles, not by a number in the map
 world/island.py	Island.save	1aabf5f99d	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
-world/island.py	Island.get_coordinates	d9ba49b492	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: dictionaries of tiles
-world/island.py	Island.get_tile	0abe173c12	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: dictionaries of tiles
-world/island.py	Island.get_tile_tuple	21940bd0d3	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: dictionaries of tiles
-world/island.py	Island.get_tiles_tuple	6c58855b24	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: dictionaries of tiles
-world/island.py	Island.add_settlement	3efc52c577	same	sim.gd:found_settlement	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/island.py	Island.add_existing_settlement	c8b6d434a1	same	sim.gd:found_settlement	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/island.py	Island.assign_settlement	bcb6154e93	same	sim.gd:_claim_tile	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/island.py	Island.get_coordinates	d9ba49b492	unneeded		2026-12-01	dictionaries of tiles
+world/island.py	Island.get_tile	0abe173c12	unneeded		2026-12-01	dictionaries of tiles
+world/island.py	Island.get_tile_tuple	21940bd0d3	unneeded		2026-12-01	dictionaries of tiles
+world/island.py	Island.get_tiles_tuple	6c58855b24	unneeded		2026-12-01	dictionaries of tiles
+world/island.py	Island.add_settlement	3efc52c577	same	sim.gd:found_settlement	2026-12-01	
+world/island.py	Island.add_existing_settlement	c8b6d434a1	same	sim.gd:found_settlement	2026-12-01	
+world/island.py	Island.assign_settlement	bcb6154e93	same	sim.gd:_claim_tile	2026-12-01	
 world/island.py	Island.abandon_buildings	e8b8cbb5c9	same	main.gd:_abandon	2026-12-01	added 2026-12-01
 world/island.py	Island.remove_settlement	ff3e56e1f3	same	main.gd:_abandon	2026-12-01	added 2026-12-01
-world/island.py	Island.add_building	eeb1ea7ddc	same	sim.gd:add_building	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/island.py	Island.remove_building	a1f608e39c	same	main.gd:_remove_object	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/island.py	Island.get_building_index	ef80c6398c	same	sim.gd:trees_near	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/island.py	Island.get_surrounding_tiles	c44743fdd6	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: loops over tiles
-world/island.py	Island.get_tiles_in_radius	576208e5ab	same	sim.gd:_building_reach	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/island.py	Island.__iter__	c8d3350f0e	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Python structure
+world/island.py	Island.add_building	eeb1ea7ddc	same	sim.gd:add_building	2026-12-01	
+world/island.py	Island.remove_building	a1f608e39c	same	main.gd:_remove_object	2026-12-01	
+world/island.py	Island.get_building_index	ef80c6398c	same	sim.gd:trees_near	2026-12-01	
+world/island.py	Island.get_surrounding_tiles	c44743fdd6	unneeded		2026-12-01	loops over tiles
+world/island.py	Island.get_tiles_in_radius	576208e5ab	same	sim.gd:_building_reach	2026-12-01	
+world/island.py	Island.__iter__	c8d3350f0e	unneeded		2026-12-01	Python structure
 world/island.py	Island.check_wild_animal_population	b971f1e503	same	animals.gd:check_population	2026-12-01	added 2026-12-01
-world/island.py	Island._init_cache	c515f6486b	same	sim.gd:island_change	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/island.py	Island._register_change	98a98f160f	same	sim.gd:paths_changed	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/island.py	Island._init_cache	c515f6486b	same	sim.gd:island_change	2026-12-01	
+world/island.py	Island._register_change	98a98f160f	same	sim.gd:paths_changed	2026-12-01	
 world/island.py	Island.end	bbd2281625	unneeded		2026-12-01	Python / FIFE structure
 world/managers/productionfinishediconmanager.py	ProductionFinishedIconManager.__init__	5927d63107	same	main.gd:_on_resource_produced	2026-12-01	the file was read as a whole, not yet confirmed function by function
 world/managers/productionfinishediconmanager.py	ProductionFinishedIconManager.enable	b5a43c85fc	same	main.gd:_on_resource_produced	2026-12-01	the file was read as a whole, not yet confirmed function by function
@@ -613,26 +613,26 @@ world/production/utilization.py	Utilization.capacity_utilization_below	40a720697
 world/production/utilization.py	FullUtilization.capacity_utilization	d84f460d6c	same	sim.gd:condition_of	2026-12-01	
 world/production/utilization.py	FieldUtilization.(constants)	a4de05fe21	same	sim.gd:FIELDS_FOR_FULL_UTILIZATION	2026-12-01	
 world/production/utilization.py	FieldUtilization.capacity_utilization	64ec55bfbc	same	sim.gd:utilization	2026-12-01	
-world/providerhandler.py	ProviderHandler.__init__	3472473817	same	sim.gd:_range_cache	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/providerhandler.py	ProviderHandler.append	f63bf17f0f	same	sim.gd:_range_added	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/providerhandler.py	ProviderHandler.remove	ed984bd80a	same	sim.gd:_range_removed	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/resourcehandler.py	ResourceTransferHandler.transfer_to_storageholder	e3f7122731	same	sim.gd:transfer_with	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/resourcehandler.py	ResourceHandler.(constants)	5fd3475027	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: tabs of a base class
-world/resourcehandler.py	ResourceHandler.__init__	d2a2772710	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Python structure
-world/resourcehandler.py	ResourceHandler.__init	7e7d809fce	same	sim.gd:add_building	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/resourcehandler.py	ResourceHandler.initialize	68fe0f7827	same	sim.gd:add_building	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/providerhandler.py	ProviderHandler.__init__	3472473817	same	sim.gd:_range_cache	2026-12-01	
+world/providerhandler.py	ProviderHandler.append	f63bf17f0f	same	sim.gd:_range_added	2026-12-01	
+world/providerhandler.py	ProviderHandler.remove	ed984bd80a	same	sim.gd:_range_removed	2026-12-01	
+world/resourcehandler.py	ResourceTransferHandler.transfer_to_storageholder	e3f7122731	same	sim.gd:transfer_with	2026-12-01	
+world/resourcehandler.py	ResourceHandler.(constants)	5fd3475027	unneeded		2026-12-01	tabs of a base class
+world/resourcehandler.py	ResourceHandler.__init__	d2a2772710	unneeded		2026-12-01	Python structure
+world/resourcehandler.py	ResourceHandler.__init	7e7d809fce	same	sim.gd:add_building	2026-12-01	
+world/resourcehandler.py	ResourceHandler.initialize	68fe0f7827	same	sim.gd:add_building	2026-12-01	
 world/resourcehandler.py	ResourceHandler.save	f393b38248	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
 world/resourcehandler.py	ResourceHandler.load	71f83c11af	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
-world/resourcehandler.py	ResourceHandler.remove	f2f0011607	same	sim.gd:remove_building	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/resourcehandler.py	ResourceHandler.remove	f2f0011607	same	sim.gd:remove_building	2026-12-01	
 world/resourcehandler.py	ResourceHandler.get_consumed_resources	3e916b01d0	same	sim.gd:needed	2026-12-01	fixed 2026-12-01: nothing is fetched for a paused line
-world/resourcehandler.py	ResourceHandler.get_produced_resources	d0b4928765	same	sim.gd:provided	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/resourcehandler.py	ResourceHandler.get_stocked_provided_resources	9f00c90baf	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: nobody calls it
-world/resourcehandler.py	ResourceHandler.get_currently_consumed_resources	3a008682e6	same	tabs.gd:_settler	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/resourcehandler.py	ResourceHandler.get_currently_not_consumed_resources	67ccbeb314	same	tabs.gd:_settler	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/resourcehandler.py	ResourceHandler.get_produced_resources	d0b4928765	same	sim.gd:provided	2026-12-01	
+world/resourcehandler.py	ResourceHandler.get_stocked_provided_resources	9f00c90baf	unneeded		2026-12-01	nobody calls it
+world/resourcehandler.py	ResourceHandler.get_currently_consumed_resources	3a008682e6	same	tabs.gd:_settler	2026-12-01	
+world/resourcehandler.py	ResourceHandler.get_currently_not_consumed_resources	67ccbeb314	same	tabs.gd:_settler	2026-12-01	
 world/resourcehandler.py	ResourceHandler.get_needed_resources	ee5ec7e6d7	same	sim.gd:needed	2026-12-01	fixed 2026-12-01: nothing is fetched for a paused line
-world/resourcehandler.py	ResourceHandler.add_incoming_collector	7563b5db2f	same	sim.gd:_search_job	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/resourcehandler.py	ResourceHandler.remove_incoming_collector	70ac48d2f8	same	sim.gd:_finish_working	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/resourcehandler.py	ResourceHandler._get_owner_inventory	31395ea191	same	sim.gd:owner_of	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/resourcehandler.py	ResourceHandler.add_incoming_collector	7563b5db2f	same	sim.gd:_search_job	2026-12-01	
+world/resourcehandler.py	ResourceHandler.remove_incoming_collector	70ac48d2f8	same	sim.gd:_finish_working	2026-12-01	
+world/resourcehandler.py	ResourceHandler._get_owner_inventory	31395ea191	same	sim.gd:owner_of	2026-12-01	
 world/resourcehandler.py	ResourceHandler.pickup_resources	b6e5cf73a2	same	sim.gd:_available	2026-12-01	fixed 2026-12-01: also when picking up
 world/resourcehandler.py	ResourceHandler.get_available_pickup_amount	5def3daae4	same	sim.gd:_available	2026-12-01	fixed 2026-12-01: also when picking up
 world/resourcehandler.py	ResourceHandler._load_provided_resources	ef895561b0	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
@@ -691,106 +691,106 @@ world/status.py	InventoryFullStatus.(constants)	ebab207f08	same	main.gd:STATUS_H
 world/status.py	InventoryFullStatus.__init__	4d911595cc	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: the list of goods is shown nowhere
 world/status.py	ProductivityLowStatus.(constants)	afa1b924f5	same	sim.gd:LOW_PRODUCTIVITY	2026-12-01	the file was read as a whole, not yet confirmed function by function
 world/status.py	DecommissionedStatus.(constants)	4c231124ab	same	main.gd:STATUS_HELP	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/storage.py	GenericStorage.__init__	7e56aad8d7	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: dictionaries
+world/storage.py	GenericStorage.__init__	7e56aad8d7	unneeded		2026-12-01	dictionaries
 world/storage.py	GenericStorage.save	93d29c8035	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
 world/storage.py	GenericStorage.load	a422c5a7f0	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
-world/storage.py	GenericStorage.alter	7e1852fdad	same	sim.gd:alter	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/storage.py	GenericStorage.reset	1eb8e794f1	same	main.gd:_tear_down	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/storage.py	GenericStorage.reset_all	d586bced04	same	sim.gd:discard_cargo	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/storage.py	GenericStorage.get_limit	8d823173a4	same	sim.gd:limit	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/storage.py	GenericStorage.get_free_space_for	2eae5f4943	same	sim.gd:free_space	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/storage.py	GenericStorage.get_sum_of_stored_resources	3750cc6515	same	sim.gd:ship_free_for	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/storage.py	GenericStorage.get_dump	a94fbf9e22	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: a copy of the dictionary
-world/storage.py	GenericStorage.__getitem__	634c74d48b	same	sim.gd:amount	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/storage.py	GenericStorage.iterslots	e1f0a51124	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: dictionaries
-world/storage.py	GenericStorage.itercontents	d9be5c4971	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: dictionaries
+world/storage.py	GenericStorage.alter	7e1852fdad	same	sim.gd:alter	2026-12-01	
+world/storage.py	GenericStorage.reset	1eb8e794f1	same	main.gd:_tear_down	2026-12-01	
+world/storage.py	GenericStorage.reset_all	d586bced04	same	sim.gd:discard_cargo	2026-12-01	
+world/storage.py	GenericStorage.get_limit	8d823173a4	same	sim.gd:limit	2026-12-01	
+world/storage.py	GenericStorage.get_free_space_for	2eae5f4943	same	sim.gd:free_space	2026-12-01	
+world/storage.py	GenericStorage.get_sum_of_stored_resources	3750cc6515	same	sim.gd:ship_free_for	2026-12-01	
+world/storage.py	GenericStorage.get_dump	a94fbf9e22	unneeded		2026-12-01	a copy of the dictionary
+world/storage.py	GenericStorage.__getitem__	634c74d48b	same	sim.gd:amount	2026-12-01	
+world/storage.py	GenericStorage.iterslots	e1f0a51124	unneeded		2026-12-01	dictionaries
+world/storage.py	GenericStorage.itercontents	d9be5c4971	unneeded		2026-12-01	dictionaries
 world/storage.py	GenericStorage.__str__	f163c1f204	unneeded		2026-12-01	Python / FIFE structure
-world/storage.py	SpecializedStorage.alter	543b2795c4	same	sim.gd:alter	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/storage.py	SpecializedStorage.add_resource_slot	86b3d0620d	same	sim.gd:_level_check	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/storage.py	SpecializedStorage.has_resource_slot	33809398f7	same	sim.gd:limit	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/storage.py	SizedSpecializedStorage.__init__	961b8db64f	same	sim.gd:limit	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/storage.py	SizedSpecializedStorage.alter	d9a7735aec	same	sim.gd:alter	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/storage.py	SizedSpecializedStorage.get_limit	4a3eda9e44	same	sim.gd:limit	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/storage.py	SizedSpecializedStorage.add_resource_slot	de72b0c466	same	sim.gd:_level_check	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/storage.py	SpecializedStorage.alter	543b2795c4	same	sim.gd:alter	2026-12-01	
+world/storage.py	SpecializedStorage.add_resource_slot	86b3d0620d	same	sim.gd:_level_check	2026-12-01	
+world/storage.py	SpecializedStorage.has_resource_slot	33809398f7	same	sim.gd:limit	2026-12-01	
+world/storage.py	SizedSpecializedStorage.__init__	961b8db64f	same	sim.gd:limit	2026-12-01	
+world/storage.py	SizedSpecializedStorage.alter	d9a7735aec	same	sim.gd:alter	2026-12-01	
+world/storage.py	SizedSpecializedStorage.get_limit	4a3eda9e44	same	sim.gd:limit	2026-12-01	
+world/storage.py	SizedSpecializedStorage.add_resource_slot	de72b0c466	same	sim.gd:_level_check	2026-12-01	
 world/storage.py	SizedSpecializedStorage.save	4d2c102e22	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
 world/storage.py	SizedSpecializedStorage.load	61b378b1ca	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
-world/storage.py	GlobalLimitStorage.__init__	b66fc851a0	same	sim.gd:found_settlement	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/storage.py	GlobalLimitStorage.__init__	b66fc851a0	same	sim.gd:found_settlement	2026-12-01	
 world/storage.py	GlobalLimitStorage.save	727c0b11bd	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
 world/storage.py	GlobalLimitStorage.load	bf043a9099	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
 world/storage.py	GlobalLimitStorage.adjust_limit	7443694917	same	sim.gd:remove_building	2026-12-01	fixed 2026-12-01: what does not fit any more is lost
-world/storage.py	GlobalLimitStorage.get_limit	6659a58ae9	same	sim.gd:limit	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/storage.py	TotalStorage.__init__	a897f226c8	same	sim.gd:ship_free_for	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/storage.py	TotalStorage.alter	109b92e0e6	same	sim.gd:transfer_with	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/storage.py	TotalStorage.get_free_space_for	9adb8d2285	same	sim.gd:ship_free_for	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/storage.py	PositiveStorage.alter	c3ce45f70b	same	sim.gd:pay	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/storage.py	PositiveTotalStorage.alter	ffb0f02d0b	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: no thing has one
-world/storage.py	PositiveTotalNumSlotsStorage.__init__	c14279bc0b	same	sim.gd:ship_free_for	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/storage.py	PositiveTotalNumSlotsStorage.alter	d4ebe8e748	same	sim.gd:transfer_with	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/storage.py	PositiveTotalNumSlotsStorage.get_free_space_for	cc316123b2	same	sim.gd:ship_free_for	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/storage.py	PositiveSizedSlotStorage.__init__	1c082f8255	same	sim.gd:found_settlement	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/storage.py	PositiveSizedSlotStorage.alter	76596487e0	same	sim.gd:alter	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/storage.py	PositiveSizedNumSlotStorage.__init__	c14279bc0b	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: no thing has one
-world/storage.py	PositiveSizedNumSlotStorage.alter	1f0ea8a605	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: no thing has one
-world/storage.py	PositiveSizedNumSlotStorage.get_free_space_for	cc316123b2	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: no thing has one
-world/traderoute.py	TradeRoute.__init__	bbff8e7b65	same	traderoute.gd:route	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/traderoute.py	TradeRoute.append	e1c8149203	same	traderoute.gd:append	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/traderoute.py	TradeRoute.set_wait_at_load	b4b8ebfb05	same	traderoute.gd:set_wait_at_load	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/traderoute.py	TradeRoute.set_wait_at_unload	18bfdf9c8e	same	traderoute.gd:set_wait_at_unload	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/traderoute.py	TradeRoute.move_waypoint	1bc74147a5	different	traderoute.gd:move_waypoint	2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: the last one is not moved further down (there the route stops at that)
-world/traderoute.py	TradeRoute.remove_waypoint	74d0225ac1	same	traderoute.gd:remove_waypoint	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/traderoute.py	TradeRoute.toggle_load_unload	840db1cfa7	same	traderoute.gd:toggle_load_unload	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/traderoute.py	TradeRoute.add_to_resource_list	7ccbaa103b	same	traderoute.gd:add_to_resource_list	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/traderoute.py	TradeRoute.remove_from_resource_list	a4656a23b0	same	traderoute.gd:remove_from_resource_list	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/traderoute.py	TradeRoute.on_route_warehouse_reached	b08539010e	same	traderoute.gd:on_reached	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/traderoute.py	TradeRoute._transfer_resources	ad01277fec	same	traderoute.gd:_transfer	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/traderoute.py	TradeRoute.on_ship_blocked	e6b6ae0ebd	same	traderoute.gd:move_to_next	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/traderoute.py	TradeRoute.move_to_next_route_warehouse	5b8f976cf7	same	traderoute.gd:move_to_next	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/traderoute.py	TradeRoute.get_next_destination	1e6521d659	same	traderoute.gd:next_destination	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/traderoute.py	TradeRoute.get_location	0e8a32cd05	same	traderoute.gd:on_reached	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/traderoute.py	TradeRoute.can_enable	b70f73ecad	same	traderoute.gd:can_enable	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/traderoute.py	TradeRoute.enable	bc21c20096	same	traderoute.gd:enable	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/traderoute.py	TradeRoute.disable	38b790b224	same	traderoute.gd:disable	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/traderoute.py	TradeRoute.clear	0f335c904d	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: nobody calls it
-world/traderoute.py	TradeRoute.has_route	a65af91dba	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: saves: route is null
+world/storage.py	GlobalLimitStorage.get_limit	6659a58ae9	same	sim.gd:limit	2026-12-01	
+world/storage.py	TotalStorage.__init__	a897f226c8	same	sim.gd:ship_free_for	2026-12-01	
+world/storage.py	TotalStorage.alter	109b92e0e6	same	sim.gd:transfer_with	2026-12-01	
+world/storage.py	TotalStorage.get_free_space_for	9adb8d2285	same	sim.gd:ship_free_for	2026-12-01	
+world/storage.py	PositiveStorage.alter	c3ce45f70b	same	sim.gd:pay	2026-12-01	
+world/storage.py	PositiveTotalStorage.alter	ffb0f02d0b	unneeded		2026-12-01	no thing has one
+world/storage.py	PositiveTotalNumSlotsStorage.__init__	c14279bc0b	same	sim.gd:ship_free_for	2026-12-01	
+world/storage.py	PositiveTotalNumSlotsStorage.alter	d4ebe8e748	same	sim.gd:transfer_with	2026-12-01	
+world/storage.py	PositiveTotalNumSlotsStorage.get_free_space_for	cc316123b2	same	sim.gd:ship_free_for	2026-12-01	
+world/storage.py	PositiveSizedSlotStorage.__init__	1c082f8255	same	sim.gd:found_settlement	2026-12-01	
+world/storage.py	PositiveSizedSlotStorage.alter	76596487e0	same	sim.gd:alter	2026-12-01	
+world/storage.py	PositiveSizedNumSlotStorage.__init__	c14279bc0b	unneeded		2026-12-01	no thing has one
+world/storage.py	PositiveSizedNumSlotStorage.alter	1f0ea8a605	unneeded		2026-12-01	no thing has one
+world/storage.py	PositiveSizedNumSlotStorage.get_free_space_for	cc316123b2	unneeded		2026-12-01	no thing has one
+world/traderoute.py	TradeRoute.__init__	bbff8e7b65	same	traderoute.gd:route	2026-12-01	
+world/traderoute.py	TradeRoute.append	e1c8149203	same	traderoute.gd:append	2026-12-01	
+world/traderoute.py	TradeRoute.set_wait_at_load	b4b8ebfb05	same	traderoute.gd:set_wait_at_load	2026-12-01	
+world/traderoute.py	TradeRoute.set_wait_at_unload	18bfdf9c8e	same	traderoute.gd:set_wait_at_unload	2026-12-01	
+world/traderoute.py	TradeRoute.move_waypoint	1bc74147a5	different	traderoute.gd:move_waypoint	2026-12-01	the last one is not moved further down (there the route stops at that)
+world/traderoute.py	TradeRoute.remove_waypoint	74d0225ac1	same	traderoute.gd:remove_waypoint	2026-12-01	
+world/traderoute.py	TradeRoute.toggle_load_unload	840db1cfa7	same	traderoute.gd:toggle_load_unload	2026-12-01	
+world/traderoute.py	TradeRoute.add_to_resource_list	7ccbaa103b	same	traderoute.gd:add_to_resource_list	2026-12-01	
+world/traderoute.py	TradeRoute.remove_from_resource_list	a4656a23b0	same	traderoute.gd:remove_from_resource_list	2026-12-01	
+world/traderoute.py	TradeRoute.on_route_warehouse_reached	b08539010e	same	traderoute.gd:on_reached	2026-12-01	
+world/traderoute.py	TradeRoute._transfer_resources	ad01277fec	same	traderoute.gd:_transfer	2026-12-01	
+world/traderoute.py	TradeRoute.on_ship_blocked	e6b6ae0ebd	same	traderoute.gd:move_to_next	2026-12-01	
+world/traderoute.py	TradeRoute.move_to_next_route_warehouse	5b8f976cf7	same	traderoute.gd:move_to_next	2026-12-01	
+world/traderoute.py	TradeRoute.get_next_destination	1e6521d659	same	traderoute.gd:next_destination	2026-12-01	
+world/traderoute.py	TradeRoute.get_location	0e8a32cd05	same	traderoute.gd:on_reached	2026-12-01	
+world/traderoute.py	TradeRoute.can_enable	b70f73ecad	same	traderoute.gd:can_enable	2026-12-01	
+world/traderoute.py	TradeRoute.enable	bc21c20096	same	traderoute.gd:enable	2026-12-01	
+world/traderoute.py	TradeRoute.disable	38b790b224	same	traderoute.gd:disable	2026-12-01	
+world/traderoute.py	TradeRoute.clear	0f335c904d	unneeded		2026-12-01	nobody calls it
+world/traderoute.py	TradeRoute.has_route	a65af91dba	unneeded		2026-12-01	saves: route is null
 world/traderoute.py	TradeRoute.load	2c1341cfe5	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
 world/traderoute.py	TradeRoute.save	90571e6f51	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
-world/traderoute.py	TradeRoute.get_ship_status	63bd9d0bfb	same	traderoute.gd:status_text	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/traderoute.py	TradeRoute.get_ship_status	63bd9d0bfb	same	traderoute.gd:status_text	2026-12-01	
 world/units/__init__.py	UnitClass.(constants)	0a754aa553	unneeded		2026-12-01	FIFE / class loading
 world/units/__init__.py	UnitClass.__init__	e5f96ee573	unneeded		2026-12-01	FIFE / class loading
 world/units/__init__.py	UnitClass.ensure_action_loaded	4e9606356b	unneeded		2026-12-01	FIFE / class loading
 world/units/__init__.py	UnitClass._loadObject	c9e0bbe8b1	unneeded		2026-12-01	FIFE / class loading
 world/units/__init__.py	UnitClass._do_load	3418709b05	unneeded		2026-12-01	FIFE / class loading
-world/units/animal.py	Animal.__init__	cac4cfe859	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Python structure
-world/units/animal.py	CollectorAnimal.__init__	403ebb5869	same	animals.gd:add	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/animal.py	CollectorAnimal.__init	b54fb24cd9	same	animals.gd:add	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/units/animal.py	Animal.__init__	cac4cfe859	unneeded		2026-12-01	Python structure
+world/units/animal.py	CollectorAnimal.__init__	403ebb5869	same	animals.gd:add	2026-12-01	
+world/units/animal.py	CollectorAnimal.__init	b54fb24cd9	same	animals.gd:add	2026-12-01	
 world/units/animal.py	CollectorAnimal.load	e782e8257d	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
 world/units/animal.py	CollectorAnimal.apply_state	33426db6c6	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
-world/units/animal.py	CollectorAnimal.stop_after_job	656ead3bf2	same	animals.gd:hunter_search	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/animal.py	CollectorAnimal.remove_stop_after_job	9b7ea2ea40	same	animals.gd:_hunter_lost_target	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/animal.py	CollectorAnimal.has_collectors	c48cca2d18	same	animals.gd:hunter_search	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/animal.py	CollectorAnimal.finish_working	5293a3091c	same	animals.gd:_finish_working	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/animal.py	CollectorAnimal.search_job	e35cfc3bbe	same	animals.gd:search_job	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/animal.py	CollectorAnimal.get_home_inventory	bfe5b2f021	same	animals.gd:_needs_food	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/animal.py	CollectorAnimal.get_collectable_res	40d4fdca6c	same	animals.gd:_needs_food	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/animal.py	WildAnimal.(constants)	b9afc93ca1	same	animals.gd:WALKING_RANGE	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/animal.py	WildAnimal.__init__	2c42e7979c	same	animals.gd:add	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/animal.py	WildAnimal.__init	1f18d53169	same	animals.gd:add	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/units/animal.py	CollectorAnimal.stop_after_job	656ead3bf2	same	animals.gd:hunter_search	2026-12-01	
+world/units/animal.py	CollectorAnimal.remove_stop_after_job	9b7ea2ea40	same	animals.gd:_hunter_lost_target	2026-12-01	
+world/units/animal.py	CollectorAnimal.has_collectors	c48cca2d18	same	animals.gd:hunter_search	2026-12-01	
+world/units/animal.py	CollectorAnimal.finish_working	5293a3091c	same	animals.gd:_finish_working	2026-12-01	
+world/units/animal.py	CollectorAnimal.search_job	e35cfc3bbe	same	animals.gd:search_job	2026-12-01	
+world/units/animal.py	CollectorAnimal.get_home_inventory	bfe5b2f021	same	animals.gd:_needs_food	2026-12-01	
+world/units/animal.py	CollectorAnimal.get_collectable_res	40d4fdca6c	same	animals.gd:_needs_food	2026-12-01	
+world/units/animal.py	WildAnimal.(constants)	b9afc93ca1	same	animals.gd:WALKING_RANGE	2026-12-01	
+world/units/animal.py	WildAnimal.__init__	2c42e7979c	same	animals.gd:add	2026-12-01	
+world/units/animal.py	WildAnimal.__init	1f18d53169	same	animals.gd:add	2026-12-01	
 world/units/animal.py	WildAnimal.save	f2334c904d	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
 world/units/animal.py	WildAnimal.load	82b523df5a	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
-world/units/animal.py	WildAnimal.get_collectable_res	5f9e21fc77	same	animals.gd:FOOD	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/animal.py	WildAnimal.get_unit_velocity	39ae68515e	same	animals.gd:add	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/units/animal.py	WildAnimal.get_collectable_res	5f9e21fc77	same	animals.gd:FOOD	2026-12-01	
+world/units/animal.py	WildAnimal.get_unit_velocity	39ae68515e	same	animals.gd:add	2026-12-01	
 world/units/animal.py	WildAnimal.apply_state	62e8f4e1aa	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
-world/units/animal.py	WildAnimal.handle_no_possible_job	e19e55c779	same	animals.gd:_no_job	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/animal.py	WildAnimal.get_job	8fc41172b2	same	animals.gd:_get_job	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/animal.py	WildAnimal.check_possible_job_target	bf42803579	same	animals.gd:_get_job	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/animal.py	WildAnimal.end_job	ad4c83d0cb	same	animals.gd:_end_job	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/units/animal.py	WildAnimal.handle_no_possible_job	e19e55c779	same	animals.gd:_no_job	2026-12-01	
+world/units/animal.py	WildAnimal.get_job	8fc41172b2	same	animals.gd:_get_job	2026-12-01	
+world/units/animal.py	WildAnimal.check_possible_job_target	bf42803579	same	animals.gd:_get_job	2026-12-01	
+world/units/animal.py	WildAnimal.end_job	ad4c83d0cb	same	animals.gd:_end_job	2026-12-01	
 world/units/animal.py	WildAnimal._has_room_for_offspring	63a6a976ca	same	animals.gd:_room_for_offspring	2026-12-01	fixed 2026-12-01: per island
-world/units/animal.py	WildAnimal.reproduce	ac9c9d2aac	same	animals.gd:_end_job	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/animal.py	WildAnimal._random_lifetime	2a4a3b99c6	same	animals.gd:_lifetime	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/animal.py	WildAnimal._schedule_old_age	50d9fbbd76	same	animals.gd:add	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/animal.py	WildAnimal._die_of_old_age	091d31dfcd	same	animals.gd:_die	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/animal.py	WildAnimal.next_clone_can_reproduce	9bf193ad36	same	animals.gd:_end_job	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/animal.py	WildAnimal.die	299b83b90b	same	animals.gd:_die	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/units/animal.py	WildAnimal.reproduce	ac9c9d2aac	same	animals.gd:_end_job	2026-12-01	
+world/units/animal.py	WildAnimal._random_lifetime	2a4a3b99c6	same	animals.gd:_lifetime	2026-12-01	
+world/units/animal.py	WildAnimal._schedule_old_age	50d9fbbd76	same	animals.gd:add	2026-12-01	
+world/units/animal.py	WildAnimal._die_of_old_age	091d31dfcd	same	animals.gd:_die	2026-12-01	
+world/units/animal.py	WildAnimal.next_clone_can_reproduce	9bf193ad36	same	animals.gd:_end_job	2026-12-01	
+world/units/animal.py	WildAnimal.die	299b83b90b	same	animals.gd:_die	2026-12-01	
 world/units/animal.py	WildAnimal.cancel	577a26c9fc	same	animals.gd:cancel	2026-12-01	fixed 2026-12-01: a felled tree does not feed it
 world/units/animal.py	WildAnimal.__str__	b4c47441c1	unneeded		2026-12-01	Python / FIFE structure
 world/units/collectors/animalcollector.py	AnimalCollector.(constants)	1394b65232	same	animals.gd:_hunter_kill	2026-12-01	
@@ -889,13 +889,13 @@ world/units/collectors/collector.py	JobList._sort_jobs_for_storage_collector	911
 world/units/collectors/collector.py	JobList._sort_jobs_distance	f26352e63c	different	sim.gd:_sort_jobs	2026-12-01	distance from the home, not from where the collector stands; ties by age (2026-12-01)
 world/units/collectors/collector.py	JobList._sort_target_inventory_full	5671c1dacc	unneeded		2026-12-01	nobody calls it
 world/units/collectors/collector.py	JobList.__str__	69f7e408d1	unneeded		2026-12-01	Python / FIFE structure
-world/units/fightingship.py	FightingShip.(constants)	3040889e6c	same	combat.gd:under_fire	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/fightingship.py	FightingShip.__init__	aa5fc4193b	same	combat.gd:init_ship	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/fightingship.py	FightingShip.go	db948ead3a	same	combat.gd:user_move	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/fightingship.py	FightingShip.shelled_from	76f3eedb14	same	combat.gd:shelled_from	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/fightingship.py	FightingShip._held_here	e93e280b49	same	combat.gd:shelled_from	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/fightingship.py	FightingShip.fire_all_weapons	9806a74e8d	same	combat.gd:fire_all_weapons	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/fightingship.py	FightingShip.act_attack	3a843dd218	same	combat.gd:_act_attack	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/units/fightingship.py	FightingShip.(constants)	3040889e6c	same	combat.gd:under_fire	2026-12-01	
+world/units/fightingship.py	FightingShip.__init__	aa5fc4193b	same	combat.gd:init_ship	2026-12-01	
+world/units/fightingship.py	FightingShip.go	db948ead3a	same	combat.gd:user_move	2026-12-01	
+world/units/fightingship.py	FightingShip.shelled_from	76f3eedb14	same	combat.gd:shelled_from	2026-12-01	
+world/units/fightingship.py	FightingShip._held_here	e93e280b49	same	combat.gd:shelled_from	2026-12-01	
+world/units/fightingship.py	FightingShip.fire_all_weapons	9806a74e8d	same	combat.gd:fire_all_weapons	2026-12-01	
+world/units/fightingship.py	FightingShip.act_attack	3a843dd218	same	combat.gd:_act_attack	2026-12-01	
 world/units/groundunit.py	GroundUnit.(constants)	bec66c88c1	unneeded		2026-12-01	soldiers cannot be had in the fork either (no barracks in its build menu)
 world/units/groundunit.py	GroundUnit.__init__	d3676ad0a2	unneeded		2026-12-01	soldiers cannot be had in the fork either (no barracks in its build menu)
 world/units/groundunit.py	GroundUnit.remove	adb086a53d	unneeded		2026-12-01	soldiers cannot be had in the fork either (no barracks in its build menu)
@@ -904,23 +904,23 @@ world/units/groundunit.py	GroundUnit.load	0da747ae7d	unneeded		2026-12-01	soldie
 world/units/groundunit.py	FightingGroundUnit.__init__	294f0ae8b0	unneeded		2026-12-01	soldiers cannot be had in the fork either (no barracks in its build menu)
 world/units/groundunit.py	FightingGroundUnit.go	73e3b395d0	unneeded		2026-12-01	soldiers cannot be had in the fork either (no barracks in its build menu)
 world/units/groundunit.py	FightingGroundUnit.act_attack	cde30f8d9b	unneeded		2026-12-01	soldiers cannot be had in the fork either (no barracks in its build menu)
-world/units/movingobject.py	MovingObject.(constants)	5a7239bea8	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: class structure
-world/units/movingobject.py	MovingObject.__init__	b7886abde2	same	sim.gd:add_ship	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/movingobject.py	MovingObject.__init	580f5ea5c8	same	sim.gd:add_ship	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/movingobject.py	MovingObject.check_move	b98324eeda	same	sim.gd:find_path	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/movingobject.py	MovingObject.is_moving	a9f2f67eb1	same	sim.gd:ship_cell	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/movingobject.py	MovingObject.stop	0f6b824ccc	same	sim.gd:stop_ship	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/movingobject.py	MovingObject._setup_move	dc2d398169	same	main.gd:_update_units	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/movingobject.py	MovingObject.move	3c22819d64	same	sim.gd:move_ship	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/movingobject.py	MovingObject._movement_finished	beeaeae1c6	same	sim.gd:_walk_step	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/movingobject.py	MovingObject._stand_still	b564e2a59a	same	main.gd:_update_units	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/movingobject.py	MovingObject._move_tick	032a684867	same	sim.gd:_walk_step	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/units/movingobject.py	MovingObject.(constants)	5a7239bea8	unneeded		2026-12-01	class structure
+world/units/movingobject.py	MovingObject.__init__	b7886abde2	same	sim.gd:add_ship	2026-12-01	
+world/units/movingobject.py	MovingObject.__init	580f5ea5c8	same	sim.gd:add_ship	2026-12-01	
+world/units/movingobject.py	MovingObject.check_move	b98324eeda	same	sim.gd:find_path	2026-12-01	
+world/units/movingobject.py	MovingObject.is_moving	a9f2f67eb1	same	sim.gd:ship_cell	2026-12-01	
+world/units/movingobject.py	MovingObject.stop	0f6b824ccc	same	sim.gd:stop_ship	2026-12-01	
+world/units/movingobject.py	MovingObject._setup_move	dc2d398169	same	main.gd:_update_units	2026-12-01	
+world/units/movingobject.py	MovingObject.move	3c22819d64	same	sim.gd:move_ship	2026-12-01	
+world/units/movingobject.py	MovingObject._movement_finished	beeaeae1c6	same	sim.gd:_walk_step	2026-12-01	
+world/units/movingobject.py	MovingObject._stand_still	b564e2a59a	same	main.gd:_update_units	2026-12-01	
+world/units/movingobject.py	MovingObject._move_tick	032a684867	same	sim.gd:_walk_step	2026-12-01	
 world/units/movingobject.py	MovingObject.teleport	054f2e4234	unneeded		2026-12-01	see the collectors
-world/units/movingobject.py	MovingObject.add_move_callback	0d9716d5b5	same	sim.gd:move_ship	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/units/movingobject.py	MovingObject.add_move_callback	0d9716d5b5	same	sim.gd:move_ship	2026-12-01	
 world/units/movingobject.py	MovingObject.add_blocked_callback	0da036a5e5	missing		2026-12-01	ships wait for and sail around each other (see ship.py)
-world/units/movingobject.py	MovingObject.add_conditional_callback	ee16f3d5a7	same	combat.gd:on_step	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/movingobject.py	MovingObject.get_unit_velocity	8f8a398cd0	same	sim.gd:STRAIGHT_TICKS	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/movingobject.py	MovingObject.get_move_target	96b9c51082	same	sim.gd:move_ship	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/units/movingobject.py	MovingObject.add_conditional_callback	ee16f3d5a7	same	combat.gd:on_step	2026-12-01	
+world/units/movingobject.py	MovingObject.get_unit_velocity	8f8a398cd0	same	sim.gd:STRAIGHT_TICKS	2026-12-01	
+world/units/movingobject.py	MovingObject.get_move_target	96b9c51082	same	sim.gd:move_ship	2026-12-01	
 world/units/movingobject.py	MovingObject.save	f2b92bcd6c	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
 world/units/movingobject.py	MovingObject.load	196fc2ee1f	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
 world/units/pirateship.py	PirateShip.__init__	ed100ab81c	same	combat.gd:init_ship	2026-12-01	the file was read as a whole, not yet confirmed function by function
@@ -971,38 +971,38 @@ world/units/ship.py	TradeShip.__init__	65ce880c3a	same	trader.gd:create_ship	202
 world/units/ship.py	TradeShip._possible_names	e20cc554c5	unneeded		2026-12-01	nobody calls it (the name component does)
 world/units/ship.py	FisherShip.(constants)	d1332261c2	different	sim.gd:find_path	2026-12-01	boats are no ships in the port: see the missing ship map
 world/units/ship.py	FisherShip._update_buoy	8c03986657	same	ships.gd:update_buoy	2026-12-01	
-world/units/unit.py	Unit.(constants)	371e2c39a2	same	ships.gd:HEALTH_DISPLAY_MS	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/unit.py	Unit.__init__	f65af925b8	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Python structure
-world/units/unit.py	Unit.__init	a8363952c5	same	main.gd:_on_unit_added	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/unit.py	Unit.initialize	aebc0304c0	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Python structure
-world/units/unit.py	Unit._listen_for_damage	3733e76f5c	same	ships.gd:on_damaged	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/unit.py	Unit.remove	e362a97680	same	main.gd:_on_unit_removed	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/units/unit.py	Unit.(constants)	371e2c39a2	same	ships.gd:HEALTH_DISPLAY_MS	2026-12-01	
+world/units/unit.py	Unit.__init__	f65af925b8	unneeded		2026-12-01	Python structure
+world/units/unit.py	Unit.__init	a8363952c5	same	main.gd:_on_unit_added	2026-12-01	
+world/units/unit.py	Unit.initialize	aebc0304c0	unneeded		2026-12-01	Python structure
+world/units/unit.py	Unit._listen_for_damage	3733e76f5c	same	ships.gd:on_damaged	2026-12-01	
+world/units/unit.py	Unit.remove	e362a97680	same	main.gd:_on_unit_removed	2026-12-01	
 world/units/unit.py	Unit.onInstanceActionFinished	c95fd51a22	unneeded		2026-12-01	FIFE
 world/units/unit.py	Unit.onInstanceActionCancelled	444794b2c1	unneeded		2026-12-01	FIFE
-world/units/unit.py	Unit._on_damage	42c819464e	same	ships.gd:on_damaged	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/unit.py	Unit.draw_health	4c0b85dbbc	same	ships.gd:draw_health	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/unit.py	Unit._health_bar_y	1b41317756	same	ships.gd:draw_health	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/unit.py	Unit.hide	37c0522d43	same	sim.gd:_end_job	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/unit.py	Unit.show	2f5298cb2b	same	sim.gd:_search_job	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/units/unit.py	Unit._on_damage	42c819464e	same	ships.gd:on_damaged	2026-12-01	
+world/units/unit.py	Unit.draw_health	4c0b85dbbc	same	ships.gd:draw_health	2026-12-01	
+world/units/unit.py	Unit._health_bar_y	1b41317756	same	ships.gd:draw_health	2026-12-01	
+world/units/unit.py	Unit.hide	37c0522d43	same	sim.gd:_end_job	2026-12-01	
+world/units/unit.py	Unit.show	2f5298cb2b	same	sim.gd:_search_job	2026-12-01	
 world/units/unit.py	Unit.save	4c88805eed	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
 world/units/unit.py	Unit.load	9ee1364d46	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
-world/units/unit.py	Unit.get_random_location	22f1e3e076	same	animals.gd:_random_location	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/unit.py	Unit.go	c3e79c13d5	same	combat.gd:user_move	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/unit.py	Unit.classname	2efb881f34	same	sim.gd:ship_data	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/units/unit.py	Unit.get_random_location	22f1e3e076	same	animals.gd:_random_location	2026-12-01	
+world/units/unit.py	Unit.go	c3e79c13d5	same	combat.gd:user_move	2026-12-01	
+world/units/unit.py	Unit.classname	2efb881f34	same	sim.gd:ship_data	2026-12-01	
 world/units/unit.py	Unit.__str__	2707cf3166	unneeded		2026-12-01	Python / FIFE structure
-world/units/weapon.py	(constants)	26ff0a7250	same	combat.gd:SPREAD	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/weapon.py	Weapon.__init__	851b9c67e8	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: the converter reads the table
-world/units/weapon.py	Weapon.get_damage_modifier	91b5b288af	same	combat.gd:_launch	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/weapon.py	Weapon.get_minimum_range	5fd64856c1	same	combat.gd:min_range	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/weapon.py	Weapon.get_maximum_range	98e7484f5b	same	combat.gd:max_range	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/weapon.py	Weapon.on_impact	52b62ec8fb	same	combat.gd:on_impact	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/weapon.py	Weapon._buildings_hit	7cf79d170b	same	combat.gd:_buildings_hit	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/weapon.py	Weapon.make_attack_ready	8939126dd9	same	combat.gd:fireable	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/weapon.py	Weapon.fire	0a68eadad6	same	combat.gd:_launch	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/weapon.py	Weapon._scatter	96f4c46926	same	combat.gd:_launch	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/weapon.py	Weapon._play_shot	8fa1df3ac4	same	main.gd:_on_shot	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/weapon.py	Weapon.check_target_in_range	5bfef6fe4e	same	combat.gd:_launch	2026-12-01	the file was read as a whole, not yet confirmed function by function
-world/units/weapon.py	Weapon.get_ticks_until_ready	591a9cce93	same	combat.gd:save_ship	2026-12-01	the file was read as a whole, not yet confirmed function by function
+world/units/weapon.py	(constants)	26ff0a7250	same	combat.gd:SPREAD	2026-12-01	
+world/units/weapon.py	Weapon.__init__	851b9c67e8	unneeded		2026-12-01	the converter reads the table
+world/units/weapon.py	Weapon.get_damage_modifier	91b5b288af	same	combat.gd:_launch	2026-12-01	
+world/units/weapon.py	Weapon.get_minimum_range	5fd64856c1	same	combat.gd:min_range	2026-12-01	
+world/units/weapon.py	Weapon.get_maximum_range	98e7484f5b	same	combat.gd:max_range	2026-12-01	
+world/units/weapon.py	Weapon.on_impact	52b62ec8fb	same	combat.gd:on_impact	2026-12-01	
+world/units/weapon.py	Weapon._buildings_hit	7cf79d170b	same	combat.gd:_buildings_hit	2026-12-01	
+world/units/weapon.py	Weapon.make_attack_ready	8939126dd9	same	combat.gd:fireable	2026-12-01	
+world/units/weapon.py	Weapon.fire	0a68eadad6	same	combat.gd:_launch	2026-12-01	
+world/units/weapon.py	Weapon._scatter	96f4c46926	same	combat.gd:_launch	2026-12-01	
+world/units/weapon.py	Weapon._play_shot	8fa1df3ac4	same	main.gd:_on_shot	2026-12-01	
+world/units/weapon.py	Weapon.check_target_in_range	5bfef6fe4e	same	combat.gd:_launch	2026-12-01	
+world/units/weapon.py	Weapon.get_ticks_until_ready	591a9cce93	same	combat.gd:save_ship	2026-12-01	
 world/units/weapon.py	Weapon.load_attacks	99e057adb7	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
 world/units/weapon.py	Weapon.save_attacks	5a3992d873	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
 world/units/weapon.py	Weapon.__str__	479996a45d	unneeded		2026-12-01	Python / FIFE structure

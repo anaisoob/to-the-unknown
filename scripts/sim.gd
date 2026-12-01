@@ -764,7 +764,7 @@ func _check_covered_by_farm(b: Dictionary) -> void:
 	if b.get("removed", false):
 		return
 	for f in buildings:
-		if data(f).fields_only and rects_distance2(f, b) <= int(data(f).radius) * int(data(f).radius):
+		if data(f).fields_only and is_same(settlement_of(f), settlement_of(b)) and rects_distance2(f, b) <= int(data(f).radius) * int(data(f).radius):
 			return
 	notify("FIELD_NEEDS_FARM", b.origin, {})
 

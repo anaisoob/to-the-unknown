@@ -229,7 +229,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 42 | 0 | 0 | 12 | 8 |
+| 35 | 0 | 0 | 19 | 8 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
@@ -247,7 +247,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 129 | 12 | 0 | 25 | 43 |
+| 93 | 14 | 0 | 59 | 43 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
@@ -271,6 +271,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 ### Different on purpose
 
 - `component/ambientsoundcomponent.py` AmbientSoundComponent.load: saved as JSON, not in the SQLite tables
+- `component/ambientsoundcomponent.py` AmbientSoundComponent.stop_sound: the file was read as a whole, not yet confirmed function by function; draft: a carrier's sound (the axe) ends by itself
 - `component/collectingcomponent.py` CollectingComponent.save: saved as JSON, not in the SQLite tables
 - `component/collectingcomponent.py` CollectingComponent.load: saved as JSON, not in the SQLite tables
 - `component/healthcomponent.py` HealthComponent.save: saved as JSON, not in the SQLite tables
@@ -278,6 +279,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `component/inventoryoverlaycomponent.py` InventoryOverlayComponent.load: saved as JSON, not in the SQLite tables
 - `component/namedcomponent.py` NamedComponent.save: saved as JSON, not in the SQLite tables
 - `component/namedcomponent.py` NamedComponent.load: saved as JSON, not in the SQLite tables
+- `component/namedcomponent.py` PirateShipNameComponent._possible_names: the file was read as a whole, not yet confirmed function by function; draft: a name may come again
 - `component/storagecomponent.py` StorageComponent.save: saved as JSON, not in the SQLite tables
 - `component/storagecomponent.py` StorageComponent.load: saved as JSON, not in the SQLite tables
 - `component/tradepostcomponent.py` TradePostComponent.save: saved as JSON, not in the SQLite tables
@@ -325,13 +327,13 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 375 | 5 | 2 | 73 | 663 |
+| 318 | 12 | 0 | 125 | 663 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
 | gui/gui.py | 37 | 0 |  |
 | gui/i18n.py | 4 | 0 |  |
-| gui/ingamegui.py | 43 | 43 | 2 |
+| gui/ingamegui.py | 43 | 43 |  |
 | gui/keylisteners/ingamekeylistener.py | 5 | 5 |  |
 | gui/keylisteners/keyconfig.py | 13 | 13 |  |
 | gui/keylisteners/mainlistener.py | 11 | 11 |  |
@@ -405,18 +407,20 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | gui/widgets/unitoverview.py | 14 | 0 |  |
 | gui/windows.py | 37 | 0 |  |
 
-### Missing
-
-- `gui/ingamegui.py` IngameGui._display_speed: the speed buttons do not go inactive at the ends
-- `gui/ingamegui.py` IngameGui._update_zoom: the zoom buttons do not go inactive at the ends
-
 ### Different on purpose
 
+- `gui/mousetools/buildingtool.py` BuildRelatedBuildingToolLogic.continue_build: the file was read as a whole, not yet confirmed function by function; draft: the tab comes back when the tool ends, not between two buildings
 - `gui/mousetools/navigationtool.py` get_hover_matches: the tile under the mouse is picked, not the pixel of a picture (ships: near the picture)
 - `gui/mousetools/navigationtool.py` NavigationTool.get_hover_instances: the tile under the mouse is picked, not the pixel of a picture (ships: near the picture)
+- `gui/mousetools/tearingtool.py` TearingTool._mark: the file was read as a whole, not yet confirmed function by function; draft: trails are not tinted
+- `gui/tabs/buildtabs.py` BuildTab.set_content: the file was read as a whole, not yet confirmed function by function; draft: the costs are words in the tooltip, not icons
+- `gui/tabs/overviewtab.py` OverviewTab.init_widget: the file was read as a whole, not yet confirmed function by function; draft: the emblem only over others' things
+- `gui/tabs/shiptabs.py` ShipOverviewTab.hide: the file was read as a whole, not yet confirmed function by function; draft: the route window stays until it is closed
+- `gui/tabs/shiptabs.py` FightingShipOverviewTab._refresh_combat: the file was read as a whole, not yet confirmed function by function; draft: the cannons in the hold have the good's name as tooltip
 - `gui/widgets/messagewidget.py` MessageWidget.add: every message with a place is checked for duplicates
 - `gui/widgets/messagewidget.py` MessageWidget.save: messages shown are not saved, the logbook keeps them
 - `gui/widgets/messagewidget.py` MessageWidget.load: messages shown are not saved, the logbook keeps them
+- `gui/widgets/minimap.py` Minimap.(constants): the view's frame is white, not black
 
 ## i18n: 0 of 19 reviewed (0 %)
 
@@ -563,7 +567,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 769 | 107 | 7 | 87 | 121 |
+| 635 | 132 | 5 | 198 | 121 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
@@ -608,7 +612,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | world/managers/statusiconmanager.py | 8 | 8 |  |
 | world/player.py | 17 | 17 |  |
 | world/playerstats.py | 10 | 10 |  |
-| world/production/producer.py | 59 | 59 | 1 |
+| world/production/producer.py | 59 | 59 |  |
 | world/production/producers.py | 5 | 0 |  |
 | world/production/production.py | 44 | 44 |  |
 | world/production/productionline.py | 8 | 8 |  |
@@ -617,7 +621,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | world/providerhandler.py | 3 | 3 |  |
 | world/resourcehandler.py | 22 | 22 |  |
 | world/seagulls.py | 17 | 0 |  |
-| world/settlement.py | 24 | 24 | 1 |
+| world/settlement.py | 24 | 24 |  |
 | world/status.py | 12 | 12 |  |
 | world/storage.py | 41 | 41 |  |
 | world/traderoute.py | 23 | 23 |  |
@@ -639,8 +643,6 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 ### Missing
 
-- `world/production/producer.py` Producer._add_new_production_lines: saved lines are matched by their number, new ones of the game data are not looked for
-- `world/settlement.py` Settlement.settlement_building_production_finished: produced goods are not counted per settlement (who uses it: to look)
 - `world/units/movingobject.py` MovingObject.add_blocked_callback: ships wait for and sail around each other (see ship.py)
 - `world/units/ship.py` Ship._claim: ships do not see each other: they sail through one another (ship_map, ShipPather)
 - `world/units/ship.py` Ship._release: ships do not see each other: they sail through one another (ship_map, ShipPather)
@@ -655,6 +657,8 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `world/__init__.py` World.load_raw_map: saved as JSON, not in the SQLite tables
 - `world/__init__.py` World._load_players: saved as JSON, not in the SQLite tables
 - `world/__init__.py` World.save: saved as JSON, not in the SQLite tables
+- `world/building/buildable.py` BuildableSingleEverywhere.check_build: fish only where no other fish is
+- `world/building/building.py` BasicBuilding.health_bar_shown: a building the player attacks shows its bar for 10 s after each hit
 - `world/building/building.py` BasicBuilding.get_payout: all of them once a month, not each building on its own day
 - `world/building/building.py` BasicBuilding.save: saved as JSON, not in the SQLite tables
 - `world/building/building.py` BasicBuilding.load: saved as JSON, not in the SQLite tables
@@ -663,6 +667,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `world/building/nature.py` Tree.load: saved as JSON, not in the SQLite tables
 - `world/building/nature.py` Fish.load: saved as JSON, not in the SQLite tables
 - `world/building/nature.py` Fish.save: saved as JSON, not in the SQLite tables
+- `world/building/nature.py` Fish.remove_incoming_collector: not when a boat gives up on its way
 - `world/building/path.py` Path.load: saved as JSON, not in the SQLite tables
 - `world/building/path.py` Road.load: saved as JSON, not in the SQLite tables
 - `world/building/production.py` Mine.save: saved as JSON, not in the SQLite tables
@@ -672,6 +677,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `world/building/settler.py` Settler.save: saved as JSON, not in the SQLite tables
 - `world/building/settler.py` Settler.load: saved as JSON, not in the SQLite tables
 - `world/building/settler.py` Settler._load_upgrade_data: saved as JSON, not in the SQLite tables
+- `world/building/settler.py` Settler._update_upgrade_production: asked each time, not only once a month
 - `world/building/storages.py` StorageBuilding.load: saved as JSON, not in the SQLite tables
 - `world/building/storages.py` Warehouse.load: saved as JSON, not in the SQLite tables
 - `world/building/storages.py` MainSquare._load_provided_resources: saved as JSON, not in the SQLite tables
@@ -687,25 +693,36 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `world/disaster/buildinginfluencingdisaster.py` BuildingInfluencingDisaster.load: saved as JSON, not in the SQLite tables
 - `world/disaster/disastermanager.py` DisasterManager.save: saved as JSON, not in the SQLite tables
 - `world/disaster/disastermanager.py` DisasterManager.load: saved as JSON, not in the SQLite tables
+- `world/island.py` Island.__init: an island is found by joined tiles, not by a number in the map
 - `world/island.py` Island.save: saved as JSON, not in the SQLite tables
 - `world/player.py` Player.save: saved as JSON, not in the SQLite tables
 - `world/player.py` Player.load: saved as JSON, not in the SQLite tables
 - `world/player.py` Player._load: saved as JSON, not in the SQLite tables
+- `world/production/producer.py` Producer.__init: the productivity is worked out when an icon is drawn, not every 3 s
+- `world/production/producer.py` Producer.update_capacity_utilization: asked when drawn, not every 3 s
 - `world/production/producer.py` Producer.load: saved as JSON, not in the SQLite tables
+- `world/production/producer.py` Producer._add_new_production_lines: saves from before a change of the game data are not cared for (user)
 - `world/production/producer.py` Producer.save: saved as JSON, not in the SQLite tables
 - `world/production/producer.py` Producer._get_current_state: a paused line does not hide that another works; before 2026-12-01 only the first line was shown
 - `world/production/producer.py` Producer._update_decommissioned_icon: fixed 2026-12-01 (it was missing); not on a boat builder that merely has no order
 - `world/production/producer.py` Producer._on_production_change: a paused line does not hide that another works; before 2026-12-01 only the first line was shown
+- `world/production/producer.py` QueueProducer.save: saved as JSON
+- `world/production/producer.py` QueueProducer.load: saved as JSON
 - `world/production/production.py` Production.save: saved as JSON, not in the SQLite tables
 - `world/production/production.py` Production.load: saved as JSON, not in the SQLite tables
+- `world/production/production.py` Production._add_listeners: no listeners: every change of the inventory calls _check_production
+- `world/production/production.py` Production._remove_listeners: no listeners
 - `world/production/production.py` ChangingProduction.save: saved as JSON, not in the SQLite tables
 - `world/production/production.py` ChangingProduction.load: saved as JSON, not in the SQLite tables
 - `world/production/productionline.py` ProductionLine.save: saved as JSON, not in the SQLite tables
 - `world/production/productionline.py` ProductionLine.load: saved as JSON, not in the SQLite tables
+- `world/production/unitproduction.py` UnitProduction._produce: the file was read as a whole, not yet confirmed function by function; draft: waiting for goods it looks again every 2 s (there: listeners)
+- `world/production/utilization.py` Utilization.capacity_utilization_below: worked out when drawn, without the cache
 - `world/resourcehandler.py` ResourceHandler.save: saved as JSON, not in the SQLite tables
 - `world/resourcehandler.py` ResourceHandler.load: saved as JSON, not in the SQLite tables
 - `world/resourcehandler.py` ResourceHandler._load_provided_resources: saved as JSON, not in the SQLite tables
 - `world/resourcehandler.py` StorageResourceHandler._load_provided_resources: saved as JSON, not in the SQLite tables
+- `world/settlement.py` Settlement.inhabitants: the people of the houses; the fork adds one for every workplace (inhabitants: 1 in their yaml)
 - `world/settlement.py` Settlement.save: saved as JSON, not in the SQLite tables
 - `world/settlement.py` Settlement.load: saved as JSON, not in the SQLite tables
 - `world/storage.py` GenericStorage.save: saved as JSON, not in the SQLite tables
@@ -714,6 +731,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `world/storage.py` SizedSpecializedStorage.load: saved as JSON, not in the SQLite tables
 - `world/storage.py` GlobalLimitStorage.save: saved as JSON, not in the SQLite tables
 - `world/storage.py` GlobalLimitStorage.load: saved as JSON, not in the SQLite tables
+- `world/traderoute.py` TradeRoute.move_waypoint: the last one is not moved further down (there the route stops at that)
 - `world/traderoute.py` TradeRoute.load: saved as JSON, not in the SQLite tables
 - `world/traderoute.py` TradeRoute.save: saved as JSON, not in the SQLite tables
 - `world/units/animal.py` CollectorAnimal.load: saved as JSON, not in the SQLite tables
@@ -727,6 +745,8 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `world/units/collectors/buildingcollector.py` BuildingCollector.load: saved as JSON, not in the SQLite tables
 - `world/units/collectors/buildingcollector.py` BuildingCollector.apply_state: saved as JSON, not in the SQLite tables
 - `world/units/collectors/buildingcollector.py` BuildingCollector.get_colleague_collectors: all collectors of the settlement storage, so that no good is fetched in vain
+- `world/units/collectors/buildingcollector.py` BuildingCollector.handle_no_possible_job: kept for the storages' collectors only, the others' is shown nowhere
+- `world/units/collectors/buildingcollector.py` BuildingCollector.begin_current_job: kept for the storages' collectors only
 - `world/units/collectors/buildingcollector.py` BuildingCollector.handle_path_home_blocked: the way back is the way there
 - `world/units/collectors/buildingcollector.py` BuildingCollector.move_home: the way back is the way there
 - `world/units/collectors/collector.py` Collector.save: saved as JSON, not in the SQLite tables
@@ -747,10 +767,17 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `world/units/ship.py` Ship.load: saved as JSON, not in the SQLite tables
 - `world/units/ship.py` Ship._load_flight: saved as JSON, not in the SQLite tables
 - `world/units/ship.py` Ship._loading_resume: saved as JSON, not in the SQLite tables
+- `world/units/ship.py` Ship.add_move_callback: a mission hears by the signal flight_over
+- `world/units/ship.py` Ship.add_blocked_callback: a mission hears by the signal flight_over
+- `world/units/ship.py` Ship.under_fire: only an enemy's ball scares; a ship that stood still comes back
+- `world/units/ship.py` Ship._end_flight: a damaged ship without orders goes for repairs
+- `world/units/ship.py` Ship.move: only a player's order ends a flight; the AI's missions wait for flight_over
+- `world/units/ship.py` FisherShip.(constants): boats are no ships in the port: see the missing ship map
 - `world/units/unit.py` Unit.save: saved as JSON, not in the SQLite tables
 - `world/units/unit.py` Unit.load: saved as JSON, not in the SQLite tables
 - `world/units/weapon.py` Weapon.load_attacks: saved as JSON, not in the SQLite tables
 - `world/units/weapon.py` Weapon.save_attacks: saved as JSON, not in the SQLite tables
+- `world/units/weaponholder.py` WeaponHolder._stance_tick: a tower fires at the nearest enemy, the fork keeps the first one found
 - `world/units/weaponholder.py` WeaponHolder.save: saved as JSON, not in the SQLite tables
 - `world/units/weaponholder.py` WeaponHolder.load_target: saved as JSON, not in the SQLite tables
 - `world/units/weaponholder.py` WeaponHolder.load: saved as JSON, not in the SQLite tables

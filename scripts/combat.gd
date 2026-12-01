@@ -933,7 +933,7 @@ func _stance_tick(ship: Dictionary) -> void:
 				if not is_attacking(ship):
 					ship.stance_state = "idle"
 			"user_move":
-				if ship.seg == null:
+				if ship.seg == null and ship.action != "move":
 					ship.stance_state = "idle"
 			"move_back", "flee":
 				sim.stop_ship(ship)
