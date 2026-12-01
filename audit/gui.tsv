@@ -278,7 +278,7 @@ gui/modules/select_savegame.py	SelectSavegameDialog._delete_savegame	38355fb7b7	
 gui/modules/settings.py	Setting.__init__	1d719de42a	unneeded		2026-12-01	a table of the fork
 gui/modules/settings.py	SettingsDialog.(constants)	d2b21446d6	same	settings.gd:open	2026-12-01	
 gui/modules/settings.py	SettingsDialog.__init__	c908c1c248	same	settings.gd:open	2026-12-01	
-gui/modules/settings.py	SettingsDialog._init_settings	79f2131d8d	missing		2026-12-01	frame limit, mouse sensitivity, language, log, network port
+gui/modules/settings.py	SettingsDialog._init_settings	79f2131d8d	missing		2026-12-01	mouse sensitivity (the system has it), language, log, network port
 gui/modules/settings.py	SettingsDialog.open	07bee601af	same	settings.gd:open	2026-12-01	
 gui/modules/settings.py	SettingsDialog._cancel	e7daf969ca	same	settings.gd:open	2026-12-01	
 gui/modules/settings.py	SettingsDialog.on_escape	e86e0fc494	same	dialogs.gd:_keys	2026-12-01	
@@ -296,7 +296,7 @@ gui/modules/settings.py	SettingsDialog._apply_PlaySounds	d0b6d12432	same	setting
 gui/modules/settings.py	SettingsDialog._apply_MuteUISounds	996bdbf3ec	unneeded		2026-12-01	empty
 gui/modules/settings.py	SettingsDialog._apply_VolumeMusic	6ab3e3c6de	same	settings.gd:open	2026-12-01	
 gui/modules/settings.py	SettingsDialog._apply_VolumeEffects	717319b2df	same	settings.gd:open	2026-12-01	
-gui/modules/settings.py	SettingsDialog._apply_FrameLimit	1be2af3891	missing		2026-12-01	frame limit
+gui/modules/settings.py	SettingsDialog._apply_FrameLimit	1be2af3891	different	settings.gd:apply_frame_limit	2026-12-01	at once; none by default (the screen's rate, VSync), there 60
 gui/modules/settings.py	SettingsDialog._apply_NetworkPort	743ee4f022	missing		2026-12-01	with multiplayer
 gui/modules/settings.py	SettingsDialog._apply_Language	c0c265eb9a	missing		2026-12-01	translations later
 gui/modules/settings.py	SettingsDialog._on_Language_changed	0882f86ec2	missing		2026-12-01	translations later

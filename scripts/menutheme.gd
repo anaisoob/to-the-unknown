@@ -25,7 +25,7 @@ static var _preview := ""            # a theme shown without saving it (the sett
 static var _themes := {}             # "light" / "dark" -> Theme
 static var _roots: Array = []        # [WeakRef to a Control, card name] following the theme
 static var _buttons: Array = []      # [WeakRef to a TextureButton, action]
-static var _listeners: Array = []    # callables after a switch (dialogs drawing by hand)
+static var _listeners: Array = []    # [WeakRef to a Node, Callable] after a switch (dialogs drawing by hand)
 
 
 static func current() -> String:
@@ -70,15 +70,14 @@ static func refresh() -> void:
 			_set_action(b, e[1])
 			keep.append(e)
 	_buttons = keep
-	for l in _listeners.duplicate():
-		if l.is_valid():
-			l.call()
-		else:
-			_listeners.erase(l)
+	_listeners = _listeners.filter(func(e): return e[0].get_ref() != null)
+	for e in _listeners.duplicate():
+		e[1].call()
 
 
-static func on_change(c: Callable) -> void:
-	_listeners.append(c)
+## c is called after a switch, as long as the node is there.
+static func on_change(node: Node, c: Callable) -> void:
+	_listeners.append([weakref(node), c])
 
 
 static func colour(kind := "text") -> Color:

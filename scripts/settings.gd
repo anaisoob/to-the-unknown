@@ -31,9 +31,8 @@ static func open(parent: Node, first_page := 0) -> void:
 	line.custom_minimum_size = Vector2(1, 0)
 	line.color = Color(MenuTheme.colour("headline"), 0.5)
 	main_row.add_child(line)
-	MenuTheme.on_change(func():
-		if is_instance_valid(line):
-			line.color = Color(MenuTheme.colour("headline"), 0.5))
+	MenuTheme.on_change(line, func():
+		line.color = Color(MenuTheme.colour("headline"), 0.5))
 	var pages := Control.new()
 	pages.custom_minimum_size = Vector2(PAGE_WIDTH, 440)
 	main_row.add_child(pages)
@@ -75,7 +74,7 @@ static func open(parent: Node, first_page := 0) -> void:
 	var old_size := resolution()
 	for s in sizes:
 		resolutions.add_item("%dx%d" % [s.x, s.y])
-	resolutions.custom_minimum_size = Vector2(COLUMN, 150)
+	resolutions.custom_minimum_size = Vector2(COLUMN, 110)
 	resolutions.focus_mode = Control.FOCUS_NONE
 	resolutions.select(maxi(0, sizes.find(old_size)))
 	resolutions.ensure_current_is_visible()
@@ -90,6 +89,20 @@ static func open(parent: Node, first_page := 0) -> void:
 			"Frames per second and frame times at the top of the screen")
 	fps.toggled.connect(func(on): _options["ShowFPS"] = on)
 	resolutions.item_selected.connect(func(i): set_window_size(sizes[i]))
+	# fps_rate, shown at once; without a limit the screen's own rate is the limit (VSync)
+	var limit_row := HBoxContainer.new()
+	var limit_label := Dialogs.label("Frame limit:")
+	limit_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	limit_row.add_child(limit_label)
+	graphics.add_child(limit_row)
+	var limits := OptionButton.new()
+	limits.focus_mode = Control.FOCUS_NONE
+	limits.tooltip_text = "Fewer frames per second keep the computer cooler and quieter and spare the battery"
+	for n in FRAME_LIMITS:
+		limits.add_item("Screen refresh rate" if n == 0 else "%d" % n)
+	limits.select(maxi(0, FRAME_LIMITS.find(int(option("FrameLimit")))))
+	limits.item_selected.connect(func(i): apply_frame_limit(FRAME_LIMITS[i]))
+	limit_row.add_child(limits)
 	Dialogs.headline("Appearance", graphics)
 	graphics.add_child(Dialogs.label("Menu theme:"))
 	var themes := ItemList.new()
@@ -305,6 +318,7 @@ static func open(parent: Node, first_page := 0) -> void:
 					c3.set_value("uh", "QuotesType", 0)
 					c3.save(Audio.SETTINGS)
 					_options = {}
+					apply_frame_limit()
 					Hotkeys.save(Hotkeys.defaults())
 					layer.queue_free()))
 	Dialogs.cancel_button(row, "Cancel", func():
@@ -314,6 +328,7 @@ static func open(parent: Node, first_page := 0) -> void:
 		Audio.preview_switches(old_play, old_mute)
 		MenuTheme.preview("")  # the theme that was saved
 		_options = {}  # the switches as saved (Show FPS was shown at once)
+		apply_frame_limit()
 		layer.queue_free())
 	Dialogs.ok_button(row, "OK", func():
 		MenuTheme.save("dark" if themes.is_selected(1) else "light")
@@ -337,6 +352,7 @@ static func open(parent: Node, first_page := 0) -> void:
 		c2.set_value("uh", "ScrollSpeed", speed.value)
 		c2.set_value("uh", "ShowResourceIcons", indicators.button_pressed)
 		c2.set_value("uh", "ShowFPS", fps.button_pressed)
+		c2.set_value("uh", "FrameLimit", FRAME_LIMITS[limits.selected])
 		c2.save(Audio.SETTINGS)
 		_options = {}
 		Hotkeys.save(keys)
@@ -375,9 +391,10 @@ static func _page_columns(pages: Control) -> Array:
 
 # --- the fork's switches (settings-template.xml) ------------------------------------------
 
+const FRAME_LIMITS := [0, 30, 45, 60, 90, 120, 144, 165, 240]  # 0: the screen's refresh rate
 const OPTION_DEFAULTS := {"EdgeScrolling": true, "CursorCenteredZoom": true, "MiddleMousePan": true,
 	"UninterruptedBuilding": false, "AutoUnload": true, "ScrollSpeed": 0.7, "ShowResourceIcons": true,
-	"ShowFPS": false, "Buildstyle": 0, "ResourceOverviewBarConfiguration": []}
+	"ShowFPS": false, "FrameLimit": 0, "Buildstyle": 0, "ResourceOverviewBarConfiguration": []}
 static var _options := {}
 
 
@@ -512,8 +529,14 @@ static func save_fullscreen(on: bool) -> void:
 	cfg.save(Audio.SETTINGS)
 
 
-## At the start (menu, or a game started with options): the saved window mode.
+## FrameLimit (not for the headless tests).
+static func apply_frame_limit(limit := int(option("FrameLimit"))) -> void:
+	Engine.max_fps = 0 if DisplayServer.get_name() == "headless" else limit
+
+
+## At the start (menu, or a game started with options): the saved window mode and frame limit.
 static func apply_display() -> void:
+	apply_frame_limit()
 	var cfg := ConfigFile.new()
 	cfg.load(Audio.SETTINGS)
 	set_window_size(resolution())

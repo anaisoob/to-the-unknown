@@ -59,9 +59,7 @@ func open() -> void:
 		st.content_margin_bottom = 20
 		panel.add_theme_stylebox_override("panel", st)
 	style.call()
-	MenuTheme.on_change(func():
-		if is_instance_valid(panel):
-			style.call())
+	MenuTheme.on_change(panel, style)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
 	panel.add_child(box)
@@ -125,9 +123,7 @@ func _row(icon: String, text: String, action: Callable) -> Button:
 		normal.set_content_margin_all(8)
 		b.add_theme_stylebox_override("normal", normal)
 	hover.call()
-	MenuTheme.on_change(func():
-		if is_instance_valid(b):
-			hover.call())
+	MenuTheme.on_change(b, hover)
 	b.mouse_entered.connect(func(): b.icon = colour)
 	b.mouse_exited.connect(func(): b.icon = bw)
 	b.pressed.connect(action)
