@@ -1500,6 +1500,19 @@ func _walkable(p: Vector2i) -> bool:
 	return roads.has(p) or not occupied.has(p) or _buildable_upon(occupied[p])
 
 
+const ROAD_STEP := 100000  # shortest first, then the fewest turns, then those the rotation prefers
+const ROAD_TURN := 300
+const COUNTERCLOCKWISE_TURNS := [[Vector2i(0, 0), Vector2i(0, 1)], [Vector2i(0, 1), Vector2i(1, 1)],
+	[Vector2i(1, 0), Vector2i(0, 0)], [Vector2i(1, 1), Vector2i(1, 0)]]
+
+
+## is_preferred_turn: which way a trail bends is turned with the rotation keys.
+func _preferred_turn(previous: Vector2i, current: Vector2i, next: Vector2i) -> bool:
+	var low := previous.min(current).min(next)
+	var counter := [previous - low, current - low] in COUNTERCLOCKWISE_TURNS
+	return counter != (build_rot in [45, 225])
+
+
 ## UH a_star_find_path for trails: shortest, then fewest turns.
 func road_path_between(a: Vector2i, b: Vector2i) -> Array:
 	if not _road_ok(a) or not _road_ok(b):
@@ -1512,7 +1525,7 @@ func road_path_between(a: Vector2i, b: Vector2i) -> Array:
 	for axis in 2:
 		var key := [a, axis]
 		best[key] = [0, null]
-		_heap_push(heap, [Vector2(a).distance_to(Vector2(b)) * 100, 0, key])
+		_heap_push(heap, [Vector2(a).distance_to(Vector2(b)) * ROAD_STEP, 0, key])
 	var last = null
 	while not heap.is_empty():
 		var item: Array = _heap_pop(heap)
@@ -1527,11 +1540,16 @@ func road_path_between(a: Vector2i, b: Vector2i) -> Array:
 			if not _road_ok(cell) or absi(cell.x - a.x) + absi(cell.y - a.y) > 200:
 				continue
 			var axis := 0 if m.x != 0 else 1
-			var cost: int = item[1] + 100 + (1 if axis != key[1] else 0)
+			var cost: int = item[1] + ROAD_STEP
+			if axis != key[1]:
+				var before = best[key][1]
+				if before == null:
+					continue  # no turn as the first step
+				cost += ROAD_TURN + (0 if _preferred_turn(before[0], key[0], cell) else 1)
 			var next := [cell, axis]
 			if not best.has(next) or best[next][0] > cost:
 				best[next] = [cost, key]
-				_heap_push(heap, [cost + Vector2(cell).distance_to(Vector2(b)) * 100, cost, next])
+				_heap_push(heap, [cost + Vector2(cell).distance_to(Vector2(b)) * ROAD_STEP, cost, next])
 	if last == null:
 		return []
 	var path := []
@@ -1616,7 +1634,7 @@ func _draw_preview() -> void:
 
 ## IngameGui.rotate: while placing, the building turns, otherwise the view.
 func _rotate(clockwise: bool) -> void:
-	if ghost:
+	if ghost or (build_type == "trail" and road_start != null):  # a trail: bends the other way
 		_rotate_building(270 if clockwise else 90)
 	else:
 		rotate_view(-1 if clockwise else 1)

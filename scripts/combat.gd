@@ -1278,7 +1278,7 @@ func save_state() -> Dictionary:
 				"damage": b.damage, "owner": b.owner}),
 		"pirates": pirates.map(func(sh): return {"id": sh.id, "cell": [sim.ship_cell(sh).x, sim.ship_cell(sh).y],
 				"name": sh.name, "target": [sh.target.x, sh.target.y] if sh.has("target") else null,
-				"combat": save_ship(sh)})}
+				"combat": save_ship(sh), "step": sim.save_step(sh)})}
 
 
 func load_state(d: Dictionary) -> void:
@@ -1294,5 +1294,6 @@ func load_state(d: Dictionary) -> void:
 	for p in d.pirates:
 		var ship := add_pirate(Vector2i(int(p.cell[0]), int(p.cell[1])), int(p.id), str(p.name))
 		load_ship(ship, p.combat)
+		sim.load_step(ship, p.get("step"))
 		if p.target != null:
 			sim.move_ship(ship, Vector2i(int(p.target[0]), int(p.target[1])))

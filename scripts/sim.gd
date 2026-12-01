@@ -2234,6 +2234,26 @@ func save_voyage(ship: Dictionary):
 
 
 ## The saved voyage goes on (as move_ship's arrival: idle, then arrived).
+## MovingObject.save: the step a ship is in, and which way it looks; a new course takes up
+## at the step's end (see move_ship).
+func save_step(ship: Dictionary) -> Dictionary:
+	var e := {"facing": ship.facing}
+	if ship.seg != null:
+		e.seg = [_v(ship.seg[0]), _v(ship.seg[1]), int(ship.seg[2]) - tick, ship.seg[3]]
+	return e
+
+
+func load_step(ship: Dictionary, e) -> void:
+	if e == null:
+		return
+	ship.facing = int(e.facing)
+	if not e.has("seg"):
+		return
+	ship.seg = [_p(e.seg[0]), _p(e.seg[1]), tick + int(e.seg[2]), int(e.seg[3])]
+	ship.cell = ship.seg[0]
+	stop_ship(ship)  # it ends there unless a course follows
+
+
 func load_voyage(ship: Dictionary, e: Dictionary, arrived: Callable) -> void:
 	ship.action = "move"
 	ship.target = _p(e.target)
@@ -2835,7 +2855,7 @@ func save_state() -> Dictionary:
 		"units": units.map(_save_unit),
 		"ships": ships.map(func(sh): return {"id": sh.id, "owner": sh.get("owner", LOCAL), "cell": _v(ship_cell(sh)),
 				"inv": sh.inv, "target": _v(sh.target) if sh.has("target") else null,
-				"unit": sh.unit, "name": sh.name, "combat": combat.save_ship(sh),
+				"unit": sh.unit, "name": sh.name, "combat": combat.save_ship(sh), "step": save_step(sh),
 				"route": routes.save_route(sh)}),
 		"combat": combat.save_state(),
 		"pirate": pirate.save_state(),
@@ -3204,6 +3224,7 @@ func finish_load(d: Dictionary, by_id: Dictionary) -> void:
 		for r in ss.inv:
 			ship.inv[r] = int(ss.inv[r])
 		combat.load_ship(ship, ss.get("combat", {}))
+		load_step(ship, ss.get("step"))
 		if ss.target != null:
 			move_ship(ship, _p(ss.target))
 		routes.load_route(ship, ss.get("route"))
