@@ -105,7 +105,7 @@ func _draw() -> void:
 		draw_line(m + Vector2(-6, -7), m + Vector2(0, -7), Color.BLACK)
 		draw_line(m + Vector2(-4, -3), m + Vector2(0, -4), Color.BLACK)
 		draw_line(m + Vector2(-6, -7), m + Vector2(-4, -3), Color.BLACK)
-		if main.selected != null and is_same(main.selected, ship):
+		if main.multi.has(ship):
 			draw_rect(Rect2(m, Vector2.ONE), WATER)
 			for o in [Vector2(-2, 0), Vector2(2, 0), Vector2(0, -2), Vector2(0, 2)]:
 				draw_rect(Rect2(m + o, Vector2.ONE), own)
@@ -120,6 +120,7 @@ func _draw() -> void:
 		draw_arc(_selected_at, r + 1.0, 0, TAU, 24, Color.BLACK, 1.0)
 		draw_arc(_selected_at, r, 0, TAU, 24, Color.WHITE, 2.0)
 		_selected_at = null
+	_draw_marks()
 	# update_cam: the corners of the screen
 	var view := main.get_viewport_rect().size
 	var corners := []
@@ -128,6 +129,55 @@ func _draw() -> void:
 		corners.append(world_to_minimap(main.to_tile(screen)))
 	corners.append(corners[0])
 	draw_polyline(PackedVector2Array(corners), Color.WHITE, 1.0)
+
+
+var _marks: Array = []   # highlight: [map point, start ms, colour, factor]
+var _paths: Array = []   # show_unit_path: [tiles, until ms, colour]
+
+
+## Minimap.highlight: a circle grows and shrinks around a place.
+func highlight(p: Vector2, color := Color.BLACK, factor := 1.0) -> void:
+	_marks.append([p, Time.get_ticks_msec(), color, factor])
+
+
+## Minimap.show_unit_path: the way a ship sails, for a moment.
+func show_path(ship: Dictionary) -> void:
+	var path := [main.sim.ship_cell(ship)]
+	if ship.get("walk_path") != null:
+		path = ship.walk_path.slice(int(ship.get("walk_i", 0)))
+	if path.is_empty():
+		return
+	var color: Color = main.owner_color(str(ship.get("owner", "player")))
+	_paths.append([path, Time.get_ticks_msec() + 1500, color])
+	highlight(Vector2(path[-1]), color, 0.4)
+
+
+func _draw_marks() -> void:
+	var now := Time.get_ticks_msec()
+	_paths = _paths.filter(func(e): return int(e[1]) > now)
+	for e in _paths:
+		var last := Vector2(-99, -99)
+		for c in e[0]:
+			var m := world_to_minimap(Vector2(c)).floor()
+			if absf(m.x - last.x) + absf(m.y - last.y) >= 2:
+				draw_rect(Rect2(m, Vector2.ONE), e[2])
+				last = m
+	var alive := []
+	for e in _marks:
+		var length: float = 20 * 1000.0 * PI / 16.0 * float(e[3]) * float(e[3])  # STEPS x INTERVAL
+		var t: float = (now - int(e[1])) / length
+		if t >= 1.0:
+			continue
+		alive.append(e)
+		var grow := 1.0 - absf(t * 2.0 - 1.0)
+		draw_arc(world_to_minimap(e[0]), (3.0 + 9.0 * grow) * float(e[3]), 0, TAU, 24, e[2], 1.0)
+	_marks = alive
+
+
+## Over a settlement: its name.
+func _get_tooltip(at: Vector2) -> String:
+	var st = main.sim.settlement_at(minimap_to_world(at)) if _on_map(at) else null
+	return str(st.name) if st != null else tooltip_text
 
 
 ## A converted UH icon; a small square when the converter has not packed it yet.
@@ -146,10 +196,9 @@ func _gui_input(event: InputEvent) -> void:
 			if event.pressed:
 				_look_at(event.position)
 		elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed and _on_map(event.position):
-			var ship = main.selected
-			if ship != null and ship.has("ticks") and ship.get("owner") == "player":
+			if not main.multi.ships().is_empty():
 				var cell: Vector2i = minimap_to_world(event.position)
-				if not main.sim.combat.user_move(ship, cell):
+				if not main.multi.sail(cell):
 					main.ui.add_message(main.move_failed_message(cell), cell)
 		accept_event()
 	elif event is InputEventMouseMotion and _dragging:

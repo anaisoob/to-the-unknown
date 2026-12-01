@@ -28,6 +28,7 @@ stays black or still for a few seconds), then the game goes on and you can play.
 |---|---|
 | `G -- --autotest=900` | A lumberjack, main square, four tents and a fisherman by the warehouse, 15 minutes later. |
 | `G -- --autotest=900` (by hand) | Build menu, tent: drag an area, as many as fit are built; the same with fields. Tear tool: drag an area. Tear a storage tent with something built on the land it added: a question first, then all of it goes. Pause a lumberjack (its tab): the "decommissioned" icon, it goes on where it stopped. |
+| `G -- --autotest=900 --shiptest` or any game | Drag a rectangle over ships, right click: all sail. Ctrl + 1 makes a group, 1 selects it. O, then a click on a building: build another. U, K, J, H, F10, F12, Del: see the hotkeys page. Click the gold; hover and click the goods in the top bar. Build menu: the small button on the right changes its order. |
 | `G -- --autotest=900 --pavilion --clay` | As above with a pavilion, clay pit and brickyard: huts become settlers' houses. |
 | `G -- --autotest=900 --pavilion --clay --tavern --textile` | Also a tavern chain and a weaver: two houses become citizens' stone houses (stone main square, cobblestone streets). |
 | `G -- --autotest=1200 --pavilion --clay --tavern --textile --at=36,40` | The citizens' church (the pavilion's look from the citizens on). |

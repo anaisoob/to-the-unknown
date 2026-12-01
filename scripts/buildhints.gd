@@ -93,7 +93,7 @@ func refresh() -> void:
 	for k in _range_kinds(kind):
 		var r: int = int(main.world.buildings[k].radius)
 		for b in main.sim.buildings:
-			if b.kind == k:
+			if b.kind == k and main.sim.building_owner(b) == main.sim.LOCAL:
 				related_range.merge(range_cells(b.origin, main.sim.size_of(b), r, true))
 	for c in related_range:
 		var o = main.occupied.get(c)
@@ -179,7 +179,7 @@ func update(origin: Vector2i, rot: int, ok: bool) -> void:
 				_mark(o.sprite, -1.0, RELATED_TINT)
 	# _highlight_inversely_related_buildings: those whose range reaches the preview
 	for b in main.sim.buildings:
-		if not b.has("sprite") or not kind in main.world.buildings[b.kind].get("related", []):
+		if not b.has("sprite") or main.sim.building_owner(b) != main.sim.LOCAL or not kind in main.world.buildings[b.kind].get("related", []):
 			continue
 		var br: int = int(main.world.buildings[b.kind].radius)
 		if main.sim.rect_distance2(b.origin, main.sim.size_of(b), origin) <= br * br:

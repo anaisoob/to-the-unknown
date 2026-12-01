@@ -55,8 +55,10 @@ func ship_start(seed: int) -> Vector2i:
 
 ## A ring on the water under the selected ship.
 func draw_ring() -> void:
-	if main.selected != null and main.selected.has("ticks") and ship_sprites.has(main.selected.id):
-		var c: Vector2 = ship_sprites[main.selected.id][1].position
+	for ship in main.multi.all():
+		if not ship.has("ticks") or not ship_sprites.has(ship.id):
+			continue
+		var c: Vector2 = ship_sprites[ship.id][1].position
 		var ring := PackedVector2Array()
 		for i in 33:
 			var a := TAU * i / 32.0
@@ -113,8 +115,7 @@ func on_sunk(ship: Dictionary) -> void:
 	if ship_sprites.has(ship.id):
 		ship_sprites[ship.id][1].queue_free()
 		ship_sprites.erase(ship.id)
-	if main.selected != null and is_same(main.selected, ship):
-		main.ui.select(null)
+	main.multi.removed(ship)
 	main.bar_layer.queue_redraw()
 
 
@@ -127,6 +128,12 @@ func on_damaged(ship: Dictionary) -> void:
 	ship.bar_until = Time.get_ticks_msec() + HEALTH_DISPLAY_MS
 
 
+## BasicBuilding._attacked_by
+func attacked_by_player(b: Dictionary) -> bool:
+	return main.sim.ships.any(func(s): return s.get("owner") == "player" and s.get("attack_building", false) \
+			and int(s.get("attack_target", -1)) == int(b.id))
+
+
 func draw_health() -> void:
 	var now := Time.get_ticks_msec()
 	# buildings (BasicBuilding.health_bar_shown): selected and damaged, or hit lately
@@ -134,7 +141,7 @@ func draw_health() -> void:
 		if not b.has("health") or not b.has("sprite"):
 			continue
 		var max_health: float = main.sim.max_health(b)
-		var selected: bool = main.selected != null and is_same(main.selected, b)
+		var selected: bool = main.multi.has(b)
 		if not ((selected and float(b.health) < max_health) or int(b.get("bar_until", 0)) > now):
 			continue
 		var share := clampf(float(b.health) / max_health, 0.0, 1.0)
@@ -147,7 +154,7 @@ func draw_health() -> void:
 		var ship: Dictionary = entry[0]
 		if not ship.has("health"):
 			continue
-		var shown: bool = (main.selected != null and is_same(main.selected, ship)) or int(ship.get("bar_until", 0)) > now
+		var shown: bool = main.health_for_all or main.multi.has(ship) or int(ship.get("bar_until", 0)) > now
 		if not shown:
 			continue
 		var unit: Dictionary = main.sim.ship_data(ship)

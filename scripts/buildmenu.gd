@@ -17,6 +17,7 @@ var tab_buttons: Array = []
 var shown_key := ""              # rebuild only when the tabs change
 var slots := {}                  # kind -> [button, background, affordable]
 var kinds := {}                  # kind -> tab index (build_menu_per_tier: its tier)
+const Settings := preload("res://scripts/settings.gd")
 
 
 func _init(view: Main) -> void:
@@ -66,7 +67,18 @@ func available(kind: String) -> bool:
 	return main.current_settlement() != null and kinds.has(kind) and int(kinds[kind]) <= main.sim.settler_level
 
 
+## Buildstyle: 0 a tab per tier, 1 a tab per class of buildings.
+func per_class() -> bool:
+	return int(Settings.option("Buildstyle")) == 1 and main.world.has("build_menu_classes")
+
+
+func _menu() -> Array:
+	return main.world.build_menu_classes if per_class() else main.world.build_menu
+
+
 func _tab_count() -> int:
+	if per_class():
+		return main.world.build_menu_classes.size()
 	# create_tabs with tab_per_tier: tabs up to the player's tier
 	return mini(main.sim.settler_level + 1, main.world.build_menu.size())
 
@@ -75,7 +87,7 @@ func refresh(force := false) -> void:
 	if not is_open():
 		return
 	var settled: bool = main.current_settlement() != null  # BuildTab: LastActivePlayerSettlementManager
-	var key := "%s %d %d" % [settled, _tab_count(), current]
+	var key := "%s %d %d %d" % [settled, _tab_count(), current, main.sim.settler_level]
 	if force or key != shown_key:
 		shown_key = key
 		_rebuild(settled)
@@ -104,13 +116,19 @@ func _rebuild(settled: bool) -> void:
 	current = mini(current, _tab_count() - 1)
 	var tabs := []
 	for i in _tab_count():  # TabWidget buttons: the tier icons, the current one active
-		tabs.append([main.world.build_menu[i].icon, main.world.tier_names[i], i == current])
+		if per_class():
+			tabs.append([_menu()[i].icon, _menu()[i].help, i == current])
+		else:
+			tabs.append([main.world.build_menu[i].icon, main.world.tier_names[i], i == current])
 	main.ui.hud.show_panel(content, tabs, _show_tab)
 	tab_buttons.clear()
 	tab_buttons.resize(tabs.size())
-	_headline(main.world.tier_names[current])  # tab_per_tier: the tier's name
-	for row in main.world.build_menu[current].rows:
-		if row.kinds.is_empty():
+	_headline(_menu()[current].headline if per_class() else main.world.tier_names[current])
+	_switch_button()
+	for row in _menu()[current].rows:
+		# single_per_tier: only what the player's tier may build
+		var shown: Array = range(row.kinds.size()).filter(func(i): return available(row.kinds[i]) or not per_class())
+		if shown.is_empty():
 			continue
 		var label := Label.new()  # label_01 ... (font default)
 		label.text = row.label
@@ -118,8 +136,22 @@ func _rebuild(settled: bool) -> void:
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation", 0)
 		content.add_child(line)
-		for i in row.kinds.size():
+		for i in shown:
 			line.add_child(_slot(row.kinds[i], int(row.ids[i])))
+
+
+## switch_build_menu_config_button: the other order of the menu.
+func _switch_button() -> void:
+	var b := TextureButton.new()
+	b.texture_normal = tex("icons/tabwidget/buildmenu/%s.png" % ("tier" if per_class() else "class"))
+	b.tooltip_text = "Switch the order of the build menu"
+	b.focus_mode = Control.FOCUS_NONE
+	b.size_flags_horizontal = Control.SIZE_SHRINK_END
+	b.pressed.connect(func():
+		Settings.set_option("Buildstyle", 0 if per_class() else 1)
+		current = 0
+		refresh(true))
+	content.add_child(b)
 
 
 func _headline(text: String) -> void:

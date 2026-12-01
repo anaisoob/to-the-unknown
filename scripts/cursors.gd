@@ -9,6 +9,7 @@ const FILES := {
 	"tearing": "cursor_tear.png",
 	"attacking": "cursor_attack.png",
 	"text": "cursor_text.png",
+	"pipette": "cursor_pipette.png",
 }
 
 static var _textures := {}

@@ -1038,7 +1038,8 @@ func _update_state(b: Dictionary) -> void:
 			if not those.is_empty():
 				shown = those[0]
 				break
-	if shown.state != "producing" or b.state != "producing" or b.lines.size() == 1:
+	# the work images go on from one good to the next (act without force_restart)
+	if shown.state != "producing" or b.state != "producing" or b.kind == "tree":
 		b.started = shown.started
 	b.state = shown.state
 
@@ -2625,10 +2626,10 @@ func ship_settlement(ship: Dictionary):
 
 
 ## Ship -> settlement storage (n < 0: the other way), as much as fits.
-func transfer(ship: Dictionary, r: String, n: int) -> void:
+## False: nothing could be moved.
+func transfer(ship: Dictionary, r: String, n: int) -> bool:
 	var st = ship_settlement(ship)
-	if st != null:
-		transfer_with(ship, st, r, n)
+	return st != null and transfer_with(ship, st, r, n) > 0
 
 
 ## PositiveTotalNumSlotsStorage.get_free_space_for: a ship's limit is for all its goods

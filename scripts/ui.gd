@@ -59,6 +59,7 @@ func add_toolbar() -> void:
 	main.add_child(layer)
 	ui_layer = layer
 	layer.add_child(preload("res://scripts/shippointer.gd").new(main))  # first: under the panels
+	main.multi.add_layer(layer)
 	hud = preload("res://scripts/hud.gd").new(main)
 	buildmenu = preload("res://scripts/buildmenu.gd").new(main)
 	buildmenu.build()
@@ -79,6 +80,7 @@ func add_toolbar() -> void:
 	main.tree_exiting.connect(func():
 		tabs.refreshers.clear()  # their lambdas hold the tabs object (a reference cycle)
 		tabs.cogs.clear()
+		main.place_panel.free_content()
 		for c in [info_panel, buildmenu.content]:
 			if is_instance_valid(c) and c.get_parent() == null:
 				c.free())
@@ -393,6 +395,7 @@ func diplomacy_refresh() -> void:
 
 
 func select(o) -> void:
+	main.multi.items = []
 	main.selected = o
 	main.ring_layer.queue_redraw()
 	main.show_range(o)
@@ -402,6 +405,22 @@ func select(o) -> void:
 		_show_tab(0)
 	else:
 		_drop_tab()
+
+
+## Several things (selection.gd): the first one leads, the tab shows them all.
+func select_many(first: Dictionary) -> void:
+	main.selected = first
+	main.ring_layer.queue_redraw()
+	main.show_range(first)
+	buildmenu.close()
+	tab_names = ["SelectMultiTab"]
+	_show_tab(0)
+
+
+## The selection's tab again after something else used the panel.
+func reshow_tab() -> void:
+	if not tab_names.is_empty():
+		_show_tab(mini(tab_index, tab_names.size() - 1))
 
 
 ## IngameGui.show_build_related_menu: jump to the related tab; with a single choice start
@@ -688,7 +707,7 @@ const MAX_MESSAGES := 5
 
 ## A message with its icon; clicking it shows the place it is about. Messages about a
 ## place are not repeated within 10 s and 8 tiles (check_duplicate).
-func add_message(id: String, point = null, values := {}) -> void:
+func add_message(id: String, point = null, values := {}, speech := true) -> void:
 	if not main.world.messages.has(id) or message_box == null:
 		return
 	var now := Time.get_ticks_msec()
@@ -698,7 +717,7 @@ func add_message(id: String, point = null, values := {}) -> void:
 			return
 	if point != null:
 		last_message[id] = [now, point]
-	Audio.message(id)  # MessageWidget: its speech, else the ship's bell
+	Audio.message(id if speech else "")  # MessageWidget: its speech, else the ship's bell
 	if id in ["SHIP_ATTACKED", "BUILDING_SHELLED"]:
 		Audio.play_at("alarm_bell.ogg")  # CombatEffects.alarm: heard wherever the player looks
 	var m: Dictionary = main.world.messages[id]
@@ -724,25 +743,53 @@ func _show_message(text: String, id: String, icon_frame, visible: float, point, 
 	icon.texture_normal = main._tex(icon_frame)
 	icon.focus_mode = Control.FOCUS_NONE
 	if point != null:
-		icon.tooltip_text = "Show"
-		icon.pressed.connect(func(): main.camera.position = main.to_screen(Vector2(point)))
+		icon.pressed.connect(func():
+			main.camera.position = main.to_screen(Vector2(point))
+			minimap.highlight(Vector2(point)))
+		minimap.highlight(Vector2(point))
 	row.add_child(icon)
 	var box := PanelContainer.new()  # textbox.py, font tooltip
 	box.add_theme_stylebox_override("panel", hud.textbox_style())
 	box.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var label: Label = hud.label(text, "LinLibertine", 17, hud.TOOLTIP_BROWN)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if text.length() > 45:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.custom_minimum_size = Vector2(300, 0)
 	box.add_child(label)
 	row.add_child(box)
+	# the text shows for a while, later while the mouse is over the icon (show_text)
+	icon.mouse_entered.connect(func(): box.visible = true)
+	icon.mouse_exited.connect(func(): box.visible = Time.get_ticks_msec() < int(row.get_meta("text_until")))
+	row.set_meta("text_until", now + SHOW_TEXT_MS)
+	row.set_meta("box", box)
+	row.set_meta("icon", icon)
+	for e in messages_shown:  # only the newest one's text
+		e[0].set_meta("text_until", 0)
+		e[0].get_meta("box").visible = false
 	message_box.add_child(row)
-	messages_shown.append([row, now + int(visible * 1000)])
+	message_box.move_child(row, 0)  # the newest first
+	messages_shown.push_front([row, now + int(visible * 1000)])
 	while messages_shown.size() > MAX_MESSAGES:
-		messages_shown.pop_front()[0].queue_free()
+		messages_shown.pop_back()[0].queue_free()
+
+
+const SHOW_TEXT_MS := 7000  # SHOW_NEW_MESSAGE_TEXT
 
 
 func expire_messages() -> void:
 	var now := Time.get_ticks_msec()
-	while not messages_shown.is_empty() and int(messages_shown[0][1]) < now:
-		messages_shown.pop_front()[0].queue_free()
+	var alive := []
+	for e in messages_shown:
+		if int(e[1]) < now:
+			e[0].queue_free()
+			continue
+		alive.append(e)
+		var box: Control = e[0].get_meta("box")
+		if box.visible and now >= int(e[0].get_meta("text_until")) and not e[0].get_meta("icon").is_hovered():
+			box.visible = false
+	messages_shown = alive
 
 
 ## UH NEED_MORE_RES: which good is missing for this building.
@@ -750,7 +797,10 @@ func explain_missing(kind: String) -> void:
 	var d: Dictionary = main.world.buildings[kind]
 	var ship = null
 	if d.from_ship:
-		ship = main.sim.ships[0] if not main.sim.ships.is_empty() else null
+		var own: Array = main.multi.ships()
+		if own.is_empty():
+			own = main.sim.ships.filter(func(s): return s.get("owner") == "player")
+		ship = own[0] if not own.is_empty() else null
 	for r in d.costs:
 		var have: int
 		if r == "1":

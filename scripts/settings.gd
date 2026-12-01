@@ -370,7 +370,7 @@ static func _page_columns(pages: Control) -> Array:
 
 const OPTION_DEFAULTS := {"EdgeScrolling": true, "CursorCenteredZoom": true, "MiddleMousePan": true,
 	"UninterruptedBuilding": false, "AutoUnload": true, "ScrollSpeed": 0.7, "ShowResourceIcons": true,
-	"ShowFPS": false}
+	"ShowFPS": false, "Buildstyle": 0, "ResourceOverviewBarConfiguration": []}
 static var _options := {}
 
 
@@ -381,6 +381,16 @@ static func option(key: String):
 		for k in OPTION_DEFAULTS:
 			_options[k] = cfg.get_value("uh", k, OPTION_DEFAULTS[k])
 	return _options[key]
+
+
+## set_uh_setting + save_settings.
+static func set_option(key: String, value) -> void:
+	option(key)
+	_options[key] = value
+	var cfg := ConfigFile.new()
+	cfg.load(Audio.SETTINGS)
+	cfg.set_value("uh", key, value)
+	cfg.save(Audio.SETTINGS)
 
 
 # --- the window size (ScreenResolution) ----------------------------------------------------

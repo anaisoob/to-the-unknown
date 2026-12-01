@@ -321,20 +321,20 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | ext/enum.py | 32 | 0 |  |
 | ext/speaklater.py | 31 | 0 |  |
 
-## gui: 0 of 1118 reviewed (0 %)
+## gui: 455 of 1118 reviewed (40 %)
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 0 | 0 | 0 | 0 | 1118 |
+| 377 | 5 | 0 | 73 | 663 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
 | gui/gui.py | 37 | 0 |  |
 | gui/i18n.py | 4 | 0 |  |
-| gui/ingamegui.py | 43 | 0 |  |
-| gui/keylisteners/ingamekeylistener.py | 5 | 0 |  |
-| gui/keylisteners/keyconfig.py | 13 | 0 |  |
-| gui/keylisteners/mainlistener.py | 11 | 0 |  |
+| gui/ingamegui.py | 43 | 43 |  |
+| gui/keylisteners/ingamekeylistener.py | 5 | 5 |  |
+| gui/keylisteners/keyconfig.py | 13 | 13 |  |
+| gui/keylisteners/mainlistener.py | 11 | 11 |  |
 | gui/modules/aidataselection.py | 7 | 0 |  |
 | gui/modules/editorstartmenu.py | 17 | 0 |  |
 | gui/modules/help.py | 3 | 0 |  |
@@ -348,35 +348,35 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | gui/modules/select_savegame.py | 7 | 0 |  |
 | gui/modules/settings.py | 27 | 0 |  |
 | gui/modules/singleplayermenu.py | 51 | 0 |  |
-| gui/mousetools/attackingtool.py | 7 | 0 |  |
-| gui/mousetools/buildingtool.py | 52 | 0 |  |
-| gui/mousetools/cursortool.py | 21 | 0 |  |
-| gui/mousetools/navigationtool.py | 16 | 0 |  |
-| gui/mousetools/pipettetool.py | 11 | 0 |  |
-| gui/mousetools/selectiontool.py | 16 | 0 |  |
-| gui/mousetools/tearingtool.py | 14 | 0 |  |
-| gui/mousetools/tilelayingtool.py | 13 | 0 |  |
+| gui/mousetools/attackingtool.py | 7 | 7 |  |
+| gui/mousetools/buildingtool.py | 52 | 52 |  |
+| gui/mousetools/cursortool.py | 21 | 21 |  |
+| gui/mousetools/navigationtool.py | 16 | 16 |  |
+| gui/mousetools/pipettetool.py | 11 | 11 |  |
+| gui/mousetools/selectiontool.py | 16 | 16 |  |
+| gui/mousetools/tearingtool.py | 14 | 14 |  |
+| gui/mousetools/tilelayingtool.py | 13 | 13 |  |
 | gui/style.py | 7 | 0 |  |
-| gui/tabs/__init__.py | 1 | 0 |  |
-| gui/tabs/barrackstabs.py | 9 | 0 |  |
-| gui/tabs/barriertab.py | 2 | 0 |  |
+| gui/tabs/__init__.py | 1 | 1 |  |
+| gui/tabs/barrackstabs.py | 9 | 9 |  |
+| gui/tabs/barriertab.py | 2 | 2 |  |
 | gui/tabs/boatbuildertabs.py | 25 | 0 |  |
-| gui/tabs/buildingtabs.py | 7 | 0 |  |
-| gui/tabs/buildrelatedtab.py | 5 | 0 |  |
-| gui/tabs/buildtabs.py | 15 | 0 |  |
+| gui/tabs/buildingtabs.py | 7 | 7 |  |
+| gui/tabs/buildrelatedtab.py | 5 | 5 |  |
+| gui/tabs/buildtabs.py | 15 | 15 |  |
 | gui/tabs/buyselltab.py | 20 | 0 |  |
-| gui/tabs/diplomacytab.py | 12 | 0 |  |
+| gui/tabs/diplomacytab.py | 12 | 12 |  |
 | gui/tabs/enemybuildingtabs.py | 5 | 0 |  |
 | gui/tabs/inventorytab.py | 6 | 0 |  |
 | gui/tabs/mainsquaretabs.py | 27 | 0 |  |
-| gui/tabs/overviewtab.py | 11 | 0 |  |
-| gui/tabs/productiontabs.py | 20 | 0 |  |
+| gui/tabs/overviewtab.py | 11 | 11 |  |
+| gui/tabs/productiontabs.py | 20 | 20 |  |
 | gui/tabs/residentialtabs.py | 8 | 0 |  |
-| gui/tabs/selectmultitab.py | 18 | 0 |  |
-| gui/tabs/shiptabs.py | 22 | 0 |  |
+| gui/tabs/selectmultitab.py | 18 | 18 |  |
+| gui/tabs/shiptabs.py | 22 | 22 |  |
 | gui/tabs/tabinterface.py | 14 | 0 |  |
 | gui/tabs/tabwidget.py | 7 | 0 |  |
-| gui/tabs/tradetab.py | 13 | 0 |  |
+| gui/tabs/tradetab.py | 13 | 13 |  |
 | gui/translations.py | 2 | 0 |  |
 | gui/util.py | 11 | 0 |  |
 | gui/widgets/buysellinventory.py | 4 | 0 |  |
@@ -387,15 +387,15 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | gui/widgets/inventory.py | 7 | 0 |  |
 | gui/widgets/logbook.py | 29 | 0 |  |
 | gui/widgets/menufooter.py | 2 | 0 |  |
-| gui/widgets/messagewidget.py | 16 | 0 |  |
-| gui/widgets/minimap.py | 43 | 0 |  |
+| gui/widgets/messagewidget.py | 16 | 16 |  |
+| gui/widgets/minimap.py | 43 | 43 |  |
 | gui/widgets/pickbeltwidget.py | 9 | 0 |  |
 | gui/widgets/playersoverview.py | 4 | 0 |  |
 | gui/widgets/playerssettlements.py | 7 | 0 |  |
 | gui/widgets/playersships.py | 6 | 0 |  |
 | gui/widgets/productionoverview.py | 12 | 0 |  |
 | gui/widgets/progressbar.py | 18 | 0 |  |
-| gui/widgets/resourceoverviewbar.py | 39 | 0 |  |
+| gui/widgets/resourceoverviewbar.py | 39 | 39 |  |
 | gui/widgets/routeconfig.py | 29 | 0 |  |
 | gui/widgets/statswidget.py | 10 | 0 |  |
 | gui/widgets/stepslider.py | 9 | 0 |  |
@@ -404,6 +404,14 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | gui/widgets/tradehistoryitem.py | 1 | 0 |  |
 | gui/widgets/unitoverview.py | 14 | 0 |  |
 | gui/windows.py | 37 | 0 |  |
+
+### Different on purpose
+
+- `gui/mousetools/navigationtool.py` get_hover_matches: the tile under the mouse is picked, not the pixel of a picture (ships: near the picture)
+- `gui/mousetools/navigationtool.py` NavigationTool.get_hover_instances: the tile under the mouse is picked, not the pixel of a picture (ships: near the picture)
+- `gui/widgets/messagewidget.py` MessageWidget.add: every message with a place is checked for duplicates
+- `gui/widgets/messagewidget.py` MessageWidget.save: messages shown are not saved, the logbook keeps them
+- `gui/widgets/messagewidget.py` MessageWidget.load: messages shown are not saved, the logbook keeps them
 
 ## i18n: 0 of 19 reviewed (0 %)
 

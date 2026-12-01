@@ -69,6 +69,7 @@ var tick_rate := 16
 var tick_acc := 0.0
 var unit_sprites := {}  # unit dictionary -> Sprite2D
 var growing := {}       # trees in their growing animation -> true
+var working := {}       # buildings with work images that work now: id -> building
 var area_layer: Node2D  # settlement border while building
 var _anim_timer := 0.0
 var next_id := 0
@@ -79,6 +80,12 @@ var hover := []         # objects under the demolish tool
 var drag_start = null   # tile where a drag began: houses, fields (BuildableRect), tearing
 var drag_ghosts: Array = []  # the preview of a dragged area: sprites
 var selected = null     # object shown in the panel
+var multi                # selection.gd: several selected things, the groups
+var place_panel          # placepanel.gd: what is being built
+var pipette := false     # PipetteTool: the next click takes the kind of a building
+var owner_highlight := false  # TILE_OWNER_HIGHLIGHT
+var health_for_all := false   # HEALTH_BAR
+var coords_tip := false       # COORD_TOOLTIP
 # LastActivePlayerSettlementManager: the settlement under the mouse (any) and the last of
 # the player's the mouse was over (a new one counts at once); was_none: off it now
 var hover_settlement = null
@@ -153,6 +160,8 @@ func _ready() -> void:
 	Settings.apply_display()
 	Audio.clear_loops()
 	ui = UI.new(self)
+	multi = preload("res://scripts/selection.gd").new(self)
+	place_panel = preload("res://scripts/placepanel.gd").new(self)
 	ships = Ships.new(self)
 	saves = SaveGame.new(self)
 	logbook = preload("res://scripts/logbook.gd").new(self)
@@ -188,8 +197,14 @@ func _ready() -> void:
 	sim.settler_ruined.connect(_on_settler_ruined)
 	sim.settler_level_changed.connect(_on_settler_level)
 	sim.settlement_founded.connect(func(st):  # _on_new_settlement_created
+		if st.owner != sim.LOCAL:
+			_tell_settlement.call_deferred(st)
+			return
 		last_settlement = st
 		hovered_was_none = false)
+	sim.settlement_range_changed.connect(func(_st, _cells):
+		if owner_highlight:
+			area_layer.queue_redraw())
 	sim.unit_removed.connect(_on_unit_removed)
 	sim.building_changed.connect(_on_building_changed)
 	sim.unit_added.connect(_on_unit_added)
@@ -206,7 +221,9 @@ func _ready() -> void:
 	sim.combat.damaged.connect(ships.on_damaged)
 	sim.combat.sunk.connect(ships.on_sunk)
 	sim.combat.shot_down.connect(_on_shot_down)
-	sim.combat.building_hit.connect(func(b): b.bar_until = Time.get_ticks_msec() + ships.HEALTH_DISPLAY_MS)
+	sim.combat.building_hit.connect(func(b):  # BasicBuilding.health_bar_shown
+		if sim.building_owner(b) == sim.LOCAL or ships.attacked_by_player(b):
+			b.bar_until = Time.get_ticks_msec() + ships.HEALTH_DISPLAY_MS)
 	sim.combat.battery_fired.connect(func(b, dest): combatfx.battery(b, dest))
 	sim.combat.tower_fired.connect(func(b, dest): combatfx.battery(b, dest))
 	sim.message.connect(ui.add_message)
@@ -863,6 +880,99 @@ func _quick_warehouse_ok(origin: Vector2i) -> bool:
 	return true
 
 
+## BuildableErrorTypes: why a building cannot stand here ("" if only goods are missing).
+func build_problem(kind: String, origin: Vector2i, rot: int) -> String:
+	var d: Dictionary = world.buildings[kind]
+	var cells := _footprint(kind, origin, rot)
+	if d.mine_for != null:
+		var dep = occupied.get(origin)
+		if dep == null or dep.kind != d.mine_for or dep.origin != origin:
+			return "This building needs a resource source: %s" % str(world.buildings[d.mine_for].name)
+	else:
+		var coast := 0
+		var flat := 0
+		for c in cells:
+			if not ground.has(c):
+				return "This building must be built on an island."
+			if _coast(c):
+				coast += 1
+			elif _land(c):
+				flat += 1
+			else:
+				return "This ground is not suitable for this building."
+		if not d.coast and coast > 0:
+			return "This ground is not suitable for this building."
+		if d.coast and coast == 0:
+			return "This building must be built on the coastline."
+		if d.coast and flat == 0:
+			return "This building must be partly on flat land."
+		if (d.get("ocean", false) or d.from_ship) and not ships.ocean_near(origin, _size(kind, rot)):
+			return "This building has to be placed at the ocean."
+		for c in cells:
+			if roads.has(c) or (occupied.has(c) and not _buildable_upon(occupied[c])):
+				return "This area is already occupied by another building."
+	if d.from_ship:
+		if ships.building_ship(origin, _size(kind, rot), sim.LOCAL) == null:
+			return "This spot is too far away from your ship."
+		for c in cells:
+			if sim.settlement_at(c) != null:
+				return "This area is already occupied by another player."
+		if sim.settlement_on(sim.island_of.get(origin, -1)) != null:
+			return "You have already settled this island."
+		return ""
+	for c in cells:
+		var st = sim.settlement_at(c)
+		if st == null:
+			return "This building has to be built within your settlement."
+		if st.owner != sim.LOCAL:
+			return "This area is already occupied by another player."
+	return ""
+
+
+## BuildingTool.do_build: the reason a single click built nothing.
+func explain_problem(kind: String, origin: Vector2i, rot: int) -> void:
+	var problem := build_problem(kind, origin, rot)
+	if problem != "":
+		ui.add_custom(problem, origin)
+	else:
+		ui.explain_missing(kind)
+
+
+## PipetteTool: build what was clicked; something that cannot be built is an error.
+func _use_pipette() -> void:
+	var p := _tile_under_mouse()
+	var kind := "trail" if roads.has(p) else ""
+	if occupied.has(p):
+		kind = occupied[p].kind
+	stop_building()
+	if kind != "" and ui.buildmenu.available(kind):
+		start_building(kind)
+	elif kind != "":
+		Audio.special("error")
+
+
+## MainListener SCREENSHOT.
+func _screenshot() -> void:
+	await RenderingServer.frame_post_draw
+	var image := get_viewport().get_texture().get_image()
+	if image == null:
+		return
+	DirAccess.make_dir_recursive_absolute("user://screenshots")
+	var path := "user://screenshots/%s.png" % Time.get_datetime_string_from_system().replace(":", "-")
+	if image.save_png(path) == OK:
+		ui.add_custom("Screenshot has been saved to %s." % ProjectSettings.globalize_path(path))
+
+
+## A new settlement of another player (IngameGui._on_new_settlement).
+func _tell_settlement(st: Dictionary) -> void:
+	var p = sim.player_by_id(str(st.owner))
+	if p == null or loading != null:
+		return
+	for w in sim.warehouses(str(st.owner)):
+		if int(w.get("st_id", -1)) == int(st.id):
+			ui.add_message("NEW_SETTLEMENT", w.origin, {"player": p.name}, false)
+
+
 ## The sea, where ships sail (World.water): the water outside the islands, whose ground also
 ## holds a ring of shallow water, connected to the map's corner.
 func _find_sea() -> void:
@@ -896,7 +1006,8 @@ func _image(o: Dictionary) -> Array:
 	if world.buildings.has(o.kind) and o.kind != "tree":
 		var work: Dictionary = world.buildings[o.kind].work
 		if work.has(o.set) and o.get("state", "") == "producing":  # sheep on the pasture
-			var since: int = (sim.tick - int(o.started)) * 1000 / sim.TICKS_PER_SECOND
+			# between two ticks too: a tick is nearly as long as a picture
+			var since := int((sim.tick + tick_acc - int(o.started)) * 1000.0 / sim.TICKS_PER_SECOND)
 			return frame_at(work[o.set][r], since)
 		var full: Dictionary = world.buildings[o.kind].get("full", {})
 		if full.has(o.set) and o.get("state", "") == "full":  # Producer: idle_full
@@ -1023,10 +1134,11 @@ func _on_building_changed(b: Dictionary) -> void:
 	if not b.has("sprite") or b.get("removed", false):
 		return
 	if b.kind == "tree" or world.buildings[b.kind].work.has(b.set):
+		var moving: Dictionary = growing if b.kind == "tree" else working
 		if b.state == "producing":
-			growing[b.id] = b
+			moving[b.id] = b
 		else:
-			growing.erase(b.id)
+			moving.erase(b.id)
 	_update_sprite(b)
 
 
@@ -1072,10 +1184,10 @@ func _remove_object(o: Dictionary) -> void:
 			_abandon(sim.land_lost_with(o))  # Island.remove_settlement
 			sim.remove_building(o)
 	growing.erase(o.id)
+	working.erase(o.id)
 	animated.erase(o.id)
 	sim.erase_same(hover, o)
-	if selected != null and is_same(selected, o):
-		ui.select(null)
+	multi.removed(o)
 	o.sprite.queue_free()
 	sim.erase_same(objects, o)
 	for cell in _footprint(o.kind, o.origin, o.rot):
@@ -1472,6 +1584,7 @@ func _rotate(clockwise: bool) -> void:
 ## BuildingTool.rotate_left (90) / rotate_right (270).
 func _rotate_building(degrees: int) -> void:
 	build_rot = (build_rot + degrees) % 360
+	place_panel.update(build_type)
 	_update_ghost()
 	area_layer.queue_redraw()
 
@@ -1623,11 +1736,15 @@ func start_building(kind: String) -> void:
 		ghost_set = _build_set(kind)
 		ghost = _new_ghost(kind)
 	hints.start(kind)
+	if kind != "demolish":
+		place_panel.open(kind)
 	_update_ghost()
 
 
 func stop_building() -> void:
 	build_type = ""
+	pipette = false
+	place_panel.close()
 	tree_start = null
 	drag_start = null
 	_clear_drag_ghosts()
@@ -1773,10 +1890,11 @@ func _finish_drag() -> void:
 	if spots.is_empty():
 		var spot := fuzzy_spot(build_type, _origin_under_mouse(build_type))
 		built += int(_build_paid(build_type, spot[0], spot[1]))
+		if built == 0:
+			explain_problem(build_type, spot[0], spot[1])
 	else:
-		ui.explain_missing(build_type)
 		for p in spots:
-			built += int(_build_paid(build_type, p, build_rot, false))
+			built += int(_build_paid(build_type, p, build_rot))
 	drag_start = null
 	_clear_drag_ghosts()
 	if built > 0:
@@ -1788,9 +1906,7 @@ func _finish_drag() -> void:
 	_update_ghost()
 
 
-func _build_paid(kind: String, origin: Vector2i, rot: int, explain := true) -> bool:
-	if explain:
-		ui.explain_missing(kind)
+func _build_paid(kind: String, origin: Vector2i, rot: int) -> bool:
 	if not can_build(kind, origin, rot):
 		return false
 	sim.pay(world.buildings[kind].costs, sim.settlement_at(origin))
@@ -1941,6 +2057,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton:
 		if event.pressed:
+			ui.hud.close_resbar()
 			match event.button_index:
 				MOUSE_BUTTON_WHEEL_UP:
 					_set_zoom(camera.zoom.x * 1.25, _zoom_point(event.position))
@@ -1954,12 +2071,15 @@ func _unhandled_input(event: InputEvent) -> void:
 						tree_start = _tile_under_mouse()
 						preview.queue_redraw()
 					elif build_type == "":
-						var ship = ships.ship_under_mouse()
-						if ship != null:
-							ui.select(ship)
-						else:
-							var o = occupied.get(_tile_under_mouse())
-							ui.select(o if selectable(o) else null)
+						if pipette:
+							_use_pipette()
+							return
+						var o = ships.ship_under_mouse()
+						if o == null:
+							o = occupied.get(_tile_under_mouse())
+							if not selectable(o):
+								o = null
+						multi.press(event.position, o, event.ctrl_pressed)
 
 					elif build_type == "trail":
 						road_start = _tile_under_mouse()
@@ -1971,8 +2091,9 @@ func _unhandled_input(event: InputEvent) -> void:
 						var spot := fuzzy_spot(build_type, _origin_under_mouse(build_type))
 						var origin: Vector2i = spot[0]
 						var rot: int = spot[1]
-						ui.explain_missing(build_type)
-						if can_build(build_type, origin, rot):
+						if not can_build(build_type, origin, rot):
+							explain_problem(build_type, origin, rot)
+						else:
 							Audio.special("build")  # BuildingTool: PlaySound("build")
 							if world.buildings[build_type].from_ship:
 								var founder = ships.building_ship(origin, _size(build_type, rot))
@@ -2004,12 +2125,14 @@ func _unhandled_input(event: InputEvent) -> void:
 							var enemy_owner: String = str(enemy.owner) if enemy.has("ticks") else sim.building_owner(enemy)
 							if not sim.are_enemies(sim.LOCAL, enemy_owner):  # AddEnemyPair
 								sim.set_diplomacy(sim.LOCAL, enemy_owner, "enemy")
-							sim.combat.user_attack(selected, enemy)  # AttackingTool: attack what is clicked
+							multi.attack(enemy)  # AttackingTool: attack what is clicked
 							Audio.play_at("attack_order.ogg")  # the order is heard: a horn call
-						elif not sim.combat.user_move(selected, _tile_under_mouse()):  # sail
+						elif not multi.sail(_tile_under_mouse()):
 							ui.add_message(move_failed_message(_tile_under_mouse()), _tile_under_mouse())
 					else:
 						_cancel_tool()
+		elif event.button_index == MOUSE_BUTTON_LEFT and multi.from != null:
+			multi.release()
 		elif event.button_index == MOUSE_BUTTON_LEFT and road_start != null:
 			_update_ghost()
 			_finish_road()
@@ -2029,8 +2152,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			if not _keep_building():
 				_cancel_tool()
 	elif event is InputEventMouseMotion:
+		multi.motion(event.position)
 		_update_ghost()
 	elif event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode >= KEY_0 and event.keycode <= KEY_9 and Hotkeys.action_of(event.keycode) == "":
+			multi.group_key(event.keycode - KEY_0, event.ctrl_pressed)
+			return
+		if event.keycode == KEY_ESCAPE and pipette:
+			stop_building()
+			return
 		if event.keycode == KEY_ESCAPE:  # cancel the tool or the selection first, else the pause menu
 			if build_type != "" or selected != null:
 				_cancel_tool()
@@ -2088,6 +2218,29 @@ func _unhandled_input(event: InputEvent) -> void:
 				toggle_translucency()
 			"GRID":
 				grid_layer.visible = not grid_layer.visible
+			"PIPETTE":
+				if pipette:
+					stop_building()
+				else:
+					stop_building()
+					pipette = true
+			"TILE_OWNER_HIGHLIGHT":
+				owner_highlight = not owner_highlight
+				area_layer.queue_redraw()
+			"HEALTH_BAR":
+				health_for_all = not health_for_all
+			"SHOW_SELECTED":
+				multi.show_selected()
+			"REMOVE_SELECTED":
+				if selected != null:
+					Dialogs.confirm(self, "Delete", "Are you sure you want to delete these objects?", multi.remove_selected)
+			"COORD_TOOLTIP":
+				coords_tip = not coords_tip
+				_update_status_tip()
+			"CONSOLE":
+				Settings.set_option("ShowFPS", not Settings.option("ShowFPS"))
+			"SCREENSHOT":
+				_screenshot()
 			"LEFT", "RIGHT", "UP", "DOWN":
 				pass  # held: _process
 			_:
@@ -2309,6 +2462,8 @@ func _update_cursor() -> void:
 	if get_viewport().gui_get_hovered_control() == null:
 		if build_type == "demolish":
 			which = "tearing"
+		elif pipette:
+			which = "pipette"
 		elif attackable_under_mouse() != null:
 			which = "attacking"
 	Cursors.show(which)
@@ -2371,6 +2526,11 @@ func _run_ticks(delta: float) -> void:
 		_anim_timer = 0.0
 		for t in growing.values():
 			_set_sprite_image(t.sprite, _image(t))
+	if not working.is_empty():  # every frame: twice a second, as the trees, they jerked
+		var shown := (get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()).grow(300.0)
+		for o in working.values():
+			if shown.has_point(o.sprite.position):
+				_set_sprite_image(o.sprite, _image(o))
 	for o in animated.values():
 		_set_sprite_image(o.sprite, _image(o))
 	ui.expire_messages()
@@ -2451,6 +2611,12 @@ func _update_units() -> void:
 
 
 func _draw_area() -> void:
+	if owner_highlight:  # World.toggle_owner_highlight
+		for st in sim.settlements:
+			var color := owner_color(str(st.owner))
+			color.a = 0.35
+			for c in st.area:
+				_draw_tile(area_layer, c, color)
 	hints.draw(area_layer)
 
 
@@ -2467,7 +2633,13 @@ func show_range(o) -> void:
 			sprite.modulate = Color.WHITE
 	range_tinted.clear()
 	range_cells.clear()
-	if o != null and not o.has("ticks") and world.buildings.has(o.kind):
+	for one in (multi.items if multi.items.size() > 1 else [o]):
+		_add_range(one)
+	range_layer.queue_redraw()
+
+
+func _add_range(o) -> void:
+	if o != null and not o.has("ticks") and world.buildings.has(o.kind) and multi.own(o):  # no enemy ranges
 		var r: int = int(world.buildings[o.kind].radius)
 		if o.kind == "fisherman":
 			for f in sim.buildings:
@@ -2475,9 +2647,10 @@ func show_range(o) -> void:
 					for c in sim.cells_of(f):
 						range_cells[c] = true
 		elif r > 0:
-			range_cells = hints.range_cells(o.origin, sim.size_of(o), r, false,
+			var cells: Dictionary = hints.range_cells(o.origin, sim.size_of(o), r, false,
 					bool(world.buildings[o.kind].get("range_everywhere", false)))
-			for c in range_cells:
+			range_cells.merge(cells)
+			for c in cells:
 				var on = occupied.get(c)
 				if on != null and not is_same(on, o) and not range_tinted.has(on.sprite):
 					on.sprite.modulate = hints.RANGE_TINT
@@ -2485,7 +2658,7 @@ func show_range(o) -> void:
 		# buildings that use this one and reach it (tents for a pavilion, main square or
 		# school; the lumberjack for a tree): green, as the build preview shows them
 		for b in sim.buildings:
-			if not b.has("sprite") or not o.kind in world.buildings[b.kind].get("related", []):
+			if not b.has("sprite") or sim.building_owner(b) != sim.LOCAL or not o.kind in world.buildings[b.kind].get("related", []):
 				continue
 			var br: int = int(world.buildings[b.kind].radius)
 			if sim.rects_distance2(b, o) <= br * br and not range_tinted.has(b.sprite):
@@ -2496,7 +2669,6 @@ func show_range(o) -> void:
 					reached = not sim.find_path({"type": collectors.keys()[0]}, b, o).is_empty()
 				b.sprite.modulate = hints.RELATED_TINT if reached else NO_WAY_TINT
 				range_tinted.append(b.sprite)
-	range_layer.queue_redraw()
 
 
 func _draw_range() -> void:
@@ -2521,6 +2693,11 @@ func _update_hover() -> void:
 	for o in hover:
 		o.sprite.modulate = Color.WHITE
 	hover.clear()
+	if pipette and get_viewport().gui_get_hovered_control() == null:
+		var o = occupied.get(_tile_under_mouse())
+		if o != null and o.has("sprite"):
+			hover.append(o)
+			o.sprite.modulate = Color8(0, 200, 90) if ui.buildmenu.available(o.kind) else Color8(200, 90, 90)
 	if build_type == "demolish":
 		var here := _tile_under_mouse()
 		for p in _rect_cells(drag_start if drag_start != null else here, here):
@@ -2698,6 +2875,10 @@ func _update_status_tip() -> void:
 		return
 	var text := ""
 	var o = occupied.get(_tile_under_mouse())
+	if coords_tip:
+		var t := _tile_under_mouse()
+		ui.hud.show_status_tip("%d, %d  Press H to remove this hint" % [t.x, t.y], mouse)
+		return
 	if o != null and o.has("lines") and status_sprites.has(o.id):
 		text = STATUS_HELP.get(sim.status_of(o), "")
 	if text == "":

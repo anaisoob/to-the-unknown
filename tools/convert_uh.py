@@ -195,6 +195,40 @@ def components(data):
 	return {k: v for c in data.get('components', []) if isinstance(c, dict) for k, v in c.items()}
 
 
+def menu_per_class(objects, building_ids, kind_of):
+	"""build_menu_per_type.yaml: the other order of the build menu, a tab per class."""
+	text = (objects / 'gui_buildmenu/build_menu_per_type.yaml').read_text()
+	for name in ('WOODEN_TOWER', 'CANNON_FOUNDRY'): # the port's choice, as in the menu per tier
+		text = re.sub(r'#(\s*- BUILDINGS\.%s)\b.*' % name, r'\1', text)
+	tabs = []
+	for tab, tabdata in sorted(yaml.safe_load(text).items()):
+		if tab == 'meta':
+			continue
+		entry = {'icon': '', 'headline': '', 'help': '', 'rows': []}
+		for item in tabdata:
+			if isinstance(item, dict):
+				for key, value in item.items():
+					key = {'helptext': 'help'}.get(key, key)
+					entry[key] = value if key == 'icon' else display_name(value)
+			elif isinstance(item, list):
+				row = {'label': '', 'kinds': [], 'ids': []}
+				for e in item:
+					if isinstance(e, str) and e.startswith('BUILDINGS.'):
+						bid = building_ids[e.removeprefix('BUILDINGS.')]
+						if bid in kind_of:
+							row['kinds'].append(kind_of[bid])
+							row['ids'].append(bid)
+					elif isinstance(e, str):
+						row['label'] = display_name(e)
+				entry['rows'].append(row)
+		entry['help'] = entry['help'] or entry['headline']
+		if any(row['kinds'] for row in entry['rows']):
+			tabs.append(entry)
+	fields = next(t for t in tabs if t['icon'].endswith('fields'))
+	fields['rows'].append({'label': 'Animals', 'kinds': ['chickenrun'], 'ids': [150]})
+	return tabs
+
+
 def display_name(name, tier=0):
 	"""'_ Tent' or {TIER.SAILORS: '_ Tent', ...} -> 'Tent'."""
 	if isinstance(name, dict):
@@ -781,6 +815,7 @@ def main():
 	# and the cannon foundry, which makes the cannons for it and the frigate (same wish)
 	menu_text = re.sub(r'#(\s*- BUILDINGS\.CANNON_FOUNDRY)\b.*', r'\1', menu_text)
 	menu_yaml = yaml.safe_load(menu_text)
+	build_menu_classes = menu_per_class(objects, building_ids, kind_of)
 	build_menu = []
 	for tab, tabdata in sorted(menu_yaml.items()):
 		if tab == 'meta':
@@ -855,7 +890,7 @@ def main():
 	            'icons/widgets/cityinfo/house_small.png', 'images/tabwidget/icon_trade_ship.png',
 	            'images/tabwidget/icon_trade_settlement.png', 'images/buttons/msg_button_h.png',
 	            'images/buttons/msg_button_d.png', 'images/buttons/msg_button_small.png', 'images/tabwidget/ship_to_warehouse.png',
-	            'images/tabwidget/warehouse_to_ship.png', 'icons/resources/none_gray.png',
+	            'images/tabwidget/warehouse_to_ship.png', 'images/tabwidget/red_line.png', 'icons/resources/none_gray.png',
 	            'icons/resources/none.png', 'images/background/square_80.png',
 	            'images/background/square_120.png',
 	            # the trade route entries (route_entry.xml)
@@ -947,7 +982,8 @@ def main():
 		'pirate_name': 'Captain Blackbeard',  # World._init: Pirate(..., "Captain Blackbeard")
 		'weapons': weapons, 'combatfx': combatfx, 'foam': foam, 'seagull': seagull, 'buoy': buoy,
 		'player_color': player_color, 'player_colors': player_colors, 'trader': trader,
-		'status': status, 'messages': messages, 'build_menu': build_menu, 'city_names': city_names, 'ai_names': ai_names,
+		'status': status, 'messages': messages, 'build_menu': build_menu,
+		'build_menu_classes': build_menu_classes, 'city_names': city_names, 'ai_names': ai_names,
 		'ship_build_distance': 5,  # BUILDINGS.BUILD.MAX_BUILDING_SHIP_DISTANCE
 		'start': {'gold': start_gold, 'ship': {str(k): v for k, v in start.items()}},
 		'trail_costs': ids(yaml.safe_load((objects / 'buildings/trail.yaml').read_text())['buildingcosts'],

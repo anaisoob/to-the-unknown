@@ -87,7 +87,16 @@ Last full review: 2026-11-22.
 - [port] The nine AI games before -> after the part world (people): dev easy 465 405 526 -> 479 287 477, seed-6 easy
   359 -> 309, random 23 easy 996 -> 1037, hard 1398 -> 1170 (its gold 145000 -> 41000), seed-6 hard 547 296 639 -> 505 691 555;
   together 5631 -> 5510 (one game each: noise of that size is usual). No errors. Not looked into: random 23 hard, dev 2.
-- [port] MISSING, to decide (2026-12-01): ships do not see each other and sail through one another (the fork:
+- [port] Audit of the part gui, 2026-12-01, first half (tools, keys, in-game tabs, bars, minimap): added: several things
+  selected at once (rectangle, Ctrl, orders to all ships, their tab, groups Ctrl + 0..9), pipette (O), who owns the land (U; the
+  fork's A scrolls here), health bars (K), show (J) and delete (Del) what is selected, coordinates (H), frames per second
+  (F10), screenshot (F12; the fork's S scrolls here); what is being built in the panel; why it cannot stand here; a good
+  of a line leads to its producers; the resource bar can be changed, statistics under the gold; build menu by class; minimap:
+  names, rings, ships' ways; messages fold up after 7 s; new settlements of others are told. Fixed: trade button and
+  trade routes also with other players' warehouses, ranges of other players' buildings no longer shown.
+- [port] DONE 2026-12-01: the chickens stuttered: pictures of working buildings changed only twice a second (every one:
+  pasture, pigsty, bakery ...), and the animation began anew with each good.
+- [port] AGREED (user, 2026-12-01), after the gui and before multiplayer: ships do not see each other and sail through one another (the fork:
   ship_map, ShipPather with a gap of one tile, 6 s patience).
 
 ## AI players: difficulty levels (user's direction 2026-11-22)

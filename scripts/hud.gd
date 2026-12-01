@@ -200,6 +200,13 @@ func _build_resbar() -> void:
 	balance_label.tooltip_text = "Balance: taxes minus running costs"
 	balance_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	gold.add_child(balance_label)
+	gold.mouse_filter = Control.MOUSE_FILTER_STOP
+	gold.size = Vector2(84, 98)
+	gold.tooltip_text = "Click to show statistics"
+	icon.mouse_filter = Control.MOUSE_FILTER_PASS
+	gold.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			_toggle_stats())
 	gold_cost = balance_label  # set_construction_mode: the costs take the balance's place
 
 
@@ -207,7 +214,8 @@ func _resources_now() -> Array:
 	if main.ui.bar_settlement() == null and main.ui.construction_ship == null:
 		return []  # no settlement (yet, or the mouse is off them): only the gold
 	if main.ui.construction.is_empty():
-		return DEFAULT_RESOURCES
+		var list := resources_of(main.ui.bar_settlement())
+		return list + [""] if _show_dummy or list.is_empty() else list
 	# set_construction_mode: the tier's construction goods and whatever else it costs
 	var list: Array = CONSTRUCTION_RESOURCES[mini(main.sim.settler_level, 1)].duplicate()
 	for r in main.ui.construction:
@@ -225,10 +233,18 @@ func _rebuild_entries(list: Array) -> void:
 		var e := Control.new()
 		e.position = Vector2(RES_X + i * RES_STEP, RES_Y)
 		e.size = Vector2(49, 66)
-		e.tooltip_text = main.world.resources[r].name.capitalize()
+		e.tooltip_text = main.world.resources[r].name.capitalize() if r != "" else "Click to add a new slot"
 		resbar.add_child(e)
 		var bg := image("res_bg.png", Vector2.ZERO, e)
 		bg.mouse_filter = Control.MOUSE_FILTER_PASS
+		e.mouse_entered.connect(_show_dummy_slot)
+		e.gui_input.connect(_slot_input.bind(i))
+		if r == "":
+			var plus := label("+", "LinLibertineB", 24)
+			plus.position = Vector2(17, 8)
+			e.add_child(plus)
+			entries[r] = [e, plus, plus, plus]
+			continue
 		var icon := TextureRect.new()
 		icon.texture = main.ui.atlas_icon(main.world.resources[r].icon)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -266,6 +282,8 @@ func update() -> void:
 		balance_label.text = "%+d" % balance()
 		balance_label.add_theme_color_override("font_color", BROWN)
 	for r in entries:
+		if r == "":
+			continue
 		var e: Array = entries[r]
 		var have: int = ui._have(r)
 		e[1].text = str(have)
@@ -276,11 +294,213 @@ func update() -> void:
 			e[2].text = "-%d" % int(ui.construction[r])
 			e[2].add_theme_color_override("font_color",
 					Color8(170, 20, 10) if have < int(ui.construction[r]) else BROWN)
+	_update_stats()
 	if city_settlement != null:
 		city_people.text = str(main.sim.inhabitants(city_settlement))
 		city_name.text = city_settlement.name
 	city.visible = city_settlement != null or (city_hide_at > 0 and Time.get_ticks_msec() < city_hide_at)
 	speed_text.text = "" if main.tick_rate == 16 else ("||" if main.tick_rate == 0 else "%sx" % str(snappedf(main.tick_rate / 16.0, 0.01)))
+
+
+# --- what the bar shows (ResourceOverviewBar, per settlement), the statistics under the gold -----
+
+var configurations := {}     # settlement id -> goods
+var _show_dummy := false     # the empty slot at the end
+var _selection: PanelContainer = null
+var _stats: Control = null
+var _stats_labels: Array = []
+const Settings := preload("res://scripts/settings.gd")
+
+
+func _default_resources() -> Array:
+	var own: Array = Settings.option("ResourceOverviewBarConfiguration")
+	return own if not own.is_empty() else DEFAULT_RESOURCES
+
+
+func resources_of(st) -> Array:
+	if st != null and configurations.has(int(st.id)):
+		return configurations[int(st.id)].duplicate()
+	return _default_resources().duplicate()
+
+
+func save_resbar() -> Dictionary:
+	var out := {}
+	for id in configurations:
+		out[str(id)] = configurations[id]
+	return out
+
+
+func load_resbar(d: Dictionary) -> void:
+	configurations.clear()
+	for id in d:
+		configurations[int(id)] = d[id].map(func(r): return str(r))
+
+
+func _show_dummy_slot() -> void:
+	if not _show_dummy and main.ui.construction.is_empty():
+		_show_dummy = true
+		main.hud_dirty = true
+
+
+## A click elsewhere ends the choosing (ResBarMouseTool).
+func close_resbar() -> void:
+	if is_instance_valid(_selection):
+		_selection.queue_free()
+	_selection = null
+	if _show_dummy:
+		_show_dummy = false
+		main.hud_dirty = true
+
+
+func _slot_input(e: InputEvent, i: int) -> void:
+	if not (e is InputEventMouseButton and e.pressed) or not main.ui.construction.is_empty():
+		return
+	if e.button_index == MOUSE_BUTTON_RIGHT:
+		_set_slot.call_deferred(i, "")
+	elif e.button_index == MOUSE_BUTTON_LEFT:
+		_choose_resource.call_deferred(i)
+
+
+func _set_slot(i: int, r: String) -> void:
+	var st = main.ui.bar_settlement()
+	if st == null:
+		return
+	var list := resources_of(st)
+	if i < list.size():
+		if r == "":
+			list.remove_at(i)
+		else:
+			list[i] = r
+	elif r != "":
+		list.append(r)
+	configurations[int(st.id)] = list
+	close_resbar()
+	_place_city()
+	main.hud_dirty = true
+
+
+## resbar_resource_selection.xml: the goods not shown yet, the empty one takes the slot away.
+func _choose_resource(i: int) -> void:
+	var st = main.ui.bar_settlement()
+	if is_instance_valid(_selection):
+		_selection.queue_free()
+	if st == null:
+		return
+	_selection = PanelContainer.new()
+	_selection.add_theme_stylebox_override("panel", textbox_style())
+	_selection.position = Vector2(RES_X + i * RES_STEP, RES_Y + 70)
+	var box := VBoxContainer.new()
+	_selection.add_child(box)
+	var head := label("Select resource:", "LinLibertineC", 18)
+	head.mouse_filter = Control.MOUSE_FILTER_PASS
+	head.tooltip_text = "The resource you select is displayed instead of the current one. Empty by clicking on X."
+	box.add_child(head)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(230, 260)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(scroll)
+	var grid := GridContainer.new()
+	grid.columns = 4
+	scroll.add_child(grid)
+	var now := resources_of(st)
+	var goods: Array = main.world.resources.keys().filter(func(r):
+		return main.world.resources[r].tradeable and not r in now)
+	goods.sort_custom(func(a, b): return int(a) < int(b))
+	for r in [""] + goods:
+		var b := TextureButton.new()
+		b.texture_normal = tex("icons/resources/none_gray.png") if r == "" else tex("icons/resources/32/%03d.png" % int(r))
+		b.custom_minimum_size = Vector2(50, 40)
+		b.stretch_mode = TextureButton.STRETCH_KEEP_CENTERED
+		b.focus_mode = Control.FOCUS_NONE
+		b.tooltip_text = "No resource" if r == "" else main.world.resources[r].name.capitalize()
+		b.pressed.connect(func(): _set_slot.call_deferred(i, r))
+		grid.add_child(b)
+	var row := HBoxContainer.new()
+	box.add_child(row)
+	var store := Button.new()
+	store.text = "Set as default"
+	store.tooltip_text = "Save current resource configuration as default for all settlements."
+	store.pressed.connect(func():
+		Settings.set_option("ResourceOverviewBarConfiguration", now)
+		Audio.special("success"))
+	var reset := Button.new()
+	reset.text = "Reset"
+	var custom: Array = Settings.option("ResourceOverviewBarConfiguration")
+	if custom.is_empty():
+		reset.tooltip_text = "Reset this configuration to the factory default."
+	elif custom != now:
+		reset.tooltip_text = "Reset this settlement's displayed resources to the default configuration you have saved."
+	else:
+		reset.tooltip_text = "Reset the default configuration (which you see here) to the factory default for all settlements."
+	reset.pressed.connect(func():
+		configurations.erase(int(st.id))
+		if not custom.is_empty() and custom == now:
+			Settings.set_option("ResourceOverviewBarConfiguration", [])
+		close_resbar.call_deferred()
+		main.hud_dirty = true)
+	for b in [store, reset]:
+		b.focus_mode = Control.FOCUS_NONE
+		row.add_child(b)
+	root.add_child(_selection)
+
+
+## resource_overview_bar_stats.xml under the gold: costs, taxes, trade, balance.
+func _toggle_stats() -> void:
+	if is_instance_valid(_stats):
+		_stats.queue_free()
+		_stats = null
+		return
+	_stats_labels.clear()
+	_stats = PanelContainer.new()
+	_stats.add_theme_stylebox_override("panel", textbox_style())
+	_stats.position = Vector2(10, 110)
+	_stats.mouse_filter = Control.MOUSE_FILTER_STOP
+	_stats.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed:
+			_toggle_stats.call_deferred())
+	var box := VBoxContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stats.add_child(box)
+	for e in [["images/resbar_stats/expense.png", "Running costs"], ["images/resbar_stats/income.png", "Taxes"],
+			["images/resbar_stats/buy.png", "Buy expenses"], ["images/resbar_stats/sell.png", "Sell income"],
+			["scales_icon.png", "Balance"]]:
+		var row := HBoxContainer.new()
+		row.tooltip_text = e[1]
+		row.mouse_filter = Control.MOUSE_FILTER_PASS
+		var t := TextureRect.new()
+		t.texture = tex(e[0])
+		t.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(t)
+		var l := label("", "LinLibertineBI" if e[1] == "Balance" else "LinLibertineI", 15)
+		l.custom_minimum_size = Vector2(64, 0)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		row.add_child(l)
+		_stats_labels.append(l)
+		box.add_child(row)
+	root.add_child(_stats)
+	_update_stats()
+
+
+func _update_stats() -> void:
+	if not is_instance_valid(_stats):
+		return
+	var costs := 0
+	var taxes := 0
+	for b in main.sim.buildings:
+		if main.sim.building_owner(b) == main.sim.LOCAL:
+			costs += main.sim.running_cost(b)
+			taxes += int(b.get("last_tax", 0))
+	var sold := 0
+	var bought := 0
+	for st in main.sim.settlements:
+		if st.owner == main.sim.LOCAL:
+			var month: Array = main.sim.trader.last_month(st.trade)
+			sold += int(month[0])
+			bought += int(month[1])
+	var figures := [-costs, taxes, -bought, sold, taxes - costs + sold - bought]
+	for i in figures.size():
+		_stats_labels[i].text = "%+d" % figures[i]
 
 
 ## Settlement.balance: taxes of the last round minus the running costs, plus the trade.

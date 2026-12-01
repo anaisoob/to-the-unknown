@@ -40,78 +40,78 @@ gui/i18n.py	(constants)	bc1a47c84d	todo
 gui/i18n.py	translate_widget	95f65d51ba	todo			
 gui/i18n.py	replace_attribute	1b9b0b8cec	todo			
 gui/i18n.py	update_translations	518eb66659	todo			
-gui/ingamegui.py	IngameGui.(constants)	894d8271fd	todo			
-gui/ingamegui.py	IngameGui.__init__	ac18c6ffb9	todo			
-gui/ingamegui.py	IngameGui.end	f8579b595f	todo			
-gui/ingamegui.py	IngameGui.show_select_savegame	39c4bbd5db	todo			
-gui/ingamegui.py	IngameGui.toggle_pause	5286911689	todo			
-gui/ingamegui.py	IngameGui.toggle_help	c50e7c87e0	todo			
-gui/ingamegui.py	IngameGui.rotate	765d9c3510	todo			
-gui/ingamegui.py	IngameGui.minimap_to_front	bd1d972d10	todo			
-gui/ingamegui.py	IngameGui.show_diplomacy_menu	345bdc5508	todo			
-gui/ingamegui.py	IngameGui.show_multi_select_tab	d32807846c	todo			
-gui/ingamegui.py	IngameGui.show_build_menu	aac6ab8719	todo			
-gui/ingamegui.py	IngameGui.show_build_related_menu	0a08276a62	todo			
-gui/ingamegui.py	IngameGui.deselect_all	3a663a9d9e	todo			
-gui/ingamegui.py	IngameGui.start_building	2e23dd654a	todo			
-gui/ingamegui.py	IngameGui._build	8437fb812d	todo			
-gui/ingamegui.py	IngameGui.toggle_road_tool	484d82bb6c	todo			
-gui/ingamegui.py	IngameGui.get_cur_menu	efbf59ebf5	todo			
-gui/ingamegui.py	IngameGui.show_menu	31b358d172	todo			
-gui/ingamegui.py	IngameGui.hide_menu	5a28cce75b	todo			
-gui/ingamegui.py	IngameGui.save	fe17b794c8	todo			
-gui/ingamegui.py	IngameGui.save_selection	7ece55ed7e	todo			
-gui/ingamegui.py	IngameGui.load	ff82827a54	todo			
-gui/ingamegui.py	IngameGui.load_selection	cae2cc2873	todo			
-gui/ingamegui.py	IngameGui.show_change_name_dialog	e2385af8bb	todo			
-gui/ingamegui.py	IngameGui.on_escape	34cd65b350	todo			
-gui/ingamegui.py	IngameGui.on_return	a3200d898e	todo			
-gui/ingamegui.py	IngameGui._on_speed_changed	9c2d48f815	todo			
-gui/ingamegui.py	IngameGui._display_speed	7d6c342a65	todo			
-gui/ingamegui.py	IngameGui.on_key_press	9deac94305	todo			
-gui/ingamegui.py	IngameGui.handle_selection_group	26b30f9549	todo			
-gui/ingamegui.py	IngameGui.toggle_cursor	37bd5d7ed5	todo			
-gui/ingamegui.py	IngameGui.set_cursor	2066af3775	todo			
-gui/ingamegui.py	IngameGui.toggle_destroy_tool	011c46535f	todo			
-gui/ingamegui.py	IngameGui._update_zoom	e42610658c	todo			
-gui/ingamegui.py	IngameGui._on_new_disaster	96b5e0fc36	todo			
-gui/ingamegui.py	IngameGui._on_new_settlement	3b98beb9c7	todo			
-gui/ingamegui.py	IngameGui._on_player_level_upgrade	321f0ad6d4	todo			
-gui/ingamegui.py	IngameGui._on_mine_empty	4f1a018a11	todo			
-gui/ingamegui.py	IngameGui._on_gui_click_action	a8002ed2bd	todo			
-gui/ingamegui.py	IngameGui._on_gui_cancel_action	7bc34690f8	todo			
-gui/ingamegui.py	IngameGui._on_gui_hover_action	71be7a2af8	todo			
-gui/ingamegui.py	IngameGui._replace_hotkeys_in_widgets	95595cfba2	todo			
-gui/ingamegui.py	IngameGui._on_language_changed	8d2007b473	todo			
-gui/keylisteners/ingamekeylistener.py	IngameKeyListener.__init__	3fad7b5919	todo			
-gui/keylisteners/ingamekeylistener.py	IngameKeyListener.end	198c5fed83	todo			
-gui/keylisteners/ingamekeylistener.py	IngameKeyListener.updateAutoscroll	7ac75f9f1b	todo			
-gui/keylisteners/ingamekeylistener.py	IngameKeyListener.keyPressed	cd842644b8	todo			
-gui/keylisteners/ingamekeylistener.py	IngameKeyListener.keyReleased	c894dd2a43	todo			
-gui/keylisteners/keyconfig.py	(constants)	2cb93dbc45	todo			
-gui/keylisteners/keyconfig.py	KeyConfig.(constants)	c537691227	todo			
-gui/keylisteners/keyconfig.py	KeyConfig.__init__	fd8389864b	todo			
-gui/keylisteners/keyconfig.py	KeyConfig.loadKeyConfiguration	e1b244071d	todo			
-gui/keylisteners/keyconfig.py	KeyConfig.translate	d1fbf4cf40	todo			
-gui/keylisteners/keyconfig.py	KeyConfig.get_key_by_name	148d0ad65a	todo			
-gui/keylisteners/keyconfig.py	KeyConfig.get_keys_by_name	5a064d2612	todo			
-gui/keylisteners/keyconfig.py	KeyConfig.get_keys_by_value	1ae10f3a64	todo			
-gui/keylisteners/keyconfig.py	KeyConfig.get_keyval_to_actionid_map	bfbfbe6fd0	todo			
-gui/keylisteners/keyconfig.py	KeyConfig.get_current_keys	e93bcd7fc6	todo			
-gui/keylisteners/keyconfig.py	KeyConfig.get_default_keys	30cfca813a	todo			
-gui/keylisteners/keyconfig.py	KeyConfig.get_actions_by_name	6bcb8562f2	todo			
-gui/keylisteners/keyconfig.py	KeyConfig.get_bindable_actions_by_name	80ebfc800c	todo			
-gui/keylisteners/mainlistener.py	_get_horizons_main	26d18d1309	todo			
-gui/keylisteners/mainlistener.py	MainListener.__init__	c62c75ae74	todo			
-gui/keylisteners/mainlistener.py	MainListener.end	ee6632ebe7	todo			
-gui/keylisteners/mainlistener.py	MainListener.keyPressed	a5acff2127	todo			
-gui/keylisteners/mainlistener.py	MainListener._finish_screenshot	1a535e2f73	todo			
-gui/keylisteners/mainlistener.py	MainListener.keyReleased	bf47e83aa7	todo			
-gui/keylisteners/mainlistener.py	MainListener._show_music_message	1992788071	todo			
-gui/keylisteners/mainlistener.py	MainListener._next_music_track	9edb30f870	todo			
-gui/keylisteners/mainlistener.py	MainListener._mute_music_track	06df5cf39d	todo			
-gui/keylisteners/mainlistener.py	MainListener._may_quit	6c5258d74b	todo			
-gui/keylisteners/mainlistener.py	MainListener.onCommand	b7c50e181d	todo			
+gui/ingamegui.py	IngameGui.(constants)	894d8271fd	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui.__init__	ac18c6ffb9	unneeded		2026-12-01	pychan / FIFE structure
+gui/ingamegui.py	IngameGui.end	f8579b595f	unneeded		2026-12-01	pychan / FIFE structure
+gui/ingamegui.py	IngameGui.show_select_savegame	39c4bbd5db	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui.toggle_pause	5286911689	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui.toggle_help	c50e7c87e0	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui.rotate	765d9c3510	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui.minimap_to_front	bd1d972d10	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui.show_diplomacy_menu	345bdc5508	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui.show_multi_select_tab	d32807846c	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui.show_build_menu	aac6ab8719	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui.show_build_related_menu	0a08276a62	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui.deselect_all	3a663a9d9e	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui.start_building	2e23dd654a	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui._build	8437fb812d	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui.toggle_road_tool	484d82bb6c	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui.get_cur_menu	efbf59ebf5	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui.show_menu	31b358d172	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui.hide_menu	5a28cce75b	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui.save	fe17b794c8	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui.save_selection	7ece55ed7e	same	selection.gd:group_key	2026-12-01	added 2026-12-01; the selection itself is not saved, the groups are
+gui/ingamegui.py	IngameGui.load	ff82827a54	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui.load_selection	cae2cc2873	same	selection.gd:group_key	2026-12-01	added 2026-12-01; the selection itself is not saved, the groups are
+gui/ingamegui.py	IngameGui.show_change_name_dialog	e2385af8bb	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui.on_escape	34cd65b350	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui.on_return	a3200d898e	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui._on_speed_changed	9c2d48f815	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui._display_speed	7d6c342a65	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui.on_key_press	9deac94305	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui.handle_selection_group	26b30f9549	same	selection.gd:group_key	2026-12-01	added 2026-12-01; the selection itself is not saved, the groups are
+gui/ingamegui.py	IngameGui.toggle_cursor	37bd5d7ed5	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui.set_cursor	2066af3775	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui.toggle_destroy_tool	011c46535f	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui._update_zoom	e42610658c	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui._on_new_disaster	96b5e0fc36	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui._on_new_settlement	3b98beb9c7	same	main.gd:_tell_settlement	2026-12-01	added 2026-12-01 for other players
+gui/ingamegui.py	IngameGui._on_player_level_upgrade	321f0ad6d4	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui._on_mine_empty	4f1a018a11	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui._on_gui_click_action	a8002ed2bd	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui._on_gui_cancel_action	7bc34690f8	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui._on_gui_hover_action	71be7a2af8	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui._replace_hotkeys_in_widgets	95595cfba2	same	ui.gd:add_toolbar	2026-12-01	
+gui/ingamegui.py	IngameGui._on_language_changed	8d2007b473	same	ui.gd:add_toolbar	2026-12-01	
+gui/keylisteners/ingamekeylistener.py	IngameKeyListener.__init__	3fad7b5919	unneeded		2026-12-01	pychan / FIFE structure
+gui/keylisteners/ingamekeylistener.py	IngameKeyListener.end	198c5fed83	unneeded		2026-12-01	pychan / FIFE structure
+gui/keylisteners/ingamekeylistener.py	IngameKeyListener.updateAutoscroll	7ac75f9f1b	same	main.gd:_unhandled_input	2026-12-01	
+gui/keylisteners/ingamekeylistener.py	IngameKeyListener.keyPressed	cd842644b8	same	main.gd:_unhandled_input	2026-12-01	
+gui/keylisteners/ingamekeylistener.py	IngameKeyListener.keyReleased	c894dd2a43	same	main.gd:_unhandled_input	2026-12-01	
+gui/keylisteners/keyconfig.py	(constants)	2cb93dbc45	same	hotkeys.gd:bindings	2026-12-01	
+gui/keylisteners/keyconfig.py	KeyConfig.(constants)	c537691227	same	hotkeys.gd:bindings	2026-12-01	
+gui/keylisteners/keyconfig.py	KeyConfig.__init__	fd8389864b	unneeded		2026-12-01	pychan / FIFE structure
+gui/keylisteners/keyconfig.py	KeyConfig.loadKeyConfiguration	e1b244071d	same	hotkeys.gd:bindings	2026-12-01	
+gui/keylisteners/keyconfig.py	KeyConfig.translate	d1fbf4cf40	same	hotkeys.gd:bindings	2026-12-01	
+gui/keylisteners/keyconfig.py	KeyConfig.get_key_by_name	148d0ad65a	same	hotkeys.gd:bindings	2026-12-01	
+gui/keylisteners/keyconfig.py	KeyConfig.get_keys_by_name	5a064d2612	same	hotkeys.gd:bindings	2026-12-01	
+gui/keylisteners/keyconfig.py	KeyConfig.get_keys_by_value	1ae10f3a64	same	hotkeys.gd:bindings	2026-12-01	
+gui/keylisteners/keyconfig.py	KeyConfig.get_keyval_to_actionid_map	bfbfbe6fd0	same	hotkeys.gd:bindings	2026-12-01	
+gui/keylisteners/keyconfig.py	KeyConfig.get_current_keys	e93bcd7fc6	same	hotkeys.gd:bindings	2026-12-01	
+gui/keylisteners/keyconfig.py	KeyConfig.get_default_keys	30cfca813a	same	hotkeys.gd:bindings	2026-12-01	
+gui/keylisteners/keyconfig.py	KeyConfig.get_actions_by_name	6bcb8562f2	same	hotkeys.gd:bindings	2026-12-01	
+gui/keylisteners/keyconfig.py	KeyConfig.get_bindable_actions_by_name	80ebfc800c	same	hotkeys.gd:bindings	2026-12-01	
+gui/keylisteners/mainlistener.py	_get_horizons_main	26d18d1309	same	main.gd:_unhandled_input	2026-12-01	
+gui/keylisteners/mainlistener.py	MainListener.__init__	c62c75ae74	unneeded		2026-12-01	pychan / FIFE structure
+gui/keylisteners/mainlistener.py	MainListener.end	ee6632ebe7	unneeded		2026-12-01	pychan / FIFE structure
+gui/keylisteners/mainlistener.py	MainListener.keyPressed	a5acff2127	same	main.gd:_unhandled_input	2026-12-01	
+gui/keylisteners/mainlistener.py	MainListener._finish_screenshot	1a535e2f73	same	main.gd:_screenshot	2026-12-01	added 2026-12-01
+gui/keylisteners/mainlistener.py	MainListener.keyReleased	bf47e83aa7	same	main.gd:_unhandled_input	2026-12-01	
+gui/keylisteners/mainlistener.py	MainListener._show_music_message	1992788071	same	main.gd:_unhandled_input	2026-12-01	
+gui/keylisteners/mainlistener.py	MainListener._next_music_track	9edb30f870	same	main.gd:_unhandled_input	2026-12-01	
+gui/keylisteners/mainlistener.py	MainListener._mute_music_track	06df5cf39d	same	main.gd:_unhandled_input	2026-12-01	
+gui/keylisteners/mainlistener.py	MainListener._may_quit	6c5258d74b	same	main.gd:_unhandled_input	2026-12-01	
+gui/keylisteners/mainlistener.py	MainListener.onCommand	b7c50e181d	same	main.gd:_unhandled_input	2026-12-01	
 gui/modules/aidataselection.py	AIDataSelection.__init__	8d125ffe08	todo			
 gui/modules/aidataselection.py	AIDataSelection.get_ai_players	0a5a23e103	todo			
 gui/modules/aidataselection.py	AIDataSelection.set_ai_players	bc26d54d27	todo			
@@ -353,156 +353,156 @@ gui/modules/singleplayermenu.py	ScenarioMapWidget.find_map_filename	c4a0d9341d	t
 gui/modules/singleplayermenu.py	ScenarioMapWidget.get_available_languages	8f077e7dd9	todo			
 gui/modules/singleplayermenu.py	ScenarioMapWidget._get_selected_map	a6b9f8e4bc	todo			
 gui/modules/singleplayermenu.py	generate_random_minimap	f6ae1af5ef	todo			
-gui/mousetools/attackingtool.py	(constants)	b46e341dfc	todo			
-gui/mousetools/attackingtool.py	AttackingTool.(constants)	8715f7f78d	todo			
-gui/mousetools/attackingtool.py	AttackingTool.__init__	7c5f8f8ea7	todo			
-gui/mousetools/attackingtool.py	AttackingTool.remove	310b74ea29	todo			
-gui/mousetools/attackingtool.py	AttackingTool.mousePressed	b1f0658ecc	todo			
-gui/mousetools/attackingtool.py	AttackingTool.mouseMoved	3a218a23b9	todo			
-gui/mousetools/attackingtool.py	AttackingTool._get_attackable_instance	8fec57d7df	todo			
-gui/mousetools/buildingtool.py	BuildingTool.(constants)	d2c3ab0ad5	todo			
-gui/mousetools/buildingtool.py	BuildingTool.__init__	4d66a92556	todo			
-gui/mousetools/buildingtool.py	BuildingTool.__init_selectable_component	7a4cab6380	todo			
-gui/mousetools/buildingtool.py	BuildingTool.highlight_buildable	fdae2240d6	todo			
-gui/mousetools/buildingtool.py	BuildingTool._color_buildable_tile	bbdd0fd9e2	todo			
-gui/mousetools/buildingtool.py	BuildingTool.remove	472071bc42	todo			
-gui/mousetools/buildingtool.py	BuildingTool._on_worldobject_deleted	404b909bb6	todo			
-gui/mousetools/buildingtool.py	BuildingTool.load_gui	5d1c91b1e7	todo			
-gui/mousetools/buildingtool.py	BuildingTool.draw_gui	3858b66d91	todo			
-gui/mousetools/buildingtool.py	BuildingTool.preview_build	a2e3b67652	todo			
-gui/mousetools/buildingtool.py	BuildingTool._color_preview_building	8954bbf82e	todo			
-gui/mousetools/buildingtool.py	BuildingTool._draw_preview_building_range	dd0a1681f9	todo			
-gui/mousetools/buildingtool.py	BuildingTool._highlight_related_buildings_in_range	5b1fa70f26	todo			
-gui/mousetools/buildingtool.py	BuildingTool._make_surrounding_transparent	86310ca7fa	todo			
-gui/mousetools/buildingtool.py	BuildingTool._highlight_inversely_related_buildings	728102de8a	todo			
-gui/mousetools/buildingtool.py	BuildingTool._restore_highlighted_buildings	bf1ebed1b3	todo			
-gui/mousetools/buildingtool.py	BuildingTool.on_escape	7cbda431df	todo			
-gui/mousetools/buildingtool.py	BuildingTool.mouseMoved	ec190c5c8d	todo			
-gui/mousetools/buildingtool.py	BuildingTool.mousePressed	75fbc3230d	todo			
-gui/mousetools/buildingtool.py	BuildingTool.mouseDragged	e315b4b2e4	todo			
-gui/mousetools/buildingtool.py	BuildingTool.mouseReleased	fc5050ec1b	todo			
-gui/mousetools/buildingtool.py	BuildingTool.do_build	49b573584c	todo			
-gui/mousetools/buildingtool.py	BuildingTool._check_update_preview	288248e104	todo			
-gui/mousetools/buildingtool.py	BuildingTool._remove_listeners	332bd25967	todo			
-gui/mousetools/buildingtool.py	BuildingTool._add_listeners	87d249ff7c	todo			
-gui/mousetools/buildingtool.py	BuildingTool.force_update	731beb2dd5	todo			
-gui/mousetools/buildingtool.py	BuildingTool.update_preview	4e7abc7dc6	todo			
-gui/mousetools/buildingtool.py	BuildingTool._rotate	d42b557f8d	todo			
-gui/mousetools/buildingtool.py	BuildingTool.rotate_left	5b1a5b540f	todo			
-gui/mousetools/buildingtool.py	BuildingTool.rotate_right	24c5291f93	todo			
-gui/mousetools/buildingtool.py	BuildingTool._remove_building_instances	0df0f6c8ed	todo			
-gui/mousetools/buildingtool.py	BuildingTool._restore_transparencified_instances	a69760fc9a	todo			
-gui/mousetools/buildingtool.py	BuildingTool._remove_coloring	5005052d37	todo			
-gui/mousetools/buildingtool.py	ShipBuildingToolLogic.__init__	bb21188f45	todo			
-gui/mousetools/buildingtool.py	ShipBuildingToolLogic.highlight_buildable	59914fa6cf	todo			
-gui/mousetools/buildingtool.py	ShipBuildingToolLogic.on_escape	229fc43556	todo			
-gui/mousetools/buildingtool.py	ShipBuildingToolLogic.remove	4bbebf5bde	todo			
-gui/mousetools/buildingtool.py	ShipBuildingToolLogic.add_change_listener	efe66b8fff	todo			
-gui/mousetools/buildingtool.py	ShipBuildingToolLogic.remove_change_listener	1904f850a7	todo			
-gui/mousetools/buildingtool.py	ShipBuildingToolLogic.continue_build	4952e2d1cc	todo			
-gui/mousetools/buildingtool.py	SettlementBuildingToolLogic.__init__	7c10d3e304	todo			
-gui/mousetools/buildingtool.py	SettlementBuildingToolLogic.highlight_buildable	eefeb3f17e	todo			
-gui/mousetools/buildingtool.py	SettlementBuildingToolLogic._on_update	a004750bed	todo			
-gui/mousetools/buildingtool.py	SettlementBuildingToolLogic.on_escape	b26c92d070	todo			
-gui/mousetools/buildingtool.py	SettlementBuildingToolLogic.remove	e65e9a2e5e	todo			
-gui/mousetools/buildingtool.py	SettlementBuildingToolLogic.add_change_listener	abcb1ffd51	todo			
-gui/mousetools/buildingtool.py	SettlementBuildingToolLogic.remove_change_listener	24da7ea17c	todo			
-gui/mousetools/buildingtool.py	SettlementBuildingToolLogic.continue_build	4952e2d1cc	todo			
-gui/mousetools/buildingtool.py	BuildRelatedBuildingToolLogic.__init__	aa7549688f	todo			
-gui/mousetools/buildingtool.py	BuildRelatedBuildingToolLogic._reshow_tab	89b9f3bfb0	todo			
-gui/mousetools/buildingtool.py	BuildRelatedBuildingToolLogic.on_escape	33c8c1874d	todo			
-gui/mousetools/buildingtool.py	BuildRelatedBuildingToolLogic.continue_build	dc32fba507	todo			
-gui/mousetools/cursortool.py	(constants)	2793561060	todo			
-gui/mousetools/cursortool.py	CursorTool.__init__	4990b6361d	todo			
-gui/mousetools/cursortool.py	CursorTool.enable	f0f3b89145	todo			
-gui/mousetools/cursortool.py	CursorTool.disable	8f9ab704bd	todo			
-gui/mousetools/cursortool.py	CursorTool.remove	2503b65e14	todo			
-gui/mousetools/cursortool.py	CursorTool.mousePressed	adfca91bd9	todo			
-gui/mousetools/cursortool.py	CursorTool.mouseReleased	dff2e8988b	todo			
-gui/mousetools/cursortool.py	CursorTool.mouseEntered	82b61e15dc	todo			
-gui/mousetools/cursortool.py	CursorTool.mouseExited	5c3020fb68	todo			
-gui/mousetools/cursortool.py	CursorTool.mouseClicked	6087ebcd7d	todo			
-gui/mousetools/cursortool.py	CursorTool.mouseWheelMovedUp	c91c3288d2	todo			
-gui/mousetools/cursortool.py	CursorTool.mouseWheelMovedDown	ee423aca8a	todo			
-gui/mousetools/cursortool.py	CursorTool.mouseWheelMovedLeft	37cc89ffe9	todo			
-gui/mousetools/cursortool.py	CursorTool.mouseWheelMovedRight	f17170e2fb	todo			
-gui/mousetools/cursortool.py	CursorTool.mouseMoved	a9a3eaa6de	todo			
-gui/mousetools/cursortool.py	CursorTool.mouseDragged	4ba126cddf	todo			
-gui/mousetools/cursortool.py	CursorTool._round_map_coords	19eb8fb4f6	todo			
-gui/mousetools/cursortool.py	CursorTool.get_world_location	10777e9a62	todo			
-gui/mousetools/cursortool.py	CursorTool.get_exact_world_location	071533c1df	todo			
-gui/mousetools/cursortool.py	CursorTool._get_screenpoint	b80e487344	todo			
-gui/mousetools/cursortool.py	CursorTool.end	a56824c7e3	todo			
-gui/mousetools/navigationtool.py	(constants)	330e68896a	todo			
-gui/mousetools/navigationtool.py	get_hover_matches	9858d1e241	todo			
-gui/mousetools/navigationtool.py	NavigationTool.(constants)	ccb572fc21	todo			
-gui/mousetools/navigationtool.py	NavigationTool.__init__	c512e7da19	todo			
-gui/mousetools/navigationtool.py	NavigationTool.remove	c7348ad421	todo			
-gui/mousetools/navigationtool.py	NavigationTool.mousePressed	10ee3ce5bf	todo			
-gui/mousetools/navigationtool.py	NavigationTool.mouseReleased	af6e886dc9	todo			
-gui/mousetools/navigationtool.py	NavigationTool.mouseDragged	299d483855	todo			
-gui/mousetools/navigationtool.py	NavigationTool.mouseMoved	b800d4e657	todo			
-gui/mousetools/navigationtool.py	NavigationTool.mouseWheelMovedUp	755a876a65	todo			
-gui/mousetools/navigationtool.py	NavigationTool.mouseWheelMovedDown	16c2f2ebc1	todo			
-gui/mousetools/navigationtool.py	NavigationTool.onCommand	4f0c6f70bb	todo			
-gui/mousetools/navigationtool.py	NavigationTool.get_hover_instances	124bf0dca2	todo			
-gui/mousetools/navigationtool.py	NavigationTool.end	cf5c70d5a7	todo			
-gui/mousetools/navigationtool.py	NavigationTool._schedule_hover_instance_update	26832ad768	todo			
-gui/mousetools/navigationtool.py	NavigationTool._send_hover_instance_upate	26285d859e	todo			
-gui/mousetools/pipettetool.py	PipetteTool.(constants)	615af6478c	todo			
-gui/mousetools/pipettetool.py	PipetteTool.__init__	faad7a2089	todo			
-gui/mousetools/pipettetool.py	PipetteTool.remove	9a42e5a487	todo			
-gui/mousetools/pipettetool.py	PipetteTool.on_escape	3f1ba34f59	todo			
-gui/mousetools/pipettetool.py	PipetteTool.mouseMoved	eda4ab7783	todo			
-gui/mousetools/pipettetool.py	PipetteTool.mousePressed	9ec34b2ad7	todo			
-gui/mousetools/pipettetool.py	PipetteTool._get_object	50f871204b	todo			
-gui/mousetools/pipettetool.py	PipetteTool.update_coloring	bda9bac6aa	todo			
-gui/mousetools/pipettetool.py	PipetteTool._is_buildable	538de7a39a	todo			
-gui/mousetools/pipettetool.py	PipetteTool._add_coloring	cdfe331d08	todo			
-gui/mousetools/pipettetool.py	PipetteTool._remove_coloring	3d1c7d0b98	todo			
-gui/mousetools/selectiontool.py	SelectionTool.(constants)	5f22821bff	todo			
-gui/mousetools/selectiontool.py	SelectionTool.__init__	ed8f4aa78b	todo			
-gui/mousetools/selectiontool.py	SelectionTool.remove	f99e4e8b4c	todo			
-gui/mousetools/selectiontool.py	SelectionTool.is_selectable	918ea73483	todo			
-gui/mousetools/selectiontool.py	SelectionTool.filter_component	0cd220ded3	todo			
-gui/mousetools/selectiontool.py	SelectionTool.filter_selectable	d1effbcf49	todo			
-gui/mousetools/selectiontool.py	SelectionTool.is_owned_by_player	c83b088b35	todo			
-gui/mousetools/selectiontool.py	SelectionTool.filter_owner	236bd7e0fe	todo			
-gui/mousetools/selectiontool.py	SelectionTool.fife_instance_to_uh_instance	0ca5996ffa	todo			
-gui/mousetools/selectiontool.py	SelectionTool.mouseDragged	eb56d35375	todo			
-gui/mousetools/selectiontool.py	SelectionTool.mouseReleased	ec9c95e9cb	todo			
-gui/mousetools/selectiontool.py	SelectionTool.apply_select	4b555fb1c9	todo			
-gui/mousetools/selectiontool.py	SelectionTool.mousePressed	e45fc8152e	todo			
-gui/mousetools/selectiontool.py	SelectionTool._draw_rect_line	f8a724f4b9	todo			
-gui/mousetools/selectiontool.py	SelectionTool._redraw_ranges	e962586f59	todo			
-gui/mousetools/selectiontool.py	SelectionTool._update_selection	1f8660bf48	todo			
-gui/mousetools/tearingtool.py	TearingTool.(constants)	643d362d90	todo			
-gui/mousetools/tearingtool.py	TearingTool.__init__	d41f25369b	todo			
-gui/mousetools/tearingtool.py	TearingTool.remove	0359ef51a3	todo			
-gui/mousetools/tearingtool.py	TearingTool.mouseDragged	72a5bbcba7	todo			
-gui/mousetools/tearingtool.py	TearingTool.mouseMoved	f9199ae20e	todo			
-gui/mousetools/tearingtool.py	TearingTool.on_escape	3f1ba34f59	todo			
-gui/mousetools/tearingtool.py	TearingTool.mouseReleased	8e33135c53	todo			
-gui/mousetools/tearingtool.py	TearingTool.confirm_ranged_delete	e4a04d24a5	todo			
-gui/mousetools/tearingtool.py	TearingTool.mousePressed	5acfbdbb23	todo			
-gui/mousetools/tearingtool.py	TearingTool._mark	391398fcf3	todo			
-gui/mousetools/tearingtool.py	TearingTool._remove_object_transparency	3c0c687c8c	todo			
-gui/mousetools/tearingtool.py	TearingTool._make_surrounding_transparent	5f3f44be1e	todo			
-gui/mousetools/tearingtool.py	TearingTool._restore_transparent_instances	f6f10033e4	todo			
-gui/mousetools/tearingtool.py	TearingTool._on_object_deleted	3d1ccfcd5d	todo			
-gui/mousetools/tilelayingtool.py	TileLayingTool.(constants)	3acdc0e4e7	todo			
-gui/mousetools/tilelayingtool.py	TileLayingTool.__init__	d9b3b6bce4	todo			
-gui/mousetools/tilelayingtool.py	TileLayingTool._set_cursor_image	46ba82079f	todo			
-gui/mousetools/tilelayingtool.py	TileLayingTool.remove	9a42e5a487	todo			
-gui/mousetools/tilelayingtool.py	TileLayingTool.on_escape	3f1ba34f59	todo			
-gui/mousetools/tilelayingtool.py	TileLayingTool.mouseMoved	9def62b417	todo			
-gui/mousetools/tilelayingtool.py	TileLayingTool._place_tile	0c80b9e13e	todo			
-gui/mousetools/tilelayingtool.py	TileLayingTool.get_world_location	6793313758	todo			
-gui/mousetools/tilelayingtool.py	TileLayingTool.mousePressed	6ee05f61aa	todo			
-gui/mousetools/tilelayingtool.py	TileLayingTool.mouseDragged	ca4b965fbc	todo			
-gui/mousetools/tilelayingtool.py	TileLayingTool.update_coloring	5742c6ee6c	todo			
-gui/mousetools/tilelayingtool.py	TileLayingTool._add_coloring	0b34f64cee	todo			
-gui/mousetools/tilelayingtool.py	TileLayingTool._remove_coloring	3d1c7d0b98	todo			
+gui/mousetools/attackingtool.py	(constants)	b46e341dfc	same	main.gd:attackable_under_mouse	2026-12-01	
+gui/mousetools/attackingtool.py	AttackingTool.(constants)	8715f7f78d	same	main.gd:attackable_under_mouse	2026-12-01	
+gui/mousetools/attackingtool.py	AttackingTool.__init__	7c5f8f8ea7	unneeded		2026-12-01	pychan / FIFE structure
+gui/mousetools/attackingtool.py	AttackingTool.remove	310b74ea29	unneeded		2026-12-01	pychan / FIFE structure
+gui/mousetools/attackingtool.py	AttackingTool.mousePressed	b1f0658ecc	same	main.gd:attackable_under_mouse	2026-12-01	
+gui/mousetools/attackingtool.py	AttackingTool.mouseMoved	3a218a23b9	same	main.gd:attackable_under_mouse	2026-12-01	
+gui/mousetools/attackingtool.py	AttackingTool._get_attackable_instance	8fec57d7df	same	main.gd:attackable_under_mouse	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool.(constants)	d2c3ab0ad5	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool.__init__	4d66a92556	unneeded		2026-12-01	pychan / FIFE structure
+gui/mousetools/buildingtool.py	BuildingTool.__init_selectable_component	7a4cab6380	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool.highlight_buildable	fdae2240d6	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
+gui/mousetools/buildingtool.py	BuildingTool._color_buildable_tile	bbdd0fd9e2	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
+gui/mousetools/buildingtool.py	BuildingTool.remove	472071bc42	unneeded		2026-12-01	pychan / FIFE structure
+gui/mousetools/buildingtool.py	BuildingTool._on_worldobject_deleted	404b909bb6	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool.load_gui	5d1c91b1e7	same	placepanel.gd:open	2026-12-01	added 2026-12-01
+gui/mousetools/buildingtool.py	BuildingTool.draw_gui	3858b66d91	same	placepanel.gd:open	2026-12-01	added 2026-12-01
+gui/mousetools/buildingtool.py	BuildingTool.preview_build	a2e3b67652	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool._color_preview_building	8954bbf82e	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
+gui/mousetools/buildingtool.py	BuildingTool._draw_preview_building_range	dd0a1681f9	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool._highlight_related_buildings_in_range	5b1fa70f26	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
+gui/mousetools/buildingtool.py	BuildingTool._make_surrounding_transparent	86310ca7fa	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
+gui/mousetools/buildingtool.py	BuildingTool._highlight_inversely_related_buildings	728102de8a	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
+gui/mousetools/buildingtool.py	BuildingTool._restore_highlighted_buildings	bf1ebed1b3	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
+gui/mousetools/buildingtool.py	BuildingTool.on_escape	7cbda431df	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool.mouseMoved	ec190c5c8d	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool.mousePressed	75fbc3230d	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool.mouseDragged	e315b4b2e4	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool.mouseReleased	fc5050ec1b	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool.do_build	49b573584c	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool._check_update_preview	288248e104	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool._remove_listeners	332bd25967	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool._add_listeners	87d249ff7c	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool.force_update	731beb2dd5	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool.update_preview	4e7abc7dc6	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool._rotate	d42b557f8d	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool.rotate_left	5b1a5b540f	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool.rotate_right	24c5291f93	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool._remove_building_instances	0df0f6c8ed	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	BuildingTool._restore_transparencified_instances	a69760fc9a	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
+gui/mousetools/buildingtool.py	BuildingTool._remove_coloring	5005052d37	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
+gui/mousetools/buildingtool.py	ShipBuildingToolLogic.__init__	bb21188f45	unneeded		2026-12-01	pychan / FIFE structure
+gui/mousetools/buildingtool.py	ShipBuildingToolLogic.highlight_buildable	59914fa6cf	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
+gui/mousetools/buildingtool.py	ShipBuildingToolLogic.on_escape	229fc43556	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	ShipBuildingToolLogic.remove	4bbebf5bde	unneeded		2026-12-01	pychan / FIFE structure
+gui/mousetools/buildingtool.py	ShipBuildingToolLogic.add_change_listener	efe66b8fff	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	ShipBuildingToolLogic.remove_change_listener	1904f850a7	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	ShipBuildingToolLogic.continue_build	4952e2d1cc	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	SettlementBuildingToolLogic.__init__	7c10d3e304	unneeded		2026-12-01	pychan / FIFE structure
+gui/mousetools/buildingtool.py	SettlementBuildingToolLogic.highlight_buildable	eefeb3f17e	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
+gui/mousetools/buildingtool.py	SettlementBuildingToolLogic._on_update	a004750bed	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	SettlementBuildingToolLogic.on_escape	b26c92d070	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	SettlementBuildingToolLogic.remove	e65e9a2e5e	unneeded		2026-12-01	pychan / FIFE structure
+gui/mousetools/buildingtool.py	SettlementBuildingToolLogic.add_change_listener	abcb1ffd51	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	SettlementBuildingToolLogic.remove_change_listener	24da7ea17c	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	SettlementBuildingToolLogic.continue_build	4952e2d1cc	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	BuildRelatedBuildingToolLogic.__init__	aa7549688f	unneeded		2026-12-01	pychan / FIFE structure
+gui/mousetools/buildingtool.py	BuildRelatedBuildingToolLogic._reshow_tab	89b9f3bfb0	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	BuildRelatedBuildingToolLogic.on_escape	33c8c1874d	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/buildingtool.py	BuildRelatedBuildingToolLogic.continue_build	dc32fba507	same	main.gd:_move_preview	2026-12-01	
+gui/mousetools/cursortool.py	(constants)	2793561060	same	main.gd:_tile_under_mouse	2026-12-01	
+gui/mousetools/cursortool.py	CursorTool.__init__	4990b6361d	unneeded		2026-12-01	pychan / FIFE structure
+gui/mousetools/cursortool.py	CursorTool.enable	f0f3b89145	unneeded		2026-12-01	pychan / FIFE structure
+gui/mousetools/cursortool.py	CursorTool.disable	8f9ab704bd	unneeded		2026-12-01	pychan / FIFE structure
+gui/mousetools/cursortool.py	CursorTool.remove	2503b65e14	unneeded		2026-12-01	pychan / FIFE structure
+gui/mousetools/cursortool.py	CursorTool.mousePressed	adfca91bd9	same	main.gd:_tile_under_mouse	2026-12-01	
+gui/mousetools/cursortool.py	CursorTool.mouseReleased	dff2e8988b	same	main.gd:_tile_under_mouse	2026-12-01	
+gui/mousetools/cursortool.py	CursorTool.mouseEntered	82b61e15dc	same	main.gd:_tile_under_mouse	2026-12-01	
+gui/mousetools/cursortool.py	CursorTool.mouseExited	5c3020fb68	same	main.gd:_tile_under_mouse	2026-12-01	
+gui/mousetools/cursortool.py	CursorTool.mouseClicked	6087ebcd7d	same	main.gd:_tile_under_mouse	2026-12-01	
+gui/mousetools/cursortool.py	CursorTool.mouseWheelMovedUp	c91c3288d2	same	main.gd:_tile_under_mouse	2026-12-01	
+gui/mousetools/cursortool.py	CursorTool.mouseWheelMovedDown	ee423aca8a	same	main.gd:_tile_under_mouse	2026-12-01	
+gui/mousetools/cursortool.py	CursorTool.mouseWheelMovedLeft	37cc89ffe9	same	main.gd:_tile_under_mouse	2026-12-01	
+gui/mousetools/cursortool.py	CursorTool.mouseWheelMovedRight	f17170e2fb	same	main.gd:_tile_under_mouse	2026-12-01	
+gui/mousetools/cursortool.py	CursorTool.mouseMoved	a9a3eaa6de	same	main.gd:_tile_under_mouse	2026-12-01	
+gui/mousetools/cursortool.py	CursorTool.mouseDragged	4ba126cddf	same	main.gd:_tile_under_mouse	2026-12-01	
+gui/mousetools/cursortool.py	CursorTool._round_map_coords	19eb8fb4f6	same	main.gd:_tile_under_mouse	2026-12-01	
+gui/mousetools/cursortool.py	CursorTool.get_world_location	10777e9a62	same	main.gd:_tile_under_mouse	2026-12-01	
+gui/mousetools/cursortool.py	CursorTool.get_exact_world_location	071533c1df	same	main.gd:_tile_under_mouse	2026-12-01	
+gui/mousetools/cursortool.py	CursorTool._get_screenpoint	b80e487344	same	main.gd:_tile_under_mouse	2026-12-01	
+gui/mousetools/cursortool.py	CursorTool.end	a56824c7e3	unneeded		2026-12-01	pychan / FIFE structure
+gui/mousetools/navigationtool.py	(constants)	330e68896a	same	main.gd:_input	2026-12-01	
+gui/mousetools/navigationtool.py	get_hover_matches	9858d1e241	different	main.gd:_tile_under_mouse	2026-12-01	the tile under the mouse is picked, not the pixel of a picture (ships: near the picture)
+gui/mousetools/navigationtool.py	NavigationTool.(constants)	ccb572fc21	same	main.gd:_input	2026-12-01	
+gui/mousetools/navigationtool.py	NavigationTool.__init__	c512e7da19	unneeded		2026-12-01	pychan / FIFE structure
+gui/mousetools/navigationtool.py	NavigationTool.remove	c7348ad421	unneeded		2026-12-01	pychan / FIFE structure
+gui/mousetools/navigationtool.py	NavigationTool.mousePressed	10ee3ce5bf	same	main.gd:_input	2026-12-01	
+gui/mousetools/navigationtool.py	NavigationTool.mouseReleased	af6e886dc9	same	main.gd:_input	2026-12-01	
+gui/mousetools/navigationtool.py	NavigationTool.mouseDragged	299d483855	same	main.gd:_input	2026-12-01	
+gui/mousetools/navigationtool.py	NavigationTool.mouseMoved	b800d4e657	same	main.gd:_input	2026-12-01	
+gui/mousetools/navigationtool.py	NavigationTool.mouseWheelMovedUp	755a876a65	same	main.gd:_input	2026-12-01	
+gui/mousetools/navigationtool.py	NavigationTool.mouseWheelMovedDown	16c2f2ebc1	same	main.gd:_input	2026-12-01	
+gui/mousetools/navigationtool.py	NavigationTool.onCommand	4f0c6f70bb	same	main.gd:_input	2026-12-01	
+gui/mousetools/navigationtool.py	NavigationTool.get_hover_instances	124bf0dca2	different	main.gd:_tile_under_mouse	2026-12-01	the tile under the mouse is picked, not the pixel of a picture (ships: near the picture)
+gui/mousetools/navigationtool.py	NavigationTool.end	cf5c70d5a7	unneeded		2026-12-01	pychan / FIFE structure
+gui/mousetools/navigationtool.py	NavigationTool._schedule_hover_instance_update	26832ad768	same	main.gd:_input	2026-12-01	
+gui/mousetools/navigationtool.py	NavigationTool._send_hover_instance_upate	26285d859e	same	main.gd:_input	2026-12-01	
+gui/mousetools/pipettetool.py	PipetteTool.(constants)	615af6478c	same	main.gd:_use_pipette	2026-12-01	added 2026-12-01
+gui/mousetools/pipettetool.py	PipetteTool.__init__	faad7a2089	unneeded		2026-12-01	pychan / FIFE structure
+gui/mousetools/pipettetool.py	PipetteTool.remove	9a42e5a487	unneeded		2026-12-01	pychan / FIFE structure
+gui/mousetools/pipettetool.py	PipetteTool.on_escape	3f1ba34f59	same	main.gd:_use_pipette	2026-12-01	added 2026-12-01
+gui/mousetools/pipettetool.py	PipetteTool.mouseMoved	eda4ab7783	same	main.gd:_use_pipette	2026-12-01	added 2026-12-01
+gui/mousetools/pipettetool.py	PipetteTool.mousePressed	9ec34b2ad7	same	main.gd:_use_pipette	2026-12-01	added 2026-12-01
+gui/mousetools/pipettetool.py	PipetteTool._get_object	50f871204b	same	main.gd:_use_pipette	2026-12-01	added 2026-12-01
+gui/mousetools/pipettetool.py	PipetteTool.update_coloring	bda9bac6aa	same	main.gd:_use_pipette	2026-12-01	added 2026-12-01
+gui/mousetools/pipettetool.py	PipetteTool._is_buildable	538de7a39a	same	main.gd:_use_pipette	2026-12-01	added 2026-12-01
+gui/mousetools/pipettetool.py	PipetteTool._add_coloring	cdfe331d08	same	main.gd:_use_pipette	2026-12-01	added 2026-12-01
+gui/mousetools/pipettetool.py	PipetteTool._remove_coloring	3d1c7d0b98	same	main.gd:_use_pipette	2026-12-01	added 2026-12-01
+gui/mousetools/selectiontool.py	SelectionTool.(constants)	5f22821bff	same	selection.gd:press	2026-12-01	added 2026-12-01
+gui/mousetools/selectiontool.py	SelectionTool.__init__	ed8f4aa78b	unneeded		2026-12-01	pychan / FIFE structure
+gui/mousetools/selectiontool.py	SelectionTool.remove	f99e4e8b4c	unneeded		2026-12-01	pychan / FIFE structure
+gui/mousetools/selectiontool.py	SelectionTool.is_selectable	918ea73483	same	selection.gd:press	2026-12-01	added 2026-12-01
+gui/mousetools/selectiontool.py	SelectionTool.filter_component	0cd220ded3	same	selection.gd:press	2026-12-01	added 2026-12-01
+gui/mousetools/selectiontool.py	SelectionTool.filter_selectable	d1effbcf49	same	selection.gd:press	2026-12-01	added 2026-12-01
+gui/mousetools/selectiontool.py	SelectionTool.is_owned_by_player	c83b088b35	same	selection.gd:press	2026-12-01	added 2026-12-01
+gui/mousetools/selectiontool.py	SelectionTool.filter_owner	236bd7e0fe	same	selection.gd:press	2026-12-01	added 2026-12-01
+gui/mousetools/selectiontool.py	SelectionTool.fife_instance_to_uh_instance	0ca5996ffa	same	selection.gd:press	2026-12-01	added 2026-12-01
+gui/mousetools/selectiontool.py	SelectionTool.mouseDragged	eb56d35375	same	selection.gd:press	2026-12-01	added 2026-12-01
+gui/mousetools/selectiontool.py	SelectionTool.mouseReleased	ec9c95e9cb	same	selection.gd:press	2026-12-01	added 2026-12-01
+gui/mousetools/selectiontool.py	SelectionTool.apply_select	4b555fb1c9	same	selection.gd:press	2026-12-01	added 2026-12-01
+gui/mousetools/selectiontool.py	SelectionTool.mousePressed	e45fc8152e	same	selection.gd:press	2026-12-01	added 2026-12-01
+gui/mousetools/selectiontool.py	SelectionTool._draw_rect_line	f8a724f4b9	same	selection.gd:press	2026-12-01	added 2026-12-01
+gui/mousetools/selectiontool.py	SelectionTool._redraw_ranges	e962586f59	same	selection.gd:press	2026-12-01	added 2026-12-01
+gui/mousetools/selectiontool.py	SelectionTool._update_selection	1f8660bf48	same	selection.gd:press	2026-12-01	added 2026-12-01
+gui/mousetools/tearingtool.py	TearingTool.(constants)	643d362d90	same	main.gd:_demolish_area	2026-12-01	
+gui/mousetools/tearingtool.py	TearingTool.__init__	d41f25369b	unneeded		2026-12-01	pychan / FIFE structure
+gui/mousetools/tearingtool.py	TearingTool.remove	0359ef51a3	unneeded		2026-12-01	pychan / FIFE structure
+gui/mousetools/tearingtool.py	TearingTool.mouseDragged	72a5bbcba7	same	main.gd:_demolish_area	2026-12-01	
+gui/mousetools/tearingtool.py	TearingTool.mouseMoved	f9199ae20e	same	main.gd:_demolish_area	2026-12-01	
+gui/mousetools/tearingtool.py	TearingTool.on_escape	3f1ba34f59	same	main.gd:_demolish_area	2026-12-01	
+gui/mousetools/tearingtool.py	TearingTool.mouseReleased	8e33135c53	same	main.gd:_demolish_area	2026-12-01	
+gui/mousetools/tearingtool.py	TearingTool.confirm_ranged_delete	e4a04d24a5	same	main.gd:_demolish_area	2026-12-01	
+gui/mousetools/tearingtool.py	TearingTool.mousePressed	5acfbdbb23	same	main.gd:_demolish_area	2026-12-01	
+gui/mousetools/tearingtool.py	TearingTool._mark	391398fcf3	same	main.gd:_demolish_area	2026-12-01	
+gui/mousetools/tearingtool.py	TearingTool._remove_object_transparency	3c0c687c8c	same	main.gd:_demolish_area	2026-12-01	
+gui/mousetools/tearingtool.py	TearingTool._make_surrounding_transparent	5f3f44be1e	same	main.gd:_demolish_area	2026-12-01	
+gui/mousetools/tearingtool.py	TearingTool._restore_transparent_instances	f6f10033e4	same	main.gd:_demolish_area	2026-12-01	
+gui/mousetools/tearingtool.py	TearingTool._on_object_deleted	3d1ccfcd5d	same	main.gd:_demolish_area	2026-12-01	
+gui/mousetools/tilelayingtool.py	TileLayingTool.(constants)	3acdc0e4e7	unneeded		2026-12-01	map editor
+gui/mousetools/tilelayingtool.py	TileLayingTool.__init__	d9b3b6bce4	unneeded		2026-12-01	map editor
+gui/mousetools/tilelayingtool.py	TileLayingTool._set_cursor_image	46ba82079f	unneeded		2026-12-01	map editor
+gui/mousetools/tilelayingtool.py	TileLayingTool.remove	9a42e5a487	unneeded		2026-12-01	map editor
+gui/mousetools/tilelayingtool.py	TileLayingTool.on_escape	3f1ba34f59	unneeded		2026-12-01	map editor
+gui/mousetools/tilelayingtool.py	TileLayingTool.mouseMoved	9def62b417	unneeded		2026-12-01	map editor
+gui/mousetools/tilelayingtool.py	TileLayingTool._place_tile	0c80b9e13e	unneeded		2026-12-01	map editor
+gui/mousetools/tilelayingtool.py	TileLayingTool.get_world_location	6793313758	unneeded		2026-12-01	map editor
+gui/mousetools/tilelayingtool.py	TileLayingTool.mousePressed	6ee05f61aa	unneeded		2026-12-01	map editor
+gui/mousetools/tilelayingtool.py	TileLayingTool.mouseDragged	ca4b965fbc	unneeded		2026-12-01	map editor
+gui/mousetools/tilelayingtool.py	TileLayingTool.update_coloring	5742c6ee6c	unneeded		2026-12-01	map editor
+gui/mousetools/tilelayingtool.py	TileLayingTool._add_coloring	0b34f64cee	unneeded		2026-12-01	map editor
+gui/mousetools/tilelayingtool.py	TileLayingTool._remove_coloring	3d1c7d0b98	unneeded		2026-12-01	map editor
 gui/style.py	(constants)	cb83f4bc0c	todo			
 gui/style.py	current_menu_theme	00f745958f	todo			
 gui/style.py	register_action_button	fcc34a25ec	todo			
@@ -510,18 +510,18 @@ gui/style.py	preview_menu_theme	531aa3d484	todo
 gui/style.py	refresh_menu_theme	a9a0409d67	todo			
 gui/style.py	_card_path	72ffb3866f	todo			
 gui/style.py	apply_menu_theme	f70644d09f	todo			
-gui/tabs/__init__.py	resolve_tab	3541b2c097	todo			
-gui/tabs/barrackstabs.py	BarracksTab.(constants)	d44b9fece4	todo			
-gui/tabs/barrackstabs.py	BarracksSelectTab.(constants)	ed9d040d0a	todo			
-gui/tabs/barrackstabs.py	BarracksSelectTab.init_widget	a56b6d0811	todo			
-gui/tabs/barrackstabs.py	BarracksSelectTab.build_groundunit_info	f5c95c6344	todo			
-gui/tabs/barrackstabs.py	BarracksSelectTab.start_production	c4540bdf5b	todo			
-gui/tabs/barrackstabs.py	BarracksSwordmanTab.(constants)	ada38f8466	todo			
-gui/tabs/barrackstabs.py	BarracksConfirmTab.(constants)	21989f2a46	todo			
-gui/tabs/barrackstabs.py	BarracksConfirmTab.init_widget	4646b4d439	todo			
-gui/tabs/barrackstabs.py	BarracksConfirmTab.start_production	0110479cc6	todo			
-gui/tabs/barriertab.py	BarrierOverviewTab.(constants)	cbc79f064c	todo			
-gui/tabs/barriertab.py	BarrierOverviewTab.init_widget	7724363b2f	todo			
+gui/tabs/__init__.py	resolve_tab	3541b2c097	same	tabs.gd:tabs_of	2026-12-01	
+gui/tabs/barrackstabs.py	BarracksTab.(constants)	d44b9fece4	unneeded		2026-12-01	no soldiers
+gui/tabs/barrackstabs.py	BarracksSelectTab.(constants)	ed9d040d0a	unneeded		2026-12-01	no soldiers
+gui/tabs/barrackstabs.py	BarracksSelectTab.init_widget	a56b6d0811	unneeded		2026-12-01	no soldiers
+gui/tabs/barrackstabs.py	BarracksSelectTab.build_groundunit_info	f5c95c6344	unneeded		2026-12-01	no soldiers
+gui/tabs/barrackstabs.py	BarracksSelectTab.start_production	c4540bdf5b	unneeded		2026-12-01	no soldiers
+gui/tabs/barrackstabs.py	BarracksSwordmanTab.(constants)	ada38f8466	unneeded		2026-12-01	no soldiers
+gui/tabs/barrackstabs.py	BarracksConfirmTab.(constants)	21989f2a46	unneeded		2026-12-01	no soldiers
+gui/tabs/barrackstabs.py	BarracksConfirmTab.init_widget	4646b4d439	unneeded		2026-12-01	no soldiers
+gui/tabs/barrackstabs.py	BarracksConfirmTab.start_production	0110479cc6	unneeded		2026-12-01	no soldiers
+gui/tabs/barriertab.py	BarrierOverviewTab.(constants)	cbc79f064c	unneeded		2026-12-01	no barriers
+gui/tabs/barriertab.py	BarrierOverviewTab.init_widget	7724363b2f	unneeded		2026-12-01	no barriers
 gui/tabs/boatbuildertabs.py	ProducerOverviewTabBase.producer	6f8cc02284	todo			
 gui/tabs/boatbuildertabs.py	UnitbuilderTabBase.(constants)	41528622d5	todo			
 gui/tabs/boatbuildertabs.py	UnitbuilderTabBase.show	6914f8baa6	todo			
@@ -547,33 +547,33 @@ gui/tabs/boatbuildertabs.py	BoatbuilderWar2Tab.(constants)	978e39ad7b	todo
 gui/tabs/boatbuildertabs.py	BoatbuilderConfirmTab.(constants)	6f49bd83b3	todo			
 gui/tabs/boatbuildertabs.py	BoatbuilderConfirmTab.init_widget	4646b4d439	todo			
 gui/tabs/boatbuildertabs.py	BoatbuilderConfirmTab.start_production	0110479cc6	todo			
-gui/tabs/buildingtabs.py	TowerOverviewTab.(constants)	89417260f9	todo			
-gui/tabs/buildingtabs.py	TowerOverviewTab.init_widget	ac4899f661	todo			
-gui/tabs/buildingtabs.py	SignalFireOverviewTab.(constants)	42a352da45	todo			
-gui/tabs/buildingtabs.py	SignalFireOverviewTab.init_widget	4be53a317e	todo			
-gui/tabs/buildingtabs.py	ResourceDepositOverviewTab.(constants)	3ffe3a9118	todo			
-gui/tabs/buildingtabs.py	ResourceDepositOverviewTab.init_widget	15930c5360	todo			
-gui/tabs/buildingtabs.py	ResourceDepositOverviewTab.refresh	4486cd0b03	todo			
-gui/tabs/buildrelatedtab.py	BuildRelatedTab.(constants)	90f55b7f91	todo			
-gui/tabs/buildrelatedtab.py	BuildRelatedTab.refresh	af6157b79b	todo			
-gui/tabs/buildrelatedtab.py	BuildRelatedTab.__get_new_container	87908be37a	todo			
-gui/tabs/buildrelatedtab.py	BuildRelatedTab._create_build_buttons	5cc7837417	todo			
-gui/tabs/buildrelatedtab.py	BuildRelatedTab.build_related	fbcc5818d0	todo			
-gui/tabs/buildtabs.py	BuildTab.(constants)	8e76e73b86	todo			
-gui/tabs/buildtabs.py	BuildTab.__init__	84259076f2	todo			
-gui/tabs/buildtabs.py	BuildTab.get_saved_buildstyle	fa46a0be1e	todo			
-gui/tabs/buildtabs.py	BuildTab.init_widget	f38997546a	todo			
-gui/tabs/buildtabs.py	BuildTab.set_content	2bb3edfd26	todo			
-gui/tabs/buildtabs.py	BuildTab.refresh	7fdd293795	todo			
-gui/tabs/buildtabs.py	BuildTab.on_settlement_change	2dc0c5fdb9	todo			
-gui/tabs/buildtabs.py	BuildTab.__remove_changelisteners	6e87b2579e	todo			
-gui/tabs/buildtabs.py	BuildTab.__add_changelisteners	569b7cb576	todo			
-gui/tabs/buildtabs.py	BuildTab.show	861d4b9a1e	todo			
-gui/tabs/buildtabs.py	BuildTab.hide	25273e91a9	todo			
-gui/tabs/buildtabs.py	BuildTab._set_switch_layout_button_image	10e574eb70	todo			
-gui/tabs/buildtabs.py	BuildTab._switch_build_menu_config	8331896b37	todo			
-gui/tabs/buildtabs.py	BuildTab.create_tabs	9b2d5cfae4	todo			
-gui/tabs/buildtabs.py	BuildTab.get_building_tiers	ff6dc87f90	todo			
+gui/tabs/buildingtabs.py	TowerOverviewTab.(constants)	89417260f9	same	tabs.gd:_deposit	2026-12-01	
+gui/tabs/buildingtabs.py	TowerOverviewTab.init_widget	ac4899f661	same	tabs.gd:_deposit	2026-12-01	
+gui/tabs/buildingtabs.py	SignalFireOverviewTab.(constants)	42a352da45	same	tabs.gd:_deposit	2026-12-01	
+gui/tabs/buildingtabs.py	SignalFireOverviewTab.init_widget	4be53a317e	same	tabs.gd:_deposit	2026-12-01	
+gui/tabs/buildingtabs.py	ResourceDepositOverviewTab.(constants)	3ffe3a9118	same	tabs.gd:_deposit	2026-12-01	
+gui/tabs/buildingtabs.py	ResourceDepositOverviewTab.init_widget	15930c5360	same	tabs.gd:_deposit	2026-12-01	
+gui/tabs/buildingtabs.py	ResourceDepositOverviewTab.refresh	4486cd0b03	same	tabs.gd:_deposit	2026-12-01	
+gui/tabs/buildrelatedtab.py	BuildRelatedTab.(constants)	90f55b7f91	same	tabs.gd:_related	2026-12-01	
+gui/tabs/buildrelatedtab.py	BuildRelatedTab.refresh	af6157b79b	same	tabs.gd:_related	2026-12-01	
+gui/tabs/buildrelatedtab.py	BuildRelatedTab.__get_new_container	87908be37a	same	tabs.gd:_related	2026-12-01	
+gui/tabs/buildrelatedtab.py	BuildRelatedTab._create_build_buttons	5cc7837417	same	tabs.gd:_related	2026-12-01	
+gui/tabs/buildrelatedtab.py	BuildRelatedTab.build_related	fbcc5818d0	same	tabs.gd:_related	2026-12-01	
+gui/tabs/buildtabs.py	BuildTab.(constants)	8e76e73b86	same	buildmenu.gd:refresh	2026-12-01	
+gui/tabs/buildtabs.py	BuildTab.__init__	84259076f2	unneeded		2026-12-01	pychan / FIFE structure
+gui/tabs/buildtabs.py	BuildTab.get_saved_buildstyle	fa46a0be1e	same	buildmenu.gd:refresh	2026-12-01	
+gui/tabs/buildtabs.py	BuildTab.init_widget	f38997546a	same	buildmenu.gd:refresh	2026-12-01	
+gui/tabs/buildtabs.py	BuildTab.set_content	2bb3edfd26	same	buildmenu.gd:refresh	2026-12-01	
+gui/tabs/buildtabs.py	BuildTab.refresh	7fdd293795	same	buildmenu.gd:refresh	2026-12-01	
+gui/tabs/buildtabs.py	BuildTab.on_settlement_change	2dc0c5fdb9	same	buildmenu.gd:refresh	2026-12-01	
+gui/tabs/buildtabs.py	BuildTab.__remove_changelisteners	6e87b2579e	same	buildmenu.gd:refresh	2026-12-01	
+gui/tabs/buildtabs.py	BuildTab.__add_changelisteners	569b7cb576	same	buildmenu.gd:refresh	2026-12-01	
+gui/tabs/buildtabs.py	BuildTab.show	861d4b9a1e	same	buildmenu.gd:refresh	2026-12-01	
+gui/tabs/buildtabs.py	BuildTab.hide	25273e91a9	same	buildmenu.gd:refresh	2026-12-01	
+gui/tabs/buildtabs.py	BuildTab._set_switch_layout_button_image	10e574eb70	same	buildmenu.gd:_switch_button	2026-12-01	added 2026-12-01
+gui/tabs/buildtabs.py	BuildTab._switch_build_menu_config	8331896b37	same	buildmenu.gd:_switch_button	2026-12-01	added 2026-12-01
+gui/tabs/buildtabs.py	BuildTab.create_tabs	9b2d5cfae4	same	buildmenu.gd:refresh	2026-12-01	
+gui/tabs/buildtabs.py	BuildTab.get_building_tiers	ff6dc87f90	same	buildmenu.gd:refresh	2026-12-01	
 gui/tabs/buyselltab.py	BuySellTab.(constants)	952b2df7b6	todo			
 gui/tabs/buyselltab.py	BuySellTab.__init__	1dfb6acea4	todo			
 gui/tabs/buyselltab.py	BuySellTab.init_widget	f3f74d8ecf	todo			
@@ -594,18 +594,18 @@ gui/tabs/buyselltab.py	BuySellTab._update_hint	5d5f95feb1	todo
 gui/tabs/buyselltab.py	BuySellTab._set_hint	9e32f3f4b2	todo			
 gui/tabs/buyselltab.py	BuySellTab._show_buy	c4e18b0203	todo			
 gui/tabs/buyselltab.py	BuySellTab._show_sell	2e3d1823a1	todo			
-gui/tabs/diplomacytab.py	PlayerDiplomacyTab.(constants)	6365c387c6	todo			
-gui/tabs/diplomacytab.py	PlayerDiplomacyTab.__init__	b8f12bd0ee	todo			
-gui/tabs/diplomacytab.py	PlayerDiplomacyTab.init_widget	51b9deb43b	todo			
-gui/tabs/diplomacytab.py	PlayerDiplomacyTab.show	cd27cd9a04	todo			
-gui/tabs/diplomacytab.py	PlayerDiplomacyTab.hide	26de92edf2	todo			
-gui/tabs/diplomacytab.py	PlayerDiplomacyTab.add_ally	bef7c07f3b	todo			
-gui/tabs/diplomacytab.py	PlayerDiplomacyTab.add_neutral	b35a4b14fb	todo			
-gui/tabs/diplomacytab.py	PlayerDiplomacyTab.add_enemy	52bf13b869	todo			
-gui/tabs/diplomacytab.py	PlayerDiplomacyTab.check_diplomacy_state	690a56e9a5	todo			
-gui/tabs/diplomacytab.py	DiplomacyTab.(constants)	6c9121d07f	todo			
-gui/tabs/diplomacytab.py	DiplomacyTab.__init__	5df39abd53	todo			
-gui/tabs/diplomacytab.py	DiplomacyTab.is_useable	7b64f1edeb	todo			
+gui/tabs/diplomacytab.py	PlayerDiplomacyTab.(constants)	6365c387c6	same	diplomacy.gd:_show_tab	2026-12-01	
+gui/tabs/diplomacytab.py	PlayerDiplomacyTab.__init__	b8f12bd0ee	unneeded		2026-12-01	pychan / FIFE structure
+gui/tabs/diplomacytab.py	PlayerDiplomacyTab.init_widget	51b9deb43b	same	diplomacy.gd:_show_tab	2026-12-01	
+gui/tabs/diplomacytab.py	PlayerDiplomacyTab.show	cd27cd9a04	same	diplomacy.gd:_show_tab	2026-12-01	
+gui/tabs/diplomacytab.py	PlayerDiplomacyTab.hide	26de92edf2	same	diplomacy.gd:_show_tab	2026-12-01	
+gui/tabs/diplomacytab.py	PlayerDiplomacyTab.add_ally	bef7c07f3b	same	diplomacy.gd:_show_tab	2026-12-01	
+gui/tabs/diplomacytab.py	PlayerDiplomacyTab.add_neutral	b35a4b14fb	same	diplomacy.gd:_show_tab	2026-12-01	
+gui/tabs/diplomacytab.py	PlayerDiplomacyTab.add_enemy	52bf13b869	same	diplomacy.gd:_show_tab	2026-12-01	
+gui/tabs/diplomacytab.py	PlayerDiplomacyTab.check_diplomacy_state	690a56e9a5	same	diplomacy.gd:_show_tab	2026-12-01	
+gui/tabs/diplomacytab.py	DiplomacyTab.(constants)	6c9121d07f	same	diplomacy.gd:_show_tab	2026-12-01	
+gui/tabs/diplomacytab.py	DiplomacyTab.__init__	5df39abd53	unneeded		2026-12-01	pychan / FIFE structure
+gui/tabs/diplomacytab.py	DiplomacyTab.is_useable	7b64f1edeb	same	diplomacy.gd:_show_tab	2026-12-01	
 gui/tabs/enemybuildingtabs.py	EnemyBuildingOverviewTab.(constants)	e5c51ac1df	todo			
 gui/tabs/enemybuildingtabs.py	EnemyBuildingOverviewTab.init_widget	8e21d86dda	todo			
 gui/tabs/enemybuildingtabs.py	EnemyWarehouseOverviewTab.(constants)	9c0011b75f	todo			
@@ -644,37 +644,37 @@ gui/tabs/mainsquaretabs.py	MainSquarePioneersTab.(constants)	0aedb5226a	todo
 gui/tabs/mainsquaretabs.py	MainSquareSettlersTab.(constants)	d855656fda	todo			
 gui/tabs/mainsquaretabs.py	MainSquareCitizensTab.(constants)	d3654d72d9	todo			
 gui/tabs/mainsquaretabs.py	MainSquareMerchantsTab.(constants)	6e5ac6ba46	todo			
-gui/tabs/overviewtab.py	OverviewTab.(constants)	3e13f3cfb0	todo			
-gui/tabs/overviewtab.py	OverviewTab.__init__	dadac8f3cd	todo			
-gui/tabs/overviewtab.py	OverviewTab.init_widget	69160fa2ec	todo			
-gui/tabs/overviewtab.py	OverviewTab.refresh	0feef51b54	todo			
-gui/tabs/overviewtab.py	OverviewTab.show	ff489ba9f9	todo			
-gui/tabs/overviewtab.py	OverviewTab.hide	1e2f5c3e5f	todo			
-gui/tabs/overviewtab.py	OverviewTab.on_instance_removed	acae14bae6	todo			
-gui/tabs/overviewtab.py	OverviewTab.init_stance_widget	3e95cfd980	todo			
-gui/tabs/overviewtab.py	GroundUnitOverviewTab.(constants)	022ef350ca	todo			
-gui/tabs/overviewtab.py	GroundUnitOverviewTab.init_widget	5c79a81634	todo			
-gui/tabs/overviewtab.py	GenericOverviewTab.(constants)	1edd1e617c	todo			
-gui/tabs/productiontabs.py	ProductionOverviewTab.(constants)	4cac65f595	todo			
-gui/tabs/productiontabs.py	ProductionOverviewTab.__init__	2cd07ccaeb	todo			
-gui/tabs/productiontabs.py	ProductionOverviewTab.get_displayed_productions	06c460100a	todo			
-gui/tabs/productiontabs.py	ProductionOverviewTab.refresh	593925e485	todo			
-gui/tabs/productiontabs.py	ProductionOverviewTab._center_production_line	00a4811343	todo			
-gui/tabs/productiontabs.py	ProductionOverviewTab._draw_pretty_arrows	0292fee25b	todo			
-gui/tabs/productiontabs.py	ProductionOverviewTab._set_resource_amounts	13c632e85d	todo			
-gui/tabs/productiontabs.py	ProductionOverviewTab.destruct_building	abada92430	todo			
-gui/tabs/productiontabs.py	ProductionOverviewTab._refresh_utilization	0ca84902c6	todo			
-gui/tabs/productiontabs.py	ProductionOverviewTab._add_resource_icons	9ea5d7fc4e	todo			
-gui/tabs/productiontabs.py	ProductionOverviewTab._link_to_producers	51a9a58e53	todo			
-gui/tabs/productiontabs.py	ProductionOverviewTab.go_to_producer	d179de3d67	todo			
-gui/tabs/productiontabs.py	ProductionOverviewTab.show	c1d90ae0a9	todo			
-gui/tabs/productiontabs.py	ProductionOverviewTab.hide	86d81bc035	todo			
-gui/tabs/productiontabs.py	ProductionOverviewTab.on_instance_removed	3387726c8b	todo			
-gui/tabs/productiontabs.py	ProductionOverviewTab._cleanup	83b9f4f81a	todo			
-gui/tabs/productiontabs.py	LumberjackOverviewTab.init_widget	6b42c1dd91	todo			
-gui/tabs/productiontabs.py	LumberjackOverviewTab.update_data	85aa45a2c4	todo			
-gui/tabs/productiontabs.py	SmallProductionOverviewTab.(constants)	304af9e729	todo			
-gui/tabs/productiontabs.py	SmallProductionOverviewTab.get_displayed_productions	f3f45fbf98	todo			
+gui/tabs/overviewtab.py	OverviewTab.(constants)	3e13f3cfb0	same	tabs.gd:make	2026-12-01	
+gui/tabs/overviewtab.py	OverviewTab.__init__	dadac8f3cd	unneeded		2026-12-01	pychan / FIFE structure
+gui/tabs/overviewtab.py	OverviewTab.init_widget	69160fa2ec	same	tabs.gd:make	2026-12-01	
+gui/tabs/overviewtab.py	OverviewTab.refresh	0feef51b54	same	tabs.gd:make	2026-12-01	
+gui/tabs/overviewtab.py	OverviewTab.show	ff489ba9f9	same	tabs.gd:make	2026-12-01	
+gui/tabs/overviewtab.py	OverviewTab.hide	1e2f5c3e5f	same	tabs.gd:make	2026-12-01	
+gui/tabs/overviewtab.py	OverviewTab.on_instance_removed	acae14bae6	same	tabs.gd:make	2026-12-01	
+gui/tabs/overviewtab.py	OverviewTab.init_stance_widget	3e95cfd980	same	tabs.gd:make	2026-12-01	
+gui/tabs/overviewtab.py	GroundUnitOverviewTab.(constants)	022ef350ca	same	tabs.gd:make	2026-12-01	
+gui/tabs/overviewtab.py	GroundUnitOverviewTab.init_widget	5c79a81634	same	tabs.gd:make	2026-12-01	
+gui/tabs/overviewtab.py	GenericOverviewTab.(constants)	1edd1e617c	same	tabs.gd:make	2026-12-01	
+gui/tabs/productiontabs.py	ProductionOverviewTab.(constants)	4cac65f595	same	tabs.gd:_production	2026-12-01	
+gui/tabs/productiontabs.py	ProductionOverviewTab.__init__	2cd07ccaeb	unneeded		2026-12-01	pychan / FIFE structure
+gui/tabs/productiontabs.py	ProductionOverviewTab.get_displayed_productions	06c460100a	same	tabs.gd:_production	2026-12-01	
+gui/tabs/productiontabs.py	ProductionOverviewTab.refresh	593925e485	same	tabs.gd:_production	2026-12-01	
+gui/tabs/productiontabs.py	ProductionOverviewTab._center_production_line	00a4811343	same	tabs.gd:_production	2026-12-01	
+gui/tabs/productiontabs.py	ProductionOverviewTab._draw_pretty_arrows	0292fee25b	same	tabs.gd:_production	2026-12-01	
+gui/tabs/productiontabs.py	ProductionOverviewTab._set_resource_amounts	13c632e85d	same	tabs.gd:_production	2026-12-01	
+gui/tabs/productiontabs.py	ProductionOverviewTab.destruct_building	abada92430	same	tabs.gd:_production	2026-12-01	
+gui/tabs/productiontabs.py	ProductionOverviewTab._refresh_utilization	0ca84902c6	same	tabs.gd:_production	2026-12-01	
+gui/tabs/productiontabs.py	ProductionOverviewTab._add_resource_icons	9ea5d7fc4e	same	tabs.gd:_production	2026-12-01	
+gui/tabs/productiontabs.py	ProductionOverviewTab._link_to_producers	51a9a58e53	same	tabs.gd:_link_to_producers	2026-12-01	added 2026-12-01
+gui/tabs/productiontabs.py	ProductionOverviewTab.go_to_producer	d179de3d67	same	tabs.gd:_link_to_producers	2026-12-01	added 2026-12-01
+gui/tabs/productiontabs.py	ProductionOverviewTab.show	c1d90ae0a9	same	tabs.gd:_production	2026-12-01	
+gui/tabs/productiontabs.py	ProductionOverviewTab.hide	86d81bc035	same	tabs.gd:_production	2026-12-01	
+gui/tabs/productiontabs.py	ProductionOverviewTab.on_instance_removed	3387726c8b	same	tabs.gd:_production	2026-12-01	
+gui/tabs/productiontabs.py	ProductionOverviewTab._cleanup	83b9f4f81a	same	tabs.gd:_production	2026-12-01	
+gui/tabs/productiontabs.py	LumberjackOverviewTab.init_widget	6b42c1dd91	same	tabs.gd:_production	2026-12-01	
+gui/tabs/productiontabs.py	LumberjackOverviewTab.update_data	85aa45a2c4	same	tabs.gd:_production	2026-12-01	
+gui/tabs/productiontabs.py	SmallProductionOverviewTab.(constants)	304af9e729	same	tabs.gd:_production	2026-12-01	
+gui/tabs/productiontabs.py	SmallProductionOverviewTab.get_displayed_productions	f3f45fbf98	same	tabs.gd:_production	2026-12-01	
 gui/tabs/residentialtabs.py	SettlerOverviewTab.(constants)	2731170813	todo			
 gui/tabs/residentialtabs.py	SettlerOverviewTab.init_widget	aaf5d13238	todo			
 gui/tabs/residentialtabs.py	SettlerOverviewTab.on_settler_level_change	61628623cf	todo			
@@ -683,46 +683,46 @@ gui/tabs/residentialtabs.py	SettlerOverviewTab.hide	2f55ad8b83	todo
 gui/tabs/residentialtabs.py	SettlerOverviewTab.refresh	4530237cfb	todo			
 gui/tabs/residentialtabs.py	SettlerOverviewTab.update_consumed_res	ccc167bf50	todo			
 gui/tabs/residentialtabs.py	setup_tax_slider	4484910468	todo			
-gui/tabs/selectmultitab.py	SelectMultiTab.(constants)	df812b9140	todo			
-gui/tabs/selectmultitab.py	SelectMultiTab.__init__	7e64b1d9d7	todo			
-gui/tabs/selectmultitab.py	SelectMultiTab.init_widget	b3a1b6d698	todo			
-gui/tabs/selectmultitab.py	SelectMultiTab.add_entry	bfe3315198	todo			
-gui/tabs/selectmultitab.py	SelectMultiTab.draw_selected_units_widget	754de3631b	todo			
-gui/tabs/selectmultitab.py	SelectMultiTab.hide_selected_units_widget	e21525377c	todo			
-gui/tabs/selectmultitab.py	SelectMultiTab.schedule_unit_widget_refresh	653a94f805	todo			
-gui/tabs/selectmultitab.py	SelectMultiTab.refresh_unit_widget	473b50fb22	todo			
-gui/tabs/selectmultitab.py	SelectMultiTab.on_instance_removed	fac5446217	todo			
-gui/tabs/selectmultitab.py	SelectMultiTab.show_stance_widget	9ee8e7a52f	todo			
-gui/tabs/selectmultitab.py	SelectMultiTab.hide_stance_widget	838ac9d04a	todo			
-gui/tabs/selectmultitab.py	SelectMultiTab.set_stance	ab4cd553f0	todo			
-gui/tabs/selectmultitab.py	SelectMultiTab.toggle_stance	8997d7d2d3	todo			
-gui/tabs/selectmultitab.py	UnitEntry.__init__	cc5aecd7b3	todo			
-gui/tabs/selectmultitab.py	UnitEntry.get_unit_thumbnail	8ce23a2eb3	todo			
-gui/tabs/selectmultitab.py	UnitEntry.on_instance_removed	5c07e4d603	todo			
-gui/tabs/selectmultitab.py	UnitEntry.draw_health	3b687022d3	todo			
-gui/tabs/selectmultitab.py	UnitEntry.remove	1fef8293be	todo			
-gui/tabs/shiptabs.py	ShipOverviewTab.(constants)	803780aa24	todo			
-gui/tabs/shiptabs.py	ShipOverviewTab.init_widget	d8a867156d	todo			
-gui/tabs/shiptabs.py	ShipOverviewTab._configure_route	5d35aec307	todo			
-gui/tabs/shiptabs.py	ShipOverviewTab._refresh_found_settlement_button	4bf30e040b	todo			
-gui/tabs/shiptabs.py	ShipOverviewTab._refresh_trade_button	3463b0d5d3	todo			
-gui/tabs/shiptabs.py	ShipOverviewTab._refresh_combat	0d18c2b33f	todo			
-gui/tabs/shiptabs.py	ShipOverviewTab._refresh_traderoute_config_button	7501514d40	todo			
-gui/tabs/shiptabs.py	ShipOverviewTab.refresh	dbbf8638f1	todo			
-gui/tabs/shiptabs.py	ShipOverviewTab.hide	cae45fd97e	todo			
-gui/tabs/shiptabs.py	FightingShipOverviewTab.(constants)	97e2ee519d	todo			
-gui/tabs/shiptabs.py	FightingShipOverviewTab.init_widget	271467af66	todo			
-gui/tabs/shiptabs.py	FightingShipOverviewTab._refresh_combat	5583121f03	todo			
-gui/tabs/shiptabs.py	FightingShipOverviewTab.equip_weapon	907b819287	todo			
-gui/tabs/shiptabs.py	FightingShipOverviewTab.unequip_weapon	5311add200	todo			
-gui/tabs/shiptabs.py	FightingShipOverviewTab.on_instance_removed	bf417c2cfd	todo			
-gui/tabs/shiptabs.py	TradeShipOverviewTab.(constants)	dda6499892	todo			
-gui/tabs/shiptabs.py	TradeShipOverviewTab._refresh_discard_resources	72047cf399	todo			
-gui/tabs/shiptabs.py	TradeShipOverviewTab._discard_resources	58611d3511	todo			
-gui/tabs/shiptabs.py	TradeShipOverviewTab.refresh	94aa4f8623	todo			
-gui/tabs/shiptabs.py	TraderShipOverviewTab.(constants)	252902edee	todo			
-gui/tabs/shiptabs.py	EnemyShipOverviewTab.(constants)	ae2e8427f5	todo			
-gui/tabs/shiptabs.py	EnemyShipOverviewTab.init_widget	92052d2051	todo			
+gui/tabs/selectmultitab.py	SelectMultiTab.(constants)	df812b9140	same	tabs.gd:_multi	2026-12-01	added 2026-12-01
+gui/tabs/selectmultitab.py	SelectMultiTab.__init__	7e64b1d9d7	unneeded		2026-12-01	pychan / FIFE structure
+gui/tabs/selectmultitab.py	SelectMultiTab.init_widget	b3a1b6d698	same	tabs.gd:_multi	2026-12-01	added 2026-12-01
+gui/tabs/selectmultitab.py	SelectMultiTab.add_entry	bfe3315198	same	tabs.gd:_multi	2026-12-01	added 2026-12-01
+gui/tabs/selectmultitab.py	SelectMultiTab.draw_selected_units_widget	754de3631b	same	tabs.gd:_multi	2026-12-01	added 2026-12-01
+gui/tabs/selectmultitab.py	SelectMultiTab.hide_selected_units_widget	e21525377c	same	tabs.gd:_multi	2026-12-01	added 2026-12-01
+gui/tabs/selectmultitab.py	SelectMultiTab.schedule_unit_widget_refresh	653a94f805	same	tabs.gd:_multi	2026-12-01	added 2026-12-01
+gui/tabs/selectmultitab.py	SelectMultiTab.refresh_unit_widget	473b50fb22	same	tabs.gd:_multi	2026-12-01	added 2026-12-01
+gui/tabs/selectmultitab.py	SelectMultiTab.on_instance_removed	fac5446217	same	tabs.gd:_multi	2026-12-01	added 2026-12-01
+gui/tabs/selectmultitab.py	SelectMultiTab.show_stance_widget	9ee8e7a52f	same	tabs.gd:_multi	2026-12-01	added 2026-12-01
+gui/tabs/selectmultitab.py	SelectMultiTab.hide_stance_widget	838ac9d04a	same	tabs.gd:_multi	2026-12-01	added 2026-12-01
+gui/tabs/selectmultitab.py	SelectMultiTab.set_stance	ab4cd553f0	same	tabs.gd:_multi	2026-12-01	added 2026-12-01
+gui/tabs/selectmultitab.py	SelectMultiTab.toggle_stance	8997d7d2d3	same	tabs.gd:_multi	2026-12-01	added 2026-12-01
+gui/tabs/selectmultitab.py	UnitEntry.__init__	cc5aecd7b3	same	tabs.gd:_unit_entry	2026-12-01	added 2026-12-01
+gui/tabs/selectmultitab.py	UnitEntry.get_unit_thumbnail	8ce23a2eb3	same	tabs.gd:_unit_entry	2026-12-01	added 2026-12-01
+gui/tabs/selectmultitab.py	UnitEntry.on_instance_removed	5c07e4d603	same	tabs.gd:_unit_entry	2026-12-01	added 2026-12-01
+gui/tabs/selectmultitab.py	UnitEntry.draw_health	3b687022d3	same	tabs.gd:_unit_entry	2026-12-01	added 2026-12-01
+gui/tabs/selectmultitab.py	UnitEntry.remove	1fef8293be	same	tabs.gd:_unit_entry	2026-12-01	added 2026-12-01
+gui/tabs/shiptabs.py	ShipOverviewTab.(constants)	803780aa24	same	tabs.gd:_ship	2026-12-01	
+gui/tabs/shiptabs.py	ShipOverviewTab.init_widget	d8a867156d	same	tabs.gd:_ship	2026-12-01	
+gui/tabs/shiptabs.py	ShipOverviewTab._configure_route	5d35aec307	same	tabs.gd:_ship	2026-12-01	
+gui/tabs/shiptabs.py	ShipOverviewTab._refresh_found_settlement_button	4bf30e040b	same	tabs.gd:_ship	2026-12-01	
+gui/tabs/shiptabs.py	ShipOverviewTab._refresh_trade_button	3463b0d5d3	same	tabs.gd:_ship	2026-12-01	fixed 2026-12-01: other players' warehouses too
+gui/tabs/shiptabs.py	ShipOverviewTab._refresh_combat	0d18c2b33f	same	tabs.gd:_ship	2026-12-01	
+gui/tabs/shiptabs.py	ShipOverviewTab._refresh_traderoute_config_button	7501514d40	same	tabs.gd:_ship	2026-12-01	fixed 2026-12-01: other players' warehouses too
+gui/tabs/shiptabs.py	ShipOverviewTab.refresh	dbbf8638f1	same	tabs.gd:_ship	2026-12-01	
+gui/tabs/shiptabs.py	ShipOverviewTab.hide	cae45fd97e	same	tabs.gd:_ship	2026-12-01	
+gui/tabs/shiptabs.py	FightingShipOverviewTab.(constants)	97e2ee519d	same	tabs.gd:_ship	2026-12-01	
+gui/tabs/shiptabs.py	FightingShipOverviewTab.init_widget	271467af66	same	tabs.gd:_ship	2026-12-01	
+gui/tabs/shiptabs.py	FightingShipOverviewTab._refresh_combat	5583121f03	same	tabs.gd:_ship	2026-12-01	
+gui/tabs/shiptabs.py	FightingShipOverviewTab.equip_weapon	907b819287	same	tabs.gd:_ship	2026-12-01	
+gui/tabs/shiptabs.py	FightingShipOverviewTab.unequip_weapon	5311add200	same	tabs.gd:_ship	2026-12-01	
+gui/tabs/shiptabs.py	FightingShipOverviewTab.on_instance_removed	bf417c2cfd	same	tabs.gd:_ship	2026-12-01	
+gui/tabs/shiptabs.py	TradeShipOverviewTab.(constants)	dda6499892	same	tabs.gd:_ship	2026-12-01	
+gui/tabs/shiptabs.py	TradeShipOverviewTab._refresh_discard_resources	72047cf399	same	tabs.gd:_ship	2026-12-01	
+gui/tabs/shiptabs.py	TradeShipOverviewTab._discard_resources	58611d3511	same	tabs.gd:_ship	2026-12-01	
+gui/tabs/shiptabs.py	TradeShipOverviewTab.refresh	94aa4f8623	same	tabs.gd:_ship	2026-12-01	
+gui/tabs/shiptabs.py	TraderShipOverviewTab.(constants)	252902edee	same	tabs.gd:_ship	2026-12-01	
+gui/tabs/shiptabs.py	EnemyShipOverviewTab.(constants)	ae2e8427f5	same	tabs.gd:_ship	2026-12-01	
+gui/tabs/shiptabs.py	EnemyShipOverviewTab.init_widget	92052d2051	same	tabs.gd:_ship	2026-12-01	
 gui/tabs/tabinterface.py	TabInterface.(constants)	5181facce1	todo			
 gui/tabs/tabinterface.py	TabInterface.__init__	7db68583c7	todo			
 gui/tabs/tabinterface.py	TabInterface._setup_widget	661d89c0e0	todo			
@@ -744,19 +744,19 @@ gui/tabs/tabwidget.py	TabWidget._apply_layout_hack	9dfe8c5746	todo
 gui/tabs/tabwidget.py	TabWidget._draw_widget	31b2f41ac7	todo			
 gui/tabs/tabwidget.py	TabWidget.show	05cdd4294b	todo			
 gui/tabs/tabwidget.py	TabWidget.hide	9722ebae5c	todo			
-gui/tabs/tradetab.py	TradeTab.(constants)	4be1f7735a	todo			
-gui/tabs/tradetab.py	TradeTab.__init__	d1c0d1a31a	todo			
-gui/tabs/tradetab.py	TradeTab.init_widget	9d3b071866	todo			
-gui/tabs/tradetab.py	TradeTab.refresh	84095197db	todo			
-gui/tabs/tradetab.py	TradeTab.draw_widget	ed77d51a1e	todo			
-gui/tabs/tradetab.py	TradeTab.__remove_changelisteners	302e3fdc39	todo			
-gui/tabs/tradetab.py	TradeTab.__add_changelisteners	18b2137e22	todo			
-gui/tabs/tradetab.py	TradeTab.hide	edd8b992ae	todo			
-gui/tabs/tradetab.py	TradeTab.show	7445f98ead	todo			
-gui/tabs/tradetab.py	TradeTab.set_exchange	66b58e02e7	todo			
-gui/tabs/tradetab.py	TradeTab.transfer	19dfb3d711	todo			
-gui/tabs/tradetab.py	TradeTab.get_widgets_by_class	62a05e2035	todo			
-gui/tabs/tradetab.py	TradeTab.get_nearest_partner	d42bd9b2d0	todo			
+gui/tabs/tradetab.py	TradeTab.(constants)	4be1f7735a	same	tabs.gd:_trade	2026-12-01	
+gui/tabs/tradetab.py	TradeTab.__init__	d1c0d1a31a	unneeded		2026-12-01	pychan / FIFE structure
+gui/tabs/tradetab.py	TradeTab.init_widget	9d3b071866	same	tabs.gd:_trade	2026-12-01	
+gui/tabs/tradetab.py	TradeTab.refresh	84095197db	same	tabs.gd:_trade	2026-12-01	
+gui/tabs/tradetab.py	TradeTab.draw_widget	ed77d51a1e	same	tabs.gd:_trade	2026-12-01	
+gui/tabs/tradetab.py	TradeTab.__remove_changelisteners	302e3fdc39	same	tabs.gd:_trade	2026-12-01	
+gui/tabs/tradetab.py	TradeTab.__add_changelisteners	18b2137e22	same	tabs.gd:_trade	2026-12-01	
+gui/tabs/tradetab.py	TradeTab.hide	edd8b992ae	same	tabs.gd:_trade	2026-12-01	
+gui/tabs/tradetab.py	TradeTab.show	7445f98ead	same	tabs.gd:_trade	2026-12-01	
+gui/tabs/tradetab.py	TradeTab.set_exchange	66b58e02e7	same	tabs.gd:_trade	2026-12-01	
+gui/tabs/tradetab.py	TradeTab.transfer	19dfb3d711	same	tabs.gd:_trade	2026-12-01	2026-12-01: the error sound
+gui/tabs/tradetab.py	TradeTab.get_widgets_by_class	62a05e2035	same	tabs.gd:_trade	2026-12-01	
+gui/tabs/tradetab.py	TradeTab.get_nearest_partner	d42bd9b2d0	same	tabs.gd:_trade	2026-12-01	
 gui/translations.py	(constants)	01ae2ed4d7	todo			
 gui/translations.py	set_translations	867b4d03d8	todo			
 gui/util.py	(constants)	43d4d52ae2	todo			
@@ -851,65 +851,65 @@ gui/widgets/logbook.py	LogBook._display_chat_history	2990fef67d	todo
 gui/widgets/logbook.py	LogBook._chatfield_onfocus	27f87283ee	todo			
 gui/widgets/menufooter.py	(constants)	7509f0267a	todo			
 gui/widgets/menufooter.py	layout_menu_footer	b8b3f01a2c	todo			
-gui/widgets/messagewidget.py	MessageWidget.(constants)	b5c2e31796	todo			
-gui/widgets/messagewidget.py	MessageWidget.__init__	2b144d2c35	todo			
-gui/widgets/messagewidget.py	MessageWidget.add	8a70082abe	todo			
-gui/widgets/messagewidget.py	MessageWidget.remove	a0a607efd7	todo			
-gui/widgets/messagewidget.py	MessageWidget.add_custom	32b56b4779	todo			
-gui/widgets/messagewidget.py	MessageWidget.add_chat	69bdf84c06	todo			
-gui/widgets/messagewidget.py	MessageWidget._add_message	e54653f3b7	todo			
-gui/widgets/messagewidget.py	MessageWidget.draw_widget	ad87cdcffc	todo			
-gui/widgets/messagewidget.py	MessageWidget.show_text	37009eedc1	todo			
-gui/widgets/messagewidget.py	MessageWidget.hide_text	c155d0ba18	todo			
-gui/widgets/messagewidget.py	MessageWidget.tick	46175cb4a8	todo			
-gui/widgets/messagewidget.py	MessageWidget.end	12c3fab11e	todo			
-gui/widgets/messagewidget.py	MessageWidget.save	b9e6da99db	todo			
-gui/widgets/messagewidget.py	MessageWidget.load	1fe33dd4fb	todo			
-gui/widgets/messagewidget.py	_IngameMessage.__init__	bef349762e	todo			
-gui/widgets/messagewidget.py	_IngameMessage.__repr__	cd1239d24a	todo			
-gui/widgets/minimap.py	get_minimap_color	24afa8497f	todo			
-gui/widgets/minimap.py	iter_minimap_points_colors	10313c3c8d	todo			
-gui/widgets/minimap.py	Minimap.(constants)	625f63bb56	todo			
-gui/widgets/minimap.py	Minimap.__init__	9d634c42f2	todo			
-gui/widgets/minimap.py	Minimap.end	b2ced1ecef	todo			
-gui/widgets/minimap.py	Minimap.disable	720ed211b9	todo			
-gui/widgets/minimap.py	Minimap.draw	a21d49539c	todo			
-gui/widgets/minimap.py	Minimap.draw_data	f729ab6ce2	todo			
-gui/widgets/minimap.py	Minimap._get_render_name	5285d9a24e	todo			
-gui/widgets/minimap.py	Minimap.update_cam	90fec96825	todo			
-gui/widgets/minimap.py	Minimap.update	2ccff62d11	todo			
-gui/widgets/minimap.py	Minimap._update	0e1c81b1e4	todo			
-gui/widgets/minimap.py	Minimap.use_overlay_icon	8e6e5e8aae	todo			
-gui/widgets/minimap.py	Minimap.default_on_click	d6ed3b8037	todo			
-gui/widgets/minimap.py	Minimap._on_click	cee0f8a885	todo			
-gui/widgets/minimap.py	Minimap._on_drag	a8d319e9fe	todo			
-gui/widgets/minimap.py	Minimap._get_event_coords	d1d159d8f1	todo			
-gui/widgets/minimap.py	Minimap._mouse_entered	9b2f503f4e	todo			
-gui/widgets/minimap.py	Minimap._mouse_moved	bb2fd60498	todo			
-gui/widgets/minimap.py	Minimap._mouse_exited	9f03be5ada	todo			
-gui/widgets/minimap.py	Minimap._show_tooltip	3938d33d3d	todo			
-gui/widgets/minimap.py	Minimap.highlight	29c7f2cfb6	todo			
-gui/widgets/minimap.py	Minimap.show_unit_path	3d4f185417	todo			
-gui/widgets/minimap.py	Minimap._recalculate	378fa461fe	todo			
-gui/widgets/minimap.py	Minimap._timed_update	373f170d72	todo			
-gui/widgets/minimap.py	Minimap._update_image	68758f2658	todo			
-gui/widgets/minimap.py	Minimap.update_rotation	f588e5a593	todo			
-gui/widgets/minimap.py	Minimap.get_size	6adef5b263	todo			
-gui/widgets/minimap.py	_MinimapTransform.__init__	a9cfcc2a38	todo			
-gui/widgets/minimap.py	_MinimapTransform.set_rotation	5583748477	todo			
-gui/widgets/minimap.py	_MinimapTransform.set_use_rotation	ad02acb5ae	todo			
-gui/widgets/minimap.py	_MinimapTransform.world_to_minimap	528adf1c41	todo			
-gui/widgets/minimap.py	_MinimapTransform.minimap_to_world	20b6953897	todo			
-gui/widgets/minimap.py	_MinimapTransform._update_parameters	55db46f6f7	todo			
-gui/widgets/minimap.py	_MinimapTransform._get_rotation	c1d6955459	todo			
-gui/widgets/minimap.py	_MinimapTransform.iter_points	050b4675bf	todo			
-gui/widgets/minimap.py	_MinimapTransform.get_min_y	c49ca7760e	todo			
-gui/widgets/minimap.py	_MinimapTransform.get_max_y	f00c163680	todo			
-gui/widgets/minimap.py	_MinimapTransform.get_min_x	bf1751bdcb	todo			
-gui/widgets/minimap.py	_MinimapTransform.get_max_x	e5373e9502	todo			
-gui/widgets/minimap.py	_MinimapImage.__init__	25b6ec3e6c	todo			
-gui/widgets/minimap.py	_MinimapImage.reset	b773d7f824	todo			
-gui/widgets/minimap.py	_MinimapImage.set_drawing_enabled	ed0c8cc2e4	todo			
+gui/widgets/messagewidget.py	MessageWidget.(constants)	b5c2e31796	same	ui.gd:_show_message	2026-12-01	
+gui/widgets/messagewidget.py	MessageWidget.__init__	2b144d2c35	unneeded		2026-12-01	pychan / FIFE structure
+gui/widgets/messagewidget.py	MessageWidget.add	8a70082abe	different	ui.gd:add_message	2026-12-01	every message with a place is checked for duplicates
+gui/widgets/messagewidget.py	MessageWidget.remove	a0a607efd7	unneeded		2026-12-01	pychan / FIFE structure
+gui/widgets/messagewidget.py	MessageWidget.add_custom	32b56b4779	same	ui.gd:_show_message	2026-12-01	
+gui/widgets/messagewidget.py	MessageWidget.add_chat	69bdf84c06	same	ui.gd:_show_message	2026-12-01	
+gui/widgets/messagewidget.py	MessageWidget._add_message	e54653f3b7	same	ui.gd:_show_message	2026-12-01	
+gui/widgets/messagewidget.py	MessageWidget.draw_widget	ad87cdcffc	same	ui.gd:_show_message	2026-12-01	
+gui/widgets/messagewidget.py	MessageWidget.show_text	37009eedc1	same	ui.gd:_show_message	2026-12-01	
+gui/widgets/messagewidget.py	MessageWidget.hide_text	c155d0ba18	same	ui.gd:_show_message	2026-12-01	
+gui/widgets/messagewidget.py	MessageWidget.tick	46175cb4a8	same	ui.gd:_show_message	2026-12-01	
+gui/widgets/messagewidget.py	MessageWidget.end	12c3fab11e	unneeded		2026-12-01	pychan / FIFE structure
+gui/widgets/messagewidget.py	MessageWidget.save	b9e6da99db	different	logbook.gd:note_message	2026-12-01	messages shown are not saved, the logbook keeps them
+gui/widgets/messagewidget.py	MessageWidget.load	1fe33dd4fb	different	logbook.gd:note_message	2026-12-01	messages shown are not saved, the logbook keeps them
+gui/widgets/messagewidget.py	_IngameMessage.__init__	bef349762e	unneeded		2026-12-01	pychan / FIFE structure
+gui/widgets/messagewidget.py	_IngameMessage.__repr__	cd1239d24a	unneeded		2026-12-01	pychan / FIFE structure
+gui/widgets/minimap.py	get_minimap_color	24afa8497f	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	iter_minimap_points_colors	10313c3c8d	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	Minimap.(constants)	625f63bb56	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	Minimap.__init__	9d634c42f2	unneeded		2026-12-01	pychan / FIFE structure
+gui/widgets/minimap.py	Minimap.end	b2ced1ecef	unneeded		2026-12-01	pychan / FIFE structure
+gui/widgets/minimap.py	Minimap.disable	720ed211b9	unneeded		2026-12-01	pychan / FIFE structure
+gui/widgets/minimap.py	Minimap.draw	a21d49539c	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	Minimap.draw_data	f729ab6ce2	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	Minimap._get_render_name	5285d9a24e	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	Minimap.update_cam	90fec96825	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	Minimap.update	2ccff62d11	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	Minimap._update	0e1c81b1e4	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	Minimap.use_overlay_icon	8e6e5e8aae	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	Minimap.default_on_click	d6ed3b8037	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	Minimap._on_click	cee0f8a885	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	Minimap._on_drag	a8d319e9fe	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	Minimap._get_event_coords	d1d159d8f1	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	Minimap._mouse_entered	9b2f503f4e	same	minimap.gd:_get_tooltip	2026-12-01	added 2026-12-01
+gui/widgets/minimap.py	Minimap._mouse_moved	bb2fd60498	same	minimap.gd:_get_tooltip	2026-12-01	added 2026-12-01
+gui/widgets/minimap.py	Minimap._mouse_exited	9f03be5ada	same	minimap.gd:_get_tooltip	2026-12-01	added 2026-12-01
+gui/widgets/minimap.py	Minimap._show_tooltip	3938d33d3d	same	minimap.gd:_get_tooltip	2026-12-01	added 2026-12-01
+gui/widgets/minimap.py	Minimap.highlight	29c7f2cfb6	same	minimap.gd:highlight	2026-12-01	added 2026-12-01
+gui/widgets/minimap.py	Minimap.show_unit_path	3d4f185417	same	minimap.gd:show_path	2026-12-01	added 2026-12-01
+gui/widgets/minimap.py	Minimap._recalculate	378fa461fe	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	Minimap._timed_update	373f170d72	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	Minimap._update_image	68758f2658	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	Minimap.update_rotation	f588e5a593	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	Minimap.get_size	6adef5b263	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	_MinimapTransform.__init__	a9cfcc2a38	unneeded		2026-12-01	pychan / FIFE structure
+gui/widgets/minimap.py	_MinimapTransform.set_rotation	5583748477	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	_MinimapTransform.set_use_rotation	ad02acb5ae	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	_MinimapTransform.world_to_minimap	528adf1c41	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	_MinimapTransform.minimap_to_world	20b6953897	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	_MinimapTransform._update_parameters	55db46f6f7	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	_MinimapTransform._get_rotation	c1d6955459	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	_MinimapTransform.iter_points	050b4675bf	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	_MinimapTransform.get_min_y	c49ca7760e	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	_MinimapTransform.get_max_y	f00c163680	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	_MinimapTransform.get_min_x	bf1751bdcb	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	_MinimapTransform.get_max_x	e5373e9502	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	_MinimapImage.__init__	25b6ec3e6c	unneeded		2026-12-01	pychan / FIFE structure
+gui/widgets/minimap.py	_MinimapImage.reset	b773d7f824	same	minimap.gd:_recalculate	2026-12-01	
+gui/widgets/minimap.py	_MinimapImage.set_drawing_enabled	ed0c8cc2e4	same	minimap.gd:_recalculate	2026-12-01	
 gui/widgets/pickbeltwidget.py	PickBeltWidget.(constants)	d127a0c89a	todo			
 gui/widgets/pickbeltwidget.py	PickBeltWidget.__init__	f955e448b4	todo			
 gui/widgets/pickbeltwidget.py	PickBeltWidget.get_widget	fbd976022f	todo			
@@ -966,45 +966,45 @@ gui/widgets/progressbar.py	TilingProgressBar._get_fill_image	d5ae347f68	todo
 gui/widgets/progressbar.py	TilingProgressBar._set_fill_image	cea851b216	todo			
 gui/widgets/progressbar.py	TilingProgressBar._get_right_image	600ea204c8	todo			
 gui/widgets/progressbar.py	TilingProgressBar._set_right_image	7cf6fb2f99	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.(constants)	86d502cf25	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.__init__	c0dbab066e	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.hide	b611435307	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.end	1f2c471836	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._update_default_configuration	63c6d0c358	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.save	b5d88a54f2	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.load	feffaedc14	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.redraw	fa554014e9	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._on_different_settlement	ffb23a8b28	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.set_inventory_instance	a478f0e68c	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.set_construction_mode	0bef71fec4	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.close_construction_mode	e92778cd69	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._drop_cost_labels	504efddb69	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._update_gold	a3cc31eef6	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._update_balance_display	0796441dd3	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._update_resources	47a12ded51	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._get_current_resources	608bc77d49	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._get_current_inventory	ff4655a896	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.get_size	0b73dca6ab	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._show_resource_selection_dialog	d11c264909	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._make_configuration_default	f6abbe8783	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._drop_settlement_resource_configuration	e25db47984	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._set_resource_slot	5e4cf5a84b	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._hide_resource_selection_dialog	0e82c921ab	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.close_resource_selection_mode	01bbab48a7	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._on_tab_widget_changed	4843469663	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._show_dummy_slot	86c3b82705	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._hide_dummy_slot	0a2e9e1a6e	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._on_res_slot_click	ff01485711	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._toggle_stats	3d4dadbf2d	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._show_stats	d3e45518ba	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._update_stats	0511acfd61	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._hide_stats	5d57f06c8c	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._init_stats_gui	fcd7105811	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._get_res_background_icon_position	2f637c4d1c	todo			
-gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._get_gold_background_icon_position	c6261a5a1d	todo			
-gui/widgets/resourceoverviewbar.py	ResBarMouseTool.__init__	b61997a490	todo			
-gui/widgets/resourceoverviewbar.py	ResBarMouseTool.mousePressed	0438125ac6	todo			
-gui/widgets/resourceoverviewbar.py	ResBarMouseTool.reset	c8525c5953	todo			
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.(constants)	86d502cf25	same	hud.gd:update	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.__init__	c0dbab066e	unneeded		2026-12-01	pychan / FIFE structure
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.hide	b611435307	same	hud.gd:update	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.end	1f2c471836	unneeded		2026-12-01	pychan / FIFE structure
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._update_default_configuration	63c6d0c358	same	hud.gd:_choose_resource	2026-12-01	added 2026-12-01
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.save	b5d88a54f2	same	hud.gd:update	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.load	feffaedc14	same	hud.gd:update	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.redraw	fa554014e9	same	hud.gd:update	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._on_different_settlement	ffb23a8b28	same	hud.gd:update	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.set_inventory_instance	a478f0e68c	same	hud.gd:update	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.set_construction_mode	0bef71fec4	same	hud.gd:update	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.close_construction_mode	e92778cd69	same	hud.gd:update	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._drop_cost_labels	504efddb69	same	hud.gd:update	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._update_gold	a3cc31eef6	same	hud.gd:update	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._update_balance_display	0796441dd3	same	hud.gd:update	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._update_resources	47a12ded51	same	hud.gd:update	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._get_current_resources	608bc77d49	same	hud.gd:update	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._get_current_inventory	ff4655a896	same	hud.gd:update	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.get_size	0b73dca6ab	same	hud.gd:update	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._show_resource_selection_dialog	d11c264909	same	hud.gd:_choose_resource	2026-12-01	added 2026-12-01
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._make_configuration_default	f6abbe8783	same	hud.gd:_choose_resource	2026-12-01	added 2026-12-01
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._drop_settlement_resource_configuration	e25db47984	same	hud.gd:_choose_resource	2026-12-01	added 2026-12-01
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._set_resource_slot	5e4cf5a84b	same	hud.gd:_choose_resource	2026-12-01	added 2026-12-01
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._hide_resource_selection_dialog	0e82c921ab	same	hud.gd:_choose_resource	2026-12-01	added 2026-12-01
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar.close_resource_selection_mode	01bbab48a7	same	hud.gd:_choose_resource	2026-12-01	added 2026-12-01
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._on_tab_widget_changed	4843469663	same	hud.gd:update	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._show_dummy_slot	86c3b82705	same	hud.gd:_choose_resource	2026-12-01	added 2026-12-01
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._hide_dummy_slot	0a2e9e1a6e	same	hud.gd:_choose_resource	2026-12-01	added 2026-12-01
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._on_res_slot_click	ff01485711	same	hud.gd:_choose_resource	2026-12-01	added 2026-12-01
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._toggle_stats	3d4dadbf2d	same	hud.gd:_toggle_stats	2026-12-01	added 2026-12-01
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._show_stats	d3e45518ba	same	hud.gd:_toggle_stats	2026-12-01	added 2026-12-01
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._update_stats	0511acfd61	same	hud.gd:_toggle_stats	2026-12-01	added 2026-12-01
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._hide_stats	5d57f06c8c	same	hud.gd:_toggle_stats	2026-12-01	added 2026-12-01
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._init_stats_gui	fcd7105811	same	hud.gd:_toggle_stats	2026-12-01	added 2026-12-01
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._get_res_background_icon_position	2f637c4d1c	same	hud.gd:update	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResourceOverviewBar._get_gold_background_icon_position	c6261a5a1d	same	hud.gd:update	2026-12-01	
+gui/widgets/resourceoverviewbar.py	ResBarMouseTool.__init__	b61997a490	same	hud.gd:_choose_resource	2026-12-01	added 2026-12-01
+gui/widgets/resourceoverviewbar.py	ResBarMouseTool.mousePressed	0438125ac6	same	hud.gd:_choose_resource	2026-12-01	added 2026-12-01
+gui/widgets/resourceoverviewbar.py	ResBarMouseTool.reset	c8525c5953	same	hud.gd:_choose_resource	2026-12-01	added 2026-12-01
 gui/widgets/routeconfig.py	RouteConfig.(constants)	7cf0ed48f5	todo			
 gui/widgets/routeconfig.py	RouteConfig.__init__	a36310628a	todo			
 gui/widgets/routeconfig.py	RouteConfig.session	0fac82b0ec	todo			

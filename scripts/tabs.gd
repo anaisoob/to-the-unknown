@@ -24,7 +24,7 @@ const SHOWCASES := {
 	"BoatbuilderWar1Tab": ["War boats", "icons/tabwidget/boatbuilder/war1", []],
 	"BoatbuilderWar2Tab": ["War ships", "icons/tabwidget/boatbuilder/war2", ["FRIGATE"]],
 }
-const ICONS := {
+const ICONS := {"SelectMultiTab": "icons/tabwidget/common/inventory", 
 	"BuildRelatedTab": "icons/tabwidget/production/related",
 	"InventoryTab": "icons/tabwidget/common/inventory",
 	"AccountTab": "icons/tabwidget/warehouse/account",
@@ -36,7 +36,7 @@ const ICONS := {
 	"EnemyShipOverviewTab": "icons/tabwidget/ship/ship_inv",
 	"BoatbuilderTab": "icons/tabwidget/boatbuilder/fisher",
 }
-const HELP := {
+const HELP := {"SelectMultiTab": "Selected Units", 
 	"BuildRelatedTab": "Build related buildings", "SignalFireOverviewTab": "Overview",
 	"BoatbuilderTab": "Boat builder overview",
 	"ProductionOverviewTab": "Production overview", "LumberjackOverviewTab": "Production overview",
@@ -48,6 +48,7 @@ const HELP := {
 	"TowerOverviewTab": "Tower overview", "EnemyWarehouseOverviewTab": "Warehouse overview",
 }
 
+const Dialogs := preload("res://scripts/dialogs.gd")
 var main: Main
 var refreshers: Array = []         # callables of the shown tab, called every 0.25 s
 var cogs: Array = []               # the turning cogs (animations/cogs/large)
@@ -128,6 +129,8 @@ func make(o: Dictionary, name: String) -> Control:
 		_production(o, box, name == "SmallProductionOverviewTab")
 		if name == "LumberjackOverviewTab":
 			_tree_area(o, box)
+	elif name == "SelectMultiTab":
+		_multi(box)
 	elif name == "GenericOverviewTab":
 		_generic(o, box)
 	elif name == "TowerOverviewTab":  # overview_tower.xml: the settlement's name as headline
@@ -363,6 +366,7 @@ func _line(o: Dictionary, i: int, small := false) -> Control:
 				int(line.consumes[r]))
 		b.position = Vector2(1, in_y + k * ICON_HEIGHT)
 		c.add_child(b)
+		_link_to_producers(o, r, b)
 		var n := Label.new()
 		n.text = str(int(line.consumes[r]))
 		n.position = Vector2(60, in_y + k * ICON_HEIGHT + 15)
@@ -465,6 +469,177 @@ func _deposit(o: Dictionary, box: Control) -> void:
 		fb.position = Vector2(4, 4)
 		cell.add_child(fb)
 		row.add_child(cell)
+
+
+# --- a line's inputs lead to their producers (ProductionOverviewTab._link_to_producers) -----
+
+## The kinds a player can build that produce a good, lowest tier first.
+func _producers_of(r: String) -> Array:
+	var out := []
+	for k in main.world.buildings:
+		var d: Dictionary = main.world.buildings[k]
+		if d.get("costs", {}).is_empty():
+			continue
+		if d.productions.any(func(p): return p.produces.has(r)):
+			out.append(k)
+	out.sort_custom(func(a, b):
+		var ta: int = int(main.world.buildings[a].tier)
+		var tb: int = int(main.world.buildings[b].tier)
+		return ta < tb or (ta == tb and int(main.world.buildings[a].bid) < int(main.world.buildings[b].bid)))
+	return out
+
+
+static var _producer_cycle := {}  # "settlement good" -> the producer shown last
+
+
+func _link_to_producers(o: Dictionary, r: String, b: Control) -> void:
+	var kinds := _producers_of(r)
+	if kinds.is_empty():
+		return
+	var names: Array = kinds.map(func(k): return str(main.world.buildings[k].name))
+	var lines := [res_name(r), "Produced by: %s" % ", ".join(names)]
+	var mine := _own_producers(o, kinds)
+	var can: Array = kinds.filter(func(k): return main.ui.buildmenu.available(k))
+	if not mine.is_empty():
+		lines.append("Click: show your %s" % str(main.world.buildings[mine[0].kind].name))
+	elif not can.is_empty():
+		lines.append("Click: build %s" % str(main.world.buildings[can[0]].name))
+	else:
+		var tier := int(main.world.buildings[kinds[0]].tier)
+		lines.append("Available from the %s tier" % str(main.world.tier_names[mini(tier, main.world.tier_names.size() - 1)]))
+	b.tooltip_text = "\n".join(lines)
+	b.mouse_filter = Control.MOUSE_FILTER_STOP
+	b.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			_go_to_producer.call_deferred(o, r, kinds))
+
+
+## find_own_producers: in the building's settlement, the nearest first; not single trees.
+func _own_producers(o: Dictionary, kinds: Array) -> Array:
+	var ost = main.sim.settlement_of(o)
+	var out := []
+	for k in kinds:
+		if k == "tree":
+			continue
+		for p in main.sim.of_kind(k):
+			if ost != null and is_same(main.sim.settlement_of(p), ost):
+				out.append(p)
+	out.sort_custom(func(a, b):
+		var da: int = main.sim.rects_distance2(a, o)
+		var db: int = main.sim.rects_distance2(b, o)
+		return da < db or (da == db and int(a.id) < int(b.id)))
+	return out
+
+
+func _go_to_producer(o: Dictionary, r: String, kinds: Array) -> void:
+	var mine := _own_producers(o, kinds)
+	if not mine.is_empty():
+		var key := "%d %s" % [int(main.sim.settlement_of(o).id), r]
+		var i: int = (int(_producer_cycle.get(key, -1)) + 1) % mine.size()
+		_producer_cycle[key] = i
+		main.ui.select(mine[i])
+		main.multi.center(mine[i])
+		return
+	for k in kinds:
+		if main.ui.buildmenu.available(k):
+			build_related(k)
+			return
+
+
+# --- SelectMultiTab (overview_select_multi.xml, unit_entry_widget.xml) ----------------------------
+
+func _multi(box: Control) -> void:
+	headline("Selected Units", box)
+	var grid := GridContainer.new()
+	grid.columns = 4
+	box.add_child(grid)
+	var types := {}  # unit or building kind -> what is selected of it
+	for o in main.multi.items:
+		var t := str(o.get("unit", "")) if o.has("ticks") else str(o.kind)
+		if not types.has(t):
+			types[t] = []
+		types[t].append(o)
+	var entries: Array = types.values()
+	if entries.size() == 1:  # one type: each on its own
+		entries = entries[0].map(func(o): return [o])
+	for e in entries.slice(0, 12):
+		grid.add_child(_unit_entry(e, types.size() > 1))
+	if entries.size() > 12:
+		var more := Label.new()
+		more.text = "+ %d" % (entries.size() - 12)
+		box.add_child(more)
+	var warships: Array = main.multi.items.filter(func(o): return o.has("ticks") and o.has("weapons") and main.multi.own(o))
+	if warships.is_empty():
+		return
+	box.add_child(_hr())
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 0)
+	var buttons := {}
+	for name in main.sim.combat.STANCE_NAMES:
+		var b := TextureButton.new()
+		b.focus_mode = Control.FOCUS_NONE
+		b.tooltip_text = STANCE_HELP[name]
+		b.pressed.connect(func():
+			for s in warships:
+				main.sim.combat.set_stance(s, name))
+		row.add_child(b)
+		buttons[name] = b
+	box.add_child(row)
+	refreshers.append(func():
+		for name in buttons:
+			var on: bool = warships.all(func(s): return s.get("stance") == name)
+			var tex := _tex("icons/units/stances/%s%s.png" % [name, "" if on else "_gr"])
+			if buttons[name].texture_normal != tex:
+				buttons[name].texture_normal = tex)
+
+
+## UnitEntry: the picture, how many, their health; a click leaves only these selected.
+func _unit_entry(list: Array, numbered: bool) -> Control:
+	var o: Dictionary = list[0]
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(50, 50)
+	var b := TextureButton.new()
+	b.ignore_texture_size = true
+	b.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	b.size = Vector2(48, 48)
+	b.focus_mode = Control.FOCUS_NONE
+	if o.has("ticks"):
+		b.texture_normal = _tex("icons/thumbnails/%d.png" % int(main.sim.ship_data(o).get("uid", 0)))
+		if b.texture_normal == null:
+			b.texture_normal = _tex("icons/thumbnails/unknown_unit.png")
+		b.tooltip_text = str(o.name) if list.size() == 1 else str(main.sim.ship_data(o).get("name", ""))
+	else:
+		b.texture_normal = main.ui.atlas_icon(main._image(o))
+		b.tooltip_text = main.ui.display_name(o)
+	b.pressed.connect(func(): main.multi.choose.call_deferred(list))
+	c.add_child(b)
+	if numbered:
+		var n := Label.new()
+		n.text = str(list.size())
+		n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		c.add_child(n)
+	var red := TextureRect.new()
+	red.texture = _tex("images/tabwidget/red_line.png")
+	var green := TextureRect.new()
+	green.texture = _tex("images/tabwidget/green_line.png")
+	for t in [red, green]:
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.stretch_mode = TextureRect.STRETCH_SCALE
+		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		t.position = Vector2(44, 0)
+		t.size = Vector2(4, 48)
+		c.add_child(t)
+	refreshers.append(func():
+		var have := 0.0
+		var full := 0.0
+		for u in list:
+			var m: float = float(main.sim.ship_data(u).get("maxhealth", 0)) if u.has("ticks") else main.sim.max_health(u)
+			full += m
+			have += float(u.get("health", m))
+		var h := 48.0 * (have / full if full > 0.0 else 1.0)
+		green.position.y = 48.0 - h
+		green.size = Vector2(4, h))
+	return c
 
 
 # --- InventoryTab (island_inventory.xml) -------------------------------------------------------
@@ -861,7 +1036,8 @@ func _ship_goods(ship: Dictionary) -> Array:
 
 ## EnemyShipOverviewTab (overview_enemyunit.xml): the owner, the ship's name, its health.
 func _enemy_ship(ship: Dictionary, box: Control) -> void:
-	headline(main.world.pirate_name if ship.get("owner") == "pirate" else str(ship.name), box)
+	var enemy = main.sim.player_by_id(str(ship.get("owner", "")))
+	headline(main.world.pirate_name if enemy == null else str(enemy.name), box)  # the owner's name
 	var name := Label.new()
 	name.text = str(ship.name)
 	box.add_child(name)
@@ -998,13 +1174,19 @@ func _ship(ship: Dictionary, box: Control, fighting := false) -> void:
 	row.add_child(route)
 	# _refresh_traderoute_config_button: only with more than one settlement to sail to
 	refreshers.append(func():
-		var possible: bool = main.sim.settlements.filter(func(st): return st.owner == main.sim.LOCAL).size() > 1
+		var possible: bool = main.sim.settlements.filter(func(st):
+			return main.sim.can_trade(main.sim.LOCAL, str(st.owner))).size() > 1
 		if route.disabled == possible:
 			route.disabled = not possible
 			route.tooltip_text = "Configure trade route" if possible else "No available destinations for a trade route")
 	if not fighting:  # overview_war_ship.xml has no discard button
-		row.add_child(round_button("icons/ship/discard_all_32", "Discard all resources",
-				func(): main.sim.discard_cargo(ship)))
+		var discard := round_button("icons/ship/discard_all_32", "Discard all resources",
+				func(): main.sim.discard_cargo(ship))
+		row.add_child(discard)
+		refreshers.append(func():  # _refresh_discard_resources
+			var empty: bool = ship.inv.is_empty()
+			discard.get_meta("button").disabled = empty
+			discard.modulate = Color(1, 1, 1, 0.45) if empty else Color.WHITE)
 	box.add_child(row)
 	box.add_child(_hr())
 	var data: Dictionary = main.sim.ship_data(ship)
@@ -1013,6 +1195,11 @@ func _ship(ship: Dictionary, box: Control, fighting := false) -> void:
 		equip = func(r):
 			if r == main.sim.combat.CANNON:
 				main.sim.combat.equip(ship)
+	else:
+		equip = func(r):
+			if r == main.sim.combat.CANNON:
+				Dialogs.popup(main, "Cannot equip trade ship with weapons",
+						"It is not possible to equip a trade ship with weapons.")
 	box.add_child(slot_row(func(): return _ship_goods(ship), int(data.slots), func(): return int(data.limit), equip))
 	var load := Label.new()
 	load.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -1037,7 +1224,14 @@ func _ship(ship: Dictionary, box: Control, fighting := false) -> void:
 		var can_found: Array = main.sim.found_settlement_state(ship)
 		found_button.disabled = not can_found[0]
 		found_button.tooltip_text = can_found[1]
-		trade.get_meta("button").disabled = not main.sim.ship_at_warehouse(ship)
+		# _refresh_trade_button: also at another player's warehouse
+		var partner = main.sim.trade_partner_near(ship)
+		var tb: TextureButton = trade.get_meta("button")
+		tb.disabled = partner == null
+		if partner == null:
+			tb.tooltip_text = "Too far from the nearest tradeable warehouse"
+		else:
+			tb.tooltip_text = "Load/Unload" if main.sim.building_owner(partner) == main.sim.LOCAL else "Buy/Sell"
 		if main.sim.warehouse() == null:
 			hint.text = "Sail to the coast and build a warehouse within %d tiles of the ship." % int(main.world.ship_build_distance)
 		elif not main.sim.ship_at_warehouse(ship):
@@ -1063,8 +1257,8 @@ func _trade(ship: Dictionary, box: Control) -> void:
 				var fp = _foreign_partner(ship)
 				if fp != null:
 					main.sim.trader.post_buys_from_ship(fp, ship, r, exchange)
-				else:
-					main.sim.transfer(ship, r, exchange)))
+				elif not main.sim.transfer(ship, r, exchange):
+					Audio.special("error")))
 	box.add_child(_hr())
 	var ex := Label.new()
 	ex.text = "Exchange:"
@@ -1114,7 +1308,9 @@ func _trade(ship: Dictionary, box: Control) -> void:
 	domestic.add_child(slot_row(partner, 0, func():
 			var ps = main.sim.ship_settlement(ship)
 			return int(ps.limit) if ps != null else 0,
-			func(r): main.sim.transfer(ship, r, -exchange)))
+			func(r):
+				if not main.sim.transfer(ship, r, -exchange):
+					Audio.special("error")))
 	# another player's warehouse (tradetab.xml "international", BuySellInventory): what
 	# it sells above its limits and buys below them; a click buys / sells `exchange` tons
 	var international := VBoxContainer.new()
