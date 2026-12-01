@@ -48,3 +48,9 @@ min; c2.json: chickens; a2.json: old).
 ## The proof of the AI
 
 `audit/proof/README.md`: `audit/proof/run.sh SAVES`, what was found 2026-11-30, whole games of the fork.
+
+## To confirm (2026-12-01)
+
+The parts world, component, command, messaging and the first half of gui were marked file by file: the fork's files
+were read whole, the port's side beside them only where something looked different. Those rows carry the note "not yet
+confirmed function by function". Confirm each: read both, then take the note away (or set another state).

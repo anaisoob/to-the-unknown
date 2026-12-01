@@ -325,13 +325,13 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 377 | 5 | 0 | 73 | 663 |
+| 375 | 5 | 2 | 73 | 663 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
 | gui/gui.py | 37 | 0 |  |
 | gui/i18n.py | 4 | 0 |  |
-| gui/ingamegui.py | 43 | 43 |  |
+| gui/ingamegui.py | 43 | 43 | 2 |
 | gui/keylisteners/ingamekeylistener.py | 5 | 5 |  |
 | gui/keylisteners/keyconfig.py | 13 | 13 |  |
 | gui/keylisteners/mainlistener.py | 11 | 11 |  |
@@ -404,6 +404,11 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | gui/widgets/tradehistoryitem.py | 1 | 0 |  |
 | gui/widgets/unitoverview.py | 14 | 0 |  |
 | gui/windows.py | 37 | 0 |  |
+
+### Missing
+
+- `gui/ingamegui.py` IngameGui._display_speed: the speed buttons do not go inactive at the ends
+- `gui/ingamegui.py` IngameGui._update_zoom: the zoom buttons do not go inactive at the ends
 
 ### Different on purpose
 
@@ -558,7 +563,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 771 | 107 | 5 | 87 | 121 |
+| 769 | 107 | 7 | 87 | 121 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
@@ -603,7 +608,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | world/managers/statusiconmanager.py | 8 | 8 |  |
 | world/player.py | 17 | 17 |  |
 | world/playerstats.py | 10 | 10 |  |
-| world/production/producer.py | 59 | 59 |  |
+| world/production/producer.py | 59 | 59 | 1 |
 | world/production/producers.py | 5 | 0 |  |
 | world/production/production.py | 44 | 44 |  |
 | world/production/productionline.py | 8 | 8 |  |
@@ -612,7 +617,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | world/providerhandler.py | 3 | 3 |  |
 | world/resourcehandler.py | 22 | 22 |  |
 | world/seagulls.py | 17 | 0 |  |
-| world/settlement.py | 24 | 24 |  |
+| world/settlement.py | 24 | 24 | 1 |
 | world/status.py | 12 | 12 |  |
 | world/storage.py | 41 | 41 |  |
 | world/traderoute.py | 23 | 23 |  |
@@ -634,6 +639,8 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 ### Missing
 
+- `world/production/producer.py` Producer._add_new_production_lines: saved lines are matched by their number, new ones of the game data are not looked for
+- `world/settlement.py` Settlement.settlement_building_production_finished: produced goods are not counted per settlement (who uses it: to look)
 - `world/units/movingobject.py` MovingObject.add_blocked_callback: ships wait for and sail around each other (see ship.py)
 - `world/units/ship.py` Ship._claim: ships do not see each other: they sail through one another (ship_map, ShipPather)
 - `world/units/ship.py` Ship._release: ships do not see each other: they sail through one another (ship_map, ShipPather)
