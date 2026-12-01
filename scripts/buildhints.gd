@@ -121,6 +121,8 @@ func _find_buildable() -> void:
 	if d.from_ship:  # BuildingTool from a ship: the tiles around the ship
 		cells = []
 		for ship in main.sim.ships:
+			if ship.get("owner") != "player":
+				continue
 			var r := int(main.world.ship_build_distance) + 3
 			for x in range(ship.cell.x - r, ship.cell.x + r + 1):
 				for y in range(ship.cell.y - r, ship.cell.y + r + 1):

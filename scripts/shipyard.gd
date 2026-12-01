@@ -136,7 +136,14 @@ func _finished(b: Dictionary) -> void:
 					sim.add_call(func(): _start_next(b), 1)
 					sim.building_changed.emit(b)
 					return
-	b.ship_job = null
+	job.state = "waiting"  # no free water near: the ship waits for it
+	sim.add_call(_finished_again.bind(b, int(job.id)), WAIT_TICKS)
+
+
+func _finished_again(b: Dictionary, job_id: int) -> void:
+	var job = b.get("ship_job")
+	if not b.get("removed", false) and job != null and int(job.id) == job_id:
+		_finished(b)
 
 
 ## UnitProduction.progress: the goods taken, less the part of the last step still to come.

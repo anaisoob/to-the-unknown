@@ -456,7 +456,7 @@ const MEAT_GRACE := 5 * 60 * TPS
 ## cattle) work together: without animals nothing.
 func _butchery_share(b: Dictionary) -> float:
 	var sim = sm.ai.sim
-	if sim.tick - int(b.get("built_at", 0)) < MEAT_GRACE or sim.status_of(b) == "full":
+	if sim.tick - int(b.get("built_at", 0)) < MEAT_GRACE or b.lines.any(func(p): return p.state == "full"):
 		return 1.0
 	var total := 0.0
 	for line in b.lines:
@@ -534,7 +534,8 @@ func _pen_spots(spots: Array, kind: String) -> Array:
 ## No more butcheries or pens while one gets no animals or its food is not fetched.
 func _butcheries_busy() -> bool:
 	for b in own_buildings("butchery"):
-		if sm.ai.sim.status_of(b) in ["full", "low_productivity"]:
+		if b.lines.any(func(p): return p.state == "full") or \
+				sm.ai.sim.condition_of(b) in ["low_productivity", "decommissioned"]:
 			return false
 	return true
 
@@ -857,7 +858,7 @@ func production_of(kind: String, res: String) -> float:
 		if kind == "butchery":
 			total += level * _butchery_share(b)
 		else:
-			total += level * (sm.ai.sim.utilization(b) if kind == "fisherman" else 1.0)
+			total += level * (sm.ai.sim.non_paused_utilization(b) if kind == "fisherman" else 1.0)
 	return total
 
 

@@ -728,11 +728,11 @@ func add_message(id: String, point = null, values := {}, speech := true) -> void
 
 
 ## MessageWidget.add_custom: a text of its own with the letter icon, 40 s.
-func add_custom(text: String, point = null) -> void:
+func add_custom(text: String, point = null, seconds := 40.0) -> void:
 	if message_box == null:
 		return
 	Audio.message("")
-	_show_message(text, "", main.world.messages.CHAT.icon, 40.0, point, Time.get_ticks_msec())
+	_show_message(text, "", main.world.messages.CHAT.icon, seconds, point, Time.get_ticks_msec())
 
 
 func _show_message(text: String, id: String, icon_frame, visible: float, point, now: int) -> void:
@@ -797,10 +797,7 @@ func explain_missing(kind: String) -> void:
 	var d: Dictionary = main.world.buildings[kind]
 	var ship = null
 	if d.from_ship:
-		var own: Array = main.multi.ships()
-		if own.is_empty():
-			own = main.sim.ships.filter(func(s): return s.get("owner") == "player")
-		ship = own[0] if not own.is_empty() else null
+		ship = main.founding_ship()
 	for r in d.costs:
 		var have: int
 		if r == "1":
@@ -811,6 +808,15 @@ func explain_missing(kind: String) -> void:
 			var st = main.sim.settlement_at(main._origin_under_mouse(kind))
 			have = int(st.inventory.get(r, 0)) if st != null else 0
 		if have < int(d.costs[r]):
+			add_message("NEED_MORE_RES", null, {"resource": main.world.resources[r].name})
+			return
+
+
+## The same for any costs, from that settlement.
+func explain_costs(costs: Dictionary, st: Dictionary) -> void:
+	for r in costs:
+		var have: int = main.sim.gold if r == "1" else int(st.inventory.get(r, 0))
+		if have < int(costs[r]):
 			add_message("NEED_MORE_RES", null, {"resource": main.world.resources[r].name})
 			return
 

@@ -78,7 +78,9 @@ func hud():
 func tabs_of(o: Dictionary) -> Array:
 	var names: Array = []
 	if o.has("ticks"):
-		if o.get("owner") != "player":
+		if o.get("trader", false):
+			names = ["TraderShipOverviewTab"]
+		elif o.get("owner") != "player":
 			names = ["EnemyShipOverviewTab"]  # enemy_tabs (the pirate's, another player's)
 		elif o.has("weapons"):
 			names = ["FightingShipOverviewTab", "TradeTab"]  # frigate.yaml
@@ -131,6 +133,18 @@ func make(o: Dictionary, name: String) -> Control:
 			_tree_area(o, box)
 	elif name == "SelectMultiTab":
 		_multi(box)
+	elif name == "TraderShipOverviewTab":  # overview_tradership.xml
+		headline(str(o.name), box)
+		var picture := TextureRect.new()
+		picture.texture = _tex("images/objects/ships/trader.png")
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		box.add_child(picture)
+		box.add_child(_hr())
+		var about := Label.new()
+		about.text = "This is the free trader's ship. It will visit you from time to time to buy or sell goods."
+		about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		about.custom_minimum_size = Vector2(205, 0)
+		box.add_child(about)
 	elif name == "GenericOverviewTab":
 		_generic(o, box)
 	elif name == "TowerOverviewTab":  # overview_tower.xml: the settlement's name as headline
@@ -1163,6 +1177,10 @@ func _ship(ship: Dictionary, box: Control, fighting := false) -> void:
 	var found := round_button("icons/ship/anchor", "Build settlement", func():
 		main.start_building("warehouse"), Vector2(6, 5))
 	found_button = found.get_meta("button")
+	found_button.mouse_entered.connect(func(): main.ui.set_construction(main.world.buildings.warehouse.costs, ship))
+	found_button.mouse_exited.connect(func():
+		if main.build_type == "":
+			main.ui.close_construction())
 	row.add_child(found)
 	var route := TextureButton.new()
 	route.texture_normal = _tex("icons/ship/traderoute_configure.png")
@@ -1571,8 +1589,10 @@ func _related(o: Dictionary, box: Control) -> void:
 
 ## BuildRelatedTab.build_related: deselect, then the building tool.
 func build_related(kind: String) -> void:
+	var from = main.selected
 	main.ui.select(null)
 	main.start_building(kind)
+	main.related_from = from
 
 
 func _signalfire(o: Dictionary, box: Control) -> void:

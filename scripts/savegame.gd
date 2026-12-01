@@ -100,7 +100,7 @@ func save_game(path: String, message := "QUICKSAVE") -> bool:
 		"roads": main.roads.keys().map(func(p): return [p.x, p.y]),
 		"view": {"rot": main.view_rot, "camera": [main.to_tile(main.camera.position).x, main.to_tile(main.camera.position).y],
 			"zoom": main.camera.zoom.x, "speed": main.pause_menu.speed_before() if main.pause_menu.is_open() else main.tick_rate, "next_id": main.next_id,
-			"rng": str(main.view_rng.state), "groups": main.multi.save_state(), "resbar": main.ui.hud.save_resbar()},
+			"rng": str(main.view_rng.state), "settlement": int(main.last_settlement.id) if main.last_settlement != null else -1, "groups": main.multi.save_state(), "selected": main.multi.save_selected(), "tab": main.ui.tab_index, "resbar": main.ui.hud.save_resbar()},
 	}
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
@@ -177,8 +177,13 @@ func load_game(path: String) -> void:
 	main.camera.zoom = Vector2.ONE * float(d.view.zoom)
 	main.camera.position = main.to_screen(Vector2(float(d.view.camera[0]), float(d.view.camera[1])))
 	main.ui.add_toolbar()
+	# LastActivePlayerSettlementManager.load (older saves: the first one)
+	main.last_settlement = main.sim.settlement_by_id(int(d.view.get("settlement", -1)))
+	if main.last_settlement == null:
+		main.last_settlement = main.sim.first_settlement()
 	main.multi.load_state(d.view.get("groups", []))
 	main.ui.hud.load_resbar(d.view.get("resbar", {}))
 	main._refresh_view()
 	main.redraw_fields()
+	main.multi.load_selected(d.view.get("selected", []), int(d.view.get("tab", 0)))
 	main.ui.show_toast("Game loaded")

@@ -445,6 +445,14 @@ func status(ship: Dictionary) -> Array:
 	var sim = main.sim
 	if sim.routes.enabled(ship):
 		return [sim.routes.status_text(ship), sim.ship_cell(ship)]
+	var enemy = sim.combat.target_of(ship) if sim.combat.is_attacking(ship) else null
+	if enemy != null:  # WeaponHolder.get_status
+		var foe = sim.player_by_id(str(enemy.get("owner", "")) if enemy.has("ticks") else sim.building_owner(enemy))
+		var foe_name: String = str(foe.name) if foe != null else str(main.world.pirate_name)
+		if enemy.has("ticks"):
+			return ["Attacking %s '%s' (%s)" % [str(sim.ship_data(enemy).get("name", "ship")).to_lower(), enemy.name, foe_name],
+				sim.ship_cell(enemy)]
+		return ["Attacking %s" % foe_name, enemy.origin]
 	if ship.get("action", "") == "move" and ship.get("target") != null:
 		var where = _location(ship, ship.target)
 		if where != null:
@@ -500,7 +508,7 @@ func player_stats(owner := "player") -> Dictionary:
 				settler_houses[b.level] = int(settler_houses.get(b.level, 0)) + 1
 				for p in b.lines:
 					if p.state == "producing" and p.line.produces.has(sim.HAPPINESS):
-						var per_second: float = float(p.line.produces[sim.HAPPINESS]) / float(p.line.time)
+						var per_second: float = float(p.line.produces[sim.HAPPINESS]) / (float(p.line.time) * float(p.time_factor))
 						for r in p.line.consumes:
 							provided[r] = float(provided.get(r, 0.0)) + per_second
 			if not b.kind in storage_kinds:

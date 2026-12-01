@@ -317,14 +317,21 @@ func hunter_search(u: Dictionary) -> void:
 	if MEAT in sim.needed(home):
 		var r: int = int(sim.data(home).radius)
 		var best = null
-		var best_d := INF
+		var near := []
+		var island: int = sim.island_of.get(home.origin, -1)  # home_building.island.wild_animals
 		for a in list:
+			if sim.island_of.get(a.cell, -1) != island:
+				continue
 			if a.hunter != null or a.state == "waiting_for_herder" or int(a.inv.get(MEAT, 0)) <= 0:
 				continue
 			var d2: int = sim.rect_distance2(home.origin, sim.size_of(home), a.cell)
-			if d2 <= r * r and d2 < best_d:
-				best = a
-				best_d = d2
+			if d2 <= r * r:
+				near.append([d2, int(a.id), a])
+		near.sort_custom(func(p, q): return p[0] < q[0] or (p[0] == q[0] and p[1] < q[1]))
+		for e in near:  # get_best_possible_job: the nearest it can walk to
+			if not sim.find_path(u, home, {"kind": "tree", "origin": e[2].cell}).is_empty():
+				best = e[2]
+				break
 		if best != null:
 			var n := mini(int(best.inv[MEAT]), mini(sim.free_space(home, MEAT), int(sim._unit_data(u).limit)))
 			u.job = {"target": best, "res": {MEAT: n}}

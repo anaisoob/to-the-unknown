@@ -39,7 +39,7 @@ func _rect() -> Rect2:
 
 func own(o: Dictionary) -> bool:
 	if o.has("ticks"):
-		return o.get("owner") == "player"
+		return o.get("owner") == "player" and not o.get("trader", false)
 	return main.sim.building_owner(o) == main.sim.LOCAL
 
 
@@ -102,7 +102,7 @@ func _inside(rect: Rect2) -> Array:
 	var screen: Transform2D = main.get_viewport().get_canvas_transform()
 	var out := []
 	for entry in main.ships.ship_sprites.values():
-		if entry[0].get("unit", "") != "TRADER_SHIP" and rect.has_point(screen * entry[1].position):
+		if rect.has_point(screen * entry[1].position):
 			out.append(entry[0])
 	for kind in main.sim.by_kind:
 		if kind == "tree" or kind == "fishdeposit":
@@ -227,9 +227,27 @@ func save_state() -> Array:
 
 func load_state(saved: Array) -> void:
 	for i in mini(saved.size(), groups.size()):
-		groups[i] = []
-		for e in saved[i]:
-			var list: Array = main.sim.ships if e[0] == "ship" else main.sim.buildings
-			for o in list:
-				if int(o.id) == int(e[1]):
-					groups[i].append(o)
+		groups[i] = _found(saved[i])
+
+
+func _found(list: Array) -> Array:
+	var out := []
+	for e in list:
+		for o in (main.sim.ships if e[0] == "ship" else main.sim.buildings):
+			if int(o.id) == int(e[1]):
+				out.append(o)
+	return out
+
+
+## IngameGui.save_selection / load_selection.
+func save_selected() -> Array:
+	return all().map(func(o): return ["ship" if o.has("ticks") else "building", int(o.id)])
+
+
+func load_selected(list: Array, tab: int) -> void:
+	var found := _found(list)
+	if found.is_empty():
+		return
+	choose(found)
+	if tab > 0 and tab < main.ui.tab_names.size():
+		main.ui._show_tab(tab)

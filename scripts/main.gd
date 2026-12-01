@@ -82,6 +82,7 @@ var drag_ghosts: Array = []  # the preview of a dragged area: sprites
 var selected = null     # object shown in the panel
 var multi                # selection.gd: several selected things, the groups
 var place_panel          # placepanel.gd: what is being built
+var related_from = null       # the building whose related one is being built
 var pipette := false     # PipetteTool: the next click takes the kind of a building
 var owner_highlight := false  # TILE_OWNER_HIGHLIGHT
 var health_for_all := false   # HEALTH_BAR
@@ -354,6 +355,7 @@ func _ready() -> void:
 		camera.position = to_screen(Vector2(ship.cell))
 		ui.add_toolbar()
 		ui.select(ship)
+		multi.groups[1] = [ship]  # init_new_world: the first unit group
 	if quick:
 		ui.add_toolbar()
 	await _pages_loaded()
@@ -938,6 +940,19 @@ func explain_problem(kind: String, origin: Vector2i, rot: int) -> void:
 		ui.explain_missing(kind)
 
 
+func explain_trail(p: Vector2i) -> void:
+	var st = sim.settlement_at(p)
+	if not _road_ok(p):
+		ui.add_custom("This ground is not suitable for this building." if not _land(p)
+				else "This area is already occupied by another building.", p)
+	elif st == null:
+		ui.add_custom("This building has to be built within your settlement.", p)
+	elif st.owner != sim.LOCAL:
+		ui.add_custom("This area is already occupied by another player.", p)
+	else:
+		ui.explain_costs(world.trail_costs, st)
+
+
 ## PipetteTool: build what was clicked; something that cannot be built is an error.
 func _use_pipette() -> void:
 	var p := _tile_under_mouse()
@@ -1423,9 +1438,16 @@ func _is_road(q: Vector2i) -> bool:
 	return roads.has(q) or sim.path_cells.has(q)
 
 
+## Path.is_road: trails join those of the same owner only.
+func _same_owner(p: Vector2i, q: Vector2i) -> bool:
+	var a = sim.settlement_at(p)
+	var b = sim.settlement_at(q)
+	return a == null or b == null or a.owner == b.owner
+
+
 func _recalc_road(p: Vector2i) -> void:
 	if roads.has(p):
-		var action := road_action(p, _is_road)
+		var action := road_action(p, func(q): return _is_road(q) and _same_owner(p, q))
 		if action != roads[p]:
 			roads[p] = action
 			_fields_changed(p)
@@ -1728,6 +1750,9 @@ func start_building(kind: String) -> void:
 	stop_building()
 	build_type = kind
 	build_rot = 45 + randi_range(0, 3) * 90  # BuildingTool: a random rotation to start with
+	if kind == "demolish":  # TearingTool: the menu goes, nothing stays selected
+		ui.buildmenu.close()
+		ui.select(null)
 	if selected != null and not selected.has("ticks"):
 		ui.select(null)  # a building's range would mix with the build preview
 	for k in ui.buttons:
@@ -1766,6 +1791,14 @@ func _update_ghost() -> void:
 	_update_construction()
 
 
+## The ship a warehouse is built from: the selected one, else the player's first.
+func founding_ship():
+	var mine: Array = multi.ships()
+	if mine.is_empty():
+		mine = sim.ships.filter(func(s): return s.get("owner") == "player")
+	return mine[0] if not mine.is_empty() else null
+
+
 ## What placing costs now, shown under the amounts in the top bar: a trail or a tree
 ## area costs once per new tile (BuildingTool sums the costs of all previews).
 func _update_construction() -> void:
@@ -1788,8 +1821,8 @@ func _update_construction() -> void:
 		var dragged := _drag_spots()
 		if not dragged.is_empty():
 			n = dragged.filter(func(p): return can_build(build_type, p, build_rot, false)).size()
-		if world.buildings[build_type].from_ship and not sim.ships.is_empty():
-			ship = sim.ships[0]
+		if world.buildings[build_type].from_ship:
+			ship = founding_ship()
 	var total := {}
 	for r in costs:
 		total[r] = int(costs[r]) * n
@@ -1933,6 +1966,8 @@ func _finish_road() -> void:
 			built = true
 	if built:
 		Audio.special("build")
+	elif road_path.size() == 1 and not roads.has(road_path[0]):
+		explain_trail(road_path[0])
 	road_start = null
 	road_path = []
 	hints.refresh()
@@ -1961,6 +1996,8 @@ func _set_zoom(z: float, around: Vector2) -> void:
 	var offset := around - get_viewport_rect().size / 2
 	var before := camera.position + offset / camera.zoom
 	camera.zoom = Vector2.ONE * clampf(z, ZOOM_MIN, ZOOM_MAX)
+	if ui.hud != null:
+		ui.hud.update_ends()
 	camera.position += before - (camera.position + offset / camera.zoom)
 
 
@@ -1969,8 +2006,15 @@ func _set_zoom(z: float, around: Vector2) -> void:
 func _cancel_tool() -> void:
 	var was := build_type
 	var ship = ui.construction_ship
+	var from = related_from
 	stop_building()
 	ui.select(null)
+	related_from = null
+	if from != null and not from.get("removed", false):  # BuildRelatedBuildingToolLogic
+		ui.select(from)
+		if "BuildRelatedTab" in ui.tab_names:
+			ui._show_tab(ui.tab_names.find("BuildRelatedTab"))
+		return
 	if ui.buildmenu.kinds.has(was):
 		ui.buildmenu.open()
 	elif was == "warehouse" and ship != null:
@@ -2145,12 +2189,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_LEFT and drag_start != null and ghost:
 			_finish_drag()
 		elif event.button_index == MOUSE_BUTTON_LEFT and tree_start != null:
-			_plant_trees(tree_start, _tile_under_mouse())
+			var at := _tile_under_mouse()
+			var planted := _plant_trees(tree_start, at)
+			var single: bool = tree_start == at
 			tree_start = null
 			hints.refresh()
 			preview.queue_redraw()
-			if not _keep_building():
-				_cancel_tool()
+			if planted > 0:
+				Audio.special("build")
+				if not _keep_building():
+					_cancel_tool()
+			elif single:
+				explain_problem("tree", at, 45)
 	elif event is InputEventMouseMotion:
 		multi.motion(event.position)
 		_update_ghost()
@@ -2181,8 +2231,16 @@ func _unhandled_input(event: InputEvent) -> void:
 					ui.show_toast("No saved game")
 			"NEXT_TRACK":
 				Audio.next_track()
+				if Audio.current_track != "":
+					ui.add_custom("Now playing: %s" % Audio.track_title(Audio.current_track), null, 8.0)
 			"MUTE_TRACK":  # never play this track again
+				var muted := Audio.current_track
 				Audio.disable_current_track()
+				if muted != "":
+					var text := "\"%s\" will not be played again. Settings, Music brings it back." % Audio.track_title(muted)
+					if Audio.current_track == "":
+						text += " All music tracks are switched off."
+					ui.add_custom(text, null, 8.0)
 			"CHAT":
 				Dialogs.chat(self, send_chat)
 			"DESTROY_TOOL":
@@ -2311,7 +2369,7 @@ func _update_hover_settlement() -> void:
 func current_settlement(current_pos := false):
 	if current_pos and hovered_was_none:
 		return null
-	if last_settlement != null and not sim.settlements.has(last_settlement):
+	if last_settlement != null and not sim.settlements.any(func(s): return is_same(s, last_settlement)):
 		last_settlement = null
 	return last_settlement
 
@@ -2384,6 +2442,8 @@ func toggle_help() -> void:
 
 func rename(obj: Dictionary, after := Callable()) -> void:
 	Dialogs.change_name(self, str(obj.name), func(new_name: String):
+		sim.names_used.erase(obj.name)  # NamedComponent.set_name
+		sim.names_used.append(new_name)
 		obj.name = new_name
 		if after.is_valid():
 			after.call()
@@ -2689,7 +2749,28 @@ func _own_tile(p: Vector2i) -> bool:
 	return st != null and st.owner == sim.LOCAL
 
 
+var _faded: Array = []  # trees and the like around what would be torn
+
+
+## TearingTool._make_surrounding_transparent.
+func _see_through_around() -> void:
+	for o in hover.slice(0, 40):
+		var size: Vector2i = _size(o.kind, o.rot)
+		for x in range(o.origin.x - 4, o.origin.x + size.x + 4):
+			for y in range(o.origin.y - 4, o.origin.y + size.y + 4):
+				var near = occupied.get(Vector2i(x, y))
+				if near == null or not _buildable_upon(near) or not near.has("sprite") \
+						or hover.any(func(h): return is_same(h, near)):
+					continue
+				near.sprite.modulate.a = hints.SEE_THROUGH
+				_faded.append(near.sprite)
+
+
 func _update_hover() -> void:
+	for sprite in _faded:
+		if is_instance_valid(sprite):
+			sprite.modulate.a = 1.0
+	_faded.clear()
 	for o in hover:
 		o.sprite.modulate = Color.WHITE
 	hover.clear()
@@ -2705,6 +2786,7 @@ func _update_hover() -> void:
 			if _demolishable(o) and not hover.any(func(x): return is_same(x, o)):
 				hover.append(o)
 				o.sprite.modulate = BAD_TINT
+		_see_through_around()
 	preview.queue_redraw()
 
 
@@ -2806,9 +2888,11 @@ func _draw_tile(ci: CanvasItem, p: Vector2i, color: Color) -> void:
 
 
 ## Young trees: they grow (the "work" animation) before a lumberjack can cut them.
-func _plant_trees(a: Vector2i, b: Vector2i) -> void:
+func _plant_trees(a: Vector2i, b: Vector2i) -> int:
+	var n := 0
 	for p in _rect_cells(a, b):
-		_plant_tree(p)
+		n += int(_plant_tree(p))
+	return n
 
 
 ## One young tree, paid by the settlement it stands in (Build with its resource check).
@@ -2879,7 +2963,7 @@ func _update_status_tip() -> void:
 		var t := _tile_under_mouse()
 		ui.hud.show_status_tip("%d, %d  Press H to remove this hint" % [t.x, t.y], mouse)
 		return
-	if o != null and o.has("lines") and status_sprites.has(o.id):
+	if o != null and o.has("lines") and status_sprites.has(o.id) and sim.building_owner(o) == sim.LOCAL:
 		text = STATUS_HELP.get(sim.status_of(o), "")
 	if text == "":
 		var world_mouse := get_global_mouse_position()

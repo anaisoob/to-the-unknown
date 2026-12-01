@@ -35,6 +35,10 @@ var city_hide_at := -1       # ms: hidden then (GUI.CITYINFO_UPDATE_DELAY after 
 const CITYINFO_UPDATE_DELAY := 2000
 var mainhud: Control
 var speed_text: Label
+var speed_up: TextureButton
+var speed_down: TextureButton
+var zoom_in: TextureButton
+var zoom_out: TextureButton
 var tab_buttons: VBoxContainer  # left of the panel
 var panel: PanelContainer       # the parchment TabBG
 var status_tip: PanelContainer  # StatusIconManager: the status of the building under the mouse
@@ -295,6 +299,7 @@ func update() -> void:
 			e[2].add_theme_color_override("font_color",
 					Color8(170, 20, 10) if have < int(ui.construction[r]) else BROWN)
 	_update_stats()
+	update_ends()
 	if city_settlement != null:
 		city_people.text = str(main.sim.inhabitants(city_settlement))
 		city_name.text = city_settlement.name
@@ -310,6 +315,7 @@ var _selection: PanelContainer = null
 var _stats: Control = null
 var _stats_labels: Array = []
 const Settings := preload("res://scripts/settings.gd")
+const Hotkeys := preload("res://scripts/hotkeys.gd")
 
 
 func _default_resources() -> Array:
@@ -503,6 +509,23 @@ func _update_stats() -> void:
 		_stats_labels[i].text = "%+d" % figures[i]
 
 
+## _display_speed, _update_zoom: the buttons go grey at the ends.
+func update_ends() -> void:
+	if speed_up == null:
+		return
+	var rates: Array = main.sim.TICK_RATES
+	speed_up.disabled = main.tick_rate == 0 or main.tick_rate >= int(rates[-1])
+	speed_down.disabled = main.tick_rate == 0 or main.tick_rate <= int(rates[0])
+	zoom_in.disabled = main.camera.zoom.x >= main.ZOOM_MAX - 0.001
+	zoom_out.disabled = main.camera.zoom.x <= main.ZOOM_MIN + 0.001
+
+
+## _replace_hotkeys_in_widgets: the key as it is set.
+func _tip(text: String, action: String) -> String:
+	var keys: Array = Hotkeys.bindings().get(action, []).filter(func(k): return k != Hotkeys.UNASSIGNED)
+	return text if keys.is_empty() else "%s (%s)" % [text, Hotkeys.key_name(keys[0]).capitalize()]
+
+
 ## Settlement.balance: taxes of the last round minus the running costs, plus the trade.
 func balance() -> int:
 	var b := 0
@@ -621,10 +644,12 @@ func _build_mainhud() -> void:
 	speed_text = label("", "LinLibertineBI", 15)
 	speed_text.position = Vector2(40, 40)
 	buttons.add_child(speed_text)
-	image_button("speed_up", Vector2(55, 23), "Increase game speed (+)", func(_on): main._change_speed(1), buttons)
-	image_button("speed_down", Vector2(20, 55), "Decrease game speed (-)", func(_on): main._change_speed(-1), buttons)
-	image_button("zoom_in", Vector2(120, 25), "Zoom in", func(_on): _zoom(1.25), buttons)
-	image_button("zoom_out", Vector2(152, 55), "Zoom out", func(_on): _zoom(0.8), buttons)
+	speed_up = image_button("speed_up", Vector2(55, 23), _tip("Increase game speed", "SPEED_UP"), func(_on): main._change_speed(1), buttons)
+	speed_down = image_button("speed_down", Vector2(20, 55), _tip("Decrease game speed", "SPEED_DOWN"), func(_on): main._change_speed(-1), buttons)
+	zoom_in = image_button("zoom_in", Vector2(120, 25), "Zoom in", func(_on): _zoom(1.25), buttons)
+	zoom_out = image_button("zoom_out", Vector2(152, 55), "Zoom out", func(_on): _zoom(0.8), buttons)
+	for e in [[speed_up, "speed_up"], [speed_down, "speed_down"], [zoom_in, "zoom_in"], [zoom_out, "zoom_out"]]:
+		e[0].texture_disabled = tex(e[1] + "_bw.png")
 	var below := Control.new()  # the main buttons under the minimap
 	below.position = Vector2(8, 149)
 	below.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -634,16 +659,16 @@ func _build_mainhud() -> void:
 	image("glass_big.png", Vector2(77, 38), below)
 	image("glass_small.png", Vector2(126, 28), below)
 	image("glass_small.png", Vector2(157, 0), below)
-	var tear := image_button("tear", Vector2(3, 2), "Destroy (X)",
+	var tear := image_button("tear", Vector2(3, 2), _tip("Destroy", "DESTROY_TOOL"),
 			func(on): main.start_building("demolish") if on else main.stop_building(), below)
 	tear.toggle_mode = true
 	ui.buttons["demolish"] = tear
-	image_button("captainslog", Vector2(39, 32), "Captain's log (L)", func(_on): main.logbook.toggle(), below)
-	image_button("build", Vector2(82, 42), "Build menu (B)", func(_on): ui.buildmenu.toggle(), below)
+	image_button("captainslog", Vector2(39, 32), _tip("Captain's log", "LOGBOOK"), func(_on): main.logbook.toggle(), below)
+	image_button("build", Vector2(82, 42), _tip("Build menu", "BUILD_TOOL"), func(_on): ui.buildmenu.toggle(), below)
 	image_button("diplomacy", Vector2(130, 32), "Diplomacy", func(_on): ui.diplomacy.toggle(), below)
 	image_button("gamemenu", Vector2(160, 0), "Game menu (Esc)", func(_on): main.pause_menu.open(), below)
-	image_button("rotate_left", Vector2(53, 1), "Rotate map counterclockwise (,)", func(_on): main.rotate_view(1), below)
-	image_button("rotate_right", Vector2(107, 1), "Rotate map clockwise (.)", func(_on): main.rotate_view(-1), below)
+	image_button("rotate_left", Vector2(53, 1), _tip("Rotate map counterclockwise", "ROTATE_LEFT"), func(_on): main.rotate_view(1), below)
+	image_button("rotate_right", Vector2(107, 1), _tip("Rotate map clockwise", "ROTATE_RIGHT"), func(_on): main.rotate_view(-1), below)
 
 
 ## The zoom buttons: one step around the middle of the screen.
@@ -704,6 +729,7 @@ func _tab_bg() -> StyleBoxTexture:
 
 ## Shows a content control in the panel with these tabs ([icon base, tooltip, active]).
 func show_panel(content: Control, tabs: Array, on_tab: Callable) -> void:
+	close_resbar()  # ResourceOverviewBar._on_tab_widget_changed
 	for c in panel.get_children():
 		panel.remove_child(c)
 	panel.add_child(content)

@@ -106,11 +106,11 @@ func _coastal_position() -> Vector2i:
 	var b: Array = sim.world.bounds
 	for attempt in 5000:
 		var p := Vector2i(rng.randi_range(int(b[0]) + 2, int(b[2]) - 2), rng.randi_range(int(b[1]) + 2, int(b[3]) - 2))
-		if not sim.sea.call(p) or sim.land.call(p):
+		if not sim.sea.call(p):
 			continue
 		for dx in [-1, 0, 1]:
 			for dy in [-1, 0, 1]:
-				if sim.land.call(p + Vector2i(dx, dy)):
+				if sim.island_of.has(p + Vector2i(dx, dy)):  # an island's ground: its shallow ring too
 					return p
 	return _random_ship_position()
 
@@ -123,7 +123,7 @@ func _random_ship_position() -> Vector2i:
 		var ok: bool = sim.sea.call(p)
 		for sx in [-1, 0, 1]:
 			for sy in [-1, 0, 1]:
-				if ok and sim.land.call(p + Vector2i(sx * 2, sy * 2)):
+				if ok and sim.island_of.has(p + Vector2i(sx * 2, sy * 2)):
 					ok = false
 		if ok:
 			return p

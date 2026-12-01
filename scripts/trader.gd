@@ -111,7 +111,7 @@ func random_ship_position() -> Vector2i:
 		var ok: bool = sim.sea.call(p)
 		for sx in [-1, 0, 1]:
 			for sy in [-1, 0, 1]:
-				if ok and sim.land.call(p + Vector2i(sx * 2, sy * 2)):
+				if ok and sim.island_of.has(p + Vector2i(sx * 2, sy * 2)):
 					ok = false
 		if ok:
 			return p

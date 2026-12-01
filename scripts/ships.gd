@@ -228,8 +228,6 @@ func update_buoy() -> void:
 func ship_under_mouse():
 	var m := main.get_global_mouse_position()
 	for entry in ship_sprites.values():
-		if entry[0].get("unit", "") == "TRADER_SHIP":
-			continue  # the free trader's ships are not the player's to command
 		if entry[1].position.distance_to(m + Vector2(0, 20)) < 48:
 			return entry[0]
 	return null

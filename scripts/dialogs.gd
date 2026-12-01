@@ -128,6 +128,7 @@ static func ok_button(row: HBoxContainer, tip: String, action: Callable) -> Text
 
 static func cancel_button(row: HBoxContainer, tip: String, action: Callable) -> TextureButton:
 	var b := MenuTheme.action_button("close", tip)
+	b.set_meta("cancel", true)  # GuiCancelAction: another sound
 	b.pressed.connect(action)
 	row.add_child(b)
 	return b

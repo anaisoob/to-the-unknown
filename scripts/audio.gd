@@ -149,7 +149,7 @@ func _on_node_added(node: Node) -> void:
 	if node is BaseButton:
 		node.pressed.connect(func():
 			if not mute_ui:
-				special("click"))
+				special("success" if node.has_meta("cancel") else "click"))
 		node.mouse_entered.connect(func():
 			if not node.disabled and not mute_ui:
 				special("refresh", 1.0))

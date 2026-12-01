@@ -919,8 +919,49 @@ func _record(p: Dictionary, s: String) -> void:
 		history[-1][1] = s
 	else:
 		history.append([tick, s])
-	while history.size() > 1 and int(history[1][0]) < tick - STATISTICAL_WINDOW:
+	var first := _first_relevant(p)
+	while history.size() > 1 and int(history[1][0]) < first:
 		history.pop_front()
+
+
+## Production._get_first_relevant_tick(ignore_pause): the window, longer by the pauses in it.
+func _first_relevant(p: Dictionary) -> int:
+	var first := tick - mini(STATISTICAL_WINDOW, tick - int(p.created))
+	var history: Array = p.history
+	for i in range(history.size() - 1, -1, -1):
+		if history[i][1] != "paused":
+			continue
+		var next := int(history[i + 1][0]) if i + 1 < history.size() else tick
+		if next <= first:
+			break
+		first -= next - int(history[i][0])
+	return maxi(int(p.created), first)
+
+
+## Fisher.get_non_paused_utilization: 1 while it is new, else how much it works when not paused.
+func non_paused_utilization(b: Dictionary) -> float:
+	if b.lines.is_empty():
+		return 0.0
+	var sum := 0.0
+	for p in b.lines:
+		if tick - int(p.created) < STATISTICAL_WINDOW * 1.5:
+			return 1.0
+		var first := _first_relevant(p)
+		var history: Array = p.history
+		var total := 0
+		var producing := 0
+		for i in history.size():
+			if history[i][1] == "paused":
+				continue
+			var start := maxi(int(history[i][0]), first)
+			var end := tick if i + 1 == history.size() else mini(int(history[i + 1][0]), tick)
+			if end <= start:
+				continue
+			total += end - start
+			if history[i][1] == "producing":
+				producing += end - start
+		sum += 0.0 if total == 0 else float(producing) / total
+	return sum / b.lines.size()
 
 
 ## Production.get_state_history_times(False)[producing]: the part of the window spent producing.
@@ -979,6 +1020,8 @@ func toggle_line(b: Dictionary, i: int) -> void:
 	if p.get("paused", false) and data(b).mine_for != null and not p.has("left"):
 		for r in p.line.consumes:
 			if amount(b, r) < int(p.line.consumes[r]):
+				if building_owner(b) == LOCAL:
+					Audio.special("error")
 				return  # MineProducer.set_active: an empty mine stays off
 	p.paused = not p.get("paused", false)
 	if p.paused:
@@ -1009,6 +1052,12 @@ func _finish_production(b: Dictionary, p: Dictionary) -> void:
 	if not data(b).settler:
 		for r in p.line.produces:
 			_put(b, r, int(p.line.produces[r]))
+		var st = settlement_of(b)
+		if st != null:  # Settlement.settlement_building_production_finished
+			if not st.has("produced"):
+				st.produced = {}
+			for r in p.line.produces:
+				st.produced[r] = int(st.produced.get(r, 0)) + int(p.line.produces[r])
 		resource_produced.emit(b, p.line.produces)
 	p.state = "idle"
 	_record(p, "idle")
@@ -1056,7 +1105,7 @@ func _init_settler(b: Dictionary) -> void:
 	b.last_tax = 0
 	b.inv[HAPPINESS] = int(_balance("happiness_init_value"))
 	b.next_month = tick + MONTH
-	b.connected = main_square_reachable(b)
+	b.connected = true  # a month to build a main square in range
 	add_call(_settler_month.bind(b), MONTH)
 	b.month_seq = last_call_seq
 
@@ -1065,7 +1114,8 @@ func _init_settler(b: Dictionary) -> void:
 func main_square_reachable(b: Dictionary) -> bool:
 	var r: int = int(data(b).radius)
 	for sq in of_kind("mainsquare"):  # the only kind people walk on (data.path)
-		if rects_distance2(b, sq) <= r * r:
+		# BasicBuilding.get_buildings_in_range: its own settlement's only
+		if rects_distance2(b, sq) <= r * r and is_same(settlement_of(sq), settlement_of(b)):
 			if not find_path({"type": "SettlerCollector"}, b, sq).is_empty():
 				return true
 	return false
@@ -1125,7 +1175,14 @@ func status_of(b: Dictionary) -> String:
 		return disaster                # FireStatusIcon, priority 3000
 	if b.kind == "storagetent":
 		return "not_connected" if storage_warned(b) else ""
-	if not data(b).status_icons or building_owner(b) != LOCAL:  # ConcreteObject.has_status_icon
+	if building_owner(b) != LOCAL:  # ConcreteObject.has_status_icon
+		return ""
+	return condition_of(b)
+
+
+## The same for anybody's building (the AI looks at its own).
+func condition_of(b: Dictionary) -> String:
+	if not data(b).status_icons:
 		return ""
 	if data(b).settler:
 		if happiness(b) < _balance("happiness_inhabitants_decrease_limit"):
@@ -1890,7 +1947,7 @@ func find_path(u: Dictionary, from: Dictionary, to: Dictionary) -> Array:
 func _search_path(u: Dictionary, from: Dictionary, to: Dictionary) -> Array:
 	var starts := cells_of(from)
 	var goals := {}
-	for c in cells_of(to):
+	for c in loading_cells(to):
 		goals[c] = true
 	var moves: String = _unit_data(u).moves
 	var dirs := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
@@ -1964,6 +2021,27 @@ func _search_path(u: Dictionary, from: Dictionary, to: Dictionary) -> Array:
 		p = prev[p]
 	path.reverse()
 	return path
+
+
+## Mine.get_loading_area: a mine on a mountain is reached by its entrance, three tiles of one
+## side by its rotation; any other building by each of its tiles.
+func loading_cells(b: Dictionary) -> Array:
+	if b.get("kind", "") != "mine" or not b.has("rot"):
+		return cells_of(b)
+	var s := size_of(b)
+	var r := Rect2i(b.origin + Vector2i(0, 1), Vector2i(1, 3))
+	match int(b.rot):
+		135:
+			r = Rect2i(b.origin + Vector2i(1, s.y - 1), Vector2i(3, 1))
+		225:
+			r = Rect2i(b.origin + Vector2i(s.x - 1, 1), Vector2i(1, 3))
+		315:
+			r = Rect2i(b.origin + Vector2i(1, 0), Vector2i(3, 1))
+	var out := []
+	for x in range(r.position.x, r.end.x):
+		for y in range(r.position.y, r.end.y):
+			out.append(Vector2i(x, y))
+	return out
 
 
 const LONG_SEARCH := 100       # tiles after which a search looks whether there is a way at all
@@ -2085,7 +2163,18 @@ func add_ship(cell: Vector2i, cargo: Dictionary, id := -1, unit_data := {}, unit
 ## NamedComponent.get_default_name: a random name (citynames for_player).
 func _city_name() -> String:
 	var names: Array = world.city_names
-	return names[city_rng.randi_range(0, names.size() - 1)] if not names.is_empty() else "Settlement"
+	if names.is_empty():
+		return "Settlement"
+	var free := names.filter(func(n): return not n in names_used)
+	var name: String = free[city_rng.randi_range(0, free.size() - 1)] if not free.is_empty() \
+			else names[city_rng.randi_range(0, names.size() - 1)]
+	if free.is_empty():
+		var i := 2
+		while "%s %d" % [name, i] in names_used:
+			i += 1
+		name = "%s %d" % [name, i]
+	names_used.append(name)
+	return name
 
 
 func _ship_name() -> String:
@@ -2128,6 +2217,7 @@ func move_ship(ship: Dictionary, target: Vector2i, arrived := Callable()) -> boo
 	# starting at once would skip the rest of the step (clicking again sailed faster)
 	ship.walk_id = int(ship.get("walk_id", 0)) + 1
 	var remaining: int = int(ship.seg[2]) + int(ship.seg[3]) - tick
+	_remember_step(ship, path, 0, remaining)
 	add_call(_walk_step.bind(ship, path, 0, done, ship.walk_id), remaining)
 	return true
 
@@ -2205,6 +2295,7 @@ func move_ship_path(ship: Dictionary, path: Array, arrived := Callable()) -> boo
 		return true
 	ship.walk_id = int(ship.get("walk_id", 0)) + 1
 	var remaining: int = int(ship.seg[2]) + int(ship.seg[3]) - tick
+	_remember_step(ship, path, 0, remaining)
 	add_call(_walk_step.bind(ship, path, 0, done, ship.walk_id), remaining)
 	return true
 
@@ -2742,7 +2833,7 @@ func save_state() -> Dictionary:
 		"diplomacy": {"allies": allies.keys(), "enemies": enemies.keys()},
 		"settlements": settlements.map(func(st): return {"id": st.id, "owner": st.owner, "name": st.name,
 				"cell": _v(_settlement_cell(st)), "inventory": st.inventory, "tax": st.tax,
-				"perms": st.perms, "trade": trader.save_post(st.trade), "area": _save_area(st)}),
+				"perms": st.perms, "produced": st.get("produced", {}), "trade": trader.save_post(st.trade), "area": _save_area(st)}),
 		"next_settlement": next_settlement,
 		"settler_level": settler_level, "max_tier_notified": max_tier_notified,
 		"units": units.map(_save_unit),
@@ -2777,6 +2868,11 @@ func _load_settlement(e: Dictionary, island: int) -> Dictionary:
 		"inventory": {}, "limit": 0, "area": {}, "tax": [], "perms": [], "trade": trader.new_post()}
 	for r in e.get("inventory", {}):
 		st.inventory[r] = int(e.inventory[r])
+	for r in e.get("produced", {}):
+		if not st.has("produced"):
+			st.produced = {}
+		st.produced[r] = int(e.produced[r])
+	names_used.append(st.name)
 	var tax: Array = e.get("tax", [])
 	var perms: Array = e.get("perms", [])
 	for i in world.tier_names.size():  # older saves have fewer tiers

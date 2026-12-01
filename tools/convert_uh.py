@@ -869,13 +869,14 @@ def main():
 	            'images/tabwidget/tab_active_xxl.png', 'images/buttons/glass_small.png',
 	            'images/buttons/glass_big.png') + tuple(
 	            f'icons/widgets/minimap/{n}{h}.png' for n in ('speed_up', 'speed_down', 'zoom_in', 'zoom_out',
-	                                                          'captainslog', 'diplomacy') for h in ('', '_h')):
+	                                                          'captainslog', 'diplomacy') for h in ('', '_h')) + tuple(
+	            f'icons/widgets/minimap/{n}_bw.png' for n in ('speed_up', 'speed_down', 'zoom_in', 'zoom_out')):
 		shutil.copyfile(uh / 'content/gui' / src, gui / src.rsplit('/', 1)[-1])
 	# building tabs (horizons/gui/tabs): tab icons, production line images, fill bars
 	for sub in ('icons/tabwidget', 'icons/templates/production', 'images/animations/cogs/large',
 	            'images/animations/cogs/small',
 	            'images/resbar_stats', 'icons/templates/happiness', 'images/buttons/upgrade', 'icons/ship',
-	            'images/objects/ships/76', 'images/objects/ships/116', 'icons/thumbnails',
+	            'images/objects/ships', 'images/objects/ships/116', 'icons/thumbnails',
 	            'images/buttons/actions/light', 'icons/units/stances', 'images/cursors',
 	            'icons/resources/32', 'icons/resources/32/greyscale',
 	            'images/tabwidget/emblems'):  # the diplomacy tabs (one per player colour)
