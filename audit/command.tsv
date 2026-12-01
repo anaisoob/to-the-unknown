@@ -1,10 +1,10 @@
 file	name	hash	state	place	date	note
 command/__init__.py	Command.allow_network	52df8573a0	unneeded		2026-12-01	the generic network command
-command/__init__.py	Command.execute	e691c96bb1	unneeded		2026-12-01	the generic network command
+command/__init__.py	Command.execute	e691c96bb1	same	commands.gd:give	2026-12-01	a command is a name and plain values
 command/__init__.py	Command.get_all_commands	765debba6c	unneeded		2026-12-01	the generic network command
 command/__init__.py	GenericCommand.__init__	a0da9a7e3a	unneeded		2026-12-01	the generic network command
-command/__init__.py	GenericCommand.__call__	d8795c4ce3	unneeded		2026-12-01	the generic network command
-command/__init__.py	GenericCommand._get_object	eafdcc9794	unneeded		2026-12-01	the generic network command
+command/__init__.py	GenericCommand.__call__	d8795c4ce3	same	commands.gd:execute	2026-12-01	a command is a name and plain values
+command/__init__.py	GenericCommand._get_object	eafdcc9794	same	commands.gd:_building	2026-12-01	a command is a name and plain values
 command/__init__.py	GenericCommand.__str__	6629af72d8	unneeded		2026-12-01	the generic network command
 command/__init__.py	GenericComponentCommand.__init__	834b068076	unneeded		2026-12-01	the generic network command
 command/__init__.py	GenericComponentCommand.__call__	621e73e45f	unneeded		2026-12-01	the generic network command

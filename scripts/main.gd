@@ -1978,10 +1978,8 @@ func _finish_drag() -> void:
 
 
 func _build_paid(kind: String, origin: Vector2i, rot: int) -> bool:
-	if not can_build(kind, origin, rot):
+	if not commands.give("build", [kind, origin.x, origin.y, rot, ghost_set]):
 		return false
-	sim.pay(world.buildings[kind].costs, sim.settlement_at(origin))
-	_place(kind, origin, rot, ghost_set)
 	ghost_set = _build_set(kind)  # the next preview: a new look
 	return true
 
@@ -1995,14 +1993,8 @@ func _finish_road() -> void:
 			ui.add_message("DRAG_ROADS_HINT")
 			_single_trails.clear()
 		_single_trails = _single_trails.slice(-3)
-	var built := false
-	for p in road_path:
-		var st = sim.settlement_at(p)
-		if not roads.has(p) and _road_buildable(p) and sim.can_afford(world.trail_costs, 1, st):
-			sim.pay(world.trail_costs, st)
-			_place_road(p)
-			built = true
-	if built:
+	var built: int = commands.give("trails", [road_path.map(func(p): return [p.x, p.y])])
+	if built > 0:
 		Audio.special("build")
 	elif road_path.size() == 1 and not roads.has(road_path[0]):
 		explain_trail(road_path[0])
@@ -2185,21 +2177,13 @@ func _unhandled_input(event: InputEvent) -> void:
 							Audio.special("build")  # BuildingTool: PlaySound("build")
 							if world.buildings[build_type].from_ship:
 								var founder = ships.building_ship(origin, _size(build_type, rot))
-								sim.pay_from_ship(founder, world.buildings[build_type].costs)
-								_place(build_type, origin, rot, ghost_set)
+								commands.give("found", [int(founder.id), build_type, origin.x, origin.y, rot, ghost_set, Settings.option("AutoUnload")])
 								stop_building()
-								# Build: the ship unloads what fits into the new settlement, wherever
-								# it lies within the build distance (not only beside the warehouse)
-								var new_st = sim.settlement_at(origin)
-								if Settings.option("AutoUnload") and new_st != null:
-									for r in founder.inv.keys():
-										sim.transfer_with(founder, new_st, r, int(founder.inv[r]))
 								ui.update_toolbar()
 								# Settlement founded (ingamegui._on_new_settlement), with its speech
 								ui.add_message("NEW_SETTLEMENT", origin, {"player": player_name})
 							else:
-								sim.pay(world.buildings[build_type].costs, sim.settlement_at(origin))
-								_place(build_type, origin, rot, ghost_set)
+								commands.give("build", [build_type, origin.x, origin.y, rot, ghost_set])
 								ghost_set = _build_set(build_type)  # the next preview: a new look
 								hints.refresh()
 								if not _keep_building():
@@ -2819,13 +2803,13 @@ func _draw_range() -> void:
 
 ## TearingTool: only what is the local player's (b.owner.is_local_player): buildings of
 ## other players and trees or trails outside the own settlement stay.
-func _demolishable(o) -> bool:
-	return o != null and o.kind != "warehouse" and (o.kind == "tree" or not o.kind in NATURE) and _own_tile(o.origin)
+func _demolishable(o, owner := "player") -> bool:
+	return o != null and o.kind != "warehouse" and (o.kind == "tree" or not o.kind in NATURE) and _own_tile(o.origin, owner)
 
 
-func _own_tile(p: Vector2i) -> bool:
+func _own_tile(p: Vector2i, owner := "player") -> bool:
 	var st = sim.settlement_at(p)
-	return st != null and st.owner == sim.LOCAL
+	return st != null and st.owner == owner
 
 
 var _faded: Array = []  # trees and the like around what would be torn
@@ -2886,11 +2870,11 @@ func _tear_down(o: Dictionary) -> void:
 
 
 ## UH tear tool: buildings, nature and trails go; the warehouse stays. No refund.
-func _demolish(p: Vector2i) -> void:
+func _demolish(p: Vector2i, owner := "player") -> void:
 	var o = occupied.get(p)
-	if _demolishable(o):
+	if _demolishable(o, owner):
 		_tear_down(o)
-	elif roads.has(p) and _own_tile(p):
+	elif roads.has(p) and _own_tile(p, owner):
 		_remove_road(p)
 
 
@@ -2906,6 +2890,7 @@ func _remove_road(p: Vector2i) -> void:
 ## buildings would be left outside the settlement (confirm_ranged_delete).
 func _demolish_area(a: Vector2i, b: Vector2i) -> void:
 	var ranged := []
+	var cells := []
 	var warehouse = null
 	var any := false
 	for p in _rect_cells(a, b):
@@ -2917,9 +2902,10 @@ func _demolish_area(a: Vector2i, b: Vector2i) -> void:
 			if not ranged.any(func(x): return is_same(x, o)):
 				ranged.append(o)
 			continue
-		_demolish(p)
+		cells.append([p.x, p.y])
 	if warehouse != null and not any:  # the settlement needs it
 		ui.add_message("WAREHOUSE_NOT_TEARABLE", warehouse.origin)
+	commands.give("tear", [cells])
 	_demolish_ranged(ranged)
 	_update_hover()
 
@@ -2932,13 +2918,13 @@ func _demolish_ranged(ranged: Array) -> void:
 		var lost: Array = sim.land_lost_with(o)
 		var n: int = _left_outside(lost).size() + lost.filter(func(c): return roads.has(c)).size()
 		if n == 0:
-			_tear_down(o)
+			commands.give("tear_range", [int(o.id)])
 			continue
 		var text := "This will destroy all the buildings that fall outside of the settlement range.\n\n" + \
 				("%d additional building will be destroyed." if n == 1 else "%d additional buildings will be destroyed.") % n
 		Dialogs.confirm(self, "Destroy all buildings", text, func():
 			if not o.get("removed", false):
-				_tear_down(o)
+				commands.give("tear_range", [int(o.id)])
 			_demolish_ranged(ranged))
 		return
 
@@ -2968,10 +2954,7 @@ func _draw_tile(ci: CanvasItem, p: Vector2i, color: Color) -> void:
 
 ## Young trees: they grow (the "work" animation) before a lumberjack can cut them.
 func _plant_trees(a: Vector2i, b: Vector2i) -> int:
-	var n := 0
-	for p in _rect_cells(a, b):
-		n += int(_plant_tree(p))
-	return n
+	return commands.give("trees", [_rect_cells(a, b).filter(func(p): return _tree_ok(p)).map(func(p): return [p.x, p.y])])
 
 
 ## One young tree, paid by the settlement it stands in (Build with its resource check).
@@ -3007,10 +2990,7 @@ func tree_area_cells(b: Dictionary) -> Array:
 
 ## FieldBuilder.fill_range: a tree on every such tile (each Build pays for itself).
 func fill_tree_area(b: Dictionary) -> int:
-	var n := 0
-	for p in tree_area_cells(b):
-		if _plant_tree(p):
-			n += 1
+	var n: int = commands.give("trees", [tree_area_cells(b).map(func(p): return [p.x, p.y])])
 	if n > 0:
 		Audio.special("build")
 	return n

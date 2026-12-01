@@ -2,6 +2,10 @@
 
 Found while reading the gui beside the fork (2026-12-01). Decision: ROADMAP.md "MULTIPLAYER, DECIDED". In brackets the fork's command.
 
+**Since 2026-12-01 everything in the table goes through scripts/commands.gd but the last two rows (chat, game speed).** Still to do with the network:
+results come later than the click (sounds and messages that use them), the interface must not show what is not yet done, `LOCAL` is "player" on every
+computer, and the lots below.
+
 | What | Where now |
 |---|---|
 | build a building, trail, tree; fill the range with trees (Build) | main.gd `_unhandled_input`, `_build_paid`, `_finish_road`, `_plant_tree`, `fill_tree_area` |

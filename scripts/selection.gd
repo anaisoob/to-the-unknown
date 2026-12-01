@@ -218,7 +218,7 @@ func remove_selected() -> void:
 		if o.has("ticks"):
 			main.commands.give("give_up", [int(o.id)])
 		elif main._demolishable(o):
-			main._tear_down(o)
+			main.commands.give("tear_range", [int(o.id)])
 
 
 func save_state() -> Array:

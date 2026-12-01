@@ -245,3 +245,76 @@ func _do_route(player: String, a: Array):
 		"stop":
 			r.disable(s)
 	return true
+
+
+# --- building and tearing -------------------------------------------------------------------------
+
+## [kind, x, y, rotation, action set] Build; whether it was built
+func _do_build(player: String, a: Array):
+	var kind := str(a[0])
+	var at := Vector2i(int(a[1]), int(a[2]))
+	if not main.world.buildings.has(kind) or main.world.buildings[kind].from_ship \
+			or not main.can_build(kind, at, int(a[3]), true, player):
+		return false
+	main.sim.pay(main.world.buildings[kind].costs, main.sim.settlement_at(at))
+	main._place(kind, at, int(a[3]), _set_of(kind, a[4]), player)
+	return true
+
+
+## [ship, kind, x, y, rotation, action set, unload] Build from a ship: a new settlement
+func _do_found(player: String, a: Array):
+	var s = _ship(player, a[0])
+	var kind := str(a[1])
+	var at := Vector2i(int(a[2]), int(a[3]))
+	if s == null or not main.world.buildings.has(kind) or not main.world.buildings[kind].from_ship \
+			or not main.can_build(kind, at, int(a[4]), true, player, s):
+		return false
+	main.sim.pay_from_ship(s, main.world.buildings[kind].costs)
+	main._place(kind, at, int(a[4]), _set_of(kind, a[5]), player)
+	# Build: the ship unloads what fits into the new settlement, wherever it lies within the
+	# build distance (not only beside the warehouse)
+	var st = main.sim.settlement_at(at)
+	if bool(a[6]) and st != null:
+		for r in s.inv.keys():
+			main.sim.transfer_with(s, st, r, int(s.inv[r]))
+	return true
+
+
+## A set the kind has, else one is drawn.
+func _set_of(kind: String, set) -> String:
+	return str(set) if main.world.buildings[kind].sets.has(str(set)) else ""
+
+
+## [[x, y], ...] trails, as far as the goods go; how many
+func _do_trails(player: String, a: Array):
+	var n := 0
+	for c in a[0]:
+		var p := Vector2i(int(c[0]), int(c[1]))
+		var st = main.sim.settlement_at(p)
+		if st != null and str(st.owner) == player and not main.roads.has(p) and main._road_ok(p) \
+				and main.sim.can_afford(main.world.trail_costs, 1, st):
+			main.sim.pay(main.world.trail_costs, st)
+			main._place_road(p)
+			n += 1
+	return n
+
+
+## [[x, y], ...] trees; how many
+func _do_trees(player: String, a: Array):
+	var n := 0
+	for c in a[0]:
+		n += int(main._plant_tree(Vector2i(int(c[0]), int(c[1])), player))
+	return n
+
+
+## [[x, y], ...] Tear: the buildings, trees and trails there
+func _do_tear(player: String, a: Array):
+	for c in a[0]:
+		main._demolish(Vector2i(int(c[0]), int(c[1])), player)
+
+
+## [building] Tear one whose range holds land: what falls outside goes with it
+func _do_tear_range(player: String, a: Array):
+	var b = _building(player, a[0])
+	if b != null and main._demolishable(b, player):
+		main._tear_down(b)
