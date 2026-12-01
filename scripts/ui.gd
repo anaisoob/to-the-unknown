@@ -699,24 +699,25 @@ func show_toast(text: String) -> void:
 	tween.tween_property(toast, "modulate:a", 0.0, 0.8)
 
 
-const DUPLICATE_MS := 10000   # MessageWidget._DUPLICATE_TIME_THRESHOLD
-
+const DUPLICATE_TICKS := 10 * 16  # MessageWidget._DUPLICATE_TIME_THRESHOLD
+const CHECK_DUPLICATE := ["SETTLERS_MOVED_OUT", "NO_MAIN_SQUARE_IN_RANGE", "FIELD_NEEDS_FARM"]
 const DUPLICATE_DISTANCE := 8 # _DUPLICATE_SPACE_THRESHOLD
 const MAX_MESSAGES := 5
 
 
-## A message with its icon; clicking it shows the place it is about. Messages about a
-## place are not repeated within 10 s and 8 tiles (check_duplicate).
+## A message with its icon; clicking it shows the place it is about. Some are not repeated
+## within 10 s (of the game) and 8 tiles (check_duplicate).
 func add_message(id: String, point = null, values := {}, speech := true) -> void:
 	if not main.world.messages.has(id) or message_box == null:
 		return
 	var now := Time.get_ticks_msec()
-	if point != null and last_message.has(id):
+	var check: bool = point != null and id in CHECK_DUPLICATE
+	if check and last_message.has(id):
 		var last: Array = last_message[id]
-		if now - int(last[0]) < DUPLICATE_MS and Vector2(last[1]).distance_to(Vector2(point)) < DUPLICATE_DISTANCE:
+		if main.sim.tick - int(last[0]) < DUPLICATE_TICKS and main.sim.tick >= int(last[0]) and Vector2(last[1]).distance_to(Vector2(point)) < DUPLICATE_DISTANCE:
 			return
-	if point != null:
-		last_message[id] = [now, point]
+	if check:
+		last_message[id] = [main.sim.tick, point]
 	Audio.message(id if speech else "")  # MessageWidget: its speech, else the ship's bell
 	if id in ["SHIP_ATTACKED", "BUILDING_SHELLED"]:
 		Audio.play_at("alarm_bell.ogg")  # CombatEffects.alarm: heard wherever the player looks

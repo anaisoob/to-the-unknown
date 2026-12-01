@@ -1,54 +1,54 @@
 file	name	hash	state	place	date	note
-messaging/message.py	Message.(constants)	74ee6b17bf	unneeded		2026-12-01	Godot signals
-messaging/message.py	Message.__init__	12aec95030	unneeded		2026-12-01	Godot signals
-messaging/message.py	Message.subscribe	8bf4404c9b	unneeded		2026-12-01	Godot signals
-messaging/message.py	Message.unsubscribe	ba706383d9	unneeded		2026-12-01	Godot signals
-messaging/message.py	Message.discard	a006fb8a87	unneeded		2026-12-01	Godot signals
-messaging/message.py	Message.broadcast	f2440892fd	unneeded		2026-12-01	Godot signals
-messaging/message.py	QueuingMessage.(constants)	c0b0074f51	unneeded		2026-12-01	Godot signals
-messaging/message.py	QueuingMessage.clear	5df8edbaba	unneeded		2026-12-01	Godot signals
-messaging/message.py	QueuingMessage.queue_len	4394df2e7e	unneeded		2026-12-01	Godot signals
-messaging/message.py	AddStatusIcon.(constants)	c134c6ec1f	unneeded		2026-12-01	Godot signals
-messaging/message.py	RemoveStatusIcon.(constants)	efa0f512cd	unneeded		2026-12-01	Godot signals
-messaging/message.py	SettlerUpdate.(constants)	9ad26a32f6	unneeded		2026-12-01	Godot signals
-messaging/message.py	PlayerLevelUpgrade.(constants)	17ab0b972f	unneeded		2026-12-01	Godot signals
-messaging/message.py	SettlerInhabitantsChanged.(constants)	60f7e7a791	unneeded		2026-12-01	Godot signals
-messaging/message.py	SettlementRangeChanged.(constants)	5ccd6ff6fc	unneeded		2026-12-01	Godot signals
-messaging/message.py	WorldObjectDeleted.(constants)	3543ba0d46	unneeded		2026-12-01	Godot signals
-messaging/message.py	NewPlayerSettlementHovered.(constants)	c6d2cd50c9	unneeded		2026-12-01	Godot signals
-messaging/message.py	HoverSettlementChanged.(constants)	c6d2cd50c9	unneeded		2026-12-01	Godot signals
-messaging/message.py	NewSettlement.(constants)	58d55b6a47	unneeded		2026-12-01	Godot signals
-messaging/message.py	HoverInstancesChanged.(constants)	9ef1bbc952	unneeded		2026-12-01	Godot signals
-messaging/message.py	NewDisaster.(constants)	94da2aedb8	unneeded		2026-12-01	Godot signals
-messaging/message.py	ResourceProduced.(constants)	da901f8e68	unneeded		2026-12-01	Godot signals
-messaging/message.py	InstanceInventoryUpdated.(constants)	4688f57b8c	unneeded		2026-12-01	Godot signals
-messaging/message.py	SpeedChanged.(constants)	8c7830898c	unneeded		2026-12-01	Godot signals
-messaging/message.py	SettingChanged.(constants)	3a377e65c5	unneeded		2026-12-01	Godot signals
-messaging/message.py	MineEmpty.(constants)	ad9d1236f5	unneeded		2026-12-01	Godot signals
-messaging/message.py	WindowResized.(constants)	c6a446ee72	unneeded		2026-12-01	Godot signals
-messaging/message.py	LoadingProgress.(constants)	0916a349bc	unneeded		2026-12-01	Godot signals
-messaging/message.py	ZoomChanged.(constants)	7c8bfec5c9	unneeded		2026-12-01	Godot signals
-messaging/message.py	ActionChanged.(constants)	4fd20a742c	unneeded		2026-12-01	Godot signals
-messaging/messagebus.py	(constants)	8d7de1152f	unneeded		2026-12-01	Godot signals
-messaging/messagebus.py	MessageBus.__init__	3d17109268	unneeded		2026-12-01	Godot signals
-messaging/messagebus.py	MessageBus.subscribe_globally	11fdf818f3	unneeded		2026-12-01	Godot signals
-messaging/messagebus.py	MessageBus.subscribe_locally	32a6c8b2ee	unneeded		2026-12-01	Godot signals
-messaging/messagebus.py	MessageBus.unsubscribe_globally	914ddabc5e	unneeded		2026-12-01	Godot signals
-messaging/messagebus.py	MessageBus.unsubscribe_locally	f3e293059e	unneeded		2026-12-01	Godot signals
-messaging/messagebus.py	MessageBus.discard_globally	1e593a0581	unneeded		2026-12-01	Godot signals
-messaging/messagebus.py	MessageBus.discard_locally	dbbcc4dc84	unneeded		2026-12-01	Godot signals
-messaging/messagebus.py	MessageBus.broadcast	1a000f51e4	unneeded		2026-12-01	Godot signals
-messaging/messagebus.py	MessageBus.reset	e93ad4678f	unneeded		2026-12-01	Godot signals
-messaging/queuingmessagebus.py	QueuingMessageBus.__init__	e97aa94e79	unneeded		2026-12-01	Godot signals
-messaging/queuingmessagebus.py	QueuingMessageBus.subscribe_globally	16e52a0d6b	unneeded		2026-12-01	Godot signals
-messaging/queuingmessagebus.py	QueuingMessageBus.subscribe_locally	404dc08875	unneeded		2026-12-01	Godot signals
-messaging/queuingmessagebus.py	QueuingMessageBus.broadcast	127a1a6998	unneeded		2026-12-01	Godot signals
-messaging/queuingmessagebus.py	QueuingMessageBus.clear	25a4013995	unneeded		2026-12-01	Godot signals
-messaging/queuingmessagebus.py	QueuingMessageBus.queue_len	adcbac2410	unneeded		2026-12-01	Godot signals
-messaging/queuingmessagebus.py	QueuingMessageBus.reset	2e0d81c952	unneeded		2026-12-01	Godot signals
-messaging/simplemessagebus.py	SimpleMessageBus.__init__	453ac66c71	unneeded		2026-12-01	Godot signals
-messaging/simplemessagebus.py	SimpleMessageBus.subscribe	afbd9a03f9	unneeded		2026-12-01	Godot signals
-messaging/simplemessagebus.py	SimpleMessageBus.unsubscribe	25df12b5b6	unneeded		2026-12-01	Godot signals
-messaging/simplemessagebus.py	SimpleMessageBus.discard	8c7c410d5a	unneeded		2026-12-01	Godot signals
-messaging/simplemessagebus.py	SimpleMessageBus.broadcast	bfe7b75ce7	unneeded		2026-12-01	Godot signals
-messaging/simplemessagebus.py	SimpleMessageBus.is_message_type_known	73eb4a9458	unneeded		2026-12-01	Godot signals
+messaging/message.py	Message.(constants)	74ee6b17bf	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/message.py	Message.__init__	12aec95030	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/message.py	Message.subscribe	8bf4404c9b	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/message.py	Message.unsubscribe	ba706383d9	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/message.py	Message.discard	a006fb8a87	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/message.py	Message.broadcast	f2440892fd	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/message.py	QueuingMessage.(constants)	c0b0074f51	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/message.py	QueuingMessage.clear	5df8edbaba	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/message.py	QueuingMessage.queue_len	4394df2e7e	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/message.py	AddStatusIcon.(constants)	c134c6ec1f	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/message.py	RemoveStatusIcon.(constants)	efa0f512cd	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/message.py	SettlerUpdate.(constants)	9ad26a32f6	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/message.py	PlayerLevelUpgrade.(constants)	17ab0b972f	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/message.py	SettlerInhabitantsChanged.(constants)	60f7e7a791	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/message.py	SettlementRangeChanged.(constants)	5ccd6ff6fc	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/message.py	WorldObjectDeleted.(constants)	3543ba0d46	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/message.py	NewPlayerSettlementHovered.(constants)	c6d2cd50c9	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/message.py	HoverSettlementChanged.(constants)	c6d2cd50c9	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/message.py	NewSettlement.(constants)	58d55b6a47	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/message.py	HoverInstancesChanged.(constants)	9ef1bbc952	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/message.py	NewDisaster.(constants)	94da2aedb8	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/message.py	ResourceProduced.(constants)	da901f8e68	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/message.py	InstanceInventoryUpdated.(constants)	4688f57b8c	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/message.py	SpeedChanged.(constants)	8c7830898c	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/message.py	SettingChanged.(constants)	3a377e65c5	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/message.py	MineEmpty.(constants)	ad9d1236f5	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/message.py	WindowResized.(constants)	c6a446ee72	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/message.py	LoadingProgress.(constants)	0916a349bc	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/message.py	ZoomChanged.(constants)	7c8bfec5c9	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/message.py	ActionChanged.(constants)	4fd20a742c	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/messagebus.py	(constants)	8d7de1152f	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/messagebus.py	MessageBus.__init__	3d17109268	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/messagebus.py	MessageBus.subscribe_globally	11fdf818f3	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/messagebus.py	MessageBus.subscribe_locally	32a6c8b2ee	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/messagebus.py	MessageBus.unsubscribe_globally	914ddabc5e	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/messagebus.py	MessageBus.unsubscribe_locally	f3e293059e	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/messagebus.py	MessageBus.discard_globally	1e593a0581	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/messagebus.py	MessageBus.discard_locally	dbbcc4dc84	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/messagebus.py	MessageBus.broadcast	1a000f51e4	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/messagebus.py	MessageBus.reset	e93ad4678f	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/queuingmessagebus.py	QueuingMessageBus.__init__	e97aa94e79	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/queuingmessagebus.py	QueuingMessageBus.subscribe_globally	16e52a0d6b	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/queuingmessagebus.py	QueuingMessageBus.subscribe_locally	404dc08875	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/queuingmessagebus.py	QueuingMessageBus.broadcast	127a1a6998	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/queuingmessagebus.py	QueuingMessageBus.clear	25a4013995	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/queuingmessagebus.py	QueuingMessageBus.queue_len	adcbac2410	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/queuingmessagebus.py	QueuingMessageBus.reset	2e0d81c952	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/simplemessagebus.py	SimpleMessageBus.__init__	453ac66c71	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/simplemessagebus.py	SimpleMessageBus.subscribe	afbd9a03f9	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/simplemessagebus.py	SimpleMessageBus.unsubscribe	25df12b5b6	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/simplemessagebus.py	SimpleMessageBus.discard	8c7c410d5a	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/simplemessagebus.py	SimpleMessageBus.broadcast	bfe7b75ce7	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals
+messaging/simplemessagebus.py	SimpleMessageBus.is_message_type_known	73eb4a9458	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: Godot signals

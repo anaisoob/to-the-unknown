@@ -555,8 +555,9 @@ func _go_to_producer(o: Dictionary, r: String, kinds: Array) -> void:
 		main.multi.center(mine[i])
 		return
 	for k in kinds:
-		if main.ui.buildmenu.available(k):
-			build_related(k)
+		if main.ui.buildmenu.available(k):  # IngameGui.start_building
+			main.ui.select(null)
+			main.start_building(k)
 			return
 
 

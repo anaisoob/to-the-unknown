@@ -304,7 +304,7 @@ func update() -> void:
 		city_people.text = str(main.sim.inhabitants(city_settlement))
 		city_name.text = city_settlement.name
 	city.visible = city_settlement != null or (city_hide_at > 0 and Time.get_ticks_msec() < city_hide_at)
-	speed_text.text = "" if main.tick_rate == 16 else ("||" if main.tick_rate == 0 else "%sx" % str(snappedf(main.tick_rate / 16.0, 0.01)))
+	speed_text.text = "" if main.tick_rate == 16 else ("0x" if main.tick_rate == 0 else "%sx" % str(snappedf(main.tick_rate / 16.0, 0.01)))
 
 
 # --- what the bar shows (ResourceOverviewBar, per settlement), the statistics under the gold -----

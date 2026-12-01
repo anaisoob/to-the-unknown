@@ -29,7 +29,17 @@ def fork_functions(path):
 					skip = range(body[0].lineno, body[0].end_lineno + 1) if doc else ()
 					out[name] = [l for i, l in enumerate(lines[n.lineno - 1:n.end_lineno], n.lineno)
 						if i not in skip and l.strip() and not l.strip().startswith('#')]
-	walk(ast.parse(src), '')
+	tree = ast.parse(src)
+	walk(tree, '')
+
+	def constants(node, name):  # what stands beside the functions: assignments
+		out[name] = [l for n in node.body if not isinstance(n, (ast.FunctionDef, ast.ClassDef, ast.Import, ast.ImportFrom))
+			and not (isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant))
+			for l in lines[n.lineno - 1:n.end_lineno]]
+		for n in node.body:
+			if isinstance(n, ast.ClassDef):
+				constants(n, (name[:-len('(constants)')] + n.name + '.(constants)'))
+	constants(tree, '(constants)')
 	return out
 
 
@@ -54,7 +64,8 @@ def main():
 	shown = set()
 	for part in A.parts():
 		for r in A.load(part):
-			if r['file'] != sys.argv[1] or 'not yet confirmed' not in r['note'] or (len(sys.argv) > 2 and r['name'] not in sys.argv[2:]):
+			names = [x for x in sys.argv[2:] if x != '--all']
+			if r['file'] != sys.argv[1] or ('--all' not in sys.argv and 'not yet confirmed' not in r['note']) or (names and r['name'] not in names):
 				continue
 			funcs = fork_functions(FORK / r['file'])
 			print('=====', r['name'], '|', r['state'], '|', r['place'], '|', r['note'].partition('draft: ')[2])

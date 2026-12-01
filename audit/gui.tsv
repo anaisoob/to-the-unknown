@@ -60,16 +60,16 @@ gui/ingamegui.py	IngameGui.get_cur_menu	efbf59ebf5	same	buildmenu.gd:is_open	202
 gui/ingamegui.py	IngameGui.show_menu	31b358d172	same	hud.gd:show_panel	2026-12-01	
 gui/ingamegui.py	IngameGui.hide_menu	5a28cce75b	same	hud.gd:hide_panel	2026-12-01	
 gui/ingamegui.py	IngameGui.save	fe17b794c8	same	savegame.gd:save_game	2026-12-01	
-gui/ingamegui.py	IngameGui.save_selection	7ece55ed7e	same	selection.gd:group_key	2026-12-01	added 2026-12-01; the selection itself is not saved, the groups are
+gui/ingamegui.py	IngameGui.save_selection	7ece55ed7e	same	selection.gd:save_selected	2026-12-01	added 2026-12-01
 gui/ingamegui.py	IngameGui.load	ff82827a54	different	savegame.gd:load_game	2026-12-01	the message icons shown are not saved, the history is
-gui/ingamegui.py	IngameGui.load_selection	cae2cc2873	same	selection.gd:group_key	2026-12-01	added 2026-12-01; the selection itself is not saved, the groups are
+gui/ingamegui.py	IngameGui.load_selection	cae2cc2873	same	selection.gd:load_selected	2026-12-01	added 2026-12-01
 gui/ingamegui.py	IngameGui.show_change_name_dialog	e2385af8bb	same	main.gd:rename	2026-12-01	
 gui/ingamegui.py	IngameGui.on_escape	34cd65b350	same	main.gd:_unhandled_input	2026-12-01	
 gui/ingamegui.py	IngameGui.on_return	a3200d898e	same	dialogs.gd:_keys	2026-12-01	added 2026-12-01
 gui/ingamegui.py	IngameGui._on_speed_changed	9c2d48f815	same	main.gd:set_speed	2026-12-01	
-gui/ingamegui.py	IngameGui._display_speed	7d6c342a65	same	hud.gd:update_ends	2026-12-01	added 2026-12-01
+gui/ingamegui.py	IngameGui._display_speed	7d6c342a65	same	hud.gd:update	2026-12-01	fixed 2026-12-01: 0x when paused
 gui/ingamegui.py	IngameGui.on_key_press	9deac94305	same	main.gd:_unhandled_input	2026-12-01	
-gui/ingamegui.py	IngameGui.handle_selection_group	26b30f9549	same	selection.gd:group_key	2026-12-01	added 2026-12-01; the selection itself is not saved, the groups are
+gui/ingamegui.py	IngameGui.handle_selection_group	26b30f9549	same	selection.gd:group_key	2026-12-01	added 2026-12-01
 gui/ingamegui.py	IngameGui.toggle_cursor	37bd5d7ed5	same	main.gd:_toggle	2026-12-01	
 gui/ingamegui.py	IngameGui.set_cursor	2066af3775	same	main.gd:stop_building	2026-12-01	
 gui/ingamegui.py	IngameGui.toggle_destroy_tool	011c46535f	same	main.gd:_toggle	2026-12-01	
@@ -363,19 +363,19 @@ gui/mousetools/attackingtool.py	AttackingTool._get_attackable_instance	8fec57d7d
 gui/mousetools/buildingtool.py	BuildingTool.(constants)	d2c3ab0ad5	same	buildhints.gd:BUILDABLE_COLOR	2026-12-01	
 gui/mousetools/buildingtool.py	BuildingTool.__init__	4d66a92556	unneeded		2026-12-01	pychan / FIFE structure
 gui/mousetools/buildingtool.py	BuildingTool.__init_selectable_component	7a4cab6380	same	buildhints.gd:range_cells	2026-12-01	
-gui/mousetools/buildingtool.py	BuildingTool.highlight_buildable	fdae2240d6	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
+gui/mousetools/buildingtool.py	BuildingTool.highlight_buildable	fdae2240d6	same	buildhints.gd:refresh	2026-12-01	
 gui/mousetools/buildingtool.py	BuildingTool._color_buildable_tile	bbdd0fd9e2	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
 gui/mousetools/buildingtool.py	BuildingTool.remove	472071bc42	unneeded		2026-12-01	pychan / FIFE structure
 gui/mousetools/buildingtool.py	BuildingTool._on_worldobject_deleted	404b909bb6	unneeded		2026-12-01	sprites are asked with is_instance_valid
 gui/mousetools/buildingtool.py	BuildingTool.load_gui	5d1c91b1e7	same	placepanel.gd:open	2026-12-01	added 2026-12-01
 gui/mousetools/buildingtool.py	BuildingTool.draw_gui	3858b66d91	same	placepanel.gd:open	2026-12-01	added 2026-12-01
 gui/mousetools/buildingtool.py	BuildingTool.preview_build	a2e3b67652	same	main.gd:_move_preview	2026-12-01	
-gui/mousetools/buildingtool.py	BuildingTool._color_preview_building	8954bbf82e	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
+gui/mousetools/buildingtool.py	BuildingTool._color_preview_building	8954bbf82e	same	main.gd:_move_preview	2026-12-01	
 gui/mousetools/buildingtool.py	BuildingTool._draw_preview_building_range	dd0a1681f9	same	buildhints.gd:update	2026-12-01	
 gui/mousetools/buildingtool.py	BuildingTool._highlight_related_buildings_in_range	5b1fa70f26	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
 gui/mousetools/buildingtool.py	BuildingTool._make_surrounding_transparent	86310ca7fa	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
 gui/mousetools/buildingtool.py	BuildingTool._highlight_inversely_related_buildings	728102de8a	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
-gui/mousetools/buildingtool.py	BuildingTool._restore_highlighted_buildings	bf1ebed1b3	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
+gui/mousetools/buildingtool.py	BuildingTool._restore_highlighted_buildings	bf1ebed1b3	same	buildhints.gd:_restore_dynamic	2026-12-01	
 gui/mousetools/buildingtool.py	BuildingTool.on_escape	7cbda431df	same	main.gd:_cancel_tool	2026-12-01	
 gui/mousetools/buildingtool.py	BuildingTool.mouseMoved	ec190c5c8d	same	main.gd:_update_ghost	2026-12-01	
 gui/mousetools/buildingtool.py	BuildingTool.mousePressed	75fbc3230d	same	main.gd:_unhandled_input	2026-12-01	
@@ -391,17 +391,17 @@ gui/mousetools/buildingtool.py	BuildingTool._rotate	d42b557f8d	same	main.gd:_rot
 gui/mousetools/buildingtool.py	BuildingTool.rotate_left	5b1a5b540f	same	main.gd:_rotate	2026-12-01	
 gui/mousetools/buildingtool.py	BuildingTool.rotate_right	24c5291f93	same	main.gd:_rotate	2026-12-01	
 gui/mousetools/buildingtool.py	BuildingTool._remove_building_instances	0df0f6c8ed	same	main.gd:stop_building	2026-12-01	
-gui/mousetools/buildingtool.py	BuildingTool._restore_transparencified_instances	a69760fc9a	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
-gui/mousetools/buildingtool.py	BuildingTool._remove_coloring	5005052d37	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
+gui/mousetools/buildingtool.py	BuildingTool._restore_transparencified_instances	a69760fc9a	same	buildhints.gd:_restore_dynamic	2026-12-01	fixed 2026-12-01: took the T key's transparency away
+gui/mousetools/buildingtool.py	BuildingTool._remove_coloring	5005052d37	same	buildhints.gd:stop	2026-12-01	
 gui/mousetools/buildingtool.py	ShipBuildingToolLogic.__init__	bb21188f45	unneeded		2026-12-01	pychan / FIFE structure
-gui/mousetools/buildingtool.py	ShipBuildingToolLogic.highlight_buildable	59914fa6cf	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
+gui/mousetools/buildingtool.py	ShipBuildingToolLogic.highlight_buildable	59914fa6cf	different	buildhints.gd:_find_buildable	2026-12-01	around every own ship, not only the selected one
 gui/mousetools/buildingtool.py	ShipBuildingToolLogic.on_escape	229fc43556	same	main.gd:_cancel_tool	2026-12-01	
 gui/mousetools/buildingtool.py	ShipBuildingToolLogic.remove	4bbebf5bde	unneeded		2026-12-01	pychan / FIFE structure
 gui/mousetools/buildingtool.py	ShipBuildingToolLogic.add_change_listener	efe66b8fff	unneeded		2026-12-01	signals
 gui/mousetools/buildingtool.py	ShipBuildingToolLogic.remove_change_listener	1904f850a7	unneeded		2026-12-01	signals
 gui/mousetools/buildingtool.py	ShipBuildingToolLogic.continue_build	4952e2d1cc	unneeded		2026-12-01	empty
 gui/mousetools/buildingtool.py	SettlementBuildingToolLogic.__init__	7c10d3e304	unneeded		2026-12-01	pychan / FIFE structure
-gui/mousetools/buildingtool.py	SettlementBuildingToolLogic.highlight_buildable	eefeb3f17e	same	buildhints.gd:update	2026-12-01	2026-12-01: not the ranges of other players
+gui/mousetools/buildingtool.py	SettlementBuildingToolLogic.highlight_buildable	eefeb3f17e	same	buildhints.gd:_find_buildable	2026-12-01	
 gui/mousetools/buildingtool.py	SettlementBuildingToolLogic._on_update	a004750bed	same	buildhints.gd:refresh	2026-12-01	
 gui/mousetools/buildingtool.py	SettlementBuildingToolLogic.on_escape	b26c92d070	same	main.gd:_cancel_tool	2026-12-01	
 gui/mousetools/buildingtool.py	SettlementBuildingToolLogic.remove	e65e9a2e5e	unneeded		2026-12-01	pychan / FIFE structure
@@ -456,7 +456,7 @@ gui/mousetools/pipettetool.py	PipetteTool.on_escape	3f1ba34f59	same	main.gd:_use
 gui/mousetools/pipettetool.py	PipetteTool.mouseMoved	eda4ab7783	same	main.gd:_use_pipette	2026-12-01	added 2026-12-01
 gui/mousetools/pipettetool.py	PipetteTool.mousePressed	9ec34b2ad7	same	main.gd:_use_pipette	2026-12-01	added 2026-12-01
 gui/mousetools/pipettetool.py	PipetteTool._get_object	50f871204b	same	main.gd:_use_pipette	2026-12-01	added 2026-12-01
-gui/mousetools/pipettetool.py	PipetteTool.update_coloring	bda9bac6aa	same	main.gd:_use_pipette	2026-12-01	added 2026-12-01
+gui/mousetools/pipettetool.py	PipetteTool.update_coloring	bda9bac6aa	different	main.gd:_update_hover	2026-12-01	trails are not coloured
 gui/mousetools/pipettetool.py	PipetteTool._is_buildable	538de7a39a	same	main.gd:_use_pipette	2026-12-01	added 2026-12-01
 gui/mousetools/pipettetool.py	PipetteTool._add_coloring	cdfe331d08	same	main.gd:_use_pipette	2026-12-01	added 2026-12-01
 gui/mousetools/pipettetool.py	PipetteTool._remove_coloring	3d1c7d0b98	same	main.gd:_use_pipette	2026-12-01	added 2026-12-01
@@ -466,17 +466,17 @@ gui/mousetools/selectiontool.py	SelectionTool.remove	f99e4e8b4c	unneeded		2026-1
 gui/mousetools/selectiontool.py	SelectionTool.is_selectable	918ea73483	same	selection.gd:press	2026-12-01	added 2026-12-01
 gui/mousetools/selectiontool.py	SelectionTool.filter_component	0cd220ded3	same	selection.gd:press	2026-12-01	added 2026-12-01
 gui/mousetools/selectiontool.py	SelectionTool.filter_selectable	d1effbcf49	same	selection.gd:press	2026-12-01	added 2026-12-01
-gui/mousetools/selectiontool.py	SelectionTool.is_owned_by_player	c83b088b35	same	selection.gd:press	2026-12-01	added 2026-12-01
-gui/mousetools/selectiontool.py	SelectionTool.filter_owner	236bd7e0fe	same	selection.gd:press	2026-12-01	added 2026-12-01
+gui/mousetools/selectiontool.py	SelectionTool.is_owned_by_player	c83b088b35	same	selection.gd:own	2026-12-01	
+gui/mousetools/selectiontool.py	SelectionTool.filter_owner	236bd7e0fe	same	selection.gd:own	2026-12-01	
 gui/mousetools/selectiontool.py	SelectionTool.fife_instance_to_uh_instance	0ca5996ffa	same	selection.gd:press	2026-12-01	added 2026-12-01
-gui/mousetools/selectiontool.py	SelectionTool.mouseDragged	eb56d35375	same	selection.gd:press	2026-12-01	added 2026-12-01
-gui/mousetools/selectiontool.py	SelectionTool.mouseReleased	ec9c95e9cb	same	selection.gd:press	2026-12-01	added 2026-12-01
-gui/mousetools/selectiontool.py	SelectionTool.apply_select	4b555fb1c9	same	selection.gd:press	2026-12-01	added 2026-12-01
+gui/mousetools/selectiontool.py	SelectionTool.mouseDragged	eb56d35375	different	selection.gd:_inside	2026-12-01	a building is in the rectangle by its middle, not by its picture; marked when the button goes up
+gui/mousetools/selectiontool.py	SelectionTool.mouseReleased	ec9c95e9cb	same	selection.gd:release	2026-12-01	
+gui/mousetools/selectiontool.py	SelectionTool.apply_select	4b555fb1c9	different	selection.gd:choose	2026-12-01	the health bars of all (K) stay when something is selected
 gui/mousetools/selectiontool.py	SelectionTool.mousePressed	e45fc8152e	same	selection.gd:press	2026-12-01	added 2026-12-01
 gui/mousetools/selectiontool.py	SelectionTool._draw_rect_line	f8a724f4b9	same	selection.gd:press	2026-12-01	added 2026-12-01
 gui/mousetools/selectiontool.py	SelectionTool._redraw_ranges	e962586f59	same	selection.gd:press	2026-12-01	added 2026-12-01
-gui/mousetools/selectiontool.py	SelectionTool._update_selection	1f8660bf48	same	selection.gd:press	2026-12-01	added 2026-12-01
-gui/mousetools/tearingtool.py	TearingTool.(constants)	643d362d90	same	main.gd:BAD_TINT	2026-12-01	
+gui/mousetools/selectiontool.py	SelectionTool._update_selection	1f8660bf48	same	selection.gd:choose	2026-12-01	
+gui/mousetools/tearingtool.py	TearingTool.(constants)	643d362d90	different	main.gd:BAD_TINT	2026-12-01	red, not white
 gui/mousetools/tearingtool.py	TearingTool.__init__	d41f25369b	unneeded		2026-12-01	pychan / FIFE structure
 gui/mousetools/tearingtool.py	TearingTool.remove	0359ef51a3	unneeded		2026-12-01	pychan / FIFE structure
 gui/mousetools/tearingtool.py	TearingTool.mouseDragged	72a5bbcba7	same	main.gd:_update_hover	2026-12-01	
@@ -666,7 +666,7 @@ gui/tabs/productiontabs.py	ProductionOverviewTab.destruct_building	abada92430	un
 gui/tabs/productiontabs.py	ProductionOverviewTab._refresh_utilization	0ca84902c6	same	tabs.gd:_running_costs_row	2026-12-01	
 gui/tabs/productiontabs.py	ProductionOverviewTab._add_resource_icons	9ea5d7fc4e	same	tabs.gd:fill_button	2026-12-01	
 gui/tabs/productiontabs.py	ProductionOverviewTab._link_to_producers	51a9a58e53	same	tabs.gd:_link_to_producers	2026-12-01	added 2026-12-01
-gui/tabs/productiontabs.py	ProductionOverviewTab.go_to_producer	d179de3d67	same	tabs.gd:_link_to_producers	2026-12-01	added 2026-12-01
+gui/tabs/productiontabs.py	ProductionOverviewTab.go_to_producer	d179de3d67	same	tabs.gd:_go_to_producer	2026-12-01	fixed 2026-12-01: after building it the tab of the first building came up
 gui/tabs/productiontabs.py	ProductionOverviewTab.show	c1d90ae0a9	same	ui.gd:_show_tab	2026-12-01	
 gui/tabs/productiontabs.py	ProductionOverviewTab.hide	86d81bc035	same	ui.gd:_drop_tab	2026-12-01	
 gui/tabs/productiontabs.py	ProductionOverviewTab.on_instance_removed	3387726c8b	same	selection.gd:removed	2026-12-01	
@@ -853,7 +853,7 @@ gui/widgets/menufooter.py	(constants)	7509f0267a	todo
 gui/widgets/menufooter.py	layout_menu_footer	b8b3f01a2c	todo			
 gui/widgets/messagewidget.py	MessageWidget.(constants)	b5c2e31796	same	ui.gd:SHOW_TEXT_MS	2026-12-01	
 gui/widgets/messagewidget.py	MessageWidget.__init__	2b144d2c35	unneeded		2026-12-01	pychan / FIFE structure
-gui/widgets/messagewidget.py	MessageWidget.add	8a70082abe	different	ui.gd:add_message	2026-12-01	every message with a place is checked for duplicates
+gui/widgets/messagewidget.py	MessageWidget.add	8a70082abe	same	ui.gd:add_message	2026-12-01	fixed 2026-12-01: every message with a place was held back as a duplicate, by the clock instead of the game
 gui/widgets/messagewidget.py	MessageWidget.remove	a0a607efd7	unneeded		2026-12-01	pychan / FIFE structure
 gui/widgets/messagewidget.py	MessageWidget.add_custom	32b56b4779	same	ui.gd:add_custom	2026-12-01	
 gui/widgets/messagewidget.py	MessageWidget.add_chat	69bdf84c06	same	main.gd:send_chat	2026-12-01	

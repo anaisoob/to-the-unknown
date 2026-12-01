@@ -1,24 +1,24 @@
 file	name	hash	state	place	date	note
-command/__init__.py	Command.allow_network	52df8573a0	unneeded		2026-12-01	the generic network command
-command/__init__.py	Command.execute	e691c96bb1	unneeded		2026-12-01	the generic network command
-command/__init__.py	Command.get_all_commands	765debba6c	unneeded		2026-12-01	the generic network command
-command/__init__.py	GenericCommand.__init__	a0da9a7e3a	unneeded		2026-12-01	the generic network command
-command/__init__.py	GenericCommand.__call__	d8795c4ce3	unneeded		2026-12-01	the generic network command
-command/__init__.py	GenericCommand._get_object	eafdcc9794	unneeded		2026-12-01	the generic network command
-command/__init__.py	GenericCommand.__str__	6629af72d8	unneeded		2026-12-01	the generic network command
-command/__init__.py	GenericComponentCommand.__init__	834b068076	unneeded		2026-12-01	the generic network command
-command/__init__.py	GenericComponentCommand.__call__	621e73e45f	unneeded		2026-12-01	the generic network command
-command/__init__.py	GenericComponentCommand._get_object	eafdcc9794	unneeded		2026-12-01	the generic network command
-command/__init__.py	GenericComponentCommand.__str__	b6a80b5ad2	unneeded		2026-12-01	the generic network command
+command/__init__.py	Command.allow_network	52df8573a0	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: the generic network command
+command/__init__.py	Command.execute	e691c96bb1	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: the generic network command
+command/__init__.py	Command.get_all_commands	765debba6c	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: the generic network command
+command/__init__.py	GenericCommand.__init__	a0da9a7e3a	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: the generic network command
+command/__init__.py	GenericCommand.__call__	d8795c4ce3	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: the generic network command
+command/__init__.py	GenericCommand._get_object	eafdcc9794	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: the generic network command
+command/__init__.py	GenericCommand.__str__	6629af72d8	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: the generic network command
+command/__init__.py	GenericComponentCommand.__init__	834b068076	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: the generic network command
+command/__init__.py	GenericComponentCommand.__call__	621e73e45f	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: the generic network command
+command/__init__.py	GenericComponentCommand._get_object	eafdcc9794	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: the generic network command
+command/__init__.py	GenericComponentCommand.__str__	b6a80b5ad2	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: the generic network command
 command/building.py	_get_auto_unload_setting	e876e13423	same	main.gd:_unhandled_input	2026-12-01	
-command/building.py	Build.(constants)	a7b2b9f6e8	unneeded		2026-12-01	multiplayer
+command/building.py	Build.(constants)	a7b2b9f6e8	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: multiplayer
 command/building.py	Build.__init__	1fab6e03cd	unneeded		2026-12-01	a command object
 command/building.py	Build.__call__	8976032285	same	main.gd:_place,main.gd:_unhandled_input	2026-12-01	
-command/building.py	Build._notify_aborted	e0439b5c86	unneeded		2026-12-01	a build cannot fail after the check
+command/building.py	Build._notify_aborted	e0439b5c86	unneeded		2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: a build cannot fail after the check
 command/building.py	Build.check_resources	55e1efd3c3	same	sim.gd:can_afford	2026-12-01	
-command/building.py	Tear.__init__	9f11085f96	same	main.gd:_demolish_area	2026-12-01	added 2026-12-01: what is left outside is torn, asked first
-command/building.py	Tear.additional_removals_after_tear	a7e21a1c62	same	main.gd:_demolish_area	2026-12-01	added 2026-12-01: what is left outside is torn, asked first
-command/building.py	Tear.__call__	12e68f018e	same	main.gd:_demolish_area	2026-12-01	added 2026-12-01: what is left outside is torn, asked first
+command/building.py	Tear.__init__	9f11085f96	same	main.gd:_demolish_area	2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: added 2026-12-01: what is left outside is torn, asked first
+command/building.py	Tear.additional_removals_after_tear	a7e21a1c62	same	main.gd:_demolish_area	2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: added 2026-12-01: what is left outside is torn, asked first
+command/building.py	Tear.__call__	12e68f018e	same	main.gd:_demolish_area	2026-12-01	the file was read as a whole, not yet confirmed function by function; draft: added 2026-12-01: what is left outside is torn, asked first
 command/diplomacy.py	GenericDiplomacyCommand.__init__	6e451c1d72	unneeded		2026-12-01	a command object
 command/diplomacy.py	AddAllyPair.__call__	90ca24fcb2	same	diplomacy.gd:_show_tab	2026-12-01	
 command/diplomacy.py	AddEnemyPair.__call__	a9ffb54b25	same	diplomacy.gd:_show_tab	2026-12-01	
