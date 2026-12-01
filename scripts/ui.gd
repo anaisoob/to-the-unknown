@@ -191,7 +191,7 @@ func add_info_panel(layer: CanvasLayer) -> void:
 			b.pressed.connect(func():
 				var lst = _legacy_st()
 				if lst != null:
-					main.sim.set_tax(lst, level, float(lst.tax[level]) + step * main.sim.TAX_STEP)
+					main.commands.give("tax", [int(lst.id), level, float(lst.tax[level]) + step * main.sim.TAX_STEP])
 				show_info())
 			if step < 0:
 				row.add_child(b)
@@ -255,9 +255,9 @@ func add_trade_box(box: VBoxContainer) -> void:
 			if lst == null:
 				return
 			if r == "":
-				main.sim.trader.clear_slot(lst.trade, i)
+				main.commands.give("trade_clear", [int(lst.id), i])
 			else:
-				main.sim.trader.set_slot(lst.trade, i, r, mode.get_meta("selling", false), int(slider.value))
+				main.commands.give("trade_slot", [int(lst.id), i, r, mode.get_meta("selling", false), int(slider.value)])
 				trade_hint.text = _trade_hint(lst.trade.slots[i])
 			show_info()
 		pick.item_selected.connect(func(_index): apply.call())
@@ -306,7 +306,7 @@ func show_shipyard(o: Dictionary) -> void:
 			cancel.tooltip_text = "Stop building this ship; the goods used so far are lost."
 			cancel.focus_mode = Control.FOCUS_NONE
 			cancel.pressed.connect(func():
-				yard.cancel_current(o)
+				main.commands.give("yard_cancel", [int(o.id)])
 				show_info())
 			row.add_child(cancel)
 			shipyard_needs = Label.new()
@@ -326,7 +326,7 @@ func show_shipyard(o: Dictionary) -> void:
 			x.text = "Remove"
 			x.focus_mode = Control.FOCUS_NONE
 			x.pressed.connect(func():
-				yard.remove_from_queue(o, i)
+				main.commands.give("yard_remove", [int(o.id), i])
 				show_info())
 			row.add_child(x)
 		var buttons := HBoxContainer.new()
@@ -338,7 +338,7 @@ func show_shipyard(o: Dictionary) -> void:
 			b.focus_mode = Control.FOCUS_NONE
 			var unit: String = line.unit
 			b.pressed.connect(func():
-				yard.order(o, unit)
+				main.commands.give("yard_order", [int(o.id), unit])
 				show_info())
 			buttons.add_child(b)
 	if job != null and is_instance_valid(shipyard_progress):
@@ -584,7 +584,7 @@ func show_lines(o: Dictionary) -> void:
 			var pause := Button.new()
 			pause.focus_mode = Control.FOCUS_NONE
 			pause.pressed.connect(func():
-				main.sim.toggle_line(o, i)
+				main.commands.give("line", [int(o.id), i])
 				show_info())
 			row.add_child(pause)
 			line_rows.append([state, progress, pause])
@@ -667,7 +667,7 @@ func show_ship(ship: Dictionary) -> void:
 					b.text = "Load %d" % TRANSFER_STEP if step < 0 else "Unload %d" % TRANSFER_STEP
 					b.focus_mode = Control.FOCUS_NONE
 					b.pressed.connect(func():
-						main.sim.transfer(ship, r, step)
+						main.commands.give("transfer", [int(ship.id), r, step])
 						show_info())
 					row.add_child(b)
 	for r in cargo_labels:

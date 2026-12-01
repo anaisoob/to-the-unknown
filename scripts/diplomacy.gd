@@ -82,7 +82,7 @@ func _show_tab(i: int) -> void:
 		c.focus_mode = Control.FOCUS_NONE
 		c.add_theme_color_override("font_color", main.ui.hud.BROWN)
 		c.pressed.connect(func():
-			main.sim.set_diplomacy(str(p.id), main.sim.LOCAL, state)
+			main.commands.give("diplomacy", [str(p.id), state])
 			refresh())
 		list.add_child(c)
 		boxes[state] = c

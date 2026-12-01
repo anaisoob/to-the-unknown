@@ -116,6 +116,7 @@ var quick := false      # previews/tests: the warehouse stands at the start, no 
 var ui: UI
 var ships: Ships
 var saves: SaveGame
+var commands  # commands.gd: what the player orders
 var logbook  # logbook.gd: the captain's log (entries, statistics, message history)
 var loading = null  # loading.gd while the game is being made (the player's games only)
 var cmd: Cmdline
@@ -165,6 +166,7 @@ func _ready() -> void:
 	place_panel = preload("res://scripts/placepanel.gd").new(self)
 	ships = Ships.new(self)
 	saves = SaveGame.new(self)
+	commands = preload("res://scripts/commands.gd").new(self)
 	logbook = preload("res://scripts/logbook.gd").new(self)
 	cmd = Cmdline.new(self)
 	deposits = Deposits.new(self)
@@ -2210,7 +2212,7 @@ func _unhandled_input(event: InputEvent) -> void:
 						if enemy != null:
 							var enemy_owner: String = str(enemy.owner) if enemy.has("ticks") else sim.building_owner(enemy)
 							if not sim.are_enemies(sim.LOCAL, enemy_owner):  # AddEnemyPair
-								sim.set_diplomacy(sim.LOCAL, enemy_owner, "enemy")
+								commands.give("diplomacy", [enemy_owner, "enemy"])
 							multi.attack(enemy)  # AttackingTool: attack what is clicked
 							Audio.play_at("attack_order.ogg")  # the order is heard: a horn call
 						elif not multi.sail(_tile_under_mouse()):
@@ -2495,9 +2497,7 @@ func toggle_help() -> void:
 
 func rename(obj: Dictionary, after := Callable()) -> void:
 	Dialogs.change_name(self, str(obj.name), func(new_name: String):
-		sim.names_used.erase(obj.name)  # NamedComponent.set_name
-		sim.names_used.append(new_name)
-		obj.name = new_name
+		commands.give("rename", ["ship" if obj.has("ticks") else "settlement", int(obj.id), new_name])
 		if after.is_valid():
 			after.call()
 		hud_dirty = true

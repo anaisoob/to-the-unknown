@@ -1,0 +1,247 @@
+extends RefCounted
+## What a player orders (the fork's horizons/command): the interface changes the simulation
+## only through here. A command is a name and plain values (ids, tiles, numbers, words), so
+## it can be sent to the other players' computers, which all carry it out in the same tick.
+## Single player: at once. Not all orders are here yet: audit/COMMANDS.md.
+
+const Main := preload("res://scripts/main.gd")
+
+var main: Main
+var log: Array = []  # tests: what was ordered, when `record` is on
+var record := false
+
+
+func _init(view: Main) -> void:
+	main = view
+
+
+## The local player orders; what the command returns (null: refused).
+func give(name: String, args: Array):
+	if record:
+		log.append([main.sim.tick, name, JSON.stringify(args)])
+	return execute(main.sim.LOCAL, name, args)
+
+
+## Carried out for a player; null when it is not (no longer) possible or not allowed.
+func execute(player: String, name: String, args: Array):
+	if not has_method("_do_" + name):
+		push_error("no command %s" % name)
+		return null
+	return call("_do_" + name, player, args)
+
+
+# --- what the ids stand for; only the player's own ------------------------------------------------
+
+func _ship(player: String, id):
+	for s in main.sim.ships:
+		if int(s.id) == int(id):
+			return s if str(s.get("owner", "")) == player and not s.get("removed", false) else null
+	return null
+
+
+func _building(player: String, id):
+	for b in main.sim.buildings:
+		if int(b.id) == int(id):
+			return b if main.sim.building_owner(b) == player else null
+	return null
+
+
+func _settlement(player: String, id):
+	var st = main.sim.settlement_by_id(int(id))
+	return st if st != null and str(st.owner) == player else null
+
+
+# --- settlements ----------------------------------------------------------------------------------
+
+## [settlement, tier, tax] SetTaxSetting
+func _do_tax(player: String, a: Array):
+	var st = _settlement(player, a[0])
+	if st != null:
+		main.sim.set_tax(st, int(a[1]), float(a[2]))
+	return st != null
+
+
+## [settlement, tier, allowed] SetSettlementUpgradePermissions
+func _do_upgrades(player: String, a: Array):
+	var st = _settlement(player, a[0])
+	if st != null:
+		main.sim.set_upgrade_permission(st, int(a[1]), bool(a[2]))
+
+
+## [settlement, slot, good, selling, limit] SetTradeSlot
+func _do_trade_slot(player: String, a: Array):
+	var st = _settlement(player, a[0])
+	if st != null:
+		main.sim.trader.set_slot(st.trade, int(a[1]), str(a[2]), bool(a[3]), int(a[4]))
+
+
+## [settlement, slot] ClearTradeSlot
+func _do_trade_clear(player: String, a: Array):
+	var st = _settlement(player, a[0])
+	if st != null:
+		main.sim.trader.clear_slot(st.trade, int(a[1]))
+
+
+## ["settlement" or "ship", id, name] RenameObject
+func _do_rename(player: String, a: Array):
+	var o = _settlement(player, a[1]) if a[0] == "settlement" else _ship(player, a[1])
+	if o == null:
+		return
+	main.sim.names_used.erase(o.name)  # NamedComponent.set_name
+	main.sim.names_used.append(str(a[2]))
+	o.name = str(a[2])
+
+
+# --- buildings ------------------------------------------------------------------------------------
+
+## [building, line] ToggleActive
+func _do_line(player: String, a: Array):
+	var b = _building(player, a[0])
+	if b != null and int(a[1]) < b.lines.size():
+		main.sim.toggle_line(b, int(a[1]))
+
+
+## [building, unit] AddProduction
+func _do_yard_order(player: String, a: Array):
+	var b = _building(player, a[0])
+	if b != null and not main.sim.shipyard._line(b, str(a[1])).is_empty():
+		main.sim.shipyard.order(b, str(a[1]))
+
+
+## [building] ToggleActive
+func _do_yard_pause(player: String, a: Array):
+	var b = _building(player, a[0])
+	if b != null:
+		main.sim.shipyard.toggle_pause(b)
+
+
+## [building] CancelCurrentProduction
+func _do_yard_cancel(player: String, a: Array):
+	var b = _building(player, a[0])
+	if b != null and b.get("ship_job") != null:
+		main.sim.shipyard.cancel_current(b)
+
+
+## [building, place in the queue] RemoveFromQueue
+func _do_yard_remove(player: String, a: Array):
+	var b = _building(player, a[0])
+	if b != null and int(a[1]) < b.get("queue", []).size():
+		main.sim.shipyard.remove_from_queue(b, int(a[1]))
+
+
+# --- ships ----------------------------------------------------------------------------------------
+
+## [ship, x, y] Act; whether it can go there
+func _do_sail(player: String, a: Array):
+	var s = _ship(player, a[0])
+	return s != null and main.sim.combat.user_move(s, Vector2i(int(a[1]), int(a[2])))
+
+
+## [ship, "ship" or "building", id] Attack
+func _do_attack(player: String, a: Array):
+	var s = _ship(player, a[0])
+	if s == null or not main.sim.combat.is_warship(s):
+		return
+	for t in (main.sim.combat.all_ships() if a[1] == "ship" else main.sim.buildings):
+		if int(t.id) == int(a[2]) and not t.get("removed", false):
+			var owner: String = str(t.get("owner", "")) if a[1] == "ship" else main.sim.building_owner(t)
+			if main.sim.are_enemies(player, owner):
+				main.sim.combat.user_attack(s, t)
+			return
+
+
+## [ship, stance] SetStance
+func _do_stance(player: String, a: Array):
+	var s = _ship(player, a[0])
+	if s != null:
+		main.sim.combat.set_stance(s, str(a[1]))
+
+
+## [ship] EquipWeaponFromInventory
+func _do_equip(player: String, a: Array):
+	var s = _ship(player, a[0])
+	return s != null and main.sim.combat.is_warship(s) and main.sim.combat.equip(s)
+
+
+## [ship] UnequipWeaponToInventory
+func _do_unequip(player: String, a: Array):
+	var s = _ship(player, a[0])
+	return s != null and main.sim.combat.is_warship(s) and main.sim.combat.unequip(s)
+
+
+## [ship, good, tons: unloaded, below 0 loaded] TransferResource; whether anything moved
+func _do_transfer(player: String, a: Array):
+	var s = _ship(player, a[0])
+	return s != null and main.sim.transfer(s, str(a[1]), int(a[2]))
+
+
+## [ship] the cargo overboard
+func _do_discard(player: String, a: Array):
+	var s = _ship(player, a[0])
+	if s != null:
+		main.sim.discard_cargo(s)
+
+
+## [settlement of another player, ship, good, tons, buying] BuyResource, SellResource: at the
+## warehouse the ship lies at
+func _do_deal(player: String, a: Array):
+	var s = _ship(player, a[1])
+	if s == null:
+		return 0
+	var w = main.sim.trade_partner_near(s)
+	var st = main.sim.settlement_of(w) if w != null else null
+	if st == null or int(st.id) != int(a[0]) or str(st.owner) == player:
+		return 0
+	if bool(a[4]):
+		return main.sim.trader.post_sells_to_ship(st, s, str(a[2]), int(a[3]))
+	return main.sim.trader.post_buys_from_ship(st, s, str(a[2]), int(a[3]))
+
+
+## [ship] RemoveUnit
+func _do_give_up(player: String, a: Array):
+	var s = _ship(player, a[0])
+	if s != null:
+		main.sim.combat.sink(s)
+
+
+## [player, "ally" / "neutral" / "enemy"] AddAllyPair, AddNeutralPair, AddEnemyPair
+func _do_diplomacy(player: String, a: Array):
+	if a[1] in ["ally", "neutral", "enemy"] and main.sim.player_by_id(str(a[0])) != null:
+		main.sim.set_diplomacy(player, str(a[0]), str(a[1]))
+
+
+# --- trade routes (RouteConfigCommand, CreateRoute) ------------------------------------------------
+
+## [ship, what, ...]
+func _do_route(player: String, a: Array):
+	var s = _ship(player, a[0])
+	if s == null:
+		return null
+	var r = main.sim.routes
+	var n: int = r.route(s).waypoints.size()
+	var place: int = int(a[2]) if a.size() > 2 and not a[2] is bool else 0
+	if a[1] in ["remove", "move", "switch", "set", "unset"] and (place < 0 or place >= n):
+		return null
+	match str(a[1]):
+		"append":
+			if n < r.MAX_ENTRIES:
+				r.append(s, int(a[2]))
+		"remove":
+			r.remove_waypoint(s, place)
+		"move":
+			r.move_waypoint(s, place, str(a[3]))
+		"switch":
+			r.toggle_load_unload(s, place, str(a[3]))
+		"set":
+			r.add_to_resource_list(s, place, str(a[3]), int(a[4]))
+		"unset":
+			r.remove_from_resource_list(s, place, str(a[3]))
+		"wait_load":
+			r.set_wait_at_load(s, bool(a[2]))
+		"wait_unload":
+			r.set_wait_at_unload(s, bool(a[2]))
+		"start":
+			return r.enable(s)
+		"stop":
+			r.disable(s)
+	return true

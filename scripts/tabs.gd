@@ -404,7 +404,7 @@ func _line(o: Dictionary, i: int, small := false) -> Control:
 	toggle.position = bg.position
 	toggle.focus_mode = Control.FOCUS_NONE
 	toggle.pressed.connect(func():
-		main.sim.toggle_line(o, i)
+		main.commands.give("line", [int(o.id), i])
 		refresh())
 	c.add_child(toggle)
 	refreshers.append(func():
@@ -600,7 +600,7 @@ func _multi(box: Control) -> void:
 		b.tooltip_text = STANCE_HELP[name]
 		b.pressed.connect(func():
 			for s in warships:
-				main.sim.combat.set_stance(s, name))
+				main.commands.give("stance", [int(s.id), name]))
 		row.add_child(b)
 		buttons[name] = b
 	box.add_child(row)
@@ -775,7 +775,7 @@ func tax_slider(level: int, box: Control) -> void:
 	slider.value = _tax(level)
 	slider.value_changed.connect(func(v):
 		if s0 != null:
-			main.sim.set_tax(s0, level, v))
+			main.commands.give("tax", [int(s0.id), level, v]))
 	box.add_child(slider)
 	refreshers.append(func():
 		if not is_equal_approx(slider.value, _tax(level)):
@@ -917,7 +917,7 @@ func _tier(level: int, box: Control) -> void:
 	allow.pressed.connect(func():
 		if level < main.sim.level_max:
 			if st != null:
-				main.sim.set_upgrade_permission(st, level, not st.perms[level])
+				main.commands.give("upgrades", [int(st.id), level, not st.perms[level]])
 			refresh())
 	box.add_child(allow)
 	box.add_child(_hr())
@@ -1172,7 +1172,7 @@ func _weapons(ship: Dictionary) -> Control:
 	b.position = Vector2(9, 3)
 	b.tooltip_text = "Unequip weapon"
 	b.focus_mode = Control.FOCUS_NONE
-	b.pressed.connect(func(): main.sim.combat.unequip(ship))
+	b.pressed.connect(func(): main.commands.give("unequip", [int(ship.id)]))
 	c.add_child(b)
 	var n := Label.new()
 	n.position = Vector2(26, 30)
@@ -1193,7 +1193,7 @@ func _stances(ship: Dictionary) -> Control:
 		var b := TextureButton.new()
 		b.focus_mode = Control.FOCUS_NONE
 		b.tooltip_text = STANCE_HELP[name]
-		b.pressed.connect(func(): main.sim.combat.set_stance(ship, name))
+		b.pressed.connect(func(): main.commands.give("stance", [int(ship.id), name]))
 		row.add_child(b)
 		buttons[name] = b
 	refreshers.append(func():
@@ -1237,7 +1237,7 @@ func _ship(ship: Dictionary, box: Control, fighting := false) -> void:
 			route.tooltip_text = "Configure trade route" if possible else "No available destinations for a trade route")
 	if not fighting:  # overview_war_ship.xml has no discard button
 		var discard := round_button("icons/ship/discard_all_32", "Discard all resources",
-				func(): main.sim.discard_cargo(ship))
+				func(): main.commands.give("discard", [int(ship.id)]))
 		row.add_child(discard)
 		refreshers.append(func():  # _refresh_discard_resources
 			var empty: bool = ship.inv.is_empty()
@@ -1250,7 +1250,7 @@ func _ship(ship: Dictionary, box: Control, fighting := false) -> void:
 	if fighting:
 		equip = func(r):
 			if r == main.sim.combat.CANNON:
-				main.sim.combat.equip(ship)
+				main.commands.give("equip", [int(ship.id)])
 	else:
 		equip = func(r):
 			if r == main.sim.combat.CANNON:
@@ -1312,8 +1312,8 @@ func _trade(ship: Dictionary, box: Control) -> void:
 			func(r):
 				var fp = _foreign_partner(ship)
 				if fp != null:
-					main.sim.trader.post_buys_from_ship(fp, ship, r, exchange)
-				elif not main.sim.transfer(ship, r, exchange):
+					main.commands.give("deal", [int(fp.id), int(ship.id), r, exchange, false])
+				elif not main.commands.give("transfer", [int(ship.id), r, exchange]):
 					Audio.special("error"), func(): return _ship_full(ship)))
 	box.add_child(_hr())
 	var ex := Label.new()
@@ -1365,7 +1365,7 @@ func _trade(ship: Dictionary, box: Control) -> void:
 			var ps = main.sim.ship_settlement(ship)
 			return int(ps.limit) if ps != null else 0,
 			func(r):
-				if not main.sim.transfer(ship, r, -exchange):
+				if not main.commands.give("transfer", [int(ship.id), r, -exchange]):
 					Audio.special("error")))
 	# another player's warehouse (tradetab.xml "international", BuySellInventory): what
 	# it sells above its limits and buys below them; a click buys / sells `exchange` tons
@@ -1381,9 +1381,9 @@ func _trade(ship: Dictionary, box: Control) -> void:
 					if fp == null:
 						return
 					if selling:
-						main.sim.trader.post_sells_to_ship(fp, ship, r, exchange)
+						main.commands.give("deal", [int(fp.id), int(ship.id), r, exchange, true])
 					else:
-						main.sim.trader.post_buys_from_ship(fp, ship, r, exchange)))
+						main.commands.give("deal", [int(fp.id), int(ship.id), r, exchange, false])))
 	refreshers.append(func():
 		for e in size_buttons:
 			e[1].texture_normal = _tex("icons/ship/smallbutton%s.png" % ("_a" if e[0] == exchange else ""))
@@ -1457,6 +1457,7 @@ func _buysell(box: Control) -> void:
 		if s.selling:
 			return "Will sell %s for %d gold/t whenever more than %dt are available." % [res_name(s.res), int(price), int(s.limit)]
 		return "Will buy %s for %d gold/t whenever less than %dt are in stock." % [res_name(s.res), int(price), int(s.limit)]
+	var sid: int = int(st.id) if st != null else -1
 	var untouched := {}  # new offers whose slider was not moved yet
 	for i in t.SLOTS:
 		var slot := Control.new()
@@ -1490,18 +1491,18 @@ func _buysell(box: Control) -> void:
 			var s = post.slots[i]
 			if s != null:
 				var selling: bool = not s.selling
-				t.set_slot(post, i, s.res, selling, _trade_start(s.res, selling) if untouched.has(i) else int(s.limit))
+				main.commands.give("trade_slot", [sid, i, s.res, selling, _trade_start(s.res, selling) if untouched.has(i) else int(s.limit)])
 				hint.text = hint_for.call(i)
 				refresh())
 		slider.value_changed.connect(func(v):  # slider_adjust
 			var s = post.slots[i]
 			if s != null:
 				untouched.erase(i)
-				t.set_slot(post, i, s.res, s.selling, int(v))
+				main.commands.give("trade_slot", [sid, i, s.res, s.selling, int(v)])
 				hint.text = hint_for.call(i))
 		res_button.gui_input.connect(func(ev: InputEvent):  # handle_click: the right button takes the offer away
 			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_RIGHT:
-				t.clear_slot(post, i)
+				main.commands.give("trade_clear", [sid, i])
 				untouched.erase(i)
 				picker.visible = false
 				hint.text = hint_for.call(i)
@@ -1513,7 +1514,7 @@ func _buysell(box: Control) -> void:
 			none.texture_normal = _tex("icons/resources/none.png")
 			none.tooltip_text = "None"
 			none.pressed.connect(func():
-				t.clear_slot(post, i)
+				main.commands.give("trade_clear", [sid, i])
 				untouched.erase(i)
 				picker.visible = false
 				hint.text = hint_for.call(i)
@@ -1536,7 +1537,7 @@ func _buysell(box: Control) -> void:
 					if old == null:
 						untouched[i] = true  # until the slider is moved
 					var selling: bool = false if old == null else old.selling
-					t.set_slot(post, i, r, selling, _trade_start(r, selling) if untouched.has(i) else int(old.limit))
+					main.commands.give("trade_slot", [sid, i, r, selling, _trade_start(r, selling) if untouched.has(i) else int(old.limit)])
 					picker.visible = false
 					hint.text = "Set to buy or sell by clicking on that label, then adjust the amount via the slider to the right."
 					refresh())
@@ -1710,7 +1711,7 @@ func _boatbuilder(o: Dictionary, box: Control) -> void:
 	toggle.focus_mode = Control.FOCUS_NONE
 	toggle.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	toggle.pressed.connect(func():
-		yard.toggle_pause(o)
+		main.commands.give("yard_pause", [int(o.id)])
 		refresh())
 	row.add_child(toggle)
 	var queue_label := Label.new()
@@ -1754,7 +1755,7 @@ func _boatbuilder(o: Dictionary, box: Control) -> void:
 	cancel.tooltip_text = "Cancel all building progress"
 	cancel.focus_mode = Control.FOCUS_NONE
 	cancel.pressed.connect(func():
-		yard.cancel_current(o)
+		main.commands.give("yard_cancel", [int(o.id)])
 		refresh())
 	cancel_row.add_child(cancel)
 	box.add_child(cancel_row)
@@ -1797,7 +1798,7 @@ func _boatbuilder(o: Dictionary, box: Control) -> void:
 				th.tooltip_text = "%s (place in queue: %d)" % [main.world.ship_units[q[k]].name, k + 1]
 				th.focus_mode = Control.FOCUS_NONE
 				th.pressed.connect(func():  # RemoveFromQueue
-					yard.remove_from_queue(o, k)
+					main.commands.give("yard_remove", [int(o.id), k])
 					refresh())
 				queue.add_child(th)
 			if room < q.size():
@@ -1844,7 +1845,7 @@ func _showcase(o: Dictionary, name: String, box: Control) -> void:
 		ok.tooltip_text = "Build this ship!"
 		ok.focus_mode = Control.FOCUS_NONE
 		ok.pressed.connect(func():  # AddProduction, then the overview tab
-			yard.order(o, unit_key)
+			main.commands.give("yard_order", [int(o.id), unit_key])
 			main.ui._show_tab(0))
 		w.add_child(ok)
 		var costs: Array = line.consumes.keys()

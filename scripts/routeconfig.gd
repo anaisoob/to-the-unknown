@@ -69,10 +69,10 @@ func _build(view: Main, s: Dictionary) -> void:
 	var r: Dictionary = routes.route(ship)
 	var load_box := Settings._check(left, "Wait at load:", bool(r.wait_load),
 			"Whether to wait until all goods could be loaded.")
-	load_box.toggled.connect(func(on): routes.set_wait_at_load(ship, on))
+	load_box.toggled.connect(func(on): _order(["wait_load", on]))
 	var unload_box := Settings._check(left, "Wait at unload:", bool(r.wait_unload),
 			"Whether to wait until all goods could be unloaded.")
-	unload_box.toggled.connect(func(on): routes.set_wait_at_unload(ship, on))
+	unload_box.toggled.connect(func(on): _order(["wait_unload", on]))
 
 	# --- right: map, goods, route activity
 	var right := VBoxContainer.new()
@@ -138,6 +138,10 @@ func _tex(path: String) -> Texture2D:
 	return Tabs._tex(path)
 
 
+func _order(what: Array) -> void:
+	main.commands.give("route", [int(ship.id)] + what)
+
+
 # --- route activity ---------------------------------------------------------------------------
 
 func _update_start() -> void:
@@ -150,9 +154,9 @@ func _update_start() -> void:
 
 func _toggle_route() -> void:
 	if routes.enabled(ship):
-		routes.disable(ship)
+		_order(["stop"])
 	elif routes.can_enable(ship):
-		routes.enable(ship)
+		_order(["start"])
 	else:
 		Dialogs.popup(main, "Need at least two settlements",
 				"You need at least two different settlements in your route.")
@@ -180,7 +184,7 @@ func append_warehouse(w: Dictionary) -> void:
 	if entries.size() >= routes.MAX_ENTRIES:
 		Audio.special("error")  # the window holds no more
 		return
-	routes.append(ship, int(w.id))
+	_order(["append", int(w.id)])
 	_add_entry(w, {})
 	_hide_picker()
 	_check_hint()
@@ -232,7 +236,7 @@ func _add_entry(w: Dictionary, resource_list: Dictionary) -> void:
 func _remove(entry: Dictionary) -> void:
 	_hide_picker()
 	var pos := _position(entry)
-	routes.remove_waypoint(ship, pos)
+	_order(["remove", pos])
 	entries.remove_at(pos)
 	entry.control.queue_free()
 	_check_hint()
@@ -247,7 +251,7 @@ func _move(entry: Dictionary, direction: String) -> void:
 		return
 	var new_pos := pos - 1 if direction == "up" else pos + 1
 	entries.insert(new_pos, entries.pop_at(pos))
-	routes.move_waypoint(ship, pos, direction)
+	_order(["move", pos, direction])
 	entries_box.move_child(entry.control, new_pos + 1)  # after the hint label
 	map_rect.queue_redraw()
 
@@ -318,7 +322,7 @@ func _show_action(slot: Dictionary) -> void:
 
 func _toggle_load_unload(entry: Dictionary, slot: Dictionary) -> void:
 	if slot.res != "":
-		routes.toggle_load_unload(ship, _position(entry), slot.res)
+		_order(["switch", _position(entry), slot.res])
 	slot.action = "unload" if slot.action == "load" else "load"
 	_show_action(slot)
 
@@ -328,15 +332,14 @@ func _slider_adjust(entry: Dictionary, slot: Dictionary) -> void:
 	slot.amount.text = "%dt" % amount if slot.res != "" else ""
 	if slot.res == "":
 		return
-	routes.add_to_resource_list(ship, _position(entry), slot.res,
-			-amount if slot.action == "unload" else amount)
+	_order(["set", _position(entry), slot.res, -amount if slot.action == "unload" else amount])
 
 
 ## add_resource: res "" empties the slot (the order is removed).
 func _set_resource(entry: Dictionary, slot: Dictionary, res: String, has_value := false, value := 0) -> void:
 	var pos := _position(entry)
 	if slot.res != "":
-		routes.remove_from_resource_list(ship, pos, slot.res)
+		_order(["unset", pos, slot.res])
 	slot.res = res
 	_hide_picker()
 	slot.button.texture_normal = _tex("icons/resources/32/%03d.png" % int(res)) if res != "" \
@@ -354,7 +357,7 @@ func _set_resource(entry: Dictionary, slot: Dictionary, res: String, has_value :
 	slot.slider.set_value_no_signal(absi(value))
 	if res != "":
 		slot.amount.text = "%dt" % absi(value)
-		routes.add_to_resource_list(ship, pos, res, value)
+		_order(["set", pos, res, value])
 	else:
 		slot.amount.text = ""
 	_update_bar(entry, slot)

@@ -153,7 +153,7 @@ func sail(cell: Vector2i) -> bool:
 		if mine.size() > 1:
 			spot = _free_spot(cell, taken)
 			taken.append(spot)
-		if main.sim.combat.user_move(ship, spot):
+		if main.commands.give("sail", [int(ship.id), spot.x, spot.y]):
 			ok = true
 			main.ui.minimap.show_path(ship)
 	return ok
@@ -176,7 +176,7 @@ func _free_spot(cell: Vector2i, taken: Array) -> Vector2i:
 func attack(enemy: Dictionary) -> void:
 	for ship in ships():
 		if main.sim.combat.is_warship(ship):
-			main.sim.combat.user_attack(ship, enemy)
+			main.commands.give("attack", [int(ship.id), "ship" if enemy.has("ticks") else "building", int(enemy.id)])
 			main.ui.minimap.show_path(ship)
 
 
@@ -216,7 +216,7 @@ func remove_selected() -> void:
 		if o.get("removed", false) or not own(o):
 			continue
 		if o.has("ticks"):
-			main.sim.combat.sink(o)
+			main.commands.give("give_up", [int(o.id)])
 		elif main._demolishable(o):
 			main._tear_down(o)
 
