@@ -242,6 +242,13 @@ static func open(parent: Node, first_page := 0) -> void:
 	var quick_count := _steps(game, "Number of quicksaves:", 1.0, 30.0, 1.0,
 			float(cfg.get_value("uh", "QuicksaveMaxCount", DEFAULT_QUICKSAVE_COUNT)),
 			func(v): return "%d" % int(v))
+	# instead of the fork's "Scroll delay" (higher: slower); the zoom is the port's own
+	Dialogs.headline("Camera", game)
+	var percent := func(v): return "%d%%" % int(v)
+	var speed := _steps(game, "Scroll speed:", 25.0, MAX_SCROLL, 25.0, float(option("MapScrollSpeed")), percent)
+	speed.tooltip_text = "How fast the map scrolls with the keys and at the screen's edge"
+	var zoom := _steps(game, "Mouse wheel zoom speed:", 25.0, 300.0, 25.0, float(option("ZoomSpeed")), percent)
+	zoom.tooltip_text = "How much one step of the mouse wheel zooms"
 	Dialogs.headline("General", general)
 	var uninterrupted := _check(general, "Uninterrupted building:", option("UninterruptedBuilding"),
 			"When enabled, do not exit the build mode after successful construction")
@@ -249,9 +256,6 @@ static func open(parent: Node, first_page := 0) -> void:
 			"Whether to unload the ship after founding a settlement")
 	var indicators := _check(general, "Production indicators:", option("ShowResourceIcons"),
 			"Whether to show resource icons over buildings whenever they finish production")
-	var speed := _steps(general, "Scroll delay:", 0.1, 2.0, 0.05, float(option("ScrollSpeed")),
-			func(v): return "%.1f" % v)
-	speed.tooltip_text = "Higher values slow down scrolling."
 	var ql := Dialogs.label("Choose a quote type:")
 	ql.tooltip_text = "What kind of quote to display while loading a game"
 	ql.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -349,7 +353,8 @@ static func open(parent: Node, first_page := 0) -> void:
 		c2.set_value("uh", "MiddleMousePan", pan.button_pressed)
 		c2.set_value("uh", "UninterruptedBuilding", uninterrupted.button_pressed)
 		c2.set_value("uh", "AutoUnload", unload.button_pressed)
-		c2.set_value("uh", "ScrollSpeed", speed.value)
+		c2.set_value("uh", "MapScrollSpeed", speed.value)
+		c2.set_value("uh", "ZoomSpeed", zoom.value)
 		c2.set_value("uh", "ShowResourceIcons", indicators.button_pressed)
 		c2.set_value("uh", "ShowFPS", fps.button_pressed)
 		c2.set_value("uh", "FrameLimit", FRAME_LIMITS[limits.selected])
@@ -392,8 +397,9 @@ static func _page_columns(pages: Control) -> Array:
 # --- the fork's switches (settings-template.xml) ------------------------------------------
 
 const FRAME_LIMITS := [0, 30, 45, 60, 90, 120, 144, 165, 240]  # 0: the screen's refresh rate
+const MAX_SCROLL := 400.0  # percent
 const OPTION_DEFAULTS := {"EdgeScrolling": true, "CursorCenteredZoom": true, "MiddleMousePan": true,
-	"UninterruptedBuilding": false, "AutoUnload": true, "ScrollSpeed": 0.7, "ShowResourceIcons": true,
+	"UninterruptedBuilding": false, "AutoUnload": true, "MapScrollSpeed": 100.0, "ZoomSpeed": 100.0, "ShowResourceIcons": true,
 	"ShowFPS": false, "FrameLimit": 0, "Buildstyle": 0, "ResourceOverviewBarConfiguration": []}
 static var _options := {}
 
@@ -404,6 +410,10 @@ static func option(key: String):
 		cfg.load(Audio.SETTINGS)
 		for k in OPTION_DEFAULTS:
 			_options[k] = cfg.get_value("uh", k, OPTION_DEFAULTS[k])
+		# a "Scroll delay" saved before 2026-12-01 (0.7: 100 %)
+		if not cfg.has_section_key("uh", "MapScrollSpeed") and cfg.has_section_key("uh", "ScrollSpeed"):
+			var delay := maxf(0.05, float(cfg.get_value("uh", "ScrollSpeed")))
+			_options["MapScrollSpeed"] = clampf(snappedf(70.0 / delay, 25.0), 25.0, MAX_SCROLL)
 	return _options[key]
 
 

@@ -1994,8 +1994,6 @@ func _finish_road() -> void:
 	preview.queue_redraw()
 
 
-## around: the screen point that stays where it is (the cursor for the wheel, the middle
-## of the screen for the zoom buttons, as UH zoom_in/zoom_out without track_cursor).
 ## SelectableComponent: only what has tabs in the fork (not fields, trees, ruins, rubble).
 func selectable(o) -> bool:
 	return o != null and not world.buildings.get(o.kind, {}).get("tabs", []).is_empty()
@@ -2012,6 +2010,13 @@ func _keep_building() -> bool:
 	return Input.is_key_pressed(KEY_SHIFT) or Settings.option("UninterruptedBuilding")
 
 
+## One step of the wheel: a quarter at 100 % (the keys and buttons always).
+func _wheel_step() -> float:
+	return pow(1.25, float(Settings.option("ZoomSpeed")) / 100.0)
+
+
+## around: the screen point that stays where it is (the cursor for the wheel, the middle
+## of the screen for the zoom buttons, as UH zoom_in/zoom_out without track_cursor).
 func _set_zoom(z: float, around: Vector2) -> void:
 	var offset := around - get_viewport_rect().size / 2
 	var before := camera.position + offset / camera.zoom
@@ -2124,9 +2129,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			ui.hud.close_resbar()
 			match event.button_index:
 				MOUSE_BUTTON_WHEEL_UP:
-					_set_zoom(camera.zoom.x * 1.25, _zoom_point(event.position))
+					_set_zoom(camera.zoom.x * _wheel_step(), _zoom_point(event.position))
 				MOUSE_BUTTON_WHEEL_DOWN:
-					_set_zoom(camera.zoom.x / 1.25, _zoom_point(event.position))
+					_set_zoom(camera.zoom.x / _wheel_step(), _zoom_point(event.position))
 				MOUSE_BUTTON_LEFT:
 					if build_type == "demolish":
 						drag_start = _tile_under_mouse()
@@ -2355,8 +2360,7 @@ func _process(delta: float) -> void:
 		dir = dir.normalized()
 	dir += _edge_scroll()
 	if dir != Vector2.ZERO:
-		# ScrollSpeed (the fork's "Scroll delay"): higher values scroll slower; 0.7 by default
-		var speed: float = SCROLL_SPEED * 0.7 / maxf(0.05, float(Settings.option("ScrollSpeed")))
+		var speed: float = SCROLL_SPEED * float(Settings.option("MapScrollSpeed")) / 100.0
 		camera.position += dir.limit_length(1.0) * speed * delta / camera.zoom.x
 		_update_ghost()
 	perflog.process_done()

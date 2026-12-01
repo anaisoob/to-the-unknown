@@ -106,6 +106,8 @@ Last full review: 2026-11-22.
 - [port] Saved games as in the fork, 2026-12-01: several quicksaves (number in the settings, 10), picture, how often saved and version in the
   load and save windows; a failed save keeps the old file; leaving the game while paused by the menu saves its real speed.
 - [port] Frame limit in the settings, 2026-12-01 (default: the screen's refresh rate).
+- [port] Scroll speed (higher: faster; instead of the fork's scroll delay) and mouse wheel zoom speed in the settings, 2026-12-01. The mouse's
+  own sensitivity stays the system's.
 - [port] DONE 2026-12-01: the chickens stuttered: pictures of working buildings changed only twice a second (every one:
   pasture, pigsty, bakery ...), and the animation began anew with each good.
 - [port] AGREED (user, 2026-12-01), after the gui and before multiplayer: ships do not see each other and sail through one another (the fork:

@@ -182,3 +182,4 @@ Try the Windows one on Windows, or with `wine dist/godot-ttu-export/windows/ToTh
 | `G -- --map=random:6:150:50:70:70:30 --seed=6 --ai=1 --speed=320` | The game starts at 20x (`--speed` = ticks per second, 16 is normal). With Show FPS on, `dist/perf/slow-frames.log` shows where slow frames go. |
 | `G` (new game), F5 several times, then Esc, Load game | Several quicksaves with date and time; the details show a picture, how often saved and the version. Settings: "Number of quicksaves". F9 loads the newest. Leave with saving: "Continue" loads it. |
 | `G`, Settings, Graphics: "Frame limit" | Shown at once (look with Show FPS); Cancel takes it back. "Screen refresh rate" is the default. |
+| `G`, Settings, Game: "Scroll speed", "Mouse wheel zoom speed" | 100 % is as before; scroll with the keys and (full screen) at the edge, zoom with the wheel. |
