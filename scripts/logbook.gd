@@ -474,11 +474,23 @@ func status(ship: Dictionary) -> Array:
 
 ## get_location_based_status: the settlement of a warehouse within the ship's radius.
 func _location(ship: Dictionary, p: Vector2i):
-	var w = main.sim.nearest_warehouse(p)
-	if w != null and sqrt(float(main.sim.rect_distance2(w.origin, main.sim.size_of(w), p))) <= float(main.sim.ship_data(ship).radius):
-		var st = main.sim.settlement_of(w)
-		return st.name if st != null else null
-	return null
+	var sim = main.sim  # get_tradeable_warehouses: not an enemy's; the nearest
+	var best = null
+	var best_d := INF
+	for w in sim.warehouses():
+		var d := sqrt(float(sim.rect_distance2(w.origin, sim.size_of(w), p)))
+		if d <= float(sim.ship_data(ship).radius) and d < best_d \
+				and sim.can_trade(sim.building_owner(w), str(ship.get("owner", sim.LOCAL))):
+			best = w
+			best_d = d
+	if best == null:
+		return null
+	var st = sim.settlement_of(best)
+	if st == null:
+		return null
+	var other = sim.player_by_id(str(st.owner))
+	return st.name if str(st.owner) == str(ship.get("owner", sim.LOCAL)) or other == null \
+			else "%s (%s)" % [st.name, other.name]
 
 
 # --- PlayerStats (horizons/world/playerstats.py) ------------------------------------------------

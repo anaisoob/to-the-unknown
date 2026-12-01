@@ -36,19 +36,19 @@ component/collectingcomponent.py	CollectingComponent.load	71f83c11af	different	s
 component/collectingcomponent.py	CollectingComponent.add_local_collector	1440591b94	same	sim.gd:_unit_joins	2026-12-01	
 component/collectingcomponent.py	CollectingComponent.remove_local_collector	ea4bea83bb	same	sim.gd:remove_building	2026-12-01	
 component/collectingcomponent.py	CollectingComponent.get_local_collectors	138484c87a	same	sim.gd:_units_by_home	2026-12-01	
-component/coloroverlaycomponent.py	ColorOverlayComponent.(constants)	eee49e37f1	todo			
-component/coloroverlaycomponent.py	ColorOverlayComponent.__init__	d312b9d18c	todo			
-component/coloroverlaycomponent.py	ColorOverlayComponent.action_set	88af83baf9	todo			
-component/coloroverlaycomponent.py	ColorOverlayComponent.fife_instance	c6aef9f042	todo			
-component/coloroverlaycomponent.py	ColorOverlayComponent.identifier	537536ce31	todo			
-component/coloroverlaycomponent.py	ColorOverlayComponent.initialize	46bbe15edf	todo			
-component/coloroverlaycomponent.py	ColorOverlayComponent.update_overlay	c1d69abc26	todo			
-component/coloroverlaycomponent.py	ColorOverlayComponent._native_owner_frames	a965459e53	todo			
-component/coloroverlaycomponent.py	ColorOverlayComponent.add_overlay	fa17bd839c	todo			
-component/coloroverlaycomponent.py	ColorOverlayComponent.change_color	28b4e50d23	todo			
-component/coloroverlaycomponent.py	ColorOverlayComponent.remove_overlay	ae6105cabb	todo			
-component/coloroverlaycomponent.py	ColorOverlayComponent.load	156a00f3a1	todo			
-component/coloroverlaycomponent.py	ColorOverlayComponent.remove	ed0ed46198	todo			
+component/coloroverlaycomponent.py	ColorOverlayComponent.(constants)	eee49e37f1	same	ships.gd:on_ship_added	2026-12-01	a mask in the owner's colour
+component/coloroverlaycomponent.py	ColorOverlayComponent.__init__	d312b9d18c	same	ships.gd:on_ship_added	2026-12-01	a mask in the owner's colour
+component/coloroverlaycomponent.py	ColorOverlayComponent.action_set	88af83baf9	same	ships.gd:on_ship_added	2026-12-01	a mask in the owner's colour
+component/coloroverlaycomponent.py	ColorOverlayComponent.fife_instance	c6aef9f042	same	ships.gd:on_ship_added	2026-12-01	a mask in the owner's colour
+component/coloroverlaycomponent.py	ColorOverlayComponent.identifier	537536ce31	same	ships.gd:on_ship_added	2026-12-01	a mask in the owner's colour
+component/coloroverlaycomponent.py	ColorOverlayComponent.initialize	46bbe15edf	same	ships.gd:on_ship_added	2026-12-01	a mask in the owner's colour
+component/coloroverlaycomponent.py	ColorOverlayComponent.update_overlay	c1d69abc26	same	ships.gd:on_ship_added	2026-12-01	a mask in the owner's colour
+component/coloroverlaycomponent.py	ColorOverlayComponent._native_owner_frames	a965459e53	same	ships.gd:on_ship_added	2026-12-01	a mask in the owner's colour
+component/coloroverlaycomponent.py	ColorOverlayComponent.add_overlay	fa17bd839c	same	ships.gd:on_ship_added	2026-12-01	a mask in the owner's colour
+component/coloroverlaycomponent.py	ColorOverlayComponent.change_color	28b4e50d23	same	ships.gd:on_ship_added	2026-12-01	a mask in the owner's colour
+component/coloroverlaycomponent.py	ColorOverlayComponent.remove_overlay	ae6105cabb	same	ships.gd:on_ship_added	2026-12-01	a mask in the owner's colour
+component/coloroverlaycomponent.py	ColorOverlayComponent.load	156a00f3a1	same	ships.gd:on_ship_added	2026-12-01	a mask in the owner's colour
+component/coloroverlaycomponent.py	ColorOverlayComponent.remove	ed0ed46198	same	ships.gd:on_ship_added	2026-12-01	a mask in the owner's colour
 component/commandablecomponent.py	CommandableComponent.(constants)	9958096615	unneeded		2026-12-01	class structure
 component/commandablecomponent.py	CommandableComponent.__init__	dcb5ffacae	unneeded		2026-12-01	Python structure
 component/commandablecomponent.py	CommandableComponent.go	707849fbda	same	combat.gd:user_move	2026-12-01	
@@ -116,36 +116,36 @@ component/namedcomponent.py	InhabitantNameComponent._possible_names	8a162442ab	u
 component/restrictedpickup.py	RestrictedPickup.(constants)	32ba345a85	unneeded		2026-12-01	class structure
 component/restrictedpickup.py	RestrictedPickup.__init__	d9822564de	unneeded		2026-12-01	Python structure
 component/restrictedpickup.py	RestrictedPickup.pickup_allowed_at	5a28167871	same	sim.gd:_in_range	2026-12-01	
-component/selectablecomponent.py	SelectableComponent.(constants)	773156c0a6	todo			
-component/selectablecomponent.py	SelectableComponent.get_instance	b205d9229b	todo			
-component/selectablecomponent.py	SelectableComponent.__init__	da7ada3b90	todo			
-component/selectablecomponent.py	SelectableComponent.show_menu	0b9b7e9343	todo			
-component/selectablecomponent.py	SelectableComponent.select	d47be179d5	todo			
-component/selectablecomponent.py	SelectableComponent.deselect	9ebddc9f0c	todo			
-component/selectablecomponent.py	SelectableComponent.selected	6527c11f2b	todo			
-component/selectablecomponent.py	SelectableComponent.remove	12f79cfcc5	todo			
-component/selectablecomponent.py	SelectableBuildingComponent.(constants)	a7ad2f29b7	todo			
-component/selectablecomponent.py	SelectableBuildingComponent.ListHolder.__init__	00952b9f35	todo			
-component/selectablecomponent.py	SelectableBuildingComponent.reset	3619130767	todo			
-component/selectablecomponent.py	SelectableBuildingComponent.__init__	82296bedf6	todo			
-component/selectablecomponent.py	SelectableBuildingComponent.initialize	1fffcfd9b3	todo			
-component/selectablecomponent.py	SelectableBuildingComponent.load	1ff7ea832f	todo			
-component/selectablecomponent.py	SelectableBuildingComponent.select	21452ac6ac	todo			
-component/selectablecomponent.py	SelectableBuildingComponent._draw_health	e219b67fa0	todo			
-component/selectablecomponent.py	SelectableBuildingComponent.set_selection_outline	3de3be56be	todo			
-component/selectablecomponent.py	SelectableBuildingComponent.deselect	6377c1dd7a	todo			
-component/selectablecomponent.py	SelectableBuildingComponent.select_building	e3e50ed486	todo			
-component/selectablecomponent.py	SelectableBuildingComponent.deselect_building	01b82566ce	todo			
-component/selectablecomponent.py	SelectableBuildingComponent.select_many	dca273c122	todo			
-component/selectablecomponent.py	SelectableBuildingComponent._do_select	6700523d32	todo			
-component/selectablecomponent.py	SelectableBuildingComponent._init_fake_tile	366ecd2ccc	todo			
-component/selectablecomponent.py	SelectableBuildingComponent._add_fake_tile	5310c76b8b	todo			
-component/selectablecomponent.py	SelectableBuildingComponent._add_selected_tile	2dfd4e9a4e	todo			
-component/selectablecomponent.py	SelectableUnitComponent.select	634695560f	todo			
-component/selectablecomponent.py	SelectableUnitComponent.deselect	23ffa113e2	todo			
-component/selectablecomponent.py	SelectableShipComponent.select	c93f165a69	todo			
-component/selectablecomponent.py	SelectableShipComponent.deselect	3b37d4bd66	todo			
-component/selectablecomponent.py	SelectableFisherComponent._do_select	e38d117d59	todo			
+component/selectablecomponent.py	SelectableComponent.(constants)	773156c0a6	unneeded		2026-12-01	Python / FIFE structure
+component/selectablecomponent.py	SelectableComponent.get_instance	b205d9229b	unneeded		2026-12-01	Python / FIFE structure
+component/selectablecomponent.py	SelectableComponent.__init__	da7ada3b90	unneeded		2026-12-01	Python / FIFE structure
+component/selectablecomponent.py	SelectableComponent.show_menu	0b9b7e9343	same	tabs.gd	2026-12-01	
+component/selectablecomponent.py	SelectableComponent.select	d47be179d5	same	selection.gd:choose	2026-12-01	
+component/selectablecomponent.py	SelectableComponent.deselect	9ebddc9f0c	same	selection.gd:choose	2026-12-01	
+component/selectablecomponent.py	SelectableComponent.selected	6527c11f2b	same	selection.gd:choose	2026-12-01	
+component/selectablecomponent.py	SelectableComponent.remove	12f79cfcc5	same	selection.gd:removed	2026-12-01	
+component/selectablecomponent.py	SelectableBuildingComponent.(constants)	a7ad2f29b7	same	main.gd:_draw_range	2026-12-01	
+component/selectablecomponent.py	SelectableBuildingComponent.ListHolder.__init__	00952b9f35	unneeded		2026-12-01	Python / FIFE structure
+component/selectablecomponent.py	SelectableBuildingComponent.reset	3619130767	unneeded		2026-12-01	Python / FIFE structure
+component/selectablecomponent.py	SelectableBuildingComponent.__init__	82296bedf6	unneeded		2026-12-01	Python / FIFE structure
+component/selectablecomponent.py	SelectableBuildingComponent.initialize	1fffcfd9b3	same	tabs.gd	2026-12-01	
+component/selectablecomponent.py	SelectableBuildingComponent.load	1ff7ea832f	unneeded		2026-12-01	Python / FIFE structure
+component/selectablecomponent.py	SelectableBuildingComponent.select	21452ac6ac	same	selection.gd:choose	2026-12-01	
+component/selectablecomponent.py	SelectableBuildingComponent._draw_health	e219b67fa0	same	ships.gd:draw_health	2026-12-01	
+component/selectablecomponent.py	SelectableBuildingComponent.set_selection_outline	3de3be56be	same	main.gd:_show_outlines	2026-12-01	added 2026-12-01
+component/selectablecomponent.py	SelectableBuildingComponent.deselect	6377c1dd7a	same	selection.gd:choose	2026-12-01	
+component/selectablecomponent.py	SelectableBuildingComponent.select_building	e3e50ed486	same	buildhints.gd:range_cells	2026-12-01	
+component/selectablecomponent.py	SelectableBuildingComponent.deselect_building	01b82566ce	same	main.gd:show_range	2026-12-01	
+component/selectablecomponent.py	SelectableBuildingComponent.select_many	dca273c122	same	main.gd:_add_range	2026-12-01	
+component/selectablecomponent.py	SelectableBuildingComponent._do_select	6700523d32	same	main.gd:_add_range	2026-12-01	
+component/selectablecomponent.py	SelectableBuildingComponent._init_fake_tile	366ecd2ccc	unneeded		2026-12-01	Python / FIFE structure
+component/selectablecomponent.py	SelectableBuildingComponent._add_fake_tile	5310c76b8b	unneeded		2026-12-01	Python / FIFE structure
+component/selectablecomponent.py	SelectableBuildingComponent._add_selected_tile	2dfd4e9a4e	same	main.gd:_add_range	2026-12-01	
+component/selectablecomponent.py	SelectableUnitComponent.select	634695560f	same	selection.gd:choose	2026-12-01	
+component/selectablecomponent.py	SelectableUnitComponent.deselect	23ffa113e2	same	selection.gd:choose	2026-12-01	
+component/selectablecomponent.py	SelectableShipComponent.select	c93f165a69	same	ships.gd:update_buoy	2026-12-01	
+component/selectablecomponent.py	SelectableShipComponent.deselect	3b37d4bd66	same	ships.gd:update_buoy	2026-12-01	
+component/selectablecomponent.py	SelectableFisherComponent._do_select	e38d117d59	same	main.gd:_add_range	2026-12-01	
 component/stancecomponent.py	(constants)	455a1004eb	same	combat.gd:STANCE_NAMES	2026-12-01	
 component/stancecomponent.py	StanceComponent.(constants)	ba9d6e7750	unneeded		2026-12-01	class structure
 component/stancecomponent.py	StanceComponent.__init__	5cac40bf54	same	combat.gd:init_ship	2026-12-01	

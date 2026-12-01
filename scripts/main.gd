@@ -2741,14 +2741,30 @@ const NO_WAY_TINT := Color(1.0, 0.6, 0.3)
 
 
 func show_range(o) -> void:
+	_show_outlines()
 	for sprite in range_tinted:
 		if is_instance_valid(sprite):
-			sprite.modulate = Color.WHITE
+			sprite.modulate = plain(sprite)
 	range_tinted.clear()
 	range_cells.clear()
 	for one in (multi.items if multi.items.size() > 1 else [o]):
 		_add_range(one)
 	range_layer.queue_redraw()
+
+
+var _outlines: Array = []  # the outlines of the selected buildings
+
+
+func _show_outlines() -> void:
+	for n in _outlines:
+		if is_instance_valid(n):
+			n.queue_free()
+	_outlines.clear()
+	for o in multi.all():
+		if o.has("sprite") and not o.has("ticks") and is_instance_valid(o.sprite):
+			var n := preload("res://scripts/outline.gd").new()
+			o.sprite.add_child(n)
+			_outlines.append(n)
 
 
 func _add_range(o) -> void:
@@ -2766,7 +2782,7 @@ func _add_range(o) -> void:
 			for c in cells:
 				var on = occupied.get(c)
 				if on != null and not is_same(on, o) and not range_tinted.has(on.sprite):
-					on.sprite.modulate = hints.RANGE_TINT
+					on.sprite.modulate = tinted(on.sprite, hints.RANGE_TINT)
 					range_tinted.append(on.sprite)
 		# buildings that use this one and reach it (tents for a pavilion, main square or
 		# school; the lumberjack for a tree): green, as the build preview shows them
@@ -2780,7 +2796,7 @@ func _add_range(o) -> void:
 				var collectors: Dictionary = world.buildings[b.kind].collectors
 				if not collectors.is_empty():
 					reached = not sim.find_path({"type": collectors.keys()[0]}, b, o).is_empty()
-				b.sprite.modulate = hints.RELATED_TINT if reached else NO_WAY_TINT
+				b.sprite.modulate = tinted(b.sprite, hints.RELATED_TINT if reached else NO_WAY_TINT)
 				range_tinted.append(b.sprite)
 
 
@@ -2831,14 +2847,14 @@ func _update_hover() -> void:
 		var o = occupied.get(_tile_under_mouse())
 		if o != null and o.has("sprite"):
 			hover.append(o)
-			o.sprite.modulate = Color8(0, 200, 90) if ui.buildmenu.available(o.kind) else Color8(200, 90, 90)
+			o.sprite.modulate = tinted(o.sprite, Color8(0, 200, 90) if ui.buildmenu.available(o.kind) else Color8(200, 90, 90))
 	if build_type == "demolish":
 		var here := _tile_under_mouse()
 		for p in _rect_cells(drag_start if drag_start != null else here, here):
 			var o = occupied.get(p)
 			if _demolishable(o) and not hover.any(func(x): return is_same(x, o)):
 				hover.append(o)
-				o.sprite.modulate = BAD_TINT
+				o.sprite.modulate = tinted(o.sprite, BAD_TINT)
 		_see_through_around()
 	preview.queue_redraw()
 
@@ -3039,6 +3055,10 @@ const TRANSLUCENT := (255.0 - 180.0) / 255.0
 ## The colour of a sprite without any tint: see-through while T is on (keep_translucency).
 static func plain(sprite: CanvasItem) -> Color:
 	return Color(1, 1, 1, TRANSLUCENT) if sprite.has_meta("see_through") else Color.WHITE
+
+
+static func tinted(sprite: CanvasItem, tint: Color) -> Color:
+	return Color(tint, tint.a * plain(sprite).a)
 
 
 ## worldutils.toggle_translucency: the buildings of the translucent kinds there are now

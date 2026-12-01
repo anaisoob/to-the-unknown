@@ -21,6 +21,8 @@ Found while reading the gui beside the fork (2026-12-01). Decision: ROADMAP.md "
 | chat (Chat) | main.gd `send_chat` |
 | game speed and pause (SpeedUpCommand ...): for all | main.gd `set_speed`, pausemenu.gd, logbook.gd, main.gd `_ask_quit` |
 
+A build or trail tile that fails when the command is carried out (Build._notify_aborted): say why, once a tick.
+
 Drawing lots that change the game but use the global or the view's generator (must be the simulation's): main.gd `start_building`
 (the first rotation), `_add_object` (the look: `view_rng`, saved, but drawn with the local player's actions).
 The local player alone: sim.gd `LOCAL` (messages, `notify`, `owner_of(null)`, `status_of`), main.gd `_own_tile`, `can_build` (owner "player").

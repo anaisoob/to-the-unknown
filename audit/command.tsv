@@ -23,14 +23,14 @@ command/diplomacy.py	GenericDiplomacyCommand.__init__	6e451c1d72	unneeded		2026-
 command/diplomacy.py	AddAllyPair.__call__	90ca24fcb2	same	diplomacy.gd:_show_tab	2026-12-01	
 command/diplomacy.py	AddEnemyPair.__call__	a9ffb54b25	same	diplomacy.gd:_show_tab	2026-12-01	
 command/diplomacy.py	AddNeutralPair.__call__	78d01f0b5d	same	diplomacy.gd:_show_tab	2026-12-01	
-command/game.py	SaveCommand.__init__	ac306c6eda	todo			
-command/game.py	SaveCommand.__call__	430106e77c	todo			
-command/game.py	SpeedUpCommand.__call__	f7d7623e16	todo			
-command/game.py	SpeedDownCommand.__call__	7cba6aad49	todo			
-command/game.py	TogglePauseCommand.__call__	3cf75cece7	todo			
-command/game.py	_SpeedCommand.__init__	84a17d0f72	todo			
-command/game.py	UnPauseCommand.__call__	741402b493	todo			
-command/game.py	PauseCommand.__call__	5096daa3ec	todo			
+command/game.py	SaveCommand.__init__	ac306c6eda	missing		2026-12-01	with multiplayer: the host saves for all
+command/game.py	SaveCommand.__call__	430106e77c	missing		2026-12-01	with multiplayer: the host saves for all
+command/game.py	SpeedUpCommand.__call__	f7d7623e16	same	main.gd:set_speed	2026-12-01	
+command/game.py	SpeedDownCommand.__call__	7cba6aad49	same	main.gd:set_speed	2026-12-01	
+command/game.py	TogglePauseCommand.__call__	3cf75cece7	same	main.gd:toggle_pause	2026-12-01	
+command/game.py	_SpeedCommand.__init__	84a17d0f72	unneeded		2026-12-01	with multiplayer: the fork's suggestion flag
+command/game.py	UnPauseCommand.__call__	741402b493	same	main.gd:set_speed	2026-12-01	
+command/game.py	PauseCommand.__call__	5096daa3ec	same	main.gd:set_speed	2026-12-01	
 command/misc.py	Chat.__init__	bd6a19c91b	unneeded		2026-12-01	a command object
 command/misc.py	Chat.__call__	fd5716b9ed	same	main.gd:send_chat	2026-12-01	
 command/production.py	ToggleActive.__init__	ede49fef87	unneeded		2026-12-01	a command object

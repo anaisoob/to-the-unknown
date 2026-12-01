@@ -183,3 +183,5 @@ Try the Windows one on Windows, or with `wine dist/godot-ttu-export/windows/ToTh
 | `G` (new game), F5 several times, then Esc, Load game | Several quicksaves with date and time; the details show a picture, how often saved and the version. Settings: "Number of quicksaves". F9 loads the newest. Leave with saving: "Continue" loads it. |
 | `G`, Settings, Graphics: "Frame limit" | Shown at once (look with Show FPS); Cancel takes it back. "Screen refresh rate" is the default. |
 | `G`, Settings, Game: "Scroll speed", "Mouse wheel zoom speed" | 100 % is as before; scroll with the keys and (full screen) at the edge, zoom with the wheel. |
+| `G` (a game with buildings), select a building | A yellow outline around it, as in the fork. |
+| `G`, build a trail: press, drag diagonally, then `,` / `.` | The trail bends the other way (the view turns only while no trail is being drawn). |

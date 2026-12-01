@@ -82,6 +82,9 @@ func collapse(b: Dictionary) -> void:
 	if b.has("sprite") and is_instance_valid(b.sprite) and effects.size() < MAX_EFFECTS:
 		# a copy of it fades beneath the dust, the rubble shows through
 		var copy: Sprite2D = b.sprite.duplicate()
+		for n in copy.get_children():
+			if n.get_script() == preload("res://scripts/outline.gd"):
+				n.queue_free()  # it was selected
 		copy.modulate = Color.WHITE
 		b.sprite.get_parent().add_child(copy)
 		var t := copy.create_tween()

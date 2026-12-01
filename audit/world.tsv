@@ -9,19 +9,19 @@ world/__init__.py	World._load_disasters	0d2632cf78	different	disasters.gd:load_s
 world/__init__.py	World.load_raw_map	786d408e6e	different	main.gd:_use_map	2026-12-01	the map by its name or its random parameters, not in the save (with the editor: player-made maps)
 world/__init__.py	World._load_players	f16e957ef2	different	sim.gd:load_state	2026-12-01	saved as JSON, not in the SQLite tables
 world/__init__.py	World._recognize_water_bodies	02bc7fea35	same	main.gd:shallow_water_body	2026-12-01	
-world/__init__.py	World._init_depth_shading	1c6a2b7bc0	todo			
+world/__init__.py	World._init_depth_shading	1c6a2b7bc0	same	depthshade.gd:setup	2026-12-01	
 world/__init__.py	World._init_water_bodies	32eaea2f4c	same	main.gd:_find_sea	2026-12-01	
 world/__init__.py	World._init_shallow_water_bodies	0ce23ee2fa	same	main.gd:shallow_water_body	2026-12-01	
-world/__init__.py	World.init_fish_indexer	8bb25633bb	todo			
+world/__init__.py	World.init_fish_indexer	8bb25633bb	unneeded		2026-12-01	a cache
 world/__init__.py	World.init_new_world	f2d170a252	same	main.gd:_add_ai_players	2026-12-01	
 world/__init__.py	World._add_nature_objects	0bab31badf	same	nature.gd:generate	2026-12-01	
-world/__init__.py	World.set_forced_player	3fe0e2464a	todo			
+world/__init__.py	World.set_forced_player	3fe0e2464a	missing		2026-12-01	with multiplayer
 world/__init__.py	World.get_random_possible_ground_unit_position	a4666b3c2a	unneeded		2026-12-01	no soldiers
 world/__init__.py	World.get_random_possible_ship_position	40b218ca94	same	ships.gd:ship_start	2026-12-01	
 world/__init__.py	World.get_random_possible_coastal_ship_position	d22215f184	same	pirate.gd:_coastal_position	2026-12-01	
 world/__init__.py	World.get_tiles_in_radius	50d9665f2c	unneeded		2026-12-01	loops over tiles
 world/__init__.py	World.get_points_in_radius	cb6df0711f	unneeded		2026-12-01	loops over tiles
-world/__init__.py	World.setup_player	5fc54f6926	todo			
+world/__init__.py	World.setup_player	5fc54f6926	same	sim.gd:add_player	2026-12-01	
 world/__init__.py	World.get_tile	4de0182c06	unneeded		2026-12-01	dictionaries of tiles
 world/__init__.py	World.settlements	32e8ee3e83	same	sim.gd:settlements	2026-12-01	
 world/__init__.py	World.get_island	90d2e414e8	same	sim.gd:island_of	2026-12-01	
@@ -30,60 +30,60 @@ world/__init__.py	World.get_islands_in_radius	3a73144a49	same	sim.gd:islands_nea
 world/__init__.py	World.get_warehouses	fa4072ee6a	same	sim.gd:warehouses	2026-12-01	
 world/__init__.py	World.get_ships	d687928767	same	combat.gd:all_ships	2026-12-01	
 world/__init__.py	World.get_ground_units	dc5597e5af	unneeded		2026-12-01	no soldiers
-world/__init__.py	World.get_buildings	4e66d1f43f	todo			
-world/__init__.py	World.get_all_buildings	a72bc132a9	todo			
+world/__init__.py	World.get_buildings	4e66d1f43f	unneeded		2026-12-01	sim.buildings
+world/__init__.py	World.get_all_buildings	a72bc132a9	unneeded		2026-12-01	sim.buildings
 world/__init__.py	World.get_health_instances	97016391b1	same	combat.gd:health_instances	2026-12-01	
 world/__init__.py	World.save	12e86d3bc1	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
-world/__init__.py	World.get_checkup_hash	b1da620c79	todo			
-world/__init__.py	World.toggle_owner_highlight	ff4f688893	todo			
-world/__init__.py	World.toggle_translucency	4d12499425	todo			
-world/__init__.py	World.toggle_health_for_all_health_instances	8a48ef400c	todo			
+world/__init__.py	World.get_checkup_hash	b1da620c79	missing		2026-12-01	with multiplayer
+world/__init__.py	World.toggle_owner_highlight	ff4f688893	same	main.gd:_draw_area	2026-12-01	
+world/__init__.py	World.toggle_translucency	4d12499425	same	main.gd:toggle_translucency	2026-12-01	
+world/__init__.py	World.toggle_health_for_all_health_instances	8a48ef400c	same	ships.gd:draw_health	2026-12-01	
 world/__init__.py	load_building	d00e52af3b	same	savegame.gd:load_game	2026-12-01	
-world/__init__.py	load_raw_world	855c639ec0	todo			
-world/buildability/binarycache.py	LazyBinaryBuildabilityCacheElement.__init__	32fb19d64c	todo			
-world/buildability/binarycache.py	LazyBinaryBuildabilityCacheElement._init_size_cache	33fe4d9521	todo			
-world/buildability/binarycache.py	LazyBinaryBuildabilityCacheElement.__getattr__	41103bd648	todo			
-world/buildability/binarycache.py	LazyBinaryBuildabilityCacheElement.__contains__	5690396d0b	todo			
-world/buildability/binarycache.py	LazyBinaryBuildabilityCacheElement.__iter__	e3da37b826	todo			
-world/buildability/binarycache.py	BinaryBuildabilityCache.__init__	f30e6dd7a4	todo			
-world/buildability/binarycache.py	BinaryBuildabilityCache._reset_lazy_sets	dbf5f551c0	todo			
-world/buildability/binarycache.py	BinaryBuildabilityCache._extend_set	078e0360d8	todo			
-world/buildability/binarycache.py	BinaryBuildabilityCache.add_area	1810f7dca4	todo			
-world/buildability/binarycache.py	BinaryBuildabilityCache._reduce_set	7798d3f5b1	todo			
-world/buildability/binarycache.py	BinaryBuildabilityCache.remove_area	3bf82f5b4e	todo			
-world/buildability/connectedareacache.py	ConnectedAreaCache.(constants)	c09804286a	todo			
-world/buildability/connectedareacache.py	ConnectedAreaCache.__init__	0ca549b2e5	todo			
-world/buildability/connectedareacache.py	ConnectedAreaCache._label_area	928e0d20ac	todo			
-world/buildability/connectedareacache.py	ConnectedAreaCache._renumber_affected_areas	36fb0a9e5a	todo			
-world/buildability/connectedareacache.py	ConnectedAreaCache.add_area	33da3883e2	todo			
-world/buildability/connectedareacache.py	ConnectedAreaCache.remove_area	dd7df2799b	todo			
-world/buildability/freeislandcache.py	FreeIslandBuildabilityCache.__init__	828c433abf	todo			
-world/buildability/freeislandcache.py	FreeIslandBuildabilityCache._init	b62fe592ad	todo			
-world/buildability/freeislandcache.py	FreeIslandBuildabilityCache.remove_area	9f4771fd46	todo			
-world/buildability/freeislandcache.py	FreeIslandBuildabilityCache.add_area	5c0f051b3f	todo			
-world/buildability/partialbinarycache.py	PartialBinaryBuildabilityCache.__init__	cbe8306f08	todo			
-world/buildability/partialbinarycache.py	PartialBinaryBuildabilityCache._extend_set	1c11a88665	todo			
-world/buildability/partialbinarycache.py	PartialBinaryBuildabilityCache.add_area	758e9d20a5	todo			
-world/buildability/partialbinarycache.py	PartialBinaryBuildabilityCache._reduce_set	2cdc090820	todo			
-world/buildability/partialbinarycache.py	PartialBinaryBuildabilityCache.remove_area	45c77c10cd	todo			
-world/buildability/potentialroadconnectivitycache.py	PotentialRoadConnectivityCache.__init__	2b6c4920f3	todo			
-world/buildability/potentialroadconnectivitycache.py	PotentialRoadConnectivityCache.modify_area	a86dedfdc5	todo			
-world/buildability/potentialroadconnectivitycache.py	PotentialRoadConnectivityCache.is_connection_possible	cfedb99abf	todo			
-world/buildability/settlementcache.py	SettlementBuildabilityCache.__init__	2949ec164a	todo			
-world/buildability/settlementcache.py	SettlementBuildabilityCache.add_area	42250c11d1	todo			
-world/buildability/settlementcache.py	SettlementBuildabilityCache.modify_area	be0f91d5fd	todo			
-world/buildability/simplecollectorareacache.py	SimpleCollectorAreaCache.__init__	bff3cf7632	todo			
-world/buildability/simplecollectorareacache.py	SimpleCollectorAreaCache.add_building	23a5b07000	todo			
-world/buildability/simplecollectorareacache.py	SimpleCollectorAreaCache.remove_building	ad36c98a66	todo			
-world/buildability/terraincache.py	TerrainRequirement.(constants)	303a484ea2	todo			
-world/buildability/terraincache.py	TerrainBuildabilityCache.(constants)	eb9756b0f1	todo			
-world/buildability/terraincache.py	TerrainBuildabilityCache.__init__	928213f025	todo			
-world/buildability/terraincache.py	TerrainBuildabilityCache._init_land_and_coast	b23ab84aff	todo			
-world/buildability/terraincache.py	TerrainBuildabilityCache._init_rows	fba4be4157	todo			
-world/buildability/terraincache.py	TerrainBuildabilityCache._init_squares	31225e3e0a	todo			
-world/buildability/terraincache.py	TerrainBuildabilityCache.create_cache	9345b0fba6	todo			
-world/buildability/terraincache.py	TerrainBuildabilityCache.create_sea_cache	139ba549f3	todo			
-world/buildability/terraincache.py	TerrainBuildabilityCache.get_buildability_intersection	d507175f75	todo			
+world/__init__.py	load_raw_world	855c639ec0	same	newgame.gd:preview_image	2026-12-01	
+world/buildability/binarycache.py	LazyBinaryBuildabilityCacheElement.__init__	32fb19d64c	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/binarycache.py	LazyBinaryBuildabilityCacheElement._init_size_cache	33fe4d9521	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/binarycache.py	LazyBinaryBuildabilityCacheElement.__getattr__	41103bd648	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/binarycache.py	LazyBinaryBuildabilityCacheElement.__contains__	5690396d0b	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/binarycache.py	LazyBinaryBuildabilityCacheElement.__iter__	e3da37b826	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/binarycache.py	BinaryBuildabilityCache.__init__	f30e6dd7a4	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/binarycache.py	BinaryBuildabilityCache._reset_lazy_sets	dbf5f551c0	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/binarycache.py	BinaryBuildabilityCache._extend_set	078e0360d8	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/binarycache.py	BinaryBuildabilityCache.add_area	1810f7dca4	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/binarycache.py	BinaryBuildabilityCache._reduce_set	7798d3f5b1	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/binarycache.py	BinaryBuildabilityCache.remove_area	3bf82f5b4e	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/connectedareacache.py	ConnectedAreaCache.(constants)	c09804286a	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/connectedareacache.py	ConnectedAreaCache.__init__	0ca549b2e5	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/connectedareacache.py	ConnectedAreaCache._label_area	928e0d20ac	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/connectedareacache.py	ConnectedAreaCache._renumber_affected_areas	36fb0a9e5a	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/connectedareacache.py	ConnectedAreaCache.add_area	33da3883e2	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/connectedareacache.py	ConnectedAreaCache.remove_area	dd7df2799b	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/freeislandcache.py	FreeIslandBuildabilityCache.__init__	828c433abf	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/freeislandcache.py	FreeIslandBuildabilityCache._init	b62fe592ad	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/freeislandcache.py	FreeIslandBuildabilityCache.remove_area	9f4771fd46	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/freeislandcache.py	FreeIslandBuildabilityCache.add_area	5c0f051b3f	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/partialbinarycache.py	PartialBinaryBuildabilityCache.__init__	cbe8306f08	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/partialbinarycache.py	PartialBinaryBuildabilityCache._extend_set	1c11a88665	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/partialbinarycache.py	PartialBinaryBuildabilityCache.add_area	758e9d20a5	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/partialbinarycache.py	PartialBinaryBuildabilityCache._reduce_set	2cdc090820	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/partialbinarycache.py	PartialBinaryBuildabilityCache.remove_area	45c77c10cd	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/potentialroadconnectivitycache.py	PotentialRoadConnectivityCache.__init__	2b6c4920f3	unneeded		2026-12-01	a cache of the AI's planning for speed
+world/buildability/potentialroadconnectivitycache.py	PotentialRoadConnectivityCache.modify_area	a86dedfdc5	unneeded		2026-12-01	a cache of the AI's planning for speed
+world/buildability/potentialroadconnectivitycache.py	PotentialRoadConnectivityCache.is_connection_possible	cfedb99abf	unneeded		2026-12-01	a cache of the AI's planning for speed
+world/buildability/settlementcache.py	SettlementBuildabilityCache.__init__	2949ec164a	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/settlementcache.py	SettlementBuildabilityCache.add_area	42250c11d1	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/settlementcache.py	SettlementBuildabilityCache.modify_area	be0f91d5fd	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/simplecollectorareacache.py	SimpleCollectorAreaCache.__init__	bff3cf7632	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/simplecollectorareacache.py	SimpleCollectorAreaCache.add_building	23a5b07000	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/simplecollectorareacache.py	SimpleCollectorAreaCache.remove_building	ad36c98a66	unneeded		2026-12-01	a cache for speed; the rule itself is in main.gd can_build
+world/buildability/terraincache.py	TerrainRequirement.(constants)	303a484ea2	same	main.gd:can_build	2026-12-01	the same rule, not kept
+world/buildability/terraincache.py	TerrainBuildabilityCache.(constants)	eb9756b0f1	same	main.gd:can_build	2026-12-01	the same rule, not kept
+world/buildability/terraincache.py	TerrainBuildabilityCache.__init__	928213f025	same	main.gd:can_build	2026-12-01	the same rule, not kept
+world/buildability/terraincache.py	TerrainBuildabilityCache._init_land_and_coast	b23ab84aff	same	main.gd:can_build	2026-12-01	the same rule, not kept
+world/buildability/terraincache.py	TerrainBuildabilityCache._init_rows	fba4be4157	same	main.gd:can_build	2026-12-01	the same rule, not kept
+world/buildability/terraincache.py	TerrainBuildabilityCache._init_squares	31225e3e0a	same	main.gd:can_build	2026-12-01	the same rule, not kept
+world/buildability/terraincache.py	TerrainBuildabilityCache.create_cache	9345b0fba6	same	main.gd:can_build	2026-12-01	the same rule, not kept
+world/buildability/terraincache.py	TerrainBuildabilityCache.create_sea_cache	139ba549f3	same	main.gd:can_build	2026-12-01	the same rule, not kept
+world/buildability/terraincache.py	TerrainBuildabilityCache.get_buildability_intersection	d507175f75	same	main.gd:can_build	2026-12-01	the same rule, not kept
 world/building/__init__.py	BuildingClass.(constants)	ba1d1ea1a7	unneeded		2026-12-01	FIFE / class loading
 world/building/__init__.py	BuildingClass.__new__	a6b242a041	unneeded		2026-12-01	FIFE / class loading
 world/building/__init__.py	BuildingClass.__init__	2f54ecf511	unneeded		2026-12-01	FIFE / class loading
@@ -102,8 +102,8 @@ world/building/battery.py	Battery._battery_tick	d463179360	same	combat.gd:_batte
 world/building/battery.py	shore_guns	13b3996c87	same	combat.gd:shore_guns	2026-12-01	
 world/building/battery.py	gun_covering	367ce9ef8f	same	combat.gd:gun_covering	2026-12-01	
 world/building/battery.py	out_of_reach	25201da74b	same	combat.gd:out_of_reach	2026-12-01	
-world/building/buildable.py	BuildableErrorTypes.(constants)	4c5f080ba2	todo			
-world/building/buildable.py	BuildableErrorTypes.get_text	374547fe01	todo			
+world/building/buildable.py	BuildableErrorTypes.(constants)	4c5f080ba2	same	main.gd:build_problem	2026-12-01	
+world/building/buildable.py	BuildableErrorTypes.get_text	374547fe01	same	main.gd:build_problem	2026-12-01	
 world/building/buildable.py	_BuildPosition.__init__	919e3073ce	unneeded		2026-12-01	an origin and a rotation
 world/building/buildable.py	_BuildPosition.__bool__	11ad9c047e	unneeded		2026-12-01	Python / FIFE structure
 world/building/buildable.py	_BuildPosition.__eq__	c07831a974	unneeded		2026-12-01	Python / FIFE structure
@@ -331,13 +331,13 @@ world/concreteobject.py	ConcreteObject.weighted_choice	7051330dfc	same	sim.gd:we
 world/concreteobject.py	ConcreteObject.has_action_set	2344e3313e	same	savegame.gd:_saved_set	2026-12-01	
 world/concreteobject.py	ConcreteObject.get_random_action_set	41bd6ec1e9	same	main.gd:_build_set	2026-12-01	
 world/concreteobject.py	ConcreteObject.name	a7f280be3d	same	ui.gd:display_name	2026-12-01	
-world/depthshading.py	(constants)	a68c7a7801	todo			
-world/depthshading.py	enabled	477a7983aa	todo			
-world/depthshading.py	distance_to_land	31a1020641	todo			
-world/depthshading.py	darkness	817cf8b53b	todo			
-world/depthshading.py	corner_alphas	4ca7925856	todo			
-world/depthshading.py	sea_area	2434f44d2a	todo			
-world/depthshading.py	create	2456039bcf	todo			
+world/depthshading.py	(constants)	a68c7a7801	same	depthshade.gd:setup	2026-12-01	
+world/depthshading.py	enabled	477a7983aa	unneeded		2026-12-01	an environment switch for tests
+world/depthshading.py	distance_to_land	31a1020641	same	depthshade.gd:_distance_to_land	2026-12-01	
+world/depthshading.py	darkness	817cf8b53b	same	depthshade.gd:_darkness	2026-12-01	
+world/depthshading.py	corner_alphas	4ca7925856	same	depthshade.gd:setup	2026-12-01	
+world/depthshading.py	sea_area	2434f44d2a	same	depthshade.gd:setup	2026-12-01	
+world/depthshading.py	create	2456039bcf	same	depthshade.gd:setup	2026-12-01	
 world/diplomacy.py	Diplomacy.__init__	34fe9e0250	same	sim.gd:allies	2026-12-01	
 world/diplomacy.py	Diplomacy.add_ally_pair	3251797a97	same	sim.gd:set_diplomacy	2026-12-01	
 world/diplomacy.py	Diplomacy.add_enemy_pair	e9cfa0dcb9	same	sim.gd:set_diplomacy	2026-12-01	
@@ -391,22 +391,22 @@ world/disaster/disastermanager.py	DisasterManager.is_affected	eda069d994	same	di
 world/disaster/disastermanager.py	DisasterManager.get_disaster	b75a1a6290	same	disasters.gd:has_plague	2026-12-01	
 world/disaster/firedisaster.py	FireDisaster.(constants)	55b33cb08a	same	disasters.gd:FIRE	2026-12-01	
 world/disaster/firedisaster.py	FireDisaster.wreak_havoc	2f9766a9ab	same	disasters.gd:wreak_havoc	2026-12-01	
-world/grass.py	(constants)	ab8b47fb9e	todo			
-world/grass.py	habitat_set	fabb759da1	todo			
-world/grass.py	add_tree_litter	029d9013b1	todo			
-world/grass.py	remove_tree_litter	86f32e8dd0	todo			
-world/ground.py	_phase_animation	38b5589406	todo			
-world/ground.py	SurfaceTile.(constants)	b182839273	todo			
-world/ground.py	SurfaceTile.__init__	7813b40bf0	todo			
-world/ground.py	SurfaceTile.__str__	7638abc85a	todo			
-world/ground.py	SurfaceTile.act	c6f9d1627b	todo			
-world/ground.py	SurfaceTile.rotation	7d25ec37cd	todo			
-world/ground.py	Water.(constants)	698f4e5b3d	todo			
-world/ground.py	WaterDummy.__init__	46c893c02b	todo			
-world/ground.py	GroundClass.__init__	1131d430d6	todo			
-world/ground.py	GroundClass.__new__	f8206405c4	todo			
-world/ground.py	GroundClass._loadObject	c3b37fd997	todo			
-world/ground.py	MapPreviewTile.__init__	060c7e0f69	todo			
+world/grass.py	(constants)	ab8b47fb9e	unneeded		2026-12-01	set by the exporter (the tile of every cell)
+world/grass.py	habitat_set	fabb759da1	unneeded		2026-12-01	set by the exporter (the tile of every cell)
+world/grass.py	add_tree_litter	029d9013b1	same	main.gd:_has_litter	2026-12-01	
+world/grass.py	remove_tree_litter	86f32e8dd0	same	main.gd:_draw_litter_band	2026-12-01	
+world/ground.py	_phase_animation	38b5589406	same	ground_chunk.gd:add_tile	2026-12-01	
+world/ground.py	SurfaceTile.(constants)	b182839273	unneeded		2026-12-01	Python / FIFE structure
+world/ground.py	SurfaceTile.__init__	7813b40bf0	same	ground_chunk.gd:add_tile	2026-12-01	
+world/ground.py	SurfaceTile.__str__	7638abc85a	unneeded		2026-12-01	Python / FIFE structure
+world/ground.py	SurfaceTile.act	c6f9d1627b	same	ground_chunk.gd:rebuild	2026-12-01	
+world/ground.py	SurfaceTile.rotation	7d25ec37cd	same	ground_chunk.gd:rebuild	2026-12-01	
+world/ground.py	Water.(constants)	698f4e5b3d	unneeded		2026-12-01	Python / FIFE structure
+world/ground.py	WaterDummy.__init__	46c893c02b	unneeded		2026-12-01	Python / FIFE structure
+world/ground.py	GroundClass.__init__	1131d430d6	unneeded		2026-12-01	Python / FIFE structure
+world/ground.py	GroundClass.__new__	f8206405c4	unneeded		2026-12-01	Python / FIFE structure
+world/ground.py	GroundClass._loadObject	c3b37fd997	unneeded		2026-12-01	Python / FIFE structure
+world/ground.py	MapPreviewTile.__init__	060c7e0f69	unneeded		2026-12-01	Python / FIFE structure
 world/healthbar.py	unit_health_bar_y	2729f58f92	unneeded		2026-12-01	measured by the exporter (bar_y)
 world/healthbar.py	building_health_bar_y	8d97416062	unneeded		2026-12-01	measured by the exporter (bar_y)
 world/healthbar.py	draw_health_bar	5e28e076a1	same	ships.gd:draw_health	2026-12-01	
@@ -544,11 +544,11 @@ world/production/producer.py	ShipProducer.__create_unit	17efab9fb9	same	shipyard
 world/production/producer.py	ShipProducer._place_unit	b82bc1887c	same	shipyard.gd:_finished	2026-12-01	fixed 2026-12-01: without free water near the ship was lost
 world/production/producer.py	GroundUnitProducer.(constants)	033786892c	unneeded		2026-12-01	no soldiers
 world/production/producer.py	GroundUnitProducer._place_unit	57ee7aeb8c	unneeded		2026-12-01	no soldiers
-world/production/producers.py	(constants)	f5ed4d521b	todo			
-world/production/producers.py	get_producer_building_ids	f6dd9da12d	todo			
-world/production/producers.py	_build_map	48c94d09a2	todo			
-world/production/producers.py	find_own_producers	01490002b9	todo			
-world/production/producers.py	get_buildable_producer	93dc160b22	todo			
+world/production/producers.py	(constants)	f5ed4d521b	unneeded		2026-12-01	a cache
+world/production/producers.py	get_producer_building_ids	f6dd9da12d	same	tabs.gd:_producers_of	2026-12-01	
+world/production/producers.py	_build_map	48c94d09a2	same	tabs.gd:_producers_of	2026-12-01	
+world/production/producers.py	find_own_producers	01490002b9	same	tabs.gd:_own_producers	2026-12-01	
+world/production/producers.py	get_buildable_producer	93dc160b22	same	tabs.gd:_go_to_producer	2026-12-01	
 world/production/production.py	Production.(constants)	2b23825b1b	unneeded		2026-12-01	class switches of Python subclasses
 world/production/production.py	Production.__init__	3d1ae88f8d	same	sim.gd:add_building	2026-12-01	
 world/production/production.py	Production.save	8f34f325c0	different	sim.gd:save_building	2026-12-01	saved as JSON, not in the SQLite tables
@@ -638,23 +638,23 @@ world/resourcehandler.py	ResourceHandler.get_available_pickup_amount	5def3daae4	
 world/resourcehandler.py	ResourceHandler._load_provided_resources	ef895561b0	same	sim.gd:_provided	2026-12-01	
 world/resourcehandler.py	StorageResourceHandler.get_consumed_resources	9958cb9908	same	sim.gd:needed	2026-12-01	fixed 2026-12-01: nothing is fetched for a paused line
 world/resourcehandler.py	StorageResourceHandler._load_provided_resources	c28684785c	same	sim.gd:_provided	2026-12-01	
-world/seagulls.py	(constants)	67cf94b7a9	todo			
-world/seagulls.py	loose_group	a08017afaf	todo			
-world/seagulls.py	_fife_object	5691cdef28	todo			
-world/seagulls.py	_Gull.__init__	02a6779085	todo			
-world/seagulls.py	_Gull.place	594ee24302	todo			
-world/seagulls.py	_Flock.__init__	59ad6036aa	todo			
-world/seagulls.py	_Flock.point	9f52b98b38	todo			
-world/seagulls.py	_Flock.move	2ff8c28bae	todo			
-world/seagulls.py	_Flock.finished	8fc9b6b9c2	todo			
-world/seagulls.py	_Flock.remove	7237dc2a72	todo			
-world/seagulls.py	Seagulls.__init__	fe3065902a	todo			
-world/seagulls.py	Seagulls.layer	c983d752a4	todo			
-world/seagulls.py	Seagulls.end	f492fae92b	todo			
-world/seagulls.py	Seagulls._spawn	8019f9dfb1	todo			
-world/seagulls.py	Seagulls.spawn_flock	c3190d8590	todo			
-world/seagulls.py	Seagulls._flight_path	69a1648471	todo			
-world/seagulls.py	Seagulls._update	0dcc2057ce	todo			
+world/seagulls.py	(constants)	67cf94b7a9	same	seagulls.gd:_loose_group	2026-12-01	
+world/seagulls.py	loose_group	a08017afaf	same	seagulls.gd:_loose_group	2026-12-01	
+world/seagulls.py	_fife_object	5691cdef28	unneeded		2026-12-01	Python / FIFE structure
+world/seagulls.py	_Gull.__init__	02a6779085	same	seagulls.gd:_spawn	2026-12-01	
+world/seagulls.py	_Gull.place	594ee24302	same	seagulls.gd:_place	2026-12-01	
+world/seagulls.py	_Flock.__init__	59ad6036aa	same	seagulls.gd:_spawn	2026-12-01	
+world/seagulls.py	_Flock.point	9f52b98b38	same	seagulls.gd:_point	2026-12-01	
+world/seagulls.py	_Flock.move	2ff8c28bae	same	seagulls.gd:update	2026-12-01	
+world/seagulls.py	_Flock.finished	8fc9b6b9c2	same	seagulls.gd:_finished	2026-12-01	
+world/seagulls.py	_Flock.remove	7237dc2a72	unneeded		2026-12-01	Python / FIFE structure
+world/seagulls.py	Seagulls.__init__	fe3065902a	same	seagulls.gd:_init	2026-12-01	
+world/seagulls.py	Seagulls.layer	c983d752a4	same	seagulls.gd:_init	2026-12-01	
+world/seagulls.py	Seagulls.end	f492fae92b	unneeded		2026-12-01	Python / FIFE structure
+world/seagulls.py	Seagulls._spawn	8019f9dfb1	same	seagulls.gd:update	2026-12-01	
+world/seagulls.py	Seagulls.spawn_flock	c3190d8590	same	seagulls.gd:_spawn	2026-12-01	
+world/seagulls.py	Seagulls._flight_path	69a1648471	same	seagulls.gd:_flight_path	2026-12-01	
+world/seagulls.py	Seagulls._update	0dcc2057ce	same	seagulls.gd:update	2026-12-01	
 world/settlement.py	Settlement.(constants)	d8fb903397	unneeded		2026-12-01	component templates
 world/settlement.py	Settlement.__init__	cf7cb85140	unneeded		2026-12-01	Python structure
 world/settlement.py	Settlement.__init	d0ce2af9b9	same	sim.gd:found_settlement	2026-12-01	
@@ -964,8 +964,8 @@ world/units/ship.py	Ship.move	e57c35fd26	different	combat.gd:user_move	2026-12-0
 world/units/ship.py	Ship._update_buoy	9ce6f2a42d	same	ships.gd:update_buoy	2026-12-01	
 world/units/ship.py	Ship.find_nearby_ships	3d5c72f705	same	combat.gd:health_instances	2026-12-01	
 world/units/ship.py	Ship.get_tradeable_warehouses	4b4cca8c28	same	sim.gd:trade_partner_near	2026-12-01	
-world/units/ship.py	Ship.get_location_based_status	07be8c901b	todo			
-world/units/ship.py	Ship.get_status	cd7de999b7	todo			
+world/units/ship.py	Ship.get_location_based_status	07be8c901b	same	logbook.gd:_location	2026-12-01	fixed 2026-12-01: not at an enemy's; the owner's name
+world/units/ship.py	Ship.get_status	cd7de999b7	same	logbook.gd:status	2026-12-01	
 world/units/ship.py	TradeShip.(constants)	0a75b46794	unneeded		2026-12-01	no health, no bar
 world/units/ship.py	TradeShip.__init__	65ce880c3a	same	trader.gd:create_ship	2026-12-01	
 world/units/ship.py	TradeShip._possible_names	e20cc554c5	unneeded		2026-12-01	nobody calls it (the name component does)
@@ -1064,23 +1064,23 @@ world/units/weaponholder.py	StationaryWeaponHolder.__init__	680ba2d081	unneeded	
 world/units/weaponholder.py	StationaryWeaponHolder.__init	9a95c419b3	same	combat.gd:init_tower	2026-12-01	
 world/units/weaponholder.py	StationaryWeaponHolder.load	71f83c11af	same	combat.gd:init_tower	2026-12-01	
 world/units/weaponholder.py	StationaryWeaponHolder.try_attack_target	188516565e	same	combat.gd:_tower_tick	2026-12-01	
-world/wakes.py	(constants)	3c2a984b3f	todo			
-world/wakes.py	_fife_object	78c9432d28	todo			
-world/wakes.py	_Patch.__init__	635b518dca	todo			
-world/wakes.py	_Patch._location	942a4d662d	todo			
-world/wakes.py	_Patch.place	f7f1702b74	todo			
-world/wakes.py	_Track.__init__	17f92d0e33	todo			
-world/wakes.py	Wakes.__init__	40bdabd18b	todo			
-world/wakes.py	Wakes.layer	d9c8b75b91	todo			
-world/wakes.py	Wakes.end	9aefcc1827	todo			
-world/wakes.py	Wakes._update	6c21811043	todo			
-world/wakes.py	Wakes._age	4ce9290e3e	todo			
-world/wakes.py	Wakes._follow_ships	94be558ecb	todo			
-world/wakes.py	Wakes._discard_bows	f12ad8cbc9	todo			
-world/wakes.py	Wakes._place_bow	9d290aa2c0	todo			
-world/wakes.py	Wakes.drop	c68818f5f0	todo			
-world/worldutils.py	toggle_health_for_all_health_instances	b6a71461e7	todo			
-world/worldutils.py	toggle_translucency	7c76adde12	todo			
+world/wakes.py	(constants)	3c2a984b3f	same	wakes.gd:HULLS	2026-12-01	
+world/wakes.py	_fife_object	78c9432d28	unneeded		2026-12-01	Python / FIFE structure
+world/wakes.py	_Patch.__init__	635b518dca	same	wakes.gd:_drop	2026-12-01	
+world/wakes.py	_Patch._location	942a4d662d	unneeded		2026-12-01	Python / FIFE structure
+world/wakes.py	_Patch.place	f7f1702b74	same	wakes.gd:_place_bow	2026-12-01	
+world/wakes.py	_Track.__init__	17f92d0e33	same	wakes.gd:_follow	2026-12-01	
+world/wakes.py	Wakes.__init__	40bdabd18b	same	wakes.gd:_init	2026-12-01	
+world/wakes.py	Wakes.layer	d9c8b75b91	same	wakes.gd:_init	2026-12-01	
+world/wakes.py	Wakes.end	9aefcc1827	unneeded		2026-12-01	Python / FIFE structure
+world/wakes.py	Wakes._update	6c21811043	same	wakes.gd:update	2026-12-01	
+world/wakes.py	Wakes._age	4ce9290e3e	same	wakes.gd:_age	2026-12-01	
+world/wakes.py	Wakes._follow_ships	94be558ecb	same	wakes.gd:_follow	2026-12-01	
+world/wakes.py	Wakes._discard_bows	f12ad8cbc9	same	wakes.gd:_follow	2026-12-01	
+world/wakes.py	Wakes._place_bow	9d290aa2c0	same	wakes.gd:_place_bow	2026-12-01	
+world/wakes.py	Wakes.drop	c68818f5f0	same	wakes.gd:_drop	2026-12-01	
+world/worldutils.py	toggle_health_for_all_health_instances	b6a71461e7	same	ships.gd:draw_health	2026-12-01	
+world/worldutils.py	toggle_translucency	7c76adde12	same	main.gd:toggle_translucency	2026-12-01	
 world/worldutils.py	save_map	dd4a38f4e4	unneeded		2026-12-01	no soldiers; map editor later
 world/worldutils.py	add_resource_deposits	e2b9218946	different	deposits.gd:place_resource_deposits	2026-12-01	kind by kind over all islands, there island by island
 world/worldutils.py	add_nature_objects	c67af2e937	same	nature.gd:generate	2026-12-01	

@@ -98,8 +98,8 @@ func refresh() -> void:
 	for c in related_range:
 		var o = main.occupied.get(c)
 		if o != null and o.has("sprite"):
-			o.sprite.modulate = RANGE_TINT
-			_static_tint[o.sprite] = RANGE_TINT
+			o.sprite.modulate = main.tinted(o.sprite, RANGE_TINT)
+			_static_tint[o.sprite] = o.sprite.modulate
 	main.area_layer.queue_redraw()
 
 
