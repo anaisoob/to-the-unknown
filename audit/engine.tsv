@@ -70,43 +70,43 @@ engine/pychan_util.py	init_pychan	38b1cf0baa	todo
 engine/pychan_util.py	setup_cursor_change_on_hover	633cac08bb	todo			
 engine/pychan_util.py	setup_trigger_signals_on_action	8833d098b9	todo			
 engine/pychan_util.py	setup_trigger_signals_on_hover	b6b762c6d2	todo			
-engine/settings.py	Settings.(constants)	e2c7ade622	todo			
-engine/settings.py	Settings.__init__	f3ce886573	todo			
-engine/settings.py	Settings.get	78a4f9aa12	todo			
-engine/settings.py	Settings.set	be87f3e8d6	todo			
-engine/settings.py	Settings.get_module_settings	f13c0695b3	todo			
-engine/settings.py	Settings.get_module_template_settings	6c85550468	todo			
-engine/settings.py	Settings.save	5253c5fa49	todo			
-engine/settings.py	Settings.apply	36f433865e	todo			
-engine/settings.py	Settings.set_defaults	f07f34817e	todo			
-engine/settings.py	Settings.upgrade_settings	643adb1bc7	todo			
-engine/settings.py	Settings.get_unknownhorizons_Language	958895fcec	todo			
-engine/settings.py	Settings.set_unknownhorizons_Language	142511b1ca	todo			
-engine/sound.py	(constants)	1dcf859b57	todo			
-engine/sound.py	load_music_tracks	e2c92be28c	todo			
-engine/sound.py	track_name	23b21833f2	todo			
-engine/sound.py	music_track_paths	e96f9cda63	todo			
-engine/sound.py	parse_disabled_music	e7e0954a16	todo			
-engine/sound.py	format_disabled_music	7f9b23f70b	todo			
-engine/sound.py	music_gain	5acfaf511d	todo			
-engine/sound.py	Sound.__init__	1496dc22d4	todo			
-engine/sound.py	Sound.end	83a5588ea6	todo			
-engine/sound.py	Sound.setup_sound	aa84c06303	todo			
-engine/sound.py	Sound.enable_sound	a88350ca1a	todo			
-engine/sound.py	Sound.set_listener	d2a209379e	todo			
-engine/sound.py	Sound.disable_sound	68ec6d2051	todo			
-engine/sound.py	Sound.check_music	e42920d524	todo			
-engine/sound.py	Sound._next_track	7125c5787c	todo			
-engine/sound.py	Sound.play_next_track	ff8a73a637	todo			
-engine/sound.py	Sound.track_title	8299926aa1	todo			
-engine/sound.py	Sound.all_tracks	111a530549	todo			
-engine/sound.py	Sound.set_disabled_music	71cb115da0	todo			
-engine/sound.py	Sound.disable_current_track	94c87e4372	todo			
-engine/sound.py	Sound.play_sound	6ee651c7cd	todo			
-engine/sound.py	Sound._set_track_loudness	5b9ac8396c	todo			
-engine/sound.py	Sound.set_volume_emitter	c95ea33716	todo			
-engine/sound.py	Sound.set_volume_bgmusic	f8eb38b327	todo			
-engine/sound.py	Sound.set_volume_effects	c30b1198a9	todo			
-engine/sound.py	Sound.ambient_gain	afc3dad7ba	todo			
-engine/sound.py	Sound.register_ambient	c267178f96	todo			
-engine/sound.py	Sound.unregister_ambient	0f1590ecd2	todo			
+engine/settings.py	Settings.(constants)	e2c7ade622	same	settings.gd:option	2026-12-01	
+engine/settings.py	Settings.__init__	f3ce886573	unneeded		2026-12-01	Python / FIFE structure
+engine/settings.py	Settings.get	78a4f9aa12	same	settings.gd:option	2026-12-01	
+engine/settings.py	Settings.set	be87f3e8d6	same	settings.gd:set_option	2026-12-01	
+engine/settings.py	Settings.get_module_settings	f13c0695b3	unneeded		2026-12-01	Python / FIFE structure
+engine/settings.py	Settings.get_module_template_settings	6c85550468	unneeded		2026-12-01	Python / FIFE structure
+engine/settings.py	Settings.save	5253c5fa49	same	settings.gd:set_option	2026-12-01	
+engine/settings.py	Settings.apply	36f433865e	missing		2026-12-01	translations later
+engine/settings.py	Settings.set_defaults	f07f34817e	same	settings.gd:open	2026-12-01	
+engine/settings.py	Settings.upgrade_settings	643adb1bc7	unneeded		2026-12-01	Python / FIFE structure
+engine/settings.py	Settings.get_unknownhorizons_Language	958895fcec	missing		2026-12-01	translations later
+engine/settings.py	Settings.set_unknownhorizons_Language	142511b1ca	missing		2026-12-01	translations later
+engine/sound.py	(constants)	1dcf859b57	same	audio.gd:_ready	2026-12-01	
+engine/sound.py	load_music_tracks	e2c92be28c	same	audio.gd:_ready	2026-12-01	
+engine/sound.py	track_name	23b21833f2	same	audio.gd:_ready	2026-12-01	
+engine/sound.py	music_track_paths	e96f9cda63	same	audio.gd:_ready	2026-12-01	
+engine/sound.py	parse_disabled_music	e7e0954a16	same	audio.gd:load_settings	2026-12-01	
+engine/sound.py	format_disabled_music	7f9b23f70b	same	audio.gd:save_settings	2026-12-01	
+engine/sound.py	music_gain	5acfaf511d	same	audio.gd:_set_music_gain	2026-12-01	
+engine/sound.py	Sound.__init__	1496dc22d4	same	audio.gd:_ready	2026-12-01	
+engine/sound.py	Sound.end	83a5588ea6	same	audio.gd:stop_all	2026-12-01	
+engine/sound.py	Sound.setup_sound	aa84c06303	same	audio.gd:_ready	2026-12-01	
+engine/sound.py	Sound.enable_sound	a88350ca1a	same	audio.gd:_ready	2026-12-01	
+engine/sound.py	Sound.set_listener	d2a209379e	same	audio.gd	2026-12-01	
+engine/sound.py	Sound.disable_sound	68ec6d2051	same	audio.gd:_switch_sound	2026-12-01	
+engine/sound.py	Sound.check_music	e42920d524	same	audio.gd:start_game_music	2026-12-01	
+engine/sound.py	Sound._next_track	7125c5787c	same	audio.gd:play_next_track	2026-12-01	
+engine/sound.py	Sound.play_next_track	ff8a73a637	same	audio.gd:play_next_track	2026-12-01	
+engine/sound.py	Sound.track_title	8299926aa1	same	audio.gd:track_title	2026-12-01	
+engine/sound.py	Sound.all_tracks	111a530549	same	audio.gd:all_tracks	2026-12-01	
+engine/sound.py	Sound.set_disabled_music	71cb115da0	same	audio.gd:apply	2026-12-01	
+engine/sound.py	Sound.disable_current_track	94c87e4372	same	audio.gd:disable_current_track	2026-12-01	
+engine/sound.py	Sound.play_sound	6ee651c7cd	same	audio.gd:play_ui	2026-12-01	
+engine/sound.py	Sound._set_track_loudness	5b9ac8396c	same	audio.gd:_set_music_gain	2026-12-01	
+engine/sound.py	Sound.set_volume_emitter	c95ea33716	same	audio.gd:play_ui	2026-12-01	
+engine/sound.py	Sound.set_volume_bgmusic	f8eb38b327	same	audio.gd:_set_music_gain	2026-12-01	
+engine/sound.py	Sound.set_volume_effects	c30b1198a9	same	audio.gd:apply	2026-12-01	
+engine/sound.py	Sound.ambient_gain	afc3dad7ba	same	audio.gd:play_ui	2026-12-01	
+engine/sound.py	Sound.register_ambient	c267178f96	same	audio.gd:play_ui	2026-12-01	
+engine/sound.py	Sound.unregister_ambient	0f1590ecd2	same	audio.gd:play_ui	2026-12-01	

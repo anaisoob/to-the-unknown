@@ -188,6 +188,8 @@ func _load() -> void:
 
 ## The game scene; with a path, it loads that game (main.gd pending_load).
 func _start(path: String) -> void:
+	if path != "" and not SaveGame.can_load(self, path):
+		return
 	Main.pending_load = path
 	get_tree().change_scene_to_file(GAME_SCENE)
 

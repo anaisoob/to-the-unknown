@@ -1,47 +1,47 @@
 file	name	hash	state	place	date	note
-constants.py	(constants)	db4a8f08fc	todo			
-constants.py	is_release_version	6be51d2184	todo			
-constants.py	get_git_version	53331e3670	todo			
-constants.py	VERSION.(constants)	c296e10397	todo			
-constants.py	VERSION.string	32dca03bd6	todo			
-constants.py	UNITS.(constants)	38298a33df	todo			
-constants.py	BUILDINGS.(constants)	af8e083cb7	todo			
-constants.py	BUILDINGS.ACTION.(constants)	5bdfa981b5	todo			
-constants.py	BUILDINGS.BUILD.(constants)	449fe705d9	todo			
-constants.py	RES.(constants)	5b4ee3b568	todo			
-constants.py	WEAPONS.(constants)	659e85372e	todo			
-constants.py	GROUND.(constants)	48684cfd80	todo			
-constants.py	ACTION_SETS.(constants)	1e1b54c091	todo			
-constants.py	GAME_SPEED.(constants)	53d8957cde	todo			
-constants.py	COLORS.(constants)	5c6ea3ddcc	todo			
-constants.py	VIEW.(constants)	9dc20c6510	todo			
-constants.py	PRODUCTION.(constants)	07a773a16b	todo			
-constants.py	PRODUCTIONLINES.(constants)	08b09039c4	todo			
-constants.py	GAME.(constants)	94f4e0f48b	todo			
-constants.py	MAP.(constants)	072c2b03f1	todo			
-constants.py	GUI.(constants)	c3336d9fd2	todo			
-constants.py	EDITOR.(constants)	5b9e96c5c7	todo			
-constants.py	MESSAGES.(constants)	2c5e0c9fa3	todo			
-constants.py	AI.(constants)	a3ea22e35a	todo			
-constants.py	TRADER.(constants)	4fced8be99	todo			
-constants.py	TIER.(constants)	ed2c5b846f	todo			
-constants.py	SETTLER.(constants)	8f27ed1021	todo			
-constants.py	WILD_ANIMAL.(constants)	92066c98de	todo			
-constants.py	COLLECTORS.(constants)	68bf7516f6	todo			
-constants.py	STORAGE.(constants)	3b86aee157	todo			
-constants.py	LAYERS.(constants)	332313b1f7	todo			
-constants.py	GFX.(constants)	7b940331a8	todo			
-constants.py	PATHS.(constants)	66140ef823	todo			
-constants.py	OLDPATHS.(constants)	92dd002d8b	todo			
-constants.py	SETTINGS.(constants)	4f8a02c1c9	todo			
-constants.py	PLAYER.(constants)	7a8d3bd3ee	todo			
-constants.py	SINGLEPLAYER.(constants)	8dbca5fb7c	todo			
-constants.py	MULTIPLAYER.(constants)	fcf791de88	todo			
-constants.py	NETWORK.(constants)	8d1d1fc09b	todo			
-constants.py	_LanguageNameDict.__getitem__	f6d657ad98	todo			
-constants.py	_LanguageNameDict.get_english	cadf7c05ca	todo			
-constants.py	_LanguageNameDict.get_by_value	f180663c94	todo			
-constants.py	HOTKEYS.(constants)	fc2fe1294f	todo			
+constants.py	(constants)	db4a8f08fc	unneeded		2026-12-01	versions, paths and ids of the fork; numbers come with gen/world.json
+constants.py	is_release_version	6be51d2184	unneeded		2026-12-01	versions, paths and ids of the fork; numbers come with gen/world.json
+constants.py	get_git_version	53331e3670	unneeded		2026-12-01	versions, paths and ids of the fork; numbers come with gen/world.json
+constants.py	VERSION.(constants)	c296e10397	unneeded		2026-12-01	versions, paths and ids of the fork; numbers come with gen/world.json
+constants.py	VERSION.string	32dca03bd6	unneeded		2026-12-01	versions, paths and ids of the fork; numbers come with gen/world.json
+constants.py	UNITS.(constants)	38298a33df	unneeded		2026-12-01	versions, paths and ids of the fork; numbers come with gen/world.json
+constants.py	BUILDINGS.(constants)	af8e083cb7	same	main.gd:TRANSLUCENT	2026-12-01	
+constants.py	BUILDINGS.ACTION.(constants)	5bdfa981b5	same	main.gd:ROAD_OFFSETS	2026-12-01	
+constants.py	BUILDINGS.BUILD.(constants)	449fe705d9	unneeded		2026-12-01	versions, paths and ids of the fork; numbers come with gen/world.json
+constants.py	RES.(constants)	5b4ee3b568	same	sim.gd:GOLD	2026-12-01	
+constants.py	WEAPONS.(constants)	659e85372e	same	combat.gd:DEFAULT_WEAPONS	2026-12-01	
+constants.py	GROUND.(constants)	48684cfd80	same	randommap.gd:_edge	2026-12-01	
+constants.py	ACTION_SETS.(constants)	1e1b54c091	unneeded		2026-12-01	versions, paths and ids of the fork; numbers come with gen/world.json
+constants.py	GAME_SPEED.(constants)	53d8957cde	same	sim.gd:TICK_RATES	2026-12-01	
+constants.py	COLORS.(constants)	5c6ea3ddcc	unneeded		2026-12-01	versions, paths and ids of the fork; numbers come with gen/world.json
+constants.py	VIEW.(constants)	9dc20c6510	same	main.gd:ZOOM_MIN	2026-12-01	the smallest zoom 0.25 since 2026-12-01
+constants.py	PRODUCTION.(constants)	07a773a16b	same	sim.gd:STATISTICAL_WINDOW	2026-12-01	
+constants.py	PRODUCTIONLINES.(constants)	08b09039c4	unneeded		2026-12-01	versions, paths and ids of the fork; numbers come with gen/world.json
+constants.py	GAME.(constants)	94f4e0f48b	same	sim.gd:MONTH	2026-12-01	
+constants.py	MAP.(constants)	072c2b03f1	unneeded		2026-12-01	versions, paths and ids of the fork; numbers come with gen/world.json
+constants.py	GUI.(constants)	c3336d9fd2	same	hud.gd:CITYINFO_UPDATE_DELAY	2026-12-01	
+constants.py	EDITOR.(constants)	5b9e96c5c7	missing		2026-12-01	the map editor
+constants.py	MESSAGES.(constants)	2c5e0c9fa3	missing		2026-12-01	scenarios
+constants.py	AI.(constants)	a3ea22e35a	unneeded		2026-12-01	versions, paths and ids of the fork; numbers come with gen/world.json
+constants.py	TRADER.(constants)	4fced8be99	same	trader.gd:TILES_PER_TRADER	2026-12-01	
+constants.py	TIER.(constants)	ed2c5b846f	unneeded		2026-12-01	versions, paths and ids of the fork; numbers come with gen/world.json
+constants.py	SETTLER.(constants)	8f27ed1021	same	sim.gd:TAX_MIN	2026-12-01	
+constants.py	WILD_ANIMAL.(constants)	92066c98de	same	animals.gd:HEALTH_INIT	2026-12-01	
+constants.py	COLLECTORS.(constants)	68bf7516f6	same	sim.gd:WORK_DURATION	2026-12-01	
+constants.py	STORAGE.(constants)	3b86aee157	same	trader.gd:ITEMS_PER_TRADE_SLOT	2026-12-01	
+constants.py	LAYERS.(constants)	332313b1f7	same	main.gd:_ready	2026-12-01	
+constants.py	GFX.(constants)	7b940331a8	same	outline.gd:WIDTH	2026-12-01	
+constants.py	PATHS.(constants)	66140ef823	unneeded		2026-12-01	versions, paths and ids of the fork; numbers come with gen/world.json
+constants.py	OLDPATHS.(constants)	92dd002d8b	unneeded		2026-12-01	versions, paths and ids of the fork; numbers come with gen/world.json
+constants.py	SETTINGS.(constants)	4f8a02c1c9	unneeded		2026-12-01	versions, paths and ids of the fork; numbers come with gen/world.json
+constants.py	PLAYER.(constants)	7a8d3bd3ee	unneeded		2026-12-01	versions, paths and ids of the fork; numbers come with gen/world.json
+constants.py	SINGLEPLAYER.(constants)	8dbca5fb7c	unneeded		2026-12-01	versions, paths and ids of the fork; numbers come with gen/world.json
+constants.py	MULTIPLAYER.(constants)	fcf791de88	same	newgame.gd:MAX_PLAYER_COUNT	2026-12-01	
+constants.py	NETWORK.(constants)	8d1d1fc09b	missing		2026-12-01	with multiplayer
+constants.py	_LanguageNameDict.__getitem__	f6d657ad98	missing		2026-12-01	translations later
+constants.py	_LanguageNameDict.get_english	cadf7c05ca	missing		2026-12-01	translations later
+constants.py	_LanguageNameDict.get_by_value	f180663c94	missing		2026-12-01	translations later
+constants.py	HOTKEYS.(constants)	fc2fe1294f	same	hotkeys.gd:key_name	2026-12-01	
 entities.py	_EntitiesLazyDict.__init__	c9d8d5b6ca	todo			
 entities.py	_EntitiesLazyDict.create_on_access	cf753e14a6	todo			
 entities.py	_EntitiesLazyDict.__getitem__	5dda6f823e	todo			
@@ -63,27 +63,27 @@ extscheduler.py	ExtScheduler.rem_all_classinst_calls	e3c16258d4	todo
 extscheduler.py	ExtScheduler.rem_call	728b3e15dc	todo			
 extscheduler.py	ExtScheduler.__del__	6e238159f0	todo			
 globals.py	(constants)	4a0e872646	todo			
-main.py	(constants)	e51d0791d7	todo			
-main.py	start	a0273a25fc	todo			
-main.py	setup_AI_settings	36eee56233	todo			
-main.py	setup_debug_mode	b2963c4eca	todo			
-main.py	setup_gui_logger	d80e65f7e5	todo			
-main.py	quit	ff7c6b279f	todo			
-main.py	quit_session	0cc2915b3b	todo			
-main.py	start_singleplayer	eeac152c71	todo			
-main.py	prepare_multiplayer	99e90a5c04	todo			
-main.py	start_multiplayer	b94c3c278d	todo			
-main.py	_start_map	42b58be9c9	todo			
-main.py	_start_random_map	d926646b69	todo			
-main.py	_load_cmd_map	294ced71bc	todo			
-main.py	_find_scenario	a8acd0b3a2	todo			
-main.py	_find_map	9f5150c8bc	todo			
-main.py	_load_last_quicksave	2030d27dfa	todo			
-main.py	_edit_map	732c49a3e7	todo			
-main.py	edit_map	ddd9dfb035	todo			
-main.py	edit_game_map	0da9bbb2e9	todo			
-main.py	_create_main_db	ac2710262d	todo			
-main.py	set_debug_log	45be873296	todo			
+main.py	(constants)	e51d0791d7	unneeded		2026-12-01	the command line and logs of the fork
+main.py	start	a0273a25fc	same	menu.gd:_ready	2026-12-01	
+main.py	setup_AI_settings	36eee56233	unneeded		2026-12-01	the command line and logs of the fork
+main.py	setup_debug_mode	b2963c4eca	unneeded		2026-12-01	the command line and logs of the fork
+main.py	setup_gui_logger	d80e65f7e5	unneeded		2026-12-01	the command line and logs of the fork
+main.py	quit	ff7c6b279f	same	menu.gd:_quit	2026-12-01	
+main.py	quit_session	0cc2915b3b	same	menu.gd:_ready	2026-12-01	
+main.py	start_singleplayer	eeac152c71	same	savegame.gd:can_load	2026-12-01	the error added 2026-12-01
+main.py	prepare_multiplayer	99e90a5c04	missing		2026-12-01	with multiplayer
+main.py	start_multiplayer	b94c3c278d	missing		2026-12-01	with multiplayer
+main.py	_start_map	42b58be9c9	unneeded		2026-12-01	the command line and logs of the fork
+main.py	_start_random_map	d926646b69	unneeded		2026-12-01	the command line and logs of the fork
+main.py	_load_cmd_map	294ced71bc	unneeded		2026-12-01	the command line and logs of the fork
+main.py	_find_scenario	a8acd0b3a2	missing		2026-12-01	scenarios
+main.py	_find_map	9f5150c8bc	unneeded		2026-12-01	the command line and logs of the fork
+main.py	_load_last_quicksave	2030d27dfa	same	savegame.gd:newest_quicksave	2026-12-01	
+main.py	_edit_map	732c49a3e7	missing		2026-12-01	the map editor
+main.py	edit_map	ddd9dfb035	missing		2026-12-01	the map editor
+main.py	edit_game_map	0da9bbb2e9	missing		2026-12-01	the map editor
+main.py	_create_main_db	ac2710262d	unneeded		2026-12-01	the command line and logs of the fork
+main.py	set_debug_log	45be873296	unneeded		2026-12-01	the command line and logs of the fork
 manager.py	SPManager.__init__	b5e9b6a8a5	todo			
 manager.py	SPManager.execute	cb0bd79326	todo			
 manager.py	SPManager.load	19e93eb242	todo			
@@ -157,89 +157,89 @@ savegamemanager.py	SavegameManager.get_available_scenarios	4b62f17974	todo
 savegamemanager.py	SavegameManager.get_scenario_metadata	ed95086686	todo			
 savegamemanager.py	SavegameManager.get_savegamename_from_filename	357a02d3f6	todo			
 savegamemanager.py	SavegameManager.get_filename_from_map_name	511ffdbdc6	todo			
-scheduler.py	_get_horizons_main	26d18d1309	todo			
-scheduler.py	Scheduler.(constants)	f63987d3ae	todo			
-scheduler.py	Scheduler.__init__	f7ca9e0023	todo			
-scheduler.py	Scheduler.end	68d42d9c8e	todo			
-scheduler.py	Scheduler.tick	961ce0b708	todo			
-scheduler.py	Scheduler.before_ticking	0f12c04c7d	todo			
-scheduler.py	Scheduler._run_additional_jobs	1d6cb8c3cb	todo			
-scheduler.py	Scheduler.add_object	3b90dffa64	todo			
-scheduler.py	Scheduler.add_new_object	462fbbd4a1	todo			
-scheduler.py	Scheduler.rem_object	e0c3260fcb	todo			
-scheduler.py	Scheduler.rem_all_classinst_calls	f39e9368d4	todo			
-scheduler.py	Scheduler.rem_call	b359378ef0	todo			
-scheduler.py	Scheduler.get_classinst_calls	11abca159b	todo			
-scheduler.py	Scheduler.get_remaining_ticks	83c45a64e1	todo			
-scheduler.py	Scheduler.get_ticks	5b3183dfe1	todo			
-scheduler.py	Scheduler.get_ticks_of_month	40779b13f7	todo			
-scheduler.py	_CallbackObject.__init__	2e54d8fcff	todo			
-scheduler.py	_CallbackObject.__str__	f738383e17	todo			
-session.py	Session.(constants)	09fcec0b21	todo			
-session.py	Session.__init__	f07728944a	todo			
-session.py	Session.start	1b68afe6c8	todo			
-session.py	Session.reset_autosave	ae56148081	todo			
-session.py	Session._on_setting_changed	7b540dd98d	todo			
-session.py	Session.create_manager	dba82853be	todo			
-session.py	Session.create_rng	fa743b2266	todo			
-session.py	Session.create_timer	a0dfd195e6	todo			
-session.py	Session._clear_caches	d259333fd8	todo			
-session.py	Session.end	8515fccf27	todo			
-session.py	Session.quit	60a6ab77a8	todo			
-session.py	Session.autosave	c6d2466999	todo			
-session.py	Session.quicksave	45168f311e	todo			
-session.py	Session.quickload	049782df84	todo			
-session.py	Session.save	433463b35a	todo			
-session.py	Session.load	98ef0054b6	todo			
-session.py	Session.speed_set	c4b54f7041	todo			
-session.py	Session.speed_up	2b4df7f7a9	todo			
-session.py	Session.speed_down	1a2cbe3fd0	todo			
-session.py	Session.speed_pause	81372944fc	todo			
-session.py	Session.speed_unpause	4ffcc8ed6a	todo			
-session.py	Session.speed_toggle_pause	d77a47de46	todo			
-session.py	Session.speed_is_paused	81d93cdca9	todo			
-session.py	Session.is_game_loaded	9afbf9b7ba	todo			
-session.py	Session.remove_selected	ae4be96a10	todo			
-session.py	Session._do_save	2b26fd73b9	todo			
-session.py	Session.SetLogBook	6a26e6ee39	todo			
-spsession.py	SPSession.(constants)	e7385e310f	todo			
-spsession.py	SPSession.create_manager	9e276a2762	todo			
-spsession.py	SPSession.create_rng	c6c02280c6	todo			
-spsession.py	SPSession.create_timer	a9eca2d7d3	todo			
-spsession.py	SPSession.load	db64ba6b24	todo			
-spsession.py	SPSession.autosave	3de4fbb111	todo			
-spsession.py	SPSession.save_on_quit	2ffdc315fe	todo			
-spsession.py	SPSession.quicksave	0ab8aa475a	todo			
-spsession.py	SPSession.save	0bca4fa85f	todo			
-timer.py	Timer.(constants)	6d6f4421bf	todo			
-timer.py	Timer.__init__	a541de80d3	todo			
-timer.py	Timer.activate	93cc483f99	todo			
-timer.py	Timer.end	4174a84a2e	todo			
-timer.py	Timer.add_test	4d425724e9	todo			
-timer.py	Timer.add_call	0ceedebbe5	todo			
-timer.py	Timer.remove_test	eefb82aa97	todo			
-timer.py	Timer.remove_call	edb9270724	todo			
-timer.py	Timer.get_ticks	2dc277ce73	todo			
-timer.py	Timer.check_tick	4ad3d7a80a	todo			
-view.py	View.__init__	026e1cb7d9	todo			
-view.py	View.end	75469614bd	todo			
-view.py	View.center	8d13459f1f	todo			
-view.py	View.autoscroll	ef4ba3c53d	todo			
-view.py	View.autoscroll_keys	69a989c10b	todo			
-view.py	View.do_autoscroll	dce3c72ef6	todo			
-view.py	View.scroll	8288fb27f9	todo			
-view.py	View._update_listener	557500e0a7	todo			
-view.py	View._prepare_zoom_to_cursor	27e41afa57	todo			
-view.py	View.SetLogBook	03930f4e79	todo			
-view.py	View.zoom_out	3c8b79e286	todo			
-view.py	View.zoom_in	730a1d4418	todo			
-view.py	View.zoom	d4f75836b6	todo			
-view.py	View.zoom#2	8cbd113569	todo			
-view.py	View.rotate_right	98f9b7835b	todo			
-view.py	View.rotate_left	6d18388c30	todo			
-view.py	View.set_rotation	2d0e14aaf2	todo			
-view.py	View.get_displayed_area	1b52b0b669	todo			
-view.py	View.save	5d08f881fd	todo			
-view.py	View.load	5b60d32e69	todo			
-view.py	View.visible_test	5d270d6885	todo			
-view.py	View.resize_layers	31b9c43eec	todo			
+scheduler.py	_get_horizons_main	26d18d1309	unneeded		2026-12-01	Python / FIFE structure; calls that are no longer wanted see it themselves
+scheduler.py	Scheduler.(constants)	f63987d3ae	unneeded		2026-12-01	Python / FIFE structure; calls that are no longer wanted see it themselves
+scheduler.py	Scheduler.__init__	f7ca9e0023	unneeded		2026-12-01	Python / FIFE structure; calls that are no longer wanted see it themselves
+scheduler.py	Scheduler.end	68d42d9c8e	unneeded		2026-12-01	Python / FIFE structure; calls that are no longer wanted see it themselves
+scheduler.py	Scheduler.tick	961ce0b708	same	sim.gd:step	2026-12-01	
+scheduler.py	Scheduler.before_ticking	0f12c04c7d	unneeded		2026-12-01	Python / FIFE structure; calls that are no longer wanted see it themselves
+scheduler.py	Scheduler._run_additional_jobs	1d6cb8c3cb	same	sim.gd:step	2026-12-01	
+scheduler.py	Scheduler.add_object	3b90dffa64	same	sim.gd:add_call	2026-12-01	
+scheduler.py	Scheduler.add_new_object	462fbbd4a1	same	sim.gd:add_call	2026-12-01	
+scheduler.py	Scheduler.rem_object	e0c3260fcb	unneeded		2026-12-01	Python / FIFE structure; calls that are no longer wanted see it themselves
+scheduler.py	Scheduler.rem_all_classinst_calls	f39e9368d4	unneeded		2026-12-01	Python / FIFE structure; calls that are no longer wanted see it themselves
+scheduler.py	Scheduler.rem_call	b359378ef0	unneeded		2026-12-01	Python / FIFE structure; calls that are no longer wanted see it themselves
+scheduler.py	Scheduler.get_classinst_calls	11abca159b	unneeded		2026-12-01	Python / FIFE structure; calls that are no longer wanted see it themselves
+scheduler.py	Scheduler.get_remaining_ticks	83c45a64e1	unneeded		2026-12-01	Python / FIFE structure; calls that are no longer wanted see it themselves
+scheduler.py	Scheduler.get_ticks	5b3183dfe1	unneeded		2026-12-01	Python / FIFE structure; calls that are no longer wanted see it themselves
+scheduler.py	Scheduler.get_ticks_of_month	40779b13f7	same	sim.gd:MONTH	2026-12-01	
+scheduler.py	_CallbackObject.__init__	2e54d8fcff	same	sim.gd:add_call	2026-12-01	
+scheduler.py	_CallbackObject.__str__	f738383e17	unneeded		2026-12-01	Python / FIFE structure; calls that are no longer wanted see it themselves
+session.py	Session.(constants)	09fcec0b21	unneeded		2026-12-01	Python / FIFE structure
+session.py	Session.__init__	f07728944a	same	main.gd:_ready	2026-12-01	
+session.py	Session.start	1b68afe6c8	same	main.gd:_ready	2026-12-01	
+session.py	Session.reset_autosave	ae56148081	same	savegame.gd:autosave	2026-12-01	
+session.py	Session._on_setting_changed	7b540dd98d	same	savegame.gd:autosave	2026-12-01	
+session.py	Session.create_manager	dba82853be	unneeded		2026-12-01	Python / FIFE structure
+session.py	Session.create_rng	fa743b2266	unneeded		2026-12-01	Python / FIFE structure
+session.py	Session.create_timer	a0dfd195e6	unneeded		2026-12-01	Python / FIFE structure
+session.py	Session._clear_caches	d259333fd8	unneeded		2026-12-01	Python / FIFE structure
+session.py	Session.end	8515fccf27	unneeded		2026-12-01	Python / FIFE structure
+session.py	Session.quit	60a6ab77a8	unneeded		2026-12-01	Python / FIFE structure
+session.py	Session.autosave	c6d2466999	unneeded		2026-12-01	Python / FIFE structure
+session.py	Session.quicksave	45168f311e	unneeded		2026-12-01	Python / FIFE structure
+session.py	Session.quickload	049782df84	unneeded		2026-12-01	Python / FIFE structure
+session.py	Session.save	433463b35a	unneeded		2026-12-01	Python / FIFE structure
+session.py	Session.load	98ef0054b6	same	main.gd:_ready	2026-12-01	
+session.py	Session.speed_set	c4b54f7041	same	main.gd:set_speed	2026-12-01	
+session.py	Session.speed_up	2b4df7f7a9	same	main.gd:set_speed	2026-12-01	
+session.py	Session.speed_down	1a2cbe3fd0	same	main.gd:set_speed	2026-12-01	
+session.py	Session.speed_pause	81372944fc	same	main.gd:toggle_pause	2026-12-01	
+session.py	Session.speed_unpause	4ffcc8ed6a	same	main.gd:toggle_pause	2026-12-01	
+session.py	Session.speed_toggle_pause	d77a47de46	same	main.gd:toggle_pause	2026-12-01	
+session.py	Session.speed_is_paused	81d93cdca9	same	main.gd:toggle_pause	2026-12-01	
+session.py	Session.is_game_loaded	9afbf9b7ba	unneeded		2026-12-01	Python / FIFE structure
+session.py	Session.remove_selected	ae4be96a10	same	selection.gd:remove_selected	2026-12-01	
+session.py	Session._do_save	2b26fd73b9	same	savegame.gd:save_game	2026-12-01	
+session.py	Session.SetLogBook	6a26e6ee39	unneeded		2026-12-01	Python / FIFE structure
+spsession.py	SPSession.(constants)	e7385e310f	unneeded		2026-12-01	Python / FIFE structure
+spsession.py	SPSession.create_manager	9e276a2762	unneeded		2026-12-01	Python / FIFE structure
+spsession.py	SPSession.create_rng	c6c02280c6	unneeded		2026-12-01	Python / FIFE structure
+spsession.py	SPSession.create_timer	a9eca2d7d3	unneeded		2026-12-01	Python / FIFE structure
+spsession.py	SPSession.load	db64ba6b24	unneeded		2026-12-01	Python / FIFE structure
+spsession.py	SPSession.autosave	3de4fbb111	same	savegame.gd:autosave	2026-12-01	
+spsession.py	SPSession.save_on_quit	2ffdc315fe	same	savegame.gd:quicksave	2026-12-01	
+spsession.py	SPSession.quicksave	0ab8aa475a	same	savegame.gd:quicksave	2026-12-01	
+spsession.py	SPSession.save	0bca4fa85f	same	pausemenu.gd:_save	2026-12-01	
+timer.py	Timer.(constants)	6d6f4421bf	same	main.gd:_run_ticks	2026-12-01	a frame runs ticks for 10 ms at most, the rest is dropped
+timer.py	Timer.__init__	a541de80d3	unneeded		2026-12-01	Python / FIFE structure
+timer.py	Timer.activate	93cc483f99	unneeded		2026-12-01	Python / FIFE structure
+timer.py	Timer.end	4174a84a2e	unneeded		2026-12-01	Python / FIFE structure
+timer.py	Timer.add_test	4d425724e9	unneeded		2026-12-01	Python / FIFE structure
+timer.py	Timer.add_call	0ceedebbe5	unneeded		2026-12-01	Python / FIFE structure
+timer.py	Timer.remove_test	eefb82aa97	unneeded		2026-12-01	Python / FIFE structure
+timer.py	Timer.remove_call	edb9270724	unneeded		2026-12-01	Python / FIFE structure
+timer.py	Timer.get_ticks	2dc277ce73	same	main.gd:_run_ticks	2026-12-01	a frame runs ticks for 10 ms at most, the rest is dropped
+timer.py	Timer.check_tick	4ad3d7a80a	same	main.gd:_run_ticks	2026-12-01	a frame runs ticks for 10 ms at most, the rest is dropped
+view.py	View.__init__	026e1cb7d9	same	main.gd:_ready	2026-12-01	
+view.py	View.end	75469614bd	unneeded		2026-12-01	Python / FIFE structure
+view.py	View.center	8d13459f1f	same	selection.gd:center	2026-12-01	
+view.py	View.autoscroll	ef4ba3c53d	same	main.gd:_edge_scroll	2026-12-01	only in full screen (user)
+view.py	View.autoscroll_keys	69a989c10b	same	main.gd:_process	2026-12-01	
+view.py	View.do_autoscroll	dce3c72ef6	same	main.gd:_process	2026-12-01	
+view.py	View.scroll	8288fb27f9	same	main.gd:_keep_on_map	2026-12-01	the edge added 2026-12-01
+view.py	View._update_listener	557500e0a7	same	audio.gd	2026-12-01	the listener is the middle of the view
+view.py	View._prepare_zoom_to_cursor	27e41afa57	same	main.gd:_set_zoom	2026-12-01	the smallest zoom 0.25 since 2026-12-01; a step of 1.25 (a setting), there 1.14
+view.py	View.SetLogBook	03930f4e79	unneeded		2026-12-01	Python / FIFE structure
+view.py	View.zoom_out	3c8b79e286	same	main.gd:_set_zoom	2026-12-01	the smallest zoom 0.25 since 2026-12-01; a step of 1.25 (a setting), there 1.14
+view.py	View.zoom_in	730a1d4418	same	main.gd:_set_zoom	2026-12-01	the smallest zoom 0.25 since 2026-12-01; a step of 1.25 (a setting), there 1.14
+view.py	View.zoom	d4f75836b6	same	main.gd:_set_zoom	2026-12-01	the smallest zoom 0.25 since 2026-12-01; a step of 1.25 (a setting), there 1.14
+view.py	View.zoom#2	8cbd113569	same	main.gd:_set_zoom	2026-12-01	the smallest zoom 0.25 since 2026-12-01; a step of 1.25 (a setting), there 1.14
+view.py	View.rotate_right	98f9b7835b	same	main.gd:rotate_view	2026-12-01	
+view.py	View.rotate_left	6d18388c30	same	main.gd:rotate_view	2026-12-01	
+view.py	View.set_rotation	2d0e14aaf2	same	main.gd:rotate_view	2026-12-01	
+view.py	View.get_displayed_area	1b52b0b669	same	seagulls.gd:_corners	2026-12-01	
+view.py	View.save	5d08f881fd	same	savegame.gd:save_game	2026-12-01	
+view.py	View.load	5b60d32e69	same	main.gd:_ready	2026-12-01	
+view.py	View.visible_test	5d270d6885	same	wakes.gd:visible	2026-12-01	
+view.py	View.resize_layers	31b9c43eec	unneeded		2026-12-01	Python / FIFE structure

@@ -20,7 +20,7 @@ static var pending_load := ""  # set before reloading the scene to load a game
 const TILE_W := 64.0
 const TILE_H := 32.0
 const CHUNK := 16
-const ZOOM_MIN := 0.5
+const ZOOM_MIN := 0.25
 const ZOOM_MAX := 2.0
 const SCROLL_SPEED := 900.0
 const ROTATIONS := [45, 135, 225, 315]
@@ -1757,10 +1757,8 @@ func _use_map(args: Dictionary) -> void:
 	if args.has("map"):
 		name = str(args.map)
 	var save_path: String = args.get("loadfrom", pending_load)
-	if save_path != "" and FileAccess.file_exists(save_path):
-		var d = JSON.parse_string(FileAccess.get_file_as_string(save_path))
-		if d is Dictionary and d.has("map"):
-			name = str(d.map)
+	if save_path != "" and SaveGame.read(save_path).has("map"):
+		name = str(SaveGame.read(save_path).map)
 	if name == str(world.map):
 		return
 	var m: Dictionary
@@ -2090,6 +2088,7 @@ func _input(event: InputEvent) -> void:
 			dragging = false  # the release happened outside the window
 		else:
 			camera.position -= event.relative / camera.zoom
+			_keep_on_map()
 			_update_ghost()
 
 
@@ -2269,6 +2268,8 @@ func _unhandled_input(event: InputEvent) -> void:
 					Dialogs.popup(self, "Failed to quicksave.", "An error happened during quicksave.\nYour game has not been saved.")
 			"QUICKLOAD":
 				if saves.newest_quicksave() != "":
+					if not SaveGame.can_load(self, saves.newest_quicksave()):
+						return
 					pending_load = saves.newest_quicksave()
 					get_tree().reload_current_scene()
 				else:
@@ -2380,8 +2381,18 @@ func _process(delta: float) -> void:
 	if dir != Vector2.ZERO:
 		var speed: float = SCROLL_SPEED * float(Settings.option("MapScrollSpeed")) / 100.0
 		camera.position += dir.limit_length(1.0) * speed * delta / camera.zoom.x
+		_keep_on_map()
 		_update_ghost()
 	perflog.process_done()
+
+
+## View.scroll: the middle of the view stays on the map.
+func _keep_on_map() -> void:
+	var b: Array = world.bounds
+	var at := to_tile(camera.position)
+	var on := at.clamp(Vector2(b[0], b[1]), Vector2(b[2], b[3]))
+	if on != at:
+		camera.position = to_screen(on)
 
 
 ## LastActivePlayerSettlementManager.update: what the mouse is over on the map (not over
@@ -2425,11 +2436,10 @@ var player_color_id := 1         # colors table id (1 = red, ColorID)
 ## The player of this game: a new game's choice (--name, --color), else a saved game's.
 func _use_player(args: Dictionary) -> void:
 	var save_path: String = args.get("loadfrom", pending_load)
-	if save_path != "" and FileAccess.file_exists(save_path):
-		var d = JSON.parse_string(FileAccess.get_file_as_string(save_path))
-		if d is Dictionary and d.has("player"):
-			player_name = str(d.player.name)
-			player_color_id = int(d.player.color)
+	if save_path != "" and SaveGame.read(save_path).has("player"):
+		var d := SaveGame.read(save_path)
+		player_name = str(d.player.name)
+		player_color_id = int(d.player.color)
 	else:
 		if args.has("name") and str(args.name) != "":
 			player_name = str(args.name)

@@ -152,6 +152,8 @@ func _save() -> void:
 
 func _load() -> void:
 	Dialogs.load_game(main, func(path):
+		if not main.saves.can_load(main, path):
+			return
 		Main.pending_load = path
 		main.get_tree().reload_current_scene())
 

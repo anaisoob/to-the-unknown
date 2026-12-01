@@ -224,8 +224,37 @@ func _saved_set(e: Dictionary) -> String:
 	return weights.keys()[0]
 
 
+static var _read := ["", {}]  # the game that is being loaded: it is asked for several times
+
+
+## The contents of a saved game, {} when it cannot be read (broken, not a saved game).
+static func read(path: String) -> Dictionary:
+	if _read[0] != path:
+		_read = [path, {}]
+		var json := JSON.new()
+		if FileAccess.file_exists(path) and json.parse(FileAccess.get_file_as_string(path)) == OK \
+				and json.data is Dictionary and ["map", "sim", "objects", "view"].all(func(k): return json.data.has(k)):
+			_read[1] = json.data
+	return _read[1]
+
+
+static func forget() -> void:
+	_read = ["", {}]
+
+
+## start_singleplayer's error: whether a game can be loaded, else the player is told.
+static func can_load(parent: Node, path: String) -> bool:
+	forget()
+	if not read(path).is_empty():
+		return true
+	preload("res://scripts/dialogs.gd").popup(parent, "Failed to start/load the game",
+			"The game you selected could not be started. The savegame might be broken or has been saved with an earlier version.")
+	return false
+
+
 func load_game(path: String) -> void:
-	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var d := read(path)
+	forget()
 	main.quick = false
 	counter = int(d.get("savecounter", 0))
 	main.view_rot = int(d.view.rot)
