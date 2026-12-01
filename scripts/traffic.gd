@@ -118,7 +118,10 @@ func _around(u: Dictionary, a: Vector2i, b: Vector2i, gap: bool) -> Array:
 		if g.is_in_boundsv(p) and not g.is_point_solid(p):
 			g.set_point_solid(p, true)
 			closed.append(p)
+	if not gap:  # in a tight place past the corner of a ship (or of land)
+		g.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_AT_LEAST_ONE_WALKABLE
 	var path := Array(g.get_id_path(a, b))
+	g.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	for p in closed:
 		g.set_point_solid(p, false)
 	return path
@@ -160,6 +163,12 @@ func way_on(u: Dictionary, path: Array, i: int) -> Array:
 	if around.size() > 1:
 		u.erase("blocked_since")
 		return around
+	if u.get("goal") != null:  # another place that is as good
+		around = sim.sea_path_to(a, u.goal)
+		if around.size() == 1 or (around.size() > 1 and on(around[-1], u) == null and on(around[1], u) == null):
+			u.target = around[-1]
+			u.erase("blocked_since")
+			return around
 	if on(path[i + 1], u) == null:
 		return path  # only too near: better than waiting
 	return []

@@ -575,7 +575,9 @@ func find_warehouse_location(ship: Dictionary, lm):
 
 ## A sea path for the ship to within the building distance of the warehouse's middle.
 func _approach(ship: Dictionary, coords: Vector2i, middle := Vector2i.ONE) -> Array:
-	return sim.sea_path_near(sim.ship_cell(ship), Vector2(coords + middle), BUILD_DISTANCE)
+	var centre := Vector2(coords + middle)
+	ship.next_goal = func(p: Vector2i) -> bool: return Vector2(p).distance_to(centre) <= BUILD_DISTANCE
+	return sim.sea_path_near(sim.ship_cell(ship), centre, BUILD_DISTANCE)
 
 
 # --- other players' settlements taking land it planned with (AIPlayer) -------------------

@@ -1878,6 +1878,13 @@ func _walk_step(u: Dictionary, path: Array, i: int, done: Callable, walk_id: int
 		if not is_same(way, path):
 			path = way
 			i = 0
+			if path.size() == 1:  # it may stay here (another place of its goal)
+				u.cell = path[0]
+				u.seg = null
+				u.walk_path = null
+				traffic.claim(u)
+				done.call()
+				return
 	var a: Vector2i = path[i]
 	var b: Vector2i = path[i + 1]
 	var speed: Array = u.get("ticks", [STRAIGHT_TICKS, DIAGONAL_TICKS])
@@ -2226,6 +2233,7 @@ func move_ship(ship: Dictionary, target: Vector2i, arrived := Callable(), force 
 	var path := sea_path(ship_cell(ship), target)
 	if path.is_empty():
 		return false
+	ship.erase("goal")
 	path = traffic.clear_course(ship, path)
 	ship.erase("step_check")
 	ship.action = "move"
@@ -2324,11 +2332,15 @@ func move_ship_to(ship: Dictionary, goal: Callable, arrived := Callable(), withi
 	var path := sea_path_to(ship_cell(ship), goal, 40000, within)
 	if path.is_empty():
 		return false
+	ship.next_goal = goal
 	return move_ship_path(ship, path, arrived)
 
 
-## move_ship with a path already found.
+## move_ship with a path already found. ship.next_goal (a tile is good or not): where else it
+## may end when another ship lies at its end by then (the fork's blocked callbacks).
 func move_ship_path(ship: Dictionary, path: Array, arrived := Callable()) -> bool:
+	ship.goal = ship.get("next_goal")
+	ship.erase("next_goal")
 	path = traffic.clear_course(ship, path)
 	ship.action = "move"
 	ship.target = path[-1]
@@ -2428,7 +2440,8 @@ func sea_path_near(a: Vector2i, centre: Vector2, radius: float, limit := 40000) 
 		else:
 			path = _sea_path_to_packed(a, goal, limit, centre, radius)
 		if _end_taken(a, path):
-			path = _sea_path_to(a, _free_goal(a, goal), limit)
+			path = _sea_path_to(a, _free_goal(a, goal), limit) if _sea_mask.is_empty() or not _sea_rect.has_point(a) \
+					else _sea_path_to_packed(a, _free_goal(a, goal), limit, centre, radius)
 	measure_path("sea_path_near", started)
 	return path
 
