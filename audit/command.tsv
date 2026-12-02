@@ -23,8 +23,8 @@ command/diplomacy.py	GenericDiplomacyCommand.__init__	6e451c1d72	unneeded		2026-
 command/diplomacy.py	AddAllyPair.__call__	90ca24fcb2	same	diplomacy.gd:_show_tab	2026-12-01	
 command/diplomacy.py	AddEnemyPair.__call__	a9ffb54b25	same	diplomacy.gd:_show_tab	2026-12-01	
 command/diplomacy.py	AddNeutralPair.__call__	78d01f0b5d	same	diplomacy.gd:_show_tab	2026-12-01	
-command/game.py	SaveCommand.__init__	ac306c6eda	missing		2026-12-01	with multiplayer: the host saves for all
-command/game.py	SaveCommand.__call__	430106e77c	missing		2026-12-01	with multiplayer: the host saves for all
+command/game.py	SaveCommand.__init__	ac306c6eda	different	savegame.gd:save_game	2026-12-02	every computer saves its own copy (the games are the same); the host offers a saved game with \"Host a saved game\"
+command/game.py	SaveCommand.__call__	430106e77c	different	savegame.gd:save_game	2026-12-02	every computer saves its own copy (the games are the same)
 command/game.py	SpeedUpCommand.__call__	f7d7623e16	same	main.gd:set_speed	2026-12-01	
 command/game.py	SpeedDownCommand.__call__	7cba6aad49	same	main.gd:set_speed	2026-12-01	
 command/game.py	TogglePauseCommand.__call__	3cf75cece7	same	main.gd:toggle_pause	2026-12-01	

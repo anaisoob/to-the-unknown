@@ -191,7 +191,9 @@ func _ready() -> void:
 	if pending_load != "":  # a game loaded in the game (pause menu, the network): not the command line's
 		args.loadfrom = pending_load
 	_new_game_options(args)
-	if args.has("scenario") and not args.has("loadfrom") and not args.has("map"):  # --scenario=tutorial_en
+	if args.has("scenario"):  # --scenario=tutorial_en, or a name (_find_scenario): its English file
+		args.scenario = scenario.find(str(args.scenario))
+	if args.has("scenario") and not args.has("loadfrom") and not args.has("map"):
 		args.map = scenario.map_of(str(args.scenario))  # Session.load: the scenario's map
 	await _stage("load_objects")
 	_use_map(args)
@@ -889,12 +891,24 @@ func data_of(o: Dictionary) -> Dictionary:
 ## built from (null: that player's ship near enough).
 ## need_ship false: a warehouse's spot only (FoundSettlement.find_warehouse_location: no
 ## ship near yet, its goods not counted).
+## The costs and those of this computer's builds still waiting (multiplayer).
+func _plus_waiting(costs: Dictionary) -> Dictionary:
+	var out := costs.duplicate()
+	var w: Dictionary = commands.waiting_costs()
+	for r in w:
+		out[r] = int(out.get(r, 0)) + int(w[r])
+	return out
+
+
 func can_build(kind: String, origin: Vector2i, rot := 45, check_costs := true, owner: String = sim.me, ship = null,
 		need_ship := true) -> bool:
 	var d: Dictionary = world.buildings[kind]
 	if d.from_ship and quick and owner == sim.me and sim.warehouse() == null:
 		return _quick_warehouse_ok(origin)
 	var st = sim.settlement_at(origin)  # where it is built: the goods come from there
+	var mine: bool = owner == sim.me and commands != null  # this computer's builds still waiting count
+	if mine and commands.waiting_overlaps(_footprint(kind, origin, rot)):
+		return false
 	if d.from_ship:
 		# UH BuildableSingleFromShip: near the ship, ocean within 3 tiles, no settlement on
 		# its tiles and none of the player's on the island yet (ISLAND_ALREADY_SETTLED)
@@ -912,7 +926,8 @@ func can_build(kind: String, origin: Vector2i, rot := 45, check_costs := true, o
 				return false
 		if not ships.ocean_near(origin, _size(kind, rot)):
 			return false
-	elif st == null or st.owner != owner or (check_costs and not sim.can_afford(d.costs, 1, st)):
+	elif st == null or st.owner != owner or (check_costs and not sim.can_afford(
+			_plus_waiting(d.costs) if mine else d.costs, 1, st)):
 		return false
 	if d.get("ocean", false) and not ships.ocean_near(origin, _size(kind, rot)):
 		return false  # BuildableSingleOnOcean: the open sea within 3 tiles
@@ -2443,6 +2458,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## MainListener: the newest quicksaved game (also from the editor).
 func quickload() -> void:
+	if mp_load_refused():
+		return
 	if saves.newest_quicksave() != "":
 		if not SaveGame.can_load(self, saves.newest_quicksave()):
 			return
@@ -2797,6 +2814,14 @@ func suggest_speed(rate: int) -> void:
 
 
 var mp_game := false  # a game of several players (MPSession)
+
+
+## MPSession.quickload / save: loading would leave a game of several players; saving works
+## (the host can offer the saved game later).
+func mp_load_refused() -> bool:
+	if mp_game:
+		Dialogs.popup(self, "Not possible", "A game of several players cannot be loaded here. Leave it, then host the saved game.")
+	return mp_game
 
 
 func set_speed(rate: int) -> void:

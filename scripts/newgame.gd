@@ -270,7 +270,8 @@ static func preview_of(d: Dictionary) -> Image:
 
 ## PlayerDataSelection: "Player name:" and "Color:" (the chosen one large, the 14 colours
 ## in rows of five). Returns {"name_field", "color": [id]}.
-static func _player_data(box: VBoxContainer, colors: Array) -> Dictionary:
+## name / color: shown instead of the saved settings (the lobby's change of name and colour).
+static func _player_data(box: VBoxContainer, colors: Array, name := "", color := -1) -> Dictionary:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
 	box.add_child(row)
@@ -278,7 +279,7 @@ static func _player_data(box: VBoxContainer, colors: Array) -> Dictionary:
 	row.add_child(left)
 	left.add_child(Dialogs.label("Player name:", 18))
 	var field := LineEdit.new()
-	field.text = str(setting("Nickname"))
+	field.text = name if name != "" else str(setting("Nickname"))
 	field.custom_minimum_size = Vector2(240, 0)
 	field.max_length = 40
 	field.gui_input.connect(func(ev: InputEvent):  # a click clears the default name
@@ -300,7 +301,7 @@ static func _player_data(box: VBoxContainer, colors: Array) -> Dictionary:
 	grid.add_theme_constant_override("h_separation", 4)
 	grid.add_theme_constant_override("v_separation", 4)
 	colours.add_child(grid)
-	var picked := [int(setting("ColorID"))]
+	var picked := [color if color >= 0 else int(setting("ColorID"))]
 	var show := func(id: int):  # set_color (an unknown id becomes 1)
 		var c = null
 		for e in colors:

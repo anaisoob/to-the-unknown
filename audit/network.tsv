@@ -1,193 +1,193 @@
 file	name	hash	state	place	date	note
-network/__init__.py	(constants)	b3dce771b1	todo			
-network/__init__.py	find_enet_module	54fe4658ad	todo			
-network/__init__.py	NotConnected.__str__	1172759fd8	todo			
-network/__init__.py	CommandError.__init__	bc3fdd282c	todo			
-network/common.py	(constants)	a0c6ec6193	todo			
-network/common.py	Address.__init__	730026c163	todo			
-network/common.py	Address.__str__	59005a7eec	todo			
-network/common.py	Address.__hash__	123e5b0728	todo			
-network/common.py	Address.__eq__	724803f53a	todo			
-network/common.py	Address.__ne__	dce1f50601	todo			
-network/common.py	Player.__init__	4a461e56c3	todo			
-network/common.py	Player.__getstate__	aa8a58edad	todo			
-network/common.py	Player.__hash__	c273ac4936	todo			
-network/common.py	Player.__eq__	fb201005ab	todo			
-network/common.py	Player.__ne__	4e946047e3	todo			
-network/common.py	Player.__str__	7d5f2a6711	todo			
-network/common.py	Player.join	b428fd8399	todo			
-network/common.py	Player.toggle_ready	af79bc3213	todo			
-network/common.py	Game.State.(constants)	a643d529c6	todo			
-network/common.py	Game.State.__init__	e2d63cd7de	todo			
-network/common.py	Game.State.__str__	ae544541bf	todo			
-network/common.py	Game.__init__	1dfe642380	todo			
-network/common.py	Game.__getstate__	7a25b69ce5	todo			
-network/common.py	Game.make_public_copy	2a0369fb5c	todo			
-network/common.py	Game.add_player	fdacbb53b8	todo			
-network/common.py	Game.remove_player	547bd6998d	todo			
-network/common.py	Game.find_player_by_sid	90a3fe344e	todo			
-network/common.py	Game.is_full	41f45effb0	todo			
-network/common.py	Game.is_empty	c55910ea28	todo			
-network/common.py	Game.is_ready	f18be1cd48	todo			
-network/common.py	Game.is_open	0172eb38da	todo			
-network/common.py	Game.has_password	99ca819cef	todo			
-network/common.py	Game.clear	1497ea4591	todo			
-network/common.py	Game.__str__	3e447b48dc	todo			
-network/common.py	ErrorType.(constants)	68f666a641	todo			
-network/common.py	ErrorType.__init__	31d86fd078	todo			
-network/common.py	ErrorType.__str__	29282ca119	todo			
-network/connection.py	(constants)	843ade6a17	todo			
-network/connection.py	Connection.__init__	5cba10e698	todo			
-network/connection.py	Connection.is_connected	05a69257a2	todo			
-network/connection.py	Connection.connect	a3cea392e1	todo			
-network/connection.py	Connection.disconnect	8533a87530	todo			
-network/connection.py	Connection.ping	b149ecc2d9	todo			
-network/connection.py	Connection.send_packet	6adf1bdf52	todo			
-network/connection.py	Connection.receive_packet	f9f0daec83	todo			
-network/connection.py	Connection._receive_event	8b63b83f4f	todo			
-network/connection.py	Connection._receive	4e48774d7d	todo			
-network/connection.py	Connection._reset	5072142930	todo			
-network/localserver.py	(constants)	3a784401bc	todo			
-network/localserver.py	is_running	2e5bcb52f0	todo			
-network/localserver.py	port	75e37da6fb	todo			
-network/localserver.py	start	fe240f4996	todo			
-network/localserver.py	stop	3013d140ca	todo			
-network/localserver.py	_stop_with_parent	3b23996570	todo			
-network/localserver.py	lan_address	2d31c8ab58	todo			
-network/networkinterface.py	ClientMode.(constants)	0d1d3e04e2	todo			
-network/networkinterface.py	ClientData.__init__	88cbfaefed	todo			
-network/networkinterface.py	NetworkInterface.(constants)	464d71ae17	todo			
-network/networkinterface.py	NetworkInterface.__init__	b83ee57f30	todo			
-network/networkinterface.py	NetworkInterface._setup_client	df62b2b687	todo			
-network/networkinterface.py	NetworkInterface.is_connected	6adce09777	todo			
-network/networkinterface.py	NetworkInterface.set_server_address	9a5883cf61	todo			
-network/networkinterface.py	NetworkInterface.connect	c63586c5b0	todo			
-network/networkinterface.py	NetworkInterface.disconnect	fafb1e1b64	todo			
-network/networkinterface.py	NetworkInterface.ping	849c608ded	todo			
-network/networkinterface.py	NetworkInterface.network_data_changed	b51da8d80d	todo			
-network/networkinterface.py	NetworkInterface._set_client_language	854bc1b7b2	todo			
-network/networkinterface.py	NetworkInterface.send_packet	f4a3ffa8d0	todo			
-network/networkinterface.py	NetworkInterface.is_joined	8dc1d7591e	todo			
-network/networkinterface.py	NetworkInterface.game2mpgame	b6950b0a97	todo			
-network/networkinterface.py	NetworkInterface.get_game	508bd8c9b4	todo			
-network/networkinterface.py	NetworkInterface.set_props	40e5dbaeca	todo			
-network/networkinterface.py	NetworkInterface.creategame	7c6b4008d4	todo			
-network/networkinterface.py	NetworkInterface.joingame	98bc8a97d1	todo			
-network/networkinterface.py	NetworkInterface._joingame	cc291a6de6	todo			
-network/networkinterface.py	NetworkInterface.leavegame	645509fe0e	todo			
-network/networkinterface.py	NetworkInterface.chat	ba0eee224f	todo			
-network/networkinterface.py	NetworkInterface.get_active_games	a2ed1640a1	todo			
-network/networkinterface.py	NetworkInterface.toggle_ready	01fe0e2b9c	todo			
-network/networkinterface.py	NetworkInterface.kick	36c99018fa	todo			
-network/networkinterface.py	NetworkInterface.get_client_name	7c1a9f3dc1	todo			
-network/networkinterface.py	NetworkInterface.get_client_color	06a4d9e608	todo			
-network/networkinterface.py	NetworkInterface.get_clientversion	a43f35c228	todo			
-network/networkinterface.py	NetworkInterface.change_name	1a75213927	todo			
-network/networkinterface.py	NetworkInterface._on_change_name	4c49abdd56	todo			
-network/networkinterface.py	NetworkInterface.change_color	31fda681db	todo			
-network/networkinterface.py	NetworkInterface._on_change_color	f806751fac	todo			
-network/networkinterface.py	NetworkInterface.receive_all	6c7af9b57d	todo			
-network/networkinterface.py	NetworkInterface._handle_exception	5f3cd9206a	todo			
-network/networkinterface.py	NetworkInterface.process_async_packet	652683e2dd	todo			
-network/networkinterface.py	NetworkInterface._on_game_prepare	ba5b0a6a14	todo			
-network/networkinterface.py	NetworkInterface._on_game_start	79f9cf5887	todo			
-network/networkinterface.py	NetworkInterface._on_lobbygame_starts	d101a20bb1	todo			
-network/networkinterface.py	NetworkInterface._on_game_data	2e8b789328	todo			
-network/networkinterface.py	NetworkInterface._assert_connection	088d07d637	todo			
-network/networkinterface.py	NetworkInterface._assert_lobby	55e6eb9cd3	todo			
-network/networkinterface.py	MPGame.__init__	3e3071abd3	todo			
-network/networkinterface.py	MPGame.is_savegame	f8efa828cc	todo			
-network/networkinterface.py	MPGame.has_password	ebba03aab4	todo			
-network/networkinterface.py	MPGame.get_player_list	b27af84012	todo			
-network/networkinterface.py	MPGame.__str__	214361a025	todo			
-network/packets/__init__.py	(constants)	c2546876be	todo			
-network/packets/__init__.py	SafeUnpickler.add	d66958c22b	todo			
-network/packets/__init__.py	SafeUnpickler.set_mode	472b0cccf9	todo			
-network/packets/__init__.py	SafeUnpickler.find_class	7f417c2055	todo			
-network/packets/__init__.py	SafeUnpickler.loads	61846d5245	todo			
-network/packets/__init__.py	packet.(constants)	920f9189ae	todo			
-network/packets/__init__.py	packet.__init__	5c437c6b1e	todo			
-network/packets/__init__.py	packet.validate	ef5d2c7210	todo			
-network/packets/__init__.py	packet.serialize	8f45d721eb	todo			
-network/packets/__init__.py	cmd_error.__init__	46d07b1cd5	todo			
-network/packets/__init__.py	cmd_error.validate	e9107695bb	todo			
-network/packets/__init__.py	cmd_fatalerror.__init__	49b8fcfa70	todo			
-network/packets/__init__.py	cmd_fatalerror.validate	6204254ce4	todo			
-network/packets/__init__.py	unserialize	44887fe505	todo			
-network/packets/client.py	cmd_creategame.(constants)	0785d4edd0	todo			
-network/packets/client.py	cmd_creategame.__init__	66cdc2f3b0	todo			
-network/packets/client.py	cmd_creategame.validate	8e96b377f5	todo			
-network/packets/client.py	cmd_listgames.(constants)	6ffb0d9d3c	todo			
-network/packets/client.py	cmd_listgames.__init__	ae4d922a33	todo			
-network/packets/client.py	cmd_listgames.validate	432afdcf63	todo			
-network/packets/client.py	cmd_joingame.(constants)	abb90247fc	todo			
-network/packets/client.py	cmd_joingame.__init__	42782201b3	todo			
-network/packets/client.py	cmd_joingame.validate	89bdea238c	todo			
-network/packets/client.py	cmd_leavegame.__init__	5c437c6b1e	todo			
-network/packets/client.py	cmd_chatmsg.(constants)	5ebcf791f0	todo			
-network/packets/client.py	cmd_chatmsg.__init__	ee153d90c4	todo			
-network/packets/client.py	cmd_chatmsg.validate	b644cb97f7	todo			
-network/packets/client.py	cmd_changename.(constants)	2cdc1e652b	todo			
-network/packets/client.py	cmd_changename.__init__	2c654ec412	todo			
-network/packets/client.py	cmd_changename.validate	c42df409a8	todo			
-network/packets/client.py	cmd_changecolor.(constants)	c470fff39c	todo			
-network/packets/client.py	cmd_changecolor.__init__	27afd22c3c	todo			
-network/packets/client.py	cmd_changecolor.validate	0e5591b470	todo			
-network/packets/client.py	cmd_preparedgame.__init__	5c437c6b1e	todo			
-network/packets/client.py	game_data.__init__	d8053aa5a7	todo			
-network/packets/client.py	cmd_toggleready.__init__	5c437c6b1e	todo			
-network/packets/client.py	cmd_kickplayer.__init__	6617f6a801	todo			
-network/packets/client.py	cmd_kickplayer.validate	f86aab68b0	todo			
-network/packets/client.py	cmd_sessionprops.__init__	d805b4f21e	todo			
-network/packets/client.py	cmd_sessionprops.validate	d566ef24fb	todo			
-network/packets/client.py	cmd_mapdata.__init__	d8053aa5a7	todo			
-network/packets/client.py	cmd_mapdata.validate	3f057aa493	todo			
-network/packets/server.py	cmd_session.__init__	296023c73f	todo			
-network/packets/server.py	data_gameslist.__init__	1c3d77b6e2	todo			
-network/packets/server.py	data_gameslist.addgame	0e808b39b1	todo			
-network/packets/server.py	data_gamestate.__init__	1f9181df2e	todo			
-network/packets/server.py	cmd_chatmsg.__init__	8f66d3c9f4	todo			
-network/packets/server.py	cmd_preparegame.__init__	5c437c6b1e	todo			
-network/packets/server.py	cmd_startgame.__init__	5c437c6b1e	todo			
-network/packets/server.py	cmd_kickplayer.__init__	83ea1138d9	todo			
-network/server.py	(constants)	f61e07df9a	todo			
-network/server.py	T	03d68bfbb9	todo			
-network/server.py	print_statistic	0d04d10e90	todo			
-network/server.py	Server.__init__	aac434ed16	todo			
-network/server.py	Server.setup_i18n	ba78c32426	todo			
-network/server.py	Server.generate_session_id	f22475bc05	todo			
-network/server.py	Server.collect_statistics	bc834ae386	todo			
-network/server.py	Server.run	8a08f8e2d7	todo			
-network/server.py	Server.send	b95b3b690f	todo			
-network/server.py	Server.send_raw	c5fbcd2009	todo			
-network/server.py	Server.send_to_game	f2719d5f8b	todo			
-network/server.py	Server.disconnect	ca52bb409d	todo			
-network/server.py	Server.error	677841fd83	todo			
-network/server.py	Server._error	157238426b	todo			
-network/server.py	Server.fatal_error	034a2b92cd	todo			
-network/server.py	Server._fatal_error	c4f6baf5cc	todo			
-network/server.py	Server.on_connect	0e119947ea	todo			
-network/server.py	Server.on_disconnect	eec1c8d351	todo			
-network/server.py	Server.on_receive_data	0640be3081	todo			
-network/server.py	Server.on_error	6765d1741c	todo			
-network/server.py	Server.on_fatalerror	79bc0ed4d5	todo			
-network/server.py	Server.on_sessionprops	1ee23a2c2e	todo			
-network/server.py	Server.on_creategame	b3b36c925a	todo			
-network/server.py	Server.on_listgames	b838ec8ca9	todo			
-network/server.py	Server.on_joingame	ffa0dfc3dc	todo			
-network/server.py	Server.on_leavegame	f4b7425c07	todo			
-network/server.py	Server.on_chat	fc60a4a602	todo			
-network/server.py	Server.on_changename	9845d4892c	todo			
-network/server.py	Server.on_changecolor	68613f1140	todo			
-network/server.py	Server.on_preparedgame	7128c06151	todo			
-network/server.py	Server.on_toggleready	088f0ebce5	todo			
-network/server.py	Server.on_kick	b118fd2c53	todo			
-network/server.py	Server.onfetchgame	7e085a1db9	todo			
-network/server.py	Server.onsavegamedata	fa56b44990	todo			
-network/server.py	Server._find_game_from_uuid	0205d11da5	todo			
-network/server.py	Server.deletegame	0ff5bdb721	todo			
-network/server.py	Server.leavegame	797ec097b2	todo			
-network/server.py	Server.terminategame	d95db167b8	todo			
-network/server.py	Server.preparegame	2ee8d5fb04	todo			
-network/server.py	Server.startgame	f3e8a04eed	todo			
-network/server.py	Server.gamedata	a8db8f4080	todo			
+network/__init__.py	(constants)	b3dce771b1	unneeded		2026-12-02	exception classes; Godot ENet reports states instead
+network/__init__.py	find_enet_module	54fe4658ad	unneeded		2026-12-02	ENet is in Godot
+network/__init__.py	NotConnected.__str__	1172759fd8	unneeded		2026-12-02	exception text
+network/__init__.py	CommandError.__init__	bc3fdd282c	unneeded		2026-12-02	exception class; a refused join is the \"refused\" message
+network/common.py	(constants)	a0c6ec6193	unneeded		2026-12-02	data classes of the master server
+network/common.py	Address.__init__	730026c163	unneeded		2026-12-02	ENet peer ids
+network/common.py	Address.__str__	59005a7eec	unneeded		2026-12-02	ENet peer ids
+network/common.py	Address.__hash__	123e5b0728	unneeded		2026-12-02	ENet peer ids
+network/common.py	Address.__eq__	724803f53a	unneeded		2026-12-02	ENet peer ids
+network/common.py	Address.__ne__	dce1f50601	unneeded		2026-12-02	ENet peer ids
+network/common.py	Player.__init__	4a461e56c3	same	net.gd:clients	2026-12-02	host: peer id -> id, name, color, loaded (sid = the ENet peer id)
+network/common.py	Player.__getstate__	aa8a58edad	unneeded		2026-12-02	Python data class plumbing
+network/common.py	Player.__hash__	c273ac4936	unneeded		2026-12-02	Python data class plumbing
+network/common.py	Player.__eq__	fb201005ab	unneeded		2026-12-02	Python data class plumbing
+network/common.py	Player.__ne__	4e946047e3	unneeded		2026-12-02	Python data class plumbing
+network/common.py	Player.__str__	7d5f2a6711	unneeded		2026-12-02	Python data class plumbing
+network/common.py	Player.join	b428fd8399	same	net.gd:_on_hello	2026-12-02	name, colour from the hello
+network/common.py	Player.toggle_ready	af79bc3213	different	net.gd:start_game	2026-12-02	no ready flag: the host starts the game when he wants (decided design, ROADMAP)
+network/common.py	Game.State.(constants)	a643d529c6	different	net.gd:_start_pending	2026-12-02	lobby (main null), starting (_start_pending), running (main)
+network/common.py	Game.State.__init__	e2d63cd7de	different	net.gd:_start_pending	2026-12-02	lobby (main null), starting (_start_pending), running (main)
+network/common.py	Game.State.__str__	ae544541bf	different	net.gd:_start_pending	2026-12-02	lobby (main null), starting (_start_pending), running (main)
+network/common.py	Game.__init__	1dfe642380	different	net.gd:host	2026-12-02	the host is the game: name, map (lobby_map), players; no game name, no password, no player limit (games by address in one's own network; with internet play)
+network/common.py	Game.__getstate__	7a25b69ce5	unneeded		2026-12-02	pickle
+network/common.py	Game.make_public_copy	2a0369fb5c	unneeded		2026-12-02	pickle: passwords never leave the server
+network/common.py	Game.add_player	fdacbb53b8	same	net.gd:_on_hello	2026-12-02	
+network/common.py	Game.remove_player	547bd6998d	same	net.gd:_on_left	2026-12-02	
+network/common.py	Game.find_player_by_sid	90a3fe344e	same	net.gd:kick	2026-12-02	by name (names are unique in a game)
+network/common.py	Game.is_full	41f45effb0	different	net.gd:host	2026-12-02	at most 7 other players (create_server); no limit chosen
+network/common.py	Game.is_empty	c55910ea28	unneeded		2026-12-02	the host is always in
+network/common.py	Game.is_ready	f18be1cd48	different	net.gd:start_game	2026-12-02	the host starts (no ready flags)
+network/common.py	Game.is_open	0172eb38da	same	net.gd:_on_hello	2026-12-02	joining a starting game is refused; a running one is joined (everybody reloads)
+network/common.py	Game.has_password	99ca819cef	different		2026-12-02	no password: by address in one's own network (with internet play)
+network/common.py	Game.clear	1497ea4591	unneeded		2026-12-02	master server housekeeping
+network/common.py	Game.__str__	3e447b48dc	unneeded		2026-12-02	text for logs
+network/common.py	ErrorType.(constants)	68f666a641	unneeded		2026-12-02	error kinds: the \"refused\" message with its reason
+network/common.py	ErrorType.__init__	31d86fd078	unneeded		2026-12-02	error kinds: the \"refused\" message with its reason
+network/common.py	ErrorType.__str__	29282ca119	unneeded		2026-12-02	error kinds: the \"refused\" message with its reason
+network/connection.py	(constants)	843ade6a17	unneeded		2026-12-02	Godot ENetMultiplayerPeer (connect, poll, send reliable, disconnect)
+network/connection.py	Connection.__init__	5cba10e698	unneeded		2026-12-02	Godot ENetMultiplayerPeer (connect, poll, send reliable, disconnect)
+network/connection.py	Connection.is_connected	05a69257a2	unneeded		2026-12-02	Godot ENetMultiplayerPeer (connect, poll, send reliable, disconnect)
+network/connection.py	Connection.connect	a3cea392e1	unneeded		2026-12-02	Godot ENetMultiplayerPeer (connect, poll, send reliable, disconnect)
+network/connection.py	Connection.disconnect	8533a87530	unneeded		2026-12-02	Godot ENetMultiplayerPeer (connect, poll, send reliable, disconnect)
+network/connection.py	Connection.ping	b149ecc2d9	unneeded		2026-12-02	Godot ENetMultiplayerPeer (connect, poll, send reliable, disconnect)
+network/connection.py	Connection.send_packet	6adf1bdf52	unneeded		2026-12-02	Godot ENetMultiplayerPeer (connect, poll, send reliable, disconnect)
+network/connection.py	Connection.receive_packet	f9f0daec83	unneeded		2026-12-02	Godot ENetMultiplayerPeer (connect, poll, send reliable, disconnect)
+network/connection.py	Connection._receive_event	8b63b83f4f	unneeded		2026-12-02	Godot ENetMultiplayerPeer (connect, poll, send reliable, disconnect)
+network/connection.py	Connection._receive	4e48774d7d	unneeded		2026-12-02	Godot ENetMultiplayerPeer (connect, poll, send reliable, disconnect)
+network/connection.py	Connection._reset	5072142930	unneeded		2026-12-02	Godot ENetMultiplayerPeer (connect, poll, send reliable, disconnect)
+network/localserver.py	(constants)	3a784401bc	same	net.gd:PORT	2026-12-02	port 23455
+network/localserver.py	is_running	2e5bcb52f0	unneeded		2026-12-02	the host is the server, no extra process
+network/localserver.py	port	75e37da6fb	unneeded		2026-12-02	the host is the server, no extra process
+network/localserver.py	start	fe240f4996	same	net.gd:host	2026-12-02	listening is the server; a port in use: \"The game cannot be offered on this computer\"
+network/localserver.py	stop	3013d140ca	same	net.gd:leave	2026-12-02	
+network/localserver.py	_stop_with_parent	3b23996570	unneeded		2026-12-02	no extra process
+network/localserver.py	lan_address	2d31c8ab58	different	net.gd:addresses	2026-12-02	every LAN address of the computer (IPv4, not loopback / link-local), shown in the lobby
+network/networkinterface.py	ClientMode.(constants)	0d1d3e04e2	unneeded		2026-12-02	role: \"\", host, client
+network/networkinterface.py	ClientData.__init__	88cbfaefed	different	net.gd:join	2026-12-02	name and colour from the settings; no client id: a player who comes back is known by his name
+network/networkinterface.py	NetworkInterface.(constants)	464d71ae17	unneeded		2026-12-02	ping interval: Net._process polls every frame
+network/networkinterface.py	NetworkInterface.__init__	b83ee57f30	same	net.gd:_ready	2026-12-02	autoload; lobby_changed / lobby_error signals for the menu
+network/networkinterface.py	NetworkInterface._setup_client	df62b2b687	same	net.gd:join	2026-12-02	
+network/networkinterface.py	NetworkInterface.is_connected	6adce09777	same	net.gd:active	2026-12-02	
+network/networkinterface.py	NetworkInterface.set_server_address	9a5883cf61	same	net.gd:join	2026-12-02	address[:port]
+network/networkinterface.py	NetworkInterface.connect	c63586c5b0	same	net.gd:join	2026-12-02	unreachable: the lobby tells the address and the firewall (UDP port)
+network/networkinterface.py	NetworkInterface.disconnect	fafb1e1b64	same	net.gd:leave	2026-12-02	
+network/networkinterface.py	NetworkInterface.ping	849c608ded	same	net.gd:_process	2026-12-02	polls every frame
+network/networkinterface.py	NetworkInterface.network_data_changed	b51da8d80d	unneeded		2026-12-02	no network settings
+network/networkinterface.py	NetworkInterface._set_client_language	854bc1b7b2	unneeded		2026-12-02	the master server's messages; the host's are the client's own texts
+network/networkinterface.py	NetworkInterface.send_packet	f4a3ffa8d0	same	net.gd:_send	2026-12-02	reliable, var_to_bytes
+network/networkinterface.py	NetworkInterface.is_joined	8dc1d7591e	same	net.gd:active	2026-12-02	
+network/networkinterface.py	NetworkInterface.game2mpgame	b6950b0a97	unneeded		2026-12-02	Python wrapper
+network/networkinterface.py	NetworkInterface.get_game	508bd8c9b4	same	net.gd:lobby	2026-12-02	lobby, lobby_map
+network/networkinterface.py	NetworkInterface.set_props	40e5dbaeca	unneeded		2026-12-02	language for the master server
+network/networkinterface.py	NetworkInterface.creategame	7c6b4008d4	same	menu.gd:_multiplayer	2026-12-02	Host a new game / Host a saved game
+network/networkinterface.py	NetworkInterface.joingame	98bc8a97d1	same	net.gd:_on_hello	2026-12-02	a name already there becomes name2 .. name9, a colour another free one (the host tells: \"you\")
+network/networkinterface.py	NetworkInterface._joingame	cc291a6de6	same	net.gd:join	2026-12-02	hello with name, colour, version
+network/networkinterface.py	NetworkInterface.leavegame	645509fe0e	same	net.gd:leave	2026-12-02	
+network/networkinterface.py	NetworkInterface.chat	ba0eee224f	same	net.gd:lobby_say	2026-12-02	in the game: the chat command
+network/networkinterface.py	NetworkInterface.get_active_games	a2ed1640a1	different		2026-12-02	no list of games: joined by address (one game per host)
+network/networkinterface.py	NetworkInterface.toggle_ready	01fe0e2b9c	different	net.gd:start_game	2026-12-02	the host starts
+network/networkinterface.py	NetworkInterface.kick	36c99018fa	same	net.gd:kick	2026-12-02	
+network/networkinterface.py	NetworkInterface.get_client_name	7c1a9f3dc1	same	net.gd:my_name	2026-12-02	
+network/networkinterface.py	NetworkInterface.get_client_color	06a4d9e608	same	net.gd:my_color	2026-12-02	
+network/networkinterface.py	NetworkInterface.get_clientversion	a43f35c228	same	net.gd:VERSION	2026-12-02	
+network/networkinterface.py	NetworkInterface.change_name	1a75213927	same	net.gd:lobby_change	2026-12-02	saved in the settings (menu.gd:_change_player_details)
+network/networkinterface.py	NetworkInterface._on_change_name	4c49abdd56	same	net.gd:_handle	2026-12-02	\"you\"
+network/networkinterface.py	NetworkInterface.change_color	31fda681db	same	net.gd:lobby_change	2026-12-02	
+network/networkinterface.py	NetworkInterface._on_change_color	f806751fac	same	net.gd:_handle	2026-12-02	\"you\"
+network/networkinterface.py	NetworkInterface.receive_all	6c7af9b57d	same	net.gd:_process	2026-12-02	a client keeps what comes before its game is ready (_inbox)
+network/networkinterface.py	NetworkInterface._handle_exception	5f3cd9206a	same	net.gd:_handle	2026-12-02	refused / host gone / unreachable in status, shown by the lobby
+network/networkinterface.py	NetworkInterface.process_async_packet	652683e2dd	same	net.gd:_handle	2026-12-02	only the messages of the right side, from the host for a client (_allowed)
+network/networkinterface.py	NetworkInterface._on_game_prepare	ba5b0a6a14	same	net.gd:_load_game	2026-12-02	everybody loads the host's game
+network/networkinterface.py	NetworkInterface._on_game_start	79f9cf5887	same	net.gd:attach	2026-12-02	\"loaded\", the host goes on when all have it
+network/networkinterface.py	NetworkInterface._on_lobbygame_starts	d101a20bb1	same	net.gd:_load_game	2026-12-02	
+network/networkinterface.py	NetworkInterface._on_game_data	2e8b789328	same	net.gd:_handle	2026-12-02	cmd / now / go / check
+network/networkinterface.py	NetworkInterface._assert_connection	088d07d637	unneeded		2026-12-02	Python checks; the role says it
+network/networkinterface.py	NetworkInterface._assert_lobby	55e6eb9cd3	unneeded		2026-12-02	Python checks; the role says it
+network/networkinterface.py	MPGame.__init__	3e3071abd3	same	net.gd:lobby	2026-12-02	
+network/networkinterface.py	MPGame.is_savegame	f8efa828cc	same	menu.gd:_multiplayer	2026-12-02	Host a saved game
+network/networkinterface.py	MPGame.has_password	ebba03aab4	different		2026-12-02	no password (with internet play)
+network/networkinterface.py	MPGame.get_player_list	b27af84012	different	net.gd:_player_for	2026-12-02	the lobby's players become human2.. with a ship each (a saved game: one who comes back by name plays his own)
+network/networkinterface.py	MPGame.__str__	214361a025	unneeded		2026-12-02	text for logs
+network/packets/__init__.py	(constants)	c2546876be	unneeded		2026-12-02	pickle whitelist: var_to_bytes without objects (bytes_to_var does not make objects)
+network/packets/__init__.py	SafeUnpickler.add	d66958c22b	unneeded		2026-12-02	pickle whitelist: var_to_bytes without objects (bytes_to_var does not make objects)
+network/packets/__init__.py	SafeUnpickler.set_mode	472b0cccf9	unneeded		2026-12-02	pickle whitelist: var_to_bytes without objects (bytes_to_var does not make objects)
+network/packets/__init__.py	SafeUnpickler.find_class	7f417c2055	unneeded		2026-12-02	pickle whitelist: var_to_bytes without objects (bytes_to_var does not make objects)
+network/packets/__init__.py	SafeUnpickler.loads	61846d5245	unneeded		2026-12-02	pickle whitelist: var_to_bytes without objects (bytes_to_var does not make objects)
+network/packets/__init__.py	packet.(constants)	920f9189ae	unneeded		2026-12-02	pickle whitelist: var_to_bytes without objects (bytes_to_var does not make objects)
+network/packets/__init__.py	packet.__init__	5c437c6b1e	unneeded		2026-12-02	pickle whitelist: var_to_bytes without objects (bytes_to_var does not make objects)
+network/packets/__init__.py	packet.validate	ef5d2c7210	unneeded		2026-12-02	pickle whitelist: var_to_bytes without objects (bytes_to_var does not make objects)
+network/packets/__init__.py	packet.serialize	8f45d721eb	unneeded		2026-12-02	pickle whitelist: var_to_bytes without objects (bytes_to_var does not make objects)
+network/packets/__init__.py	cmd_error.__init__	46d07b1cd5	unneeded		2026-12-02	pickle whitelist: var_to_bytes without objects (bytes_to_var does not make objects)
+network/packets/__init__.py	cmd_error.validate	e9107695bb	unneeded		2026-12-02	pickle whitelist: var_to_bytes without objects (bytes_to_var does not make objects)
+network/packets/__init__.py	cmd_fatalerror.__init__	49b8fcfa70	unneeded		2026-12-02	pickle whitelist: var_to_bytes without objects (bytes_to_var does not make objects)
+network/packets/__init__.py	cmd_fatalerror.validate	6204254ce4	unneeded		2026-12-02	pickle whitelist: var_to_bytes without objects (bytes_to_var does not make objects)
+network/packets/__init__.py	unserialize	44887fe505	unneeded		2026-12-02	pickle whitelist: var_to_bytes without objects (bytes_to_var does not make objects)
+network/packets/client.py	cmd_creategame.(constants)	0785d4edd0	same	net.gd:_handle	2026-12-02	checked: message kind per side (_allowed), name not empty and at most 40, colour of the list, chat not empty and at most 200, order args a list
+network/packets/client.py	cmd_creategame.__init__	66cdc2f3b0	same	net.gd:_handle	2026-12-02	checked: message kind per side (_allowed), name not empty and at most 40, colour of the list, chat not empty and at most 200, order args a list
+network/packets/client.py	cmd_creategame.validate	8e96b377f5	same	net.gd:_handle	2026-12-02	checked: message kind per side (_allowed), name not empty and at most 40, colour of the list, chat not empty and at most 200, order args a list
+network/packets/client.py	cmd_listgames.(constants)	6ffb0d9d3c	same	net.gd:_handle	2026-12-02	checked: message kind per side (_allowed), name not empty and at most 40, colour of the list, chat not empty and at most 200, order args a list
+network/packets/client.py	cmd_listgames.__init__	ae4d922a33	same	net.gd:_handle	2026-12-02	checked: message kind per side (_allowed), name not empty and at most 40, colour of the list, chat not empty and at most 200, order args a list
+network/packets/client.py	cmd_listgames.validate	432afdcf63	same	net.gd:_handle	2026-12-02	checked: message kind per side (_allowed), name not empty and at most 40, colour of the list, chat not empty and at most 200, order args a list
+network/packets/client.py	cmd_joingame.(constants)	abb90247fc	same	net.gd:_handle	2026-12-02	checked: message kind per side (_allowed), name not empty and at most 40, colour of the list, chat not empty and at most 200, order args a list
+network/packets/client.py	cmd_joingame.__init__	42782201b3	same	net.gd:_handle	2026-12-02	checked: message kind per side (_allowed), name not empty and at most 40, colour of the list, chat not empty and at most 200, order args a list
+network/packets/client.py	cmd_joingame.validate	89bdea238c	same	net.gd:_handle	2026-12-02	checked: message kind per side (_allowed), name not empty and at most 40, colour of the list, chat not empty and at most 200, order args a list
+network/packets/client.py	cmd_leavegame.__init__	5c437c6b1e	same	net.gd:_handle	2026-12-02	checked: message kind per side (_allowed), name not empty and at most 40, colour of the list, chat not empty and at most 200, order args a list
+network/packets/client.py	cmd_chatmsg.(constants)	5ebcf791f0	same	net.gd:_handle	2026-12-02	checked: message kind per side (_allowed), name not empty and at most 40, colour of the list, chat not empty and at most 200, order args a list
+network/packets/client.py	cmd_chatmsg.__init__	ee153d90c4	same	net.gd:_handle	2026-12-02	checked: message kind per side (_allowed), name not empty and at most 40, colour of the list, chat not empty and at most 200, order args a list
+network/packets/client.py	cmd_chatmsg.validate	b644cb97f7	same	net.gd:_handle	2026-12-02	checked: message kind per side (_allowed), name not empty and at most 40, colour of the list, chat not empty and at most 200, order args a list
+network/packets/client.py	cmd_changename.(constants)	2cdc1e652b	same	net.gd:_handle	2026-12-02	checked: message kind per side (_allowed), name not empty and at most 40, colour of the list, chat not empty and at most 200, order args a list
+network/packets/client.py	cmd_changename.__init__	2c654ec412	same	net.gd:_handle	2026-12-02	checked: message kind per side (_allowed), name not empty and at most 40, colour of the list, chat not empty and at most 200, order args a list
+network/packets/client.py	cmd_changename.validate	c42df409a8	same	net.gd:_handle	2026-12-02	checked: message kind per side (_allowed), name not empty and at most 40, colour of the list, chat not empty and at most 200, order args a list
+network/packets/client.py	cmd_changecolor.(constants)	c470fff39c	same	net.gd:_handle	2026-12-02	checked: message kind per side (_allowed), name not empty and at most 40, colour of the list, chat not empty and at most 200, order args a list
+network/packets/client.py	cmd_changecolor.__init__	27afd22c3c	same	net.gd:_handle	2026-12-02	checked: message kind per side (_allowed), name not empty and at most 40, colour of the list, chat not empty and at most 200, order args a list
+network/packets/client.py	cmd_changecolor.validate	0e5591b470	same	net.gd:_handle	2026-12-02	checked: message kind per side (_allowed), name not empty and at most 40, colour of the list, chat not empty and at most 200, order args a list
+network/packets/client.py	cmd_preparedgame.__init__	5c437c6b1e	same	net.gd:_handle	2026-12-02	checked: message kind per side (_allowed), name not empty and at most 40, colour of the list, chat not empty and at most 200, order args a list
+network/packets/client.py	game_data.__init__	d8053aa5a7	same	net.gd:_handle	2026-12-02	checked: message kind per side (_allowed), name not empty and at most 40, colour of the list, chat not empty and at most 200, order args a list
+network/packets/client.py	cmd_toggleready.__init__	5c437c6b1e	same	net.gd:_handle	2026-12-02	checked: message kind per side (_allowed), name not empty and at most 40, colour of the list, chat not empty and at most 200, order args a list
+network/packets/client.py	cmd_kickplayer.__init__	6617f6a801	same	net.gd:_handle	2026-12-02	checked: message kind per side (_allowed), name not empty and at most 40, colour of the list, chat not empty and at most 200, order args a list
+network/packets/client.py	cmd_kickplayer.validate	f86aab68b0	same	net.gd:_handle	2026-12-02	checked: message kind per side (_allowed), name not empty and at most 40, colour of the list, chat not empty and at most 200, order args a list
+network/packets/client.py	cmd_sessionprops.__init__	d805b4f21e	same	net.gd:_handle	2026-12-02	checked: message kind per side (_allowed), name not empty and at most 40, colour of the list, chat not empty and at most 200, order args a list
+network/packets/client.py	cmd_sessionprops.validate	d566ef24fb	same	net.gd:_handle	2026-12-02	checked: message kind per side (_allowed), name not empty and at most 40, colour of the list, chat not empty and at most 200, order args a list
+network/packets/client.py	cmd_mapdata.__init__	d8053aa5a7	same	net.gd:_handle	2026-12-02	checked: message kind per side (_allowed), name not empty and at most 40, colour of the list, chat not empty and at most 200, order args a list
+network/packets/client.py	cmd_mapdata.validate	3f057aa493	same	net.gd:_handle	2026-12-02	checked: message kind per side (_allowed), name not empty and at most 40, colour of the list, chat not empty and at most 200, order args a list
+network/packets/server.py	cmd_session.__init__	296023c73f	same	net.gd:_handle	2026-12-02	lobby, lobbychat, you, kicked, lobbyerror, refused, game, cmd, now, go
+network/packets/server.py	data_gameslist.__init__	1c3d77b6e2	same	net.gd:_handle	2026-12-02	lobby, lobbychat, you, kicked, lobbyerror, refused, game, cmd, now, go
+network/packets/server.py	data_gameslist.addgame	0e808b39b1	same	net.gd:_handle	2026-12-02	lobby, lobbychat, you, kicked, lobbyerror, refused, game, cmd, now, go
+network/packets/server.py	data_gamestate.__init__	1f9181df2e	same	net.gd:_handle	2026-12-02	lobby, lobbychat, you, kicked, lobbyerror, refused, game, cmd, now, go
+network/packets/server.py	cmd_chatmsg.__init__	8f66d3c9f4	same	net.gd:_handle	2026-12-02	lobby, lobbychat, you, kicked, lobbyerror, refused, game, cmd, now, go
+network/packets/server.py	cmd_preparegame.__init__	5c437c6b1e	same	net.gd:_handle	2026-12-02	lobby, lobbychat, you, kicked, lobbyerror, refused, game, cmd, now, go
+network/packets/server.py	cmd_startgame.__init__	5c437c6b1e	same	net.gd:_handle	2026-12-02	lobby, lobbychat, you, kicked, lobbyerror, refused, game, cmd, now, go
+network/packets/server.py	cmd_kickplayer.__init__	83ea1138d9	same	net.gd:_handle	2026-12-02	lobby, lobbychat, you, kicked, lobbyerror, refused, game, cmd, now, go
+network/server.py	(constants)	f61e07df9a	unneeded		2026-12-02	the master server program
+network/server.py	T	03d68bfbb9	unneeded		2026-12-02	translations of the master server
+network/server.py	print_statistic	0d04d10e90	unneeded		2026-12-02	master server statistics
+network/server.py	Server.__init__	aac434ed16	same	net.gd:host	2026-12-02	the host is the server
+network/server.py	Server.setup_i18n	ba78c32426	unneeded		2026-12-02	translations of the master server
+network/server.py	Server.generate_session_id	f22475bc05	unneeded		2026-12-02	ENet peer ids
+network/server.py	Server.collect_statistics	bc834ae386	unneeded		2026-12-02	master server statistics
+network/server.py	Server.run	8a08f8e2d7	same	net.gd:_process	2026-12-02	
+network/server.py	Server.send	b95b3b690f	same	net.gd:_send	2026-12-02	
+network/server.py	Server.send_raw	c5fbcd2009	same	net.gd:_send	2026-12-02	
+network/server.py	Server.send_to_game	f2719d5f8b	same	net.gd:_broadcast	2026-12-02	
+network/server.py	Server.disconnect	ca52bb409d	same	net.gd:kick	2026-12-02	after the message (peer_disconnect_later)
+network/server.py	Server.error	677841fd83	same	net.gd:_handle	2026-12-02	refused / lobbyerror
+network/server.py	Server._error	157238426b	same	net.gd:_handle	2026-12-02	
+network/server.py	Server.fatal_error	034a2b92cd	same	net.gd:_handle	2026-12-02	refused
+network/server.py	Server._fatal_error	c4f6baf5cc	same	net.gd:_handle	2026-12-02	
+network/server.py	Server.on_connect	0e119947ea	same	net.gd:host	2026-12-02	the client says hello first
+network/server.py	Server.on_disconnect	eec1c8d351	same	net.gd:_on_left	2026-12-02	
+network/server.py	Server.on_receive_data	0640be3081	same	net.gd:_handle	2026-12-02	
+network/server.py	Server.on_error	6765d1741c	unneeded		2026-12-02	errors are messages to the client only
+network/server.py	Server.on_fatalerror	79bc0ed4d5	unneeded		2026-12-02	errors are messages to the client only
+network/server.py	Server.on_sessionprops	1ee23a2c2e	unneeded		2026-12-02	language for the master server
+network/server.py	Server.on_creategame	b3b36c925a	same	net.gd:host	2026-12-02	
+network/server.py	Server.on_listgames	b838ec8ca9	different		2026-12-02	no list of games (by address)
+network/server.py	Server.on_joingame	ffa0dfc3dc	same	net.gd:_on_hello	2026-12-02	version, starting game refused, name / colour made free; a running game can be joined (everybody reloads)
+network/server.py	Server.on_leavegame	f4b7425c07	same	net.gd:_on_left	2026-12-02	
+network/server.py	Server.on_chat	fc60a4a602	same	net.gd:_handle	2026-12-02	lobbysay
+network/server.py	Server.on_changename	9845d4892c	same	net.gd:_change	2026-12-02	refused when another has it
+network/server.py	Server.on_changecolor	68613f1140	same	net.gd:_change	2026-12-02	refused when another has it
+network/server.py	Server.on_preparedgame	7128c06151	same	net.gd:_handle	2026-12-02	loaded; the host waits for all (_held)
+network/server.py	Server.on_toggleready	088f0ebce5	different	net.gd:start_game	2026-12-02	the host starts
+network/server.py	Server.on_kick	b118fd2c53	same	net.gd:kick	2026-12-02	only the host, only in the lobby
+network/server.py	Server.onfetchgame	7e085a1db9	unneeded		2026-12-02	a TODO stub in the fork
+network/server.py	Server.onsavegamedata	fa56b44990	unneeded		2026-12-02	a TODO stub in the fork
+network/server.py	Server._find_game_from_uuid	0205d11da5	unneeded		2026-12-02	one game per host
+network/server.py	Server.deletegame	0ff5bdb721	same	net.gd:leave	2026-12-02	
+network/server.py	Server.leavegame	797ec097b2	different	net.gd:_on_left	2026-12-02	leaving a running game does not end it: the others play on, his settlements stay (decided)
+network/server.py	Server.terminategame	d95db167b8	same	net.gd:join	2026-12-02	the host leaving ends it for all (\"The host has left\")
+network/server.py	Server.preparegame	2ee8d5fb04	same	net.gd:start_game	2026-12-02	
+network/server.py	Server.startgame	f3e8a04eed	same	net.gd:attach	2026-12-02	
+network/server.py	Server.gamedata	a8db8f4080	same	net.gd:_accept	2026-12-02	the host gives each order its tick and sends it to all

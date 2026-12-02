@@ -158,6 +158,8 @@ func _save() -> void:
 
 
 func _load() -> void:
+	if main.mp_load_refused():
+		return
 	Dialogs.load_game(main, func(path):
 		if not main.saves.can_load(main, path):
 			return

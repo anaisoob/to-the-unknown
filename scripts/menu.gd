@@ -7,6 +7,7 @@ const Dialogs := preload("res://scripts/dialogs.gd")
 const SaveGame := preload("res://scripts/savegame.gd")
 const Main := preload("res://scripts/main.gd")
 const NewGame := preload("res://scripts/newgame.gd")
+const Maps := preload("res://scripts/maps.gd")
 const GAME_SCENE := "res://scenes/main.tscn"
 const SETTINGS := "user://settings.cfg"
 
@@ -203,6 +204,11 @@ func _multiplayer() -> void:
 	var layer: CanvasLayer = m[0]
 	var box: VBoxContainer = m[1]
 	var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://gen/world.json"))
+	# MultiplayerConnect's notice
+	var notice := Dialogs.label("Multiplayer works within your own network: one player hosts the game on their " \
+		+ "computer, the others join with its address.", 16)
+	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(notice)
 	var player: Dictionary = NewGame._player_data(box, world.get("player_colors", []))
 	Dialogs.hr(box)
 	box.add_child(Dialogs.label("Address of the host (to join a game):", 18))
@@ -219,9 +225,9 @@ func _multiplayer() -> void:
 			NewGame.save_setting("Nickname", typed)
 			NewGame.save_setting("ColorID", int(player.color[0]))
 		return typed
-	var offer := func(name: String, start: Callable) -> void:
+	var offer := func(name: String, start: Callable, map: String) -> void:
 		Net.leave()
-		if Net.host(Net.PORT, name, int(player.color[0])):
+		if Net.host(Net.PORT, name, int(player.color[0]), map):
 			_lobby(start)
 		else:
 			Dialogs.popup(self, "Network error", "The game cannot be offered on this computer (port %d is in use)." % Net.PORT)
@@ -236,7 +242,7 @@ func _multiplayer() -> void:
 				NewGame.open(self, func(choice: Dictionary):
 					offer.call(name, func():
 						Main.next_game = choice
-						_start("")),
+						_start(""), _map_title(str(choice.get("map", "")))),
 					"New game - Multiplayer")],
 			["Host a saved game", func():
 				var name: String = name_of.call()
@@ -244,16 +250,22 @@ func _multiplayer() -> void:
 					return
 				layer.queue_free()
 				Dialogs.load_game(self, func(path):
-					offer.call(name, func(): _start(path)))],
+					offer.call(name, func(): _start(path), "Saved game: " + str(path).get_file().get_basename()))],
 			["Join", func():
 				var name: String = name_of.call()
+				if name == "":
+					return
 				var at := address.text.strip_edges()
-				if name == "" or at == "":
+				var parts := at.split(":")  # parse_server_address
+				var port := Net.PORT
+				if parts.size() == 2 and parts[1].strip_edges() != "":
+					port = int(parts[1]) if parts[1].strip_edges().is_valid_int() else 0
+				if parts[0].strip_edges() == "" or parts.size() > 2 or port < 1 or port > 65535:
+					Dialogs.popup(self, "Multiplayer", "Enter the address of the computer that hosts the game, for example 192.168.1.20.")
 					return
 				NewGame.save_setting("MPAddress", at)
 				Net.leave()
-				var parts := at.split(":")
-				if not Net.join(parts[0], int(parts[1]) if parts.size() > 1 else Net.PORT, name, int(player.color[0])):
+				if not Net.join(parts[0].strip_edges(), port, name, int(player.color[0])):
 					Dialogs.popup(self, "Network error", "The address cannot be used.")
 					return
 				layer.queue_free()
@@ -275,6 +287,8 @@ func _lobby(start: Callable) -> void:
 	var state := Dialogs.label("", 16)
 	state.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(state)
+	var details := Dialogs.label("", 16)  # GameLobby._update_game_details
+	box.add_child(details)
 	box.add_child(Dialogs.label("Players:", 18))
 	var players := VBoxContainer.new()
 	box.add_child(players)
@@ -298,16 +312,38 @@ func _lobby(start: Callable) -> void:
 			return
 		for c in players.get_children():
 			c.queue_free()
-		for p in Net.lobby:
+		for p in Net.lobby:  # _update_players_box
 			var line := HBoxContainer.new()
+			line.add_theme_constant_override("separation", 10)
 			var colour := ColorRect.new()
 			colour.custom_minimum_size = Vector2(18, 18)
+			colour.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			for c in world.get("player_colors", []):
 				if int(c.id) == int(p[1]):
 					colour.color = Color(c.rgb[0], c.rgb[1], c.rgb[2])
 			line.add_child(colour)
-			line.add_child(Dialogs.label(str(p[0]), 16))
+			if str(p[0]) == Net.my_name:  # one's own line: name and colour can be changed
+				var own := Button.new()
+				own.flat = true
+				own.text = str(p[0])
+				own.tooltip_text = "Click here to change your name and/or color"
+				own.focus_mode = Control.FOCUS_NONE
+				own.pressed.connect(func(): _change_player_details(world))
+				line.add_child(own)
+			else:
+				line.add_child(Dialogs.label(str(p[0]), 16))
+			if host and str(p[0]) != Net.my_name:
+				var kick := Button.new()
+				kick.text = "Kick"
+				kick.tooltip_text = "Kick %s" % p[0]
+				kick.focus_mode = Control.FOCUS_NONE
+				var who := str(p[0])
+				kick.pressed.connect(func(): Net.kick(who))
+				line.add_child(kick)
 			players.add_child(line)
+		details.visible = not Net.lobby.is_empty()
+		if details.visible:
+			details.text = "Map: %s\nCreator: %s\nPlayers: %d" % [Net.lobby_map, Net.lobby[0][0], Net.lobby.size()]
 		var lines: Array = Net.lobby_chat.slice(-8)
 		chat.text = "\n".join(lines)
 		if host:
@@ -315,7 +351,8 @@ func _lobby(start: Callable) -> void:
 			state.text = "Other players can join this game at %s. Start the game when everybody is here." \
 				% (" or ".join(at) if not at.is_empty() else "this computer's address")
 		elif Net.status == "unreachable":
-			state.text = "The host cannot be reached."
+			state.text = ("Could not connect to the host at %s. Check the address, and that the hosting player " \
+				+ "has chosen to host a game. A firewall on that computer must let UDP port %d through.") % [Net.address, Net.PORT]
 		elif Net.status.begins_with("refused"):
 			state.text = "The host refused: " + Net.status.trim_prefix("refused: ")
 		elif Net.status == "host gone":
@@ -326,8 +363,19 @@ func _lobby(start: Callable) -> void:
 			state.text = "Connected."
 		else:
 			state.text = "Connecting ..."
+	var kicked := func() -> void:
+		if Net.status == "kicked" and is_instance_valid(layer):
+			layer.queue_free()
+			Dialogs.popup(self, "Kicked", "You have been kicked from the game by the creator.")
+	var refused := func(text: String) -> void:
+		Dialogs.popup(self, "Error", text)
 	Net.lobby_changed.connect(refresh)
-	layer.tree_exiting.connect(func(): Net.lobby_changed.disconnect(refresh))
+	Net.lobby_changed.connect(kicked)
+	Net.lobby_error.connect(refused)
+	layer.tree_exiting.connect(func():
+		Net.lobby_changed.disconnect(refresh)
+		Net.lobby_changed.disconnect(kicked)
+		Net.lobby_error.disconnect(refused))
 	refresh.call()
 	var buttons := Dialogs._buttons(box)
 	Dialogs.cancel_button(buttons, "Leave", func():
@@ -337,6 +385,32 @@ func _lobby(start: Callable) -> void:
 		Dialogs.ok_button(buttons, "Start game", func():
 			Net.start_game()
 			start.call())
+
+## GameLobby._show_change_player_details_popup: one's name and a colour nobody else has.
+func _change_player_details(world: Dictionary) -> void:
+	var m := Dialogs.modal(self, "Change name and color", 560, "book")
+	var used := Net.lobby.filter(func(p): return str(p[0]) != Net.my_name).map(func(p): return int(p[1]))
+	var free: Array = world.get("player_colors", []).filter(func(c): return not int(c.id) in used)
+	var player: Dictionary = NewGame._player_data(m[1], free, Net.my_name, Net.my_color)
+	var buttons := Dialogs._buttons(m[1])
+	Dialogs.cancel_button(buttons, "Cancel", func(): m[0].queue_free())
+	Dialogs.ok_button(buttons, "OK", func():
+		var name: String = player.name_field.text.strip_edges()
+		if name == "":
+			Dialogs.popup(self, "Invalid player name", "You entered an invalid playername.")
+			return
+		NewGame.save_setting("Nickname", name)
+		NewGame.save_setting("ColorID", int(player.color[0]))
+		Net.lobby_change(name, int(player.color[0]))
+		m[0].queue_free())
+
+
+## The name of the map a game of several players is played on (CreateGame's map list).
+static func _map_title(id: String) -> String:
+	if id.begins_with("random:"):
+		return "Random map"
+	return Maps.title(id)
+
 
 ## The game scene; with a path, it loads that game (main.gd pending_load).
 func _start(path: String) -> void:

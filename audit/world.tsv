@@ -15,7 +15,7 @@ world/__init__.py	World._init_shallow_water_bodies	0ce23ee2fa	same	main.gd:shall
 world/__init__.py	World.init_fish_indexer	8bb25633bb	unneeded		2026-12-01	a cache
 world/__init__.py	World.init_new_world	f2d170a252	same	main.gd:_add_ai_players	2026-12-01	
 world/__init__.py	World._add_nature_objects	0bab31badf	same	nature.gd:generate	2026-12-01	
-world/__init__.py	World.set_forced_player	3fe0e2464a	missing		2026-12-01	with multiplayer
+world/__init__.py	World.set_forced_player	3fe0e2464a	same	sim.gd:set_me	2026-12-02	--me=ID; a client plays the id the host gave
 world/__init__.py	World.get_random_possible_ground_unit_position	a4666b3c2a	unneeded		2026-12-01	no soldiers
 world/__init__.py	World.get_random_possible_ship_position	40b218ca94	same	ships.gd:ship_start	2026-12-01	
 world/__init__.py	World.get_random_possible_coastal_ship_position	d22215f184	same	pirate.gd:_coastal_position	2026-12-01	
@@ -34,7 +34,7 @@ world/__init__.py	World.get_buildings	4e66d1f43f	unneeded		2026-12-01	sim.buildi
 world/__init__.py	World.get_all_buildings	a72bc132a9	unneeded		2026-12-01	sim.buildings
 world/__init__.py	World.get_health_instances	97016391b1	same	combat.gd:health_instances	2026-12-01	
 world/__init__.py	World.save	12e86d3bc1	different	savegame.gd:save_game	2026-12-01	saved as JSON, not in the SQLite tables
-world/__init__.py	World.get_checkup_hash	b1da620c79	missing		2026-12-01	with multiplayer
+world/__init__.py	World.get_checkup_hash	b1da620c79	same	replay.gd:fingerprint	2026-12-02	md5 per part of the game
 world/__init__.py	World.toggle_owner_highlight	ff4f688893	same	main.gd:_draw_area	2026-12-01	
 world/__init__.py	World.toggle_translucency	4d12499425	same	main.gd:toggle_translucency	2026-12-01	
 world/__init__.py	World.toggle_health_for_all_health_instances	8a48ef400c	same	ships.gd:draw_health	2026-12-01	

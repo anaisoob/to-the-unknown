@@ -23,10 +23,18 @@ const HOST_SAVE := "user://net/host.json"
 const CLIENT_SAVE := "user://net/game.json"
 
 signal lobby_changed      # the players before the start, the lobby's chat, the connection
+signal lobby_error(text: String)  # a change of name or colour the host refused
+
+## What each side may be sent (packets.client / packets.server): anything else is dropped.
+const TO_HOST := ["hello", "loaded", "order", "check", "lobbysay", "lobbyme"]
+const TO_CLIENT := ["game", "cmd", "now", "go", "lobby", "lobbychat", "refused", "you", "kicked", "lobbyerror"]
+const MAX_NAME := 40
 
 var role := ""             # "", "host" or "client"
 var lobby: Array = []      # before the start: [[name, color], ...], the host first
 var lobby_chat: Array = [] # before the start: "name: text" lines
+var lobby_map := ""        # before the start: the map (or saved game) the host chose
+var address := ""          # client: the host's address, as typed
 var delay := DELAY         # ticks an order waits: follows the slowest connection (host)
 var peer: ENetMultiplayerPeer = null
 var main: Main = null      # the game while one runs
@@ -85,7 +93,8 @@ func waiting() -> bool:
 	return (role == "client" or _lobby_wait > 0) and main == null
 
 
-func host(port := PORT, name := "Unnamed Traveler", color := 1) -> bool:
+func host(port := PORT, name := "Unnamed Traveler", color := 1, map := "") -> bool:
+	lobby_map = map
 	my_name = name
 	my_color = color
 	lobby = [[name, color]]
@@ -113,6 +122,7 @@ func join(address: String, port: int, name: String, color: int) -> bool:
 		return false
 	my_name = name
 	my_color = color
+	self.address = "%s:%d" % [address, port] if port != PORT else address
 	peer.peer_connected.connect(func(id):
 		if id == 1:
 			status = "connected"
@@ -120,14 +130,27 @@ func join(address: String, port: int, name: String, color: int) -> bool:
 			_send(1, {"t": "hello", "name": my_name, "color": my_color, "version": VERSION}))
 	peer.peer_disconnected.connect(func(id):
 		if id == 1:
-			_tell("The host has left the game.")
 			status = "host gone"
 			lobby_changed.emit()
-			_close.call_deferred())
+			_close.call_deferred()
+			_host_gone())
 	role = "client"
 	status = "joining %s:%d" % [address, port]
 	print("net: ", status)
 	return true
+
+
+## MPSession._on_error (fatal): without the host the game cannot go on; back to the menu.
+func _host_gone() -> void:
+	print("net: the host has left the game")
+	if not is_instance_valid(main):
+		return  # the lobby tells it
+	var game := main
+	game.set_speed(0)
+	preload("res://scripts/dialogs.gd").confirm(game, "Fatal Network Error",
+		"The host has left the game. The game cannot go on without the host.", func():
+			leave()
+			game.get_tree().change_scene_to_file("res://scenes/menu.tscn"), false)
 
 
 func _close() -> void:
@@ -145,6 +168,7 @@ func leave() -> void:
 	me = ""
 	lobby = []
 	lobby_chat = []
+	lobby_map = ""
 	_start_pending = false
 	delay = DELAY
 	_told_address = false
@@ -275,7 +299,7 @@ func _process(_delta: float) -> void:
 	while peer != null and peer.get_available_packet_count() > 0:
 		var from := peer.get_packet_peer()
 		var m = bytes_to_var(peer.get_packet())
-		if m is Dictionary:
+		if m is Dictionary and _allowed(from, m):
 			if role == "client" and main == null and str(m.get("t", "")) in ["cmd", "now", "go"]:
 				_inbox.append(m)
 			else:
@@ -301,6 +325,14 @@ func _broadcast(m: Dictionary) -> void:
 		_send(id, m)
 
 
+## A message of the right side, from the right one (a client hears only the host).
+func _allowed(from: int, m: Dictionary) -> bool:
+	var t := str(m.get("t", ""))
+	if role == "host":
+		return t in TO_HOST
+	return role == "client" and from == 1 and t in TO_CLIENT
+
+
 func _handle(from: int, m: Dictionary) -> void:
 	match str(m.t):
 		# host
@@ -313,7 +345,7 @@ func _handle(from: int, m: Dictionary) -> void:
 				if not _held:
 					status = "running"
 		"order":
-			if clients.has(from) and is_instance_valid(main):
+			if clients.has(from) and is_instance_valid(main) and m.get("args") is Array:
 				_accept(str(clients[from].id), str(m.name), m.args)
 		"check":
 			if clients.has(from):
@@ -335,14 +367,32 @@ func _handle(from: int, m: Dictionary) -> void:
 			delay = int(m.get("delay", DELAY))
 		"lobby":
 			lobby = m.players
+			lobby_map = str(m.get("map", ""))
 			status = "lobby"
 			lobby_changed.emit()
+		"you":  # the host changed our name or colour (one of the lobby had it)
+			my_name = str(m.name)
+			my_color = int(m.color)
+			lobby_changed.emit()
+		"kicked":
+			leave()
+			status = "kicked"
+			lobby_changed.emit()
+		"lobbyerror":
+			lobby_error.emit(str(m.text))
+		"lobbyme":  # host: a player of the lobby changes name or colour
+			if clients.has(from):
+				var why := _change(from, str(m.name).strip_edges().left(MAX_NAME), int(m.color))
+				if why != "":
+					_send(from, {"t": "lobbyerror", "text": why})
 		"lobbychat":
 			lobby_chat.append(str(m.line))
 			lobby_changed.emit()
 		"lobbysay":  # host
 			if clients.has(from):
-				_lobby_line("%s: %s" % [clients[from].name, str(m.text)])
+				var text := str(m.get("text", "")).strip_edges().left(200)
+				if text != "":  # cmd_chatmsg.validate: not empty
+					_lobby_line("%s: %s" % [clients[from].name, text])
 		"refused":
 			var why := "refused: " + str(m.why)
 			print("net: ", why)
@@ -379,19 +429,30 @@ func _on_hello(from: int, m: Dictionary) -> void:
 	if int(m.get("version", 0)) != VERSION:
 		_send(from, {"t": "refused", "why": "another version of the game"})
 		return
-	var name := str(m.name)
-	if name == my_name or clients.values().any(func(c): return c.name == name):
-		_send(from, {"t": "refused", "why": "another player has that name"})
+	var name := str(m.get("name", "")).strip_edges().left(MAX_NAME)
+	if name == "":  # cmd_changename.validate
+		_send(from, {"t": "refused", "why": "a player needs a name"})
 		return
 	if not is_instance_valid(main) or main.sim == null:  # the lobby: the game starts later
 		if _start_pending:
 			_send(from, {"t": "refused", "why": "the game is starting"})
 			return
-		clients[from] = {"id": "", "name": name, "color": int(m.color), "loaded": false}
+		# NetworkInterface.joingame: a name or colour already there becomes another one
+		var free := _free_name(name)
+		if free == "":
+			_send(from, {"t": "refused", "why": "another player has that name"})
+			return
+		var color := _free_color(int(m.get("color", 1)), -1)
+		clients[from] = {"id": "", "name": free, "color": color, "loaded": false}
+		if free != str(m.get("name", "")) or color != int(m.get("color", 1)):
+			_send(from, {"t": "you", "name": free, "color": color})
 		_lobby_update()
-		_lobby_line("%s has joined the game." % name)
+		_lobby_line("%s has joined the game." % free)
 		return
-	clients[from] = {"id": _player_for(name, int(m.color)), "name": name, "color": int(m.color), "loaded": false}
+	if name == my_name or clients.values().any(func(c): return c.name == name):
+		_send(from, {"t": "refused", "why": "another player has that name"})
+		return
+	clients[from] = {"id": _player_for(name, int(m.get("color", 1))), "name": name, "color": int(m.get("color", 1)), "loaded": false}
 	_tell("%s has joined the game." % name)
 	resync()
 
@@ -411,8 +472,95 @@ func _lobby_update() -> void:
 	lobby = [[my_name, my_color]]
 	for id in clients:
 		lobby.append([clients[id].name, clients[id].color])
-	_broadcast({"t": "lobby", "players": lobby})
+	_broadcast({"t": "lobby", "players": lobby, "map": lobby_map})
 	lobby_changed.emit()
+
+
+func _taken_names(except := -1) -> Array:
+	var out := [] if except == 0 else [my_name]
+	for id in clients:
+		if id != except:
+			out.append(clients[id].name)
+	return out
+
+
+## The name, or with 2 .. 9 behind it when another player has it; "" if all are taken.
+func _free_name(name: String) -> String:
+	var taken := _taken_names()
+	if not name in taken:
+		return name
+	for i in range(2, 10):
+		if not (name + str(i)) in taken:
+			return name + str(i)
+	return ""
+
+
+## The colour, or the first one nobody of the lobby has (except: who asks, 0 the host).
+func _free_color(color: int, except: int) -> int:
+	var used := [] if except == 0 else [my_color]
+	for id in clients:
+		if id != except:
+			used.append(int(clients[id].color))
+	var world = JSON.parse_string(FileAccess.get_file_as_string("res://gen/world.json"))
+	var known: Array = world.get("player_colors", []).map(func(c): return int(c.id))
+	if color in known and not color in used:  # cmd_changecolor.validate: a colour of the list
+		return color
+	for c in world.get("player_colors", []):
+		if c.name != "black" and not int(c.id) in used:
+			return int(c.id)
+	return color
+
+
+## A player of the lobby (0: the host) takes another name or colour (server.on_changename,
+## on_changecolor): refused when another one has it. Returns why it was refused, or "".
+func _change(who: int, name: String, color: int) -> String:
+	var old_name: String = my_name if who == 0 else str(clients[who].name)
+	var old_color: int = my_color if who == 0 else int(clients[who].color)
+	if name == "":
+		return "You entered an invalid playername."
+	if name != old_name and name in _taken_names(who):
+		return "There's already a player with your name inside this game. Unable to change your name."
+	if color != old_color and _free_color(color, who) != color:
+		return "There's already a player with your color inside this game. Unable to change your color."
+	if who == 0:
+		my_name = name
+		my_color = color
+	else:
+		clients[who].name = name
+		clients[who].color = color
+		_send(who, {"t": "you", "name": name, "color": color})
+	_lobby_update()
+	if name != old_name:
+		_lobby_line("%s is now known as %s." % [old_name, name])
+	if color != old_color:
+		_lobby_line("%s changed their color." % name)
+	return ""
+
+
+## The lobby: this computer's player takes another name or colour (GameLobby's player details).
+func lobby_change(name: String, color: int) -> void:
+	if role == "host":
+		var why := _change(0, name.strip_edges().left(MAX_NAME), color)
+		if why != "":
+			lobby_error.emit(why)
+	elif role == "client":
+		_send(1, {"t": "lobbyme", "name": name, "color": color})
+
+
+## The host sends a player of the lobby away (GameLobby's kick button).
+func kick(name: String) -> void:
+	if role != "host":
+		return
+	for id in clients.keys():
+		if clients[id].name == name:
+			_send(id, {"t": "kicked"})
+			clients.erase(id)
+			var p := peer.get_peer(id)
+			if p != null:
+				p.peer_disconnect_later()  # after the message
+			_lobby_update()
+			_lobby_line("%s got kicked by the creator." % name)
+			return
 
 
 func _lobby_line(line: String) -> void:

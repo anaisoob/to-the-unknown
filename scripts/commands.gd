@@ -14,6 +14,11 @@ var record := false
 var delay := 0  # ticks between an order and the tick it is carried out in
 var done := {}  # player -> orders carried out (tests)
 var queue := {}  # due tick -> [[player, name, args], ...] in the order given
+## MPManager.get_builds_in_construction: this computer's builds given but not yet carried out,
+## [kind, origin, rotation, costs or {} (from a ship)]; the interface takes their tiles and
+## goods as taken. Only while orders wait (multiplayer); empty while carrying one out.
+var waiting: Array = []
+var executing := false
 ## not bound to a tick: the speed (no tick comes while paused) and the chat
 const AT_ONCE := ["speed_up", "speed_down", "toggle_pause", "chat"]
 
@@ -26,6 +31,8 @@ func _init(view: Main) -> void:
 ## Waiting in the queue it returns what the interface may expect (it shows and sounds that
 ## at once, as the fork's tools do); if the order fails when it is carried out, _tell_failed.
 func give(name: String, args: Array):
+	if (Net.active() and Net.main == main) or (delay > 0 and name not in AT_ONCE):
+		_note_waiting(name, args)
 	if Net.active() and Net.main == main:  # the host gives it its tick
 		Net.order(name, args)
 		return _expected(name, args)
@@ -103,6 +110,13 @@ func _tell_failed(name: String, a: Array, result) -> void:
 		_told_at = main.sim.tick
 
 
+func _note_waiting(name: String, args: Array) -> void:
+	if name == "build":
+		waiting.append([str(args[0]), Vector2i(int(args[1]), int(args[2])), int(args[3]), args])
+	elif name == "found":
+		waiting.append([str(args[1]), Vector2i(int(args[2]), int(args[3])), int(args[4]), args])
+
+
 ## Carried out for a player; null when it is not (no longer) possible or not allowed.
 func execute(player: String, name: String, args: Array):
 	if not has_method("_do_" + name):
@@ -111,7 +125,40 @@ func execute(player: String, name: String, args: Array):
 	if record:
 		log.append([main.sim.tick, name, JSON.stringify(args), player])
 	done[player] = int(done.get(player, 0)) + 1
-	return call("_do_" + name, player, args)
+	if player == main.sim.me and name in ["build", "found"]:
+		for i in waiting.size():
+			if waiting[i][3] == args:
+				waiting.remove_at(i)
+				break
+	executing = true
+	var result = call("_do_" + name, player, args)
+	executing = false
+	return result
+
+
+## The tiles of this computer's waiting builds (Buildable._check_buildings).
+func waiting_overlaps(cells: Array) -> bool:
+	if waiting.is_empty() or executing:
+		return false
+	for w in waiting:
+		for c in main._footprint(str(w[0]), w[1], int(w[2])):
+			if c in cells:
+				return true
+	return false
+
+
+## The goods of this computer's waiting builds (Build.check_resources: reserved_res), summed
+## (the fork keeps only the last build's costs of a good).
+func waiting_costs() -> Dictionary:
+	var out := {}
+	if executing:
+		return out
+	for w in waiting:
+		if str(w[3][0]) == str(w[0]):  # a build in a settlement (from a ship: the ship pays)
+			var costs: Dictionary = main.world.buildings[str(w[0])].costs
+			for r in costs:
+				out[r] = int(out.get(r, 0)) + int(costs[r])
+	return out
 
 
 # --- the game: speed and chat (the fork's SpeedUpCommand, SpeedDownCommand, TogglePauseCommand,

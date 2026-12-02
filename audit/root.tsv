@@ -21,7 +21,7 @@ constants.py	GAME.(constants)	94f4e0f48b	same	sim.gd:MONTH	2026-12-01
 constants.py	MAP.(constants)	072c2b03f1	unneeded		2026-12-01	versions, paths and ids of the fork; numbers come with gen/world.json
 constants.py	GUI.(constants)	c3336d9fd2	same	hud.gd:CITYINFO_UPDATE_DELAY	2026-12-01	
 constants.py	EDITOR.(constants)	5b9e96c5c7	same	editor.gd	2026-12-02	MIN/MAX/DEFAULT_BRUSH_SIZE
-constants.py	MESSAGES.(constants)	2c5e0c9fa3	missing		2026-12-01	scenarios
+constants.py	MESSAGES.(constants)	2c5e0c9fa3	same	scenario.gd:MESSAGE_SECONDS	2026-12-02	CUSTOM_MSG_VISIBLE_FOR 90, LOGBOOK_DEFAULT_DELAY 1; CUSTOM_MSG_SHOW_DELAY unused in the fork
 constants.py	AI.(constants)	a3ea22e35a	unneeded		2026-12-01	versions, paths and ids of the fork; numbers come with gen/world.json
 constants.py	TRADER.(constants)	4fced8be99	same	trader.gd:TILES_PER_TRADER	2026-12-01	
 constants.py	TIER.(constants)	ed2c5b846f	unneeded		2026-12-01	versions, paths and ids of the fork; numbers come with gen/world.json
@@ -37,7 +37,7 @@ constants.py	SETTINGS.(constants)	4f8a02c1c9	unneeded		2026-12-01	versions, path
 constants.py	PLAYER.(constants)	7a8d3bd3ee	unneeded		2026-12-01	versions, paths and ids of the fork; numbers come with gen/world.json
 constants.py	SINGLEPLAYER.(constants)	8dbca5fb7c	unneeded		2026-12-01	versions, paths and ids of the fork; numbers come with gen/world.json
 constants.py	MULTIPLAYER.(constants)	fcf791de88	same	newgame.gd:MAX_PLAYER_COUNT	2026-12-01	
-constants.py	NETWORK.(constants)	8d1d1fc09b	missing		2026-12-01	with multiplayer
+constants.py	NETWORK.(constants)	8d1d1fc09b	same	net.gd:PORT	2026-12-02	port 23455; no master server address
 constants.py	_LanguageNameDict.__getitem__	f6d657ad98	missing		2026-12-01	translations later
 constants.py	_LanguageNameDict.get_english	cadf7c05ca	missing		2026-12-01	translations later
 constants.py	_LanguageNameDict.get_by_value	f180663c94	missing		2026-12-01	translations later
@@ -71,12 +71,12 @@ main.py	setup_gui_logger	d80e65f7e5	unneeded		2026-12-01	the command line and lo
 main.py	quit	ff7c6b279f	same	menu.gd:_quit	2026-12-01	
 main.py	quit_session	0cc2915b3b	same	menu.gd:_ready	2026-12-01	
 main.py	start_singleplayer	eeac152c71	same	savegame.gd:can_load	2026-12-01	the error added 2026-12-01
-main.py	prepare_multiplayer	99e90a5c04	missing		2026-12-01	with multiplayer
-main.py	start_multiplayer	b94c3c278d	missing		2026-12-01	with multiplayer
+main.py	prepare_multiplayer	99e90a5c04	same	net.gd:_load_game	2026-12-02	the host's game is loaded by everybody
+main.py	start_multiplayer	b94c3c278d	same	net.gd:attach	2026-12-02	
 main.py	_start_map	42b58be9c9	unneeded		2026-12-01	the command line and logs of the fork
 main.py	_start_random_map	d926646b69	unneeded		2026-12-01	the command line and logs of the fork
 main.py	_load_cmd_map	294ced71bc	unneeded		2026-12-01	the command line and logs of the fork
-main.py	_find_scenario	a8acd0b3a2	missing		2026-12-01	scenarios
+main.py	_find_scenario	a8acd0b3a2	same	scenario.gd:find	2026-12-02	--scenario= a file (tutorial_en) or a name (tutorial: the English one, no language setting yet); a path to a .yaml is not taken (converted JSON only)
 main.py	_find_map	9f5150c8bc	unneeded		2026-12-01	the command line and logs of the fork
 main.py	_load_last_quicksave	2030d27dfa	same	savegame.gd:newest_quicksave	2026-12-01	
 main.py	_edit_map	732c49a3e7	same	main.gd:_use_map	2026-12-02	--editor=ID / next_game.editor: new:SIZE, a map id, save:PATH
@@ -88,44 +88,44 @@ manager.py	SPManager.__init__	b5e9b6a8a5	unneeded		2026-12-01	commands are calls
 manager.py	SPManager.execute	cb0bd79326	unneeded		2026-12-01	commands are calls in a single player game
 manager.py	SPManager.load	19e93eb242	unneeded		2026-12-01	commands are calls in a single player game
 manager.py	SPManager.end	cef72dba3a	unneeded		2026-12-01	commands are calls in a single player game
-manager.py	MPManager.(constants)	2a74d8ec27	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-manager.py	MPManager.__init__	51c74a51fb	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-manager.py	MPManager.end	cc23336e51	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-manager.py	MPManager.can_tick	ca0c0ad3c4	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-manager.py	MPManager.tick	5ab1bd5746	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-manager.py	MPManager.can_hash_value_check	b41c2e6865	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-manager.py	MPManager.hash_value_check	b6a15fa3ba	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-manager.py	MPManager.hash_value_diff	5c782040d1	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-manager.py	MPManager.calculate_execution_tick	848a009d66	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-manager.py	MPManager.calculate_hash_tick	6d632af689	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-manager.py	MPManager.execute	c7c04347be	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-manager.py	MPManager.get_player_count	f572af945d	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-manager.py	MPManager.get_builds_in_construction	c7cfe5e5e8	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-manager.py	MPManager.load	19e93eb242	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-manager.py	MPPacketmanager.__init__	dfa98d70a3	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-manager.py	MPPacketmanager.is_tick_ready	1c8699009e	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-manager.py	MPPacketmanager.get_packets_for_tick	a040123abb	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-manager.py	MPPacketmanager.get_packets_from_player	65f65e0e15	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-manager.py	MPPacketmanager.add_packet	2d4629b253	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-manager.py	MPCheckupHashManager.is_tick_ready	e2458168f8	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-manager.py	MPCheckupHashManager.are_checkup_hash_values_equal	1b9a32edd2	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-manager.py	MPPacket.__init__	916e274f88	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-manager.py	MPPacket.allow_network	2a6255da86	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-manager.py	MPPacket.__str__	a438950a75	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-manager.py	CommandPacket.__init__	d53da16609	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-manager.py	CheckupHashPacket.__init__	e0f8d25dc8	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-mpsession.py	MPSession.__init__	158dd0e9b5	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-mpsession.py	MPSession._start_game	630552ebdb	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-mpsession.py	MPSession._on_error	d74a049be1	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-mpsession.py	MPSession.speed_set	ab643d5828	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-mpsession.py	MPSession.create_manager	eaf0011a02	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-mpsession.py	MPSession.create_rng	b182fdebb8	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-mpsession.py	MPSession.create_timer	1d9a907888	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-mpsession.py	MPSession.end	fcef13fb6a	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-mpsession.py	MPSession.autosave	e352ca9160	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-mpsession.py	MPSession.quicksave	84f3d326cc	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-mpsession.py	MPSession.quickload	c9539da9e8	missing		2026-12-01	multiplayer: written anew (ROADMAP)
-mpsession.py	MPSession.save	70d7cb24c7	missing		2026-12-01	multiplayer: written anew (ROADMAP)
+manager.py	MPManager.(constants)	2a74d8ec27	same	net.gd:DELAY	2026-12-02	DELAY 8 ticks at least (follows the connection: _follow_ping), CHECK_EVERY 160
+manager.py	MPManager.__init__	51c74a51fb	same	net.gd:attach	2026-12-02	
+manager.py	MPManager.end	cc23336e51	same	net.gd:leave	2026-12-02	
+manager.py	MPManager.can_tick	ca0c0ad3c4	different	net.gd:may_run	2026-12-02	a tick runs when the host allowed it (\"go\"); the host does not wait for a slow computer, which catches up (decided)
+manager.py	MPManager.tick	5ab1bd5746	same	commands.gd:run_due	2026-12-02	
+manager.py	MPManager.can_hash_value_check	b41c2e6865	same	net.gd:ticked	2026-12-02	every CHECK_EVERY ticks
+manager.py	MPManager.hash_value_check	b6a15fa3ba	different	net.gd:_compare	2026-12-02	a desync: everybody loads the host's game and plays on (the fork: \"Out of sync\", the game cannot go on)
+manager.py	MPManager.hash_value_diff	5c782040d1	same	net.gd:_compare	2026-12-02	which parts differ (replay.gd fingerprint), printed
+manager.py	MPManager.calculate_execution_tick	848a009d66	same	net.gd:_accept	2026-12-02	the host's tick + delay
+manager.py	MPManager.calculate_hash_tick	6d632af689	same	net.gd:ticked	2026-12-02	
+manager.py	MPManager.execute	c7c04347be	same	commands.gd:give	2026-12-02	orders to the host; speed, pause, chat at once (AT_ONCE)
+manager.py	MPManager.get_player_count	f572af945d	unneeded		2026-12-02	unused
+manager.py	MPManager.get_builds_in_construction	c7cfe5e5e8	same	commands.gd:waiting	2026-12-02	this computer's builds still waiting take their tiles and goods in can_build (goods summed)
+manager.py	MPManager.load	19e93eb242	same	net.gd:resync	2026-12-02	the waiting orders go with the host's game (_carry)
+manager.py	MPPacketmanager.__init__	dfa98d70a3	same	commands.gd:queue	2026-12-02	
+manager.py	MPPacketmanager.is_tick_ready	1c8699009e	same	net.gd:may_run	2026-12-02	
+manager.py	MPPacketmanager.get_packets_for_tick	a040123abb	same	commands.gd:run_due	2026-12-02	
+manager.py	MPPacketmanager.get_packets_from_player	65f65e0e15	same	commands.gd:waiting	2026-12-02	
+manager.py	MPPacketmanager.add_packet	2d4629b253	same	commands.gd:enqueue	2026-12-02	
+manager.py	MPCheckupHashManager.is_tick_ready	e2458168f8	same	net.gd:_handle	2026-12-02	a client's hash before the host's own waits (_theirs)
+manager.py	MPCheckupHashManager.are_checkup_hash_values_equal	1b9a32edd2	same	net.gd:_compare	2026-12-02	
+manager.py	MPPacket.__init__	916e274f88	same	net.gd:_accept	2026-12-02	cmd message: tick, player, name, args
+manager.py	MPPacket.allow_network	2a6255da86	unneeded		2026-12-02	pickle whitelist
+manager.py	MPPacket.__str__	a438950a75	unneeded		2026-12-02	log text
+manager.py	CommandPacket.__init__	d53da16609	same	net.gd:_accept	2026-12-02	
+manager.py	CheckupHashPacket.__init__	e0f8d25dc8	same	net.gd:ticked	2026-12-02	check message: tick, hash
+mpsession.py	MPSession.__init__	158dd0e9b5	same	net.gd:attach	2026-12-02	main.mp_game
+mpsession.py	MPSession._start_game	630552ebdb	same	net.gd:attach	2026-12-02	
+mpsession.py	MPSession._on_error	d74a049be1	same	net.gd:_host_gone	2026-12-02	\"Fatal Network Error\", back to the main menu
+mpsession.py	MPSession.speed_set	ab643d5828	same	main.gd:suggest_speed	2026-12-02	pauses the player did not ask for are ignored; speed is a command for all
+mpsession.py	MPSession.create_manager	eaf0011a02	same	net.gd:attach	2026-12-02	
+mpsession.py	MPSession.create_rng	b182fdebb8	same	sim.gd	2026-12-02	the save's seeded rng, the same on every computer
+mpsession.py	MPSession.create_timer	1d9a907888	same	main.gd:_run_ticks	2026-12-02	catches up when behind (Net.behind)
+mpsession.py	MPSession.end	fcef13fb6a	same	main.gd:_exit_tree	2026-12-02	Net.leave
+mpsession.py	MPSession.autosave	e352ca9160	different	savegame.gd:autosave	2026-12-02	every computer autosaves (the fork: skipped)
+mpsession.py	MPSession.quicksave	84f3d326cc	different	savegame.gd:quicksave	2026-12-02	works (the fork: \"not possible yet\")
+mpsession.py	MPSession.quickload	c9539da9e8	same	main.gd:mp_load_refused	2026-12-02	\"Not possible\": leave, then host the saved game
+mpsession.py	MPSession.save	70d7cb24c7	different	pausemenu.gd:_save	2026-12-02	works (the fork: \"not possible yet\"); loading is refused (mp_load_refused)
 savegamemanager.py	_get_horizons_main	26d18d1309	unneeded		2026-12-01	Python / FIFE structure
 savegamemanager.py	parse_max_recommended_players	acb9bff222	same	newgame.gd:max_players	2026-12-01	
 savegamemanager.py	SavegameManager.(constants)	63f72517c0	same	savegame.gd:AUTOSAVE_DIR	2026-12-01	
@@ -135,9 +135,9 @@ savegamemanager.py	SavegameManager.__get_saves_from_dirs	3aad1edb05	same	savegam
 savegamemanager.py	SavegameManager.create_filename	e26f813043	same	dialogs.gd:save_name	2026-12-01	
 savegamemanager.py	SavegameManager.create_autosave_filename	d0b07e04e6	same	savegame.gd:autosave	2026-12-01	
 savegamemanager.py	SavegameManager.create_quicksave_filename	ee792a1f8b	same	savegame.gd:quicksave	2026-12-01	
-savegamemanager.py	SavegameManager.create_multiplayer_quicksave_name	82385e71f6	missing		2026-12-01	with multiplayer
-savegamemanager.py	SavegameManager.create_multiplayer_autosave_name	a17e57d578	missing		2026-12-01	with multiplayer
-savegamemanager.py	SavegameManager.create_multiplayersave_filename	883e0360b7	missing		2026-12-01	with multiplayer
+savegamemanager.py	SavegameManager.create_multiplayer_quicksave_name	82385e71f6	different	savegame.gd	2026-12-02	the usual names
+savegamemanager.py	SavegameManager.create_multiplayer_autosave_name	a17e57d578	different	savegame.gd	2026-12-02	the usual names
+savegamemanager.py	SavegameManager.create_multiplayersave_filename	883e0360b7	different	savegame.gd	2026-12-02	the usual names
 savegamemanager.py	SavegameManager.delete_dispensable_savegames	ed4f14ea38	same	savegame.gd:_delete_dispensable	2026-12-01	
 savegamemanager.py	SavegameManager.get_recommended_number_of_players	bcfa77b147	same	newgame.gd:playable_maps	2026-12-01	
 savegamemanager.py	SavegameManager.get_max_recommended_players	ab748ff06d	same	newgame.gd:max_players	2026-12-01	
@@ -147,14 +147,14 @@ savegamemanager.py	SavegameManager.write_metadata	5639fca3f4	same	savegame.gd:sa
 savegamemanager.py	SavegameManager.get_regular_saves	fd692c6309	same	savegame.gd:list_saves	2026-12-01	
 savegamemanager.py	SavegameManager.get_maps	64b7076cda	same	newgame.gd:playable_maps	2026-12-01	
 savegamemanager.py	SavegameManager.get_map	5346955d56	unneeded		2026-12-01	Python / FIFE structure
-savegamemanager.py	SavegameManager.get_multiplayersave_map	069b1723b8	missing		2026-12-01	with multiplayer
+savegamemanager.py	SavegameManager.get_multiplayersave_map	069b1723b8	unneeded		2026-12-02	a saved game carries its map (map_data for user maps)
 savegamemanager.py	SavegameManager.get_saves	0140a5fd0d	same	savegame.gd:list_saves	2026-12-01	
 savegamemanager.py	SavegameManager.get_newest_save	a440af0f3f	same	savegame.gd:newest_save	2026-12-01	
-savegamemanager.py	SavegameManager.get_multiplayersaves	41c654047e	missing		2026-12-01	with multiplayer
+savegamemanager.py	SavegameManager.get_multiplayersaves	41c654047e	different	menu.gd:_multiplayer	2026-12-02	Host a saved game lists every saved game
 savegamemanager.py	SavegameManager.get_quicksaves	f126d519c3	same	savegame.gd:list_saves	2026-12-01	
-savegamemanager.py	SavegameManager.get_scenarios	fc12ca4300	missing		2026-12-01	scenarios
-savegamemanager.py	SavegameManager.get_available_scenarios	4b62f17974	missing		2026-12-01	scenarios
-savegamemanager.py	SavegameManager.get_scenario_metadata	ed95086686	missing		2026-12-01	scenarios
+savegamemanager.py	SavegameManager.get_scenarios	fc12ca4300	same	scenario.gd:index	2026-12-02	gen/scenarios/index.json (convert_uh.py write_scenarios)
+savegamemanager.py	SavegameManager.get_available_scenarios	4b62f17974	same	scenario.gd:index	2026-12-02	by name with their languages (en, de)
+savegamemanager.py	SavegameManager.get_scenario_metadata	ed95086686	same	scenario.gd:read	2026-12-02	metadata of the JSON
 savegamemanager.py	SavegameManager.get_savegamename_from_filename	357a02d3f6	unneeded		2026-12-01	Python / FIFE structure
 savegamemanager.py	SavegameManager.get_filename_from_map_name	511ffdbdc6	unneeded		2026-12-01	Python / FIFE structure
 scheduler.py	_get_horizons_main	26d18d1309	unneeded		2026-12-01	Python / FIFE structure; calls that are no longer wanted see it themselves

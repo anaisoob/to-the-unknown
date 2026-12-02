@@ -229,24 +229,24 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 43 | 0 | 2 | 17 | 0 |
+| 43 | 2 | 0 | 17 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
 | command/__init__.py | 11 | 11 |  |
 | command/building.py | 9 | 9 |  |
 | command/diplomacy.py | 4 | 4 |  |
-| command/game.py | 8 | 8 | 2 |
+| command/game.py | 8 | 8 |  |
 | command/misc.py | 2 | 2 |  |
 | command/production.py | 5 | 5 |  |
 | command/sounds.py | 2 | 2 |  |
 | command/uioptions.py | 12 | 12 |  |
 | command/unit.py | 9 | 9 |  |
 
-### Missing
+### Different on purpose
 
-- `command/game.py` SaveCommand.__init__: with multiplayer: the host saves for all
-- `command/game.py` SaveCommand.__call__: with multiplayer: the host saves for all
+- `command/game.py` SaveCommand.__init__: every computer saves its own copy (the games are the same); the host offers a saved game with "Host a saved game"
+- `command/game.py` SaveCommand.__call__: every computer saves its own copy (the games are the same)
 
 ## component: 209 of 209 reviewed (100 %)
 
@@ -345,11 +345,11 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | ext/enum.py | 32 | 32 |  |
 | ext/speaklater.py | 31 | 31 |  |
 
-## gui: 1063 of 1118 reviewed (95 %)
+## gui: 1118 of 1118 reviewed (100 %)
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 744 | 40 | 10 | 269 | 55 |
+| 780 | 50 | 9 | 279 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
@@ -365,12 +365,12 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | gui/modules/hotkeys_settings.py | 21 | 21 |  |
 | gui/modules/ingame.py | 17 | 17 |  |
 | gui/modules/loadingscreen.py | 9 | 9 |  |
-| gui/modules/multiplayermenu.py | 55 | 0 |  |
+| gui/modules/multiplayermenu.py | 55 | 55 |  |
 | gui/modules/pausemenu.py | 14 | 14 |  |
 | gui/modules/playerdataselection.py | 8 | 8 |  |
 | gui/modules/quitsession.py | 5 | 5 |  |
 | gui/modules/select_savegame.py | 7 | 7 |  |
-| gui/modules/settings.py | 27 | 27 | 4 |
+| gui/modules/settings.py | 27 | 27 | 3 |
 | gui/modules/singleplayermenu.py | 51 | 51 |  |
 | gui/mousetools/attackingtool.py | 7 | 7 |  |
 | gui/mousetools/buildingtool.py | 52 | 52 |  |
@@ -436,7 +436,6 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `gui/i18n.py` replace_attribute: translations later
 - `gui/i18n.py` update_translations: translations later
 - `gui/modules/settings.py` SettingsDialog._init_settings: mouse sensitivity (the system has it), language, log, network port
-- `gui/modules/settings.py` SettingsDialog._apply_NetworkPort: with multiplayer
 - `gui/modules/settings.py` SettingsDialog._apply_Language: translations later
 - `gui/modules/settings.py` SettingsDialog._on_Language_changed: translations later
 - `gui/translations.py` (constants): translations later (its English texts were compared with the port)
@@ -452,11 +451,21 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `gui/modules/editorstartmenu.py` EditorSelectSavedGameWidget.act: "save:PATH": the map kept in the save, else by its id (the fork looks the map up by name and fails when it is gone); no saves: nothing happens
 - `gui/modules/ingame.py` CityInfo._update_position: another player's is not in the middle of the top
 - `gui/modules/loadingscreen.py` (constants): without the stages the port's loading does not have
+- `gui/modules/multiplayermenu.py` MultiplayerConnect.prepare: one dialog: the notice, name and colour, the address, Host a new game / Host a saved game / Join (no "can't be saved" line: saving works)
+- `gui/modules/multiplayermenu.py` PasswordInput.(constants): no password: games by address in one's own network (with internet play)
+- `gui/modules/multiplayermenu.py` PasswordInput.__init__: no password: games by address in one's own network (with internet play)
+- `gui/modules/multiplayermenu.py` PasswordInput.prepare: no password: games by address in one's own network (with internet play)
+- `gui/modules/multiplayermenu.py` PasswordInput.act: no password: games by address in one's own network (with internet play)
+- `gui/modules/multiplayermenu.py` CreateGame.__init__: the new game dialog "New game - Multiplayer" (maps, random map, settings, AI players; no scenarios) or a saved game; no game name, password, player limit
+- `gui/modules/multiplayermenu.py` CreateGame._update_player_warning: no player limit to warn about
+- `gui/modules/multiplayermenu.py` GameLobby._on_ready_button_pressed: no ready button: the host presses Start game
+- `gui/modules/multiplayermenu.py` GameLobby._on_player_toggled_ready: no ready flag
 - `gui/modules/select_savegame.py` SelectSavegameDialog.prepare: without saves the window says so (there a popup); a name by date and time to begin with
 - `gui/modules/settings.py` SettingsDialog._apply_FrameLimit: at once; none by default (the screen's rate, VSync), there 60
+- `gui/modules/settings.py` SettingsDialog._apply_NetworkPort: fixed port 23455; joining takes address:port
 - `gui/modules/settings.py` get_screen_resolutions: common sizes that fit, not the display's modes
 - `gui/modules/singleplayermenu.py` RandomMapWidget._on_preview_click: a seed of its own, not made from the one before
-- `gui/modules/singleplayermenu.py` ScenarioMapWidget.guess_suitable_default_locale: the language chosen before, else English (no system locale yet: translations later)
+- `gui/modules/singleplayermenu.py` ScenarioMapWidget.guess_suitable_default_locale: the language chosen before, else English: the port has no language setting yet (de/en translations later)
 - `gui/mousetools/buildingtool.py` ShipBuildingToolLogic.highlight_buildable: around every own ship, not only the selected one
 - `gui/mousetools/buildingtool.py` BuildRelatedBuildingToolLogic.continue_build: the tab comes back when the tool ends, not between two buildings
 - `gui/mousetools/navigationtool.py` get_hover_matches: the tile under the mouse is picked, not the pixel of a picture (ships: near the picture)
@@ -526,40 +535,60 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | messaging/queuingmessagebus.py | 7 | 7 |  |
 | messaging/simplemessagebus.py | 6 | 6 |  |
 
-## network: 0 of 192 reviewed (0 %)
+## network: 192 of 192 reviewed (100 %)
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 0 | 0 | 0 | 0 | 192 |
+| 103 | 17 | 0 | 72 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
-| network/__init__.py | 4 | 0 |  |
-| network/common.py | 33 | 0 |  |
-| network/connection.py | 11 | 0 |  |
-| network/localserver.py | 7 | 0 |  |
-| network/networkinterface.py | 46 | 0 |  |
-| network/packets/__init__.py | 14 | 0 |  |
-| network/packets/client.py | 28 | 0 |  |
-| network/packets/server.py | 8 | 0 |  |
-| network/server.py | 41 | 0 |  |
+| network/__init__.py | 4 | 4 |  |
+| network/common.py | 33 | 33 |  |
+| network/connection.py | 11 | 11 |  |
+| network/localserver.py | 7 | 7 |  |
+| network/networkinterface.py | 46 | 46 |  |
+| network/packets/__init__.py | 14 | 14 |  |
+| network/packets/client.py | 28 | 28 |  |
+| network/packets/server.py | 8 | 8 |  |
+| network/server.py | 41 | 41 |  |
+
+### Different on purpose
+
+- `network/common.py` Player.toggle_ready: no ready flag: the host starts the game when he wants (decided design, ROADMAP)
+- `network/common.py` Game.State.(constants): lobby (main null), starting (_start_pending), running (main)
+- `network/common.py` Game.State.__init__: lobby (main null), starting (_start_pending), running (main)
+- `network/common.py` Game.State.__str__: lobby (main null), starting (_start_pending), running (main)
+- `network/common.py` Game.__init__: the host is the game: name, map (lobby_map), players; no game name, no password, no player limit (games by address in one's own network; with internet play)
+- `network/common.py` Game.is_full: at most 7 other players (create_server); no limit chosen
+- `network/common.py` Game.is_ready: the host starts (no ready flags)
+- `network/common.py` Game.has_password: no password: by address in one's own network (with internet play)
+- `network/localserver.py` lan_address: every LAN address of the computer (IPv4, not loopback / link-local), shown in the lobby
+- `network/networkinterface.py` ClientData.__init__: name and colour from the settings; no client id: a player who comes back is known by his name
+- `network/networkinterface.py` NetworkInterface.get_active_games: no list of games: joined by address (one game per host)
+- `network/networkinterface.py` NetworkInterface.toggle_ready: the host starts
+- `network/networkinterface.py` MPGame.has_password: no password (with internet play)
+- `network/networkinterface.py` MPGame.get_player_list: the lobby's players become human2.. with a ship each (a saved game: one who comes back by name plays his own)
+- `network/server.py` Server.on_listgames: no list of games (by address)
+- `network/server.py` Server.on_toggleready: the host starts
+- `network/server.py` Server.leavegame: leaving a running game does not end it: the others play on, his settlements stay (decided)
 
 ## root: 244 of 244 reviewed (100 %)
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 93 | 0 | 54 | 97 | 0 |
+| 131 | 9 | 3 | 101 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
-| constants.py | 43 | 43 | 5 |
+| constants.py | 43 | 43 | 3 |
 | entities.py | 9 | 9 |  |
 | extscheduler.py | 11 | 11 |  |
 | globals.py | 1 | 1 |  |
-| main.py | 21 | 21 | 3 |
-| manager.py | 30 | 30 | 26 |
-| mpsession.py | 12 | 12 | 12 |
-| savegamemanager.py | 31 | 31 | 8 |
+| main.py | 21 | 21 |  |
+| manager.py | 30 | 30 |  |
+| mpsession.py | 12 | 12 |  |
+| savegamemanager.py | 31 | 31 |  |
 | scheduler.py | 18 | 18 |  |
 | session.py | 27 | 27 |  |
 | spsession.py | 9 | 9 |  |
@@ -568,60 +597,21 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 ### Missing
 
-- `constants.py` MESSAGES.(constants): scenarios
-- `constants.py` NETWORK.(constants): with multiplayer
 - `constants.py` _LanguageNameDict.__getitem__: translations later
 - `constants.py` _LanguageNameDict.get_english: translations later
 - `constants.py` _LanguageNameDict.get_by_value: translations later
-- `main.py` prepare_multiplayer: with multiplayer
-- `main.py` start_multiplayer: with multiplayer
-- `main.py` _find_scenario: scenarios
-- `manager.py` MPManager.(constants): multiplayer: written anew (ROADMAP)
-- `manager.py` MPManager.__init__: multiplayer: written anew (ROADMAP)
-- `manager.py` MPManager.end: multiplayer: written anew (ROADMAP)
-- `manager.py` MPManager.can_tick: multiplayer: written anew (ROADMAP)
-- `manager.py` MPManager.tick: multiplayer: written anew (ROADMAP)
-- `manager.py` MPManager.can_hash_value_check: multiplayer: written anew (ROADMAP)
-- `manager.py` MPManager.hash_value_check: multiplayer: written anew (ROADMAP)
-- `manager.py` MPManager.hash_value_diff: multiplayer: written anew (ROADMAP)
-- `manager.py` MPManager.calculate_execution_tick: multiplayer: written anew (ROADMAP)
-- `manager.py` MPManager.calculate_hash_tick: multiplayer: written anew (ROADMAP)
-- `manager.py` MPManager.execute: multiplayer: written anew (ROADMAP)
-- `manager.py` MPManager.get_player_count: multiplayer: written anew (ROADMAP)
-- `manager.py` MPManager.get_builds_in_construction: multiplayer: written anew (ROADMAP)
-- `manager.py` MPManager.load: multiplayer: written anew (ROADMAP)
-- `manager.py` MPPacketmanager.__init__: multiplayer: written anew (ROADMAP)
-- `manager.py` MPPacketmanager.is_tick_ready: multiplayer: written anew (ROADMAP)
-- `manager.py` MPPacketmanager.get_packets_for_tick: multiplayer: written anew (ROADMAP)
-- `manager.py` MPPacketmanager.get_packets_from_player: multiplayer: written anew (ROADMAP)
-- `manager.py` MPPacketmanager.add_packet: multiplayer: written anew (ROADMAP)
-- `manager.py` MPCheckupHashManager.is_tick_ready: multiplayer: written anew (ROADMAP)
-- `manager.py` MPCheckupHashManager.are_checkup_hash_values_equal: multiplayer: written anew (ROADMAP)
-- `manager.py` MPPacket.__init__: multiplayer: written anew (ROADMAP)
-- `manager.py` MPPacket.allow_network: multiplayer: written anew (ROADMAP)
-- `manager.py` MPPacket.__str__: multiplayer: written anew (ROADMAP)
-- `manager.py` CommandPacket.__init__: multiplayer: written anew (ROADMAP)
-- `manager.py` CheckupHashPacket.__init__: multiplayer: written anew (ROADMAP)
-- `mpsession.py` MPSession.__init__: multiplayer: written anew (ROADMAP)
-- `mpsession.py` MPSession._start_game: multiplayer: written anew (ROADMAP)
-- `mpsession.py` MPSession._on_error: multiplayer: written anew (ROADMAP)
-- `mpsession.py` MPSession.speed_set: multiplayer: written anew (ROADMAP)
-- `mpsession.py` MPSession.create_manager: multiplayer: written anew (ROADMAP)
-- `mpsession.py` MPSession.create_rng: multiplayer: written anew (ROADMAP)
-- `mpsession.py` MPSession.create_timer: multiplayer: written anew (ROADMAP)
-- `mpsession.py` MPSession.end: multiplayer: written anew (ROADMAP)
-- `mpsession.py` MPSession.autosave: multiplayer: written anew (ROADMAP)
-- `mpsession.py` MPSession.quicksave: multiplayer: written anew (ROADMAP)
-- `mpsession.py` MPSession.quickload: multiplayer: written anew (ROADMAP)
-- `mpsession.py` MPSession.save: multiplayer: written anew (ROADMAP)
-- `savegamemanager.py` SavegameManager.create_multiplayer_quicksave_name: with multiplayer
-- `savegamemanager.py` SavegameManager.create_multiplayer_autosave_name: with multiplayer
-- `savegamemanager.py` SavegameManager.create_multiplayersave_filename: with multiplayer
-- `savegamemanager.py` SavegameManager.get_multiplayersave_map: with multiplayer
-- `savegamemanager.py` SavegameManager.get_multiplayersaves: with multiplayer
-- `savegamemanager.py` SavegameManager.get_scenarios: scenarios
-- `savegamemanager.py` SavegameManager.get_available_scenarios: scenarios
-- `savegamemanager.py` SavegameManager.get_scenario_metadata: scenarios
+
+### Different on purpose
+
+- `manager.py` MPManager.can_tick: a tick runs when the host allowed it ("go"); the host does not wait for a slow computer, which catches up (decided)
+- `manager.py` MPManager.hash_value_check: a desync: everybody loads the host's game and plays on (the fork: "Out of sync", the game cannot go on)
+- `mpsession.py` MPSession.autosave: every computer autosaves (the fork: skipped)
+- `mpsession.py` MPSession.quicksave: works (the fork: "not possible yet")
+- `mpsession.py` MPSession.save: works (the fork: "not possible yet"); loading is refused (mp_load_refused)
+- `savegamemanager.py` SavegameManager.create_multiplayer_quicksave_name: the usual names
+- `savegamemanager.py` SavegameManager.create_multiplayer_autosave_name: the usual names
+- `savegamemanager.py` SavegameManager.create_multiplayersave_filename: the usual names
+- `savegamemanager.py` SavegameManager.get_multiplayersaves: Host a saved game lists every saved game
 
 ## scenario: 85 of 85 reviewed (100 %)
 
@@ -650,7 +640,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 69 | 7 | 14 | 396 | 0 |
+| 71 | 7 | 10 | 398 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
@@ -693,7 +683,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | util/python/weakmethod.py | 6 | 6 |  |
 | util/python/weakmethodlist.py | 7 | 7 |  |
 | util/random_map.py | 7 | 7 |  |
-| util/savegameaccessor.py | 40 | 40 | 2 |
+| util/savegameaccessor.py | 40 | 40 |  |
 | util/savegameupgrader.py | 10 | 10 |  |
 | util/shapes/__init__.py | 5 | 5 |  |
 | util/shapes/annulus.py | 7 | 7 |  |
@@ -702,7 +692,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | util/shapes/point.py | 13 | 13 |  |
 | util/shapes/radiusshape.py | 2 | 2 |  |
 | util/shapes/rect.py | 26 | 26 |  |
-| util/startgameoptions.py | 13 | 13 | 2 |
+| util/startgameoptions.py | 13 | 13 |  |
 | util/systemlocale.py | 3 | 3 | 3 |
 | util/tile_orientation.py | 1 | 1 |  |
 | util/uhdbaccessor.py | 31 | 31 |  |
@@ -719,10 +709,6 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `util/checkupdates.py` VersionHint.__init__: the question of a new version: when the port is published
 - `util/checkupdates.py` VersionHint.prepare: the question of a new version: when the port is published
 - `util/checkupdates.py` setup_async_update_check: the question of a new version: when the port is published
-- `util/savegameaccessor.py` SavegameAccessor.get_players_num: with multiplayer
-- `util/savegameaccessor.py` SavegameAccessor.get_hash: with multiplayer
-- `util/startgameoptions.py` StartGameOptions.create_start_multiplayer: with multiplayer
-- `util/startgameoptions.py` StartGameOptions.create_start_scenario: scenarios
 - `util/systemlocale.py` (constants): translations later
 - `util/systemlocale.py` _windows_locale: translations later
 - `util/systemlocale.py` get_system_locale: translations later
@@ -741,11 +727,11 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 709 | 116 | 2 | 264 | 0 |
+| 711 | 116 | 0 | 264 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
-| world/__init__.py | 41 | 41 | 2 |
+| world/__init__.py | 41 | 41 |  |
 | world/buildability/binarycache.py | 11 | 11 |  |
 | world/buildability/connectedareacache.py | 6 | 6 |  |
 | world/buildability/freeislandcache.py | 4 | 4 |  |
@@ -814,11 +800,6 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | world/units/weaponholder.py | 52 | 52 |  |
 | world/wakes.py | 15 | 15 |  |
 | world/worldutils.py | 11 | 11 |  |
-
-### Missing
-
-- `world/__init__.py` World.set_forced_player: with multiplayer
-- `world/__init__.py` World.get_checkup_hash: with multiplayer
 
 ### Different on purpose
 

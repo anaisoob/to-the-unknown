@@ -62,6 +62,18 @@ static func read(name: String) -> Dictionary:
 	return d if d is Dictionary else {}
 
 
+## _find_scenario: a scenario's file from its file name or its name (then the English one;
+## the game has no language setting yet). The name as it is when there is no such scenario.
+static func find(name_or_file: String) -> String:
+	if read(name_or_file).has("events"):
+		return name_or_file
+	for e in index():
+		if str(e.name) == name_or_file and not e.langs.is_empty():
+			return str(e.langs["en"].file) if e.langs.has("en") else str(e.langs.values()[0].file)
+	push_error("scenario '%s' not found" % name_or_file)
+	return name_or_file
+
+
 ## The map a scenario is played on (metadata.mapfile without .sqlite).
 static func map_of(name: String) -> String:
 	var meta: Dictionary = read(name).get("metadata", {})

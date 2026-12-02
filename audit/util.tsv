@@ -317,8 +317,8 @@ util/savegameaccessor.py	SavegameAccessor._load_health	dc47148592	unneeded		2026
 util/savegameaccessor.py	SavegameAccessor.get_health	332ab9e0a9	unneeded		2026-12-01	JSON, not tables
 util/savegameaccessor.py	SavegameAccessor._load_fish_data	987ab03feb	unneeded		2026-12-01	JSON, not tables
 util/savegameaccessor.py	SavegameAccessor.get_last_fish_usage_tick	491e79dda0	unneeded		2026-12-01	JSON, not tables
-util/savegameaccessor.py	SavegameAccessor.get_players_num	77223628cc	missing		2026-12-01	with multiplayer
-util/savegameaccessor.py	SavegameAccessor.get_hash	37b6067ca4	missing		2026-12-01	with multiplayer
+util/savegameaccessor.py	SavegameAccessor.get_players_num	77223628cc	unneeded		2026-12-02	only for the list of multiplayer saves
+util/savegameaccessor.py	SavegameAccessor.get_hash	37b6067ca4	unneeded		2026-12-02	the map hash for joining saved games of the master server
 util/savegameupgrader.py	SavegameTooOld.__init__	6ad1fb812a	unneeded		2026-12-01	older saves are not cared for (user)
 util/savegameupgrader.py	SavegameUpgrader.__init__	06108fbf96	unneeded		2026-12-01	older saves are not cared for (user)
 util/savegameupgrader.py	SavegameUpgrader._upgrade_to_rev77	9c8d616fd9	unneeded		2026-12-01	older saves are not cared for (user)
@@ -410,11 +410,11 @@ util/startgameoptions.py	StartGameOptions.__init__	55a285dd95	same	newgame.gd:op
 util/startgameoptions.py	StartGameOptions.init_new_world	3efe071647	same	main.gd	2026-12-01	add_ai_players
 util/startgameoptions.py	StartGameOptions.set_human_data	4d609c7bb3	same	newgame.gd:open	2026-12-01	
 util/startgameoptions.py	StartGameOptions._get_player_list	c7ad3e0d2d	same	main.gd	2026-12-01	add_ai_players
-util/startgameoptions.py	StartGameOptions.create_start_multiplayer	469dfeeee9	missing		2026-12-01	with multiplayer
+util/startgameoptions.py	StartGameOptions.create_start_multiplayer	469dfeeee9	same	net.gd:_player_for	2026-12-02	the lobby's players get human ids and ships
 util/startgameoptions.py	StartGameOptions.create_start_singleplayer	cfd8406467	same	newgame.gd:open	2026-12-01	
 util/startgameoptions.py	StartGameOptions.create_start_random_map	73490c8df4	unneeded		2026-12-01	for tests and the command line
 util/startgameoptions.py	StartGameOptions.create_editor_load	336490ae44	same	main.gd:_start_editor	2026-12-02	no trader, pirate, disasters, nature
-util/startgameoptions.py	StartGameOptions.create_start_scenario	6c455f0bd1	missing		2026-12-01	scenarios
+util/startgameoptions.py	StartGameOptions.create_start_scenario	6c455f0bd1	same	newgame.gd:open	2026-12-02	the defaults: trader, pirates, disasters, no AI players
 util/startgameoptions.py	StartGameOptions.create_start_map	b277a95fdb	same	newgame.gd:open	2026-12-01	
 util/startgameoptions.py	StartGameOptions.create_load_game	06c8f8f5a4	same	menu.gd:_load	2026-12-01	
 util/startgameoptions.py	StartGameOptions.create_game_test	5b5f3de50f	unneeded		2026-12-01	for tests and the command line

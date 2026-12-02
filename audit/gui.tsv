@@ -186,61 +186,61 @@ gui/modules/loadingscreen.py	LoadingScreen.show	a64613de2b	same	loading.gd:_init
 gui/modules/loadingscreen.py	LoadingScreen.hide	165ed055ac	same	loading.gd:finish	2026-12-01	
 gui/modules/loadingscreen.py	LoadingScreen.on_escape	a4b35cb094	same	main.gd:_unhandled_input	2026-12-01	
 gui/modules/loadingscreen.py	LoadingScreen._update	fbd13d97c6	same	loading.gd:next	2026-12-01	
-gui/modules/multiplayermenu.py	_get_horizons_main	26d18d1309	todo			
-gui/modules/multiplayermenu.py	parse_server_address	39ac5e0085	todo			
-gui/modules/multiplayermenu.py	MultiplayerConnect.(constants)	5826e9e495	todo			
-gui/modules/multiplayermenu.py	MultiplayerConnect.prepare	253a7b18dc	todo			
-gui/modules/multiplayermenu.py	MultiplayerConnect.act	890b8ccaf5	todo			
-gui/modules/multiplayermenu.py	open_multiplayer	ebf00f51e6	todo			
-gui/modules/multiplayermenu.py	_use_server	937a2549a0	todo			
-gui/modules/multiplayermenu.py	MultiplayerMenu.__init__	6475f6bf2b	todo			
-gui/modules/multiplayermenu.py	MultiplayerMenu.start	3fc28526a1	todo			
-gui/modules/multiplayermenu.py	MultiplayerMenu.hide	67cebe5c9a	todo			
-gui/modules/multiplayermenu.py	MultiplayerMenu.show	f54e66cce9	todo			
-gui/modules/multiplayermenu.py	MultiplayerMenu.close	af49e7f971	todo			
-gui/modules/multiplayermenu.py	MultiplayerMenu.on_return	266921e306	todo			
-gui/modules/multiplayermenu.py	MultiplayerMenu._check_connection	4049ff2f26	todo			
-gui/modules/multiplayermenu.py	MultiplayerMenu._on_error	305de2b799	todo			
-gui/modules/multiplayermenu.py	MultiplayerMenu._display_game_name	96ef3dc913	todo			
-gui/modules/multiplayermenu.py	MultiplayerMenu._refresh	6c60f8b5c9	todo			
-gui/modules/multiplayermenu.py	MultiplayerMenu._update_game_details	7d417fcbe6	todo			
-gui/modules/multiplayermenu.py	MultiplayerMenu._act	6121773274	todo			
-gui/modules/multiplayermenu.py	MultiplayerMenu._close_if_on_top	01c69b9ee9	todo			
-gui/modules/multiplayermenu.py	MultiplayerMenu._join_game	cc6fa4619f	todo			
-gui/modules/multiplayermenu.py	MultiplayerMenu._create_game	1ab7d732a8	todo			
-gui/modules/multiplayermenu.py	PasswordInput.(constants)	52f251a73e	todo			
-gui/modules/multiplayermenu.py	PasswordInput.__init__	42a7490d92	todo			
-gui/modules/multiplayermenu.py	PasswordInput.prepare	595cc74782	todo			
-gui/modules/multiplayermenu.py	PasswordInput.act	076cb6c567	todo			
-gui/modules/multiplayermenu.py	CreateGame.__init__	2581971b18	todo			
-gui/modules/multiplayermenu.py	CreateGame.hide	3f20c0d616	todo			
-gui/modules/multiplayermenu.py	CreateGame.show	c109f3c4ac	todo			
-gui/modules/multiplayermenu.py	CreateGame.act	95a490acdf	todo			
-gui/modules/multiplayermenu.py	CreateGame._update_infos	afe49a07de	todo			
-gui/modules/multiplayermenu.py	CreateGame._update_player_warning	34ad359db0	todo			
-gui/modules/multiplayermenu.py	CreateGame._update_map_preview	40f18ecc16	todo			
-gui/modules/multiplayermenu.py	GameLobby.__init__	9676f6e534	todo			
-gui/modules/multiplayermenu.py	GameLobby._on_ready_button_pressed	2a17529a06	todo			
-gui/modules/multiplayermenu.py	GameLobby.hide	3f20c0d616	todo			
-gui/modules/multiplayermenu.py	GameLobby._cancel	3a8500abf9	todo			
-gui/modules/multiplayermenu.py	GameLobby.on_escape	e86e0fc494	todo			
-gui/modules/multiplayermenu.py	GameLobby.close	b2f6a83a17	todo			
-gui/modules/multiplayermenu.py	GameLobby.open	1643a06bb2	todo			
-gui/modules/multiplayermenu.py	GameLobby.show	baa15eaa9d	todo			
-gui/modules/multiplayermenu.py	GameLobby._on_error	d4d4a4680e	todo			
-gui/modules/multiplayermenu.py	GameLobby._prepare_game	8da7ed5645	todo			
-gui/modules/multiplayermenu.py	GameLobby._update_game_details	78834ba9a5	todo			
-gui/modules/multiplayermenu.py	GameLobby._update_players_box	2b0ce5d926	todo			
-gui/modules/multiplayermenu.py	GameLobby._show_change_player_details_popup	0a2552554b	todo			
-gui/modules/multiplayermenu.py	GameLobby._send_chat_message	e9159256f6	todo			
-gui/modules/multiplayermenu.py	GameLobby._print_event	5320dfd90b	todo			
-gui/modules/multiplayermenu.py	GameLobby._on_chat_message	30420e1a26	todo			
-gui/modules/multiplayermenu.py	GameLobby._on_player_joined	bf8b9bcbbd	todo			
-gui/modules/multiplayermenu.py	GameLobby._on_player_left	b03a37cc0a	todo			
-gui/modules/multiplayermenu.py	GameLobby._on_player_toggled_ready	7bc501099b	todo			
-gui/modules/multiplayermenu.py	GameLobby._on_player_changed_name	4f4639ba50	todo			
-gui/modules/multiplayermenu.py	GameLobby._on_player_changed_color	4136cbfa1c	todo			
-gui/modules/multiplayermenu.py	GameLobby._on_player_kicked	57151e4220	todo			
+gui/modules/multiplayermenu.py	_get_horizons_main	26d18d1309	unneeded		2026-12-02	lazy import
+gui/modules/multiplayermenu.py	parse_server_address	39ac5e0085	same	menu.gd:_multiplayer	2026-12-02	host or host:port; else \"Enter the address of the computer that hosts the game, for example 192.168.1.20.\"
+gui/modules/multiplayermenu.py	MultiplayerConnect.(constants)	5826e9e495	unneeded		2026-12-02	pychan dialog settings
+gui/modules/multiplayermenu.py	MultiplayerConnect.prepare	253a7b18dc	different	menu.gd:_multiplayer	2026-12-02	one dialog: the notice, name and colour, the address, Host a new game / Host a saved game / Join (no \"can't be saved\" line: saving works)
+gui/modules/multiplayermenu.py	MultiplayerConnect.act	890b8ccaf5	same	menu.gd:_multiplayer	2026-12-02	the address is kept (setting MPAddress)
+gui/modules/multiplayermenu.py	open_multiplayer	ebf00f51e6	same	menu.gd:_multiplayer	2026-12-02	the host listens itself; the lobby shows the addresses to join at (no popup)
+gui/modules/multiplayermenu.py	_use_server	937a2549a0	same	net.gd:join	2026-12-02	
+gui/modules/multiplayermenu.py	MultiplayerMenu.__init__	6475f6bf2b	same	menu.gd:_multiplayer	2026-12-02	
+gui/modules/multiplayermenu.py	MultiplayerMenu.start	3fc28526a1	same	menu.gd:_multiplayer	2026-12-02	
+gui/modules/multiplayermenu.py	MultiplayerMenu.hide	67cebe5c9a	same	menu.gd:_multiplayer	2026-12-02	name and colour saved (Nickname, ColorID)
+gui/modules/multiplayermenu.py	MultiplayerMenu.show	f54e66cce9	unneeded		2026-12-02	the list of games is never shown in the fork either
+gui/modules/multiplayermenu.py	MultiplayerMenu.close	af49e7f971	same	menu.gd:_lobby	2026-12-02	Leave: Net.leave
+gui/modules/multiplayermenu.py	MultiplayerMenu.on_return	266921e306	unneeded		2026-12-02	no list of games
+gui/modules/multiplayermenu.py	MultiplayerMenu._check_connection	4049ff2f26	same	menu.gd:_lobby	2026-12-02	port in use: \"The game cannot be offered on this computer\"; unreachable: address and firewall (UDP port) in the lobby
+gui/modules/multiplayermenu.py	MultiplayerMenu._on_error	305de2b799	same	menu.gd:_lobby	2026-12-02	refused / host gone in the lobby; in the game net.gd:_host_gone
+gui/modules/multiplayermenu.py	MultiplayerMenu._display_game_name	96ef3dc913	unneeded		2026-12-02	no list of games
+gui/modules/multiplayermenu.py	MultiplayerMenu._refresh	6c60f8b5c9	unneeded		2026-12-02	no list of games
+gui/modules/multiplayermenu.py	MultiplayerMenu._update_game_details	7d417fcbe6	same	menu.gd:_lobby	2026-12-02	Map, Creator, Players in the lobby
+gui/modules/multiplayermenu.py	MultiplayerMenu._act	6121773274	same	menu.gd:_multiplayer	2026-12-02	
+gui/modules/multiplayermenu.py	MultiplayerMenu._close_if_on_top	01c69b9ee9	unneeded		2026-12-02	window stack
+gui/modules/multiplayermenu.py	MultiplayerMenu._join_game	cc6fa4619f	same	menu.gd:_multiplayer	2026-12-02	Join; another version: refused \"another version of the game\"; no password
+gui/modules/multiplayermenu.py	MultiplayerMenu._create_game	1ab7d732a8	same	menu.gd:_multiplayer	2026-12-02	
+gui/modules/multiplayermenu.py	PasswordInput.(constants)	52f251a73e	different		2026-12-02	no password: games by address in one's own network (with internet play)
+gui/modules/multiplayermenu.py	PasswordInput.__init__	42a7490d92	different		2026-12-02	no password: games by address in one's own network (with internet play)
+gui/modules/multiplayermenu.py	PasswordInput.prepare	595cc74782	different		2026-12-02	no password: games by address in one's own network (with internet play)
+gui/modules/multiplayermenu.py	PasswordInput.act	076cb6c567	different		2026-12-02	no password: games by address in one's own network (with internet play)
+gui/modules/multiplayermenu.py	CreateGame.__init__	2581971b18	different	newgame.gd:open	2026-12-02	the new game dialog \"New game - Multiplayer\" (maps, random map, settings, AI players; no scenarios) or a saved game; no game name, password, player limit
+gui/modules/multiplayermenu.py	CreateGame.hide	3f20c0d616	unneeded		2026-12-02	pychan show/hide
+gui/modules/multiplayermenu.py	CreateGame.show	c109f3c4ac	same	newgame.gd:open	2026-12-02	maps, recommended players
+gui/modules/multiplayermenu.py	CreateGame.act	95a490acdf	same	menu.gd:_multiplayer	2026-12-02	Host a new game: the choice, then the lobby
+gui/modules/multiplayermenu.py	CreateGame._update_infos	afe49a07de	same	newgame.gd:open	2026-12-02	recommended number of players, preview
+gui/modules/multiplayermenu.py	CreateGame._update_player_warning	34ad359db0	different		2026-12-02	no player limit to warn about
+gui/modules/multiplayermenu.py	CreateGame._update_map_preview	40f18ecc16	same	newgame.gd:open	2026-12-02	
+gui/modules/multiplayermenu.py	GameLobby.__init__	9676f6e534	same	menu.gd:_lobby	2026-12-02	
+gui/modules/multiplayermenu.py	GameLobby._on_ready_button_pressed	2a17529a06	different	menu.gd:_lobby	2026-12-02	no ready button: the host presses Start game
+gui/modules/multiplayermenu.py	GameLobby.hide	3f20c0d616	unneeded		2026-12-02	pychan show/hide
+gui/modules/multiplayermenu.py	GameLobby._cancel	3a8500abf9	same	menu.gd:_lobby	2026-12-02	Leave
+gui/modules/multiplayermenu.py	GameLobby.on_escape	e86e0fc494	same	menu.gd:_lobby	2026-12-02	Esc = Leave
+gui/modules/multiplayermenu.py	GameLobby.close	b2f6a83a17	same	menu.gd:_lobby	2026-12-02	signals disconnected when it goes
+gui/modules/multiplayermenu.py	GameLobby.open	1643a06bb2	same	menu.gd:_lobby	2026-12-02	chat field with a placeholder
+gui/modules/multiplayermenu.py	GameLobby.show	baa15eaa9d	unneeded		2026-12-02	pychan show/hide
+gui/modules/multiplayermenu.py	GameLobby._on_error	d4d4a4680e	same	menu.gd:_lobby	2026-12-02	the host gone: \"The host has left.\"
+gui/modules/multiplayermenu.py	GameLobby._prepare_game	8da7ed5645	same	net.gd:_load_game	2026-12-02	
+gui/modules/multiplayermenu.py	GameLobby._update_game_details	78834ba9a5	same	menu.gd:_lobby	2026-12-02	Map, Creator, Players
+gui/modules/multiplayermenu.py	GameLobby._update_players_box	2b0ce5d926	same	menu.gd:_lobby	2026-12-02	colour and name; one's own name a button to change name and colour; the host has a Kick button for the others; no ready status
+gui/modules/multiplayermenu.py	GameLobby._show_change_player_details_popup	0a2552554b	same	menu.gd:_change_player_details	2026-12-02	only colours nobody else has; saved in the settings
+gui/modules/multiplayermenu.py	GameLobby._send_chat_message	e9159256f6	same	menu.gd:_lobby	2026-12-02	Enter sends, the field empties
+gui/modules/multiplayermenu.py	GameLobby._print_event	5320dfd90b	same	menu.gd:_lobby	2026-12-02	the last 8 lines
+gui/modules/multiplayermenu.py	GameLobby._on_chat_message	30420e1a26	same	net.gd:_lobby_line	2026-12-02	name: text
+gui/modules/multiplayermenu.py	GameLobby._on_player_joined	bf8b9bcbbd	same	net.gd:_on_hello	2026-12-02	\"X has joined the game.\"
+gui/modules/multiplayermenu.py	GameLobby._on_player_left	b03a37cc0a	same	net.gd:_on_left	2026-12-02	\"X has left the game.\"
+gui/modules/multiplayermenu.py	GameLobby._on_player_toggled_ready	7bc501099b	different		2026-12-02	no ready flag
+gui/modules/multiplayermenu.py	GameLobby._on_player_changed_name	4f4639ba50	same	net.gd:_change	2026-12-02	\"X is now known as Y.\" (for all, also oneself)
+gui/modules/multiplayermenu.py	GameLobby._on_player_changed_color	4136cbfa1c	same	net.gd:_change	2026-12-02	\"X changed their color.\"
+gui/modules/multiplayermenu.py	GameLobby._on_player_kicked	57151e4220	same	menu.gd:_lobby	2026-12-02	the kicked one: popup \"You have been kicked from the game by the creator.\", the lobby closes; the others: \"X got kicked by the creator.\"
 gui/modules/pausemenu.py	_get_horizons_main	26d18d1309	unneeded		2026-12-01	imports
 gui/modules/pausemenu.py	PauseMenu.(constants)	8484a703b4	same	pausemenu.gd:open	2026-12-01	
 gui/modules/pausemenu.py	PauseMenu.__init__	0b46fb6562	same	pausemenu.gd:open	2026-12-01	
@@ -297,7 +297,7 @@ gui/modules/settings.py	SettingsDialog._apply_MuteUISounds	996bdbf3ec	unneeded		
 gui/modules/settings.py	SettingsDialog._apply_VolumeMusic	6ab3e3c6de	same	settings.gd:open	2026-12-01	
 gui/modules/settings.py	SettingsDialog._apply_VolumeEffects	717319b2df	same	settings.gd:open	2026-12-01	
 gui/modules/settings.py	SettingsDialog._apply_FrameLimit	1be2af3891	different	settings.gd:apply_frame_limit	2026-12-01	at once; none by default (the screen's rate, VSync), there 60
-gui/modules/settings.py	SettingsDialog._apply_NetworkPort	743ee4f022	missing		2026-12-01	with multiplayer
+gui/modules/settings.py	SettingsDialog._apply_NetworkPort	743ee4f022	different	net.gd:PORT	2026-12-02	fixed port 23455; joining takes address:port
 gui/modules/settings.py	SettingsDialog._apply_Language	c0c265eb9a	missing		2026-12-01	translations later
 gui/modules/settings.py	SettingsDialog._on_Language_changed	0882f86ec2	missing		2026-12-01	translations later
 gui/modules/settings.py	SettingsDialog._apply_DebugLog	d1d34ca63c	unneeded		2026-12-01	the port's own frame log (Show FPS)
@@ -491,18 +491,18 @@ gui/mousetools/tearingtool.py	TearingTool._make_surrounding_transparent	5f3f44be
 gui/mousetools/tearingtool.py	TearingTool._restore_transparent_instances	f6f10033e4	same	main.gd:plain	2026-12-01	fixed 2026-12-01: took the T key's transparency away
 gui/mousetools/tearingtool.py	TearingTool._on_object_deleted	3d1ccfcd5d	same	main.gd:_remove_object	2026-12-01	
 gui/mousetools/tilelayingtool.py	TileLayingTool.(constants)	3acdc0e4e7	same	editor.gd	2026-12-02	HIGHLIGHT
-gui/mousetools/tilelayingtool.py	TileLayingTool.__init__	d9b3b6bce4	same	editor.gd:set_tool	2026-12-02	read beside the port
+gui/mousetools/tilelayingtool.py	TileLayingTool.__init__	d9b3b6bce4	same	editor.gd:set_tool	2026-12-02	the four grounds (deep water, shallow water, sand, grass)
 gui/mousetools/tilelayingtool.py	TileLayingTool._set_cursor_image	46ba82079f	same	editor.gd:_cursor_image	2026-12-02	64 wide; not for deep water
-gui/mousetools/tilelayingtool.py	TileLayingTool.remove	9a42e5a487	same	editor.gd:stop_tool	2026-12-02	read beside the port
-gui/mousetools/tilelayingtool.py	TileLayingTool.on_escape	3f1ba34f59	same	editor.gd:input	2026-12-02	read beside the port
-gui/mousetools/tilelayingtool.py	TileLayingTool.mouseMoved	9def62b417	same	editor.gd:input	2026-12-02	read beside the port
+gui/mousetools/tilelayingtool.py	TileLayingTool.remove	9a42e5a487	same	editor.gd:stop_tool	2026-12-02	highlight gone, default cursor
+gui/mousetools/tilelayingtool.py	TileLayingTool.on_escape	3f1ba34f59	same	editor.gd:input	2026-12-02	Esc or right click: back to selecting
+gui/mousetools/tilelayingtool.py	TileLayingTool.mouseMoved	9def62b417	same	editor.gd:input	2026-12-02	the brush highlighted, not over the interface
 gui/mousetools/tilelayingtool.py	TileLayingTool._place_tile	0c80b9e13e	same	editor.gd:_paint_at_mouse	2026-12-02	Circle(corner, brush - 1)
-gui/mousetools/tilelayingtool.py	TileLayingTool.get_world_location	6793313758	same	editor.gd:_corner_under_mouse	2026-12-02	read beside the port
-gui/mousetools/tilelayingtool.py	TileLayingTool.mousePressed	6ee05f61aa	same	editor.gd:input	2026-12-02	read beside the port
+gui/mousetools/tilelayingtool.py	TileLayingTool.get_world_location	6793313758	same	editor.gd:_corner_under_mouse	2026-12-02	the nearest corner (map point + 0.5, rounded)
+gui/mousetools/tilelayingtool.py	TileLayingTool.mousePressed	6ee05f61aa	same	editor.gd:input	2026-12-02	left: paint (also while dragging), right: stop
 gui/mousetools/tilelayingtool.py	TileLayingTool.mouseDragged	ca4b965fbc	same	editor.gd:input	2026-12-02	paints again only when the corner under the mouse changes (the same corner again changes nothing)
-gui/mousetools/tilelayingtool.py	TileLayingTool.update_coloring	5742c6ee6c	same	editor.gd:_update_highlight	2026-12-02	read beside the port
+gui/mousetools/tilelayingtool.py	TileLayingTool.update_coloring	5742c6ee6c	same	editor.gd:_update_highlight	2026-12-02	Circle(corner, brush_size - 1)
 gui/mousetools/tilelayingtool.py	TileLayingTool._add_coloring	0b34f64cee	different	editor.gd:_draw_highlight	2026-12-02	a green diamond on every brush tile, also on the open sea (the fork colours only island tiles)
-gui/mousetools/tilelayingtool.py	TileLayingTool._remove_coloring	3d1c7d0b98	same	editor.gd:_update_highlight	2026-12-02	read beside the port
+gui/mousetools/tilelayingtool.py	TileLayingTool._remove_coloring	3d1c7d0b98	same	editor.gd:_update_highlight	2026-12-02	
 gui/style.py	(constants)	cb83f4bc0c	same	menutheme.gd:colour	2026-12-01	
 gui/style.py	current_menu_theme	00f745958f	same	menutheme.gd:current	2026-12-01	
 gui/style.py	register_action_button	fcc34a25ec	same	menutheme.gd:action_button	2026-12-01	
