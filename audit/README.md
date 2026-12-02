@@ -627,7 +627,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 63 | 9 | 0 | 13 | 0 |
+| 64 | 8 | 0 | 13 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
@@ -637,15 +637,14 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 ### Different on purpose
 
-- `scenario/actions.py` show_message: message type ignored (no logbook link for plain messages; the logbook's own Message items link to their page)
-- `scenario/actions.py` highlight_position: colour argument not used (minimap.highlight has one colour)
+- `scenario/actions.py` show_message: each text a custom message for 90 s; the type argument not used (no scenario uses this action; the logbook's Message items link to their page)
 - `scenario/actions.py` spawn_ships: owner: an owner id or the first player (the fork: a world id); circle of sea tiles without ships
 - `scenario/conditions.py` _building_connected_to_any_of: a way over roads and squares (4 neighbours) from the building's tiles to the other's, as _connected_storages; the fork: FindPath on road nodes
 - `scenario/conditions.py` player_number_of_ships_gt: player_id: an owner id or the first player
 - `scenario/conditions.py` player_number_of_ships_lt: player_id: an owner id or the first player
 - `scenario/scenarioeventhandler.py` InvalidScenarioFileFormat.__init__: the YAML is read when converting; a broken file fails there (tools/convert_uh.py write_scenarios)
 - `scenario/scenarioeventhandler.py` ScenarioEventHandler.check_events: events in file order (the fork: a set); a check from inside an action waits a tick
-- `scenario/scenarioeventhandler.py` ScenarioEventHandler.get_metadata_from_file: index.json: author, difficulty, description ("unknown" if missing) (tools/convert_uh.py write_scenarios)
+- `scenario/scenarioeventhandler.py` ScenarioEventHandler.get_metadata_from_file: index.json: author, difficulty, description ("unknown" if missing), translation_status (tools/convert_uh.py write_scenarios)
 
 ## util: 486 of 486 reviewed (100 %)
 

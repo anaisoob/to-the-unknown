@@ -342,13 +342,13 @@ gui/modules/singleplayermenu.py	ScenarioMapWidget.__init__	594a4d1a50	same	newga
 gui/modules/singleplayermenu.py	ScenarioMapWidget.end	cc23336e51	unneeded	newgame.gd:_scenario_page	2026-12-02	pychan plumbing
 gui/modules/singleplayermenu.py	ScenarioMapWidget.get_widget	0e33298c3b	unneeded	newgame.gd:_scenario_page	2026-12-02	pychan plumbing
 gui/modules/singleplayermenu.py	ScenarioMapWidget.act	775f18e6c6	same	newgame.gd:_scenario_page	2026-12-02	scenario page: list (tutorials first), language, author, difficulty, description; act: open(...)
-gui/modules/singleplayermenu.py	ScenarioMapWidget.show	402026a806	same	newgame.gd:_scenario_page	2026-12-02	scenario page: list (tutorials first), language, author, difficulty, description; act: open(...)
+gui/modules/singleplayermenu.py	ScenarioMapWidget.show	402026a806	same	newgame.gd:_scenario_page	2026-12-02	tutorials first, display names; the scenario radio only in single player
 gui/modules/singleplayermenu.py	ScenarioMapWidget.display_name	3f0cffb256	same	newgame.gd:_scenario_page	2026-12-02	scenario page: list (tutorials first), language, author, difficulty, description; act: open(...)
 gui/modules/singleplayermenu.py	ScenarioMapWidget._show_invalid_scenario_file_popup	949e80efb4	unneeded		2026-12-02	the YAML is checked when converting
-gui/modules/singleplayermenu.py	ScenarioMapWidget._on_map_change	a7fbe0cd24	same	newgame.gd:_scenario_page	2026-12-02	scenario page: list (tutorials first), language, author, difficulty, description; act: open(...)
+gui/modules/singleplayermenu.py	ScenarioMapWidget._on_map_change	a7fbe0cd24	same	newgame.gd:_scenario_page	2026-12-02	the language kept if the new scenario has it
 gui/modules/singleplayermenu.py	ScenarioMapWidget._update_infos	af18d22084	same	newgame.gd:_scenario_page	2026-12-02	scenario page: list (tutorials first), language, author, difficulty, description; act: open(...)
-gui/modules/singleplayermenu.py	ScenarioMapWidget.guess_suitable_default_locale	b13dc2055d	different	newgame.gd:_scenario_page	2026-12-02	the language chosen before, else English (no system locale yet: translations later)
-gui/modules/singleplayermenu.py	ScenarioMapWidget._update_scenario_translation_infos	13d6224174	same	newgame.gd:_scenario_page	2026-12-02	scenario page: list (tutorials first), language, author, difficulty, description; act: open(...)
+gui/modules/singleplayermenu.py	ScenarioMapWidget.guess_suitable_default_locale	b13dc2055d	different	newgame.gd:_scenario_page	2026-12-02	the language chosen before, else English: the port has no language setting yet (de/en translations later)
+gui/modules/singleplayermenu.py	ScenarioMapWidget._update_scenario_translation_infos	13d6224174	same	newgame.gd:_scenario_page	2026-12-02	Author:, Difficulty:, Description: and the translation status (from index.json)
 gui/modules/singleplayermenu.py	ScenarioMapWidget.find_map_filename	c4a0d9341d	same	newgame.gd:_scenario_page	2026-12-02	the index lists the languages and files
 gui/modules/singleplayermenu.py	ScenarioMapWidget.get_available_languages	8f077e7dd9	same	newgame.gd:_scenario_page	2026-12-02	the index lists the languages and files
 gui/modules/singleplayermenu.py	ScenarioMapWidget._get_selected_map	a6b9f8e4bc	same	newgame.gd:_scenario_page	2026-12-02	the index lists the languages and files
@@ -827,11 +827,11 @@ gui/widgets/logbook.py	LogBook.update_view	2a1175e9ff	same	logbook.gd:_show	2026
 gui/widgets/logbook.py	LogBook.save	7979ded94f	same	logbook.gd:save_state	2026-12-01	
 gui/widgets/logbook.py	LogBook.load	8800960962	same	logbook.gd:load_state	2026-12-01	
 gui/widgets/logbook.py	LogBook.show	7a3a713d6c	different	logbook.gd:open	2026-12-01	the game is paused while it is open
-gui/widgets/logbook.py	LogBook.display_messages	7952eee5c9	same	logbook.gd:_display_messages	2026-12-02	Message items shown when the logbook closes, a click opens their page; Gallery; the done tick of earlier headlines
+gui/widgets/logbook.py	LogBook.display_messages	7952eee5c9	same	logbook.gd:_display_messages	2026-12-02	each new Message once, a click opens the page it came with
 gui/widgets/logbook.py	LogBook.hide	ff5eb9c957	different	logbook.gd:close	2026-12-01	the speed before comes back (there a game paused before goes on)
 gui/widgets/logbook.py	LogBook.is_visible	9066285f12	same	logbook.gd:is_open	2026-12-01	
 gui/widgets/logbook.py	LogBook._redraw_captainslog	28dd94a2fb	same	logbook.gd:_logbook	2026-12-01	
-gui/widgets/logbook.py	LogBook.parse_logbook_item	9eb2286c29	same	logbook.gd:_page	2026-12-02	Message items shown when the logbook closes, a click opens their page; Gallery; the done tick of earlier headlines
+gui/widgets/logbook.py	LogBook.parse_logbook_item	9eb2286c29	same	logbook.gd:_page	2026-12-02	Label (also a bare string), Headline (done tick on earlier spreads), BoldLabel (LinLibertineBI), Image, Gallery; Message to add_entry
 gui/widgets/logbook.py	LogBook._display_parameters_on_page	a132db2fab	same	logbook.gd:_page	2026-12-01	
 gui/widgets/logbook.py	LogBook.add_captainslog_entry	3c0c98324b	same	logbook.gd:add_entry	2026-12-01	
 gui/widgets/logbook.py	LogBook.clear	a7fa191f85	unneeded		2026-12-01	nobody calls it outside of scenarios

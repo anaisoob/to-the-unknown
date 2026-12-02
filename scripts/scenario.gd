@@ -85,13 +85,14 @@ func start() -> void:
 		return
 	_started = true
 	var sim = main.sim
+	# Island.add_existing_settlement: a new settlement and every one that grows (any player's)
 	sim.settlement_founded.connect(func(_st): check_events("settlements_num_greater"))
-	sim.tier_reached.connect(func(owner, _level):
-		if owner == sim.me:
-			check_events("settler_level_greater"))
+	sim.settlement_range_changed.connect(func(_st, _cells): check_events("settlements_num_greater"))
+	# Player.notify_settler_reached_level: any player's new tier (the condition asks the local one)
+	sim.tier_reached.connect(func(_owner, _level): check_events("settler_level_greater"))
 	sim.combat.sunk.connect(_on_sunk)
+	check_events("game_started")  # also when a game is loaded, as the fork's start()
 	if next_check <= sim.tick:
-		check_events("game_started")
 		next_check = sim.tick + CHECK_SECONDS * TPS
 
 
@@ -124,10 +125,16 @@ func _later(at: int, kind: String, value) -> void:
 	pending.insert(i, [at, kind, value])
 
 
-## schedule_check: the conditions of that type next tick (a building just built).
+## schedule_check: the conditions of that type next tick (a building just built); once per
+## tick (a dragged trail is a build for every tile).
 func schedule_check(condition: String) -> void:
-	if active():
-		_later(main.sim.tick + 1 + maxi(0, sleep_until - main.sim.tick), "check", condition)
+	if not active():
+		return
+	var at: int = main.sim.tick + 1 + maxi(0, sleep_until - main.sim.tick)
+	for e in pending:
+		if int(e[0]) == at and str(e[1]) == "check" and str(e[2]) == condition:
+			return
+	_later(at, "check", condition)
 
 
 ## check_events: the events with a condition of this type whose conditions all hold run.
@@ -346,8 +353,11 @@ func _run(action: Dictionary) -> void:
 				var w = _warehouse(st)
 				if w != null:
 					sim.alter(w, str(a[0]), int(a[1]))
-		"highlight_position":
-			main.ui.minimap.highlight(Vector2(float(a[0][0]), float(a[0][1])))
+		"highlight_position":  # [where, play_sound, colour]
+			var color := Color.BLACK
+			if a.size() > 2:
+				color = Color8(int(a[2][0]), int(a[2][1]), int(a[2][2]))
+			main.ui.minimap.highlight(Vector2(float(a[0][0]), float(a[0][1])), color)
 			if a.size() > 1 and bool(a[1]):
 				Audio.play_ui("ships_bell.ogg")
 		"change_increment":  # change_tier: the player reaches that tier

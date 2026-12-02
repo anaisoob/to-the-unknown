@@ -1329,6 +1329,7 @@ func _place(kind: String, origin: Vector2i, rot := 45, set := "", owner: String 
 	sim.add_building(o, false, taken)
 	start_sounds(o)
 	area_layer.queue_redraw()
+	scenario.schedule_check("building_num_of_type_greater")  # Build command: anybody's building
 	if world.buildings[kind].path:  # trails next to the main square join it
 		for c in sim.cells_of(o):
 			for e in ROAD_OFFSETS:
@@ -1545,6 +1546,7 @@ func _place_road(p: Vector2i) -> void:
 	roads[p] = "single"
 	sim.paths_changed(p)
 	_fields_changed(p)
+	scenario.schedule_check("building_num_of_type_greater")  # Build command (a trail is a building)
 	for d in [Vector2i.ZERO] + ROAD_OFFSETS.map(func(e): return e[1]):
 		_recalc_road(p + d)
 

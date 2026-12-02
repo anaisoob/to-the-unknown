@@ -4,7 +4,8 @@ extends RefCounted
 ## hidden), the recommended number of players, a preview of the map and the game settings
 ## (GameSettingsWidget, game_settings.xml), which are saved as soon as they change.
 ## Above them the player's name and colour (PlayerDataSelection, playerdataselection.xml).
-## The number of AI players (AIDataSelection, setting AIPlayers). Scenarios are not ported.
+## The number of AI players (AIDataSelection, setting AIPlayers). The scenario page is
+## ScenarioMapWidget (_scenario_page).
 
 const Dialogs := preload("res://scripts/dialogs.gd")
 const Settings := preload("res://scripts/settings.gd")
@@ -356,7 +357,7 @@ static func _scenario_page(parent: Control) -> Dictionary:
 	right.custom_minimum_size = Vector2(280, 0)
 	row.add_child(right)
 	var lang_row := HBoxContainer.new()
-	lang_row.add_child(Dialogs.label("Language:", 16))
+	lang_row.add_child(Dialogs.label("Select a language:", 16))
 	var langs := OptionButton.new()
 	langs.focus_mode = Control.FOCUS_NONE
 	lang_row.add_child(langs)
@@ -373,7 +374,10 @@ static func _scenario_page(parent: Control) -> Dictionary:
 			info.text = ""
 			return
 		var m: Dictionary = all[picked[0]].langs[codes[langs.selected]]
-		info.text = "Author: %s\nDifficulty: %s\n\n%s" % [m.author, m.difficulty, str(m.description).strip_edges()]
+		info.text = "Author: %s\nDifficulty: %s\nDescription: %s" % [m.author, m.difficulty,
+			str(m.description).strip_edges()]
+		if str(m.get("translation_status", "")) != "":
+			info.text += "\n\n" + str(m.translation_status)
 	var show := func(i: int):
 		var before: String = codes[langs.selected] if langs.selected >= 0 and langs.selected < codes.size() else "en"
 		codes.clear()
