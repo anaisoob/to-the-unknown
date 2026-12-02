@@ -137,12 +137,12 @@ static func _differs(a: Dictionary, b: Dictionary) -> Array:
 func _order() -> void:
 	var sim = main.sim
 	var st = sim.first_settlement()
-	var my_ships: Array = sim.ships.filter(func(s): return str(s.get("owner", "")) == sim.LOCAL and not s.get("removed", false))
+	var my_ships: Array = sim.ships.filter(func(s): return str(s.get("owner", "")) == sim.me and not s.get("removed", false))
 	match rng.randi_range(0, 7):
 		0, 1:
 			if st != null:
 				var kind: String = KINDS[rng.randi_range(0, KINDS.size() - 1)]
-				var spot = _spot(st, func(p): return main.can_build(kind, p, 45, true, sim.LOCAL))
+				var spot = _spot(st, func(p): return main.can_build(kind, p, 45, true, sim.me))
 				if spot != null:
 					main.commands.give("build", [kind, spot.x, spot.y, 45, ""])
 		2:

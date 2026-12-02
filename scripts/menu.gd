@@ -38,7 +38,7 @@ func _ready() -> void:
 	Audio.start_menu_music()
 	# the headless tests and previews go straight into the game with their options
 	var args := Array(OS.get_cmdline_user_args())
-	if not args.is_empty() and not args.any(func(a): return a.begins_with("--menushot")):
+	if not args.is_empty() and not args.any(func(a): return a.begins_with("--menushot")) and not Net.waiting():
 		get_tree().change_scene_to_file.call_deferred(GAME_SCENE)
 		return
 	set_anchors_preset(Control.PRESET_FULL_RECT)

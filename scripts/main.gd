@@ -73,7 +73,8 @@ var working := {}       # buildings with work images that work now: id -> buildi
 var area_layer: Node2D  # settlement border while building
 var _anim_timer := 0.0
 var next_id := 0
-var view_rng := RandomNumberGenerator.new()  # looks only (which tent image)
+var view_rng := RandomNumberGenerator.new()  # looks only (which tent image); the same on every computer
+var look_rng := RandomNumberGenerator.new()  # the build preview's look (this computer's only)
 var animated := {}      # buildings with animated images (main square, fish): id -> object
 var fish_layer: Node2D  # fish deposits swim below the ships (UH LAYERS.FIELDS)
 var hover := []         # objects under the demolish tool
@@ -183,6 +184,8 @@ func _ready() -> void:
 	for g in world.constructible:
 		constructible[int(g)] = true
 	var args := cmd.cmdline()
+	if pending_load != "":  # a game loaded in the game (pause menu, the network): not the command line's
+		args.loadfrom = pending_load
 	_new_game_options(args)
 	await _stage("load_objects")
 	_use_map(args)
@@ -310,11 +313,13 @@ func _ready() -> void:
 		var path := pending_load
 		pending_load = ""
 		await _stage("world_load_stuff")
+		Net.before_load(self)
 		saves.load_game(path)
 		await _stage("session_load_gui")
 		await _stage("session_finish")
 		_loading_done()
 		cmd.run_cmdline(args)
+		Net.attach(self)
 		return
 	await _stage("world_load_stuff")
 	if not (args.has("seed") and args.seed == "none"):
@@ -376,6 +381,7 @@ func _ready() -> void:
 	if not quick:
 		ui.add_message("NEW_WORLD")  # its voice once the map is seen, not under the loading screen
 	cmd.run_cmdline(args)
+	Net.attach(self)
 
 
 ## MainListener._may_quit: closing the window during a game asks whether to save first
@@ -1727,7 +1733,7 @@ func _build_set(kind: String) -> String:
 		return ""
 	var levels: Array = d.level_weights
 	var level := 0 if d.settler else mini(sim.settler_level, levels.size() - 1)
-	return sim.weighted(view_rng, levels[level])
+	return sim.weighted(look_rng, levels[level])
 
 
 func _ghost_image(kind: String, rot: int) -> Array:
@@ -2611,9 +2617,16 @@ func _run_ticks(delta: float) -> void:
 	tick_acc += delta * tick_rate
 	var steps := 0
 	var started := Time.get_ticks_usec()
+	if Net.active():
+		tick_acc += Net.behind(sim.tick) * 0.25  # behind the host: catches up
 	while tick_acc >= 1.0 and steps < 200:
+		if not Net.may_run(sim.tick):  # an order of this tick may still come
+			tick_acc = minf(tick_acc, 1.0)
+			break
 		commands.run_due()
 		sim.step()
+		if Net.active():
+			Net.ticked()
 		tick_acc -= 1.0
 		steps += 1
 		if not _headless and Time.get_ticks_usec() - started > TICK_BUDGET_USEC:

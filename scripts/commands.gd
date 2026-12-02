@@ -12,6 +12,7 @@ var main: Main
 var log: Array = []  # tests: [tick, name, args as JSON, player] of what was carried out, when `record` is on
 var record := false
 var delay := 0  # ticks between an order and the tick it is carried out in
+var done := {}  # player -> orders carried out (tests)
 var queue := {}  # due tick -> [[player, name, args], ...] in the order given
 ## not bound to a tick: the speed (no tick comes while paused) and the chat
 const AT_ONCE := ["speed_up", "speed_down", "toggle_pause", "chat"]
@@ -25,17 +26,25 @@ func _init(view: Main) -> void:
 ## Waiting in the queue it returns what the interface may expect (it shows and sounds that
 ## at once, as the fork's tools do); if the order fails when it is carried out, _tell_failed.
 func give(name: String, args: Array):
+	if Net.active() and Net.main == main:  # the host gives it its tick
+		Net.order(name, args)
+		return _expected(name, args)
 	if delay > 0 and name not in AT_ONCE:
 		enqueue(main.sim.tick + delay, main.sim.me, name, args)
-		match name:
-			"trails", "trees":
-				return args[0].size()
-			"build", "found", "sail", "transfer", "equip", "unequip", "route":
-				return true
-			"deal":
-				return 0
-		return null
+		return _expected(name, args)
 	return execute(main.sim.me, name, args)
+
+
+## What an order that waits for its tick returns at once (the interface shows that).
+func _expected(name: String, args: Array):
+	match name:
+		"trails", "trees":
+			return args[0].size()
+		"build", "found", "sail", "transfer", "equip", "unequip", "route":
+			return true
+		"deal":
+			return 0
+	return null
 
 
 ## An order for a later tick (from the network, or delayed).
@@ -101,6 +110,7 @@ func execute(player: String, name: String, args: Array):
 		return null
 	if record:
 		log.append([main.sim.tick, name, JSON.stringify(args), player])
+	done[player] = int(done.get(player, 0)) + 1
 	return call("_do_" + name, player, args)
 
 

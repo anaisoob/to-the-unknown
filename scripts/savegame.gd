@@ -213,7 +213,8 @@ func save_game(path: String, message := "QUICKSAVE") -> bool:
 		DirAccess.remove_absolute(part)
 		return false
 	counter += 1
-	main.ui.add_message(message)
+	if message != "":
+		main.ui.add_message(message)
 	return true
 
 
@@ -265,7 +266,8 @@ func load_game(path: String) -> void:
 	counter = int(d.get("savecounter", 0))
 	main.view_rot = int(d.view.rot)
 	main.sim.load_state(d.sim)
-	main._sync_player()
+	if main.sim.me == main.sim.LOCAL:  # "player" is the first player's (another one's: Net.attach)
+		main._sync_player()
 	main.logbook.load_state(d.get("logbook", {}))
 	var by_id := {}
 	for e in d.objects:
