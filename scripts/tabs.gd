@@ -81,7 +81,7 @@ func tabs_of(o: Dictionary) -> Array:
 	if o.has("ticks"):
 		if o.get("trader", false):
 			names = ["TraderShipOverviewTab"]
-		elif o.get("owner") != "player":
+		elif o.get("owner") != main.sim.me:
 			names = ["EnemyShipOverviewTab"]  # enemy_tabs (the pirate's, another player's)
 		elif o.has("weapons"):
 			names = ["FightingShipOverviewTab", "TradeTab"]  # frigate.yaml
@@ -90,7 +90,7 @@ func tabs_of(o: Dictionary) -> Array:
 	else:
 		var d: Dictionary = main.world.buildings.get(o.kind, {})
 		var owner: String = main.sim.building_owner(o)
-		if owner != "" and owner != main.sim.LOCAL:  # SelectableComponent: enemy_tabs
+		if owner != "" and owner != main.sim.me:  # SelectableComponent: enemy_tabs
 			if o.kind == "warehouse":
 				return ["EnemyWarehouseOverviewTab"]
 			if "ResourceDepositOverviewTab" in d.get("tabs", []):
@@ -1231,7 +1231,7 @@ func _ship(ship: Dictionary, box: Control, fighting := false) -> void:
 	# _refresh_traderoute_config_button: only with more than one settlement to sail to
 	refreshers.append(func():
 		var possible: bool = main.sim.settlements.filter(func(st):
-			return main.sim.can_trade(main.sim.LOCAL, str(st.owner))).size() > 1
+			return main.sim.can_trade(main.sim.me, str(st.owner))).size() > 1
 		if route.disabled == possible:
 			route.disabled = not possible
 			route.tooltip_text = "Configure trade route" if possible else "No available destinations for a trade route")
@@ -1287,7 +1287,7 @@ func _ship(ship: Dictionary, box: Control, fighting := false) -> void:
 		if partner == null:
 			tb.tooltip_text = "Too far from the nearest tradeable warehouse"
 		else:
-			tb.tooltip_text = "Load/Unload" if main.sim.building_owner(partner) == main.sim.LOCAL else "Buy/Sell"
+			tb.tooltip_text = "Load/Unload" if main.sim.building_owner(partner) == main.sim.me else "Buy/Sell"
 		if main.sim.warehouse() == null:
 			hint.text = "Sail to the coast and build a warehouse within %d tiles of the ship." % int(main.world.ship_build_distance)
 		elif not main.sim.ship_at_warehouse(ship):

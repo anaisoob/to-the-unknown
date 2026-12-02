@@ -494,13 +494,13 @@ func _update_stats() -> void:
 	var costs := 0
 	var taxes := 0
 	for b in main.sim.buildings:
-		if main.sim.building_owner(b) == main.sim.LOCAL:
+		if main.sim.building_owner(b) == main.sim.me:
 			costs += main.sim.running_cost(b)
 			taxes += int(b.get("last_tax", 0))
 	var sold := 0
 	var bought := 0
 	for st in main.sim.settlements:
-		if st.owner == main.sim.LOCAL:
+		if st.owner == main.sim.me:
 			var month: Array = main.sim.trader.last_month(st.trade)
 			sold += int(month[0])
 			bought += int(month[1])
@@ -530,10 +530,10 @@ func _tip(text: String, action: String) -> String:
 func balance() -> int:
 	var b := 0
 	for building in main.sim.buildings:  # the local player's (he pays for those outside too)
-		if main.sim.building_owner(building) in [main.sim.LOCAL, ""]:
+		if main.sim.building_owner(building) in [main.sim.me, ""]:
 			b += int(building.get("last_tax", 0)) - main.sim.running_cost(building)
 	for st in main.sim.settlements:  # + sell income - buy expenses of his trade posts
-		if st.owner != main.sim.LOCAL:
+		if st.owner != main.sim.me:
 			continue
 		var trade: Array = main.sim.trader.last_month(st.trade)
 		b += int(trade[0]) - int(trade[1])
@@ -551,7 +551,7 @@ func on_hover_settlement(st) -> void:
 		if owner != null:  # the owner's emblem and name
 			city_emblem.texture = tex(_emblem_of(main.color_by_id(int(owner.color)).name))
 			city_emblem.tooltip_text = str(owner.name)
-		var own: bool = st.owner == main.sim.LOCAL
+		var own: bool = st.owner == main.sim.me
 		city_name.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if own else Control.CURSOR_ARROW
 		city_name.tooltip_text = "Click to change the name of your settlement" if own else ""
 		_place_city()
@@ -594,7 +594,7 @@ func _build_city() -> void:
 	city_name.tooltip_text = "Click to change the name of your settlement"
 	city_name.gui_input.connect(func(ev: InputEvent):
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT \
-				and city_settlement != null and city_settlement.owner == main.sim.LOCAL:
+				and city_settlement != null and city_settlement.owner == main.sim.me:
 			main.rename(city_settlement))
 	city.add_child(city_name)
 	city_people = label("", "LinLibertineI", 15)

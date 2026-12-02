@@ -26,7 +26,7 @@ func _init(view: Main) -> void:
 ## at once, as the fork's tools do); if the order fails when it is carried out, _tell_failed.
 func give(name: String, args: Array):
 	if delay > 0 and name not in AT_ONCE:
-		enqueue(main.sim.tick + delay, main.sim.LOCAL, name, args)
+		enqueue(main.sim.tick + delay, main.sim.me, name, args)
 		match name:
 			"trails", "trees":
 				return args[0].size()
@@ -35,7 +35,7 @@ func give(name: String, args: Array):
 			"deal":
 				return 0
 		return null
-	return execute(main.sim.LOCAL, name, args)
+	return execute(main.sim.me, name, args)
 
 
 ## An order for a later tick (from the network, or delayed).
@@ -51,7 +51,7 @@ func run_due() -> void:
 	queue.erase(main.sim.tick)
 	for e in due:
 		var result = execute(str(e[0]), str(e[1]), e[2])
-		if str(e[0]) == main.sim.LOCAL:
+		if str(e[0]) == main.sim.me:
 			_tell_failed(str(e[1]), e[2], result)
 
 
@@ -81,7 +81,7 @@ func _tell_failed(name: String, a: Array, result) -> void:
 		"sail":
 			tile = Vector2i(int(a[1]), int(a[2]))
 			if result:
-				var s = _ship(main.sim.LOCAL, a[0])
+				var s = _ship(main.sim.me, a[0])
 				if s != null:
 					main.ui.minimap.show_path(s)
 				tile = null
@@ -127,7 +127,7 @@ func _do_chat(player: String, a: Array):
 	if a.is_empty():
 		return
 	var p = main.sim.player_by_id(player)
-	main.send_chat(str(a[0]), main.player_name if player == main.sim.LOCAL or p == null else str(p.name))
+	main.send_chat(str(a[0]), main.player_name if player == main.sim.me or p == null else str(p.name))
 
 
 # --- what the ids stand for; only the player's own ------------------------------------------------

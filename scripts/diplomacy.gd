@@ -26,7 +26,7 @@ func is_open() -> bool:
 
 
 func others() -> Array:
-	return main.sim.players.filter(func(p): return p.id != main.sim.LOCAL)
+	return main.sim.players.filter(func(p): return p.id != main.sim.me)
 
 
 ## IngameGui.show_diplomacy_menu: a toggle; without other players a popup says so.
@@ -101,7 +101,7 @@ func refresh() -> void:
 	if current >= players.size():
 		return
 	var other := str(players[current].id)
-	var me: String = main.sim.LOCAL
+	var me: String = main.sim.me
 	var state := "enemy"
 	if main.sim.are_allies(me, other):
 		state = "ally"

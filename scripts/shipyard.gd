@@ -127,7 +127,7 @@ func _finished(b: Dictionary) -> void:
 					var owner: String = sim.building_owner(b)
 					var ship: Dictionary = sim.add_ship(c, {}, -1, {}, job.unit, "",
 							owner if owner != "" else sim.LOCAL)
-					if ship.get("owner", sim.LOCAL) == sim.LOCAL:  # the message is the local player's
+					if ship.get("owner", sim.LOCAL) == sim.me:  # the message is this computer's player's
 						sim.message.emit("NEW_SHIP", c, {"name": ship.name})
 					b.ship_job = null
 					sim.add_call(func(): _start_next(b), 1)

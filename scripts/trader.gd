@@ -354,7 +354,7 @@ var last_error_permanent := false  # TRADE_ERROR_TYPE.PERMANENT of the last fail
 
 func _trade_error(ship: Dictionary, text: String, quiet: bool, permanent := false) -> int:
 	last_error_permanent = permanent
-	if not quiet and str(ship.get("owner", sim.LOCAL)) == sim.LOCAL:
+	if not quiet and str(ship.get("owner", sim.LOCAL)) == sim.me:
 		sim.custom_message.emit(text, sim.ship_cell(ship))
 	return 0
 

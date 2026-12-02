@@ -601,6 +601,10 @@ hard); people 130 107 169 -> 263 107 155, 272 279 450 -> 272 313 460, 268 -> 272
   fingerprints SAME as Linux; on real Windows (user, 2026-12-02) all 360 SAME too.
   Speed, pause and chat are commands now (at once, not at a tick); dialogs pause only a game of one player. Orders can wait for
   their tick (commands.delay, queue, run_due): replay with --replaydelay=5 SAME; failures are told at the tick (_tell_failed).
+  LOCAL split (2026-12-02): sim.me = this computer's player (set_me; --me=ID for tests); messages, sounds, status icons,
+  the land to build on, selection, HUD, tabs, logbook and the order sender use it. The rules never do: they use the owner or
+  LOCAL (the first human, e.g. the AI difficulty's yardstick, a building without owner), so `--me=ai1` plays the replay SAME.
+  Found on the way: a ruin got the local player's tier look, not its owner's (Settler.make_ruin builds with self.owner): fixed.
 - [port] Renderer (2026-12-02): "mobile" (Vulkan / D3D12) instead of "gl_compatibility": on the user's Windows laptop (AMD
   Radeon integrated + NVIDIA) OpenGL ran on the integrated card at ~20 FPS although the exe exports NvOptimusEnablement /
   AmdPowerXpressRequestHighPerformance; the RenderingDevice picks the discrete card itself, for every player. Without Vulkan

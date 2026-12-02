@@ -384,7 +384,7 @@ func _settlements(table: GridContainer) -> void:
 	table.columns = 6
 	_headline_row(table, [["", ""], ["Settlements of %s" % main.player_name, ""], ["Inhabitants", ""],
 		["Taxes", ""], ["Running costs", ""], ["Balance", ""]])
-	var list: Array = main.sim.settlements.filter(func(st): return st.owner == main.sim.LOCAL)
+	var list: Array = main.sim.settlements.filter(func(st): return st.owner == main.sim.me)
 	list.sort_custom(func(a, b): return str(a.name) < str(b.name) or (a.name == b.name and int(a.id) < int(b.id)))
 	var total := [0, 0, 0]
 	var n := 0
@@ -425,7 +425,7 @@ func _ships(table: GridContainer) -> void:
 	table.columns = 6
 	_headline_row(table, [["", ""], ["Ships of %s" % main.player_name, ""], ["Type", ""],
 		["Weapons", ""], ["Health", ""], ["Status", ""]])
-	var list: Array = main.sim.ships.filter(func(sh): return sh.get("owner", "player") == "player" \
+	var list: Array = main.sim.ships.filter(func(sh): return sh.get("owner", "player") == main.sim.me \
 			and not sh.get("trader", false) and not sh.get("removed", false))
 	list.sort_custom(func(a, b): return str(a.name) < str(b.name) or (a.name == b.name and int(a.id) < int(b.id)))
 	var n := 0
@@ -502,7 +502,7 @@ const UNIT_VALUES := {"FRIGATE": 1.5, "HUKER_SHIP": 1.0}
 const FISHER_BOAT_VALUE := 0.05
 
 
-func player_stats(owner := "player") -> Dictionary:
+func player_stats(owner: String = main.sim.me) -> Dictionary:
 	var sim = main.sim
 	var settlers := {}
 	var settler_houses := {}

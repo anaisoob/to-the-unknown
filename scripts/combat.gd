@@ -622,7 +622,7 @@ func _shot_down(b: Dictionary) -> void:
 ## seconds and settlement.
 func _tell_owner(b: Dictionary, id: String, force := false) -> void:
 	var st = sim.settlement_of(b)
-	if st == null or st.owner != sim.LOCAL:
+	if st == null or st.owner != sim.me:
 		return
 	var last = last_shelling_message.get(int(st.id))
 	if not force and last != null and sim.tick - int(last) < TPS * SHELLING_MESSAGE_INTERVAL:
@@ -860,7 +860,7 @@ func deal_damage(ship: Dictionary, damage: float) -> void:
 
 
 func _tell_owner_attacked(ship: Dictionary) -> void:
-	if ship.owner != "player":
+	if ship.owner != sim.me:
 		return
 	var last = ship.get("attack_message")
 	if last != null and sim.tick - int(last) < TPS * ATTACK_MESSAGE_INTERVAL:
@@ -1167,8 +1167,8 @@ func _end_flight(ship: Dictionary, resume: bool) -> void:
 		return
 	# our change: a damaged ship that had no orders sails to the nearest own warehouse,
 	# where it is repaired (the fork left it where it had fled to)
-	if flight.get("back", false) and health_share(ship) < 1.0 and ship.get("owner") == "player":
-		var w = sim.nearest_warehouse(Vector2i(pos(ship)), "player")
+	if flight.get("back", false) and health_share(ship) < 1.0 and sim.is_human(str(ship.get("owner", ""))):
+		var w = sim.nearest_warehouse(Vector2i(pos(ship)), str(ship.owner))
 		if w != null:
 			var wc := Vector2(w.origin) + Vector2(sim.size_of(w) - Vector2i.ONE) / 2.0
 			var r := float(sim.ship_data(ship).radius)

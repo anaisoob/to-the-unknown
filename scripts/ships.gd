@@ -19,7 +19,7 @@ func _init(view: Main) -> void:
 
 ## The ship a warehouse at origin would be built from (within 5 tiles), or null.
 ## That player's ship near enough to build there (BuildableSingleFromShip), or null.
-func building_ship(origin: Vector2i, size: Vector2i, owner := "player"):
+func building_ship(origin: Vector2i, size: Vector2i, owner: String = main.sim.me):
 	for ship in main.sim.ships:
 		if ship.get("owner", "player") == owner \
 				and main.sim.ship_distance(ship, origin, size) <= float(main.world.ship_build_distance):
@@ -134,7 +134,7 @@ func on_damaged(ship: Dictionary) -> void:
 
 ## BasicBuilding._attacked_by
 func attacked_by_player(b: Dictionary) -> bool:
-	return main.sim.ships.any(func(s): return s.get("owner") == "player" and s.get("attack_building", false) \
+	return main.sim.ships.any(func(s): return s.get("owner") == main.sim.me and s.get("attack_building", false) \
 			and int(s.get("attack_target", -1)) == int(b.id))
 
 
@@ -223,7 +223,7 @@ func update_ships() -> void:
 ## when the ship arrives, stops or is deselected.
 func update_buoy() -> void:
 	var ship = main.selected
-	if ship == null or not ship.has("ticks") or ship.get("owner") != "player" or not ship.has("target"):
+	if ship == null or not ship.has("ticks") or ship.get("owner") != main.sim.me or not ship.has("target"):
 		buoy.visible = false
 		return
 	var e: Array = main.frame_at(main.world.buoy, Time.get_ticks_msec())

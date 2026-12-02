@@ -39,8 +39,8 @@ func _rect() -> Rect2:
 
 func own(o: Dictionary) -> bool:
 	if o.has("ticks"):
-		return o.get("owner") == "player" and not o.get("trader", false)
-	return main.sim.building_owner(o) == main.sim.LOCAL
+		return o.get("owner") == main.sim.me and not o.get("trader", false)
+	return main.sim.building_owner(o) == main.sim.me
 
 
 func all() -> Array:

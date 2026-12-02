@@ -95,7 +95,7 @@ func builds_now() -> bool:
 
 ## May houses of this tier upgrade: slowed down it stays at most one tier above the player.
 func may_upgrade(tier: int) -> bool:
-	return mode != "slow" or tier <= int(ai.sim.player.settler_level)
+	return mode != "slow" or tier <= int(ai.sim.player_by_id(ai.sim.LOCAL).settler_level)  # the first human (not `me`: a rule)
 
 
 ## Slowed down it builds houses only up to SLOW_HOUSES x the player's, at least SLOW_MIN_HOUSES.

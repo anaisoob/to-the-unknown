@@ -48,13 +48,16 @@ var world: Dictionary
 var tick := 0
 var calls := {}            # tick -> Array of Callables
 var rng := RandomNumberGenerator.new()
-# Players (horizons/player.py): {"id" (the owner name: "player" is the local one, the
-# combat code's owners), "name", "color", "gold", "settler_level", "max_tier_notified",
-# "ai"}. The local player is players[0]; gold, settler_level and max_tier_notified below
-# are his (the code written for one player keeps working).
+# Players (horizons/player.py): {"id" (the owner name, the combat code's owners), "name",
+# "color", "gold", "settler_level", "max_tier_notified", "ai"}. LOCAL is the first human
+# player's id (every game of one player; the host's in a game of several). `me` is this
+# computer's player (Player.is_local_player): only what it is told and shown depends on it,
+# never the rules (every computer of a game must reach the same game). `player`, gold,
+# settler_level and max_tier_notified below are me's (the code written for one player).
 const LOCAL := "player"
+var me := LOCAL
 var players: Array = []
-var player: Dictionary  # the local player
+var player: Dictionary  # me's
 var gold: int:
 	get:
 		return int(player.gold)
@@ -67,7 +70,7 @@ var gold: int:
 # income, expenses, history)}, in founding order.
 var settlements: Array = []
 var island_of := {}        # Vector2i -> island index (set by the view)
-var area := {}             # Vector2i -> true: the local player's land (his settlements' tiles)
+var area := {}             # Vector2i -> true: me's land (his settlements' tiles), for the interface
 var claimed := {}          # Vector2i -> settlement: the tiles of every player's settlements
 var next_settlement := 0
 var NO_SETTLEMENT := {"inventory": {}, "limit": 0}  # a storage outside every settlement (should not be)
@@ -82,22 +85,43 @@ var storage_limit: int:
 		return int(st.limit) if st != null else 0
 
 
-## The local player's (or that owner's) first settlement, or null.
-func first_settlement(owner := LOCAL):
+## This computer's player's (or that owner's) first settlement, or null.
+func first_settlement(owner := me):
 	for st in settlements:
 		if st.owner == owner:
 			return st
 	return null
 
 
-## A new player (Player.__init); the first one made is the local player.
+## A new player (Player.__init).
 func add_player(id: String, name: String, color: int, ai := false) -> Dictionary:
 	var p := {"id": id, "name": name, "color": color, "gold": int(world.start.gold),
 		"settler_level": 0, "max_tier_notified": false, "ai": ai}
 	players.append(p)
-	if players.size() == 1:
+	if id == me or players.size() == 1:
 		player = p
 	return p
+
+
+## Which player this computer plays (a game of several players: each its own). The
+## simulation is the same on every computer; what it tells (messages) and the land the
+## interface builds on are this player's.
+func set_me(id: String) -> void:
+	me = id
+	var p = player_by_id(id)
+	if p != null:
+		player = p
+	area.clear()
+	for c in claimed:
+		if str(claimed[c].owner) == me:
+			area[c] = true
+
+
+## A human player (not an AI, not the pirate or the trader): the rules the fork has for the
+## player hold for every one of them in a game of several players.
+func is_human(id: String) -> bool:
+	var p = player_by_id(id)
+	return p != null and not bool(p.get("ai", false))
 
 
 # --- Diplomacy (horizons/world/diplomacy.py) ---------------------------------------------
@@ -160,12 +184,10 @@ func player_by_id(id: String):
 	return null
 
 
-## Who pays and earns for a settlement (null: the local player, as for tests).
+## Who pays and earns for a settlement (null: the first player, as for tests).
 func owner_of(st) -> Dictionary:
-	if st == null:
-		return player
-	var p = player_by_id(str(st.get("owner", LOCAL)))
-	return p if p != null else player
+	var p = player_by_id(str(st.get("owner", LOCAL)) if st != null else LOCAL)
+	return p if p != null else players[0]
 
 
 ## The owner of a building: its settlement's ("" for trees outside, fish, deposits ...).
@@ -174,11 +196,11 @@ func building_owner(b: Dictionary) -> String:
 	return str(st.owner) if st != null else ""
 
 
-## Messages are the local player's (ingame messages: owner.is_local_player); a point in
-## another player's settlement is not told.
+## Messages are this computer's player's (ingame messages: owner.is_local_player); a point
+## in another player's settlement is not told.
 func notify(id: String, point: Vector2i, values: Dictionary) -> void:
 	var st = settlement_at(point)
-	if st == null or st.owner == LOCAL:
+	if st == null or st.owner == me:
 		message.emit(id, point, values)
 var buildings: Array = []  # dictionaries shared with the view (kind, origin, ...)
 var by_kind := {}  # kind -> the buildings of that kind, in the order of buildings
@@ -198,7 +220,7 @@ var water: Callable        # Vector2i -> bool, where boats go
 var beach_edge: Callable   # Vector2i -> bool, half sand (UH BEACH_EDGE)
 var next_unit := 0
 var next_costs := 0        # tick of the next running costs (for saving)
-var settler_level: int:  # the local player's highest tier so far (Player.settler_level)
+var settler_level: int:  # me's highest tier so far (Player.settler_level)
 	get:
 		return int(player.settler_level)
 	set(v):
@@ -466,7 +488,7 @@ func _claim_tile(p: Vector2i, st: Dictionary) -> void:
 		return
 	claimed[p] = st
 	st.area[p] = true
-	if st.owner == LOCAL:
+	if st.owner == me:
 		area[p] = true
 	# Island.assign_settlement: a deposit (or the pit, the mine on it) partly in reach belongs
 	# to the settlement as a whole
@@ -565,7 +587,8 @@ func pay(costs: Dictionary, st = null) -> void:
 func _inv(st) -> Dictionary:
 	if st != null:
 		return st.inventory
-	return inventory
+	var first = first_settlement(LOCAL)  # a rule: the same on every computer
+	return first.inventory if first != null else NO_SETTLEMENT.inventory
 
 
 func note_gold(owner: Dictionary, what: String, amount: int) -> void:
@@ -1030,7 +1053,7 @@ func toggle_line(b: Dictionary, i: int) -> void:
 	if p.get("paused", false) and data(b).mine_for != null and not p.has("left"):
 		for r in p.line.consumes:
 			if amount(b, r) < int(p.line.consumes[r]):
-				if building_owner(b) == LOCAL:
+				if building_owner(b) == me:
 					Audio.special("error")
 				return  # MineProducer.set_active: an empty mine stays off
 	p.paused = not p.get("paused", false)
@@ -1138,10 +1161,10 @@ const UNCONNECTED_GRACE := 60 * 16  # ticks after it was built
 var _connected_cache := {}          # settlement id -> [island_change, {storage building id: true}]
 
 
-## Whether the local player is told about this storage tent: no way on roads and squares
+## Whether this computer's player is told about this storage tent: no way on roads and squares
 ## from the warehouse (nobody's job is hindered by it).
 func storage_warned(b: Dictionary) -> bool:
-	if building_owner(b) != LOCAL or tick - int(b.get("built_at", -UNCONNECTED_GRACE)) < UNCONNECTED_GRACE:
+	if building_owner(b) != me or tick - int(b.get("built_at", -UNCONNECTED_GRACE)) < UNCONNECTED_GRACE:
 		return false
 	return not _connected_storages(settlement_of(b)).has(int(b.id))
 
@@ -1185,7 +1208,7 @@ func status_of(b: Dictionary) -> String:
 		return disaster                # FireStatusIcon, priority 3000
 	if b.kind == "storagetent":
 		return "not_connected" if storage_warned(b) else ""
-	if building_owner(b) != LOCAL:  # ConcreteObject.has_status_icon
+	if building_owner(b) != me:  # ConcreteObject.has_status_icon
 		return ""
 	return condition_of(b)
 
@@ -1299,7 +1322,7 @@ func _level_up(b: Dictionary) -> void:
 				if not data(o).settler and building_owner(o) == str(p.id):
 					refresh_health(o)
 			tier_reached.emit(str(p.id), b.level)
-			if p.id == LOCAL:
+			if p.id == me:
 				message.emit("SETTLER_LEVEL_UP", b.origin, {"level": b.level + 1})
 				player_level_changed.emit(settler_level)
 
@@ -1367,7 +1390,7 @@ func _level_check(b: Dictionary) -> void:
 			var p := owner_of(settlement_of(b))
 			if not p.max_tier_notified:
 				p.max_tier_notified = true
-				if p.id == LOCAL:
+				if p.id == me:
 					message.emit("MAX_TIER_REACHED", b.origin, {})
 			return
 		if not b.has("extra"):
@@ -1391,7 +1414,7 @@ func unit_weights(unit_type: String, home: Dictionary) -> Dictionary:
 	if data(home).settler or unit.level_weights.size() < 2:
 		return unit.weights
 	var p = player_by_id(building_owner(home))
-	var level: int = int(p.settler_level) if p != null else settler_level
+	var level: int = int(p.settler_level) if p != null else int(players[0].settler_level)
 	return unit.level_weights[clampi(level, 0, unit.level_weights.size() - 1)]
 
 
@@ -2729,10 +2752,10 @@ func ship_distance(ship: Dictionary, origin: Vector2i, size: Vector2i) -> float:
 	return sqrt(rect_distance2(origin, size, ship_cell(ship)))
 
 
-## The local player's first warehouse (whether he has settled at all), or null.
+## This computer's player's first warehouse (whether he has settled at all), or null.
 func warehouse():
 	for b in buildings:
-		if b.kind == "warehouse" and building_owner(b) == LOCAL:
+		if b.kind == "warehouse" and building_owner(b) == me:
 			return b
 	return null
 
@@ -2845,7 +2868,7 @@ func discard_cargo(ship: Dictionary) -> void:
 ## The ship's owner's gold.
 func ship_owner(ship: Dictionary) -> Dictionary:
 	var p = player_by_id(str(ship.get("owner", LOCAL)))
-	return p if p != null else player
+	return p if p != null else players[0]
 
 
 func pay_from_ship(ship: Dictionary, costs: Dictionary) -> void:
@@ -2903,18 +2926,18 @@ func save_building(b: Dictionary) -> Dictionary:
 
 func save_state() -> Dictionary:
 	return {
-		"tick": tick, "gold": gold, "tiers": level_max + 1,
+		"tick": tick, "gold": int(players[0].gold), "tiers": level_max + 1,
 		"rng": str(rng.state), "next_unit": next_unit, "next_costs": next_costs, "call_seq": call_seq,
 		# a settlement is found again by a tile of its island (its warehouse's)
-		# every player (the local one first); "gold" and "settler_level" above and below are
-		# the local player's, as in saves of one player
+		# every player (LOCAL first); "gold" and "settler_level" above and below are the first
+		# player's, as in saves of one player (the same on every computer of a game)
 		"players": players.map(func(p): return p.duplicate()),
 		"diplomacy": {"allies": allies.keys(), "enemies": enemies.keys()},
 		"settlements": settlements.map(func(st): return {"id": st.id, "owner": st.owner, "name": st.name,
 				"cell": _v(_settlement_cell(st)), "inventory": st.inventory, "tax": st.tax,
 				"perms": st.perms, "produced": st.get("produced", {}), "trade": trader.save_post(st.trade), "area": _save_area(st)}),
 		"next_settlement": next_settlement,
-		"settler_level": settler_level, "max_tier_notified": max_tier_notified,
+		"settler_level": int(players[0].settler_level), "max_tier_notified": bool(players[0].max_tier_notified),
 		"units": units.map(_save_unit),
 		"ships": ships.map(func(sh): return {"id": sh.id, "owner": sh.get("owner", LOCAL), "cell": _v(ship_cell(sh)),
 				"inv": sh.inv, "target": _v(sh.target) if sh.has("target") else null,
@@ -2994,7 +3017,7 @@ func load_state(d: Dictionary) -> void:
 		allies[str(k)] = true
 	for k in d.get("diplomacy", {}).get("enemies", []):
 		enemies[str(k)] = true
-	gold = int(d.gold)
+	players[0].gold = int(d.gold)  # the first player's (older saves: the only one)
 	settlements = []
 	_legacy_settlement = null
 	if d.has("settlements"):
@@ -3008,10 +3031,10 @@ func load_state(d: Dictionary) -> void:
 	next_unit = int(d.next_unit)
 	next_costs = int(d.next_costs)
 	call_seq = int(d.get("call_seq", 0))
-	settler_level = int(d.get("settler_level", 0))
+	players[0].settler_level = int(d.get("settler_level", 0))
 	# a save from before a tier was ported has not reached the new highest tier
 	var tiers: int = int(d.get("tiers", d.get("tax", []).size()))
-	max_tier_notified = bool(d.get("max_tier_notified", false)) and tiers == level_max + 1
+	players[0].max_tier_notified = bool(d.get("max_tier_notified", false)) and tiers == level_max + 1
 	add_call(_pay_running_costs, next_costs - tick)
 
 

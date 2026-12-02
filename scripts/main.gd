@@ -200,7 +200,7 @@ func _ready() -> void:
 	sim.settler_ruined.connect(_on_settler_ruined)
 	sim.settler_level_changed.connect(_on_settler_level)
 	sim.settlement_founded.connect(func(st):  # _on_new_settlement_created
-		if st.owner != sim.LOCAL:
+		if st.owner != sim.me:
 			_tell_settlement.call_deferred(st)
 			return
 		last_settlement = st
@@ -225,7 +225,7 @@ func _ready() -> void:
 	sim.combat.sunk.connect(ships.on_sunk)
 	sim.combat.shot_down.connect(_on_shot_down)
 	sim.combat.building_hit.connect(func(b):  # BasicBuilding.health_bar_shown
-		if sim.building_owner(b) == sim.LOCAL or ships.attacked_by_player(b):
+		if sim.building_owner(b) == sim.me or ships.attacked_by_player(b):
 			b.bar_until = Time.get_ticks_msec() + ships.HEALTH_DISPLAY_MS
 			ships.hit_buildings[int(b.id)] = b)
 	sim.combat.battery_fired.connect(func(b, dest): combatfx.battery(b, dest))
@@ -834,10 +834,10 @@ func data_of(o: Dictionary) -> Dictionary:
 ## built from (null: that player's ship near enough).
 ## need_ship false: a warehouse's spot only (FoundSettlement.find_warehouse_location: no
 ## ship near yet, its goods not counted).
-func can_build(kind: String, origin: Vector2i, rot := 45, check_costs := true, owner := "player", ship = null,
+func can_build(kind: String, origin: Vector2i, rot := 45, check_costs := true, owner: String = sim.me, ship = null,
 		need_ship := true) -> bool:
 	var d: Dictionary = world.buildings[kind]
-	if d.from_ship and quick and owner == sim.LOCAL and sim.warehouse() == null:
+	if d.from_ship and quick and owner == sim.me and sim.warehouse() == null:
 		return _quick_warehouse_ok(origin)
 	var st = sim.settlement_at(origin)  # where it is built: the goods come from there
 	if d.from_ship:
@@ -931,7 +931,7 @@ func build_problem(kind: String, origin: Vector2i, rot: int) -> String:
 			if roads.has(c) or (occupied.has(c) and not _buildable_upon(occupied[c])):
 				return "This area is already occupied by another building."
 	if d.from_ship:
-		if ships.building_ship(origin, _size(kind, rot), sim.LOCAL) == null:
+		if ships.building_ship(origin, _size(kind, rot), sim.me) == null:
 			return "This spot is too far away from your ship."
 		for c in cells:
 			if sim.settlement_at(c) != null:
@@ -943,7 +943,7 @@ func build_problem(kind: String, origin: Vector2i, rot: int) -> String:
 		var st = sim.settlement_at(c)
 		if st == null:
 			return "This building has to be built within your settlement."
-		if st.owner != sim.LOCAL:
+		if st.owner != sim.me:
 			return "This area is already occupied by another player."
 	return ""
 
@@ -964,7 +964,7 @@ func explain_trail(p: Vector2i) -> void:
 				else "This area is already occupied by another building.", p)
 	elif st == null:
 		ui.add_custom("This building has to be built within your settlement.", p)
-	elif st.owner != sim.LOCAL:
+	elif st.owner != sim.me:
 		ui.add_custom("This area is already occupied by another player.", p)
 	else:
 		ui.explain_costs(world.trail_costs, st)
@@ -1187,8 +1187,9 @@ func _add_object(kind: String, set: String, origin: Vector2i, rot: int, id := -1
 		# Building.get_initial_level: new buildings have their owner's tier (settlers start low)
 		var levels: Array = world.buildings[kind].level_weights
 		if not world.buildings[kind].settler:
-			var p = sim.player_by_id(owner) if owner != "" else null
-			look = mini(int(p.settler_level) if p != null else sim.settler_level, levels.size() - 1)
+			# without an owner: the first player's (the same on every computer of a game)
+			var p = sim.player_by_id(owner if owner != "" else sim.LOCAL)
+			look = mini(int(p.settler_level) if p != null else 0, levels.size() - 1)
 		if set == "":
 			set = sim.weighted(view_rng, levels[look])
 	elif set == "" and world.buildings.has(kind):
@@ -1260,7 +1261,7 @@ func _abandon(cells: Array) -> void:
 
 ## A building; trees and ambient objects under it go away, as in UH.
 ## owner: whose building (a warehouse founds that player's settlement).
-func _place(kind: String, origin: Vector2i, rot := 45, set := "", owner := "player") -> void:
+func _place(kind: String, origin: Vector2i, rot := 45, set := "", owner: String = sim.me) -> void:
 	var taken := {}  # a mine takes over the deposit's goods (Mine.get_prebuild_data)
 	for cell in _footprint(kind, origin, rot):
 		if occupied.has(cell):
@@ -1361,8 +1362,9 @@ func _clear_rubble() -> void:
 
 func _on_settler_ruined(b: Dictionary) -> void:
 	var origin: Vector2i = b.origin
+	var owner: String = sim.building_owner(b)  # Settler.make_ruin: Build(..., self.owner)
 	_remove_object(b)
-	_add_object("ruin", "", origin, 45)
+	_add_object("ruin", "", origin, 45, -1, owner)
 
 
 # --- fields layer: forest litter and roads -----------------------------------------
@@ -1840,7 +1842,7 @@ func _update_ghost() -> void:
 func founding_ship():
 	var mine: Array = multi.ships()
 	if mine.is_empty():
-		mine = sim.ships.filter(func(s): return s.get("owner") == "player")
+		mine = sim.ships.filter(func(s): return s.get("owner") == sim.me)
 	return mine[0] if not mine.is_empty() else null
 
 
@@ -2198,11 +2200,11 @@ func _unhandled_input(event: InputEvent) -> void:
 									return
 							_update_ghost()
 				MOUSE_BUTTON_RIGHT:
-					if build_type == "" and selected != null and selected.has("ticks") and selected.get("owner") == "player":
+					if build_type == "" and selected != null and selected.has("ticks") and selected.get("owner") == sim.me:
 						var enemy = attackable_under_mouse()
 						if enemy != null:
 							var enemy_owner: String = str(enemy.owner) if enemy.has("ticks") else sim.building_owner(enemy)
-							if not sim.are_enemies(sim.LOCAL, enemy_owner):  # AddEnemyPair
+							if not sim.are_enemies(sim.me, enemy_owner):  # AddEnemyPair
 								commands.give("diplomacy", [enemy_owner, "enemy"])
 							multi.attack(enemy)  # AttackingTool: attack what is clicked
 							Audio.play_at("attack_order.ogg")  # the order is heard: a horn call
@@ -2402,7 +2404,7 @@ func _update_hover_settlement() -> void:
 		ui.hud.on_hover_settlement(st)  # CityInfo
 		hud_dirty = true
 	# LastActivePlayerSettlementManager: only the local player's settlements count
-	var own = st if st != null and st.owner == sim.LOCAL else null
+	var own = st if st != null and st.owner == sim.me else null
 	if own != null and not is_same(own, last_settlement):
 		last_settlement = own
 		hud_dirty = true
@@ -2514,7 +2516,7 @@ func player_color() -> Dictionary:
 ## The colour of a player (an owner id); the local player's for others (the pirate, traders).
 func owner_color(owner: String) -> Color:
 	var p = sim.player_by_id(owner)
-	var c: Array = color_by_id(int(p.color)).rgb if p != null and owner != sim.LOCAL else world.player_color
+	var c: Array = color_by_id(int(p.color)).rgb if p != null and owner != sim.me else world.player_color
 	return Color(c[0], c[1], c[2])
 
 
@@ -2528,7 +2530,7 @@ func color_by_id(id: int) -> Dictionary:
 
 ## AmbientSoundComponent of a building: its sound now and then at its middle.
 func start_sounds(o: Dictionary, loaded := false) -> void:
-	if sim.building_owner(o) != sim.LOCAL:
+	if sim.building_owner(o) != sim.me:
 		return  # AmbientSoundComponent._init_playing: only the local player's
 	for f in world.buildings.get(o.kind, {}).get("sounds", []):
 		Audio.add_loop(o.id, f, _middle(o.kind, o.origin, o.rot), loaded)
@@ -2589,9 +2591,9 @@ func attackable_under_mouse():
 		if enemy == null or not sim.combat.takes_cannon_fire(enemy):
 			return null
 	var owner: String = str(enemy.get("owner", "")) if enemy.has("ticks") else sim.building_owner(enemy)
-	if owner == "" or owner == sim.LOCAL:
+	if owner == "" or owner == sim.me:
 		return null
-	if sim.are_enemies(sim.LOCAL, owner) or Input.is_key_pressed(KEY_SHIFT):
+	if sim.are_enemies(sim.me, owner) or Input.is_key_pressed(KEY_SHIFT):
 		return enemy
 	return null
 
@@ -2808,7 +2810,7 @@ func _add_range(o) -> void:
 		# buildings that use this one and reach it (tents for a pavilion, main square or
 		# school; the lumberjack for a tree): green, as the build preview shows them
 		for b in sim.buildings:
-			if not b.has("sprite") or sim.building_owner(b) != sim.LOCAL or not o.kind in world.buildings[b.kind].get("related", []):
+			if not b.has("sprite") or sim.building_owner(b) != sim.me or not o.kind in world.buildings[b.kind].get("related", []):
 				continue
 			var br: int = int(world.buildings[b.kind].radius)
 			if sim.rects_distance2(b, o) <= br * br and not range_tinted.has(b.sprite):
@@ -2830,11 +2832,11 @@ func _draw_range() -> void:
 
 ## TearingTool: only what is the local player's (b.owner.is_local_player): buildings of
 ## other players and trees or trails outside the own settlement stay.
-func _demolishable(o, owner := "player") -> bool:
+func _demolishable(o, owner: String = sim.me) -> bool:
 	return o != null and o.kind != "warehouse" and (o.kind == "tree" or not o.kind in NATURE) and _own_tile(o.origin, owner)
 
 
-func _own_tile(p: Vector2i, owner := "player") -> bool:
+func _own_tile(p: Vector2i, owner: String = sim.me) -> bool:
 	var st = sim.settlement_at(p)
 	return st != null and st.owner == owner
 
@@ -2897,7 +2899,7 @@ func _tear_down(o: Dictionary) -> void:
 
 
 ## UH tear tool: buildings, nature and trails go; the warehouse stays. No refund.
-func _demolish(p: Vector2i, owner := "player") -> void:
+func _demolish(p: Vector2i, owner: String = sim.me) -> void:
 	var o = occupied.get(p)
 	if _demolishable(o, owner):
 		_tear_down(o)
@@ -2966,7 +2968,7 @@ static func _rect_cells(a: Vector2i, b: Vector2i) -> Array:
 	return out
 
 
-func _tree_ok(p: Vector2i, owner := "player") -> bool:
+func _tree_ok(p: Vector2i, owner: String = sim.me) -> bool:
 	var st = sim.settlement_at(p)
 	return _land(p) and st != null and st.owner == owner and not trees_at.has(p) and not roads.has(p) \
 			and (not occupied.has(p) or _buildable_upon(occupied[p]))
@@ -2985,7 +2987,7 @@ func _plant_trees(a: Vector2i, b: Vector2i) -> int:
 
 
 ## One young tree, paid by the settlement it stands in (Build with its resource check).
-func _plant_tree(p: Vector2i, owner := "player") -> bool:
+func _plant_tree(p: Vector2i, owner: String = sim.me) -> bool:
 	var costs: Dictionary = world.buildings.tree.costs
 	var st = sim.settlement_at(p)
 	if not _tree_ok(p, owner) or not sim.can_afford(costs, 1, st):
@@ -3049,7 +3051,7 @@ func _update_status_tip() -> void:
 		var t := _tile_under_mouse()
 		ui.hud.show_status_tip("%d, %d  Press H to remove this hint" % [t.x, t.y], mouse)
 		return
-	if o != null and o.has("lines") and status_sprites.has(o.id) and sim.building_owner(o) == sim.LOCAL:
+	if o != null and o.has("lines") and status_sprites.has(o.id) and sim.building_owner(o) == sim.me:
 		text = STATUS_HELP.get(sim.status_of(o), "")
 	if text == "":
 		var world_mouse := get_global_mouse_position()
@@ -3128,7 +3130,7 @@ var produced_icons: Array = []  # [node, building, start (s), offset]
 ## Only tradeable goods shown in inventories; one after another if there are several. The
 ## animation keeps the normal game speed's pace whatever the speed (as the fork's).
 func _on_resource_produced(b: Dictionary, produced: Dictionary) -> void:
-	if not Settings.option("ShowResourceIcons") or not b.has("sprite") or sim.building_owner(b) != sim.LOCAL:
+	if not Settings.option("ShowResourceIcons") or not b.has("sprite") or sim.building_owner(b) != sim.me:
 		return
 	var delay: float = 1.0 / sim.TICKS_PER_SECOND
 	for r in produced:
