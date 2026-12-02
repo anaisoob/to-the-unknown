@@ -225,36 +225,41 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `ai/trader.py` Trader.load_ship_states: saved as JSON, not in the SQLite tables
 - `ai/trader.py` Trader.send_ship_random_warehouse: the 12 nearest sea tiles in the circle are tried, the fork asks its route finder for the circle
 
-## command: 54 of 62 reviewed (87 %)
+## command: 62 of 62 reviewed (100 %)
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 35 | 0 | 0 | 19 | 8 |
+| 43 | 0 | 2 | 17 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
 | command/__init__.py | 11 | 11 |  |
 | command/building.py | 9 | 9 |  |
 | command/diplomacy.py | 4 | 4 |  |
-| command/game.py | 8 | 0 |  |
+| command/game.py | 8 | 8 | 2 |
 | command/misc.py | 2 | 2 |  |
 | command/production.py | 5 | 5 |  |
 | command/sounds.py | 2 | 2 |  |
 | command/uioptions.py | 12 | 12 |  |
 | command/unit.py | 9 | 9 |  |
 
-## component: 166 of 209 reviewed (79 %)
+### Missing
+
+- `command/game.py` SaveCommand.__init__: with multiplayer: the host saves for all
+- `command/game.py` SaveCommand.__call__: with multiplayer: the host saves for all
+
+## component: 209 of 209 reviewed (100 %)
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 94 | 13 | 0 | 59 | 43 |
+| 131 | 11 | 0 | 67 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
 | component/__init__.py | 10 | 10 |  |
 | component/ambientsoundcomponent.py | 15 | 15 |  |
 | component/collectingcomponent.py | 12 | 12 |  |
-| component/coloroverlaycomponent.py | 13 | 0 |  |
+| component/coloroverlaycomponent.py | 13 | 13 |  |
 | component/commandablecomponent.py | 3 | 3 |  |
 | component/componentholder.py | 13 | 13 |  |
 | component/depositcomponent.py | 5 | 5 |  |
@@ -263,26 +268,24 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | component/inventoryoverlaycomponent.py | 12 | 12 |  |
 | component/namedcomponent.py | 14 | 14 |  |
 | component/restrictedpickup.py | 3 | 3 |  |
-| component/selectablecomponent.py | 30 | 0 |  |
+| component/selectablecomponent.py | 30 | 30 |  |
 | component/stancecomponent.py | 35 | 35 |  |
 | component/storagecomponent.py | 8 | 8 |  |
 | component/tradepostcomponent.py | 19 | 19 |  |
 
 ### Different on purpose
 
-- `component/ambientsoundcomponent.py` AmbientSoundComponent.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
 - `component/ambientsoundcomponent.py` AmbientSoundComponent.stop_sound: a carrier's sound (the axe) ends by itself
-- `component/collectingcomponent.py` CollectingComponent.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `component/collectingcomponent.py` CollectingComponent.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `component/healthcomponent.py` HealthComponent.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `component/healthcomponent.py` HealthComponent.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `component/inventoryoverlaycomponent.py` InventoryOverlayComponent.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `component/namedcomponent.py` NamedComponent.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `component/namedcomponent.py` NamedComponent.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `component/storagecomponent.py` StorageComponent.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `component/storagecomponent.py` StorageComponent.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `component/tradepostcomponent.py` TradePostComponent.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `component/tradepostcomponent.py` TradePostComponent.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
+- `component/collectingcomponent.py` CollectingComponent.save: saved as JSON, not in the SQLite tables
+- `component/collectingcomponent.py` CollectingComponent.load: saved as JSON, not in the SQLite tables
+- `component/healthcomponent.py` HealthComponent.save: saved as JSON, not in the SQLite tables
+- `component/healthcomponent.py` HealthComponent.load: saved as JSON, not in the SQLite tables
+- `component/namedcomponent.py` NamedComponent.save: saved as JSON, not in the SQLite tables
+- `component/namedcomponent.py` NamedComponent.load: saved as JSON, not in the SQLite tables
+- `component/storagecomponent.py` StorageComponent.save: saved as JSON, not in the SQLite tables
+- `component/storagecomponent.py` StorageComponent.load: saved as JSON, not in the SQLite tables
+- `component/tradepostcomponent.py` TradePostComponent.save: saved as JSON, not in the SQLite tables
+- `component/tradepostcomponent.py` TradePostComponent.load: saved as JSON, not in the SQLite tables
 
 ## editor: 0 of 50 reviewed (0 %)
 
@@ -297,36 +300,47 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | editor/session.py | 9 | 0 |  |
 | editor/worldeditor.py | 7 | 0 |  |
 
-## engine: 0 of 111 reviewed (0 %)
+## engine: 111 of 111 reviewed (100 %)
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 0 | 0 | 0 | 0 | 111 |
+| 55 | 1 | 4 | 51 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
-| engine/engine.py | 36 | 0 |  |
-| engine/generate_atlases.py | 30 | 0 |  |
-| engine/pychan_util.py | 5 | 0 |  |
-| engine/settings.py | 12 | 0 |  |
-| engine/sound.py | 28 | 0 |  |
+| engine/engine.py | 36 | 36 | 1 |
+| engine/generate_atlases.py | 30 | 30 |  |
+| engine/pychan_util.py | 5 | 5 |  |
+| engine/settings.py | 12 | 12 | 3 |
+| engine/sound.py | 28 | 28 |  |
 
-## ext: 0 of 63 reviewed (0 %)
+### Missing
+
+- `engine/engine.py` Fife.get_locale: translations later
+- `engine/settings.py` Settings.apply: translations later
+- `engine/settings.py` Settings.get_unknownhorizons_Language: translations later
+- `engine/settings.py` Settings.set_unknownhorizons_Language: translations later
+
+### Different on purpose
+
+- `engine/engine.py` Fife._auto_detect_resolution: the first time a window of 1280x800, not the screen's size
+
+## ext: 63 of 63 reviewed (100 %)
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 0 | 0 | 0 | 0 | 63 |
+| 0 | 0 | 0 | 63 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
-| ext/enum.py | 32 | 0 |  |
-| ext/speaklater.py | 31 | 0 |  |
+| ext/enum.py | 32 | 32 |  |
+| ext/speaklater.py | 31 | 31 |  |
 
 ## gui: 1046 of 1118 reviewed (93 %)
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 710 | 33 | 29 | 274 | 72 |
+| 711 | 34 | 27 | 274 | 72 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
@@ -346,8 +360,8 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | gui/modules/pausemenu.py | 14 | 14 |  |
 | gui/modules/playerdataselection.py | 8 | 8 |  |
 | gui/modules/quitsession.py | 5 | 5 |  |
-| gui/modules/select_savegame.py | 7 | 7 | 1 |
-| gui/modules/settings.py | 27 | 27 | 5 |
+| gui/modules/select_savegame.py | 7 | 7 |  |
+| gui/modules/settings.py | 27 | 27 | 4 |
 | gui/modules/singleplayermenu.py | 51 | 51 | 14 |
 | gui/mousetools/attackingtool.py | 7 | 7 |  |
 | gui/mousetools/buildingtool.py | 52 | 52 |  |
@@ -413,9 +427,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `gui/i18n.py` translate_widget: translations later
 - `gui/i18n.py` replace_attribute: translations later
 - `gui/i18n.py` update_translations: translations later
-- `gui/modules/select_savegame.py` SelectSavegameDialog._create_show_savegame_details: the screenshot, how often saved and the version are not shown
-- `gui/modules/settings.py` SettingsDialog._init_settings: frame limit, mouse sensitivity, quicksave count, language, log, network port
-- `gui/modules/settings.py` SettingsDialog._apply_FrameLimit: frame limit
+- `gui/modules/settings.py` SettingsDialog._init_settings: mouse sensitivity (the system has it), language, log, network port
 - `gui/modules/settings.py` SettingsDialog._apply_NetworkPort: with multiplayer
 - `gui/modules/settings.py` SettingsDialog._apply_Language: translations later
 - `gui/modules/settings.py` SettingsDialog._on_Language_changed: translations later
@@ -445,6 +457,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `gui/modules/ingame.py` CityInfo._update_position: another player's is not in the middle of the top
 - `gui/modules/loadingscreen.py` (constants): without the stages the port's loading does not have
 - `gui/modules/select_savegame.py` SelectSavegameDialog.prepare: without saves the window says so (there a popup); a name by date and time to begin with
+- `gui/modules/settings.py` SettingsDialog._apply_FrameLimit: at once; none by default (the screen's rate, VSync), there 60
 - `gui/modules/settings.py` get_screen_resolutions: common sizes that fit, not the display's modes
 - `gui/modules/singleplayermenu.py` RandomMapWidget._on_preview_click: a seed of its own, not made from the one before
 - `gui/mousetools/buildingtool.py` ShipBuildingToolLogic.highlight_buildable: around every own ship, not only the selected one
@@ -474,17 +487,33 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `gui/widgets/tooltip.py` _Tooltip.show_tooltip: the costs of the build menu are words, not icons
 - `gui/windows.py` WindowManager.open: a window opens over the one before, which stays visible
 
-## i18n: 0 of 19 reviewed (0 %)
+## i18n: 19 of 19 reviewed (100 %)
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 0 | 0 | 0 | 0 | 19 |
+| 7 | 1 | 9 | 2 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
-| i18n/__init__.py | 10 | 0 |  |
-| i18n/objecttranslations.py | 1 | 0 |  |
-| i18n/voice.py | 8 | 0 |  |
+| i18n/__init__.py | 10 | 10 | 8 |
+| i18n/objecttranslations.py | 1 | 1 | 1 |
+| i18n/voice.py | 8 | 8 |  |
+
+### Missing
+
+- `i18n/__init__.py` (constants): translations later (de + en from the fork's .po)
+- `i18n/__init__.py` gettext: translations later (de + en from the fork's .po)
+- `i18n/__init__.py` ngettext: translations later (de + en from the fork's .po)
+- `i18n/__init__.py` disable_translations: translations later (de + en from the fork's .po)
+- `i18n/__init__.py` reset_language: translations later (de + en from the fork's .po)
+- `i18n/__init__.py` find_available_languages: translations later (de + en from the fork's .po)
+- `i18n/__init__.py` change_language: translations later (de + en from the fork's .po)
+- `i18n/__init__.py` get_language_translation_stats: translations later (de + en from the fork's .po)
+- `i18n/objecttranslations.py` (constants): translations later (de + en from the fork's .po)
+
+### Different on purpose
+
+- `i18n/voice.py` get_speech_file: English speech only; the language of the speech comes with the translations (de + en)
 
 ## messaging: 53 of 53 reviewed (100 %)
 
@@ -517,124 +546,301 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | network/packets/server.py | 8 | 0 |  |
 | network/server.py | 41 | 0 |  |
 
-## root: 0 of 244 reviewed (0 %)
+## root: 244 of 244 reviewed (100 %)
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 0 | 0 | 0 | 0 | 244 |
+| 89 | 0 | 58 | 97 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
-| constants.py | 43 | 0 |  |
-| entities.py | 9 | 0 |  |
-| extscheduler.py | 11 | 0 |  |
-| globals.py | 1 | 0 |  |
-| main.py | 21 | 0 |  |
-| manager.py | 30 | 0 |  |
-| mpsession.py | 12 | 0 |  |
-| savegamemanager.py | 31 | 0 |  |
-| scheduler.py | 18 | 0 |  |
-| session.py | 27 | 0 |  |
-| spsession.py | 9 | 0 |  |
-| timer.py | 10 | 0 |  |
-| view.py | 22 | 0 |  |
+| constants.py | 43 | 43 | 6 |
+| entities.py | 9 | 9 |  |
+| extscheduler.py | 11 | 11 |  |
+| globals.py | 1 | 1 |  |
+| main.py | 21 | 21 | 6 |
+| manager.py | 30 | 30 | 26 |
+| mpsession.py | 12 | 12 | 12 |
+| savegamemanager.py | 31 | 31 | 8 |
+| scheduler.py | 18 | 18 |  |
+| session.py | 27 | 27 |  |
+| spsession.py | 9 | 9 |  |
+| timer.py | 10 | 10 |  |
+| view.py | 22 | 22 |  |
 
-## scenario: 0 of 85 reviewed (0 %)
+### Missing
+
+- `constants.py` EDITOR.(constants): the map editor
+- `constants.py` MESSAGES.(constants): scenarios
+- `constants.py` NETWORK.(constants): with multiplayer
+- `constants.py` _LanguageNameDict.__getitem__: translations later
+- `constants.py` _LanguageNameDict.get_english: translations later
+- `constants.py` _LanguageNameDict.get_by_value: translations later
+- `main.py` prepare_multiplayer: with multiplayer
+- `main.py` start_multiplayer: with multiplayer
+- `main.py` _find_scenario: scenarios
+- `main.py` _edit_map: the map editor
+- `main.py` edit_map: the map editor
+- `main.py` edit_game_map: the map editor
+- `manager.py` MPManager.(constants): multiplayer: written anew (ROADMAP)
+- `manager.py` MPManager.__init__: multiplayer: written anew (ROADMAP)
+- `manager.py` MPManager.end: multiplayer: written anew (ROADMAP)
+- `manager.py` MPManager.can_tick: multiplayer: written anew (ROADMAP)
+- `manager.py` MPManager.tick: multiplayer: written anew (ROADMAP)
+- `manager.py` MPManager.can_hash_value_check: multiplayer: written anew (ROADMAP)
+- `manager.py` MPManager.hash_value_check: multiplayer: written anew (ROADMAP)
+- `manager.py` MPManager.hash_value_diff: multiplayer: written anew (ROADMAP)
+- `manager.py` MPManager.calculate_execution_tick: multiplayer: written anew (ROADMAP)
+- `manager.py` MPManager.calculate_hash_tick: multiplayer: written anew (ROADMAP)
+- `manager.py` MPManager.execute: multiplayer: written anew (ROADMAP)
+- `manager.py` MPManager.get_player_count: multiplayer: written anew (ROADMAP)
+- `manager.py` MPManager.get_builds_in_construction: multiplayer: written anew (ROADMAP)
+- `manager.py` MPManager.load: multiplayer: written anew (ROADMAP)
+- `manager.py` MPPacketmanager.__init__: multiplayer: written anew (ROADMAP)
+- `manager.py` MPPacketmanager.is_tick_ready: multiplayer: written anew (ROADMAP)
+- `manager.py` MPPacketmanager.get_packets_for_tick: multiplayer: written anew (ROADMAP)
+- `manager.py` MPPacketmanager.get_packets_from_player: multiplayer: written anew (ROADMAP)
+- `manager.py` MPPacketmanager.add_packet: multiplayer: written anew (ROADMAP)
+- `manager.py` MPCheckupHashManager.is_tick_ready: multiplayer: written anew (ROADMAP)
+- `manager.py` MPCheckupHashManager.are_checkup_hash_values_equal: multiplayer: written anew (ROADMAP)
+- `manager.py` MPPacket.__init__: multiplayer: written anew (ROADMAP)
+- `manager.py` MPPacket.allow_network: multiplayer: written anew (ROADMAP)
+- `manager.py` MPPacket.__str__: multiplayer: written anew (ROADMAP)
+- `manager.py` CommandPacket.__init__: multiplayer: written anew (ROADMAP)
+- `manager.py` CheckupHashPacket.__init__: multiplayer: written anew (ROADMAP)
+- `mpsession.py` MPSession.__init__: multiplayer: written anew (ROADMAP)
+- `mpsession.py` MPSession._start_game: multiplayer: written anew (ROADMAP)
+- `mpsession.py` MPSession._on_error: multiplayer: written anew (ROADMAP)
+- `mpsession.py` MPSession.speed_set: multiplayer: written anew (ROADMAP)
+- `mpsession.py` MPSession.create_manager: multiplayer: written anew (ROADMAP)
+- `mpsession.py` MPSession.create_rng: multiplayer: written anew (ROADMAP)
+- `mpsession.py` MPSession.create_timer: multiplayer: written anew (ROADMAP)
+- `mpsession.py` MPSession.end: multiplayer: written anew (ROADMAP)
+- `mpsession.py` MPSession.autosave: multiplayer: written anew (ROADMAP)
+- `mpsession.py` MPSession.quicksave: multiplayer: written anew (ROADMAP)
+- `mpsession.py` MPSession.quickload: multiplayer: written anew (ROADMAP)
+- `mpsession.py` MPSession.save: multiplayer: written anew (ROADMAP)
+- `savegamemanager.py` SavegameManager.create_multiplayer_quicksave_name: with multiplayer
+- `savegamemanager.py` SavegameManager.create_multiplayer_autosave_name: with multiplayer
+- `savegamemanager.py` SavegameManager.create_multiplayersave_filename: with multiplayer
+- `savegamemanager.py` SavegameManager.get_multiplayersave_map: with multiplayer
+- `savegamemanager.py` SavegameManager.get_multiplayersaves: with multiplayer
+- `savegamemanager.py` SavegameManager.get_scenarios: scenarios
+- `savegamemanager.py` SavegameManager.get_available_scenarios: scenarios
+- `savegamemanager.py` SavegameManager.get_scenario_metadata: scenarios
+
+## scenario: 85 of 85 reviewed (100 %)
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 0 | 0 | 0 | 0 | 85 |
+| 0 | 0 | 85 | 0 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
-| scenario/actions.py | 14 | 0 |  |
-| scenario/conditions.py | 38 | 0 |  |
-| scenario/scenarioeventhandler.py | 33 | 0 |  |
+| scenario/actions.py | 14 | 14 | 14 |
+| scenario/conditions.py | 38 | 38 | 38 |
+| scenario/scenarioeventhandler.py | 33 | 33 | 33 |
 
-## util: 1 of 486 reviewed (0 %)
+### Missing
+
+- `scenario/actions.py` (constants): scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/actions.py` ActionsRegistry.register_function: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/actions.py` show_message: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/actions.py` show_db_message: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/actions.py` show_logbook_entry_delayed: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/actions.py` do_win: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/actions.py` goal_reached: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/actions.py` do_lose: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/actions.py` set_var: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/actions.py` wait: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/actions.py` alter_inventory: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/actions.py` highlight_position: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/actions.py` change_tier: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/actions.py` spawn_ships: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` (constants): scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` ConditionsRegistry.__init__: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` ConditionsRegistry.register_function: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` settlements_num_greater: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` settler_level_greater: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` player_gold_greater: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` player_gold_less: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` settlement_balance_greater: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` player_balance_greater: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` settlement_inhabitants_greater: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` player_inhabitants_greater: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` building_num_of_type_greater: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` player_res_stored_greater: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` player_res_stored_less: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` settlement_res_stored_greater: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` player_total_earnings_greater: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` settlement_produced_res_greater: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` player_produced_res_greater: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` buildings_connected_to_warehouse_gt: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` buildings_connected_to_warehouse_lt: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` buildings_connected_to_building_gt: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` buildings_connected_to_building_lt: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` building_in_range: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` time_passed: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` game_started: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` var_eq: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` var_gt: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` var_lt: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` _get_player_settlements: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` _get_scenario_vars: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` _building_connected_to_any_of: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` player_number_of_ships_gt: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` player_number_of_ships_lt: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` player_ships_of_type_gt: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` player_trade_routes_gt: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` pirate_ships_sunk_gt: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` _building_connected_to_all_of: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/conditions.py` _building_in_range_of: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` InvalidScenarioFileFormat.__init__: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` ScenarioEventHandler.(constants): scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` ScenarioEventHandler.__init__: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` ScenarioEventHandler.start: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` ScenarioEventHandler.sleep: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` ScenarioEventHandler._reduce_sleep: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` ScenarioEventHandler._on_ship_destroyed: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` ScenarioEventHandler.end: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` ScenarioEventHandler.save: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` ScenarioEventHandler.load: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` ScenarioEventHandler.schedule_check: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` ScenarioEventHandler.schedule_action: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` ScenarioEventHandler.check_events: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` ScenarioEventHandler.get_map_file: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` ScenarioEventHandler.get_metadata_from_file: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` ScenarioEventHandler.drop_events: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` ScenarioEventHandler._parse_yaml: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` ScenarioEventHandler._parse_yaml_file: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` ScenarioEventHandler._apply_data: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` ScenarioEventHandler._scheduled_check: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` ScenarioEventHandler._remove_event: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` ScenarioEventHandler.to_yaml: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` assert_type: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` _Event.__init__: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` _Event.check: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` _Event.to_yaml: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` _Action.__init__: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` _Action.__call__: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` _Action.to_yaml: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` _Condition.__init__: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` _Condition.__call__: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` _Condition.to_yaml: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/scenarioeventhandler.py` dump_dict_to_yaml: scenarios and tutorials are not ported (ROADMAP: Not ported)
+
+## util: 486 of 486 reviewed (100 %)
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 1 | 0 | 0 | 0 | 485 |
+| 68 | 4 | 18 | 396 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
-| util/__init__.py | 1 | 0 |  |
-| util/atlasloading.py | 1 | 0 |  |
-| util/buildingindexer.py | 12 | 0 |  |
-| util/changelistener.py | 18 | 0 |  |
-| util/checkupdates.py | 7 | 0 |  |
-| util/cmdlineoptions.py | 8 | 0 |  |
-| util/color.py | 8 | 0 |  |
-| util/dbreader.py | 6 | 0 |  |
-| util/difficultysettings.py | 6 | 1 |  |
-| util/inventorychecker.py | 3 | 0 |  |
-| util/lastactiveplayersettlementmanager.py | 11 | 0 |  |
-| util/living.py | 5 | 0 |  |
-| util/loaders/actionsetloader.py | 5 | 0 |  |
-| util/loaders/jsondecoder.py | 1 | 0 |  |
-| util/loaders/loader.py | 6 | 0 |  |
-| util/loaders/ownercolor.py | 1 | 0 |  |
-| util/loaders/sqliteanimationloader.py | 7 | 0 |  |
-| util/loaders/sqliteatlasloader.py | 5 | 0 |  |
-| util/loaders/tilesetloader.py | 4 | 0 |  |
-| util/loaders/water.py | 4 | 0 |  |
-| util/migratepaths.py | 10 | 0 |  |
-| util/pathfinding/pather.py | 35 | 0 |  |
-| util/pathfinding/pathfinder.py | 3 | 0 |  |
-| util/pathfinding/pathfinding.py | 3 | 0 |  |
-| util/pathfinding/pathnodes.py | 12 | 0 |  |
-| util/platform.py | 8 | 0 |  |
-| util/preloader.py | 3 | 0 |  |
-| util/pychananimation.py | 4 | 0 |  |
-| util/pychanchildfinder.py | 3 | 0 |  |
-| util/python/__init__.py | 5 | 0 |  |
-| util/python/callback.py | 7 | 0 |  |
-| util/python/decorators.py | 9 | 0 |  |
-| util/python/defaultweakkeydictionary.py | 2 | 0 |  |
-| util/python/registry.py | 4 | 0 |  |
-| util/python/singleton.py | 5 | 0 |  |
-| util/python/weaklist.py | 28 | 0 |  |
-| util/python/weakmethod.py | 6 | 0 |  |
-| util/python/weakmethodlist.py | 7 | 0 |  |
-| util/random_map.py | 7 | 0 |  |
-| util/savegameaccessor.py | 40 | 0 |  |
-| util/savegameupgrader.py | 10 | 0 |  |
-| util/shapes/__init__.py | 5 | 0 |  |
-| util/shapes/annulus.py | 7 | 0 |  |
-| util/shapes/circle.py | 9 | 0 |  |
-| util/shapes/distances.py | 15 | 0 |  |
-| util/shapes/point.py | 13 | 0 |  |
-| util/shapes/radiusshape.py | 2 | 0 |  |
-| util/shapes/rect.py | 26 | 0 |  |
-| util/startgameoptions.py | 13 | 0 |  |
-| util/systemlocale.py | 3 | 0 |  |
-| util/tile_orientation.py | 1 | 0 |  |
-| util/uhdbaccessor.py | 31 | 0 |  |
-| util/worldobject.py | 11 | 0 |  |
-| util/yamlcache.py | 8 | 0 |  |
-| util/yamlcachestorage.py | 12 | 0 |  |
+| util/__init__.py | 1 | 1 |  |
+| util/atlasloading.py | 1 | 1 |  |
+| util/buildingindexer.py | 12 | 12 |  |
+| util/changelistener.py | 18 | 18 |  |
+| util/checkupdates.py | 7 | 7 | 7 |
+| util/cmdlineoptions.py | 8 | 8 |  |
+| util/color.py | 8 | 8 |  |
+| util/dbreader.py | 6 | 6 |  |
+| util/difficultysettings.py | 6 | 6 |  |
+| util/inventorychecker.py | 3 | 3 |  |
+| util/lastactiveplayersettlementmanager.py | 11 | 11 |  |
+| util/living.py | 5 | 5 |  |
+| util/loaders/actionsetloader.py | 5 | 5 |  |
+| util/loaders/jsondecoder.py | 1 | 1 |  |
+| util/loaders/loader.py | 6 | 6 |  |
+| util/loaders/ownercolor.py | 1 | 1 |  |
+| util/loaders/sqliteanimationloader.py | 7 | 7 |  |
+| util/loaders/sqliteatlasloader.py | 5 | 5 |  |
+| util/loaders/tilesetloader.py | 4 | 4 |  |
+| util/loaders/water.py | 4 | 4 |  |
+| util/migratepaths.py | 10 | 10 |  |
+| util/pathfinding/pather.py | 35 | 35 |  |
+| util/pathfinding/pathfinder.py | 3 | 3 |  |
+| util/pathfinding/pathfinding.py | 3 | 3 |  |
+| util/pathfinding/pathnodes.py | 12 | 12 |  |
+| util/platform.py | 8 | 8 |  |
+| util/preloader.py | 3 | 3 |  |
+| util/pychananimation.py | 4 | 4 |  |
+| util/pychanchildfinder.py | 3 | 3 |  |
+| util/python/__init__.py | 5 | 5 |  |
+| util/python/callback.py | 7 | 7 |  |
+| util/python/decorators.py | 9 | 9 |  |
+| util/python/defaultweakkeydictionary.py | 2 | 2 |  |
+| util/python/registry.py | 4 | 4 |  |
+| util/python/singleton.py | 5 | 5 |  |
+| util/python/weaklist.py | 28 | 28 |  |
+| util/python/weakmethod.py | 6 | 6 |  |
+| util/python/weakmethodlist.py | 7 | 7 |  |
+| util/random_map.py | 7 | 7 |  |
+| util/savegameaccessor.py | 40 | 40 | 5 |
+| util/savegameupgrader.py | 10 | 10 |  |
+| util/shapes/__init__.py | 5 | 5 |  |
+| util/shapes/annulus.py | 7 | 7 |  |
+| util/shapes/circle.py | 9 | 9 |  |
+| util/shapes/distances.py | 15 | 15 |  |
+| util/shapes/point.py | 13 | 13 |  |
+| util/shapes/radiusshape.py | 2 | 2 |  |
+| util/shapes/rect.py | 26 | 26 |  |
+| util/startgameoptions.py | 13 | 13 | 3 |
+| util/systemlocale.py | 3 | 3 | 3 |
+| util/tile_orientation.py | 1 | 1 |  |
+| util/uhdbaccessor.py | 31 | 31 |  |
+| util/worldobject.py | 11 | 11 |  |
+| util/yamlcache.py | 8 | 8 |  |
+| util/yamlcachestorage.py | 12 | 12 |  |
 
-## world: 970 of 1091 reviewed (88 %)
+### Missing
+
+- `util/checkupdates.py` (constants): the question of a new version: when the port is published
+- `util/checkupdates.py` is_system_installed: the question of a new version: when the port is published
+- `util/checkupdates.py` is_version_newer: the question of a new version: when the port is published
+- `util/checkupdates.py` check_for_updates: the question of a new version: when the port is published
+- `util/checkupdates.py` VersionHint.__init__: the question of a new version: when the port is published
+- `util/checkupdates.py` VersionHint.prepare: the question of a new version: when the port is published
+- `util/checkupdates.py` setup_async_update_check: the question of a new version: when the port is published
+- `util/savegameaccessor.py` SavegameAccessor._map_file_exists: the map in the save: with the editor (player-made maps)
+- `util/savegameaccessor.py` SavegameAccessor._use_embedded_map: the map in the save: with the editor (player-made maps)
+- `util/savegameaccessor.py` SavegameAccessor.get_map_data: the map in the save: with the editor (player-made maps)
+- `util/savegameaccessor.py` SavegameAccessor.get_players_num: with multiplayer
+- `util/savegameaccessor.py` SavegameAccessor.get_hash: with multiplayer
+- `util/startgameoptions.py` StartGameOptions.create_start_multiplayer: with multiplayer
+- `util/startgameoptions.py` StartGameOptions.create_editor_load: the map editor
+- `util/startgameoptions.py` StartGameOptions.create_start_scenario: scenarios
+- `util/systemlocale.py` (constants): translations later
+- `util/systemlocale.py` _windows_locale: translations later
+- `util/systemlocale.py` get_system_locale: translations later
+
+### Different on purpose
+
+- `util/pathfinding/pather.py` AbstractPather.save: a ship's course is found again
+- `util/pathfinding/pather.py` AbstractPather.load: a ship's course is found again
+- `util/pathfinding/pathfinding.py` FindPath.execute: a diagonal step costs what it takes (17 to 12), there as much as a straight one
+- `util/random_map.py` generate_random_seed: a number
+
+## world: 1091 of 1091 reviewed (100 %)
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 633 | 134 | 5 | 198 | 121 |
+| 709 | 116 | 2 | 264 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
-| world/__init__.py | 41 | 30 |  |
-| world/buildability/binarycache.py | 11 | 0 |  |
-| world/buildability/connectedareacache.py | 6 | 0 |  |
-| world/buildability/freeislandcache.py | 4 | 0 |  |
-| world/buildability/partialbinarycache.py | 5 | 0 |  |
-| world/buildability/potentialroadconnectivitycache.py | 3 | 0 |  |
-| world/buildability/settlementcache.py | 3 | 0 |  |
-| world/buildability/simplecollectorareacache.py | 3 | 0 |  |
-| world/buildability/terraincache.py | 9 | 0 |  |
+| world/__init__.py | 41 | 41 | 2 |
+| world/buildability/binarycache.py | 11 | 11 |  |
+| world/buildability/connectedareacache.py | 6 | 6 |  |
+| world/buildability/freeislandcache.py | 4 | 4 |  |
+| world/buildability/partialbinarycache.py | 5 | 5 |  |
+| world/buildability/potentialroadconnectivitycache.py | 3 | 3 |  |
+| world/buildability/settlementcache.py | 3 | 3 |  |
+| world/buildability/simplecollectorareacache.py | 3 | 3 |  |
+| world/buildability/terraincache.py | 9 | 9 |  |
 | world/building/__init__.py | 7 | 7 |  |
 | world/building/battery.py | 11 | 11 |  |
-| world/building/buildable.py | 32 | 30 |  |
+| world/building/buildable.py | 32 | 32 |  |
 | world/building/building.py | 34 | 34 |  |
 | world/building/buildingresourcehandler.py | 8 | 8 |  |
 | world/building/nature.py | 17 | 17 |  |
@@ -648,15 +854,15 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | world/buildingowner.py | 10 | 10 |  |
 | world/combateffects.py | 18 | 18 |  |
 | world/concreteobject.py | 13 | 13 |  |
-| world/depthshading.py | 7 | 0 |  |
+| world/depthshading.py | 7 | 7 |  |
 | world/diplomacy.py | 14 | 14 |  |
 | world/disaster/__init__.py | 12 | 12 |  |
 | world/disaster/blackdeathdisaster.py | 5 | 5 |  |
 | world/disaster/buildinginfluencingdisaster.py | 12 | 12 |  |
 | world/disaster/disastermanager.py | 8 | 8 |  |
 | world/disaster/firedisaster.py | 2 | 2 |  |
-| world/grass.py | 4 | 0 |  |
-| world/ground.py | 12 | 0 |  |
+| world/grass.py | 4 | 4 |  |
+| world/ground.py | 12 | 12 |  |
 | world/healthbar.py | 3 | 3 |  |
 | world/ingametype.py | 8 | 8 |  |
 | world/island.py | 22 | 22 |  |
@@ -665,14 +871,14 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | world/player.py | 17 | 17 |  |
 | world/playerstats.py | 10 | 10 |  |
 | world/production/producer.py | 59 | 59 |  |
-| world/production/producers.py | 5 | 0 |  |
+| world/production/producers.py | 5 | 5 |  |
 | world/production/production.py | 44 | 44 |  |
 | world/production/productionline.py | 8 | 8 |  |
 | world/production/unitproduction.py | 7 | 7 |  |
 | world/production/utilization.py | 5 | 5 |  |
 | world/providerhandler.py | 3 | 3 |  |
 | world/resourcehandler.py | 22 | 22 |  |
-| world/seagulls.py | 17 | 0 |  |
+| world/seagulls.py | 17 | 17 |  |
 | world/settlement.py | 24 | 24 |  |
 | world/status.py | 12 | 12 |  |
 | world/storage.py | 41 | 41 |  |
@@ -684,156 +890,135 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | world/units/collectors/collector.py | 45 | 45 |  |
 | world/units/fightingship.py | 7 | 7 |  |
 | world/units/groundunit.py | 8 | 8 |  |
-| world/units/movingobject.py | 19 | 19 | 1 |
+| world/units/movingobject.py | 19 | 19 |  |
 | world/units/pirateship.py | 2 | 2 |  |
-| world/units/ship.py | 46 | 44 | 4 |
+| world/units/ship.py | 46 | 46 |  |
 | world/units/unit.py | 19 | 19 |  |
 | world/units/weapon.py | 22 | 22 |  |
 | world/units/weaponholder.py | 52 | 52 |  |
-| world/wakes.py | 15 | 0 |  |
-| world/worldutils.py | 11 | 9 |  |
+| world/wakes.py | 15 | 15 |  |
+| world/worldutils.py | 11 | 11 |  |
 
 ### Missing
 
-- `world/units/movingobject.py` MovingObject.add_blocked_callback: the file was read as a whole, not yet confirmed function by function; draft: ships wait for and sail around each other (see ship.py)
-- `world/units/ship.py` Ship._claim: the file was read as a whole, not yet confirmed function by function; draft: ships do not see each other: they sail through one another (ship_map, ShipPather)
-- `world/units/ship.py` Ship._release: the file was read as a whole, not yet confirmed function by function; draft: ships do not see each other: they sail through one another (ship_map, ShipPather)
-- `world/units/ship.py` Ship._move_tick: the file was read as a whole, not yet confirmed function by function; draft: ships do not see each other: they sail through one another (ship_map, ShipPather)
-- `world/units/ship.py` Ship._movement_finished: the file was read as a whole, not yet confirmed function by function; draft: ships do not see each other: they sail through one another (ship_map, ShipPather)
+- `world/__init__.py` World.set_forced_player: with multiplayer
+- `world/__init__.py` World.get_checkup_hash: with multiplayer
 
 ### Different on purpose
 
-- `world/__init__.py` World._load_combat: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/__init__.py` World._load_diplomacy: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/__init__.py` World._load_disasters: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/__init__.py` World.load_raw_map: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/__init__.py` World._load_players: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/__init__.py` World.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
+- `world/__init__.py` World._load_combat: saved as JSON, not in the SQLite tables
+- `world/__init__.py` World._load_diplomacy: saved as JSON, not in the SQLite tables
+- `world/__init__.py` World._load_disasters: saved as JSON, not in the SQLite tables
+- `world/__init__.py` World.load_raw_map: the map by its name or its random parameters, not in the save (with the editor: player-made maps)
+- `world/__init__.py` World._load_players: saved as JSON, not in the SQLite tables
+- `world/__init__.py` World.save: saved as JSON, not in the SQLite tables
 - `world/building/buildable.py` BuildableSingleEverywhere.check_build: fish only where no other fish is
 - `world/building/building.py` BasicBuilding.health_bar_shown: a building the player attacks shows its bar for 10 s after each hit
-- `world/building/building.py` BasicBuilding.get_payout: the file was read as a whole, not yet confirmed function by function; draft: all of them once a month, not each building on its own day
-- `world/building/building.py` BasicBuilding.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/building/building.py` BasicBuilding.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/building/building.py` BasicBuilding.load_location: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/building/buildingresourcehandler.py` BuildingResourceHandler.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/building/nature.py` Tree.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/building/nature.py` Fish.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/building/nature.py` Fish.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
+- `world/building/building.py` BasicBuilding.get_payout: all of them once a month, not each building on its own day
+- `world/building/building.py` BasicBuilding.save: saved as JSON, not in the SQLite tables
+- `world/building/building.py` BasicBuilding.load: saved as JSON, not in the SQLite tables
+- `world/building/building.py` BasicBuilding.load_location: saved as JSON, not in the SQLite tables
+- `world/building/buildingresourcehandler.py` BuildingResourceHandler.load: saved as JSON, not in the SQLite tables
+- `world/building/nature.py` Fish.load: saved as JSON, not in the SQLite tables
+- `world/building/nature.py` Fish.save: saved as JSON, not in the SQLite tables
 - `world/building/nature.py` Fish.remove_incoming_collector: not when a boat gives up on its way
-- `world/building/path.py` Path.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/building/path.py` Road.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/building/production.py` Mine.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/building/production.py` Mine.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/building/rubble.py` Rubble.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/building/rubble.py` Rubble.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/building/settler.py` Settler.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/building/settler.py` Settler.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/building/settler.py` Settler._load_upgrade_data: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
+- `world/building/path.py` Path.load: saved as JSON, not in the SQLite tables
+- `world/building/path.py` Road.load: saved as JSON, not in the SQLite tables
+- `world/building/rubble.py` Rubble.save: saved as JSON, not in the SQLite tables
+- `world/building/rubble.py` Rubble.load: saved as JSON, not in the SQLite tables
+- `world/building/settler.py` Settler.save: saved as JSON, not in the SQLite tables
+- `world/building/settler.py` Settler.load: saved as JSON, not in the SQLite tables
+- `world/building/settler.py` Settler._load_upgrade_data: saved as JSON, not in the SQLite tables
 - `world/building/settler.py` Settler._update_upgrade_production: asked each time, not only once a month
-- `world/building/storages.py` StorageBuilding.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/building/storages.py` Warehouse.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/building/storages.py` MainSquare._load_provided_resources: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/building/war.py` Tower.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/buildingowner.py` BuildingOwner.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/concreteobject.py` ConcreteObject.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/concreteobject.py` ConcreteObject.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/diplomacy.py` Diplomacy.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/diplomacy.py` Diplomacy.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/disaster/__init__.py` Disaster.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/disaster/__init__.py` Disaster.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/disaster/buildinginfluencingdisaster.py` BuildingInfluencingDisaster.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/disaster/buildinginfluencingdisaster.py` BuildingInfluencingDisaster.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/disaster/disastermanager.py` DisasterManager.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/disaster/disastermanager.py` DisasterManager.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
+- `world/buildingowner.py` BuildingOwner.save: saved as JSON, not in the SQLite tables
+- `world/concreteobject.py` ConcreteObject.save: the images start anew, the set is saved
+- `world/concreteobject.py` ConcreteObject.load: the images start anew, the set is saved
+- `world/diplomacy.py` Diplomacy.load: saved as JSON, not in the SQLite tables
+- `world/diplomacy.py` Diplomacy.save: saved as JSON, not in the SQLite tables
+- `world/disaster/__init__.py` Disaster.save: saved as JSON, not in the SQLite tables
+- `world/disaster/__init__.py` Disaster.load: saved as JSON, not in the SQLite tables
+- `world/disaster/buildinginfluencingdisaster.py` BuildingInfluencingDisaster.save: saved as JSON, not in the SQLite tables
+- `world/disaster/buildinginfluencingdisaster.py` BuildingInfluencingDisaster.load: saved as JSON, not in the SQLite tables
+- `world/disaster/disastermanager.py` DisasterManager.save: saved as JSON, not in the SQLite tables
+- `world/disaster/disastermanager.py` DisasterManager.load: saved as JSON, not in the SQLite tables
 - `world/island.py` Island.__init: an island is found by joined tiles, not by a number in the map
-- `world/island.py` Island.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/player.py` Player.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/player.py` Player.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/player.py` Player._load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
+- `world/island.py` Island.save: saved as JSON, not in the SQLite tables
+- `world/player.py` Player.save: saved as JSON, not in the SQLite tables
+- `world/player.py` Player.load: saved as JSON, not in the SQLite tables
+- `world/player.py` Player._load: saved as JSON, not in the SQLite tables
 - `world/production/producer.py` Producer.__init: the productivity is worked out when an icon is drawn, not every 3 s
 - `world/production/producer.py` Producer.update_capacity_utilization: asked when drawn, not every 3 s
-- `world/production/producer.py` Producer.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/production/producer.py` Producer._add_new_production_lines: the file was read as a whole, not yet confirmed function by function; draft: saves from before a change of the game data are not cared for (user)
-- `world/production/producer.py` Producer.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/production/producer.py` Producer._get_current_state: the file was read as a whole, not yet confirmed function by function; draft: a paused line does not hide that another works; before 2026-12-01 only the first line was shown
-- `world/production/producer.py` Producer._update_decommissioned_icon: the file was read as a whole, not yet confirmed function by function; draft: fixed 2026-12-01 (it was missing); not on a boat builder that merely has no order
-- `world/production/producer.py` Producer._on_production_change: the file was read as a whole, not yet confirmed function by function; draft: a paused line does not hide that another works; before 2026-12-01 only the first line was shown
+- `world/production/producer.py` Producer.load: saved as JSON, not in the SQLite tables
+- `world/production/producer.py` Producer._add_new_production_lines: saves from before a change of the game data are not cared for (user)
+- `world/production/producer.py` Producer.save: saved as JSON, not in the SQLite tables
+- `world/production/producer.py` Producer._get_current_state: a paused line does not hide that another works; before 2026-12-01 only the first line was shown
+- `world/production/producer.py` Producer._update_decommissioned_icon: fixed 2026-12-01 (it was missing); not on a boat builder that merely has no order
+- `world/production/producer.py` Producer._on_production_change: a paused line does not hide that another works; before 2026-12-01 only the first line was shown
 - `world/production/producer.py` QueueProducer.save: saved as JSON
 - `world/production/producer.py` QueueProducer.load: saved as JSON
-- `world/production/production.py` Production.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/production/production.py` Production.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
+- `world/production/production.py` Production.save: saved as JSON, not in the SQLite tables
+- `world/production/production.py` Production.load: saved as JSON, not in the SQLite tables
 - `world/production/production.py` Production._add_listeners: no listeners: every change of the inventory calls _check_production
 - `world/production/production.py` Production._remove_listeners: no listeners
-- `world/production/production.py` ChangingProduction.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/production/production.py` ChangingProduction.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/production/productionline.py` ProductionLine.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/production/productionline.py` ProductionLine.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
+- `world/production/production.py` ChangingProduction.save: saved as JSON, not in the SQLite tables
+- `world/production/production.py` ChangingProduction.load: saved as JSON, not in the SQLite tables
 - `world/production/unitproduction.py` UnitProduction._produce: waiting for goods it looks again every 2 s (there: listeners)
 - `world/production/utilization.py` Utilization.capacity_utilization_below: worked out when drawn, without the cache
-- `world/resourcehandler.py` ResourceHandler.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/resourcehandler.py` ResourceHandler.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/resourcehandler.py` ResourceHandler._load_provided_resources: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/resourcehandler.py` StorageResourceHandler._load_provided_resources: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
 - `world/settlement.py` Settlement.inhabitants: the people of the houses; the fork adds one for every workplace (inhabitants: 1 in their yaml)
-- `world/settlement.py` Settlement.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/settlement.py` Settlement.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/storage.py` GenericStorage.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/storage.py` GenericStorage.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/storage.py` SizedSpecializedStorage.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/storage.py` SizedSpecializedStorage.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/storage.py` GlobalLimitStorage.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/storage.py` GlobalLimitStorage.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
+- `world/settlement.py` Settlement.save: saved as JSON, not in the SQLite tables
+- `world/settlement.py` Settlement.load: saved as JSON, not in the SQLite tables
+- `world/storage.py` GenericStorage.save: saved as JSON, not in the SQLite tables
+- `world/storage.py` GenericStorage.load: saved as JSON, not in the SQLite tables
+- `world/storage.py` SizedSpecializedStorage.save: saved as JSON, not in the SQLite tables
+- `world/storage.py` SizedSpecializedStorage.load: saved as JSON, not in the SQLite tables
+- `world/storage.py` GlobalLimitStorage.save: saved as JSON, not in the SQLite tables
+- `world/storage.py` GlobalLimitStorage.load: saved as JSON, not in the SQLite tables
 - `world/traderoute.py` TradeRoute.move_waypoint: the last one is not moved further down (there the route stops at that)
-- `world/traderoute.py` TradeRoute.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/traderoute.py` TradeRoute.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/units/animal.py` CollectorAnimal.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/units/animal.py` CollectorAnimal.apply_state: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/units/animal.py` WildAnimal.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/units/animal.py` WildAnimal.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/units/animal.py` WildAnimal.apply_state: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/units/collectors/animalcollector.py` AnimalCollector.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/units/collectors/animalcollector.py` AnimalCollector.apply_state: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/units/collectors/buildingcollector.py` BuildingCollector.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/units/collectors/buildingcollector.py` BuildingCollector.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/units/collectors/buildingcollector.py` BuildingCollector.apply_state: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/units/collectors/buildingcollector.py` BuildingCollector.get_colleague_collectors: the file was read as a whole, not yet confirmed function by function; draft: all collectors of the settlement storage, so that no good is fetched in vain
+- `world/traderoute.py` TradeRoute.load: saved as JSON, not in the SQLite tables
+- `world/traderoute.py` TradeRoute.save: saved as JSON, not in the SQLite tables
+- `world/units/animal.py` CollectorAnimal.load: JSON; what it was doing is not kept: it looks for food again
+- `world/units/animal.py` CollectorAnimal.apply_state: JSON; what it was doing is not kept: it looks for food again
+- `world/units/animal.py` WildAnimal.save: JSON; what it was doing is not kept: it looks for food again
+- `world/units/animal.py` WildAnimal.load: JSON; what it was doing is not kept: it looks for food again
+- `world/units/animal.py` WildAnimal.apply_state: JSON; what it was doing is not kept: it looks for food again
+- `world/units/collectors/animalcollector.py` AnimalCollector.load: a hunter on its way out starts again at home
+- `world/units/collectors/animalcollector.py` AnimalCollector.apply_state: a hunter on its way out starts again at home
+- `world/units/collectors/buildingcollector.py` BuildingCollector.save: saved as JSON, not in the SQLite tables
+- `world/units/collectors/buildingcollector.py` BuildingCollector.load: saved as JSON, not in the SQLite tables
+- `world/units/collectors/buildingcollector.py` BuildingCollector.apply_state: saved as JSON, not in the SQLite tables
+- `world/units/collectors/buildingcollector.py` BuildingCollector.get_colleague_collectors: all collectors of the settlement storage, so that no good is fetched in vain
 - `world/units/collectors/buildingcollector.py` BuildingCollector.handle_no_possible_job: kept for the storages' collectors only, the others' is shown nowhere
 - `world/units/collectors/buildingcollector.py` BuildingCollector.begin_current_job: kept for the storages' collectors only
-- `world/units/collectors/buildingcollector.py` BuildingCollector.handle_path_home_blocked: the file was read as a whole, not yet confirmed function by function; draft: the way back is the way there
-- `world/units/collectors/buildingcollector.py` BuildingCollector.move_home: the file was read as a whole, not yet confirmed function by function; draft: the way back is the way there
-- `world/units/collectors/collector.py` Collector.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/units/collectors/collector.py` Collector.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/units/collectors/collector.py` Collector.apply_state: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/units/collectors/collector.py` Collector.resume_movement: the file was read as a whole, not yet confirmed function by function; draft: a way that was built over is walked to its end
-- `world/units/collectors/collector.py` Collector.handle_path_to_job_blocked: the file was read as a whole, not yet confirmed function by function; draft: a way that was built over is walked to its end
-- `world/units/collectors/collector.py` JobList._sort_jobs_random: the file was read as a whole, not yet confirmed function by function; draft: distance from the home, not from where the collector stands; ties by age (2026-12-01)
-- `world/units/collectors/collector.py` JobList._sort_jobs_amount: the file was read as a whole, not yet confirmed function by function; draft: distance from the home, not from where the collector stands; ties by age (2026-12-01)
-- `world/units/collectors/collector.py` JobList._sort_jobs_fewest_available: the file was read as a whole, not yet confirmed function by function; draft: distance from the home, not from where the collector stands; ties by age (2026-12-01)
-- `world/units/collectors/collector.py` JobList._sort_jobs_fewest_available_and_distance: the file was read as a whole, not yet confirmed function by function; draft: distance from the home, not from where the collector stands; ties by age (2026-12-01)
-- `world/units/collectors/collector.py` JobList._sort_jobs_for_storage_collector: the file was read as a whole, not yet confirmed function by function; draft: distance from the home, not from where the collector stands; ties by age (2026-12-01)
-- `world/units/collectors/collector.py` JobList._sort_jobs_distance: the file was read as a whole, not yet confirmed function by function; draft: distance from the home, not from where the collector stands; ties by age (2026-12-01)
-- `world/units/movingobject.py` MovingObject.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/units/movingobject.py` MovingObject.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/units/pirateship.py` PirateShip.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/units/ship.py` Ship.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/units/ship.py` Ship.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/units/ship.py` Ship._load_flight: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/units/ship.py` Ship._loading_resume: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
+- `world/units/collectors/buildingcollector.py` BuildingCollector.handle_path_home_blocked: the way back is the way there
+- `world/units/collectors/buildingcollector.py` BuildingCollector.move_home: the way back is the way there
+- `world/units/collectors/collector.py` Collector.save: saved as JSON, not in the SQLite tables
+- `world/units/collectors/collector.py` Collector.load: saved as JSON, not in the SQLite tables
+- `world/units/collectors/collector.py` Collector.apply_state: saved as JSON, not in the SQLite tables
+- `world/units/collectors/collector.py` Collector.resume_movement: a way that was built over is walked to its end
+- `world/units/collectors/collector.py` Collector.handle_path_to_job_blocked: a way that was built over is walked to its end
+- `world/units/collectors/collector.py` JobList._sort_jobs_fewest_available_and_distance: distance from the home, not from where the collector stands; ties by age (2026-12-01)
+- `world/units/collectors/collector.py` JobList._sort_jobs_for_storage_collector: distance from the home, not from where the collector stands; ties by age (2026-12-01)
+- `world/units/movingobject.py` MovingObject.add_blocked_callback: waits and tries again by itself
+- `world/units/movingobject.py` MovingObject.save: a ship's step added 2026-12-01; its course is found again
+- `world/units/movingobject.py` MovingObject.load: a ship's step added 2026-12-01; its course is found again
+- `world/units/pirateship.py` PirateShip.load: saved as JSON, not in the SQLite tables
+- `world/units/ship.py` Ship.save: saved as JSON, not in the SQLite tables
+- `world/units/ship.py` Ship.load: saved as JSON, not in the SQLite tables
+- `world/units/ship.py` Ship._load_flight: saved as JSON, not in the SQLite tables
 - `world/units/ship.py` Ship.add_move_callback: a mission hears by the signal flight_over
 - `world/units/ship.py` Ship.add_blocked_callback: a mission hears by the signal flight_over
 - `world/units/ship.py` Ship.under_fire: only an enemy's ball scares; a ship that stood still comes back
 - `world/units/ship.py` Ship._end_flight: a damaged ship without orders goes for repairs
 - `world/units/ship.py` Ship.move: only a player's order ends a flight; the AI's missions wait for flight_over
-- `world/units/ship.py` FisherShip.(constants): the file was read as a whole, not yet confirmed function by function; draft: boats are no ships in the port: see the missing ship map
-- `world/units/unit.py` Unit.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/units/unit.py` Unit.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/units/weapon.py` Weapon.load_attacks: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/units/weapon.py` Weapon.save_attacks: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/units/weaponholder.py` WeaponHolder.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/units/weaponholder.py` WeaponHolder.load_target: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/units/weaponholder.py` WeaponHolder.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/units/weaponholder.py` MovingWeaponHolder.save: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
-- `world/units/weaponholder.py` MovingWeaponHolder.load: the file was read as a whole, not yet confirmed function by function; draft: saved as JSON, not in the SQLite tables
+- `world/units/unit.py` Unit.save: saved as JSON, not in the SQLite tables
+- `world/units/unit.py` Unit.load: saved as JSON, not in the SQLite tables
+- `world/units/weapon.py` Weapon.load_attacks: saved as JSON, not in the SQLite tables
+- `world/units/weapon.py` Weapon.save_attacks: saved as JSON, not in the SQLite tables
+- `world/units/weaponholder.py` WeaponHolder.save: saved as JSON, not in the SQLite tables
+- `world/units/weaponholder.py` WeaponHolder.load_target: saved as JSON, not in the SQLite tables
+- `world/units/weaponholder.py` WeaponHolder.load: saved as JSON, not in the SQLite tables
+- `world/units/weaponholder.py` MovingWeaponHolder.save: saved as JSON, not in the SQLite tables
+- `world/units/weaponholder.py` MovingWeaponHolder.load: saved as JSON, not in the SQLite tables
 - `world/worldutils.py` add_resource_deposits: kind by kind over all islands, there island by island
 - `world/worldutils.py` has_adjacent_trees: a tree that gave way to a deposit counts as a neighbour
 - `world/worldutils.py` get_random_possible_ship_position: does not look for other ships there (ship map missing)

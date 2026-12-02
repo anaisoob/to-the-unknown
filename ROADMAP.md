@@ -594,7 +594,7 @@ hard); people 130 107 169 -> 263 107 155, 272 279 450 -> 272 313 460, 268 -> 272
   directly (must become commands); sim.gd assumes one local player in some 20 places (LOCAL). During the gui review every place that
   must become a command is listed in audit/COMMANDS.md.
 - [port] Not ported: multiplayer (see DECIDED above), the map editor,
-  scenarios and the tutorials, diplomacy (comes with the AI), translations (later: only
+  scenarios and the tutorials, translations (later: only
   German and English, from the fork's .po files).
 - [port] Settings left out because the port has no such thing yet: frame limit, mouse
   sensitivity (FIFE's), quicksave count (one quicksave), language, logging, network
