@@ -601,6 +601,10 @@ hard); people 130 107 169 -> 263 107 155, 272 279 450 -> 272 313 460, 268 -> 272
   fingerprints SAME as Linux; on real Windows (user, 2026-12-02) all 360 SAME too.
   Speed, pause and chat are commands now (at once, not at a tick); dialogs pause only a game of one player. Orders can wait for
   their tick (commands.delay, queue, run_due): replay with --replaydelay=5 SAME; failures are told at the tick (_tell_failed).
+- [port] Renderer (2026-12-02): "mobile" (Vulkan / D3D12) instead of "gl_compatibility": on the user's Windows laptop (AMD
+  Radeon integrated + NVIDIA) OpenGL ran on the integrated card at ~20 FPS although the exe exports NvOptimusEnablement /
+  AmdPowerXpressRequestHighPerformance; the RenderingDevice picks the discrete card itself, for every player. Without Vulkan
+  (old cards, Xvfb in our tests) Godot falls back to OpenGL (fallback_to_opengl3). Not yet seen on a real card here.
 - [port] Not ported: multiplayer (see DECIDED above), the map editor,
   scenarios and the tutorials, translations (later: only
   German and English, from the fork's .po files).
