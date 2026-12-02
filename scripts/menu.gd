@@ -187,9 +187,9 @@ func _load() -> void:
 	Dialogs.load_game(self, _start)
 
 
-## "Multiplayer" (no lobby yet): the player's name and colour, then host a new or a saved
-## game, or join one by the host's address. The joining player's game starts when the
-## host's game arrives (Net).
+## "Multiplayer": the player's name and colour, then host a new or a saved game, or join one
+## by the host's address. Both wait in the lobby (MultiplayerMenu's game lobby) until the
+## host starts; the joining players' game starts when the host's game arrives (Net).
 func _multiplayer() -> void:
 	var m := Dialogs.modal(self, "Multiplayer", 620, "book")
 	var layer: CanvasLayer = m[0]
@@ -203,9 +203,6 @@ func _multiplayer() -> void:
 	address.placeholder_text = "192.168.1.20"
 	address.custom_minimum_size = Vector2(300, 0)
 	box.add_child(address)
-	var state := Dialogs.label("", 16)
-	state.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(state)
 	var name_of := func() -> String:
 		var typed: String = player.name_field.text.strip_edges()
 		if typed == "":
@@ -214,29 +211,32 @@ func _multiplayer() -> void:
 			NewGame.save_setting("Nickname", typed)
 			NewGame.save_setting("ColorID", int(player.color[0]))
 		return typed
+	var offer := func(name: String, start: Callable) -> void:
+		Net.leave()
+		if Net.host(Net.PORT, name, int(player.color[0])):
+			_lobby(start)
+		else:
+			Dialogs.popup(self, "Network error", "The game cannot be offered on this computer (port %d is in use)." % Net.PORT)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	box.add_child(row)
 	for e in [["Host a new game", func():
-				if name_of.call() == "":
+				var name: String = name_of.call()
+				if name == "":
 					return
 				layer.queue_free()
 				NewGame.open(self, func(choice: Dictionary):
-					if Net.host():
+					offer.call(name, func():
 						Main.next_game = choice
-						_start("")
-					else:
-						Dialogs.popup(self, "Network error", "The game cannot be offered on this computer (port %d is in use)." % Net.PORT),
+						_start("")),
 					"New game - Multiplayer")],
 			["Host a saved game", func():
-				if name_of.call() == "":
+				var name: String = name_of.call()
+				if name == "":
 					return
 				layer.queue_free()
 				Dialogs.load_game(self, func(path):
-					if Net.host():
-						_start(path)
-					else:
-						Dialogs.popup(self, "Network error", "The game cannot be offered on this computer (port %d is in use)." % Net.PORT))],
+					offer.call(name, func(): _start(path)))],
 			["Join", func():
 				var name: String = name_of.call()
 				var at := address.text.strip_edges()
@@ -246,34 +246,89 @@ func _multiplayer() -> void:
 				Net.leave()
 				var parts := at.split(":")
 				if not Net.join(parts[0], int(parts[1]) if parts.size() > 1 else Net.PORT, name, int(player.color[0])):
-					state.text = "The address cannot be used."
+					Dialogs.popup(self, "Network error", "The address cannot be used.")
 					return
-				state.text = "Connecting to %s ..." % at
-				var watch := func():
-					while is_instance_valid(state) and Net.waiting():
-						await get_tree().create_timer(0.3).timeout
-						if not is_instance_valid(state):
-							return
-						match Net.status:
-							"unreachable":
-								state.text = "The host cannot be reached."
-								Net.leave()
-								return
-							"connected":
-								state.text = "Connected. Waiting for the host's game ..."
-						if Net.status.begins_with("refused"):
-							state.text = "The host refused: " + Net.status.trim_prefix("refused: ")
-							return
-				watch.call()]]:
+				layer.queue_free()
+				_lobby(Callable())]]:
 		var b := Button.new()
 		b.text = e[0]
 		b.pressed.connect(e[1])
 		row.add_child(b)
 	var buttons := Dialogs._buttons(box)
-	Dialogs.cancel_button(buttons, "Exit to main menu", func():
+	Dialogs.cancel_button(buttons, "Exit to main menu", func(): layer.queue_free())
+
+
+## The lobby: who is in, a chat; the host starts the game (start), the others wait for it.
+func _lobby(start: Callable) -> void:
+	var host := start.is_valid()
+	var m := Dialogs.modal(self, "Multiplayer game", 620, "book")
+	var layer: CanvasLayer = m[0]
+	var box: VBoxContainer = m[1]
+	var state := Dialogs.label("", 16)
+	state.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(state)
+	box.add_child(Dialogs.label("Players:", 18))
+	var players := VBoxContainer.new()
+	box.add_child(players)
+	Dialogs.hr(box)
+	var chat := Label.new()
+	chat.custom_minimum_size = Vector2(0, 160)
+	chat.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	chat.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	box.add_child(chat)
+	var say := LineEdit.new()
+	say.placeholder_text = "Chat"
+	say.max_length = 200
+	say.text_submitted.connect(func(t: String):
+		if t.strip_edges() != "":
+			Net.lobby_say(t.strip_edges())
+		say.text = "")
+	box.add_child(say)
+	var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://gen/world.json"))
+	var refresh := func() -> void:
+		if not is_instance_valid(players):
+			return
+		for c in players.get_children():
+			c.queue_free()
+		for p in Net.lobby:
+			var line := HBoxContainer.new()
+			var colour := ColorRect.new()
+			colour.custom_minimum_size = Vector2(18, 18)
+			for c in world.get("player_colors", []):
+				if int(c.id) == int(p[1]):
+					colour.color = Color(c.rgb[0], c.rgb[1], c.rgb[2])
+			line.add_child(colour)
+			line.add_child(Dialogs.label(str(p[0]), 16))
+			players.add_child(line)
+		var lines: Array = Net.lobby_chat.slice(-8)
+		chat.text = "\n".join(lines)
+		if host:
+			var at := Net.addresses()
+			state.text = "Other players can join this game at %s. Start the game when everybody is here." \
+				% (" or ".join(at) if not at.is_empty() else "this computer's address")
+		elif Net.status == "unreachable":
+			state.text = "The host cannot be reached."
+		elif Net.status.begins_with("refused"):
+			state.text = "The host refused: " + Net.status.trim_prefix("refused: ")
+		elif Net.status == "host gone":
+			state.text = "The host has left."
+		elif Net.status == "lobby":
+			state.text = "Waiting for the host to start the game ..."
+		elif Net.status == "connected":
+			state.text = "Connected."
+		else:
+			state.text = "Connecting ..."
+	Net.lobby_changed.connect(refresh)
+	layer.tree_exiting.connect(func(): Net.lobby_changed.disconnect(refresh))
+	refresh.call()
+	var buttons := Dialogs._buttons(box)
+	Dialogs.cancel_button(buttons, "Leave", func():
 		Net.leave()
 		layer.queue_free())
-
+	if host:
+		Dialogs.ok_button(buttons, "Start game", func():
+			Net.start_game()
+			start.call())
 
 ## The game scene; with a path, it loads that game (main.gd pending_load).
 func _start(path: String) -> void:

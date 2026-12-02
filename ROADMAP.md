@@ -611,7 +611,12 @@ hard); people 130 107 169 -> 263 107 155, 272 279 450 -> 272 313 460, 268 -> 272
   the host saves and everybody loads that save. A new player gets a ship with the start goods. The AI runs on every computer
   (it is deterministic: the same result as running it on the host, without sending its orders). Main menu "Multiplayer":
   name, colour, host a new / saved game, join by address. Tested headless on one computer: normal speed and 10x, a forced
-  desync (found and repaired), leaving and coming back. Open: two real computers, the delay by ping, internet (step 5), lobby.
+  desync (found and repaired), leaving and coming back.
+  Lobby (step 4, 2026-12-02): host and joined players wait in a lobby (players with their colours, chat), the host starts;
+  his game is made, the lobby's players get their ships, everybody loads it. A name already in the game is refused. The delay
+  follows the slowest connection (half the round trip + 100 ms at the game's speed, at least 8 ticks; up at once, down by a
+  tick a second). Tested headless: host + 2 players from the lobby, 26 checkups agreed. Open: two real computers, internet
+  (step 5: relay or Steam, a decision of its own), choosing the map in the lobby (the host chooses before, as now).
 - [port] Renderer (2026-12-02): "mobile" (Vulkan / D3D12) instead of "gl_compatibility": on the user's Windows laptop (AMD
   Radeon integrated + NVIDIA) OpenGL ran on the integrated card at ~20 FPS although the exe exports NvOptimusEnablement /
   AmdPowerXpressRequestHighPerformance; the RenderingDevice picks the discrete card itself, for every player. Without Vulkan

@@ -22,7 +22,12 @@ const VERSION := 1         # computers of one game must have the same version
 const HOST_SAVE := "user://net/host.json"
 const CLIENT_SAVE := "user://net/game.json"
 
+signal lobby_changed      # the players before the start, the lobby's chat, the connection
+
 var role := ""             # "", "host" or "client"
+var lobby: Array = []      # before the start: [[name, color], ...], the host first
+var lobby_chat: Array = [] # before the start: "name: text" lines
+var delay := DELAY         # ticks an order waits: follows the slowest connection (host)
 var peer: ENetMultiplayerPeer = null
 var main: Main = null      # the game while one runs
 var me := ""               # client: the player id the host gave us
@@ -44,6 +49,9 @@ var _hasher = null         # replay.gd of the game: the hash is its fingerprint
 var _end_tick := -1        # tests: --netsecs
 var _end_set := false
 var _break_at := -1
+var _start_pending := false  # host: the lobby's game is being made
+var _ping_at := 0
+var _lobby_wait := 0
 var _told_address := false
 
 
@@ -60,8 +68,9 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		var kv: PackedStringArray = a.trim_prefix("--").split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else ""
-	if args.has("host"):  # --host[=PORT]
-		host(int(args.host) if str(args.host) != "" else PORT)
+	if args.has("host"):  # --host[=PORT] [--lobbywait=N: tests, the game starts when N players joined]
+		host(int(args.host) if str(args.host) != "" else PORT, str(args.get("name", "Unnamed Traveler")))
+		_lobby_wait = int(args.get("lobbywait", "0"))
 	elif args.has("join"):  # --join=ADDRESS[:PORT] --name= --color=
 		var a: PackedStringArray = str(args.join).split(":")
 		join(a[0], int(a[1]) if a.size() > 1 else PORT, str(args.get("name", "Unnamed Traveler")), int(args.get("color", 2)))
@@ -73,10 +82,14 @@ func active() -> bool:
 
 ## A client waits for the host's game (the menu must not start one of its own).
 func waiting() -> bool:
-	return role == "client" and main == null
+	return (role == "client" or _lobby_wait > 0) and main == null
 
 
-func host(port := PORT) -> bool:
+func host(port := PORT, name := "Unnamed Traveler", color := 1) -> bool:
+	my_name = name
+	my_color = color
+	lobby = [[name, color]]
+	lobby_chat = []
 	peer = ENetMultiplayerPeer.new()
 	if peer.create_server(port, 7) != OK:
 		status = "cannot listen on port %d" % port
@@ -103,11 +116,13 @@ func join(address: String, port: int, name: String, color: int) -> bool:
 	peer.peer_connected.connect(func(id):
 		if id == 1:
 			status = "connected"
+			lobby_changed.emit()
 			_send(1, {"t": "hello", "name": my_name, "color": my_color, "version": VERSION}))
 	peer.peer_disconnected.connect(func(id):
 		if id == 1:
 			_tell("The host has left the game.")
 			status = "host gone"
+			lobby_changed.emit()
 			_close.call_deferred())
 	role = "client"
 	status = "joining %s:%d" % [address, port]
@@ -128,6 +143,10 @@ func leave() -> void:
 	role = ""
 	status = ""
 	me = ""
+	lobby = []
+	lobby_chat = []
+	_start_pending = false
+	delay = DELAY
 	_told_address = false
 	clients.clear()
 	main = null
@@ -145,6 +164,12 @@ func before_load(game: Main) -> void:
 func attach(game: Main) -> void:
 	main = game
 	if role == "":
+		return
+	if role == "host" and _start_pending:  # the lobby's players get their ships; everybody loads this game
+		_start_pending = false
+		for id in clients:
+			clients[id].id = _player_for(str(clients[id].name), int(clients[id].color))
+		resync()
 		return
 	if role == "host" and not _told_address:
 		_told_address = true
@@ -192,7 +217,7 @@ func may_run(tick: int) -> bool:
 
 ## Ticks a client is behind (it runs that many more, a few each frame).
 func behind(tick: int) -> int:
-	return maxi(0, upto - tick - DELAY) if role == "client" else 0
+	return maxi(0, upto - tick - delay) if role == "client" else 0
 
 
 ## An order of this computer's player: to the host, which gives it its tick.
@@ -217,7 +242,7 @@ func ticked() -> void:
 		else:
 			_hashes[tick] = h
 			for e in _theirs.get(tick, []):
-				_compare(int(e[0]), tick, str(e[1]))
+				_compare(int(e[0]), tick, e[1])
 			_theirs.erase(tick)
 			_hashes.erase(tick - CHECK_EVERY * 30)  # a slow computer is at most 5 minutes behind
 	if _end_tick >= 0 and tick >= _end_tick:
@@ -239,8 +264,14 @@ func _process(_delta: float) -> void:
 			and status.begins_with("joining"):
 		status = "unreachable"  # ENet gave up
 		print("net: the host cannot be reached")
+		lobby_changed.emit()
 		_close()
 		return
+	if _lobby_wait > 0 and clients.size() >= _lobby_wait:
+		_lobby_wait = 0
+		lobby_say("hello all")
+		start_game()
+		get_tree().change_scene_to_file(GAME_SCENE)
 	while peer != null and peer.get_available_packet_count() > 0:
 		var from := peer.get_packet_peer()
 		var m = bytes_to_var(peer.get_packet())
@@ -250,10 +281,11 @@ func _process(_delta: float) -> void:
 			else:
 				_handle(from, m)
 	if role == "host" and is_instance_valid(main) and main.sim != null and not _held:
-		var target: int = main.sim.tick + DELAY
-		if target != _sent_upto:
+		_follow_ping()
+		var target: int = main.sim.tick + delay
+		if target > _sent_upto:
 			_sent_upto = target
-			_broadcast({"t": "go", "upto": target})
+			_broadcast({"t": "go", "upto": target, "delay": delay})
 
 
 func _send(to: int, m: Dictionary) -> void:
@@ -300,10 +332,23 @@ func _handle(from: int, m: Dictionary) -> void:
 			main.commands.execute(str(m.player), str(m.name), m.args)
 		"go":
 			upto = maxi(upto, int(m.upto))
+			delay = int(m.get("delay", DELAY))
+		"lobby":
+			lobby = m.players
+			status = "lobby"
+			lobby_changed.emit()
+		"lobbychat":
+			lobby_chat.append(str(m.line))
+			lobby_changed.emit()
+		"lobbysay":  # host
+			if clients.has(from):
+				_lobby_line("%s: %s" % [clients[from].name, str(m.text)])
 		"refused":
-			status = "refused: " + str(m.why)
-			print("net: ", status)
+			var why := "refused: " + str(m.why)
+			print("net: ", why)
 			leave()
+			status = why
+			lobby_changed.emit()
 
 
 ## The host: the order gets its tick (orders that act at once: now) and goes to everybody.
@@ -312,7 +357,7 @@ func _accept(player: String, name: String, args: Array) -> void:
 		_broadcast({"t": "now", "player": player, "name": name, "args": args})
 		main.commands.execute(player, name, args)
 		return
-	var tick: int = maxi(main.sim.tick + DELAY, _sent_upto)
+	var tick: int = maxi(main.sim.tick + delay, _sent_upto)
 	_broadcast({"t": "cmd", "tick": tick, "player": player, "name": name, "args": args})
 	main.commands.enqueue(tick, player, name, args)
 
@@ -334,20 +379,81 @@ func _on_hello(from: int, m: Dictionary) -> void:
 	if int(m.get("version", 0)) != VERSION:
 		_send(from, {"t": "refused", "why": "another version of the game"})
 		return
-	if not is_instance_valid(main) or main.sim == null:
-		_send(from, {"t": "refused", "why": "no game yet"})
-		return
 	var name := str(m.name)
-	var id := ""
-	for p in main.sim.players:  # a player who comes back plays his own again
-		if not bool(p.get("ai", false)) and str(p.name) == name and str(p.id) != main.sim.me \
-				and not clients.values().any(func(c): return c.id == str(p.id)):
-			id = str(p.id)
-	if id == "":
-		id = _new_player(name, int(m.color))
-	clients[from] = {"id": id, "name": name, "color": int(m.color), "loaded": false}
+	if name == my_name or clients.values().any(func(c): return c.name == name):
+		_send(from, {"t": "refused", "why": "another player has that name"})
+		return
+	if not is_instance_valid(main) or main.sim == null:  # the lobby: the game starts later
+		if _start_pending:
+			_send(from, {"t": "refused", "why": "the game is starting"})
+			return
+		clients[from] = {"id": "", "name": name, "color": int(m.color), "loaded": false}
+		_lobby_update()
+		_lobby_line("%s has joined the game." % name)
+		return
+	clients[from] = {"id": _player_for(name, int(m.color)), "name": name, "color": int(m.color), "loaded": false}
 	_tell("%s has joined the game." % name)
 	resync()
+
+
+## A player of the game by that name (one who comes back plays his own again), else a new one.
+func _player_for(name: String, color: int) -> String:
+	for p in main.sim.players:
+		if not bool(p.get("ai", false)) and str(p.name) == name and str(p.id) != main.sim.me \
+				and not clients.values().any(func(c): return c.id == str(p.id)):
+			return str(p.id)
+	return _new_player(name, color)
+
+
+# --- the lobby (before the start) -------------------------------------------------------------------
+
+func _lobby_update() -> void:
+	lobby = [[my_name, my_color]]
+	for id in clients:
+		lobby.append([clients[id].name, clients[id].color])
+	_broadcast({"t": "lobby", "players": lobby})
+	lobby_changed.emit()
+
+
+func _lobby_line(line: String) -> void:
+	lobby_chat.append(line)
+	_broadcast({"t": "lobbychat", "line": line})
+	lobby_changed.emit()
+
+
+func lobby_say(text: String) -> void:
+	if role == "host":
+		_lobby_line("%s: %s" % [my_name, text])
+	elif role == "client":
+		_send(1, {"t": "lobbysay", "text": text})
+
+
+## The host starts the game (the menu then starts it as one of one player); when it is ready,
+## the lobby's players get their ships and everybody loads it (attach).
+func start_game() -> void:
+	_start_pending = not clients.is_empty()
+
+
+# --- the delay follows the slowest connection -------------------------------------------------------
+
+## An order must reach every computer before its tick: half the round trip, a margin for
+## a hiccup, at the game's speed. Raised at once, lowered slowly.
+func _follow_ping() -> void:
+	var now := Time.get_ticks_msec()
+	if now - _ping_at < 1000:
+		return
+	_ping_at = now
+	var rtt := 0
+	for id in clients:
+		var p := peer.get_peer(id)
+		if p != null:
+			rtt = maxi(rtt, int(p.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME)))
+	var tps: float = maxf(float(main.tick_rate), 16.0)
+	var want := clampi(ceili((rtt / 2.0 + 100.0) * tps / 1000.0) + 2, DELAY, 200)
+	if want > delay:
+		delay = want
+	elif want < delay:
+		delay -= 1
 
 
 ## A new human player with a ship and the start goods at a free spot of the sea (as the AIs).
@@ -374,6 +480,10 @@ func _on_left(from: int) -> void:
 		return
 	var c: Dictionary = clients[from]
 	clients.erase(from)
+	if not is_instance_valid(main):  # the lobby
+		_lobby_update()
+		_lobby_line("%s has left the game." % c.name)
+		return
 	_tell("%s has left the game." % c.name)  # his settlements stay, quiet
 	_held = clients.values().any(func(e): return not e.loaded)
 
