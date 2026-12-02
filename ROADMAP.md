@@ -598,7 +598,7 @@ hard); people 130 107 169 -> 263 107 155, 272 279 450 -> 272 313 460, 268 -> 272
   saved and loaded is NOT exactly the unbroken one (animals start anew, the calls get new numbers, the AI's float sums are
   summed anew, numbers turn into floats): so after a desync, for a rejoin or a late join ALL players load the host's save,
   the host too. Windows against Linux: dist/godot-ttu-ai-export/replaytest/run-on-windows.bat: under Wine (2026-12-02) all 360
-  fingerprints SAME as Linux; real Windows not run yet (sin, cos ... come from msvcrt.dll, which Wine writes itself).
+  fingerprints SAME as Linux; on real Windows (user, 2026-12-02) all 360 SAME too.
   Speed, pause and chat are commands now (at once, not at a tick); dialogs pause only a game of one player. Orders can wait for
   their tick (commands.delay, queue, run_due): replay with --replaydelay=5 SAME; failures are told at the tick (_tell_failed).
 - [port] Not ported: multiplayer (see DECIDED above), the map editor,
