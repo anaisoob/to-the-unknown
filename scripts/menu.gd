@@ -1,12 +1,13 @@
 extends Control
 ## The main menu (horizons/gui/gui.py MainMenu, mainmenu.xml): a background picture covering
 ## the window, a dark panel at the left edge with the logo and a column of entries,
-## "Change Background" and the name at the bottom. Entries not ported yet (multiplayer,
-## editor) are left out.
+## "Change Background" and the name at the bottom. Entries not ported yet (the editor) are
+## left out.
 
 const Dialogs := preload("res://scripts/dialogs.gd")
 const SaveGame := preload("res://scripts/savegame.gd")
 const Main := preload("res://scripts/main.gd")
+const NewGame := preload("res://scripts/newgame.gd")
 const GAME_SCENE := "res://scenes/main.tscn"
 const SETTINGS := "user://settings.cfg"
 
@@ -61,7 +62,7 @@ func _ready() -> void:
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	add_child(logo)
-	for e in [["Continue", _continue], ["Singleplayer", _new_game], ["Load game", _load],
+	for e in [["Continue", _continue], ["Singleplayer", _new_game], ["Multiplayer", _multiplayer], ["Load game", _load],
 			["Settings", _settings], ["Help", _help], ["Credits", _credits], ["Quit", _quit]]:
 		var b := Dialogs.entry(e[0], 28)
 		b.custom_minimum_size = ENTRY_SIZE
@@ -184,6 +185,94 @@ func _new_game() -> void:
 
 func _load() -> void:
 	Dialogs.load_game(self, _start)
+
+
+## "Multiplayer" (no lobby yet): the player's name and colour, then host a new or a saved
+## game, or join one by the host's address. The joining player's game starts when the
+## host's game arrives (Net).
+func _multiplayer() -> void:
+	var m := Dialogs.modal(self, "Multiplayer", 620, "book")
+	var layer: CanvasLayer = m[0]
+	var box: VBoxContainer = m[1]
+	var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://gen/world.json"))
+	var player: Dictionary = NewGame._player_data(box, world.get("player_colors", []))
+	Dialogs.hr(box)
+	box.add_child(Dialogs.label("Address of the host (to join a game):", 18))
+	var address := LineEdit.new()
+	address.text = str(NewGame.setting("MPAddress", ""))
+	address.placeholder_text = "192.168.1.20"
+	address.custom_minimum_size = Vector2(300, 0)
+	box.add_child(address)
+	var state := Dialogs.label("", 16)
+	state.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(state)
+	var name_of := func() -> String:
+		var typed: String = player.name_field.text.strip_edges()
+		if typed == "":
+			Dialogs.popup(self, "Invalid player name", "You entered an invalid playername.")
+		else:
+			NewGame.save_setting("Nickname", typed)
+			NewGame.save_setting("ColorID", int(player.color[0]))
+		return typed
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	box.add_child(row)
+	for e in [["Host a new game", func():
+				if name_of.call() == "":
+					return
+				layer.queue_free()
+				NewGame.open(self, func(choice: Dictionary):
+					if Net.host():
+						Main.next_game = choice
+						_start("")
+					else:
+						Dialogs.popup(self, "Network error", "The game cannot be offered on this computer (port %d is in use)." % Net.PORT),
+					"New game - Multiplayer")],
+			["Host a saved game", func():
+				if name_of.call() == "":
+					return
+				layer.queue_free()
+				Dialogs.load_game(self, func(path):
+					if Net.host():
+						_start(path)
+					else:
+						Dialogs.popup(self, "Network error", "The game cannot be offered on this computer (port %d is in use)." % Net.PORT))],
+			["Join", func():
+				var name: String = name_of.call()
+				var at := address.text.strip_edges()
+				if name == "" or at == "":
+					return
+				NewGame.save_setting("MPAddress", at)
+				Net.leave()
+				var parts := at.split(":")
+				if not Net.join(parts[0], int(parts[1]) if parts.size() > 1 else Net.PORT, name, int(player.color[0])):
+					state.text = "The address cannot be used."
+					return
+				state.text = "Connecting to %s ..." % at
+				var watch := func():
+					while is_instance_valid(state) and Net.waiting():
+						await get_tree().create_timer(0.3).timeout
+						if not is_instance_valid(state):
+							return
+						match Net.status:
+							"unreachable":
+								state.text = "The host cannot be reached."
+								Net.leave()
+								return
+							"connected":
+								state.text = "Connected. Waiting for the host's game ..."
+						if Net.status.begins_with("refused"):
+							state.text = "The host refused: " + Net.status.trim_prefix("refused: ")
+							return
+				watch.call()]]:
+		var b := Button.new()
+		b.text = e[0]
+		b.pressed.connect(e[1])
+		row.add_child(b)
+	var buttons := Dialogs._buttons(box)
+	Dialogs.cancel_button(buttons, "Exit to main menu", func():
+		Net.leave()
+		layer.queue_free())
 
 
 ## The game scene; with a path, it loads that game (main.gd pending_load).

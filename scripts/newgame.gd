@@ -56,8 +56,8 @@ static func max_players(map: Dictionary) -> int:
 
 
 ## on_start gets the choices: {map, seed, density, trader, pirates, disasters}.
-static func open(parent: Node, on_start: Callable) -> void:
-	var m := Dialogs.modal(parent, "New game - Singleplayer", 760, "book")
+static func open(parent: Node, on_start: Callable, title := "New game - Singleplayer") -> void:
+	var m := Dialogs.modal(parent, title, 760, "book")
 	var layer: CanvasLayer = m[0]
 	var box: VBoxContainer = m[1]
 	var maps := playable_maps()

@@ -605,6 +605,13 @@ hard); people 130 107 169 -> 263 107 155, 272 279 450 -> 272 313 460, 268 -> 272
   the land to build on, selection, HUD, tabs, logbook and the order sender use it. The rules never do: they use the owner or
   LOCAL (the first human, e.g. the AI difficulty's yardstick, a building without owner), so `--me=ai1` plays the replay SAME.
   Found on the way: a ruin got the local player's tier look, not its owner's (Settler.make_ruin builds with self.owner): fixed.
+  Step 2 (2026-12-02, scripts/net.gd, autoload Net): lockstep over ENet (UDP port 23455). The host gives each order its tick
+  (its own + 8) and tells the others up to which tick they may run; speed, pause and chat act at once everywhere. Checkup every
+  160 ticks (the replay fingerprint, part by part); a desync, a new or a returning player (same name: his own player again):
+  the host saves and everybody loads that save. A new player gets a ship with the start goods. The AI runs on every computer
+  (it is deterministic: the same result as running it on the host, without sending its orders). Main menu "Multiplayer":
+  name, colour, host a new / saved game, join by address. Tested headless on one computer: normal speed and 10x, a forced
+  desync (found and repaired), leaving and coming back. Open: two real computers, the delay by ping, internet (step 5), lobby.
 - [port] Renderer (2026-12-02): "mobile" (Vulkan / D3D12) instead of "gl_compatibility": on the user's Windows laptop (AMD
   Radeon integrated + NVIDIA) OpenGL ran on the integrated card at ~20 FPS although the exe exports NvOptimusEnablement /
   AmdPowerXpressRequestHighPerformance; the RenderingDevice picks the discrete card itself, for every player. Without Vulkan

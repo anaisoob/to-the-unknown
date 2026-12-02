@@ -395,6 +395,8 @@ func _notification(what: int) -> void:
 ## the AI players keep each other alive through lambdas and bound callables in their
 ## lists (scheduled calls, walks, units); empty them all so nothing stays in memory.
 func _exit_tree() -> void:
+	if Net.main == self:  # back to the menu (a reload for the network forgets the game first)
+		Net.leave()
 	if perflog != null:
 		perflog.stop()
 		perflog = null

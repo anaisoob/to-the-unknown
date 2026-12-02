@@ -44,6 +44,13 @@ var _hasher = null         # replay.gd of the game: the hash is its fingerprint
 var _end_tick := -1        # tests: --netsecs
 var _end_set := false
 var _break_at := -1
+var _told_address := false
+
+
+## This computer's addresses in the local network (IPv4, not the loopback).
+static func addresses() -> Array:
+	return Array(IP.get_local_addresses()).filter(func(a): return a.count(".") == 3 and not a.begins_with("127.") \
+		and not a.begins_with("169.254."))
 var _scripted = null       # tests: --netplay, a scripted player
 
 
@@ -95,6 +102,7 @@ func join(address: String, port: int, name: String, color: int) -> bool:
 	my_color = color
 	peer.peer_connected.connect(func(id):
 		if id == 1:
+			status = "connected"
 			_send(1, {"t": "hello", "name": my_name, "color": my_color, "version": VERSION}))
 	peer.peer_disconnected.connect(func(id):
 		if id == 1:
@@ -118,6 +126,9 @@ func leave() -> void:
 		peer.close()
 	peer = null
 	role = ""
+	status = ""
+	me = ""
+	_told_address = false
 	clients.clear()
 	main = null
 
@@ -135,6 +146,10 @@ func attach(game: Main) -> void:
 	main = game
 	if role == "":
 		return
+	if role == "host" and not _told_address:
+		_told_address = true
+		var at := addresses()
+		_tell("Other players can join this game at %s." % (" or ".join(at) if not at.is_empty() else "this computer's address"))
 	main.mp_game = true
 	_hasher = preload("res://scripts/replay.gd").new(main)
 	_hashes.clear()
@@ -220,6 +235,12 @@ func _process(_delta: float) -> void:
 	if peer == null:
 		return
 	peer.poll()
+	if peer != null and role == "client" and peer.get_connection_status() == MultiplayerPeer.CONNECTION_DISCONNECTED \
+			and status.begins_with("joining"):
+		status = "unreachable"  # ENet gave up
+		print("net: the host cannot be reached")
+		_close()
+		return
 	while peer != null and peer.get_available_packet_count() > 0:
 		var from := peer.get_packet_peer()
 		var m = bytes_to_var(peer.get_packet())
