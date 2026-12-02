@@ -604,7 +604,13 @@ hard); people 130 107 169 -> 263 107 155, 272 279 450 -> 272 313 460, 268 -> 272
 - [port] Renderer (2026-12-02): "mobile" (Vulkan / D3D12) instead of "gl_compatibility": on the user's Windows laptop (AMD
   Radeon integrated + NVIDIA) OpenGL ran on the integrated card at ~20 FPS although the exe exports NvOptimusEnablement /
   AmdPowerXpressRequestHighPerformance; the RenderingDevice picks the discrete card itself, for every player. Without Vulkan
-  (old cards, Xvfb in our tests) Godot falls back to OpenGL (fallback_to_opengl3). Not yet seen on a real card here.
+  (old cards, Xvfb in our tests) Godot falls back to OpenGL (fallback_to_opengl3). On the user's laptop: Vulkan on the Radeon
+  780M (Godot sees no NVIDIA device: it is off), 16-25 -> 32-37 FPS, drawing 22 -> 5 ms; the rest was our scripts.
+- [port] Frame costs (2026-12-02, measured headless with every function of the view timed): health bars went through all
+  buildings every frame (4.4 ms): now only selected or hit ones; units and animated buildings / fish only in view, a sprite
+  keeps an unchanged picture (1.6 + 1.1 ms -> 0.6 ms). Our share of a frame 4.6 -> 1.6 ms (land-taken), 2.8 ms (bench).
+  Left: hitches in the simulation, mostly the AI: its village plan when it founds a settlement (436 -> 297 ms here, the
+  same plan: replay SAME), island and warehouse search up to ~85 ms a tick early in a game. The fork has the same work.
 - [port] Not ported: multiplayer (see DECIDED above), the map editor,
   scenarios and the tutorials, translations (later: only
   German and English, from the fork's .po files).
