@@ -68,7 +68,7 @@ func open() -> void:
 	brand.theme_type_variation = "Small"
 	box.add_child(brand)
 	var title := Label.new()
-	title.text = "Game paused"
+	title.text = "Editor paused" if main.editor != null else "Game paused"
 	title.theme_type_variation = "Headline"
 	title.add_theme_font_size_override("font_size", 34)  # pause_title
 	box.add_child(title)
@@ -81,10 +81,17 @@ func open() -> void:
 	gap.custom_minimum_size = Vector2(0, 14)
 	box.add_child(gap)
 	# the rows (icon + text; under the mouse: a warm bar with a gold accent at the left)
-	for e in [["compass", "Return to game", close], ["save", "Save game", _save], ["load", "Load game", _load],
+	var rows := [["compass", "Return to game", close], ["save", "Save game", _save], ["load", "Load game", _load],
 			["-", "", null], ["gears", "Settings", func(): preload("res://scripts/settings.gd").open(main)],
 			["help", "Help", func(): main.toggle_help()],
-			["-", "", null], ["door", "Cancel game", _cancel]]:
+			["-", "", null], ["door", "Cancel game", _cancel]]
+	if main.editor != null:  # editor_pause_menu.xml
+		rows = [["compass", "Return to editor", close], ["save", "Save map", func(): main.editor.save_dialog(close)],
+			["load", "Load map", _load_map],
+			["-", "", null], ["gears", "Settings", func(): preload("res://scripts/settings.gd").open(main)],
+			["help", "Help", func(): main.toggle_help()],
+			["-", "", null], ["door", "Exit editor", _exit_editor]]
+	for e in rows:
 		if e[0] == "-":
 			var sep := ColorRect.new()
 			sep.color = Color(MenuTheme.MENU_GOLD, 44.0 / 255.0)
@@ -93,7 +100,7 @@ func open() -> void:
 			continue
 		box.add_child(_row(e[0], e[1], e[2]))
 	var hint := Label.new()
-	hint.text = "Esc  /  Return to game"
+	hint.text = "Esc  /  Return to editor" if main.editor != null else "Esc  /  Return to game"
 	hint.theme_type_variation = "Small"
 	box.add_child(hint)
 
@@ -156,6 +163,19 @@ func _load() -> void:
 			return
 		Main.pending_load = path
 		main.get_tree().reload_current_scene())
+
+
+## The editor's "Load map": its start menu again (a new map, a map, a saved game's map).
+func _load_map() -> void:
+	main.editor.ask_leave(func():
+		preload("res://scripts/editorstart.gd").open(main, func(id: String):
+			Main.next_game = {"editor": id}
+			main.get_tree().reload_current_scene(), true))
+
+
+## PauseMenu._do_quit in the editor: asked, then the main menu.
+func _exit_editor() -> void:
+	main.editor.ask_leave(func(): main.get_tree().change_scene_to_file(MENU_SCENE), true)
 
 
 ## confirm_quit_session: saved like a quicksave, so "Continue" picks it up.

@@ -1,8 +1,7 @@
 extends Control
 ## The main menu (horizons/gui/gui.py MainMenu, mainmenu.xml): a background picture covering
 ## the window, a dark panel at the left edge with the logo and a column of entries,
-## "Change Background" and the name at the bottom. Entries not ported yet (the editor) are
-## left out.
+## "Change Background" and the name at the bottom.
 
 const Dialogs := preload("res://scripts/dialogs.gd")
 const SaveGame := preload("res://scripts/savegame.gd")
@@ -62,8 +61,8 @@ func _ready() -> void:
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	add_child(logo)
-	for e in [["Continue", _continue], ["Singleplayer", _new_game], ["Multiplayer", _multiplayer], ["Load game", _load],
-			["Settings", _settings], ["Help", _help], ["Credits", _credits], ["Quit", _quit]]:
+	for e in [["Continue", _continue], ["Singleplayer", _new_game], ["Load game", _load], ["Multiplayer", _multiplayer],
+			["Editor", _editor], ["Settings", _settings], ["Help", _help], ["Credits", _credits], ["Quit", _quit]]:
 		var b := Dialogs.entry(e[0], 28)
 		b.custom_minimum_size = ENTRY_SIZE
 		b.size = ENTRY_SIZE
@@ -111,6 +110,8 @@ func _ready() -> void:
 			_show_notice("Your game has been saved.")
 		if a == "--loaddialog":
 			_load()
+		if a == "--editordialog":
+			_editor()
 		if a.begins_with("--settingsdialog"):  # =N: that page (0 Graphics ... 3 Music)
 			preload("res://scripts/settings.gd").open(self, int(a.get_slice("=", 1)) if "=" in a else 0)
 		if a == "--helpdialog":
@@ -185,6 +186,13 @@ func _new_game() -> void:
 
 func _load() -> void:
 	Dialogs.load_game(self, _start)
+
+
+## "Editor": the editor's start menu, then the map in the editor (main.gd, editor.gd).
+func _editor() -> void:
+	preload("res://scripts/editorstart.gd").open(self, func(id: String):
+		Main.next_game = {"editor": id}
+		_start(""))
 
 
 ## "Multiplayer": the player's name and colour, then host a new or a saved game, or join one

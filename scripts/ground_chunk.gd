@@ -25,6 +25,18 @@ func add_tile(p: Vector2i, key: String, rotation: int, gid: int, frames: int) ->
 	cells.append([p, key, rotation, gid, offset])
 
 
+## The map editor: the tile of a place changes (key "": none, the open sea shows); rebuild()
+## after the changes.
+func set_cell(p: Vector2i, key: String, rotation: int, gid: int, frames: int) -> void:
+	for i in cells.size():
+		if cells[i][0] == p:
+			cells.remove_at(i)
+			break
+	if key != "":
+		add_tile(p, key, rotation, gid, frames)
+	set_process(animated)
+
+
 ## Resolve images and draw order for the current view rotation.
 func rebuild() -> void:
 	tiles.clear()

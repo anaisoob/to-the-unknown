@@ -6,7 +6,7 @@ world/__init__.py	World._init	58652947a4	same	main.gd:_ready	2026-12-01
 world/__init__.py	World._load_combat	c80fa1c2ef	different	combat.gd:load_state	2026-12-01	saved as JSON, not in the SQLite tables
 world/__init__.py	World._load_diplomacy	a2eb68444c	different	sim.gd:load_state	2026-12-01	saved as JSON, not in the SQLite tables
 world/__init__.py	World._load_disasters	0d2632cf78	different	disasters.gd:load_state	2026-12-01	saved as JSON, not in the SQLite tables
-world/__init__.py	World.load_raw_map	786d408e6e	different	main.gd:_use_map	2026-12-01	the map by its name or its random parameters, not in the save (with the editor: player-made maps)
+world/__init__.py	World.load_raw_map	786d408e6e	different	main.gd:_use_map	2026-12-02	the map by its id (gen/maps, user://maps, random parameters); the player's own maps also from the save (map_data)
 world/__init__.py	World._load_players	f16e957ef2	different	sim.gd:load_state	2026-12-01	saved as JSON, not in the SQLite tables
 world/__init__.py	World._recognize_water_bodies	02bc7fea35	same	main.gd:shallow_water_body	2026-12-01	
 world/__init__.py	World._init_depth_shading	1c6a2b7bc0	same	depthshade.gd:setup	2026-12-01	
@@ -1081,12 +1081,12 @@ world/wakes.py	Wakes._place_bow	9d290aa2c0	same	wakes.gd:_place_bow	2026-12-01
 world/wakes.py	Wakes.drop	c68818f5f0	same	wakes.gd:_drop	2026-12-01	
 world/worldutils.py	toggle_health_for_all_health_instances	b6a71461e7	same	ships.gd:draw_health	2026-12-01	
 world/worldutils.py	toggle_translucency	7c76adde12	same	main.gd:toggle_translucency	2026-12-01	
-world/worldutils.py	save_map	dd4a38f4e4	unneeded		2026-12-01	no soldiers; map editor later
+world/worldutils.py	save_map	dd4a38f4e4	unneeded		2026-12-02	writes a world's islands to a map; nobody calls it in the fork (the editor has WorldEditor.save_map)
 world/worldutils.py	add_resource_deposits	e2b9218946	different	deposits.gd:place_resource_deposits	2026-12-01	kind by kind over all islands, there island by island
 world/worldutils.py	add_nature_objects	c67af2e937	same	nature.gd:generate	2026-12-01	
 world/worldutils.py	choose_wild_animal	3005c7e8d4	same	animals.gd:_choose_species	2026-12-01	
 world/worldutils.py	has_adjacent_trees	a18ba9cb19	different	nature.gd:_trees	2026-12-01	a tree that gave way to a deposit counts as a neighbour
 world/worldutils.py	tile_suitable_for_tree	0e7b10be9a	same	nature.gd:suitable	2026-12-01	
-world/worldutils.py	get_random_possible_ground_unit_position	0e6dd1b9c7	unneeded		2026-12-01	no soldiers; map editor later
+world/worldutils.py	get_random_possible_ground_unit_position	0e6dd1b9c7	unneeded		2026-12-01	no soldiers
 world/worldutils.py	get_random_possible_ship_position	75feb599e7	different	trader.gd:random_ship_position	2026-12-01	does not look for other ships there (ship map missing)
 world/worldutils.py	get_random_possible_coastal_ship_position	712d4fde19	same	pirate.gd:_coastal_position	2026-12-01	

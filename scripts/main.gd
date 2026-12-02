@@ -14,6 +14,7 @@ const Deposits := preload("res://scripts/deposits.gd")
 const BuildHints := preload("res://scripts/buildhints.gd")
 const PauseMenu := preload("res://scripts/pausemenu.gd")
 const Dialogs := preload("res://scripts/dialogs.gd")
+const Maps := preload("res://scripts/maps.gd")
 
 const AUTOSCROLL_WIDTH := 10.0  # VIEW.AUTOSCROLL_WIDTH
 static var pending_load := ""  # set before reloading the scene to load a game
@@ -119,6 +120,7 @@ var ships: Ships
 var saves: SaveGame
 var commands  # commands.gd: what the player orders
 var scenario  # scenario.gd: the scenario's events (none in a free game)
+var editor = null  # editor.gd while the map editor runs (--editor=ID or the menu's Editor)
 var logbook  # logbook.gd: the captain's log (entries, statistics, message history)
 var loading = null  # loading.gd while the game is being made (the player's games only)
 var cmd: Cmdline
@@ -261,7 +263,8 @@ func _ready() -> void:
 	for i in islands.size():
 		for c in islands[i]:
 			sim.island_of[c] = i
-	if OS.get_environment("UH_DEPTH_SHADING") != "0":  # as in the FIFE fork
+	# as in the FIFE fork; not in the editor, whose islands change while it runs
+	if OS.get_environment("UH_DEPTH_SHADING") != "0" and not args.has("editor"):
 		depth_shade = preload("res://scripts/depthshade.gd").new()
 		depth_shade.z_index = -3  # over the sea images, under the island tiles
 		add_child(depth_shade)
@@ -327,6 +330,9 @@ func _ready() -> void:
 		Net.attach(self)
 		return
 	await _stage("world_load_stuff")
+	if args.has("editor"):
+		await _start_editor(args)
+		return
 	if not (args.has("seed") and args.seed == "none"):
 		var seed := int(args.get("seed", "1"))
 		var density := float(args.get("density", "1"))  # natural_resource_multiplier
@@ -389,6 +395,23 @@ func _ready() -> void:
 		scenario.start()
 	cmd.run_cmdline(args)
 	Net.attach(self)
+
+
+## EditorSession: the map only, no time passes (StartGameOptions.create_editor_load: no
+## trader, pirate, disasters or nature; the players' ships are removed).
+func _start_editor(args: Dictionary) -> void:
+	editor = preload("res://scripts/editor.gd").new(self)
+	sim.disasters.enabled = false
+	await _stage("session_load_gui")
+	ui.add_toolbar()
+	editor.setup()
+	await _pages_loaded()
+	await _stage("session_finish")
+	_refresh_view()
+	Audio.start_game_music()
+	_update_listener()
+	await _loading_done()
+	cmd.run_cmdline(args)
 
 
 ## MainListener._may_quit: closing the window during a game asks whether to save first
@@ -458,6 +481,9 @@ var perflog  # the slow frame log (perflog.gd)
 func _ask_quit() -> void:
 	if loading != null or sim == null or _quitting:
 		Shutdown.quit(get_tree())
+		return
+	if editor != null:  # the fork quits at once; here only an unsaved map is asked about
+		editor.ask_leave(func(): Shutdown.quit(get_tree()))
 		return
 	saves.take_screen()
 	_quitting = true
@@ -693,21 +719,36 @@ static func ground_frame(tile: Dictionary, t: int) -> Array:
 
 
 func _add_ground() -> void:
-	var by_chunk := {}
 	for g in world.ground:
 		var p := Vector2i(int(g[0]), int(g[1]))
 		ground[p] = int(g[2])
-		var c := Vector2i(floori(p.x / float(CHUNK)), floori(p.y / float(CHUNK)))
-		if not by_chunk.has(c):
-			var chunk := preload("res://scripts/ground_chunk.gd").new()
-			chunk.main = self
-			chunk.z_index = -2
-			chunk.set_meta("middle", Vector2(c) * CHUNK + Vector2.ONE * (CHUNK / 2.0))
-			by_chunk[c] = chunk
-			chunks.append(chunk)
-			add_child(chunk)
 		var frames: int = world.tiles[g[3] + "+45"].frames.size()
-		by_chunk[c].add_tile(p, g[3], int(g[4]), int(g[2]), frames)
+		ground_chunk(p).add_tile(p, g[3], int(g[4]), int(g[2]), frames)
+
+
+var chunk_at := {}  # chunk coordinates -> the ground_chunk.gd of those tiles
+
+
+## The block of ground tiles a tile belongs to (made when there is none: the map editor
+## lays tiles where there were none; then sorted into the draw order with _order_chunks).
+func ground_chunk(p: Vector2i):
+	var c := Vector2i(floori(p.x / float(CHUNK)), floori(p.y / float(CHUNK)))
+	if not chunk_at.has(c):
+		var chunk := preload("res://scripts/ground_chunk.gd").new()
+		chunk.main = self
+		chunk.z_index = -2
+		chunk.set_meta("middle", Vector2(c) * CHUNK + Vector2.ONE * (CHUNK / 2.0))
+		chunk_at[c] = chunk
+		chunks.append(chunk)
+		add_child(chunk)
+	return chunk_at[c]
+
+
+## The chunks back to front, right above the sea.
+func _order_chunks() -> void:
+	chunks.sort_custom(func(a, b): return depth(a.get_meta("middle")) < depth(b.get_meta("middle")))
+	for i in chunks.size():
+		move_child(chunks[i], sea.get_index() + 1 + i)
 
 
 ## Everything that depends on the view rotation.
@@ -715,10 +756,9 @@ func _refresh_view() -> void:
 	sea.queue_redraw()
 	if depth_shade != null:
 		depth_shade.rebuild()
-	chunks.sort_custom(func(a, b): return depth(a.get_meta("middle")) < depth(b.get_meta("middle")))
-	for i in chunks.size():
-		move_child(chunks[i], sea.get_index() + 1 + i)
-		chunks[i].rebuild()
+	_order_chunks()
+	for c in chunks:
+		c.rebuild()
 	for o in objects:
 		_update_sprite(o)
 	redraw_fields()
@@ -1765,6 +1805,9 @@ func _new_game_options(args: Dictionary) -> void:
 		return
 	var g := next_game
 	next_game = {}
+	if g.has("editor"):  # the editor's start menu: a new map, a map or a saved game's map
+		args.editor = str(g.editor)
+		return
 	args.map = g.map
 	args.seed = str(g.seed)
 	if g.has("player_name"):
@@ -1780,26 +1823,47 @@ func _new_game_options(args: Dictionary) -> void:
 	args.aidiff = str(g.get("ai_difficulty", "standard"))
 
 
+## The player's own maps (user://maps, made with the editor) are kept in the saved games
+## (as the fork keeps every map there): such a game loads also when the map changed or
+## went, and the other players of a network game get it with the host's game.
 func _use_map(args: Dictionary) -> void:
 	var name := str(world.map)
-	if args.has("map"):
-		name = str(args.map)
-	var save_path: String = args.get("loadfrom", pending_load)
-	if save_path != "" and SaveGame.read(save_path).has("map"):
-		name = str(SaveGame.read(save_path).map)
-	if name == str(world.map):
-		return
-	var m: Dictionary
-	if name.begins_with("random:"):  # a random map: made again from its seed and parameters
-		m = preload("res://scripts/randommap.gd").make(name, world.ground_sets)
+	var m := {}
+	if args.has("editor"):  # "new:SIZE", a map's id or "save:PATH" (that game's map)
+		var id := str(args.editor)
+		if id.begins_with("new:"):
+			m = Maps.empty(int(id.trim_prefix("new:")))
+		elif id.begins_with("save:"):
+			m = map_of_save(id.trim_prefix("save:"))
+		else:
+			m = Maps.read(id, world.ground_sets)
+		if m.is_empty():
+			push_warning("no map %s" % id)
+			m = Maps.empty(150)
 	else:
-		var path := "res://gen/maps/%s.json" % name
-		if not FileAccess.file_exists(path):
-			push_warning("no map %s" % name)
-			return
-		m = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if args.has("map"):
+			name = str(args.map)
+		var save_path: String = args.get("loadfrom", pending_load)
+		if save_path != "" and SaveGame.read(save_path).has("map"):
+			name = str(SaveGame.read(save_path).map)
+			m = SaveGame.read(save_path).get("map_data", {})
+		if m.is_empty():
+			if name == str(world.map):
+				return
+			m = Maps.read(name, world.ground_sets)  # random ones are made again from their seed
+			if m.is_empty():
+				push_warning("no map %s" % name)
+				return
 	for k in ["map", "ground", "sea", "bounds"]:
 		world[k] = m[k]
+
+
+## The map a saved game was played on ({} if it is gone).
+func map_of_save(path: String) -> Dictionary:
+	var d := SaveGame.read(path)
+	if d.has("map_data"):
+		return d.map_data
+	return Maps.read(str(d.get("map", "")), world.ground_sets)
 
 
 func _new_ghost(kind: String) -> Sprite2D:
@@ -2147,6 +2211,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if pause_menu.is_open():  # the game waits; Esc goes back to it
 		if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 			pause_menu.close()
+		return
+	if editor != null:
+		if not editor.input(event) and event is InputEventMouseButton and event.pressed:
+			match event.button_index:  # what the editor leaves: zooming
+				MOUSE_BUTTON_WHEEL_UP:
+					_set_zoom(camera.zoom.x * _wheel_step(), _zoom_point(event.position))
+				MOUSE_BUTTON_WHEEL_DOWN:
+					_set_zoom(camera.zoom.x / _wheel_step(), _zoom_point(event.position))
 		return
 	if logbook.is_open():  # the logbook waits too: Esc, L or F2-F4 close or switch it
 		if event is InputEventKey and event.pressed and not event.echo:
@@ -2583,6 +2655,9 @@ func _on_unit_working(u: Dictionary) -> void:
 ## The mouse tool's cursor over the map (TearingTool, AttackingTool.mouseMoved), the
 ## normal one over the GUI.
 func _update_cursor() -> void:
+	if editor != null:
+		editor.update_cursor()
+		return
 	var which := "default"
 	if get_viewport().gui_get_hovered_control() == null:
 		if build_type == "demolish":
@@ -2625,6 +2700,10 @@ var _headless := DisplayServer.get_name() == "headless"
 
 
 func _run_ticks(delta: float) -> void:
+	if editor != null:  # no time passes on the editor's map
+		tick_acc = 0.0
+		ui.expire_messages()
+		return
 	tick_acc += delta * tick_rate
 	var steps := 0
 	var started := Time.get_ticks_usec()

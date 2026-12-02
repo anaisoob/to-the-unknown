@@ -281,9 +281,9 @@ util/random_map.py	generate_map_from_seed	1160e67a49	unneeded		2026-12-01	for st
 util/random_map.py	generate_huge_map_from_seed	ecd9d2fb17	unneeded		2026-12-01	for starting from the command line
 util/savegameaccessor.py	MapFileNotFound.__init__	c5727cd325	same	savegame.gd:read	2026-12-01	
 util/savegameaccessor.py	SavegameAccessor.__init__	b86882a6ae	same	savegame.gd:read	2026-12-01	
-util/savegameaccessor.py	SavegameAccessor._map_file_exists	5cddd4e4e5	missing		2026-12-01	the map in the save: with the editor (player-made maps)
-util/savegameaccessor.py	SavegameAccessor._use_embedded_map	c4282115b4	missing		2026-12-01	the map in the save: with the editor (player-made maps)
-util/savegameaccessor.py	SavegameAccessor.get_map_data	5b6da73e1b	missing		2026-12-01	the map in the save: with the editor (player-made maps)
+util/savegameaccessor.py	SavegameAccessor._map_file_exists	5cddd4e4e5	different	main.gd:_use_map	2026-12-02	only the player's own maps are kept in the save (map_data); the game's maps and random ones by their id
+util/savegameaccessor.py	SavegameAccessor._use_embedded_map	c4282115b4	different	main.gd:_use_map	2026-12-02	only the player's own maps are kept in the save (map_data); the game's maps and random ones by their id
+util/savegameaccessor.py	SavegameAccessor.get_map_data	5b6da73e1b	different	main.gd:_use_map	2026-12-02	only the player's own maps are kept in the save (map_data); the game's maps and random ones by their id
 util/savegameaccessor.py	SavegameAccessor.close	fd930aca36	unneeded		2026-12-01	JSON, not tables
 util/savegameaccessor.py	SavegameAccessor._load_building	92a2454685	unneeded		2026-12-01	JSON, not tables
 util/savegameaccessor.py	SavegameAccessor.get_building_row	2ee6b29ad7	unneeded		2026-12-01	JSON, not tables
@@ -413,7 +413,7 @@ util/startgameoptions.py	StartGameOptions._get_player_list	c7ad3e0d2d	same	main.
 util/startgameoptions.py	StartGameOptions.create_start_multiplayer	469dfeeee9	missing		2026-12-01	with multiplayer
 util/startgameoptions.py	StartGameOptions.create_start_singleplayer	cfd8406467	same	newgame.gd:open	2026-12-01	
 util/startgameoptions.py	StartGameOptions.create_start_random_map	73490c8df4	unneeded		2026-12-01	for tests and the command line
-util/startgameoptions.py	StartGameOptions.create_editor_load	336490ae44	missing		2026-12-01	the map editor
+util/startgameoptions.py	StartGameOptions.create_editor_load	336490ae44	same	main.gd:_start_editor	2026-12-02	no trader, pirate, disasters, nature
 util/startgameoptions.py	StartGameOptions.create_start_scenario	6c455f0bd1	missing		2026-12-01	scenarios
 util/startgameoptions.py	StartGameOptions.create_start_map	b277a95fdb	same	newgame.gd:open	2026-12-01	
 util/startgameoptions.py	StartGameOptions.create_load_game	06c8f8f5a4	same	menu.gd:_load	2026-12-01	

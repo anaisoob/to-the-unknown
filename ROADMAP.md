@@ -627,7 +627,16 @@ hard); people 130 107 169 -> 263 107 155, 272 279 450 -> 272 313 460, 268 -> 272
   keeps an unchanged picture (1.6 + 1.1 ms -> 0.6 ms). Our share of a frame 4.6 -> 1.6 ms (land-taken), 2.8 ms (bench).
   Left: hitches in the simulation, mostly the AI: its village plan when it founds a settlement (436 -> 297 ms here, the
   same plan: replay SAME), island and warehouse search up to ~85 ms a tick early in a game. The fork has the same work.
-- [port] Not ported: the map editor, translations (later: only German and English, from the fork's .po files).
+- [port] Not ported: translations (later: only German and English, from the fork's .po files).
+- [port] Map editor (2026-12-02, scripts/editor.gd, editorstart.gd, maps.gd): main menu "Editor" (the fork's
+  order: Singleplayer, Load game, Multiplayer, Editor); a new map of 50-250 tiles, a map of the game or the
+  player's, or a saved game's map; four grounds with brush sizes 1-3, the edges follow (IntermediateMap 1:1);
+  Save map / Load map / Exit editor in its menu, quicksave key and autosave (user://maps/quicksave, autosave).
+  The player's maps (user://maps/NAME.json, id user:NAME) are in the new game's map list and kept inside the
+  games played on them, so such a game loads after the map changed or went, and network players get it with
+  the host's game. Fixed against the fork: "Your map has been saved" (not "game"); the brush shows on the
+  open sea too; the map lists show a preview; leaving with an unsaved map is asked about (also on closing
+  the window).
 - [port] Scenarios and tutorials (2026-12-02, scripts/scenario.gd): New game - Scenario lists Tutorial 1: Basics,
   Tutorial 2: At sea and The Unknown with their languages (English, Deutsch: the files the fork has; the interface
   stays English until the translations); tools/convert_uh.py makes gen/scenarios/*.json from the YAML. Every

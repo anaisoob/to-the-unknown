@@ -287,18 +287,25 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `component/tradepostcomponent.py` TradePostComponent.save: saved as JSON, not in the SQLite tables
 - `component/tradepostcomponent.py` TradePostComponent.load: saved as JSON, not in the SQLite tables
 
-## editor: 0 of 50 reviewed (0 %)
+## editor: 50 of 50 reviewed (100 %)
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 0 | 0 | 0 | 0 | 50 |
+| 36 | 4 | 0 | 10 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
-| editor/gui.py | 21 | 0 |  |
-| editor/intermediatemap.py | 13 | 0 |  |
-| editor/session.py | 9 | 0 |  |
-| editor/worldeditor.py | 7 | 0 |  |
+| editor/gui.py | 21 | 21 |  |
+| editor/intermediatemap.py | 13 | 13 |  |
+| editor/session.py | 9 | 9 |  |
+| editor/worldeditor.py | 7 | 7 |  |
+
+### Different on purpose
+
+- `editor/gui.py` IngameGui.show_save_map_dialog: "Your map has been saved." (the fork says "Your game has been saved." for a map)
+- `editor/intermediatemap.py` IntermediateMap._update_tile: a corner below 0 (past the edge) is skipped; the fork would raise KeyError there
+- `editor/session.py` EditorSession.create_timer: no ticks at all in the editor (the fork's timer runs with nothing to do)
+- `editor/worldeditor.py` WorldEditor.save_map: JSON in user://maps (maps.gd) as gen/maps; bounds = land + MAP.PADDING
 
 ## engine: 111 of 111 reviewed (100 %)
 
@@ -336,22 +343,22 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | ext/enum.py | 32 | 32 |  |
 | ext/speaklater.py | 31 | 31 |  |
 
-## gui: 1046 of 1118 reviewed (93 %)
+## gui: 1063 of 1118 reviewed (95 %)
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 723 | 35 | 11 | 277 | 72 |
+| 746 | 38 | 10 | 269 | 55 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
-| gui/gui.py | 37 | 37 | 1 |
+| gui/gui.py | 37 | 37 |  |
 | gui/i18n.py | 4 | 4 | 4 |
 | gui/ingamegui.py | 43 | 43 |  |
 | gui/keylisteners/ingamekeylistener.py | 5 | 5 |  |
 | gui/keylisteners/keyconfig.py | 13 | 13 |  |
 | gui/keylisteners/mainlistener.py | 11 | 11 |  |
 | gui/modules/aidataselection.py | 7 | 7 |  |
-| gui/modules/editorstartmenu.py | 17 | 0 |  |
+| gui/modules/editorstartmenu.py | 17 | 17 |  |
 | gui/modules/help.py | 3 | 3 |  |
 | gui/modules/hotkeys_settings.py | 21 | 21 |  |
 | gui/modules/ingame.py | 17 | 17 |  |
@@ -422,7 +429,6 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 ### Missing
 
-- `gui/gui.py` Gui.show_editor_start_menu: the map editor
 - `gui/i18n.py` (constants): translations later
 - `gui/i18n.py` translate_widget: translations later
 - `gui/i18n.py` replace_attribute: translations later
@@ -438,6 +444,8 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 - `gui/gui.py` MainMenu.hide: the menu stays behind a window, dimmed
 - `gui/ingamegui.py` IngameGui.load: the message icons shown are not saved, the history is
+- `gui/modules/editorstartmenu.py` EditorSelectMapWidget.show: the map's preview is shown (the fork's map_preview_minimap stays empty)
+- `gui/modules/editorstartmenu.py` EditorSelectSavedGameWidget.show: the map's preview is shown (the fork's map_preview_minimap stays empty)
 - `gui/modules/ingame.py` CityInfo._update_position: another player's is not in the middle of the top
 - `gui/modules/loadingscreen.py` (constants): without the stages the port's loading does not have
 - `gui/modules/select_savegame.py` SelectSavegameDialog.prepare: without saves the window says so (there a popup); a name by date and time to begin with
@@ -454,6 +462,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `gui/mousetools/selectiontool.py` SelectionTool.apply_select: the health bars of all (K) stay when something is selected
 - `gui/mousetools/tearingtool.py` TearingTool.(constants): red, not white
 - `gui/mousetools/tearingtool.py` TearingTool._mark: trails are not tinted
+- `gui/mousetools/tilelayingtool.py` TileLayingTool._add_coloring: a green diamond on every brush tile, also on the open sea (the fork colours only island tiles)
 - `gui/tabs/buildtabs.py` BuildTab.set_content: the costs are words in the tooltip, not icons
 - `gui/tabs/buyselltab.py` BuySellTab.add_resource: a new offer begins a little over what is there (_trade_start), not at the slider's 0
 - `gui/tabs/buyselltab.py` BuySellTab.toggle_buysell: nothing happens on an empty slot
@@ -535,15 +544,15 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 89 | 0 | 58 | 97 | 0 |
+| 93 | 0 | 54 | 97 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
-| constants.py | 43 | 43 | 6 |
+| constants.py | 43 | 43 | 5 |
 | entities.py | 9 | 9 |  |
 | extscheduler.py | 11 | 11 |  |
 | globals.py | 1 | 1 |  |
-| main.py | 21 | 21 | 6 |
+| main.py | 21 | 21 | 3 |
 | manager.py | 30 | 30 | 26 |
 | mpsession.py | 12 | 12 | 12 |
 | savegamemanager.py | 31 | 31 | 8 |
@@ -555,7 +564,6 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 ### Missing
 
-- `constants.py` EDITOR.(constants): the map editor
 - `constants.py` MESSAGES.(constants): scenarios
 - `constants.py` NETWORK.(constants): with multiplayer
 - `constants.py` _LanguageNameDict.__getitem__: translations later
@@ -564,9 +572,6 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `main.py` prepare_multiplayer: with multiplayer
 - `main.py` start_multiplayer: with multiplayer
 - `main.py` _find_scenario: scenarios
-- `main.py` _edit_map: the map editor
-- `main.py` edit_map: the map editor
-- `main.py` edit_game_map: the map editor
 - `manager.py` MPManager.(constants): multiplayer: written anew (ROADMAP)
 - `manager.py` MPManager.__init__: multiplayer: written anew (ROADMAP)
 - `manager.py` MPManager.end: multiplayer: written anew (ROADMAP)
@@ -642,7 +647,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 68 | 4 | 18 | 396 | 0 |
+| 69 | 7 | 14 | 396 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
@@ -685,7 +690,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | util/python/weakmethod.py | 6 | 6 |  |
 | util/python/weakmethodlist.py | 7 | 7 |  |
 | util/random_map.py | 7 | 7 |  |
-| util/savegameaccessor.py | 40 | 40 | 5 |
+| util/savegameaccessor.py | 40 | 40 | 2 |
 | util/savegameupgrader.py | 10 | 10 |  |
 | util/shapes/__init__.py | 5 | 5 |  |
 | util/shapes/annulus.py | 7 | 7 |  |
@@ -694,7 +699,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | util/shapes/point.py | 13 | 13 |  |
 | util/shapes/radiusshape.py | 2 | 2 |  |
 | util/shapes/rect.py | 26 | 26 |  |
-| util/startgameoptions.py | 13 | 13 | 3 |
+| util/startgameoptions.py | 13 | 13 | 2 |
 | util/systemlocale.py | 3 | 3 | 3 |
 | util/tile_orientation.py | 1 | 1 |  |
 | util/uhdbaccessor.py | 31 | 31 |  |
@@ -711,13 +716,9 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `util/checkupdates.py` VersionHint.__init__: the question of a new version: when the port is published
 - `util/checkupdates.py` VersionHint.prepare: the question of a new version: when the port is published
 - `util/checkupdates.py` setup_async_update_check: the question of a new version: when the port is published
-- `util/savegameaccessor.py` SavegameAccessor._map_file_exists: the map in the save: with the editor (player-made maps)
-- `util/savegameaccessor.py` SavegameAccessor._use_embedded_map: the map in the save: with the editor (player-made maps)
-- `util/savegameaccessor.py` SavegameAccessor.get_map_data: the map in the save: with the editor (player-made maps)
 - `util/savegameaccessor.py` SavegameAccessor.get_players_num: with multiplayer
 - `util/savegameaccessor.py` SavegameAccessor.get_hash: with multiplayer
 - `util/startgameoptions.py` StartGameOptions.create_start_multiplayer: with multiplayer
-- `util/startgameoptions.py` StartGameOptions.create_editor_load: the map editor
 - `util/startgameoptions.py` StartGameOptions.create_start_scenario: scenarios
 - `util/systemlocale.py` (constants): translations later
 - `util/systemlocale.py` _windows_locale: translations later
@@ -729,6 +730,9 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `util/pathfinding/pather.py` AbstractPather.load: a ship's course is found again
 - `util/pathfinding/pathfinding.py` FindPath.execute: a diagonal step costs what it takes (17 to 12), there as much as a straight one
 - `util/random_map.py` generate_random_seed: a number
+- `util/savegameaccessor.py` SavegameAccessor._map_file_exists: only the player's own maps are kept in the save (map_data); the game's maps and random ones by their id
+- `util/savegameaccessor.py` SavegameAccessor._use_embedded_map: only the player's own maps are kept in the save (map_data); the game's maps and random ones by their id
+- `util/savegameaccessor.py` SavegameAccessor.get_map_data: only the player's own maps are kept in the save (map_data); the game's maps and random ones by their id
 
 ## world: 1091 of 1091 reviewed (100 %)
 
@@ -818,7 +822,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `world/__init__.py` World._load_combat: saved as JSON, not in the SQLite tables
 - `world/__init__.py` World._load_diplomacy: saved as JSON, not in the SQLite tables
 - `world/__init__.py` World._load_disasters: saved as JSON, not in the SQLite tables
-- `world/__init__.py` World.load_raw_map: the map by its name or its random parameters, not in the save (with the editor: player-made maps)
+- `world/__init__.py` World.load_raw_map: the map by its id (gen/maps, user://maps, random parameters); the player's own maps also from the save (map_data)
 - `world/__init__.py` World._load_players: saved as JSON, not in the SQLite tables
 - `world/__init__.py` World.save: saved as JSON, not in the SQLite tables
 - `world/building/buildable.py` BuildableSingleEverywhere.check_build: fish only where no other fish is

@@ -35,7 +35,7 @@ gui/gui.py	Gui.show_loading_screen	b0432941a8	same	loading.gd:next	2026-12-01
 gui/gui.py	Gui._on_gui_click_action	a8002ed2bd	same	audio.gd:_on_node_added	2026-12-01	
 gui/gui.py	Gui._on_gui_cancel_action	7bc34690f8	same	audio.gd:_on_node_added	2026-12-01	
 gui/gui.py	Gui._on_gui_hover_action	71be7a2af8	same	audio.gd:_on_node_added	2026-12-01	
-gui/gui.py	Gui.show_editor_start_menu	8db94d5a3d	missing		2026-12-01	the map editor
+gui/gui.py	Gui.show_editor_start_menu	8db94d5a3d	same	menu.gd:_editor	2026-12-02	the main menu's Editor entry (between Multiplayer and Settings, as the fork's order)
 gui/i18n.py	(constants)	bc1a47c84d	missing		2026-12-01	translations later
 gui/i18n.py	translate_widget	95f65d51ba	missing		2026-12-01	translations later
 gui/i18n.py	replace_attribute	1b9b0b8cec	missing		2026-12-01	translations later
@@ -119,23 +119,23 @@ gui/modules/aidataselection.py	AIDataSelection.set_on_change	4e355b1705	same	new
 gui/modules/aidataselection.py	AIDataSelection.show	5c2ed89b19	unneeded		2026-12-01	pychan
 gui/modules/aidataselection.py	AIDataSelection.hide	d08005e4a4	unneeded		2026-12-01	pychan
 gui/modules/aidataselection.py	AIDataSelection.get_widget	41a19c6203	unneeded		2026-12-01	pychan
-gui/modules/editorstartmenu.py	_get_horizons_main	26d18d1309	todo			
-gui/modules/editorstartmenu.py	EditorStartMenu.__init__	ab237828d8	todo			
-gui/modules/editorstartmenu.py	EditorStartMenu.show	00d6273913	todo			
-gui/modules/editorstartmenu.py	EditorStartMenu._select_mode	56abbe57d5	todo			
-gui/modules/editorstartmenu.py	EditorStartMenu.on_return	56acd0ae6b	todo			
-gui/modules/editorstartmenu.py	EditorStartMenu.hide	483aff5e91	todo			
-gui/modules/editorstartmenu.py	EditorStartMenu.act	c729becd5b	todo			
-gui/modules/editorstartmenu.py	EditorCreateMapWidget.(constants)	1a63b30e4f	todo			
-gui/modules/editorstartmenu.py	EditorCreateMapWidget.__init__	18b12ce4a8	todo			
-gui/modules/editorstartmenu.py	EditorCreateMapWidget.show	526ab3d027	todo			
-gui/modules/editorstartmenu.py	EditorCreateMapWidget.act	ce07e67405	todo			
-gui/modules/editorstartmenu.py	EditorSelectMapWidget.__init__	a49c4c7592	todo			
-gui/modules/editorstartmenu.py	EditorSelectMapWidget.show	9f37de1bd8	todo			
-gui/modules/editorstartmenu.py	EditorSelectMapWidget.act	eade342769	todo			
-gui/modules/editorstartmenu.py	EditorSelectSavedGameWidget.__init__	53aaf0f4f2	todo			
-gui/modules/editorstartmenu.py	EditorSelectSavedGameWidget.show	66598576a5	todo			
-gui/modules/editorstartmenu.py	EditorSelectSavedGameWidget.act	8e202f9867	todo			
+gui/modules/editorstartmenu.py	_get_horizons_main	26d18d1309	unneeded		2026-12-02	import plumbing
+gui/modules/editorstartmenu.py	EditorStartMenu.__init__	ab237828d8	same	editorstart.gd:open	2026-12-02	left: map source, right: the size, the maps or the saved games
+gui/modules/editorstartmenu.py	EditorStartMenu.show	00d6273913	unneeded		2026-12-02	pychan plumbing (Enter: ok_button)
+gui/modules/editorstartmenu.py	EditorStartMenu._select_mode	56abbe57d5	same	editorstart.gd:open	2026-12-02	left: map source, right: the size, the maps or the saved games
+gui/modules/editorstartmenu.py	EditorStartMenu.on_return	56acd0ae6b	unneeded		2026-12-02	pychan plumbing (Enter: ok_button)
+gui/modules/editorstartmenu.py	EditorStartMenu.hide	483aff5e91	unneeded		2026-12-02	pychan plumbing (Enter: ok_button)
+gui/modules/editorstartmenu.py	EditorStartMenu.act	c729becd5b	same	editorstart.gd:open	2026-12-02	left: map source, right: the size, the maps or the saved games
+gui/modules/editorstartmenu.py	EditorCreateMapWidget.(constants)	1a63b30e4f	same	editorstart.gd:open	2026-12-02	SIZES 50-250, 150 chosen
+gui/modules/editorstartmenu.py	EditorCreateMapWidget.__init__	18b12ce4a8	same	editorstart.gd:open	2026-12-02	left: map source, right: the size, the maps or the saved games
+gui/modules/editorstartmenu.py	EditorCreateMapWidget.show	526ab3d027	unneeded		2026-12-02	pychan plumbing (Enter: ok_button)
+gui/modules/editorstartmenu.py	EditorCreateMapWidget.act	ce07e67405	same	editorstart.gd:open	2026-12-02	\"new:SIZE\": maps.gd empty, map_padding = size / 2
+gui/modules/editorstartmenu.py	EditorSelectMapWidget.__init__	a49c4c7592	same	editorstart.gd:open	2026-12-02	left: map source, right: the size, the maps or the saved games
+gui/modules/editorstartmenu.py	EditorSelectMapWidget.show	9f37de1bd8	different	editorstart.gd:open	2026-12-02	the map's preview is shown (the fork's map_preview_minimap stays empty)
+gui/modules/editorstartmenu.py	EditorSelectMapWidget.act	eade342769	same	editorstart.gd:open	2026-12-02	the game's maps (development ones too) and the player's (user:NAME)
+gui/modules/editorstartmenu.py	EditorSelectSavedGameWidget.__init__	53aaf0f4f2	same	editorstart.gd:open	2026-12-02	left: map source, right: the size, the maps or the saved games
+gui/modules/editorstartmenu.py	EditorSelectSavedGameWidget.show	66598576a5	different	editorstart.gd:open	2026-12-02	the map's preview is shown (the fork's map_preview_minimap stays empty)
+gui/modules/editorstartmenu.py	EditorSelectSavedGameWidget.act	8e202f9867	same	editorstart.gd:open	2026-12-02	\"save:PATH\": the save's map (embedded or by its id; random ones made again)
 gui/modules/help.py	HelpDialog.__init__	a223f92302	same	helpcredits.gd:open_help	2026-12-01	
 gui/modules/help.py	HelpDialog.show	2ab179d0fb	same	helpcredits.gd:open_help	2026-12-01	
 gui/modules/help.py	HelpDialog.hide	aa7fb98c13	same	main.gd:toggle_help	2026-12-01	
@@ -490,19 +490,19 @@ gui/mousetools/tearingtool.py	TearingTool._remove_object_transparency	3c0c687c8c
 gui/mousetools/tearingtool.py	TearingTool._make_surrounding_transparent	5f3f44be1e	same	main.gd:_see_through_around	2026-12-01	
 gui/mousetools/tearingtool.py	TearingTool._restore_transparent_instances	f6f10033e4	same	main.gd:plain	2026-12-01	fixed 2026-12-01: took the T key's transparency away
 gui/mousetools/tearingtool.py	TearingTool._on_object_deleted	3d1ccfcd5d	same	main.gd:_remove_object	2026-12-01	
-gui/mousetools/tilelayingtool.py	TileLayingTool.(constants)	3acdc0e4e7	unneeded		2026-12-01	map editor
-gui/mousetools/tilelayingtool.py	TileLayingTool.__init__	d9b3b6bce4	unneeded		2026-12-01	map editor
-gui/mousetools/tilelayingtool.py	TileLayingTool._set_cursor_image	46ba82079f	unneeded		2026-12-01	map editor
-gui/mousetools/tilelayingtool.py	TileLayingTool.remove	9a42e5a487	unneeded		2026-12-01	map editor
-gui/mousetools/tilelayingtool.py	TileLayingTool.on_escape	3f1ba34f59	unneeded		2026-12-01	map editor
-gui/mousetools/tilelayingtool.py	TileLayingTool.mouseMoved	9def62b417	unneeded		2026-12-01	map editor
-gui/mousetools/tilelayingtool.py	TileLayingTool._place_tile	0c80b9e13e	unneeded		2026-12-01	map editor
-gui/mousetools/tilelayingtool.py	TileLayingTool.get_world_location	6793313758	unneeded		2026-12-01	map editor
-gui/mousetools/tilelayingtool.py	TileLayingTool.mousePressed	6ee05f61aa	unneeded		2026-12-01	map editor
-gui/mousetools/tilelayingtool.py	TileLayingTool.mouseDragged	ca4b965fbc	unneeded		2026-12-01	map editor
-gui/mousetools/tilelayingtool.py	TileLayingTool.update_coloring	5742c6ee6c	unneeded		2026-12-01	map editor
-gui/mousetools/tilelayingtool.py	TileLayingTool._add_coloring	0b34f64cee	unneeded		2026-12-01	map editor
-gui/mousetools/tilelayingtool.py	TileLayingTool._remove_coloring	3d1c7d0b98	unneeded		2026-12-01	map editor
+gui/mousetools/tilelayingtool.py	TileLayingTool.(constants)	3acdc0e4e7	same	editor.gd	2026-12-02	HIGHLIGHT
+gui/mousetools/tilelayingtool.py	TileLayingTool.__init__	d9b3b6bce4	same	editor.gd:set_tool	2026-12-02	read beside the port
+gui/mousetools/tilelayingtool.py	TileLayingTool._set_cursor_image	46ba82079f	same	editor.gd:_cursor_image	2026-12-02	64 wide; not for deep water
+gui/mousetools/tilelayingtool.py	TileLayingTool.remove	9a42e5a487	same	editor.gd:stop_tool	2026-12-02	read beside the port
+gui/mousetools/tilelayingtool.py	TileLayingTool.on_escape	3f1ba34f59	same	editor.gd:input	2026-12-02	read beside the port
+gui/mousetools/tilelayingtool.py	TileLayingTool.mouseMoved	9def62b417	same	editor.gd:input	2026-12-02	read beside the port
+gui/mousetools/tilelayingtool.py	TileLayingTool._place_tile	0c80b9e13e	same	editor.gd:_paint_at_mouse	2026-12-02	Circle(corner, brush - 1)
+gui/mousetools/tilelayingtool.py	TileLayingTool.get_world_location	6793313758	same	editor.gd:_corner_under_mouse	2026-12-02	read beside the port
+gui/mousetools/tilelayingtool.py	TileLayingTool.mousePressed	6ee05f61aa	same	editor.gd:input	2026-12-02	read beside the port
+gui/mousetools/tilelayingtool.py	TileLayingTool.mouseDragged	ca4b965fbc	same	editor.gd:input	2026-12-02	paints when the corner under the mouse changes
+gui/mousetools/tilelayingtool.py	TileLayingTool.update_coloring	5742c6ee6c	same	editor.gd:_update_highlight	2026-12-02	read beside the port
+gui/mousetools/tilelayingtool.py	TileLayingTool._add_coloring	0b34f64cee	different	editor.gd:_draw_highlight	2026-12-02	a green diamond on every brush tile, also on the open sea (the fork colours only island tiles)
+gui/mousetools/tilelayingtool.py	TileLayingTool._remove_coloring	3d1c7d0b98	same	editor.gd:_update_highlight	2026-12-02	read beside the port
 gui/style.py	(constants)	cb83f4bc0c	same	menutheme.gd:colour	2026-12-01	
 gui/style.py	current_menu_theme	00f745958f	same	menutheme.gd:current	2026-12-01	
 gui/style.py	register_action_button	fcc34a25ec	same	menutheme.gd:action_button	2026-12-01	

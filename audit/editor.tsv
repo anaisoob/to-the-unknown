@@ -1,51 +1,51 @@
 file	name	hash	state	place	date	note
-editor/gui.py	IngameGui.(constants)	306c66b426	todo			
-editor/gui.py	IngameGui.__init__	32a51fc2c3	todo			
-editor/gui.py	IngameGui.end	59264eddb5	todo			
-editor/gui.py	IngameGui.handle_selection_group	a93ba94c41	todo			
-editor/gui.py	IngameGui.toggle_pause	5d4e985f00	todo			
-editor/gui.py	IngameGui.toggle_help	c50e7c87e0	todo			
-editor/gui.py	IngameGui.load	2bf3d3656d	todo			
-editor/gui.py	IngameGui.setup	05985d94b6	todo			
-editor/gui.py	IngameGui.minimap_to_front	bd1d972d10	todo			
-editor/gui.py	IngameGui.show_save_map_dialog	ee9117e147	todo			
-editor/gui.py	IngameGui.on_escape	a4b35cb094	todo			
-editor/gui.py	IngameGui.on_key_press	0ad95c22c0	todo			
-editor/gui.py	IngameGui.set_cursor	ec810ee851	todo			
-editor/gui.py	IngameGui._update_zoom	e42610658c	todo			
-editor/gui.py	SettingsTab.(constants)	17e8536e85	todo			
-editor/gui.py	SettingsTab.__init__	9fe66c5d63	todo			
-editor/gui.py	SettingsTab._set_cursor_tile	2cc1bc8270	todo			
-editor/gui.py	SettingsTab._cursor_inside	17a0f8c354	todo			
-editor/gui.py	SettingsTab._cursor_outside	7385c87590	todo			
-editor/gui.py	SettingsTab._get_tile_image	27fa9a4ac3	todo			
-editor/gui.py	SettingsTab._change_brush_size	960bbfe46c	todo			
-editor/intermediatemap.py	(constants)	0ae0e1f7a0	todo			
-editor/intermediatemap.py	IntermediateMap.__init__	1e8206aa20	todo			
-editor/intermediatemap.py	IntermediateMap._get_tile_repr	b00af421f9	todo			
-editor/intermediatemap.py	IntermediateMap._init_map	1602cc1716	todo			
-editor/intermediatemap.py	IntermediateMap._get_intermediate_coords	494aa3f07c	todo			
-editor/intermediatemap.py	IntermediateMap.distance_from_edge	4dd2b37fd4	todo			
-editor/intermediatemap.py	IntermediateMap._update_intermediate_coords	765990766e	todo			
-editor/intermediatemap.py	IntermediateMap._fix_map	7246adce51	todo			
-editor/intermediatemap.py	IntermediateMap.set_south_east_corner	a1487670cb	todo			
-editor/intermediatemap.py	IntermediateMap._get_surrounding_coords	4b7fd5de19	todo			
-editor/intermediatemap.py	IntermediateMap._set_tiles	050a6fb5bd	todo			
-editor/intermediatemap.py	IntermediateMap._update_tile	fc301b8bc0	todo			
-editor/intermediatemap.py	IntermediateMap.__str__	bff6186d81	todo			
-editor/session.py	EditorSession.(constants)	02381c060a	todo			
-editor/session.py	EditorSession.__init__	dbd5ab6c8d	todo			
-editor/session.py	EditorSession.create_manager	9e276a2762	todo			
-editor/session.py	EditorSession.create_rng	3d9e8f9100	todo			
-editor/session.py	EditorSession.create_timer	d73daf3314	todo			
-editor/session.py	EditorSession.load	9a504e0761	todo			
-editor/session.py	EditorSession.autosave	5c8906fa43	todo			
-editor/session.py	EditorSession.quicksave	b6218ef033	todo			
-editor/session.py	EditorSession.save	1021975814	todo			
-editor/worldeditor.py	WorldEditor.__init__	304c2345dc	todo			
-editor/worldeditor.py	WorldEditor._remove_unnecessary_objects	7d7d291874	todo			
-editor/worldeditor.py	WorldEditor._center_view	8248aef959	todo			
-editor/worldeditor.py	WorldEditor._iter_islands	658ec42bb7	todo			
-editor/worldeditor.py	WorldEditor.save_map	dd2f96c4b9	todo			
-editor/worldeditor.py	WorldEditor._delete_tile_instance	dbb1e07f44	todo			
-editor/worldeditor.py	WorldEditor.set_tile	a6bef44ce1	todo			
+editor/gui.py	IngameGui.(constants)	306c66b426	unneeded		2026-12-02	livingProperty plumbing
+editor/gui.py	IngameGui.__init__	32a51fc2c3	same	editor.gd:_setup_hud	2026-12-02	minimap, zoom, rotate, game menu; build, speed, tear, diplomacy and logbook hidden; pause menu in editor mode (pausemenu.gd)
+editor/gui.py	IngameGui.end	59264eddb5	unneeded		2026-12-02	the editor goes with the game scene
+editor/gui.py	IngameGui.handle_selection_group	a93ba94c41	unneeded		2026-12-02	empty in the fork
+editor/gui.py	IngameGui.toggle_pause	5d4e985f00	same	editor.gd:input	2026-12-02	Esc without a tool: pause_menu.open
+editor/gui.py	IngameGui.toggle_help	c50e7c87e0	same	editor.gd:input	2026-12-02	HELP: main.toggle_help
+editor/gui.py	IngameGui.load	2bf3d3656d	same	main.gd:_start_editor	2026-12-02	minimap drawn, default tool (none)
+editor/gui.py	IngameGui.setup	05985d94b6	same	editor.gd:_setup_hud	2026-12-02	the settings tab
+editor/gui.py	IngameGui.minimap_to_front	bd1d972d10	unneeded		2026-12-02	pychan order
+editor/gui.py	IngameGui.show_save_map_dialog	ee9117e147	different	editor.gd:save_dialog	2026-12-02	\"Your map has been saved.\" (the fork says \"Your game has been saved.\" for a map)
+editor/gui.py	IngameGui.on_escape	a4b35cb094	unneeded		2026-12-02	empty in the fork
+editor/gui.py	IngameGui.on_key_press	0ad95c22c0	same	editor.gd:input	2026-12-02	QUICKSAVE, Esc (tool, else pause menu), HELP; other keys do nothing; the arrow keys scroll (main._process)
+editor/gui.py	IngameGui.set_cursor	ec810ee851	same	editor.gd:set_tool	2026-12-02	tool null = the selection tool
+editor/gui.py	IngameGui._update_zoom	e42610658c	same	hud.gd:_zoom	2026-12-02	the zoom buttons as in the game
+editor/gui.py	SettingsTab.(constants)	17e8536e85	same	editor.gd:_settings_tab	2026-12-02	TabBG amount 4
+editor/gui.py	SettingsTab.__init__	9fe66c5d63	same	editor.gd:_settings_tab	2026-12-02	brush sizes 1-3, the four grounds (64 wide), the hint
+editor/gui.py	SettingsTab._set_cursor_tile	2cc1bc8270	same	editor.gd:set_tool	2026-12-02	read beside the port
+editor/gui.py	SettingsTab._cursor_inside	17a0f8c354	same	editor.gd:update_cursor	2026-12-02	over the interface the normal cursor
+editor/gui.py	SettingsTab._cursor_outside	7385c87590	same	editor.gd:update_cursor	2026-12-02	read beside the port
+editor/gui.py	SettingsTab._get_tile_image	27fa9a4ac3	same	editor.gd:_tile_texture	2026-12-02	the ground's straight tile, its first frame
+editor/gui.py	SettingsTab._change_brush_size	960bbfe46c	same	editor.gd:set_brush_size	2026-12-02	smallbutton_a for the chosen size
+editor/intermediatemap.py	(constants)	0ae0e1f7a0	same	editor.gd	2026-12-02	DEEP_WATER_H .. GRASS_H
+editor/intermediatemap.py	IntermediateMap.__init__	1e8206aa20	same	editor.gd:setup	2026-12-02	read beside the port
+editor/intermediatemap.py	IntermediateMap._get_tile_repr	b00af421f9	same	editor.gd:_get_tile_repr	2026-12-02	read beside the port
+editor/intermediatemap.py	IntermediateMap._init_map	1602cc1716	same	editor.gd:_init_map	2026-12-02	read beside the port
+editor/intermediatemap.py	IntermediateMap._get_intermediate_coords	494aa3f07c	same	editor.gd:set_south_east_corner	2026-12-02	c - (min_x, min_y)
+editor/intermediatemap.py	IntermediateMap.distance_from_edge	4dd2b37fd4	same	editor.gd:_distance_from_edge	2026-12-02	read beside the port
+editor/intermediatemap.py	IntermediateMap._update_intermediate_coords	765990766e	same	editor.gd:_update_intermediate_coords	2026-12-02	read beside the port
+editor/intermediatemap.py	IntermediateMap._fix_map	7246adce51	same	editor.gd:_fix_map	2026-12-02	read beside the port
+editor/intermediatemap.py	IntermediateMap.set_south_east_corner	a1487670cb	same	editor.gd:set_south_east_corner	2026-12-02	read beside the port
+editor/intermediatemap.py	IntermediateMap._get_surrounding_coords	4b7fd5de19	same	editor.gd:_get_surrounding_coords	2026-12-02	sorted by x, then y
+editor/intermediatemap.py	IntermediateMap._set_tiles	050a6fb5bd	same	editor.gd:_set_tiles	2026-12-02	read beside the port
+editor/intermediatemap.py	IntermediateMap._update_tile	fc301b8bc0	different	editor.gd:_update_tile	2026-12-02	a corner below 0 (past the edge) is skipped; the fork would raise KeyError there
+editor/intermediatemap.py	IntermediateMap.__str__	bff6186d81	unneeded		2026-12-02	debugging
+editor/session.py	EditorSession.(constants)	02381c060a	same	main.gd:_start_editor	2026-12-02	no seagulls or wakes: no ships and no time
+editor/session.py	EditorSession.__init__	dbd5ab6c8d	same	main.gd:_start_editor	2026-12-02	read beside the port
+editor/session.py	EditorSession.create_manager	9e276a2762	unneeded		2026-12-02	no commands in the editor
+editor/session.py	EditorSession.create_rng	3d9e8f9100	unneeded		2026-12-02	nothing random happens
+editor/session.py	EditorSession.create_timer	d73daf3314	different	main.gd:_run_ticks	2026-12-02	no ticks at all in the editor (the fork's timer runs with nothing to do)
+editor/session.py	EditorSession.load	9a504e0761	same	main.gd:_start_editor	2026-12-02	read beside the port
+editor/session.py	EditorSession.autosave	5c8906fa43	same	editor.gd:autosave	2026-12-02	user://maps/autosave.json; \"Your map has been autosaved.\"
+editor/session.py	EditorSession.quicksave	b6218ef033	same	editor.gd:quicksave	2026-12-02	user://maps/quicksave.json
+editor/session.py	EditorSession.save	1021975814	same	editor.gd:save_map	2026-12-02	read beside the port
+editor/worldeditor.py	WorldEditor.__init__	304c2345dc	same	editor.gd:setup	2026-12-02	read beside the port
+editor/worldeditor.py	WorldEditor._remove_unnecessary_objects	7d7d291874	same	main.gd:_start_editor	2026-12-02	no ships are made in the first place
+editor/worldeditor.py	WorldEditor._center_view	8248aef959	same	editor.gd:_center_view	2026-12-02	read beside the port
+editor/worldeditor.py	WorldEditor._iter_islands	658ec42bb7	unneeded		2026-12-02	the map files carry no island ids; the game finds the islands (deposits.find_islands)
+editor/worldeditor.py	WorldEditor.save_map	dd2f96c4b9	different	editor.gd:save_map	2026-12-02	JSON in user://maps (maps.gd) as gen/maps; bounds = land + MAP.PADDING
+editor/worldeditor.py	WorldEditor._delete_tile_instance	dbb1e07f44	unneeded		2026-12-02	ground_chunk.set_cell
+editor/worldeditor.py	WorldEditor.set_tile	a6bef44ce1	same	editor.gd:set_tile	2026-12-02	deep water takes the tile away; the minimap is redrawn

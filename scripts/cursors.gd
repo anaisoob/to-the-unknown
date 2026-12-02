@@ -17,10 +17,15 @@ static var _shown := ""
 
 
 static func _texture(which: String) -> Texture2D:
-	if not _textures.has(which):
+	if not _textures.has(which) and FILES.has(which):
 		var path := "res://gen/gui/images/cursors/%s" % FILES[which]
 		_textures[which] = load(path) if ResourceLoader.exists(path) else null
-	return _textures[which]
+	return _textures.get(which)
+
+
+## A cursor of the game's own (the map editor's ground), shown by its name.
+static func add(which: String, tex: Texture2D) -> void:
+	_textures[which] = tex
 
 
 ## The normal cursor and the text cursor (call once per scene).

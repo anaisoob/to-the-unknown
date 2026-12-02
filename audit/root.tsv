@@ -20,7 +20,7 @@ constants.py	PRODUCTIONLINES.(constants)	08b09039c4	unneeded		2026-12-01	version
 constants.py	GAME.(constants)	94f4e0f48b	same	sim.gd:MONTH	2026-12-01	
 constants.py	MAP.(constants)	072c2b03f1	unneeded		2026-12-01	versions, paths and ids of the fork; numbers come with gen/world.json
 constants.py	GUI.(constants)	c3336d9fd2	same	hud.gd:CITYINFO_UPDATE_DELAY	2026-12-01	
-constants.py	EDITOR.(constants)	5b9e96c5c7	missing		2026-12-01	the map editor
+constants.py	EDITOR.(constants)	5b9e96c5c7	same	editor.gd	2026-12-02	MIN/MAX/DEFAULT_BRUSH_SIZE
 constants.py	MESSAGES.(constants)	2c5e0c9fa3	missing		2026-12-01	scenarios
 constants.py	AI.(constants)	a3ea22e35a	unneeded		2026-12-01	versions, paths and ids of the fork; numbers come with gen/world.json
 constants.py	TRADER.(constants)	4fced8be99	same	trader.gd:TILES_PER_TRADER	2026-12-01	
@@ -79,9 +79,9 @@ main.py	_load_cmd_map	294ced71bc	unneeded		2026-12-01	the command line and logs 
 main.py	_find_scenario	a8acd0b3a2	missing		2026-12-01	scenarios
 main.py	_find_map	9f5150c8bc	unneeded		2026-12-01	the command line and logs of the fork
 main.py	_load_last_quicksave	2030d27dfa	same	savegame.gd:newest_quicksave	2026-12-01	
-main.py	_edit_map	732c49a3e7	missing		2026-12-01	the map editor
-main.py	edit_map	ddd9dfb035	missing		2026-12-01	the map editor
-main.py	edit_game_map	0da9bbb2e9	missing		2026-12-01	the map editor
+main.py	_edit_map	732c49a3e7	same	main.gd:_use_map	2026-12-02	--editor=ID / next_game.editor: new:SIZE, a map id, save:PATH
+main.py	edit_map	ddd9dfb035	same	main.gd:_use_map	2026-12-02	--editor=ID / next_game.editor: new:SIZE, a map id, save:PATH
+main.py	edit_game_map	0da9bbb2e9	same	main.gd:_use_map	2026-12-02	--editor=ID / next_game.editor: new:SIZE, a map id, save:PATH
 main.py	_create_main_db	ac2710262d	unneeded		2026-12-01	the command line and logs of the fork
 main.py	set_debug_log	45be873296	unneeded		2026-12-01	the command line and logs of the fork
 manager.py	SPManager.__init__	b5e9b6a8a5	unneeded		2026-12-01	commands are calls in a single player game

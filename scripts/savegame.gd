@@ -5,6 +5,7 @@ extends RefCounted
 ## saved and a picture of it.
 
 const Main := preload("res://scripts/main.gd")
+const Maps := preload("res://scripts/maps.gd")
 
 var main: Main  # the view this belongs to
 
@@ -161,6 +162,9 @@ func tick(delta: float) -> void:
 
 ## SPSession.autosave: only while the game runs; the oldest beyond 10 are deleted.
 func autosave() -> void:
+	if main.editor != null:  # EditorSession.autosave: the map
+		main.editor.autosave()
+		return
 	if main.tick_rate == 0:
 		return
 	DirAccess.make_dir_recursive_absolute(AUTOSAVE_DIR)
@@ -202,6 +206,9 @@ func save_game(path: String, message := "QUICKSAVE") -> bool:
 			"zoom": main.camera.zoom.x, "speed": main.speed_to_save(), "next_id": main.next_id,
 			"rng": str(main.view_rng.state), "settlement": int(main.last_settlement.id) if main.last_settlement != null else -1, "groups": main.multi.save_state(), "selected": main.multi.save_selected(), "tab": main.ui.tab_index, "resbar": main.ui.hud.save_resbar()},
 	}
+	if Maps.is_user_map(str(main.world.map)):  # last: the details are read from the beginning
+		data.map_data = {"map": main.world.map, "ground": main.world.ground, "sea": main.world.sea,
+			"bounds": main.world.bounds}
 	# beside the old game, which goes only when everything is written
 	var part := path + ".part"
 	var f := FileAccess.open(part, FileAccess.WRITE)

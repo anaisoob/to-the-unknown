@@ -15,6 +15,7 @@ var texture: ImageTexture
 var _drawn_for := []  # [view rotation, settlement size] the image was made for
 var _timer := 0.0
 var _dragging := false
+var dirty := false  # the map changed (the editor): drawn anew at the next update
 # _MinimapTransform
 var _center := Vector2.ZERO
 var _sin := 0.0
@@ -35,7 +36,8 @@ func _process(delta: float) -> void:
 	if _timer >= UPDATE_SECONDS or _drawn_for.is_empty():
 		_timer = 0.0
 		var key := [main.view_rot, main.sim.area.size(), main.sim.claimed.size()]  # every player's land
-		if key != _drawn_for:
+		if key != _drawn_for or dirty:
+			dirty = false
 			_recalculate()
 			_drawn_for = key
 	queue_redraw()  # camera and ships move every frame

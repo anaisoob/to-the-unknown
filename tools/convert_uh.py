@@ -953,6 +953,8 @@ def main():
 	            'images/tabwidget/icon_trade_settlement.png', 'images/buttons/msg_button_h.png',
 	            'images/buttons/msg_button_d.png', 'images/buttons/msg_button_small.png', 'images/tabwidget/ship_to_warehouse.png',
 	            'images/tabwidget/warehouse_to_ship.png', 'images/tabwidget/red_line.png', 'icons/resources/none_gray.png',
+	            # the map editor's settings tab (TabInterface's default icon)
+	            'images/tabwidget/tab_a.png', 'images/tabwidget/tab_h.png', 'images/tabwidget/tab_u.png',
 	            'icons/resources/none.png', 'images/background/square_80.png',
 	            'images/background/square_120.png',
 	            # the trade route entries (route_entry.xml)

@@ -21,6 +21,7 @@ const DEFAULT_NAME := "Unnamed Traveler"
 const RandomMap := preload("res://scripts/randommap.gd")
 const MenuTheme := preload("res://scripts/menutheme.gd")
 const Scenario := preload("res://scripts/scenario.gd")
+const Maps := preload("res://scripts/maps.gd")
 # RandomMapWidget (sp_random.xml): [parameter, label, setting, steps, default step value]
 # (the settings' defaults 2.0 / 3.0 are step indices in the fork: 150, 50, 50, 50, 20)
 const RANDOM_PARAMS := [
@@ -48,7 +49,7 @@ static func save_setting(name: String, value) -> void:
 ## The maps a player may choose, in file name order (SavegameManager.get_maps).
 static func playable_maps() -> Array:
 	var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://gen/world.json"))
-	return world.maps.filter(func(m): return not m.hidden)
+	return world.maps.filter(func(m): return not m.hidden) + Maps.user_maps()  # and the player's own
 
 
 ## get_max_recommended_players: a map's "4" or "4-6" (the upper end); 0: it does not say.
@@ -92,7 +93,7 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 	list.custom_minimum_size = Vector2(300, 190)
 	list.focus_mode = Control.FOCUS_NONE
 	for e in maps:
-		list.add_item(str(e.name))
+		list.add_item(Maps.title(str(e.name)))
 	row.add_child(list)
 	var right := VBoxContainer.new()
 	right.add_theme_constant_override("separation", 10)
@@ -239,12 +240,12 @@ static func _density_text(d: float) -> String:
 ## The map preview (Minimap with preview=True, use_rotation=False): every pixel of the
 ## square takes the colour of the map cell under it, island or water.
 static func preview_image(map_name: String) -> Image:
-	var path := "res://gen/maps/%s.json" % map_name
-	if not FileAccess.file_exists(path):
+	var d := Maps.read(map_name, {}) if not map_name.begins_with("random:") else {}
+	if d.is_empty():
 		var img := Image.create(PREVIEW_SIZE.x, PREVIEW_SIZE.y, false, Image.FORMAT_RGBA8)
 		img.fill(WATER)
 		return img
-	return preview_of(JSON.parse_string(FileAccess.get_file_as_string(path)))
+	return preview_of(d)
 
 
 static func preview_of(d: Dictionary) -> Image:
