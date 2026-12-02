@@ -59,9 +59,11 @@ func _save_dump(path: String) -> void:
 ## mode "record" or "play"; log: the file; secs: how long from the start of the save.
 ## out: (play) where its own fingerprints and the commands go, to be compared or played again
 ## (e.g. Windows against Linux).
-func run(mode: String, log_path: String, secs: int, save_at := -1, save_to := "", dump_at := -1, out := "") -> void:
+## delay: (record) the orders wait that many ticks in the queue, as in a game of several players.
+func run(mode: String, log_path: String, secs: int, save_at := -1, save_to := "", dump_at := -1, out := "", delay := 0) -> void:
 	var sim = main.sim
 	var c = main.commands
+	c.delay = delay
 	var recorded := {}
 	var commands := []
 	if mode == "play":
@@ -84,9 +86,10 @@ func run(mode: String, log_path: String, secs: int, save_at := -1, save_to := ""
 	while sim.tick < end_tick:
 		if mode == "record" and sim.tick > start and (sim.tick - start) % EVERY == 0:
 			_order()
+		c.run_due()
 		while next < commands.size() and int(commands[next][0]) == sim.tick:
 			var e: Array = commands[next]
-			c.execute(sim.LOCAL, str(e[1]), JSON.parse_string(str(e[2])))
+			c.execute(str(e[3]) if e.size() > 3 else sim.LOCAL, str(e[1]), JSON.parse_string(str(e[2])))
 			next += 1
 		if sim.tick == dump_at:
 			_save_dump(log_path + ".tick%d.json" % sim.tick)
@@ -105,6 +108,7 @@ func run(mode: String, log_path: String, secs: int, save_at := -1, save_to := ""
 			break
 		sim.step()
 	c.record = false
+	c.delay = 0
 	if mode == "record" or out != "":
 		var path := log_path if mode == "record" else out
 		var f := FileAccess.open(path, FileAccess.WRITE)
@@ -134,7 +138,7 @@ func _order() -> void:
 	var sim = main.sim
 	var st = sim.first_settlement()
 	var my_ships: Array = sim.ships.filter(func(s): return str(s.get("owner", "")) == sim.LOCAL and not s.get("removed", false))
-	match rng.randi_range(0, 6):
+	match rng.randi_range(0, 7):
 		0, 1:
 			if st != null:
 				var kind: String = KINDS[rng.randi_range(0, KINDS.size() - 1)]
@@ -166,6 +170,9 @@ func _order() -> void:
 				var s: Dictionary = my_ships[rng.randi_range(0, my_ships.size() - 1)]
 				var at: Vector2i = sim.ship_cell(s) + Vector2i(rng.randi_range(-15, 15), rng.randi_range(-15, 15))
 				main.commands.give("sail", [int(s.id), at.x, at.y])
+		7:
+			var what: String = ["speed_up", "speed_down", "chat"][rng.randi_range(0, 2)]
+			main.commands.give(what, ["hello"] if what == "chat" else [])
 		6:
 			if st != null:
 				main.commands.give("trade_slot", [int(st.id), rng.randi_range(0, 2), ["4", "5", "6"][rng.randi_range(0, 2)],

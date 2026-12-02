@@ -58,7 +58,7 @@ func open(which := "logbook", widget := "") -> void:
 		stats_widget = widget
 	if not is_open():
 		_speed = main.tick_rate  # 0: paused before, and afterwards too
-		main.set_speed(0)  # the logbook pauses the game (LogBook.hide unpauses it)
+		main.suggest_speed(0)  # the logbook pauses the game (LogBook.hide unpauses it)
 		_build()
 	_show(which)
 
@@ -68,7 +68,7 @@ func close() -> void:
 		layer.queue_free()
 	layer = null
 	_refresh = Callable()
-	main.set_speed(_speed)
+	main.suggest_speed(_speed)
 
 
 func _build() -> void:
@@ -259,7 +259,7 @@ func _chat() -> void:
 			field.placeholder_text = "Enter your message here"
 			field.text_submitted.connect(func(text: String):  # _send_chat_message
 				if text.strip_edges() != "":
-					main.send_chat(text.strip_edges())
+					main.commands.give("chat", [text.strip_edges()])
 					_show("chat"))
 			col.add_child(field)
 

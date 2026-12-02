@@ -2,24 +2,96 @@ extends RefCounted
 ## What a player orders (the fork's horizons/command): the interface changes the simulation
 ## only through here. A command is a name and plain values (ids, tiles, numbers, words), so
 ## it can be sent to the other players' computers, which all carry it out in the same tick.
-## Single player: at once. Not all orders are here yet: audit/COMMANDS.md.
+## Single player: at once (delay 0). With a delay (multiplayer) an order waits in `queue` for
+## the tick it is due in and is carried out by run_due() before that tick: what it returns
+## comes too late for the click then. Not all orders are here yet: audit/COMMANDS.md.
 
 const Main := preload("res://scripts/main.gd")
 
 var main: Main
-var log: Array = []  # tests: what was ordered, when `record` is on
+var log: Array = []  # tests: [tick, name, args as JSON, player] of what was carried out, when `record` is on
 var record := false
+var delay := 0  # ticks between an order and the tick it is carried out in
+var queue := {}  # due tick -> [[player, name, args], ...] in the order given
+## not bound to a tick: the speed (no tick comes while paused) and the chat
+const AT_ONCE := ["speed_up", "speed_down", "toggle_pause", "chat"]
 
 
 func _init(view: Main) -> void:
 	main = view
 
 
-## The local player orders; what the command returns (null: refused).
+## The local player orders; what the command returns (null: refused, or it waits in the queue).
+## Waiting in the queue it returns what the interface may expect (it shows and sounds that
+## at once, as the fork's tools do); if the order fails when it is carried out, _tell_failed.
 func give(name: String, args: Array):
-	if record:
-		log.append([main.sim.tick, name, JSON.stringify(args)])
+	if delay > 0 and name not in AT_ONCE:
+		enqueue(main.sim.tick + delay, main.sim.LOCAL, name, args)
+		match name:
+			"trails", "trees":
+				return args[0].size()
+			"build", "found", "sail", "transfer", "equip", "unequip", "route":
+				return true
+			"deal":
+				return 0
+		return null
 	return execute(main.sim.LOCAL, name, args)
+
+
+## An order for a later tick (from the network, or delayed).
+func enqueue(due: int, player: String, name: String, args: Array) -> void:
+	if not queue.has(due):
+		queue[due] = []
+	queue[due].append([player, name, args])
+
+
+## Before the simulation's next tick: the orders due now, in the order they came.
+func run_due() -> void:
+	var due: Array = queue.get(main.sim.tick, [])
+	queue.erase(main.sim.tick)
+	for e in due:
+		var result = execute(str(e[0]), str(e[1]), e[2])
+		if str(e[0]) == main.sim.LOCAL:
+			_tell_failed(str(e[1]), e[2], result)
+
+
+var _told_at := -1  # Build._notify_aborted: one message a tick
+
+
+## An order of this computer's player that waited in the queue: the player is told what the
+## interface could not tell at the click (circumstances changed meanwhile, as in the fork's
+## Build._notify_aborted), and a ship's new way is shown.
+func _tell_failed(name: String, a: Array, result) -> void:
+	var tile = null
+	match name:
+		"build", "found":
+			if not result:
+				var i := 0 if name == "build" else 1
+				tile = Vector2i(int(a[i + 1]), int(a[i + 2]))
+				if _told_at != main.sim.tick:
+					main.explain_problem(str(a[i]), tile, int(a[i + 3]))
+		"trails":
+			if int(result) == 0 and not a[0].is_empty() and _told_at != main.sim.tick:
+				tile = Vector2i(int(a[0][0][0]), int(a[0][0][1]))
+				main.explain_trail(tile)
+		"trees":
+			if int(result) == 0 and not a[0].is_empty() and _told_at != main.sim.tick:
+				tile = Vector2i(int(a[0][0][0]), int(a[0][0][1]))
+				main.explain_problem("tree", tile, 45)
+		"sail":
+			tile = Vector2i(int(a[1]), int(a[2]))
+			if result:
+				var s = _ship(main.sim.LOCAL, a[0])
+				if s != null:
+					main.ui.minimap.show_path(s)
+				tile = null
+			else:
+				main.ui.add_message(main.move_failed_message(tile), tile)
+		"transfer", "equip", "unequip":
+			if not result:
+				Audio.special("error")
+	if tile != null:
+		_told_at = main.sim.tick
 
 
 ## Carried out for a player; null when it is not (no longer) possible or not allowed.
@@ -27,7 +99,35 @@ func execute(player: String, name: String, args: Array):
 	if not has_method("_do_" + name):
 		push_error("no command %s" % name)
 		return null
+	if record:
+		log.append([main.sim.tick, name, JSON.stringify(args), player])
 	return call("_do_" + name, player, args)
+
+
+# --- the game: speed and chat (the fork's SpeedUpCommand, SpeedDownCommand, TogglePauseCommand,
+# Chat): for every player of the game -------------------------------------------------------------
+
+## [] SpeedUpCommand
+func _do_speed_up(_player: String, _a: Array):
+	main._change_speed(1)
+
+
+## [] SpeedDownCommand
+func _do_speed_down(_player: String, _a: Array):
+	main._change_speed(-1)
+
+
+## [] TogglePauseCommand
+func _do_toggle_pause(_player: String, _a: Array):
+	main.toggle_pause()
+
+
+## [text] Chat: "{player}: {message}" to everyone
+func _do_chat(player: String, a: Array):
+	if a.is_empty():
+		return
+	var p = main.sim.player_by_id(player)
+	main.send_chat(str(a[0]), main.player_name if player == main.sim.LOCAL or p == null else str(p.name))
 
 
 # --- what the ids stand for; only the player's own ------------------------------------------------

@@ -2,9 +2,12 @@
 
 Found while reading the gui beside the fork (2026-12-01). Decision: ROADMAP.md "MULTIPLAYER, DECIDED". In brackets the fork's command.
 
-**Since 2026-12-01 everything in the table goes through scripts/commands.gd but the last two rows (chat, game speed).** Still to do with the network:
-results come later than the click (sounds and messages that use them), the interface must not show what is not yet done, `LOCAL` is "player" on every
-computer, and the lots below.
+**Since 2026-12-02 everything in the table goes through scripts/commands.gd**, chat and game speed too (speed, pause and chat are
+carried out at once, not at a tick: no tick comes while paused). The pause menu, the logbook and the quit question pause only a game of
+one player (main.suggest_speed, the fork's suggestion=True). With `commands.delay` > 0 an order waits for its tick (run_due before each
+tick); the interface gets what it may expect at once and the player is told at the tick if it failed (commands._tell_failed: build,
+found, trails, trees, sail, transfer, equip). Still to do with the network: the interface must not show what is not yet done (e.g. the
+route window until the tick), `LOCAL` is "player" on every computer, and the lots below.
 
 | What | Where now |
 |---|---|

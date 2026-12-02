@@ -644,8 +644,8 @@ func _build_mainhud() -> void:
 	speed_text = label("", "LinLibertineBI", 15)
 	speed_text.position = Vector2(40, 40)
 	buttons.add_child(speed_text)
-	speed_up = image_button("speed_up", Vector2(55, 23), _tip("Increase game speed", "SPEED_UP"), func(_on): main._change_speed(1), buttons)
-	speed_down = image_button("speed_down", Vector2(20, 55), _tip("Decrease game speed", "SPEED_DOWN"), func(_on): main._change_speed(-1), buttons)
+	speed_up = image_button("speed_up", Vector2(55, 23), _tip("Increase game speed", "SPEED_UP"), func(_on): main.commands.give("speed_up", []), buttons)
+	speed_down = image_button("speed_down", Vector2(20, 55), _tip("Decrease game speed", "SPEED_DOWN"), func(_on): main.commands.give("speed_down", []), buttons)
 	zoom_in = image_button("zoom_in", Vector2(120, 25), "Zoom in", func(_on): _zoom(1.25), buttons)
 	zoom_out = image_button("zoom_out", Vector2(152, 55), "Zoom out", func(_on): _zoom(0.8), buttons)
 	for e in [[speed_up, "speed_up"], [speed_down, "speed_down"], [zoom_in, "zoom_in"], [zoom_out, "zoom_out"]]:

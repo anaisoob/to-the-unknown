@@ -29,7 +29,7 @@ func open() -> void:
 		main._cancel_tool()  # IngameGui.toggle_pause: the default cursor
 	main.saves.take_screen()
 	_speed = main.tick_rate  # 0: paused before (Session._pause_stack), and afterwards too
-	main.set_speed(0)  # PauseCommand
+	main.suggest_speed(0)  # PauseCommand(suggestion=True)
 	layer = CanvasLayer.new()
 	layer.layer = 20
 	main.add_child(layer)
@@ -139,7 +139,7 @@ func close() -> void:
 	if is_open():
 		layer.queue_free()
 	layer = null
-	main.set_speed(_speed)
+	main.suggest_speed(_speed)
 
 
 func _save() -> void:

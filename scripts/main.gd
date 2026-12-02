@@ -447,7 +447,7 @@ func _ask_quit() -> void:
 	_quitting = true
 	var speed := tick_rate  # the pause menu's own pause comes back with it
 	_quit_speed = pause_menu.speed_before() if pause_menu.is_open() else tick_rate
-	set_speed(0)
+	suggest_speed(0)
 	Dialogs.quit_session(self, "Quit Game", _quit_choice.bind(speed))
 
 
@@ -456,7 +456,7 @@ func _quit_choice(choice: String, speed: int) -> void:
 		if not saves.quicksave("SAVED_GAME"):
 			Dialogs.popup(self, "Error", "Failed to save.")
 			_quitting = false
-			set_speed(speed)
+			suggest_speed(speed)
 			return
 		await get_tree().create_timer(1.5).timeout  # "Your game has been saved." is seen
 		Shutdown.quit(get_tree())
@@ -464,7 +464,7 @@ func _quit_choice(choice: String, speed: int) -> void:
 		Shutdown.quit(get_tree())
 	else:
 		_quitting = false
-		set_speed(speed)
+		suggest_speed(speed)
 
 
 ## LoadingProgress.broadcast: the loading screen shows the stage and a frame is drawn
@@ -2273,7 +2273,7 @@ func _unhandled_input(event: InputEvent) -> void:
 						text += " All music tracks are switched off."
 					ui.add_custom(text, null, 8.0)
 			"CHAT":
-				Dialogs.chat(self, send_chat)
+				Dialogs.chat(self, func(text): commands.give("chat", [text]))
 			"DESTROY_TOOL":
 				_toggle("demolish")
 			"BUILD_TOOL":
@@ -2290,11 +2290,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			"SETTLEMENTS_OVERVIEW":
 				logbook.toggle_stats("settlements")
 			"PAUSE":
-				toggle_pause()
+				commands.give("toggle_pause", [])
 			"SPEED_UP":
-				_change_speed(1)
+				commands.give("speed_up", [])
 			"SPEED_DOWN":
-				_change_speed(-1)
+				commands.give("speed_down", [])
 			"ROTATE_LEFT":
 				_rotate(false)
 			"ROTATE_RIGHT":
@@ -2337,9 +2337,9 @@ func _unhandled_input(event: InputEvent) -> void:
 					KEY_F:
 						_toggle("fisherman")
 					KEY_SPACE:
-						toggle_pause()
+						commands.give("toggle_pause", [])
 					KEY_PLUS:
-						_change_speed(1)
+						commands.give("speed_up", [])
 
 
 func _process(delta: float) -> void:
@@ -2492,9 +2492,11 @@ func rename(obj: Dictionary, after := Callable()) -> void:
 
 
 ## Chat: MessageWidget.add_chat ("{player}: {message}"), also in the logbook's chat.
-func send_chat(text: String) -> void:
-	ui.add_message("CHAT", null, {"player": player_name, "message": text})
-	logbook.chat.append("%s: %s" % [player_name, text])
+func send_chat(text: String, who := "") -> void:
+	if who == "":
+		who = player_name
+	ui.add_message("CHAT", null, {"player": who, "message": text})
+	logbook.chat.append("%s: %s" % [who, text])
 
 
 ## The colour entry (name, id, rgb) of the player's colour.
@@ -2601,6 +2603,7 @@ func _run_ticks(delta: float) -> void:
 	var steps := 0
 	var started := Time.get_ticks_usec()
 	while tick_acc >= 1.0 and steps < 200:
+		commands.run_due()
 		sim.step()
 		tick_acc -= 1.0
 		steps += 1
@@ -2659,6 +2662,16 @@ var _rate_before := 16  # Session.paused_ticks_per_second
 ## TogglePauseCommand: the speed before comes back.
 func toggle_pause() -> void:
 	set_speed(0 if tick_rate > 0 else _rate_before)
+
+
+## A pause the player did not ask for (the pause menu, the logbook, the question on quitting):
+## the fork's PauseCommand(suggestion=True), which a game of several players ignores.
+func suggest_speed(rate: int) -> void:
+	if not mp_game:
+		set_speed(rate)
+
+
+var mp_game := false  # a game of several players (MPSession)
 
 
 func set_speed(rate: int) -> void:
