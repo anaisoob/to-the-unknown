@@ -8,13 +8,13 @@ editor/gui.py	IngameGui.toggle_help	c50e7c87e0	same	editor.gd:input	2026-12-02	H
 editor/gui.py	IngameGui.load	2bf3d3656d	same	main.gd:_start_editor	2026-12-02	minimap drawn, default tool (none)
 editor/gui.py	IngameGui.setup	05985d94b6	same	editor.gd:_setup_hud	2026-12-02	the settings tab
 editor/gui.py	IngameGui.minimap_to_front	bd1d972d10	unneeded		2026-12-02	pychan order
-editor/gui.py	IngameGui.show_save_map_dialog	ee9117e147	different	editor.gd:save_dialog	2026-12-02	\"Your map has been saved.\" (the fork says \"Your game has been saved.\" for a map)
+editor/gui.py	IngameGui.show_save_map_dialog	ee9117e147	different	editor.gd:save_dialog	2026-12-02	lists only the player's maps (the fork also the game's, whose names then ask to overwrite); delete button as the fork's dialog (\"map\", not \"savegame\"); \"Your map has been saved.\"; a failed save is told (the fork says nothing); the pause menu closes after saving, as the port's game save
 editor/gui.py	IngameGui.on_escape	a4b35cb094	unneeded		2026-12-02	empty in the fork
-editor/gui.py	IngameGui.on_key_press	0ad95c22c0	same	editor.gd:input	2026-12-02	QUICKSAVE, Esc (tool, else pause menu), HELP; other keys do nothing; the arrow keys scroll (main._process)
+editor/gui.py	IngameGui.on_key_press	0ad95c22c0	same	editor.gd:input	2026-12-02	QUICKSAVE, Esc (dialog, tool, else pause menu), HELP; MainListener's CONSOLE, SCREENSHOT, NEXT_TRACK, MUTE_TRACK go on to main.gd; QUICKLOAD asks first if the map is unsaved (the fork drops it)
 editor/gui.py	IngameGui.set_cursor	ec810ee851	same	editor.gd:set_tool	2026-12-02	tool null = the selection tool
 editor/gui.py	IngameGui._update_zoom	e42610658c	same	hud.gd:_zoom	2026-12-02	the zoom buttons as in the game
 editor/gui.py	SettingsTab.(constants)	17e8536e85	same	editor.gd:_settings_tab	2026-12-02	TabBG amount 4
-editor/gui.py	SettingsTab.__init__	9fe66c5d63	same	editor.gd:_settings_tab	2026-12-02	brush sizes 1-3, the four grounds (64 wide), the hint
+editor/gui.py	SettingsTab.__init__	9fe66c5d63	same	editor.gd:_settings_tab	2026-12-02	brush sizes 1-3, the four grounds in a 64 x 32 box, the hint
 editor/gui.py	SettingsTab._set_cursor_tile	2cc1bc8270	same	editor.gd:set_tool	2026-12-02	read beside the port
 editor/gui.py	SettingsTab._cursor_inside	17a0f8c354	same	editor.gd:update_cursor	2026-12-02	over the interface the normal cursor
 editor/gui.py	SettingsTab._cursor_outside	7385c87590	same	editor.gd:update_cursor	2026-12-02	read beside the port
@@ -39,13 +39,13 @@ editor/session.py	EditorSession.create_manager	9e276a2762	unneeded		2026-12-02	n
 editor/session.py	EditorSession.create_rng	3d9e8f9100	unneeded		2026-12-02	nothing random happens
 editor/session.py	EditorSession.create_timer	d73daf3314	different	main.gd:_run_ticks	2026-12-02	no ticks at all in the editor (the fork's timer runs with nothing to do)
 editor/session.py	EditorSession.load	9a504e0761	same	main.gd:_start_editor	2026-12-02	read beside the port
-editor/session.py	EditorSession.autosave	5c8906fa43	same	editor.gd:autosave	2026-12-02	user://maps/autosave.json; \"Your map has been autosaved.\"
-editor/session.py	EditorSession.quicksave	b6218ef033	same	editor.gd:quicksave	2026-12-02	user://maps/quicksave.json
+editor/session.py	EditorSession.autosave	5c8906fa43	different	editor.gd:autosave	2026-12-02	user://maps/autosave.json; \"Your map has been autosaved.\" (the fork: the game's AUTOSAVE text); not while paused
+editor/session.py	EditorSession.quicksave	b6218ef033	different	editor.gd:quicksave	2026-12-02	user://maps/quicksave.json; the failure popup without the \"contact the team\" line (as the port's game quicksave)
 editor/session.py	EditorSession.save	1021975814	same	editor.gd:save_map	2026-12-02	read beside the port
 editor/worldeditor.py	WorldEditor.__init__	304c2345dc	same	editor.gd:setup	2026-12-02	read beside the port
 editor/worldeditor.py	WorldEditor._remove_unnecessary_objects	7d7d291874	same	main.gd:_start_editor	2026-12-02	no ships are made in the first place
 editor/worldeditor.py	WorldEditor._center_view	8248aef959	same	editor.gd:_center_view	2026-12-02	read beside the port
-editor/worldeditor.py	WorldEditor._iter_islands	658ec42bb7	unneeded		2026-12-02	the map files carry no island ids; the game finds the islands (deposits.find_islands)
+editor/worldeditor.py	WorldEditor._iter_islands	658ec42bb7	same	deposits.gd:find_islands	2026-12-02	islands are tiles joined also at a corner (8 neighbours), as here; the file keeps no ids, the game finds them
 editor/worldeditor.py	WorldEditor.save_map	dd2f96c4b9	different	editor.gd:save_map	2026-12-02	JSON in user://maps (maps.gd) as gen/maps; bounds = land + MAP.PADDING
 editor/worldeditor.py	WorldEditor._delete_tile_instance	dbb1e07f44	unneeded		2026-12-02	ground_chunk.set_cell
 editor/worldeditor.py	WorldEditor.set_tile	a6bef44ce1	same	editor.gd:set_tile	2026-12-02	deep water takes the tile away; the minimap is redrawn

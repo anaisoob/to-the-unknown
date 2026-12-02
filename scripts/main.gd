@@ -2213,13 +2213,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			pause_menu.close()
 		return
 	if editor != null:
-		if not editor.input(event) and event is InputEventMouseButton and event.pressed:
+		if editor.input(event):
+			return
+		if event is InputEventMouseButton and event.pressed:
 			match event.button_index:  # what the editor leaves: zooming
 				MOUSE_BUTTON_WHEEL_UP:
 					_set_zoom(camera.zoom.x * _wheel_step(), _zoom_point(event.position))
 				MOUSE_BUTTON_WHEEL_DOWN:
 					_set_zoom(camera.zoom.x / _wheel_step(), _zoom_point(event.position))
-		return
+			return
+		if not event is InputEventKey:
+			return
+		# MainListener's keys go on below: CONSOLE, SCREENSHOT, NEXT_TRACK, MUTE_TRACK
 	if logbook.is_open():  # the logbook waits too: Esc, L or F2-F4 close or switch it
 		if event is InputEventKey and event.pressed and not event.echo:
 			var action := "ESCAPE" if event.keycode == KEY_ESCAPE else Hotkeys.action_of(event.keycode)
@@ -2351,13 +2356,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				if not saves.quicksave():
 					Dialogs.popup(self, "Failed to quicksave.", "An error happened during quicksave.\nYour game has not been saved.")
 			"QUICKLOAD":
-				if saves.newest_quicksave() != "":
-					if not SaveGame.can_load(self, saves.newest_quicksave()):
-						return
-					pending_load = saves.newest_quicksave()
-					get_tree().reload_current_scene()
-				else:
-					Dialogs.popup(self, "No quicksaves found", "You need to quicksave before you can quickload.")
+				quickload()
 			"NEXT_TRACK":
 				Audio.next_track()
 				if Audio.current_track != "":
@@ -2438,6 +2437,17 @@ func _unhandled_input(event: InputEvent) -> void:
 						commands.give("toggle_pause", [])
 					KEY_PLUS:
 						commands.give("speed_up", [])
+
+
+## MainListener: the newest quicksaved game (also from the editor).
+func quickload() -> void:
+	if saves.newest_quicksave() != "":
+		if not SaveGame.can_load(self, saves.newest_quicksave()):
+			return
+		pending_load = saves.newest_quicksave()
+		get_tree().reload_current_scene()
+	else:
+		Dialogs.popup(self, "No quicksaves found", "You need to quicksave before you can quickload.")
 
 
 func _process(delta: float) -> void:

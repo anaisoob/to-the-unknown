@@ -131,11 +131,11 @@ gui/modules/editorstartmenu.py	EditorCreateMapWidget.__init__	18b12ce4a8	same	ed
 gui/modules/editorstartmenu.py	EditorCreateMapWidget.show	526ab3d027	unneeded		2026-12-02	pychan plumbing (Enter: ok_button)
 gui/modules/editorstartmenu.py	EditorCreateMapWidget.act	ce07e67405	same	editorstart.gd:open	2026-12-02	\"new:SIZE\": maps.gd empty, map_padding = size / 2
 gui/modules/editorstartmenu.py	EditorSelectMapWidget.__init__	a49c4c7592	same	editorstart.gd:open	2026-12-02	left: map source, right: the size, the maps or the saved games
-gui/modules/editorstartmenu.py	EditorSelectMapWidget.show	9f37de1bd8	different	editorstart.gd:open	2026-12-02	the map's preview is shown (the fork's map_preview_minimap stays empty)
-gui/modules/editorstartmenu.py	EditorSelectMapWidget.act	eade342769	same	editorstart.gd:open	2026-12-02	the game's maps (development ones too) and the player's (user:NAME)
+gui/modules/editorstartmenu.py	EditorSelectMapWidget.show	9f37de1bd8	different	editorstart.gd:open	2026-12-02	the player's maps first, then the game's (get_maps sorts the paths); the first is chosen at the start; the map's preview is shown (the fork's icon stays empty)
+gui/modules/editorstartmenu.py	EditorSelectMapWidget.act	eade342769	different	editorstart.gd:open	2026-12-02	nothing chosen cannot happen (the fork then opens the LAST map: it reads index -1)
 gui/modules/editorstartmenu.py	EditorSelectSavedGameWidget.__init__	53aaf0f4f2	same	editorstart.gd:open	2026-12-02	left: map source, right: the size, the maps or the saved games
 gui/modules/editorstartmenu.py	EditorSelectSavedGameWidget.show	66598576a5	different	editorstart.gd:open	2026-12-02	the map's preview is shown (the fork's map_preview_minimap stays empty)
-gui/modules/editorstartmenu.py	EditorSelectSavedGameWidget.act	8e202f9867	same	editorstart.gd:open	2026-12-02	\"save:PATH\": the save's map (embedded or by its id; random ones made again)
+gui/modules/editorstartmenu.py	EditorSelectSavedGameWidget.act	8e202f9867	different	editorstart.gd:open	2026-12-02	\"save:PATH\": the map kept in the save, else by its id (the fork looks the map up by name and fails when it is gone); no saves: nothing happens
 gui/modules/help.py	HelpDialog.__init__	a223f92302	same	helpcredits.gd:open_help	2026-12-01	
 gui/modules/help.py	HelpDialog.show	2ab179d0fb	same	helpcredits.gd:open_help	2026-12-01	
 gui/modules/help.py	HelpDialog.hide	aa7fb98c13	same	main.gd:toggle_help	2026-12-01	
@@ -499,7 +499,7 @@ gui/mousetools/tilelayingtool.py	TileLayingTool.mouseMoved	9def62b417	same	edito
 gui/mousetools/tilelayingtool.py	TileLayingTool._place_tile	0c80b9e13e	same	editor.gd:_paint_at_mouse	2026-12-02	Circle(corner, brush - 1)
 gui/mousetools/tilelayingtool.py	TileLayingTool.get_world_location	6793313758	same	editor.gd:_corner_under_mouse	2026-12-02	read beside the port
 gui/mousetools/tilelayingtool.py	TileLayingTool.mousePressed	6ee05f61aa	same	editor.gd:input	2026-12-02	read beside the port
-gui/mousetools/tilelayingtool.py	TileLayingTool.mouseDragged	ca4b965fbc	same	editor.gd:input	2026-12-02	paints when the corner under the mouse changes
+gui/mousetools/tilelayingtool.py	TileLayingTool.mouseDragged	ca4b965fbc	same	editor.gd:input	2026-12-02	paints again only when the corner under the mouse changes (the same corner again changes nothing)
 gui/mousetools/tilelayingtool.py	TileLayingTool.update_coloring	5742c6ee6c	same	editor.gd:_update_highlight	2026-12-02	read beside the port
 gui/mousetools/tilelayingtool.py	TileLayingTool._add_coloring	0b34f64cee	different	editor.gd:_draw_highlight	2026-12-02	a green diamond on every brush tile, also on the open sea (the fork colours only island tiles)
 gui/mousetools/tilelayingtool.py	TileLayingTool._remove_coloring	3d1c7d0b98	same	editor.gd:_update_highlight	2026-12-02	read beside the port

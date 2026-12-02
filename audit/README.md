@@ -291,7 +291,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 36 | 4 | 0 | 10 | 0 |
+| 35 | 6 | 0 | 9 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
@@ -302,9 +302,11 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 ### Different on purpose
 
-- `editor/gui.py` IngameGui.show_save_map_dialog: "Your map has been saved." (the fork says "Your game has been saved." for a map)
+- `editor/gui.py` IngameGui.show_save_map_dialog: lists only the player's maps (the fork also the game's, whose names then ask to overwrite); delete button as the fork's dialog ("map", not "savegame"); "Your map has been saved."; a failed save is told (the fork says nothing); the pause menu closes after saving, as the port's game save
 - `editor/intermediatemap.py` IntermediateMap._update_tile: a corner below 0 (past the edge) is skipped; the fork would raise KeyError there
 - `editor/session.py` EditorSession.create_timer: no ticks at all in the editor (the fork's timer runs with nothing to do)
+- `editor/session.py` EditorSession.autosave: user://maps/autosave.json; "Your map has been autosaved." (the fork: the game's AUTOSAVE text); not while paused
+- `editor/session.py` EditorSession.quicksave: user://maps/quicksave.json; the failure popup without the "contact the team" line (as the port's game quicksave)
 - `editor/worldeditor.py` WorldEditor.save_map: JSON in user://maps (maps.gd) as gen/maps; bounds = land + MAP.PADDING
 
 ## engine: 111 of 111 reviewed (100 %)
@@ -347,7 +349,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 746 | 38 | 10 | 269 | 55 |
+| 744 | 40 | 10 | 269 | 55 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
@@ -444,8 +446,10 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 - `gui/gui.py` MainMenu.hide: the menu stays behind a window, dimmed
 - `gui/ingamegui.py` IngameGui.load: the message icons shown are not saved, the history is
-- `gui/modules/editorstartmenu.py` EditorSelectMapWidget.show: the map's preview is shown (the fork's map_preview_minimap stays empty)
+- `gui/modules/editorstartmenu.py` EditorSelectMapWidget.show: the player's maps first, then the game's (get_maps sorts the paths); the first is chosen at the start; the map's preview is shown (the fork's icon stays empty)
+- `gui/modules/editorstartmenu.py` EditorSelectMapWidget.act: nothing chosen cannot happen (the fork then opens the LAST map: it reads index -1)
 - `gui/modules/editorstartmenu.py` EditorSelectSavedGameWidget.show: the map's preview is shown (the fork's map_preview_minimap stays empty)
+- `gui/modules/editorstartmenu.py` EditorSelectSavedGameWidget.act: "save:PATH": the map kept in the save, else by its id (the fork looks the map up by name and fails when it is gone); no saves: nothing happens
 - `gui/modules/ingame.py` CityInfo._update_position: another player's is not in the middle of the top
 - `gui/modules/loadingscreen.py` (constants): without the stages the port's loading does not have
 - `gui/modules/select_savegame.py` SelectSavegameDialog.prepare: without saves the window says so (there a popup); a name by date and time to begin with
@@ -854,7 +858,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `world/disaster/buildinginfluencingdisaster.py` BuildingInfluencingDisaster.load: saved as JSON, not in the SQLite tables
 - `world/disaster/disastermanager.py` DisasterManager.save: saved as JSON, not in the SQLite tables
 - `world/disaster/disastermanager.py` DisasterManager.load: saved as JSON, not in the SQLite tables
-- `world/island.py` Island.__init: an island is found by joined tiles, not by a number in the map
+- `world/island.py` Island.__init: an island is found by joined tiles (8 neighbours, as the fork's editor numbers them), not by a number in the map; the game's and 120 random maps give the same islands as their numbers
 - `world/island.py` Island.save: saved as JSON, not in the SQLite tables
 - `world/player.py` Player.save: saved as JSON, not in the SQLite tables
 - `world/player.py` Player.load: saved as JSON, not in the SQLite tables

@@ -419,7 +419,7 @@ world/ingametype.py	IngameType._fife_object	a5ff308bac	unneeded		2026-12-01	clas
 world/ingametype.py	IngameType._loadObject	b19d67ba59	unneeded		2026-12-01	class loading
 world/ingametype.py	IngameType.name	74d229029e	unneeded		2026-12-01	class loading
 world/island.py	Island.__init__	9ebbb2bda0	same	deposits.gd:find_islands	2026-12-01	
-world/island.py	Island.__init	c895d9994d	different	deposits.gd:find_islands	2026-12-01	an island is found by joined tiles, not by a number in the map
+world/island.py	Island.__init	c895d9994d	different	deposits.gd:find_islands	2026-12-02	an island is found by joined tiles (8 neighbours, as the fork's editor numbers them), not by a number in the map; the game's and 120 random maps give the same islands as their numbers
 world/island.py	Island.save	1aabf5f99d	different	sim.gd:save_state	2026-12-01	saved as JSON, not in the SQLite tables
 world/island.py	Island.get_coordinates	d9ba49b492	unneeded		2026-12-01	dictionaries of tiles
 world/island.py	Island.get_tile	0abe173c12	unneeded		2026-12-01	dictionaries of tiles

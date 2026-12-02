@@ -5,13 +5,17 @@ extends RefCounted
 const Main := preload("res://scripts/main.gd")
 
 var main: Main  # the view this belongs to
+const NEIGHBOURS := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
+	Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]
 
 
 func _init(view: Main) -> void:
 	main = view
 
 
-## Islands: groups of island tiles touching each other.
+## Islands: groups of island tiles touching each other, also at a corner (as the fork's
+## editor numbers them, WorldEditor._iter_islands; the game's maps and random ones are the same
+## with four or eight neighbours).
 func find_islands() -> Array:
 	var seen := {}
 	var out := []
@@ -24,7 +28,7 @@ func find_islands() -> Array:
 		while not todo.is_empty():
 			var c: Vector2i = todo.pop_back()
 			island.append(c)
-			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			for d in NEIGHBOURS:
 				var n: Vector2i = c + d
 				if main.ground.has(n) and not seen.has(n):
 					seen[n] = true

@@ -131,14 +131,13 @@ func _settings_tab() -> Control:
 	grid.add_theme_constant_override("h_separation", 16)
 	grid.add_theme_constant_override("v_separation", 8)
 	box.add_child(grid)
-	for e in [[DEFAULT_LAND, "Grass"], [SAND, "Sand"], [SHALLOW_WATER, "Shallow water"], [WATER, "Deep water"]]:
+	for e in [[DEFAULT_LAND], [SAND], [SHALLOW_WATER], [WATER]]:
 		var b := TextureButton.new()
 		b.focus_mode = Control.FOCUS_NONE
 		b.ignore_texture_size = true
 		b.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 		b.custom_minimum_size = Vector2(64, 32)
 		b.texture_normal = _tile_texture(e[0])
-		b.tooltip_text = e[1]
 		b.pressed.connect(set_tool.bind(e[0]))
 		grid.add_child(b)
 	box.add_child(hud.label("(right click to stop)", "LinLibertine", 15))
@@ -239,6 +238,10 @@ func input(event: InputEvent) -> bool:
 				quicksave()
 			"HELP":
 				main.toggle_help()
+			"QUICKLOAD":  # MainListener: the newest quicksaved game (an unsaved map is asked about)
+				ask_leave(main.quickload)
+			"CONSOLE", "SCREENSHOT", "NEXT_TRACK", "MUTE_TRACK":
+				return false  # MainListener's, as in the game (main.gd)
 		return true
 	return false
 
@@ -398,6 +401,18 @@ func save_dialog(on_saved := Callable()) -> void:
 					"A map with the name %s already exists.\nOverwrite it?" % name, go)
 		else:
 			go.call()
+	Dialogs.delete_button(row, "Delete selected map", func():  # SelectSavegameDialog's delete
+		var picked := list.get_selected_items()
+		if picked.is_empty():
+			Dialogs.popup(main, "No file selected", "You need to select a map to delete.")
+			return
+		var name: String = names[picked[0]]
+		Dialogs.confirm(main, "Confirm deletion", "Do you really want to delete the map '%s'?" % name, func():
+			if DirAccess.remove_absolute(Maps.path_of(Maps.user_id(name))) != OK:
+				Dialogs.popup(main, "Error!", "Failed to delete the map!")
+				return
+			names.remove_at(picked[0])
+			list.remove_item(picked[0])))
 	Dialogs.cancel_button(row, "Cancel", func(): m[0].queue_free())
 	Dialogs.ok_button(row, "Save map", save)
 	edit.text_submitted.connect(func(_t): save.call())

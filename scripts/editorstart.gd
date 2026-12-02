@@ -13,10 +13,11 @@ const SIZES := [50, 100, 150, 200, 250]  # EditorCreateMapWidget.sizes
 const DEFAULT_SIZE := 150
 
 
-## The maps of get_maps: the game's (also the development ones) and the player's.
+## The maps of get_maps: the player's (first, see newgame.playable_maps) and the game's (also
+## the development ones).
 static func all_maps() -> Array:
 	var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://gen/world.json"))
-	return world.maps.map(func(m): return str(m.name)) + Maps.user_maps().map(func(m): return str(m.name))
+	return Maps.user_maps().map(func(m): return str(m.name)) + world.maps.map(func(m): return str(m.name))
 
 
 static func open(parent: Node, on_start: Callable, in_game := false) -> void:

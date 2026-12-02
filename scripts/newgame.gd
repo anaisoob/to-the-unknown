@@ -49,7 +49,8 @@ static func save_setting(name: String, value) -> void:
 ## The maps a player may choose, in file name order (SavegameManager.get_maps).
 static func playable_maps() -> Array:
 	var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://gen/world.json"))
-	return world.maps.filter(func(m): return not m.hidden) + Maps.user_maps()  # and the player's own
+	# the player's own first: get_maps sorts the paths, and the user's directory is an absolute one
+	return Maps.user_maps() + world.maps.filter(func(m): return not m.hidden)
 
 
 ## get_max_recommended_players: a map's "4" or "4-6" (the upper end); 0: it does not say.
