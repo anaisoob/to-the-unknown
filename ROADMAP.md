@@ -593,6 +593,11 @@ hard); people 130 107 169 -> 263 107 155, 272 279 450 -> 272 313 460, 268 -> 272
   ports (relay or Steam: a decision of its own). Estimate 6-8 sessions for 1-4. To prepare: the interface changes the simulation
   directly (must become commands); sim.gd assumes one local player in some 20 places (LOCAL). During the gui review every place that
   must become a command is listed in audit/COMMANDS.md.
+  Replay test (2026-12-02, scripts/replay.gd, TRY.md): the same save and the same commands give the same game, fingerprinted
+  part by part every 5 s (land-taken 30 min with 160 orders, bench 15 min with 3 AIs; the Linux export as the editor). A game
+  saved and loaded is NOT exactly the unbroken one (animals start anew, the calls get new numbers, the AI's float sums are
+  summed anew, numbers turn into floats): so after a desync, for a rejoin or a late join ALL players load the host's save,
+  the host too. Windows against Linux: dist/godot-ttu-ai-export/replaytest/run-on-windows.bat, not run yet.
 - [port] Not ported: multiplayer (see DECIDED above), the map editor,
   scenarios and the tutorials, translations (later: only
   German and English, from the fork's .po files).

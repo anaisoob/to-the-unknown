@@ -171,9 +171,8 @@ func autosave() -> void:
 		main.ui.show_toast("Your game has not been saved.")
 
 
-func save_game(path: String, message := "QUICKSAVE") -> bool:
-	if not main.pause_menu.is_open() and not main.quitting():
-		take_screen()  # else the one from before the pause menu
+## The map's objects as they are saved (also the replay test's state).
+func objects_state() -> Array:
 	var objs := []
 	for o in main.objects:
 		var entry := {"id": o.id, "kind": o.kind, "set": o.set, "origin": [o.origin.x, o.origin.y],
@@ -183,6 +182,13 @@ func save_game(path: String, message := "QUICKSAVE") -> bool:
 		if o.has("vanish_at"):  # rubble (Rubble.save: its remaining ticks)
 			entry.vanish_at = o.vanish_at
 		objs.append(entry)
+	return objs
+
+
+func save_game(path: String, message := "QUICKSAVE") -> bool:
+	if not main.pause_menu.is_open() and not main.quitting():
+		take_screen()  # else the one from before the pause menu
+	var objs := objects_state()
 	var data := {  # the details first, see details()
 		"version": SAVE_VERSION, "savecounter": counter + 1,
 		"screen": Marshalls.raw_to_base64(_screen.save_jpg_to_buffer(0.85)) if _screen != null else "",

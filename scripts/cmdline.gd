@@ -1297,6 +1297,9 @@ func run_cmdline(args: Dictionary) -> void:
 			main.ui.select(vship)
 			main.ui._show_tab(1)
 			main.camera.position = main.to_screen(Vector2(main.sim.ship_cell(vship)))
+	if args.has("replay"):  # --replay=record|play --replaylog=PATH [--replaysecs=300 --replaysaveat=S --replaysaveto=PATH --replaydump=TICK --replayout=PATH]
+		preload("res://scripts/replay.gd").new(main).run(str(args.replay), str(args.replaylog), int(args.get("replaysecs", "300")),
+			int(args.get("replaysaveat", "-1")), str(args.get("replaysaveto", "")), int(args.get("replaydump", "-1")), str(args.get("replayout", "")))
 	if args.has("saveto"):
 		main.saves.save_game(args.saveto)
 	if args.has("report"):
