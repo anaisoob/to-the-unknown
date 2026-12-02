@@ -110,7 +110,7 @@ Last full review: 2026-11-22.
   own sensitivity stays the system's.
 - [port] The audit of world, component, command and messaging is done, 2026-12-01 (the last 426 noted and 172 new rows read). Added: outline of
   the selected building, trails bend by the rotation keys, a loaded ship keeps the step it is in, ship list: the owner of another's harbour and
-  no enemy's. Fixed: T (see through) with a range shown. Still missing: ships around each other (4 rows), multiplayer, editor, scenarios.
+  no enemy's. Fixed: T (see through) with a range shown. Still missing: ships around each other (4 rows), editor.
 - [port] Ships keep clear of each other, 2026-12-01 (also fishing boats): around ships, waiting in narrow places, after 6 s through. The view stays on
   the map, zoom out to 0.25, broken saved games are refused with a message. Audit of util, root, engine done. AI games: 5937 -> 6045 people.
 - [port] Multiplayer step 1 begun, 2026-12-02: every order of the player goes through scripts/commands.gd (a name and plain values). Eleven more
@@ -627,9 +627,13 @@ hard); people 130 107 169 -> 263 107 155, 272 279 450 -> 272 313 460, 268 -> 272
   keeps an unchanged picture (1.6 + 1.1 ms -> 0.6 ms). Our share of a frame 4.6 -> 1.6 ms (land-taken), 2.8 ms (bench).
   Left: hitches in the simulation, mostly the AI: its village plan when it founds a settlement (436 -> 297 ms here, the
   same plan: replay SAME), island and warehouse search up to ~85 ms a tick early in a game. The fork has the same work.
-- [port] Not ported: multiplayer (see DECIDED above), the map editor,
-  scenarios and the tutorials, translations (later: only
-  German and English, from the fork's .po files).
+- [port] Not ported: the map editor, translations (later: only German and English, from the fork's .po files).
+- [port] Scenarios and tutorials (2026-12-02, scripts/scenario.gd): New game - Scenario lists Tutorial 1: Basics,
+  Tutorial 2: At sea and The Unknown with their languages (English, Deutsch: the files the fork has; the interface
+  stays English until the translations); tools/convert_uh.py makes gen/scenarios/*.json from the YAML. Every
+  condition and action of the fork; timing by the simulation's ticks; saved with the game. Differences: events
+  are checked in file order (the fork: a set); a check that an action itself causes waits one tick; plain
+  "message" actions do not link to the logbook (its Message items do). Not offered in a game of several players.
 - [port] Settings left out because the port has no such thing yet: frame limit, mouse
   sensitivity (FIFE's), quicksave count (one quicksave), language, logging, network
   port. Voices in other languages than English are not ported.

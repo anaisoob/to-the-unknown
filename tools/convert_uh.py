@@ -132,7 +132,7 @@ MESSAGES = ('NEW_WORLD', 'SETTLER_LEVEL_UP', 'SETTLERS_MOVED_OUT', 'NO_MAIN_SQUA
             'BUILDING_SHOT_DOWN', 'WAREHOUSE_SILENCED', 'NEW_SETTLEMENT', 'MOVE_OUTSIDE_OF_WORLD',
             'ROUTE_DISABLED', 'CHAT', 'DIPLOMACY_STATUS_ALLY_ENEMY', 'DIPLOMACY_STATUS_ALLY_NEUTRAL',
             'DIPLOMACY_STATUS_ENEMY_ALLY', 'DIPLOMACY_STATUS_ENEMY_NEUTRAL', 'DIPLOMACY_STATUS_NEUTRAL_ALLY',
-            'DIPLOMACY_STATUS_NEUTRAL_ENEMY')
+            'DIPLOMACY_STATUS_NEUTRAL_ENEMY', 'YOU_HAVE_WON', 'YOU_LOST')
 TIERS = ('TIER.SAILORS', 'TIER.PIONEERS', 'TIER.SETTLERS', 'TIER.CITIZENS')  # ported so far (0..3)
 # nature objects: name -> (yaml file, action used on a new map)
 NATURE = {
@@ -407,6 +407,67 @@ def animation(uh, frames, packer, trim=False):
 
 def still(uh, frames, packer):
 	return packer.add(uh / next(iter(frames)))
+
+
+# scenarios (horizons/scenario, content/scenarios): the languages the port will have
+SCENARIO_LANGS = ('en', 'de')
+SCENARIO_NAMES = {'tutorial': 'Tutorial 1: Basics', 'tutorial_at_sea': 'Tutorial 2: At sea'}  # ScenarioMapWidget.display_name
+
+
+def write_scenarios(uh, out, res, unit_ids, building_ids, kind_of):
+	"""content/scenarios/<name>_<lang>.yaml -> gen/scenarios/<name>_<lang>.json (anchors resolved,
+	BUILDINGS.X -> the port's kind, RES.X -> the good's id, UNITS.X -> the unit's name, TIER.X ->
+	its number, as YamlCache resolves them) and gen/scenarios/index.json; the logbook's pictures
+	go to gen/gui."""
+	tiers = read_constants(uh / 'horizons/constants.py', 'TIER')
+	sdir = out / 'scenarios'
+	sdir.mkdir(exist_ok=True)
+	pictures = {'content/gui/images/tabwidget/done.png'}  # the headline of a finished task
+
+	def resolve(v):
+		if isinstance(v, list):
+			if len(v) == 2 and v[0] in ('Image', 'Gallery'):
+				for pic in (v[1] if isinstance(v[1], list) else [v[1]]):
+					pictures.add(str(pic))
+			return [resolve(e) for e in v]
+		if isinstance(v, dict):
+			return {k: resolve(e) for k, e in v.items()}
+		if isinstance(v, str):
+			cls, _, name = v.partition('.')
+			if cls == 'BUILDINGS' and name in building_ids:
+				return kind_of.get(building_ids[name], v)
+			if cls == 'RES' and name in res:
+				return str(res[name])
+			if cls == 'UNITS' and name in unit_ids:
+				return name
+			if cls == 'TIER' and name in tiers:
+				return tiers[name]
+		return v
+
+	index = {}
+	for f in sorted((uh / 'content/scenarios').glob('*.yaml')):
+		name, _, lang = f.stem.rpartition('_')
+		if name.endswith('_pt') or lang not in SCENARIO_LANGS:
+			continue
+		data = yaml.safe_load(f.read_text())
+		data.pop('logbook-data', None)  # its anchors are in the events now
+		data = resolve(data)
+		meta = data.get('metadata', {})
+		(sdir / f'{f.stem}.json').write_text(json.dumps(data, ensure_ascii=False))
+		e = index.setdefault(name, {'name': name, 'display': SCENARIO_NAMES.get(name, name.replace('_', ' ')),
+		                            'langs': {}})
+		e['langs'][lang] = {'file': f.stem, 'map': str(meta.get('mapfile', '')).removesuffix('.sqlite'),
+		                    'difficulty': str(meta.get('difficulty', 'unknown')),
+		                    'author': str(meta.get('author', 'unknown')),
+		                    'description': str(meta.get('description', 'unknown'))}
+	# tutorials first (prefer_tutorial)
+	ordered = sorted(index.values(), key=lambda e: ('tutorial' not in e['name'], e['name']))
+	(sdir / 'index.json').write_text(json.dumps(ordered, ensure_ascii=False, indent=1))
+	for pic in sorted(pictures):  # content/gui/x -> gen/gui/x, content/gfx/x -> gen/gui/gfx/x
+		if pic.startswith('content/') and (uh / pic).exists():
+			dest = out / 'gui' / pic.removeprefix('content/gui/').removeprefix('content/')
+			dest.parent.mkdir(parents=True, exist_ok=True)
+			shutil.copyfile(uh / pic, dest)
 
 
 def main():
@@ -747,7 +808,7 @@ def main():
 	# its measured loudness, the message speech (en); gen/audio/tracks.json is read by the
 	# menu too (before the world)
 	audio = out / 'audio'
-	for sub in ('sounds', 'sounds/events', 'music', 'music/menu'):
+	for sub in ('sounds', 'sounds/events', 'sounds/events/scenario', 'music', 'music/menu'):
 		(audio / sub).mkdir(parents=True, exist_ok=True)
 		for f in sorted((uh / 'content/audio' / sub).glob('*.ogg')):
 			if not (audio / sub / f.name).exists() or (audio / sub / f.name).stat().st_size != f.stat().st_size:
@@ -1015,6 +1076,7 @@ def main():
 			collect(v, everyday)
 	world['object_pages'] = sorted(everyday | (ships_and_combat - set(packer.rare)))
 	(out / 'world.json').write_text(json.dumps(world, separators=(',', ':')))
+	write_scenarios(uh, out, res, unit_ids, building_ids, kind_of)
 
 	# the main menu (horizons/gui/gui.py MainMenu, mainmenu.xml): backgrounds, panel, logo
 	# and the Linux Libertine fonts (OFL, see the UH doc/LICENSE)

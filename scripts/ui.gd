@@ -729,21 +729,33 @@ func add_message(id: String, point = null, values := {}, speech := true) -> void
 
 
 ## MessageWidget.add_custom: a text of its own with the letter icon, 40 s.
-func add_custom(text: String, point = null, seconds := 40.0) -> void:
+## on_click: what a click on its icon does instead (a logbook task: that page of the logbook).
+func add_custom(text: String, point = null, seconds := 40.0, on_click := Callable()) -> Control:
 	if message_box == null:
-		return
+		return null
 	Audio.message("")
-	_show_message(text, "", main.world.messages.CHAT.icon, seconds, point, Time.get_ticks_msec())
+	return _show_message(text, "", main.world.messages.CHAT.icon, seconds, point, Time.get_ticks_msec(), on_click)
 
 
-func _show_message(text: String, id: String, icon_frame, visible: float, point, now: int) -> void:
+## MessageWidget.remove: a message goes before its time (a scenario task is done).
+func remove_message(row) -> void:
+	if row == null or not is_instance_valid(row):
+		return
+	messages_shown = messages_shown.filter(func(e): return e[0] != row)
+	row.queue_free()
+
+
+func _show_message(text: String, id: String, icon_frame, visible: float, point, now: int,
+		on_click := Callable()) -> Control:
 	if main.logbook != null:
 		main.logbook.note_message(text, id)  # the logbook's game message history
 	var row := HBoxContainer.new()
 	var icon := TextureButton.new()
 	icon.texture_normal = main._tex(icon_frame)
 	icon.focus_mode = Control.FOCUS_NONE
-	if point != null:
+	if on_click.is_valid():
+		icon.pressed.connect(on_click)
+	elif point != null:
 		icon.pressed.connect(func():
 			main.camera.position = main.to_screen(Vector2(point))
 			minimap.highlight(Vector2(point)))
@@ -774,6 +786,7 @@ func _show_message(text: String, id: String, icon_frame, visible: float, point, 
 	messages_shown.push_front([row, now + int(visible * 1000)])
 	while messages_shown.size() > MAX_MESSAGES:
 		messages_shown.pop_back()[0].queue_free()
+	return row
 
 
 const SHOW_TEXT_MS := 7000  # SHOW_NEW_MESSAGE_TEXT

@@ -118,6 +118,7 @@ var ui: UI
 var ships: Ships
 var saves: SaveGame
 var commands  # commands.gd: what the player orders
+var scenario  # scenario.gd: the scenario's events (none in a free game)
 var logbook  # logbook.gd: the captain's log (entries, statistics, message history)
 var loading = null  # loading.gd while the game is being made (the player's games only)
 var cmd: Cmdline
@@ -168,6 +169,7 @@ func _ready() -> void:
 	ships = Ships.new(self)
 	saves = SaveGame.new(self)
 	commands = preload("res://scripts/commands.gd").new(self)
+	scenario = preload("res://scripts/scenario.gd").new(self)
 	logbook = preload("res://scripts/logbook.gd").new(self)
 	cmd = Cmdline.new(self)
 	deposits = Deposits.new(self)
@@ -187,6 +189,8 @@ func _ready() -> void:
 	if pending_load != "":  # a game loaded in the game (pause menu, the network): not the command line's
 		args.loadfrom = pending_load
 	_new_game_options(args)
+	if args.has("scenario") and not args.has("loadfrom") and not args.has("map"):  # --scenario=tutorial_en
+		args.map = scenario.map_of(str(args.scenario))  # Session.load: the scenario's map
 	await _stage("load_objects")
 	_use_map(args)
 	_request_pages()
@@ -315,6 +319,7 @@ func _ready() -> void:
 		await _stage("world_load_stuff")
 		Net.before_load(self)
 		saves.load_game(path)
+		scenario.start()
 		await _stage("session_load_gui")
 		await _stage("session_finish")
 		_loading_done()
@@ -380,6 +385,8 @@ func _ready() -> void:
 	await _loading_done()
 	if not quick:
 		ui.add_message("NEW_WORLD")  # its voice once the map is seen, not under the loading screen
+	if args.has("scenario") and scenario.load_file(str(args.scenario)):
+		scenario.start()
 	cmd.run_cmdline(args)
 	Net.attach(self)
 
@@ -1768,6 +1775,8 @@ func _new_game_options(args: Dictionary) -> void:
 		if not g[e[0]]:
 			args[e[1]] = ""
 	args.ai = str(g.get("ai_players", 0))
+	if g.has("scenario"):
+		args.scenario = str(g.scenario)
 	args.aidiff = str(g.get("ai_difficulty", "standard"))
 
 
@@ -2627,6 +2636,7 @@ func _run_ticks(delta: float) -> void:
 			break
 		commands.run_due()
 		sim.step()
+		scenario.tick()
 		if Net.active():
 			Net.ticked()
 		tick_acc -= 1.0

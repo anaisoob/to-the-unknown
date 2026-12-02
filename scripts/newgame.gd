@@ -20,6 +20,7 @@ const MAX_PLAYER_COUNT := 8  # MULTIPLAYER.MAX_PLAYER_COUNT
 const DEFAULT_NAME := "Unnamed Traveler"
 const RandomMap := preload("res://scripts/randommap.gd")
 const MenuTheme := preload("res://scripts/menutheme.gd")
+const Scenario := preload("res://scripts/scenario.gd")
 # RandomMapWidget (sp_random.xml): [parameter, label, setting, steps, default step value]
 # (the settings' defaults 2.0 / 3.0 are step indices in the fork: 150, 50, 50, 50, 20)
 const RANDOM_PARAMS := [
@@ -63,13 +64,15 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 	var maps := playable_maps()
 	var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://gen/world.json"))
 	var player := _player_data(box, world.get("player_colors", []))
-	# the game types (Scenario is not ported yet): Random map, Free play
+	# the game types: Scenario, Random map, Free play
 	var modes := HBoxContainer.new()
 	modes.add_theme_constant_override("separation", 30)
 	box.add_child(modes)
 	var group := ButtonGroup.new()
+	var mode_scenario := _radio(modes, "Scenario", group)
 	var mode_random := _radio(modes, "Random map", group)
 	var mode_free := _radio(modes, "Free play", group)
+	mode_scenario.visible = not title.contains("Multiplayer")  # scenarios are games of one player
 	var pages := Control.new()
 	pages.custom_minimum_size = Vector2(600, 250)
 	box.add_child(pages)
@@ -79,11 +82,8 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 	var random := _random_page(pages, world.get("ground_sets", {}))
 	random.box.visible = false
 	mode_free.button_pressed = true
-	mode_random.toggled.connect(func(on: bool):
-		random.box.visible = on
-		free_box.visible = not on
-		if on:
-			random.update.call())
+	var scenario := _scenario_page(pages)
+	scenario.box.visible = false
 	free_box.add_child(Dialogs.label("Choose a map to play:", 20))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
@@ -116,13 +116,15 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 		list.select(0)
 		show_map.call(0)
 
-	# Game settings
-	box.add_child(Dialogs.label("Game settings:", 20))
+	# Game settings (not for a scenario: it has its own)
+	var settings := VBoxContainer.new()
+	box.add_child(settings)
+	settings.add_child(Dialogs.label("Game settings:", 20))
 	var density := float(setting("MapResourceDensity"))
 	var step := DENSITY_STEPS.find(density)
 	if step < 0:
 		step = DENSITY_STEPS.size() - 1
-	var slider := Settings._steps(box, "Resource density:", 0, DENSITY_STEPS.size() - 1, 1, step,
+	var slider := Settings._steps(settings, "Resource density:", 0, DENSITY_STEPS.size() - 1, 1, step,
 			func(v: float): return "%sx" % _density_text(DENSITY_STEPS[int(v)]))
 	slider.value_changed.connect(func(v: float):
 		save_setting("MapResourceDensity", DENSITY_STEPS[int(v)]))
@@ -146,7 +148,7 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 		save_setting("AIPlayers", i)
 		warn.call())
 	ai_row.add_child(ai_count)
-	box.add_child(ai_row)
+	settings.add_child(ai_row)
 	# the port's own: how strong the AI players are (scripts/ai/difficulty.gd)
 	var diff_row := HBoxContainer.new()
 	var diff_label := Dialogs.label("AI difficulty:", 18)
@@ -160,7 +162,7 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 	ai_diff.item_selected.connect(func(i): save_setting("AIDifficulty", i))
 	ai_diff.tooltip_text = "Easy: the AI as in the original game. Standard: it keeps pace with you. Hard: it plays as well as it can."
 	diff_row.add_child(ai_diff)
-	box.add_child(diff_row)
+	settings.add_child(diff_row)
 	# SingleplayerMenu._update_map_infos: a map sets the AI players to its players - 1
 	var by_map := func(i: int):
 		if max_players(maps[i]) > 0:
@@ -175,10 +177,20 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 	for e in [["trader", "Free Trader", "MapSettingsFreeTraderEnabled"],
 			["pirates", "Pirates", "MapSettingsPirateEnabled"],
 			["disasters", "Disasters", "MapSettingsDisastersEnabled"]]:
-		var c := Settings._check(box, e[1], bool(setting(e[2])), "")
+		var c := Settings._check(settings, e[1], bool(setting(e[2])), "")
 		var name: String = e[2]
 		c.toggled.connect(func(on: bool): save_setting(name, on))
 		checks[e[0]] = c
+
+	var show_mode := func():
+		random.box.visible = mode_random.button_pressed
+		free_box.visible = mode_free.button_pressed
+		scenario.box.visible = mode_scenario.button_pressed
+		settings.visible = not mode_scenario.button_pressed
+		if mode_random.button_pressed:
+			random.update.call()
+	for b in [mode_scenario, mode_random, mode_free]:
+		b.toggled.connect(func(_on): show_mode.call())
 
 	var buttons := Dialogs._buttons(box)
 	var save_player := func():  # PlayerDataSelection.save_settings (SingleplayerMenu.hide)
@@ -192,7 +204,9 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 
 	var start := func():
 		var picked := list.get_selected_items()
-		if picked.is_empty() and not mode_random.button_pressed:
+		if picked.is_empty() and mode_free.button_pressed:
+			return
+		if mode_scenario.button_pressed and scenario.file.call() == "":
 			return
 		var name: String = player.name_field.text.strip_edges()
 		if name == "":  # SingleplayerMenu.act
@@ -200,6 +214,12 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 			return
 		save_player.call()
 		layer.queue_free()
+		if mode_scenario.button_pressed:  # StartGameOptions.create_start_scenario: the defaults
+			var file: String = scenario.file.call()
+			on_start.call({"map": Scenario.map_of(file), "scenario": file, "seed": randi() % 1000000000,
+				"player_name": name, "color_id": int(player.color[0]), "density": 1.0, "trader": true,
+				"pirates": true, "disasters": true, "ai_players": 0, "ai_difficulty": "easy"})
+			return
 		var map_name: String = random.map_id.call() if mode_random.button_pressed else str(maps[picked[0]].name)
 		on_start.call({"map": map_name, "seed": randi() % 1000000000,
 			"player_name": name, "color_id": int(player.color[0]),
@@ -309,6 +329,70 @@ static func _player_data(box: VBoxContainer, colors: Array) -> Dictionary:
 		grid.add_child(b)
 	show.call(picked[0])
 	return {"name_field": field, "color": picked}
+
+
+## ScenarioMapWidget (sp_scenario.xml): the scenarios, tutorials first; the language of the
+## one chosen (the game's own if it has it, else English); its author, difficulty and
+## description. file: the chosen scenario's file ("" if none).
+static func _scenario_page(parent: Control) -> Dictionary:
+	var box := VBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	parent.add_child(box)
+	box.add_child(Dialogs.label("Choose a map to play:", 20))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 24)
+	box.add_child(row)
+	var all := Scenario.index()
+	var list := ItemList.new()
+	list.custom_minimum_size = Vector2(300, 190)
+	list.focus_mode = Control.FOCUS_NONE
+	for e in all:
+		list.add_item(str(e.display))
+	row.add_child(list)
+	var right := VBoxContainer.new()
+	right.add_theme_constant_override("separation", 8)
+	right.custom_minimum_size = Vector2(280, 0)
+	row.add_child(right)
+	var lang_row := HBoxContainer.new()
+	lang_row.add_child(Dialogs.label("Language:", 16))
+	var langs := OptionButton.new()
+	langs.focus_mode = Control.FOCUS_NONE
+	lang_row.add_child(langs)
+	right.add_child(lang_row)
+	var info := Dialogs.label("", 15)
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.custom_minimum_size = Vector2(280, 0)
+	right.add_child(info)
+	const NAMES := {"en": "English", "de": "Deutsch"}
+	var codes := []
+	var show_lang := func():
+		var picked := list.get_selected_items()
+		if picked.is_empty() or langs.selected < 0:
+			info.text = ""
+			return
+		var m: Dictionary = all[picked[0]].langs[codes[langs.selected]]
+		info.text = "Author: %s\nDifficulty: %s\n\n%s" % [m.author, m.difficulty, str(m.description).strip_edges()]
+	var show := func(i: int):
+		var before: String = codes[langs.selected] if langs.selected >= 0 and langs.selected < codes.size() else "en"
+		codes.clear()
+		langs.clear()
+		for code in all[i].langs:
+			codes.append(code)
+			langs.add_item(str(NAMES.get(code, code)))
+		var pick := codes.find(before)
+		langs.select(pick if pick >= 0 else maxi(0, codes.find("en")))
+		show_lang.call()
+	list.item_selected.connect(show)
+	langs.item_selected.connect(func(_i): show_lang.call())
+	if not all.is_empty():
+		list.select(0)
+		show.call(0)
+	var file := func() -> String:
+		var picked := list.get_selected_items()
+		if picked.is_empty() or langs.selected < 0:
+			return ""
+		return str(all[picked[0]].langs[codes[langs.selected]].file)
+	return {"box": box, "file": file}
 
 
 static func _radio(parent: Control, text: String, group: ButtonGroup) -> CheckBox:

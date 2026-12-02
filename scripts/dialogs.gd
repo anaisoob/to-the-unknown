@@ -155,7 +155,8 @@ static func delete_button(row: HBoxContainer, tip: String, action: Callable) -> 
 
 
 ## open_popup with a cancel button: on_yes runs only for ✓.
-static func confirm(parent: Node, title: String, text: String, on_yes: Callable, show_cancel := true) -> void:
+static func confirm(parent: Node, title: String, text: String, on_yes: Callable, show_cancel := true,
+		on_no := Callable()) -> void:
 	var m := modal(parent, title, 472, "290")
 	var box: VBoxContainer = m[1]
 	var t := label(text)
@@ -163,7 +164,10 @@ static func confirm(parent: Node, title: String, text: String, on_yes: Callable,
 	box.add_child(t)
 	var row := _buttons(box)
 	if show_cancel:
-		cancel_button(row, "Cancel", func(): m[0].queue_free())
+		cancel_button(row, "Cancel", func():
+			m[0].queue_free()
+			if on_no.is_valid():
+				on_no.call())
 	var ok := ok_button(row, "OK", func():
 		m[0].queue_free()
 		on_yes.call())

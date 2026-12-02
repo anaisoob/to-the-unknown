@@ -1,0 +1,423 @@
+extends RefCounted
+## Scenarios and tutorials (horizons/scenario: ScenarioEventHandler, conditions.py, actions.py).
+## A scenario is a list of events, each a list of conditions and a list of actions; when all
+## conditions of an event hold, its actions run and the event is gone (every event happens
+## once). Conditions are checked when the game says something they ask about changed
+## (settlements, the tier, a building built) and the others every CHECK_SECONDS.
+## The scenario files are content/scenarios/*.yaml, made JSON by tools/convert_uh.py
+## (gen/scenarios: BUILDINGS.X is the port's kind, RES.X the good's id, UNITS.X the unit's
+## name already). Timing follows the simulation's ticks; the state is saved with the game.
+## Scenarios are games of one player: "the player" is sim.me.
+
+const Main := preload("res://scripts/main.gd")
+const Dialogs := preload("res://scripts/dialogs.gd")
+const TPS := 16
+const CHECK_SECONDS := 3            # CHECK_CONDITIONS_INTERVAL
+const LOGBOOK_DELAY := 1            # MESSAGES.LOGBOOK_DEFAULT_DELAY (seconds)
+const MESSAGE_SECONDS := 90.0       # MESSAGES.CUSTOM_MSG_VISIBLE_FOR
+const PIRATE_SHIPS_SUNK := "_pirate_ships_sunk"
+const PERIODIC := ["player_gold_greater", "player_gold_less", "settlement_balance_greater",
+	"player_balance_greater", "settlement_inhabitants_greater", "player_inhabitants_greater",
+	"player_res_stored_greater", "player_res_stored_less", "settlement_res_stored_greater",
+	"player_total_earnings_greater", "settlement_produced_res_greater", "player_produced_res_greater",
+	"buildings_connected_to_warehouse_gt", "buildings_connected_to_warehouse_lt",
+	"buildings_connected_to_building_gt", "buildings_connected_to_building_lt", "building_in_range",
+	"time_passed", "player_number_of_ships_gt", "player_number_of_ships_lt", "player_ships_of_type_gt",
+	"player_trade_routes_gt", "pirate_ships_sunk_gt"]
+
+var main: Main
+var file := ""                # gen/scenarios/<file>.json ("": no scenario, the fork's dummy handler)
+var events: Array = []        # {"actions": [{"type", "arguments"}], "conditions": [...]}, in file order
+var vars := {}                # set_var, var_eq, ...
+var sleep_until := 0          # wait: nothing of the scenario happens before this tick
+var pending: Array = []       # [tick, kind, value]: actions, logbook entries, checks for later
+var next_check := 0           # the next periodic check
+var _started := false
+var _checking := false
+
+
+func _init(view: Main) -> void:
+	main = view
+
+
+func active() -> bool:
+	return file != "" and _started
+
+
+## Index of the scenarios (gen/scenarios/index.json): [{name, display, langs: {lang: {file,
+## map, difficulty, author, description}}}], tutorials first.
+static func index() -> Array:
+	var path := "res://gen/scenarios/index.json"
+	if not FileAccess.file_exists(path):
+		return []
+	var d = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return d if d is Array else []
+
+
+static func read(name: String) -> Dictionary:
+	var path := "res://gen/scenarios/%s.json" % name
+	if not FileAccess.file_exists(path):
+		return {}
+	var d = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return d if d is Dictionary else {}
+
+
+## The map a scenario is played on (metadata.mapfile without .sqlite).
+static func map_of(name: String) -> String:
+	var meta: Dictionary = read(name).get("metadata", {})
+	return str(meta.get("mapfile", str(read(name).get("mapfile", "")))).trim_suffix(".sqlite")
+
+
+## A new game of this scenario.
+func load_file(name: String) -> bool:
+	var d := read(name)
+	if not d.has("events"):
+		push_error("no scenario %s" % name)
+		return false
+	file = name
+	events = d.events.duplicate(true)
+	return true
+
+
+## ScenarioEventHandler.start: the game runs (a new one or a loaded one).
+func start() -> void:
+	if file == "" or _started:
+		return
+	_started = true
+	var sim = main.sim
+	sim.settlement_founded.connect(func(_st): check_events("settlements_num_greater"))
+	sim.tier_reached.connect(func(owner, _level):
+		if owner == sim.me:
+			check_events("settler_level_greater"))
+	sim.combat.sunk.connect(_on_sunk)
+	if next_check <= sim.tick:
+		check_events("game_started")
+		next_check = sim.tick + CHECK_SECONDS * TPS
+
+
+## After every tick of the simulation.
+func tick() -> void:
+	if not active():
+		return
+	var now: int = main.sim.tick
+	while not pending.is_empty() and int(pending[0][0]) <= now:
+		var e: Array = pending.pop_front()
+		match str(e[1]):
+			"action":
+				_run(e[2])
+			"logbook":
+				_write_logbook(e[2])
+			"check":
+				check_events(str(e[2]))
+			"drop":
+				events.clear()
+	if now >= next_check:
+		next_check = now + CHECK_SECONDS * TPS
+		for c in PERIODIC:
+			check_events(c)
+
+
+func _later(at: int, kind: String, value) -> void:
+	var i := pending.size()
+	while i > 0 and int(pending[i - 1][0]) > at:
+		i -= 1
+	pending.insert(i, [at, kind, value])
+
+
+## schedule_check: the conditions of that type next tick (a building just built).
+func schedule_check(condition: String) -> void:
+	if active():
+		_later(main.sim.tick + 1 + maxi(0, sleep_until - main.sim.tick), "check", condition)
+
+
+## check_events: the events with a condition of this type whose conditions all hold run.
+func check_events(condition: String) -> void:
+	if not active():
+		return
+	if _checking:  # an action told of a change (a tier reached): looked at next tick
+		_later(main.sim.tick + 1, "check", condition)
+		return
+	_checking = true
+	var done := []
+	for ev in events:
+		if not ev.conditions.any(func(c): return str(c.type) == condition):
+			continue
+		if ev.conditions.all(func(c): return _holds(c)):
+			done.append(ev)
+			for a in ev.actions:
+				if main.sim.tick < sleep_until:  # schedule_action
+					_later(sleep_until, "action", a)
+				else:
+					_run(a)
+	for ev in done:
+		events.erase(ev)
+	_checking = false
+
+
+func _on_sunk(ship: Dictionary) -> void:
+	if str(ship.get("owner", "")) == "pirate":  # combat.sink: sunk in a fight
+		vars[PIRATE_SHIPS_SUNK] = int(vars.get(PIRATE_SHIPS_SUNK, 0)) + 1
+
+
+# --- conditions (conditions.py) --------------------------------------------------------------------
+
+func _holds(c: Dictionary) -> bool:
+	var a: Array = c.get("arguments", [])
+	var sim = main.sim
+	var mine := _settlements()
+	match str(c.type):
+		"game_started":
+			return true
+		"settlements_num_greater":
+			return mine.size() > int(a[0])
+		"settler_level_greater":
+			return int(sim.player.settler_level) > int(a[0])
+		"player_gold_greater":
+			return int(sim.player.gold) > int(a[0])
+		"player_gold_less":
+			return int(sim.player.gold) < int(a[0])
+		"settlement_balance_greater":
+			return mine.any(func(st): return _balance(st) > int(a[0]))
+		"player_balance_greater":
+			return mine.reduce(func(s, st): return s + _balance(st), 0) > int(a[0])
+		"settlement_inhabitants_greater":
+			return mine.any(func(st): return sim.inhabitants(st) > int(a[0]))
+		"player_inhabitants_greater":
+			return mine.reduce(func(s, st): return s + sim.inhabitants(st), 0) > int(a[0])
+		"building_num_of_type_greater":
+			return mine.any(func(st): return _of_kind(st, str(a[0])).size() > int(a[1]))
+		"player_res_stored_greater":
+			return mine.reduce(func(s, st): return s + int(st.inventory.get(str(a[0]), 0)), 0) > int(a[1])
+		"player_res_stored_less":
+			return mine.reduce(func(s, st): return s + int(st.inventory.get(str(a[0]), 0)), 0) < int(a[1])
+		"settlement_res_stored_greater":
+			return mine.any(func(st): return int(st.inventory.get(str(a[0]), 0)) > int(a[1]))
+		"player_total_earnings_greater":
+			return mine.reduce(func(s, st): return s + int(st.trade.income) - int(st.trade.expenses), 0) > int(a[0])
+		"settlement_produced_res_greater":
+			return mine.any(func(st): return int(st.get("produced", {}).get(str(a[0]), 0)) > int(a[1]))
+		"player_produced_res_greater":
+			return mine.reduce(func(s, st): return s + int(st.get("produced", {}).get(str(a[0]), 0)), 0) > int(a[1])
+		"buildings_connected_to_warehouse_gt":
+			return _connected(str(a[0]), ["warehouse", "storagetent"]) > int(a[1])
+		"buildings_connected_to_warehouse_lt":
+			return _connected(str(a[0]), ["warehouse", "storagetent"]) < int(a[1])
+		"buildings_connected_to_building_gt":
+			return _connected(str(a[0]), [str(a[1])]) > int(a[2])
+		"buildings_connected_to_building_lt":
+			return _connected(str(a[0]), [str(a[1])]) < int(a[2])
+		"building_in_range":
+			return _in_range(str(a[0]), str(a[1]))
+		"time_passed":
+			return sim.tick >= int(a[0]) * TPS
+		"var_eq":
+			return vars.has(str(a[0])) and vars[str(a[0])] == a[1]
+		"var_gt":
+			return vars.has(str(a[0])) and float(vars[str(a[0])]) > float(a[1])
+		"var_lt":
+			return vars.has(str(a[0])) and float(vars[str(a[0])]) < float(a[1])
+		"player_number_of_ships_gt":
+			return _ships_of(_owner_id(a[0])).size() > int(a[1])
+		"player_number_of_ships_lt":
+			return _ships_of(_owner_id(a[0])).size() < int(a[1])
+		"player_ships_of_type_gt":
+			return _ships_of(sim.me).filter(func(s): return str(s.get("unit", "")) == str(a[0])).size() > int(a[1])
+		"player_trade_routes_gt":
+			return _ships_of(sim.me).filter(func(s): return s.has("route") and bool(s.route.get("enabled", false)) \
+				and s.route.get("waypoints", []).size() >= 2).size() > int(a[0])
+		"pirate_ships_sunk_gt":
+			return int(vars.get(PIRATE_SHIPS_SUNK, 0)) > int(a[0])
+	push_warning("scenario: unknown condition %s" % c.type)
+	return false
+
+
+func _settlements() -> Array:
+	return main.sim.settlements.filter(func(st): return str(st.owner) == main.sim.me)
+
+
+func _of_kind(st: Dictionary, kind: String) -> Array:
+	return main.sim.of_kind(kind).filter(func(b): return not b.get("removed", false) and is_same(main.sim.settlement_of(b), st))
+
+
+## Settlement.balance: last month's taxes and sales less running costs and purchases.
+func _balance(st: Dictionary) -> int:
+	var sim = main.sim
+	var out := 0
+	for b in sim.buildings:
+		if is_same(sim.settlement_of(b), st):
+			out += int(b.get("last_tax", 0)) - int(sim.running_cost(b))
+	var trade: Array = sim.trader.last_month(st.trade)
+	return out + int(trade[0]) - int(trade[1])
+
+
+## player_id is a world id in the fork (1: the first player); here an owner id, or the first player.
+func _owner_id(id) -> String:
+	return str(id) if main.sim.player_by_id(str(id)) != null else main.sim.LOCAL
+
+
+func _ships_of(owner: String) -> Array:
+	return main.sim.ships.filter(func(s): return str(s.get("owner", "")) == owner and not s.get("removed", false))
+
+
+## _building_connected_to_any_of: buildings of the kind with a way on roads (and squares) to one
+## of the others, all of the player's settlements.
+func _connected(kind: String, others: Array) -> int:
+	var sim = main.sim
+	var target := {}
+	var from := []
+	for st in _settlements():
+		from.append_array(_of_kind(st, kind))
+		for k in others:
+			for b in _of_kind(st, k):
+				for c in sim.cells_of(b):
+					target[c] = true
+	var n := 0
+	for b in from:
+		if _reaches(b, target):
+			n += 1
+	return n
+
+
+func _reaches(b: Dictionary, target: Dictionary) -> bool:
+	var sim = main.sim
+	var own := {}
+	var queue := []
+	for c in sim.cells_of(b):
+		own[c] = true
+		queue.append(c)
+	var seen := own.duplicate()
+	var i := 0
+	while i < queue.size():
+		var c: Vector2i = queue[i]
+		i += 1
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n: Vector2i = c + d
+			if seen.has(n):
+				continue
+			seen[n] = true
+			if target.has(n):
+				return true
+			if sim.roads.has(n) or sim.path_cells.has(n):
+				queue.append(n)
+	return false
+
+
+## _building_in_range_of: a building of kind1 with one of kind2 within its radius, in one settlement.
+func _in_range(kind1: String, kind2: String) -> bool:
+	var sim = main.sim
+	for st in _settlements():
+		for b in _of_kind(st, kind1):
+			var r: int = int(main.world.buildings[kind1].radius)
+			for b2 in _of_kind(st, kind2):
+				if sim.rects_distance2(b, b2) <= r * r:
+					return true
+	return false
+
+
+# --- actions (actions.py) --------------------------------------------------------------------------
+
+func _run(action: Dictionary) -> void:
+	var a: Array = action.get("arguments", [])
+	var sim = main.sim
+	match str(action.type):
+		"message":  # [type, text...]
+			for i in range(1, a.size()):
+				main.ui.add_custom(str(a[i]), null, MESSAGE_SECONDS)
+		"db_message":
+			main.ui.add_message(str(a[0]))
+		"logbook":  # after LOGBOOK_DELAY
+			_later(sim.tick + LOGBOOK_DELAY * TPS, "logbook", a)
+		"win":
+			_win()
+		"goal_reached":
+			pass
+		"lose":
+			main.ui.add_message("YOU_LOST")
+			Audio.play_ui("lose.ogg", 10.0, "sounds/events/scenario")
+			_later(sim.tick + 1, "drop", null)
+		"set_var":
+			vars[str(a[0])] = a[1]
+			for c in ["var_eq", "var_lt", "var_gt"]:
+				_later(sim.tick + 1, "check", c)
+		"wait":
+			_sleep(int(a[0]) * TPS)
+		"alter_inventory":
+			for st in _settlements():
+				var w = _warehouse(st)
+				if w != null:
+					sim.alter(w, str(a[0]), int(a[1]))
+		"highlight_position":
+			main.ui.minimap.highlight(Vector2(float(a[0][0]), float(a[0][1])))
+			if a.size() > 1 and bool(a[1]):
+				Audio.play_ui("ships_bell.ogg")
+		"change_increment":  # change_tier: the player reaches that tier
+			var w = null
+			for st in _settlements():
+				w = _warehouse(st) if w == null else w
+			if w != null:
+				sim.player_reached_level(sim.player, int(a[0]) - 1, w.origin)
+		"spawn_ships":  # [owner, unit, number, x, y]
+			var owner := _owner_id(a[0])
+			var center := Vector2i(int(a[3]), int(a[4]))
+			var left := int(a[2])
+			var radius := int(sqrt(left))
+			while left > 0 and radius < 50:
+				for dx in range(-radius, radius + 1):
+					for dy in range(-radius, radius + 1):
+						var p := center + Vector2i(dx, dy)
+						if left == 0 or Vector2(dx, dy).length() > radius or not sim.sea.call(p) or sim.traffic.on(p) != null:
+							continue
+						sim.add_ship(p, {}, -1, {}, str(a[1]), "", owner)
+						left -= 1
+				radius += 1
+		_:
+			push_warning("scenario: unknown action %s" % action.type)
+
+
+func _warehouse(st: Dictionary):
+	for b in main.sim.of_kind("warehouse"):
+		if is_same(main.sim.settlement_of(b), st) and not b.get("removed", false):
+			return b
+	return null
+
+
+## ScenarioEventHandler.sleep: what was to come comes that much later.
+func _sleep(ticks: int) -> void:
+	var now: int = main.sim.tick
+	sleep_until = now + ticks
+	for e in pending:
+		e[0] = int(e[0]) + ticks
+	next_check += ticks
+
+
+func _write_logbook(params: Array) -> void:
+	main.logbook.add_entry(params, true)
+
+
+## do_win: paused, the message and the sound; play on or leave.
+func _win() -> void:
+	var rate: int = main.tick_rate if main.tick_rate > 0 else 16
+	main.set_speed(0)
+	main.ui.add_message("YOU_HAVE_WON")
+	Audio.play_ui("win.ogg", 10.0, "sounds/events/scenario")
+	Dialogs.confirm(main, "You have won!", "You have completed this scenario. Do you want to continue playing?",
+		func(): main.set_speed(rate), true,
+		func(): main.get_tree().change_scene_to_file("res://scenes/menu.tscn"))
+
+
+# --- saving ----------------------------------------------------------------------------------------
+
+func save_state() -> Dictionary:
+	if file == "":
+		return {}
+	return {"file": file, "events": events, "vars": vars, "sleep_until": sleep_until, "pending": pending,
+		"next_check": next_check}
+
+
+func load_state(d: Dictionary) -> void:
+	file = str(d.get("file", ""))
+	events = d.get("events", [])
+	vars = d.get("vars", {})
+	sleep_until = int(d.get("sleep_until", 0))
+	pending = d.get("pending", [])
+	next_check = int(d.get("next_check", 0))

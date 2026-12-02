@@ -2,3 +2,4 @@
 gen/
 export_presets.cfg
 local_art.json
+__pycache__/

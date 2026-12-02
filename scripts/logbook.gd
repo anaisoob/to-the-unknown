@@ -18,6 +18,9 @@ var pages: Array = []            # each a list of [type, value] (Headline, Label
 var cur_entry := 0               # the left page shown (0, 2, 4, ...)
 var messages: Array = []         # [tick, text] of every game message, oldest first
 var chat: Array = []             # the chat lines
+var message_log: Array = []      # the entries' Message texts shown so far (_message_log)
+var _to_display: Array = []      # the entries' Message texts to show when the logbook closes
+var _displayed: Array = []       # [row] of those shown, gone when the next entry comes
 # while open
 var layer: CanvasLayer = null
 var section := "logbook"
@@ -66,6 +69,7 @@ func open(which := "logbook", widget := "") -> void:
 func close() -> void:
 	if is_open():
 		layer.queue_free()
+		_display_messages()
 	layer = null
 	_refresh = Callable()
 	main.suggest_speed(_speed)
@@ -134,11 +138,26 @@ func _headline(text: String, parent: Control) -> void:
 	parent.add_child(hr)
 
 
+## A Headline item: the headline font, no line (the entries draw their own hr.png).
+func _title(text: String) -> Label:
+	var h := Dialogs.label(text, 24)
+	h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return h
+
+
 # --- Logbook -----------------------------------------------------------------------------------
 
 ## add_captainslog_entry: a list of [type, value]; ["Pagebreak"] starts a new page. The
 ## first new page is shown (the left one of its pair).
 func add_entry(parameters: Array, show := true) -> void:
+	for row in _displayed:  # a scenario task was done: its message goes
+		main.ui.remove_message(row)
+	_displayed = []
+	for p in parameters:  # parse_logbook_item: Message
+		if p is Array and p.size() > 1 and p[0] == "Message":
+			var text := str(p[1])
+			if not text in _to_display and not text in message_log:
+				_to_display.append(text)
 	var split := [[]]
 	for p in parameters:
 		if p is Array and p.size() == 1 and p[0] == "Pagebreak":
@@ -153,6 +172,21 @@ func add_entry(parameters: Array, show := true) -> void:
 	cur_entry = len_old - 1 if len_old % 2 == 1 else len_old
 	if show:
 		open("logbook")
+	else:
+		_display_messages()
+
+
+## display_messages (LogBook.hide): the new entries' messages; a click opens their page.
+func _display_messages() -> void:
+	for text in _to_display:
+		var page := cur_entry
+		var row = main.ui.add_custom(text, null, 90.0, func():
+			cur_entry = page
+			open("logbook"))
+		if row != null:
+			_displayed.append(row)
+	message_log.append_array(_to_display)
+	_to_display = []
 
 
 func _logbook() -> void:
@@ -206,20 +240,39 @@ func _page(items: Array, parent: VBoxContainer) -> void:
 			kind = str(p[0])
 			value = p[1] if p.size() > 1 else ""
 		match kind:
-			"Headline":
-				_headline(str(value), parent)
+			"Headline":  # a task of an earlier spread: the done tick
+				if cur_entry < pages.size() - 2:
+					var row := HBoxContainer.new()
+					var done := TextureRect.new()
+					done.texture = Tabs._tex("images/tabwidget/done.png")
+					done.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+					row.add_child(done)
+					var inner := VBoxContainer.new()
+					inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+					row.add_child(inner)
+					inner.add_child(_title(str(value)))
+					parent.add_child(row)
+				else:
+					parent.add_child(_title(str(value)))
 			"BoldLabel":
 				var l := _label(str(value))
 				l.add_theme_font_override("font", Dialogs.font("res://gen/gui/LinLibertineBI.ttf"))
 				parent.add_child(l)
 			"Image":
 				var t := TextureRect.new()
-				t.texture = Tabs._tex(str(value).trim_prefix("content/gui/"))
+				t.texture = Tabs._tex(str(value).trim_prefix("content/gui/").trim_prefix("content/"))
 				parent.add_child(t)
 			"Label":
 				parent.add_child(_label(str(value)))
+			"Gallery":
+				var row := HBoxContainer.new()
+				for pic in (value if value is Array else [value]):
+					var t := TextureRect.new()
+					t.texture = Tabs._tex(str(pic).trim_prefix("content/gui/").trim_prefix("content/"))
+					row.add_child(t)
+				parent.add_child(row)
 			_:
-				pass  # Gallery, Message: scenarios, not ported yet
+				pass  # Message: shown when the logbook closes (add_entry)
 
 
 # --- Chat (game messages and chat) --------------------------------------------------------------
@@ -599,7 +652,8 @@ func _value(r: String) -> float:
 # --- saving (LogBook.save / load) ----------------------------------------------------------------
 
 func save_state() -> Dictionary:
-	return {"pages": pages, "cur_entry": cur_entry, "messages": messages, "chat": chat}
+	return {"pages": pages, "cur_entry": cur_entry, "messages": messages, "chat": chat,
+		"message_log": message_log + _to_display}
 
 
 func load_state(d: Dictionary) -> void:
@@ -607,3 +661,4 @@ func load_state(d: Dictionary) -> void:
 	cur_entry = int(d.get("cur_entry", 0))
 	messages = d.get("messages", [])
 	chat = d.get("chat", [])
+	message_log = d.get("message_log", [])

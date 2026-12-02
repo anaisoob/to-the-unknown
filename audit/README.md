@@ -340,7 +340,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 711 | 34 | 27 | 274 | 72 |
+| 723 | 35 | 11 | 277 | 72 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
@@ -362,7 +362,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | gui/modules/quitsession.py | 5 | 5 |  |
 | gui/modules/select_savegame.py | 7 | 7 |  |
 | gui/modules/settings.py | 27 | 27 | 4 |
-| gui/modules/singleplayermenu.py | 51 | 51 | 14 |
+| gui/modules/singleplayermenu.py | 51 | 51 |  |
 | gui/mousetools/attackingtool.py | 7 | 7 |  |
 | gui/mousetools/buildingtool.py | 52 | 52 |  |
 | gui/mousetools/cursortool.py | 21 | 21 |  |
@@ -400,7 +400,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | gui/widgets/imagebutton.py | 18 | 18 |  |
 | gui/widgets/imagefillstatusbutton.py | 6 | 6 |  |
 | gui/widgets/inventory.py | 7 | 7 |  |
-| gui/widgets/logbook.py | 29 | 29 | 2 |
+| gui/widgets/logbook.py | 29 | 29 |  |
 | gui/widgets/menufooter.py | 2 | 2 |  |
 | gui/widgets/messagewidget.py | 16 | 16 |  |
 | gui/widgets/minimap.py | 43 | 43 |  |
@@ -431,24 +431,8 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `gui/modules/settings.py` SettingsDialog._apply_NetworkPort: with multiplayer
 - `gui/modules/settings.py` SettingsDialog._apply_Language: translations later
 - `gui/modules/settings.py` SettingsDialog._on_Language_changed: translations later
-- `gui/modules/singleplayermenu.py` ScenarioMapWidget.__init__: scenarios are not ported
-- `gui/modules/singleplayermenu.py` ScenarioMapWidget.end: scenarios are not ported
-- `gui/modules/singleplayermenu.py` ScenarioMapWidget.get_widget: scenarios are not ported
-- `gui/modules/singleplayermenu.py` ScenarioMapWidget.act: scenarios are not ported
-- `gui/modules/singleplayermenu.py` ScenarioMapWidget.show: scenarios are not ported
-- `gui/modules/singleplayermenu.py` ScenarioMapWidget.display_name: scenarios are not ported
-- `gui/modules/singleplayermenu.py` ScenarioMapWidget._show_invalid_scenario_file_popup: scenarios are not ported
-- `gui/modules/singleplayermenu.py` ScenarioMapWidget._on_map_change: scenarios are not ported
-- `gui/modules/singleplayermenu.py` ScenarioMapWidget._update_infos: scenarios are not ported
-- `gui/modules/singleplayermenu.py` ScenarioMapWidget.guess_suitable_default_locale: scenarios are not ported
-- `gui/modules/singleplayermenu.py` ScenarioMapWidget._update_scenario_translation_infos: scenarios are not ported
-- `gui/modules/singleplayermenu.py` ScenarioMapWidget.find_map_filename: scenarios are not ported
-- `gui/modules/singleplayermenu.py` ScenarioMapWidget.get_available_languages: scenarios are not ported
-- `gui/modules/singleplayermenu.py` ScenarioMapWidget._get_selected_map: scenarios are not ported
 - `gui/translations.py` (constants): translations later (its English texts were compared with the port)
 - `gui/translations.py` set_translations: translations later (its English texts were compared with the port)
-- `gui/widgets/logbook.py` LogBook.display_messages: scenarios
-- `gui/widgets/logbook.py` LogBook.parse_logbook_item: Gallery, Message and the tick of done headlines: with the scenarios
 
 ### Different on purpose
 
@@ -460,6 +444,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `gui/modules/settings.py` SettingsDialog._apply_FrameLimit: at once; none by default (the screen's rate, VSync), there 60
 - `gui/modules/settings.py` get_screen_resolutions: common sizes that fit, not the display's modes
 - `gui/modules/singleplayermenu.py` RandomMapWidget._on_preview_click: a seed of its own, not made from the one before
+- `gui/modules/singleplayermenu.py` ScenarioMapWidget.guess_suitable_default_locale: the language chosen before, else English (no system locale yet: translations later)
 - `gui/mousetools/buildingtool.py` ShipBuildingToolLogic.highlight_buildable: around every own ship, not only the selected one
 - `gui/mousetools/buildingtool.py` BuildRelatedBuildingToolLogic.continue_build: the tab comes back when the tool ends, not between two buildings
 - `gui/mousetools/navigationtool.py` get_hover_matches: the tile under the mouse is picked, not the pixel of a picture (ships: near the picture)
@@ -633,101 +618,25 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 0 | 0 | 85 | 0 | 0 |
+| 63 | 9 | 0 | 13 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
-| scenario/actions.py | 14 | 14 | 14 |
-| scenario/conditions.py | 38 | 38 | 38 |
-| scenario/scenarioeventhandler.py | 33 | 33 | 33 |
+| scenario/actions.py | 14 | 14 |  |
+| scenario/conditions.py | 38 | 38 |  |
+| scenario/scenarioeventhandler.py | 33 | 33 |  |
 
-### Missing
+### Different on purpose
 
-- `scenario/actions.py` (constants): scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/actions.py` ActionsRegistry.register_function: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/actions.py` show_message: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/actions.py` show_db_message: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/actions.py` show_logbook_entry_delayed: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/actions.py` do_win: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/actions.py` goal_reached: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/actions.py` do_lose: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/actions.py` set_var: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/actions.py` wait: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/actions.py` alter_inventory: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/actions.py` highlight_position: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/actions.py` change_tier: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/actions.py` spawn_ships: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` (constants): scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` ConditionsRegistry.__init__: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` ConditionsRegistry.register_function: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` settlements_num_greater: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` settler_level_greater: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` player_gold_greater: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` player_gold_less: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` settlement_balance_greater: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` player_balance_greater: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` settlement_inhabitants_greater: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` player_inhabitants_greater: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` building_num_of_type_greater: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` player_res_stored_greater: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` player_res_stored_less: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` settlement_res_stored_greater: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` player_total_earnings_greater: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` settlement_produced_res_greater: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` player_produced_res_greater: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` buildings_connected_to_warehouse_gt: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` buildings_connected_to_warehouse_lt: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` buildings_connected_to_building_gt: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` buildings_connected_to_building_lt: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` building_in_range: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` time_passed: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` game_started: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` var_eq: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` var_gt: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` var_lt: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` _get_player_settlements: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` _get_scenario_vars: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` _building_connected_to_any_of: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` player_number_of_ships_gt: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` player_number_of_ships_lt: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` player_ships_of_type_gt: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` player_trade_routes_gt: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` pirate_ships_sunk_gt: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` _building_connected_to_all_of: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/conditions.py` _building_in_range_of: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` InvalidScenarioFileFormat.__init__: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` ScenarioEventHandler.(constants): scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` ScenarioEventHandler.__init__: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` ScenarioEventHandler.start: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` ScenarioEventHandler.sleep: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` ScenarioEventHandler._reduce_sleep: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` ScenarioEventHandler._on_ship_destroyed: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` ScenarioEventHandler.end: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` ScenarioEventHandler.save: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` ScenarioEventHandler.load: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` ScenarioEventHandler.schedule_check: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` ScenarioEventHandler.schedule_action: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` ScenarioEventHandler.check_events: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` ScenarioEventHandler.get_map_file: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` ScenarioEventHandler.get_metadata_from_file: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` ScenarioEventHandler.drop_events: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` ScenarioEventHandler._parse_yaml: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` ScenarioEventHandler._parse_yaml_file: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` ScenarioEventHandler._apply_data: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` ScenarioEventHandler._scheduled_check: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` ScenarioEventHandler._remove_event: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` ScenarioEventHandler.to_yaml: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` assert_type: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` _Event.__init__: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` _Event.check: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` _Event.to_yaml: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` _Action.__init__: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` _Action.__call__: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` _Action.to_yaml: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` _Condition.__init__: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` _Condition.__call__: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` _Condition.to_yaml: scenarios and tutorials are not ported (ROADMAP: Not ported)
-- `scenario/scenarioeventhandler.py` dump_dict_to_yaml: scenarios and tutorials are not ported (ROADMAP: Not ported)
+- `scenario/actions.py` show_message: message type ignored (no logbook link for plain messages; the logbook's own Message items link to their page)
+- `scenario/actions.py` highlight_position: colour argument not used (minimap.highlight has one colour)
+- `scenario/actions.py` spawn_ships: owner: an owner id or the first player (the fork: a world id); circle of sea tiles without ships
+- `scenario/conditions.py` _building_connected_to_any_of: a way over roads and squares (4 neighbours) from the building's tiles to the other's, as _connected_storages; the fork: FindPath on road nodes
+- `scenario/conditions.py` player_number_of_ships_gt: player_id: an owner id or the first player
+- `scenario/conditions.py` player_number_of_ships_lt: player_id: an owner id or the first player
+- `scenario/scenarioeventhandler.py` InvalidScenarioFileFormat.__init__: the YAML is read when converting; a broken file fails there (tools/convert_uh.py write_scenarios)
+- `scenario/scenarioeventhandler.py` ScenarioEventHandler.check_events: events in file order (the fork: a set); a check from inside an action waits a tick
+- `scenario/scenarioeventhandler.py` ScenarioEventHandler.get_metadata_from_file: index.json: author, difficulty, description ("unknown" if missing) (tools/convert_uh.py write_scenarios)
 
 ## util: 486 of 486 reviewed (100 %)
 

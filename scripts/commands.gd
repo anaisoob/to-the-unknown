@@ -111,7 +111,10 @@ func execute(player: String, name: String, args: Array):
 	if record:
 		log.append([main.sim.tick, name, JSON.stringify(args), player])
 	done[player] = int(done.get(player, 0)) + 1
-	return call("_do_" + name, player, args)
+	var result = call("_do_" + name, player, args)
+	if name in ["build", "found"] and result and player == main.sim.me:
+		main.scenario.schedule_check("building_num_of_type_greater")  # Build: schedule_check
+	return result
 
 
 # --- the game: speed and chat (the fork's SpeedUpCommand, SpeedDownCommand, TogglePauseCommand,

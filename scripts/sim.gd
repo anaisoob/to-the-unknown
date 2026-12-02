@@ -1315,16 +1315,20 @@ func _set_level(b: Dictionary, level: int) -> void:
 func _level_up(b: Dictionary) -> void:
 	if not b.get("removed", false):
 		_set_level(b, b.level + 1)
-		var p := owner_of(settlement_of(b))
-		if b.level > int(p.settler_level):  # Player.notify_settler_reached_level
-			p.settler_level = b.level
-			for o in buildings:
-				if not data(o).settler and building_owner(o) == str(p.id):
-					refresh_health(o)
-			tier_reached.emit(str(p.id), b.level)
-			if p.id == me:
-				message.emit("SETTLER_LEVEL_UP", b.origin, {"level": b.level + 1})
-				player_level_changed.emit(settler_level)
+		player_reached_level(owner_of(settlement_of(b)), b.level, b.origin)
+
+
+## Player.notify_settler_reached_level: a settler (or a scenario, change_tier) reached a tier.
+func player_reached_level(p: Dictionary, level: int, origin: Vector2i) -> void:
+	if level > int(p.settler_level):
+		p.settler_level = level
+		for o in buildings:
+			if not data(o).settler and building_owner(o) == str(p.id):
+				refresh_health(o)
+		tier_reached.emit(str(p.id), level)
+		if p.id == me:
+			message.emit("SETTLER_LEVEL_UP", origin, {"level": level + 1})
+			player_level_changed.emit(settler_level)
 
 
 func _settler_month(b: Dictionary) -> void:
