@@ -289,7 +289,7 @@ func add_call(c: Callable, run_in: int) -> void:
 
 
 var measure_calls := false  # the slow frame log (perflog.gd): what each call costs
-var call_costs := {}         # "script.method" -> [calls, usec] of this frame
+var call_costs := {}         # "script.method" -> [calls, usec, longest usec, what the longest walk did on arrival]
 
 
 static func _call_name(c: Callable) -> String:
@@ -312,9 +312,17 @@ func step() -> void:
 			continue
 		var t0 := Time.get_ticks_usec()
 		c.call()
+		var used := Time.get_ticks_usec() - t0
 		var key := _call_name(c)
-		var e: Array = call_costs.get(key, [0, 0])
-		call_costs[key] = [e[0] + 1, e[1] + Time.get_ticks_usec() - t0]
+		var e: Array = call_costs.get(key, [0, 0, 0, ""])
+		e = [e[0] + 1, e[1] + used, e[2], e[3]]
+		if used > int(e[2]):  # the longest one, for a walk with what it did on arrival
+			e[2] = used
+			if key == "walking":
+				var ba: Array = c.get_bound_arguments()
+				var who: Dictionary = ba[0]
+				e[3] = "%s %s %s" % [who.get("type", who.get("unit", "?")), str(ba[3]), str(who.get("owner", ""))]
+		call_costs[key] = e
 
 
 # --- settlement ------------------------------------------------------------------

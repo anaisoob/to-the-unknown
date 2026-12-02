@@ -125,6 +125,7 @@ func on_sunk(ship: Dictionary) -> void:
 ## Unit.draw_health: the bar over the selected ship, and for AUTOMATIC_HEALTH_DISPLAY_TIMEOUT
 ## seconds over a ship that was hit.
 const HEALTH_DISPLAY_MS := 10000
+var hit_buildings := {}  # id -> a building hit lately (bar_until), for draw_health
 
 
 func on_damaged(ship: Dictionary) -> void:
@@ -139,9 +140,17 @@ func attacked_by_player(b: Dictionary) -> bool:
 
 func draw_health() -> void:
 	var now := Time.get_ticks_msec()
-	# buildings (BasicBuilding.health_bar_shown): selected and damaged, or hit lately
-	for b in main.sim.buildings:
-		if not b.has("health") or not b.has("sprite"):
+	# buildings (BasicBuilding.health_bar_shown): selected and damaged, or hit lately (only
+	# those are looked at: going through all buildings every frame cost 4 ms)
+	var candidates: Array = main.multi.all().filter(func(o): return not o.has("ticks"))
+	for id in hit_buildings.keys():
+		var hb: Dictionary = hit_buildings[id]
+		if int(hb.get("bar_until", 0)) <= now or hb.get("removed", false) or not hb.has("sprite"):
+			hit_buildings.erase(id)
+		elif not candidates.any(func(x): return is_same(x, hb)):
+			candidates.append(hb)
+	for b in candidates:
+		if not b.has("health") or not b.has("sprite") or b.get("removed", false):
 			continue
 		var max_health: float = main.sim.max_health(b)
 		var selected: bool = main.multi.has(b)

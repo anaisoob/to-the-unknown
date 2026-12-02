@@ -226,7 +226,8 @@ func _ready() -> void:
 	sim.combat.shot_down.connect(_on_shot_down)
 	sim.combat.building_hit.connect(func(b):  # BasicBuilding.health_bar_shown
 		if sim.building_owner(b) == sim.LOCAL or ships.attacked_by_player(b):
-			b.bar_until = Time.get_ticks_msec() + ships.HEALTH_DISPLAY_MS)
+			b.bar_until = Time.get_ticks_msec() + ships.HEALTH_DISPLAY_MS
+			ships.hit_buildings[int(b.id)] = b)
 	sim.combat.battery_fired.connect(func(b, dest): combatfx.battery(b, dest))
 	sim.combat.tower_fired.connect(func(b, dest): combatfx.battery(b, dest))
 	sim.message.connect(ui.add_message)
@@ -1122,7 +1123,13 @@ func _tex(e: Array) -> AtlasTexture:
 	return tex
 
 
+const NO_IMG := [0]  # get_meta's default (null counts as none and is an error)
+
+
 func _set_sprite_image(sprite: Sprite2D, e: Array) -> void:
+	if is_same(sprite.get_meta(&"img", NO_IMG), e):
+		return  # the same picture as before (the animations ask every frame)
+	sprite.set_meta(&"img", e)
 	var tex := _tex(e)
 	var s: float = e[5]
 	var w := roundf(_full_w(e) * s)
@@ -2626,13 +2633,13 @@ func _run_ticks(delta: float) -> void:
 		_anim_timer = 0.0
 		for t in growing.values():
 			_set_sprite_image(t.sprite, _image(t))
-	if not working.is_empty():  # every frame: twice a second, as the trees, they jerked
-		var shown := (get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()).grow(300.0)
-		for o in working.values():
-			if shown.has_point(o.sprite.position):
-				_set_sprite_image(o.sprite, _image(o))
-	for o in animated.values():
-		_set_sprite_image(o.sprite, _image(o))
+	var shown := (get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()).grow(300.0)
+	for o in working.values():  # every frame: twice a second, as the trees, they jerked
+		if shown.has_point(o.sprite.position):
+			_set_sprite_image(o.sprite, _image(o))
+	for o in animated.values():  # main squares, fish: those in view
+		if shown.has_point(o.sprite.position):
+			_set_sprite_image(o.sprite, _image(o))
 	ui.expire_messages()
 	_hud_timer += delta
 	if hud_dirty and _hud_timer >= HUD_SECONDS:
@@ -2709,17 +2716,24 @@ func _on_unit_removed(u: Dictionary) -> void:
 ## FIFE picks the unit image nearest to facing + camera rotation (8 directions).
 func _update_units() -> void:
 	var now := Time.get_ticks_msec()
+	# only those in view are moved and animated (hundreds of animals cost ~1.5 ms a frame);
+	# one out of view keeps its old place and picture until it comes into view
+	var shown := (get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()).grow(200.0)
 	for pair in unit_sprites.values():
 		var u: Dictionary = pair[0]
 		var sprite: Sprite2D = pair[1]
-		sprite.visible = u.visible
-		if not u.visible:
-			continue
 		var p := Vector2(u.cell)
 		if u.seg != null:
 			var t := clampf((sim.tick + tick_acc - float(u.seg[2])) / float(u.seg[3]), 0.0, 1.0)
 			p = Vector2(u.seg[0]).lerp(Vector2(u.seg[1]), t)
-		sprite.position = to_screen(p)
+		var at := to_screen(p)
+		if not shown.has_point(at):
+			sprite.visible = false
+			continue
+		sprite.visible = u.visible
+		if not u.visible:
+			continue
+		sprite.position = at
 		var angle := posmod(roundi((int(u.facing) + view_rot) / 45.0) * 45, 360)
 		var actions: Dictionary = world.units[u.type].sets[u.set]
 		var action: String = u.action

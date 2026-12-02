@@ -734,7 +734,8 @@ func report(seconds: int) -> void:
 		var names := costs.keys()
 		names.sort_custom(func(x, y): return costs[x][1] > costs[y][1])
 		for k in names:
-			print("simprof %-34s calls %6d total %8.1f ms avg %7.3f ms" % [k, costs[k][0], costs[k][1] / 1000.0, costs[k][1] / 1000.0 / costs[k][0]])
+			print("simprof %-34s calls %6d total %8.1f ms avg %7.3f ms max %7.2f ms %s" % [k, costs[k][0], costs[k][1] / 1000.0,
+				costs[k][1] / 1000.0 / costs[k][0], costs[k][2] / 1000.0, costs[k][3]])
 	for k in main.sim.path_profile:  # what the ships' path searches cost
 		var e: Array = main.sim.path_profile[k]
 		print("pathprof %-12s calls %5d avg %7.2f ms max %7.2f ms" % [k, e[0], e[1] / 1000.0 / e[0], e[2] / 1000.0])
