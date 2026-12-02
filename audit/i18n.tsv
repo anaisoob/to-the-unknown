@@ -1,15 +1,15 @@
 file	name	hash	state	place	date	note
-i18n/__init__.py	(constants)	be0788631c	missing		2026-12-02	translations later (de + en from the fork's .po)
-i18n/__init__.py	gettext	a82af91978	missing		2026-12-02	translations later (de + en from the fork's .po)
-i18n/__init__.py	ngettext	df78663b08	missing		2026-12-02	translations later (de + en from the fork's .po)
-i18n/__init__.py	disable_translations	a694c2c961	missing		2026-12-02	translations later (de + en from the fork's .po)
-i18n/__init__.py	reset_language	38ab2579e9	missing		2026-12-02	translations later (de + en from the fork's .po)
-i18n/__init__.py	find_available_languages	7c87be6764	missing		2026-12-02	translations later (de + en from the fork's .po)
+i18n/__init__.py	(constants)	be0788631c	different	lang.gd	2026-12-03	LANGS: de and en only (memory: translations de + en); catalogues in gen/lang/<lang>.json from the .po (tools/convert_lang.py)
+i18n/__init__.py	gettext	a82af91978	same	lang.gd:t	2026-12-03	T(): TranslationServer, then {name} filled in; whole texts in controls go through Godot's auto-translation
+i18n/__init__.py	ngettext	df78663b08	same	lang.gd:tn	2026-12-03	n == 1 singular, else plural (the plural rule of de and en)
+i18n/__init__.py	disable_translations	a694c2c961	unneeded		2026-12-03	a helper for tests and scripts of the fork; the port's tests run in the system language or --lang=en
+i18n/__init__.py	reset_language	38ab2579e9	unneeded		2026-12-03	only used with disable_translations
+i18n/__init__.py	find_available_languages	7c87be6764	different	lang.gd:LANGS	2026-12-03	a fixed list (de, en) instead of looking for .mo files
 i18n/__init__.py	get_fontdef_for_locale	e72e2773eb	unneeded		2026-12-02	fonts for other alphabets: only de + en are planned, both fit the default font
 i18n/__init__.py	load_fonts	9253658bc3	unneeded		2026-12-02	fonts for other alphabets: only de + en are planned, both fit the default font
-i18n/__init__.py	change_language	140d272a73	missing		2026-12-02	translations later (de + en from the fork's .po)
-i18n/__init__.py	get_language_translation_stats	5f443b0cf5	missing		2026-12-02	translations later (de + en from the fork's .po)
-i18n/objecttranslations.py	(constants)	440234cbbc	missing		2026-12-02	translations later (de + en from the fork's .po)
+i18n/__init__.py	change_language	140d272a73	different	lang.gd:apply	2026-12-03	no language: the system's if the port has it, else English; texts made of parts (names, tooltips with values) change from the next game
+i18n/__init__.py	get_language_translation_stats	5f443b0cf5	same	lang.gd:completed	2026-12-03	gen/lang/stats.json as content/lang/stats.json
+i18n/objecttranslations.py	(constants)	440234cbbc	different	lang.gd:localize_world	2026-12-03	names and tooltips of buildings, goods, ships, tiers, build menu, messages through the catalogue (the fork's object texts are msgids of de.po); missing German in lang/de.po
 i18n/voice.py	(constants)	e431dc14e6	same	audio.gd:SPEECH	2026-12-02	only new_world and new_settlement have files, as in the fork
 i18n/voice.py	Speech.(constants)	9d69975bcf	same	audio.gd:SPEECH	2026-12-02	only new_world and new_settlement have files, as in the fork
 i18n/voice.py	get_speech_file	3fba548198	different	audio.gd:message	2026-12-02	English speech only; the language of the speech comes with the translations (de + en)

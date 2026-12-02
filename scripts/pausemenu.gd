@@ -100,7 +100,7 @@ func open() -> void:
 			continue
 		box.add_child(_row(e[0], e[1], e[2]))
 	var hint := Label.new()
-	hint.text = "Esc  /  Return to editor" if main.editor != null else "Esc  /  Return to game"
+	hint.text = "Esc  /  " + Lang.t("Return to editor" if main.editor != null else "Return to game")
 	hint.theme_type_variation = "Small"
 	box.add_child(hint)
 
@@ -109,7 +109,7 @@ func open() -> void:
 ## text in pause_entry (LinLibertineC 22).
 func _row(icon: String, text: String, action: Callable) -> Button:
 	var b := Button.new()
-	b.text = "  " + text
+	b.text = "  " + Lang.t(text)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(316, 50)

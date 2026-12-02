@@ -162,7 +162,7 @@ static func quote_now(tiers: int) -> Array:
 	if kind == 1:
 		return ["Quotes", FUN_QUOTES[randi_range(0, FUN_QUOTES.size() - 1)]]
 	var tip: String = GAMEPLAY_TIPS[randi_range(0, GAMEPLAY_TIPS.size() - 1)]
-	return ["Gameplay Tips", tip.replace("{tier}", str(tiers))]
+	return ["Gameplay Tips", Lang.t(tip, {"tier": tiers})]
 
 
 ## LoadingScreen._update: the next stage.

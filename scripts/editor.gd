@@ -93,7 +93,7 @@ func _setup_hud() -> void:
 	hud.speed_text.visible = false
 	var below: Control = hud.mainhud.get_child(hud.mainhud.get_child_count() - 1)
 	for c in below.get_children():  # the build, tear, logbook and diplomacy buttons go
-		if c is TextureButton and not c.tooltip_text.begins_with("Game menu") and not c.tooltip_text.begins_with("Rotate"):
+		if c is TextureButton and not c.name in ["gamemenu", "rotate_left", "rotate_right"]:
 			c.visible = false
 	main.ui.minimap.tooltip_text = "Left click: look there."
 	hud.panel.custom_minimum_size = Vector2(251, 60 + 4 * 50 + 88)  # TabBG amount 4
@@ -398,7 +398,7 @@ func save_dialog(on_saved := Callable()) -> void:
 				Dialogs.popup(main, "Error", "Failed to save.")
 		if Maps.exists(name):
 			Dialogs.confirm(main, "Confirmation for overwriting",
-					"A map with the name %s already exists.\nOverwrite it?" % name, go)
+					Lang.t("A map with the name {name} already exists.", {"name": name}) + "\n" + Lang.t("Overwrite it?"), go)
 		else:
 			go.call()
 	Dialogs.delete_button(row, "Delete selected map", func():  # SelectSavegameDialog's delete
@@ -407,7 +407,7 @@ func save_dialog(on_saved := Callable()) -> void:
 			Dialogs.popup(main, "No file selected", "You need to select a map to delete.")
 			return
 		var name: String = names[picked[0]]
-		Dialogs.confirm(main, "Confirm deletion", "Do you really want to delete the map '%s'?" % name, func():
+		Dialogs.confirm(main, "Confirm deletion", Lang.t("Do you really want to delete the map '{name}'?", {"name": name}), func():
 			if DirAccess.remove_absolute(Maps.path_of(Maps.user_id(name))) != OK:
 				Dialogs.popup(main, "Error!", "Failed to delete the map!")
 				return
@@ -601,5 +601,5 @@ func ask_leave(on_leave: Callable, from_menu := false) -> void:
 		return
 	var text := "Are you sure you want to abort the running session?" if from_menu else "Are you sure you want to quit To The Unknown?"
 	if changed:
-		text += "\nYour map has not been saved."
+		text += "\n" + Lang.t("Your map has not been saved.")
 	Dialogs.confirm(main, "Quit Session" if from_menu else "Quit Game", text, on_leave)

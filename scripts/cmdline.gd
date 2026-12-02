@@ -1002,6 +1002,9 @@ func _print_ship_screens() -> void:
 
 
 func ship_test() -> void:
+	if main.sim.ships.is_empty():  # --autotest and --quickstart start with the warehouse, no ship
+		print("shiptest: no ship (leave out --autotest and --quickstart)")
+		return
 	var ship: Dictionary = main.sim.ships[0]
 	var best = null
 	var best_d := INF

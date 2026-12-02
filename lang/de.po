@@ -1,0 +1,603 @@
+# German texts of the Godot port of To The Unknown: texts only the port has, texts the
+# fork's po/uh/de.po does not translate yet, and a few better wordings. These win over the
+# fork's (tools/convert_lang.py). Same form of address as the fork ("Ihr").
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# --- better than the fork's -----------------------------------------------------------------
+
+msgid "Saved at {time}"
+msgstr "Gespeichert am {time}"
+
+# --- the fork's newer texts its de.po has not yet ----------------------------------------------
+
+msgid "Will buy {resource_name} for {price} gold/t whenever less than {limit}t are in stock."
+msgstr "Kauft {resource_name} für {price} Gold/t, solange weniger als {limit}t auf Lager sind."
+
+msgid "Will sell {resource_name} for {price} gold/t whenever more than {limit}t are available."
+msgstr "Verkauft {resource_name} für {price} Gold/t, solange mehr als {limit}t vorhanden sind."
+
+msgid "Configure trade route"
+msgstr "Handelsroute einrichten"
+
+msgid "No available destinations for a trade route"
+msgstr "Keine Ziele für eine Handelsroute erreichbar"
+
+msgid "Do you really want to delete the savegame '{name}'?"
+msgstr "Wollt Ihr den Spielstand „{name}“ wirklich löschen?"
+
+msgid "A savegame with the name '{name}' already exists. Overwrite it?"
+msgstr "Ein Spielstand mit dem Namen „{name}“ existiert bereits. Überschreiben?"
+
+msgid "Do you really want to delete the map '{name}'?"
+msgstr "Wollt Ihr die Karte „{name}“ wirklich löschen?"
+
+msgid "Delete selected map"
+msgstr "Ausgewählte Karte löschen"
+
+msgid "You need to select a map to delete."
+msgstr "Wählt die Karte aus, die gelöscht werden soll."
+
+msgid "Failed to delete the map!"
+msgstr "Die Karte konnte nicht gelöscht werden!"
+
+msgid "Your maps:"
+msgstr "Eure Karten:"
+
+msgid "Your map has been saved."
+msgstr "Eure Karte wurde gespeichert."
+
+msgid "Your map has been autosaved."
+msgstr "Eure Karte wurde automatisch gespeichert."
+
+msgid "Your map has been quicksaved."
+msgstr "Eure Karte wurde schnellgespeichert."
+
+msgid "An error happened during quicksave.\nYour map has not been saved."
+msgstr "Beim Schnellspeichern ist ein Fehler aufgetreten.\nEure Karte wurde nicht gespeichert."
+
+msgid "An error happened during quicksave.\nYour game has not been saved."
+msgstr "Beim Schnellspeichern ist ein Fehler aufgetreten.\nEuer Spiel wurde nicht gespeichert."
+
+msgid "The game you selected could not be started. The savegame might be broken or has been saved with an earlier version."
+msgstr "Das gewählte Spiel konnte nicht gestartet werden. Der Spielstand ist vielleicht beschädigt oder wurde mit einer älteren Version gespeichert."
+
+msgid "There are no saved games yet."
+msgstr "Es gibt noch keine Spielstände."
+
+msgid "Game loaded"
+msgstr "Spiel geladen"
+
+msgid "Autosave"
+msgstr "Automatische Speicherung"
+
+msgid "Quicksave"
+msgstr "Schnellspeichern"
+
+msgid "Quickload"
+msgstr "Schnellladen"
+
+msgid "Load"
+msgstr "Laden"
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "You have completed this scenario. Do you want to continue playing?"
+msgstr "Ihr habt dieses Szenario abgeschlossen. Wollt Ihr weiterspielen?"
+
+msgid "A game of several players cannot be loaded here. Leave it, then host the saved game."
+msgstr "Ein Spiel mehrerer Spieler kann hier nicht geladen werden. Verlasst es und bietet dann den Spielstand im Mehrspielermodus an."
+
+# --- the game ---------------------------------------------------------------------------------
+
+msgid "Gold"
+msgstr "Gold"
+
+msgid "Balance: taxes minus running costs"
+msgstr "Bilanz: Steuern minus laufende Kosten"
+
+msgid "No resource"
+msgstr "Keine Ware"
+
+msgid "Set as default"
+msgstr "Als Vorgabe setzen"
+
+msgid "Reset"
+msgstr "Zurücksetzen"
+
+msgid "Destroy"
+msgstr "Abreißen"
+
+msgid "Captain's log"
+msgstr "Logbuch"
+
+msgid "Build menu"
+msgstr "Baumenü"
+
+msgid "Rotate map counterclockwise"
+msgstr "Karte gegen den Uhrzeigersinn drehen"
+
+msgid "Rotate map clockwise"
+msgstr "Karte im Uhrzeigersinn drehen"
+
+msgid "Rotate counterclockwise (,)"
+msgstr "Gegen den Uhrzeigersinn drehen (,)"
+
+msgid "Rotate clockwise (.)"
+msgstr "Im Uhrzeigersinn drehen (.)"
+
+msgid "Switch the order of the build menu"
+msgstr "Ordnung des Baumenüs wechseln"
+
+msgid "per tile"
+msgstr "pro Feld"
+
+msgid "Left click: look there."
+msgstr "Linksklick: dorthin schauen."
+
+msgid "Left click: look there. Right click: the selected ship sails there."
+msgstr "Linksklick: dorthin schauen. Rechtsklick: das ausgewählte Schiff segelt dorthin."
+
+msgid "Press H to remove this hint"
+msgstr "H blendet diesen Hinweis aus"
+
+msgid "No road leads from here to the warehouse."
+msgstr "Von hier führt keine Straße zum Lagerhaus."
+
+msgid "No road leads from this storage to the warehouse. It works all the same."
+msgstr "Von diesem Lager führt keine Straße zum Lagerhaus. Es arbeitet trotzdem."
+
+msgid "This will destroy all the buildings that fall outside of the settlement range."
+msgstr "Dadurch werden alle Gebäude zerstört, die außerhalb des Siedlungsgebiets liegen."
+
+msgid "Click to add a trade offer"
+msgstr "Klicken, um ein Handelsangebot hinzuzufügen"
+
+msgid "Trade partner: none in range"
+msgstr "Handelspartner: keiner in Reichweite"
+
+msgid "Sail to the coast and build a warehouse within {distance} tiles of the ship."
+msgstr "Segelt zur Küste und baut ein Lagerhaus höchstens {distance} Felder vom Schiff entfernt."
+
+msgid "Sail next to a warehouse to load and unload goods."
+msgstr "Segelt an ein Lagerhaus, um Waren zu laden und zu entladen."
+
+msgid "Trade route"
+msgstr "Handelsroute"
+
+msgid "Whether to wait until all goods could be loaded."
+msgstr "Ob gewartet wird, bis alle Waren geladen sind."
+
+msgid "Whether to wait until all goods could be unloaded."
+msgstr "Ob gewartet wird, bis alle Waren entladen sind."
+
+msgid "The total value from all individual entities or in short: Total Player Score"
+msgstr "Der Gesamtwert aller einzelnen Dinge, kurz: die Gesamtpunktzahl des Spielers"
+
+msgid "Value of usable land i.e Amount of Land that can be used to create buildings "
+msgstr "Wert des nutzbaren Landes, also des Landes, auf dem gebaut werden kann"
+
+msgid "Editor paused"
+msgstr "Editor pausiert"
+
+msgid "Game paused"
+msgstr "Spiel pausiert"
+
+msgid "{player}: {message}"
+msgstr "{player}: {message}"
+
+# --- hotkeys (settings and help) --------------------------------------------------------------
+
+msgid "Rotate counterclockwise"
+msgstr "Gegen den Uhrzeigersinn drehen"
+
+msgid "Rotate clockwise"
+msgstr "Im Uhrzeigersinn drehen"
+
+msgid "Tear down"
+msgstr "Abreißen"
+
+msgid "Build roads"
+msgstr "Straßen bauen"
+
+msgid "Copy a building"
+msgstr "Gebäude kopieren"
+
+msgid "Players"
+msgstr "Spieler"
+
+msgid "Settlements"
+msgstr "Siedlungen"
+
+msgid "Ships"
+msgstr "Schiffe"
+
+msgid "Chat"
+msgstr "Chat"
+
+msgid "See through trees"
+msgstr "Durch Bäume sehen"
+
+msgid "Show whose land it is"
+msgstr "Zeigen, wem das Land gehört"
+
+msgid "Show the ships' health"
+msgstr "Zustand der Schiffe zeigen"
+
+msgid "Show what is selected"
+msgstr "Auswahl zeigen"
+
+msgid "Delete what is selected"
+msgstr "Auswahl abreißen"
+
+msgid "Frames per second"
+msgstr "Bilder pro Sekunde"
+
+msgid "Grid"
+msgstr "Raster"
+
+msgid "Coordinates"
+msgstr "Koordinaten"
+
+msgid "Next music track"
+msgstr "Nächstes Musikstück"
+
+msgid "Never play this track again"
+msgstr "Dieses Stück nie mehr spielen"
+
+# --- help: the controls -----------------------------------------------------------------------
+
+msgid "Controls"
+msgstr "Steuerung"
+
+msgid "Left click"
+msgstr "Linksklick"
+
+msgid "Right click"
+msgstr "Rechtsklick"
+
+msgid "Drag"
+msgstr "Ziehen"
+
+msgid "select several"
+msgstr "mehrere auswählen"
+
+msgid "Ctrl + click"
+msgstr "Strg + Klick"
+
+msgid "one more or one less"
+msgstr "eins mehr oder weniger"
+
+msgid "send the selected ships, attack, or cancel"
+msgstr "ausgewählte Schiffe schicken, angreifen oder abbrechen"
+
+msgid "Ctrl + 0 ... 9"
+msgstr "Strg + 0 ... 9"
+
+msgid "make a group of the selected"
+msgstr "die Auswahl zur Gruppe machen"
+
+msgid "select the group"
+msgstr "die Gruppe auswählen"
+
+msgid "Wheel"
+msgstr "Mausrad"
+
+msgid "Middle button"
+msgstr "Mittlere Maustaste"
+
+msgid "move the map"
+msgstr "die Karte verschieben"
+
+msgid "Shift while building"
+msgstr "Umschalt beim Bauen"
+
+msgid "go on building"
+msgstr "weiterbauen"
+
+msgid "Drag while building"
+msgstr "Ziehen beim Bauen"
+
+msgid "roads, houses, fields, trees, tearing down"
+msgstr "Straßen, Häuser, Felder, Bäume, Abreißen"
+
+msgid "Click on the gold"
+msgstr "Klick auf das Gold"
+
+msgid "Click on a good in the top bar"
+msgstr "Klick auf eine Ware oben in der Leiste"
+
+msgid "show another one (right click: remove)"
+msgstr "eine andere zeigen (Rechtsklick: entfernen)"
+
+msgid "W A S D, arrows"
+msgstr "W A S D, Pfeiltasten"
+
+# --- settings ---------------------------------------------------------------------------------
+
+msgid "System default"
+msgstr "Systemvorgabe"
+
+msgid "Translation {percentage}% completed"
+msgstr "Übersetzung zu {percentage}% fertig"
+
+msgid "Show FPS:"
+msgstr "Bilder pro Sekunde zeigen:"
+
+msgid "Frames per second and frame times at the top of the screen"
+msgstr "Bilder pro Sekunde und Bildzeiten oben am Bildschirm"
+
+msgid "Frame limit:"
+msgstr "Bildratenbegrenzung:"
+
+msgid "Fewer frames per second keep the computer cooler and quieter and spare the battery"
+msgstr "Weniger Bilder pro Sekunde halten den Rechner kühler und leiser und schonen den Akku"
+
+msgid "Screen refresh rate"
+msgstr "Bildwiederholrate des Bildschirms"
+
+msgid "The look of the menus and dialogs"
+msgstr "Das Aussehen der Menüs und Dialoge"
+
+msgid "Mute UI sounds:"
+msgstr "Oberflächenklänge stumm:"
+
+msgid "Mute interface hover and click sounds while keeping other sound effects"
+msgstr "Klänge beim Überfahren und Klicken der Oberfläche stumm, die übrigen Klänge bleiben"
+
+msgid "Camera"
+msgstr "Kamera"
+
+msgid "Scroll speed:"
+msgstr "Bildlaufgeschwindigkeit:"
+
+msgid "How fast the map scrolls with the keys and at the screen's edge"
+msgstr "Wie schnell sich die Karte mit den Tasten und am Bildschirmrand bewegt"
+
+msgid "Mouse wheel zoom speed:"
+msgstr "Zoomgeschwindigkeit des Mausrads:"
+
+msgid "How much one step of the mouse wheel zooms"
+msgstr "Wie stark ein Schritt des Mausrads zoomt"
+
+msgid "Restoring the default settings will delete all changes to the settings you made so far. Do you want to continue?"
+msgstr "Das Wiederherstellen der Standardeinstellungen verwirft alle Eure bisherigen Änderungen. Wollt Ihr fortfahren?"
+
+msgid "In the game and in the menu, {next_key} plays the next track and {mute_key} switches off the playing track. The keys can be changed under Hotkeys."
+msgstr "Im Spiel und im Menü spielt {next_key} das nächste Stück, und {mute_key} schaltet das laufende Stück ab. Die Tasten lassen sich unter Tastenkürzel ändern."
+
+# --- new game ---------------------------------------------------------------------------------
+
+msgid "AI difficulty:"
+msgstr "KI-Schwierigkeit:"
+
+msgid "Easy"
+msgstr "Leicht"
+
+msgid "Standard"
+msgstr "Normal"
+
+msgid "Hard"
+msgstr "Schwer"
+
+msgid "Easy: the AI as in the original game. Standard: it keeps pace with you. Hard: it plays as well as it can."
+msgstr "Leicht: die KI wie im ursprünglichen Spiel. Normal: sie hält mit Euch Schritt. Schwer: sie spielt so gut sie kann."
+
+msgid "String to initialize random number generator with"
+msgstr "Zeichenkette, mit der der Zufallsgenerator beginnt"
+
+# --- multiplayer ------------------------------------------------------------------------------
+
+msgid "Multiplayer works within your own network: one player hosts the game on their computer, the others join with its address."
+msgstr "Der Mehrspielermodus läuft in Eurem eigenen Netzwerk: Ein Spieler bietet das Spiel auf seinem Rechner an, die anderen treten mit dessen Adresse bei."
+
+msgid "Address of the host (to join a game):"
+msgstr "Adresse des Spielleiters (zum Beitreten):"
+
+msgid "Host a new game"
+msgstr "Neues Spiel anbieten"
+
+msgid "Host a saved game"
+msgstr "Gespeichertes Spiel anbieten"
+
+msgid "Saved game:"
+msgstr "Spielstand:"
+
+msgid "Network error"
+msgstr "Netzwerkfehler"
+
+msgid "The game cannot be offered on this computer (port {port} is in use)."
+msgstr "Das Spiel kann auf diesem Rechner nicht angeboten werden (Port {port} ist belegt)."
+
+msgid "The address cannot be used."
+msgstr "Diese Adresse kann nicht verwendet werden."
+
+msgid "Multiplayer game"
+msgstr "Mehrspielerspiel"
+
+msgid "Players:"
+msgstr "Spieler:"
+
+msgid "Kick"
+msgstr "Hinauswerfen"
+
+msgid "Leave"
+msgstr "Verlassen"
+
+msgid "Change name and color"
+msgstr "Name und Farbe ändern"
+
+msgid "Other players can join this game at {address}."
+msgstr "Andere Spieler können diesem Spiel unter {address} beitreten."
+
+msgid "or"
+msgstr "oder"
+
+msgid "this computer's address"
+msgstr "der Adresse dieses Rechners"
+
+msgid "Start the game when everybody is here."
+msgstr "Startet das Spiel, wenn alle da sind."
+
+msgid "Could not connect to the host at {address}. Check the address, and that the hosting player has chosen to host a game. A firewall on that computer must let UDP port {port} through."
+msgstr "Keine Verbindung zum Spielleiter unter {address}. Prüft die Adresse und ob der Spielleiter ein Spiel anbietet. Eine Firewall auf seinem Rechner muss UDP-Port {port} durchlassen."
+
+msgid "The host refused:"
+msgstr "Der Spielleiter hat abgelehnt:"
+
+msgid "another version of the game"
+msgstr "eine andere Version des Spiels"
+
+msgid "a player needs a name"
+msgstr "ein Spieler braucht einen Namen"
+
+msgid "the game is starting"
+msgstr "das Spiel startet gerade"
+
+msgid "another player has that name"
+msgstr "ein anderer Spieler hat diesen Namen"
+
+msgid "The host has left."
+msgstr "Der Spielleiter ist gegangen."
+
+msgid "Waiting for the host to start the game ..."
+msgstr "Warte, bis der Spielleiter das Spiel startet ..."
+
+msgid "Connected."
+msgstr "Verbunden."
+
+msgid "Connecting ..."
+msgstr "Verbinde ..."
+
+msgid "You have been kicked from the game by the creator."
+msgstr "Ihr wurdet vom Spielleiter aus dem Spiel geworfen."
+
+msgid "The host has left the game. The game cannot go on without the host."
+msgstr "Der Spielleiter hat das Spiel verlassen. Ohne ihn kann das Spiel nicht weitergehen."
+
+msgid "There's already a player with your name inside this game. Unable to change your name."
+msgstr "In diesem Spiel gibt es bereits einen Spieler mit Eurem Namen. Der Name kann nicht geändert werden."
+
+msgid "There's already a player with your color inside this game. Unable to change your color."
+msgstr "In diesem Spiel gibt es bereits einen Spieler mit Eurer Farbe. Die Farbe kann nicht geändert werden."
+
+msgid "{player} has joined the game"
+msgstr "{player} ist dem Spiel beigetreten"
+
+msgid "select"
+msgstr "auswählen"
+
+msgid "zoom"
+msgstr "zoomen"
+
+msgid "statistics"
+msgstr "Statistik"
+
+# --- the fork's German, mended (form of address "Ihr", "ihr" for "their") -----------------------
+
+msgid "A marketplace links your buildings like a road."
+msgstr "Ein Marktplatz verbindet Eure Gebäude genauso wie eine Straße."
+
+msgid "Are you sure you want to delete these objects?"
+msgstr "Wollt Ihr diese Objekte wirklich löschen?"
+
+msgid "You are now ready"
+msgstr "Ihr seid nun bereit"
+
+msgid "You are not ready anymore"
+msgstr "Ihr seid nun nicht mehr bereit"
+
+msgid "{player1} and {player2} have terminated their alliance."
+msgstr "{player1} und {player2} haben ihr Bündnis beendet."
+
+# --- player colours (the new game's list) ------------------------------------------------------
+
+msgid "red"
+msgstr "Rot"
+
+msgid "blue"
+msgstr "Blau"
+
+msgid "green"
+msgstr "Grün"
+
+msgid "orange"
+msgstr "Orange"
+
+msgid "purple"
+msgstr "Lila"
+
+msgid "cyan"
+msgstr "Cyan"
+
+msgid "yellow"
+msgstr "Gelb"
+
+msgid "teal"
+msgstr "Blaugrün"
+
+msgid "lemon"
+msgstr "Zitronengelb"
+
+msgid "bordeaux"
+msgstr "Bordeaux"
+
+msgid "white"
+msgstr "Weiß"
+
+msgid "gray"
+msgstr "Grau"
+
+msgid "black"
+msgstr "Schwarz"
+
+msgid "pink"
+msgstr "Rosa"
+
+msgid "Click: show your {building}"
+msgstr "Klick: {building} zeigen"
+
+msgid "houses {houses}    residents {residents}"
+msgstr "Häuser {houses}    Bewohner {residents}"
+
+# --- names and tooltips the fork's de.po lacks ----------------------------------------------------
+
+msgid "Chicken Run"
+msgstr "Hühnerhof"
+
+msgid "Keeps chickens, which lay eggs. Needs a farm."
+msgstr "Hält Hühner, die Eier legen. Benötigt einen Bauernhof."
+
+msgid "eggs"
+msgstr "Eier"
+
+msgid "Defense Tower"
+msgstr "Wehrturm"
+
+msgid "Huker"
+msgstr "Huker"
+
+msgid "Frigate"
+msgstr "Fregatte"
+
+msgid "Pirate"
+msgstr "Pirat"
+
+msgid "Rough Cobblestone Path"
+msgstr "Grober Kopfsteinweg"
+
+msgid "Produces tobacco plants. Needs a farm."
+msgstr "Baut Tabakpflanzen an. Benötigt einen Bauernhof."
+
+msgid "Treats diseases. Consumes medical herbs."
+msgstr "Heilt Krankheiten. Verbraucht Heilkräuter."
+
+msgid "Turns lamb wool into textile."
+msgstr "Verarbeitet Lammwolle zu Stoffen."
+
+msgid "Animals"
+msgstr "Tiere"

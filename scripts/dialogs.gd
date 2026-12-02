@@ -217,11 +217,11 @@ static func _details(box: Control) -> Callable:
 		if d.screen != null:
 			picture.texture = ImageTexture.create_from_image(d.screen)
 			picture.visible = true
-		var lines := ["Saved at %s" % _when(s)]
+		var lines := [Lang.t("Saved at {time}", {"time": _when(s)})]
 		if int(d.counter) >= 0:
-			lines.append("Saved %d time%s" % [int(d.counter), "" if int(d.counter) == 1 else "s"])
-		lines.append("Savegame version %d%s" % [int(d.version),
-				"" if int(d.version) == SaveGame.SAVE_VERSION else " (probably incompatible)"])
+			lines.append(Lang.tn("Saved {amount} time", "Saved {amount} times", int(d.counter), {"amount": int(d.counter)}))
+		lines.append(Lang.t("Savegame version {version}", {"version": int(d.version)})
+				+ ("" if int(d.version) == SaveGame.SAVE_VERSION else " " + Lang.t("(probably incompatible)")))
 		text.text = "\n".join(lines)
 
 
@@ -261,7 +261,7 @@ static func load_game(parent: Node, on_load: Callable) -> void:
 		if picked.is_empty():
 			return
 		var s: Dictionary = saves[picked[0]]
-		confirm(parent, "Confirm deletion", "Do you really want to delete the savegame \"%s\"?" % s.name, func():
+		confirm(parent, "Confirm deletion", Lang.t("Do you really want to delete the savegame '{name}'?", {"name": s.name}), func():
 			DirAccess.remove_absolute(s.path)
 			saves.remove_at(picked[0])
 			list.remove_item(picked[0])
@@ -310,7 +310,7 @@ static func save_name(parent: Node, on_save: Callable) -> void:
 			on_save.call(path)
 		if FileAccess.file_exists(path):  # the fork asks before overwriting
 			confirm(parent, "Confirmation for overwriting",
-					"A savegame with the name '%s' already exists. Overwrite it?" % name, go)
+					Lang.t("A savegame with the name '{name}' already exists. Overwrite it?", {"name": name}), go)
 		else:
 			go.call()
 	delete_button(row, "Delete selected savegame", func():
@@ -318,7 +318,7 @@ static func save_name(parent: Node, on_save: Callable) -> void:
 		if picked.is_empty():
 			return
 		var s: Dictionary = saves[picked[0]]
-		confirm(parent, "Confirm deletion", "Do you really want to delete the savegame \"%s\"?" % s.name, func():
+		confirm(parent, "Confirm deletion", Lang.t("Do you really want to delete the savegame '{name}'?", {"name": s.name}), func():
 			DirAccess.remove_absolute(s.path)
 			saves.remove_at(picked[0])
 			list.remove_item(picked[0])
@@ -386,7 +386,7 @@ static func _text_dialog(parent: Node, title: String, lines: Array, prompt: Stri
 
 ## ChangeNameDialog: a name made only of spaces (or none) changes nothing.
 static func change_name(parent: Node, old_name: String, on_rename: Callable) -> void:
-	var f := _text_dialog(parent, "Change name", ["Old name: %s" % old_name], "Enter new name:",
+	var f := _text_dialog(parent, "Change name", [Lang.t("Old name:") + " " + old_name], "Enter new name:",
 			func(text: String):
 				if text.strip_edges() != "":
 					on_rename.call(text.strip_edges()), "230")

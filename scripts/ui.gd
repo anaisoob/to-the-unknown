@@ -94,7 +94,7 @@ func update_toolbar() -> void:
 
 ## Building.get_tooltip ("{building}: {description}"), the costs below.
 func tooltip(name: String, description: String, costs: String) -> String:
-	var head := name if description == "" else "%s: %s" % [name, description]
+	var head := name if description == "" else Lang.t("{building}: {description}", {"building": name, "description": description})
 	return "%s\n%s" % [head, costs]
 
 
@@ -733,6 +733,7 @@ func add_message(id: String, point = null, values := {}, speech := true) -> void
 func add_custom(text: String, point = null, seconds := 40.0, on_click := Callable()) -> Control:
 	if message_box == null:
 		return null
+	text = Lang.t(text)  # a whole text of the catalogue (the others come translated)
 	Audio.message("")
 	return _show_message(text, "", main.world.messages.CHAT.icon, seconds, point, Time.get_ticks_msec(), on_click)
 

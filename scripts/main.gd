@@ -180,6 +180,7 @@ func _ready() -> void:
 	get_tree().set_auto_accept_quit(false)  # closing the window asks first (_ask_quit)
 	var text := FileAccess.get_file_as_string("res://gen/world.json")
 	world = JSON.parse_string(text)
+	Lang.localize_world(world)  # names, tooltips, messages in the game's language
 	if OS.get_cmdline_user_args().is_empty():  # a player's game (not a test): the loading screen
 		loading = preload("res://scripts/loading.gd").new(self, world.tier_names.size())
 	await _stage("session_create_world")
@@ -976,7 +977,7 @@ func build_problem(kind: String, origin: Vector2i, rot: int) -> String:
 	if d.mine_for != null:
 		var dep = occupied.get(origin)
 		if dep == null or dep.kind != d.mine_for or dep.origin != origin:
-			return "This building needs a resource source: %s" % str(world.buildings[d.mine_for].name)
+			return Lang.t("This building needs a resource source: {deposit}", {"deposit": str(world.buildings[d.mine_for].name)})
 	else:
 		var coast := 0
 		var flat := 0
@@ -1062,7 +1063,7 @@ func _screenshot() -> void:
 	DirAccess.make_dir_recursive_absolute("user://screenshots")
 	var path := "user://screenshots/%s.png" % Time.get_datetime_string_from_system().replace(":", "-")
 	if image.save_png(path) == OK:
-		ui.add_custom("Screenshot has been saved to %s." % ProjectSettings.globalize_path(path))
+		ui.add_custom(Lang.t("Screenshot has been saved to {file}.", {"file": ProjectSettings.globalize_path(path)}))
 
 
 ## A new settlement of another player (IngameGui._on_new_settlement).
@@ -2377,14 +2378,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			"NEXT_TRACK":
 				Audio.next_track()
 				if Audio.current_track != "":
-					ui.add_custom("Now playing: %s" % Audio.track_title(Audio.current_track), null, 8.0)
+					ui.add_custom(Lang.t("Now playing: {title}", {"title": Audio.track_title(Audio.current_track)}), null, 8.0)
 			"MUTE_TRACK":  # never play this track again
 				var muted := Audio.current_track
 				Audio.disable_current_track()
 				if muted != "":
-					var text := "\"%s\" will not be played again. Settings, Music brings it back." % Audio.track_title(muted)
+					var text := Lang.t("\"{title}\" will not be played again. Settings, Music brings it back.", {"title": Audio.track_title(muted)})
 					if Audio.current_track == "":
-						text += " All music tracks are switched off."
+						text += " " + Lang.t("All music tracks are switched off.")
 					ui.add_custom(text, null, 8.0)
 			"CHAT":
 				Dialogs.chat(self, func(text): commands.give("chat", [text]))
@@ -3090,8 +3091,8 @@ func _demolish_ranged(ranged: Array) -> void:
 		if n == 0:
 			commands.give("tear_range", [int(o.id)])
 			continue
-		var text := "This will destroy all the buildings that fall outside of the settlement range.\n\n" + \
-				("%d additional building will be destroyed." if n == 1 else "%d additional buildings will be destroyed.") % n
+		var text := Lang.t("This will destroy all the buildings that fall outside of the settlement range.") + "\n\n" + \
+				Lang.tn("%s additional building will be destroyed.", "%s additional buildings will be destroyed.", n).replace("%s", str(n))
 		Dialogs.confirm(self, "Destroy all buildings", text, func():
 			if not o.get("removed", false):
 				commands.give("tear_range", [int(o.id)])
@@ -3190,7 +3191,7 @@ func _update_status_tip() -> void:
 	var o = occupied.get(_tile_under_mouse())
 	if coords_tip:
 		var t := _tile_under_mouse()
-		ui.hud.show_status_tip("%d, %d  Press H to remove this hint" % [t.x, t.y], mouse)
+		ui.hud.show_status_tip("%d, %d  " % [t.x, t.y] + Lang.t("Press H to remove this hint"), mouse)
 		return
 	if o != null and o.has("lines") and status_sprites.has(o.id) and sim.building_owner(o) == sim.me:
 		text = STATUS_HELP.get(sim.status_of(o), "")

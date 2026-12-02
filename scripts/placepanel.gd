@@ -63,8 +63,8 @@ func open(kind: String) -> void:
 		var level := 0 if d.settler else mini(main.sim.settler_level, d.names.size() - 1)
 		name = str(d.names[level])
 		costs = int(d.get("running_cost", 0))
-	_head.text = "Build %s" % name
-	_costs.text = "Running costs: %d" % costs
+	_head.text = Lang.t("Build {building}", {"building": name})
+	_costs.text = Lang.t("Running costs:") + " %d" % costs
 	main.ui.hud.show_panel(content, [], func(_i): pass)
 	update(kind)
 

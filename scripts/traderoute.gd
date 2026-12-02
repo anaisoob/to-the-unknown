@@ -262,8 +262,8 @@ func status_text(ship: Dictionary) -> String:
 	var st = sim.settlement_of(w) if w != null else null
 	var where: String = st.name if st != null else "?"
 	if ship.get("action", "") == "move":
-		return "Trade route: going to %s" % where
-	return "Trade route: waiting at %s" % where
+		return Lang.t("Trade route: going to {location}", {"location": where})
+	return Lang.t("Trade route: waiting at {position}", {"position": where})
 
 
 # --- saving (TradeRoute.save / load) ---------------------------------------------------------

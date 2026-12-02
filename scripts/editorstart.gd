@@ -45,7 +45,7 @@ static func open(parent: Node, on_start: Callable, in_game := false) -> void:
 	var size_group := ButtonGroup.new()
 	var size_radios := {}
 	for s in SIZES:
-		size_radios[s] = NewGame._radio(size_page, "%dx%d tiles" % [s, s], size_group)
+		size_radios[s] = NewGame._radio(size_page, Lang.t("{size}x{size} tiles", {"size": s}), size_group)
 	size_radios[DEFAULT_SIZE].button_pressed = true
 
 	# EditorSelectMapWidget / EditorSelectSavedGameWidget: a list and the map's picture

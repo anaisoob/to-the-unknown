@@ -219,7 +219,7 @@ static func open(parent: Node, first_page := 0) -> void:
 			return
 		if old != "":
 			Dialogs.confirm(parent, "Confirmation for overwriting",
-					"%s is already set to %s. Would you like to overwrite it?" % [Hotkeys.key_name(code), Hotkeys.LABELS.get(old, old)],
+					Lang.t("{key} is already set to {action}.", {"key": Hotkeys.key_name(code), "action": Lang.t(Hotkeys.LABELS.get(old, old))}) + " " + Lang.t("Would you like to overwrite it?"),
 					func():
 						keys[old][keys[old].find(code)] = Hotkeys.UNASSIGNED
 						keys[action][col] = code
@@ -269,6 +269,28 @@ static func open(parent: Node, first_page := 0) -> void:
 	quotes.focus_mode = Control.FOCUS_NONE
 	quotes.select(clampi(int(cfg.get_value("uh", "QuotesType", 0)), 0, 2))
 	general.add_child(quotes)
+	# uni_language: the system's language (System default) or one of those the port has
+	Dialogs.headline("Language", general)
+	var languages := ItemList.new()
+	var lang_codes := [""] + Lang.LANGS.keys()
+	lang_codes.sort()
+	for code in lang_codes:
+		var i := languages.add_item("System default" if code == "" else Lang.LANGS[code])
+		if code != "":
+			languages.set_item_auto_translate_mode(i, Node.AUTO_TRANSLATE_MODE_DISABLED)
+	languages.auto_height = true
+	languages.custom_minimum_size = Vector2(200, 0)
+	languages.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	languages.focus_mode = Control.FOCUS_NONE
+	languages.select(maxi(0, lang_codes.find(Lang.setting())))
+	general.add_child(languages)
+	var lang_status := Dialogs.label("")
+	general.add_child(lang_status)
+	var show_status := func(i: int):  # _on_Language_changed
+		var code: String = lang_codes[i] if lang_codes[i] != "" else Lang.system_code()
+		lang_status.text = "" if code == "en" else Lang.t("Translation {percentage}% completed", {"percentage": Lang.completed(code)})
+	languages.item_selected.connect(show_status)
+	show_status.call(maxi(0, lang_codes.find(Lang.setting())))
 
 	# --- Music -------------------------------------------------------------------------
 	var left := VBoxContainer.new()
@@ -297,8 +319,8 @@ static func open(parent: Node, first_page := 0) -> void:
 		var set_keys: Array = Hotkeys.bindings()[action].filter(func(k): return k != Hotkeys.UNASSIGNED)
 		return "-" if set_keys.is_empty() else ", ".join(set_keys.map(func(k): return Hotkeys.key_name(k)))
 	music_right.add_child(Dialogs.label(
-			"In the game and in the menu, %s plays the next track and %s switches off the playing track. The keys can be changed under Hotkeys."
-			% [key_of.call("NEXT_TRACK"), key_of.call("MUTE_TRACK")]))
+			Lang.t("In the game and in the menu, {next_key} plays the next track and {mute_key} switches off the playing track. The keys can be changed under Hotkeys.",
+			{"next_key": key_of.call("NEXT_TRACK"), "mute_key": key_of.call("MUTE_TRACK")})))
 
 	# --- reset (left), Cancel, OK ------------------------------------------------------
 	var row := Dialogs._buttons(box)
@@ -320,11 +342,16 @@ static func open(parent: Node, first_page := 0) -> void:
 					for k in OPTION_DEFAULTS:
 						c3.set_value("uh", k, OPTION_DEFAULTS[k])
 					c3.set_value("uh", "QuotesType", 0)
+					c3.set_value("uh", "Language", "")
 					c3.save(Audio.SETTINGS)
 					_options = {}
 					apply_frame_limit()
 					Hotkeys.save(Hotkeys.defaults())
-					layer.queue_free()))
+					layer.queue_free()
+					if Lang.code != Lang.system_code():
+						Lang.apply("")
+						if parent.get_tree().current_scene != null and parent.get_tree().current_scene.scene_file_path == "res://scenes/menu.tscn":
+							parent.get_tree().reload_current_scene()))
 	Dialogs.cancel_button(row, "Cancel", func():
 		restore.call()  # what was heard while dragging goes back
 		set_fullscreen(old_full)
@@ -361,7 +388,13 @@ static func open(parent: Node, first_page := 0) -> void:
 		c2.save(Audio.SETTINGS)
 		_options = {}
 		Hotkeys.save(keys)
-		layer.queue_free())
+		layer.queue_free()
+		var lang: String = lang_codes[languages.get_selected_items()[0]] if languages.is_anything_selected() else Lang.setting()
+		if lang != Lang.setting():  # _apply_Language: the menu is made again in the new language
+			Lang.save_setting(lang)
+			Lang.apply(lang)
+			if parent.get_tree().current_scene != null and parent.get_tree().current_scene.scene_file_path == "res://scenes/menu.tscn":
+				parent.get_tree().reload_current_scene())
 
 
 ## hotkeys.xml: the keys on grey boxes (a shade of the headline colour, so both themes).

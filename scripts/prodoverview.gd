@@ -25,7 +25,7 @@ static func open(view, settlement: Dictionary) -> void:
 
 
 func _build() -> void:
-	var m := Dialogs.modal(main, "Production overview of %s" % str(st.name), 800, "book")
+	var m := Dialogs.modal(main, Lang.t("Production overview of {settlement}", {"settlement": str(st.name)}), 800, "book")
 	layer = m[0]
 	layer.set_meta("window", self)  # kept while open
 	var box: VBoxContainer = m[1]
@@ -83,7 +83,7 @@ func _refresh() -> void:
 	page = mini(page, _last_page())
 	_buttons[0].disabled = page == 0
 	_buttons[1].disabled = page >= _last_page()
-	_head.text = "Production overview of %s" % str(st.name)
+	_head.text = Lang.t("Production overview of {settlement}", {"settlement": str(st.name)})
 	var list := goods().slice(page * LINES_PER_PAGE, (page + 2) * LINES_PER_PAGE)
 	var key := "%d %s" % [page, list]
 	if key == _shown:

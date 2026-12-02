@@ -48,7 +48,7 @@ static func list_saves() -> Array:
 			out.append({"path": path, "name": name, "time": FileAccess.get_modified_time(path)})
 	for s in out:
 		if s.name in ["Autosave", "Quicksave"]:
-			s.name = "%s %s" % [s.name, time_text(int(s.time))]
+			s.name = "%s %s" % [Lang.t(s.name), time_text(int(s.time))]
 	out.sort_custom(func(a, b): return int(a.time) > int(b.time) or (a.time == b.time and str(a.path) > str(b.path)))
 	return out
 

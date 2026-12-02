@@ -205,8 +205,7 @@ func _multiplayer() -> void:
 	var box: VBoxContainer = m[1]
 	var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://gen/world.json"))
 	# MultiplayerConnect's notice
-	var notice := Dialogs.label("Multiplayer works within your own network: one player hosts the game on their " \
-		+ "computer, the others join with its address.", 16)
+	var notice := Dialogs.label("Multiplayer works within your own network: one player hosts the game on their computer, the others join with its address.", 16)
 	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(notice)
 	var player: Dictionary = NewGame._player_data(box, world.get("player_colors", []))
@@ -230,7 +229,7 @@ func _multiplayer() -> void:
 		if Net.host(Net.PORT, name, int(player.color[0]), map):
 			_lobby(start)
 		else:
-			Dialogs.popup(self, "Network error", "The game cannot be offered on this computer (port %d is in use)." % Net.PORT)
+			Dialogs.popup(self, "Network error", Lang.t("The game cannot be offered on this computer (port {port} is in use).", {"port": Net.PORT}))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	box.add_child(row)
@@ -250,7 +249,7 @@ func _multiplayer() -> void:
 					return
 				layer.queue_free()
 				Dialogs.load_game(self, func(path):
-					offer.call(name, func(): _start(path), "Saved game: " + str(path).get_file().get_basename()))],
+					offer.call(name, func(): _start(path), Lang.t("Saved game:") + " " + str(path).get_file().get_basename()))],
 			["Join", func():
 				var name: String = name_of.call()
 				if name == "":
@@ -335,7 +334,7 @@ func _lobby(start: Callable) -> void:
 			if host and str(p[0]) != Net.my_name:
 				var kick := Button.new()
 				kick.text = "Kick"
-				kick.tooltip_text = "Kick %s" % p[0]
+				kick.tooltip_text = Lang.t("Kick {player}", {"player": p[0]})
 				kick.focus_mode = Control.FOCUS_NONE
 				var who := str(p[0])
 				kick.pressed.connect(func(): Net.kick(who))
@@ -343,18 +342,21 @@ func _lobby(start: Callable) -> void:
 			players.add_child(line)
 		details.visible = not Net.lobby.is_empty()
 		if details.visible:
-			details.text = "Map: %s\nCreator: %s\nPlayers: %d" % [Net.lobby_map, Net.lobby[0][0], Net.lobby.size()]
-		var lines: Array = Net.lobby_chat.slice(-8)
+			details.text = "\n".join([Lang.t("Map: {map_name}", {"map_name": Net.lobby_map}),
+					Lang.t("Creator: {game_creator}", {"game_creator": Net.lobby[0][0]}),
+					Lang.t("Players:") + " %d" % Net.lobby.size()])
+		var lines: Array = Net.lobby_chat.slice(-8).map(func(l): return Lang.t(str(l[0]), l[1]))
 		chat.text = "\n".join(lines)
 		if host:
 			var at := Net.addresses()
-			state.text = "Other players can join this game at %s. Start the game when everybody is here." \
-				% (" or ".join(at) if not at.is_empty() else "this computer's address")
+			state.text = Lang.t("Other players can join this game at {address}.", {"address":
+				(" " + Lang.t("or") + " ").join(at) if not at.is_empty() else Lang.t("this computer's address")}) \
+				+ " " + Lang.t("Start the game when everybody is here.")
 		elif Net.status == "unreachable":
-			state.text = ("Could not connect to the host at %s. Check the address, and that the hosting player " \
-				+ "has chosen to host a game. A firewall on that computer must let UDP port %d through.") % [Net.address, Net.PORT]
+			state.text = Lang.t("Could not connect to the host at {address}. Check the address, and that the hosting player has chosen to host a game. A firewall on that computer must let UDP port {port} through.",
+				{"address": Net.address, "port": Net.PORT})
 		elif Net.status.begins_with("refused"):
-			state.text = "The host refused: " + Net.status.trim_prefix("refused: ")
+			state.text = Lang.t("The host refused:") + " " + Lang.t(Net.status.trim_prefix("refused: "))
 		elif Net.status == "host gone":
 			state.text = "The host has left."
 		elif Net.status == "lobby":

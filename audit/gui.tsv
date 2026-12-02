@@ -36,10 +36,10 @@ gui/gui.py	Gui._on_gui_click_action	a8002ed2bd	same	audio.gd:_on_node_added	2026
 gui/gui.py	Gui._on_gui_cancel_action	7bc34690f8	same	audio.gd:_on_node_added	2026-12-01	
 gui/gui.py	Gui._on_gui_hover_action	71be7a2af8	same	audio.gd:_on_node_added	2026-12-01	
 gui/gui.py	Gui.show_editor_start_menu	8db94d5a3d	same	menu.gd:_editor	2026-12-02	the main menu's Editor entry (between Multiplayer and Settings, as the fork's order)
-gui/i18n.py	(constants)	bc1a47c84d	missing		2026-12-01	translations later
-gui/i18n.py	translate_widget	95f65d51ba	missing		2026-12-01	translations later
-gui/i18n.py	replace_attribute	1b9b0b8cec	missing		2026-12-01	translations later
-gui/i18n.py	update_translations	518eb66659	missing		2026-12-01	translations later
+gui/i18n.py	(constants)	bc1a47c84d	different	lang.gd	2026-12-03	Godot translates controls' texts and tooltips itself (auto-translate)
+gui/i18n.py	translate_widget	95f65d51ba	different	lang.gd:apply	2026-12-03	TranslationServer.set_locale: Godot translates the controls again
+gui/i18n.py	replace_attribute	1b9b0b8cec	unneeded		2026-12-03	Godot's auto-translation
+gui/i18n.py	update_translations	518eb66659	different	settings.gd:open	2026-12-03	after a change of language in the main menu the menu is made again
 gui/ingamegui.py	IngameGui.(constants)	894d8271fd	unneeded		2026-12-01	class structure
 gui/ingamegui.py	IngameGui.__init__	ac18c6ffb9	unneeded		2026-12-01	pychan / FIFE structure
 gui/ingamegui.py	IngameGui.end	f8579b595f	unneeded		2026-12-01	pychan / FIFE structure
@@ -278,7 +278,7 @@ gui/modules/select_savegame.py	SelectSavegameDialog._delete_savegame	38355fb7b7	
 gui/modules/settings.py	Setting.__init__	1d719de42a	unneeded		2026-12-01	a table of the fork
 gui/modules/settings.py	SettingsDialog.(constants)	d2b21446d6	same	settings.gd:open	2026-12-01	
 gui/modules/settings.py	SettingsDialog.__init__	c908c1c248	same	settings.gd:open	2026-12-01	
-gui/modules/settings.py	SettingsDialog._init_settings	79f2131d8d	missing		2026-12-01	mouse sensitivity (the system has it), language, log, network port
+gui/modules/settings.py	SettingsDialog._init_settings	79f2131d8d	different	settings.gd:open	2026-12-03	language on the Game page (right); no mouse sensitivity (the system has it), debug log or network port
 gui/modules/settings.py	SettingsDialog.open	07bee601af	same	settings.gd:open	2026-12-01	
 gui/modules/settings.py	SettingsDialog._cancel	e7daf969ca	same	settings.gd:open	2026-12-01	
 gui/modules/settings.py	SettingsDialog.on_escape	e86e0fc494	same	dialogs.gd:_keys	2026-12-01	
@@ -298,8 +298,8 @@ gui/modules/settings.py	SettingsDialog._apply_VolumeMusic	6ab3e3c6de	same	settin
 gui/modules/settings.py	SettingsDialog._apply_VolumeEffects	717319b2df	same	settings.gd:open	2026-12-01	
 gui/modules/settings.py	SettingsDialog._apply_FrameLimit	1be2af3891	different	settings.gd:apply_frame_limit	2026-12-01	at once; none by default (the screen's rate, VSync), there 60
 gui/modules/settings.py	SettingsDialog._apply_NetworkPort	743ee4f022	different	net.gd:PORT	2026-12-02	fixed port 23455; joining takes address:port
-gui/modules/settings.py	SettingsDialog._apply_Language	c0c265eb9a	missing		2026-12-01	translations later
-gui/modules/settings.py	SettingsDialog._on_Language_changed	0882f86ec2	missing		2026-12-01	translations later
+gui/modules/settings.py	SettingsDialog._apply_Language	c0c265eb9a	same	settings.gd:open	2026-12-03	on OK; the main menu is made again
+gui/modules/settings.py	SettingsDialog._on_Language_changed	0882f86ec2	same	settings.gd:open	2026-12-03	\"Translation {percentage}% completed\", none for English
 gui/modules/settings.py	SettingsDialog._apply_DebugLog	d1d34ca63c	unneeded		2026-12-01	the port's own frame log (Show FPS)
 gui/modules/settings.py	get_screen_resolutions	bcf8d2364f	different	settings.gd:window_sizes	2026-12-01	common sizes that fit, not the display's modes
 gui/modules/singleplayermenu.py	_get_horizons_main	26d18d1309	unneeded		2026-12-01	imports
@@ -757,8 +757,8 @@ gui/tabs/tradetab.py	TradeTab.set_exchange	66b58e02e7	same	tabs.gd:exchange	2026
 gui/tabs/tradetab.py	TradeTab.transfer	19dfb3d711	same	tabs.gd:_trade	2026-12-01	2026-12-01: the error sound
 gui/tabs/tradetab.py	TradeTab.get_widgets_by_class	62a05e2035	unneeded		2026-12-01	pychan
 gui/tabs/tradetab.py	TradeTab.get_nearest_partner	d42bd9b2d0	same	sim.gd:trade_partner_near	2026-12-01	fixed 2026-12-01: a moving ship may trade too
-gui/translations.py	(constants)	01ae2ed4d7	missing		2026-12-01	translations later (its English texts were compared with the port)
-gui/translations.py	set_translations	867b4d03d8	missing		2026-12-01	translations later (its English texts were compared with the port)
+gui/translations.py	(constants)	01ae2ed4d7	different	lang.gd	2026-12-03	the widgets' English texts are the msgids, translated by Godot
+gui/translations.py	set_translations	867b4d03d8	unneeded		2026-12-03	Godot's auto-translation
 gui/util.py	(constants)	43d4d52ae2	unneeded		2026-12-01	pychan files
 gui/util.py	get_gui_files_map	b719797353	unneeded		2026-12-01	pychan files
 gui/util.py	get_happiness_icon_and_helptext	0bb651569e	same	tabs.gd:happiness_icon	2026-12-01	

@@ -132,6 +132,7 @@ func image_button(name: String, pos: Vector2, tip: String, action: Callable, par
 	b.texture_hover = tex(name + "_h.png")
 	b.texture_pressed = b.texture_hover
 	b.position = pos
+	b.name = name
 	b.tooltip_text = tip
 	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(func(): action.call(b.button_pressed))
@@ -523,7 +524,7 @@ func update_ends() -> void:
 ## _replace_hotkeys_in_widgets: the key as it is set.
 func _tip(text: String, action: String) -> String:
 	var keys: Array = Hotkeys.bindings().get(action, []).filter(func(k): return k != Hotkeys.UNASSIGNED)
-	return text if keys.is_empty() else "%s (%s)" % [text, Hotkeys.key_name(keys[0]).capitalize()]
+	return Lang.t(text) if keys.is_empty() else Lang.t(text + " ({key})", {"key": Hotkeys.key_name(keys[0]).capitalize()})
 
 
 ## Settlement.balance: taxes of the last round minus the running costs, plus the trade.
@@ -666,7 +667,7 @@ func _build_mainhud() -> void:
 	image_button("captainslog", Vector2(39, 32), _tip("Captain's log", "LOGBOOK"), func(_on): main.logbook.toggle(), below)
 	image_button("build", Vector2(82, 42), _tip("Build menu", "BUILD_TOOL"), func(_on): ui.buildmenu.toggle(), below)
 	image_button("diplomacy", Vector2(130, 32), "Diplomacy", func(_on): ui.diplomacy.toggle(), below)
-	image_button("gamemenu", Vector2(160, 0), "Game menu (Esc)", func(_on): main.pause_menu.open(), below)
+	image_button("gamemenu", Vector2(160, 0), Lang.t("Game menu ({key})", {"key": "Esc"}), func(_on): main.pause_menu.open(), below)
 	image_button("rotate_left", Vector2(53, 1), _tip("Rotate map counterclockwise", "ROTATE_LEFT"), func(_on): main.rotate_view(1), below)
 	image_button("rotate_right", Vector2(107, 1), _tip("Rotate map clockwise", "ROTATE_RIGHT"), func(_on): main.rotate_view(-1), below)
 

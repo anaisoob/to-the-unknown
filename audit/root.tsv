@@ -38,9 +38,9 @@ constants.py	PLAYER.(constants)	7a8d3bd3ee	unneeded		2026-12-01	versions, paths 
 constants.py	SINGLEPLAYER.(constants)	8dbca5fb7c	unneeded		2026-12-01	versions, paths and ids of the fork; numbers come with gen/world.json
 constants.py	MULTIPLAYER.(constants)	fcf791de88	same	newgame.gd:MAX_PLAYER_COUNT	2026-12-01	
 constants.py	NETWORK.(constants)	8d1d1fc09b	same	net.gd:PORT	2026-12-02	port 23455; no master server address
-constants.py	_LanguageNameDict.__getitem__	f6d657ad98	missing		2026-12-01	translations later
-constants.py	_LanguageNameDict.get_english	cadf7c05ca	missing		2026-12-01	translations later
-constants.py	_LanguageNameDict.get_by_value	f180663c94	missing		2026-12-01	translations later
+constants.py	_LanguageNameDict.__getitem__	f6d657ad98	different	lang.gd:LANGS	2026-12-03	the two languages' own names
+constants.py	_LanguageNameDict.get_english	cadf7c05ca	unneeded		2026-12-03	English names of languages: not shown in the port
+constants.py	_LanguageNameDict.get_by_value	f180663c94	different	settings.gd:open	2026-12-03	the list keeps the codes beside the names
 constants.py	HOTKEYS.(constants)	fc2fe1294f	same	hotkeys.gd:key_name	2026-12-01	
 entities.py	_EntitiesLazyDict.__init__	c9d8d5b6ca	unneeded		2026-12-01	gen/world.json
 entities.py	_EntitiesLazyDict.create_on_access	cf753e14a6	unneeded		2026-12-01	gen/world.json

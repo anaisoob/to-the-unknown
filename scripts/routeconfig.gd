@@ -43,7 +43,7 @@ func _build(view: Main, s: Dictionary) -> void:
 	var m := Dialogs.modal(main, "Trade route", 820, "logbook")
 	layer = m[0]
 	var box: VBoxContainer = m[1]
-	box.get_child(0).text = "Trade route: %s" % str(ship.name)
+	box.get_child(0).text = Lang.t("Trade route") + ": " + str(ship.name)
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 24)
 	box.add_child(cols)
@@ -395,7 +395,7 @@ func _show_picker(entry: Dictionary, slot: Dictionary) -> void:
 		cell.add_theme_constant_override("separation", 0)
 		var b := TextureButton.new()
 		b.texture_normal = _tex("icons/resources/32/%03d.png" % int(r))
-		b.tooltip_text = "%s: %d gold" % [str(main.world.resources[r].name).capitalize(), int(main.world.resources[r].value)]
+		b.tooltip_text = Lang.t("{resource_name}: {price} gold", {"resource_name": str(main.world.resources[r].name).capitalize(), "price": int(main.world.resources[r].value)})
 		b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(func(): _set_resource(entry, slot, r))
 		cell.add_child(b)

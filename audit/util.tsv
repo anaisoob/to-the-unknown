@@ -419,9 +419,9 @@ util/startgameoptions.py	StartGameOptions.create_start_map	b277a95fdb	same	newga
 util/startgameoptions.py	StartGameOptions.create_load_game	06c8f8f5a4	same	menu.gd:_load	2026-12-01	
 util/startgameoptions.py	StartGameOptions.create_game_test	5b5f3de50f	unneeded		2026-12-01	for tests and the command line
 util/startgameoptions.py	StartGameOptions.create_ai_test	cdd0e32357	unneeded		2026-12-01	for tests and the command line
-util/systemlocale.py	(constants)	60083b7973	missing		2026-12-01	translations later
-util/systemlocale.py	_windows_locale	c4c137b4e4	missing		2026-12-01	translations later
-util/systemlocale.py	get_system_locale	cc3f788549	missing		2026-12-01	translations later
+util/systemlocale.py	(constants)	60083b7973	unneeded		2026-12-03	OS.get_locale_language
+util/systemlocale.py	_windows_locale	c4c137b4e4	unneeded		2026-12-03	OS.get_locale_language works on Windows too
+util/systemlocale.py	get_system_locale	cc3f788549	same	lang.gd:system_code	2026-12-03	OS.get_locale_language
 util/tile_orientation.py	get_tile_alignment_action	a1d12722cb	same	main.gd:road_action	2026-12-01	
 util/uhdbaccessor.py	UhDbAccessor.__init__	098b3f68a5	unneeded		2026-12-01	the exporter reads the database (gen/world.json)
 util/uhdbaccessor.py	UhDbAccessor.get_res_name	3b21b338e2	unneeded		2026-12-01	the exporter reads the database (gen/world.json)

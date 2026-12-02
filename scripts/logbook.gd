@@ -435,7 +435,7 @@ func _headline_row(table: GridContainer, cols: Array) -> void:
 ## costs, balance; then the totals. Renaming is not ported yet.
 func _settlements(table: GridContainer) -> void:
 	table.columns = 6
-	_headline_row(table, [["", ""], ["Settlements of %s" % main.player_name, ""], ["Inhabitants", ""],
+	_headline_row(table, [["", ""], [Lang.t("Settlements of {player}", {"player": main.player_name}), ""], ["Inhabitants", ""],
 		["Taxes", ""], ["Running costs", ""], ["Balance", ""]])
 	var list: Array = main.sim.settlements.filter(func(st): return st.owner == main.sim.me)
 	list.sort_custom(func(a, b): return str(a.name) < str(b.name) or (a.name == b.name and int(a.id) < int(b.id)))
@@ -476,7 +476,7 @@ func _taxes_costs(st: Dictionary) -> Array:
 ## PlayersShips: number, name, type, weapons, health, status (a click looks there).
 func _ships(table: GridContainer) -> void:
 	table.columns = 6
-	_headline_row(table, [["", ""], ["Ships of %s" % main.player_name, ""], ["Type", ""],
+	_headline_row(table, [["", ""], [Lang.t("Ships of {player}", {"player": main.player_name}), ""], ["Type", ""],
 		["Weapons", ""], ["Health", ""], ["Status", ""]])
 	var list: Array = main.sim.ships.filter(func(sh): return sh.get("owner", "player") == main.sim.me \
 			and not sh.get("trader", false) and not sh.get("removed", false))
@@ -488,7 +488,7 @@ func _ships(table: GridContainer) -> void:
 		var weapons := "N/A"
 		if main.sim.combat.is_warship(ship):
 			var cannons: int = ship.get("weapons", []).size()
-			weapons = "%d %s" % [cannons, main.world.resources[main.sim.combat.CANNON].name] if cannons > 0 else "None"
+			weapons = "%d %s" % [cannons, main.world.resources[main.sim.combat.CANNON].name] if cannons > 0 else Lang.t("None")
 		var health := "%.1f/%.1f" % [float(ship.get("health", data.get("maxhealth", 0))), float(data.get("maxhealth", 0))]
 		var st := status(ship)
 		_cell(table, str(n))
@@ -510,19 +510,19 @@ func status(ship: Dictionary) -> Array:
 		var foe = sim.player_by_id(str(enemy.get("owner", "")) if enemy.has("ticks") else sim.building_owner(enemy))
 		var foe_name: String = str(foe.name) if foe != null else str(main.world.pirate_name)
 		if enemy.has("ticks"):
-			return ["Attacking %s '%s' (%s)" % [str(sim.ship_data(enemy).get("name", "ship")).to_lower(), enemy.name, foe_name],
+			return [Lang.t("Attacking {target} '{name}' ({owner})", {"target": str(sim.ship_data(enemy).get("name", "ship")), "name": enemy.name, "owner": foe_name}),
 				sim.ship_cell(enemy)]
-		return ["Attacking %s" % foe_name, enemy.origin]
+		return [Lang.t("Attacking {owner}", {"owner": foe_name}), enemy.origin]
 	if ship.get("action", "") == "move" and ship.get("target") != null:
 		var where = _location(ship, ship.target)
 		if where != null:
-			return ["Going to %s" % where, ship.target]
-		return ["Going to %d, %d" % [ship.target.x, ship.target.y], ship.target]
+			return [Lang.t("Going to {location}", {"location": where}), ship.target]
+		return [Lang.t("Going to {x}, {y}", {"x": ship.target.x, "y": ship.target.y}), ship.target]
 	var here: Vector2i = sim.ship_cell(ship)
 	var at = _location(ship, here)
 	if at != null:
-		return ["Idle at %s" % at, here]
-	return ["Idle at %d, %d" % [here.x, here.y], here]
+		return [Lang.t("Idle at {location}", {"location": at}), here]
+	return [Lang.t("Idle at {x}, {y}", {"x": here.x, "y": here.y}), here]
 
 
 ## get_location_based_status: the settlement of a warehouse within the ship's radius.

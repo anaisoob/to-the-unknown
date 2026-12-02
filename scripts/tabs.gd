@@ -151,7 +151,7 @@ func make(o: Dictionary, name: String) -> Control:
 	elif name == "TowerOverviewTab":  # overview_tower.xml: the settlement's name as headline
 		headline(_st_name(), box)
 		var tower_name := Label.new()
-		tower_name.text = "Name: %s" % main.ui.display_name(o)
+		tower_name.text = Lang.t("Name:") + " " + main.ui.display_name(o)
 		box.add_child(tower_name)
 		_running_costs_row(o, box, false)
 	elif name == "InventoryTab":
@@ -453,7 +453,7 @@ func _arrows(c: Control, amount: int, x: int, y: int, out: bool) -> void:
 func _generic(o: Dictionary, box: Control) -> void:
 	headline("Building overview", box)
 	var name := Label.new()
-	name.text = "Name: %s" % main.ui.display_name(o)
+	name.text = Lang.t("Name:") + " " + main.ui.display_name(o)
 	box.add_child(name)
 	_running_costs_row(o, box, false)
 
@@ -515,16 +515,16 @@ func _link_to_producers(o: Dictionary, r: String, b: Control) -> void:
 	if kinds.is_empty():
 		return
 	var names: Array = kinds.map(func(k): return str(main.world.buildings[k].name))
-	var lines := [res_name(r), "Produced by: %s" % ", ".join(names)]
+	var lines := [res_name(r), Lang.t("Produced by: {buildings}", {"buildings": ", ".join(names)})]
 	var mine := _own_producers(o, kinds)
 	var can: Array = kinds.filter(func(k): return main.ui.buildmenu.available(k))
 	if not mine.is_empty():
-		lines.append("Click: show your %s" % str(main.world.buildings[mine[0].kind].name))
+		lines.append(Lang.t("Click: show your {building}", {"building": str(main.world.buildings[mine[0].kind].name)}))
 	elif not can.is_empty():
-		lines.append("Click: build %s" % str(main.world.buildings[can[0]].name))
+		lines.append(Lang.t("Click: build {building}", {"building": str(main.world.buildings[can[0]].name)}))
 	else:
 		var tier := int(main.world.buildings[kinds[0]].tier)
-		lines.append("Available from the %s tier" % str(main.world.tier_names[mini(tier, main.world.tier_names.size() - 1)]))
+		lines.append(Lang.t("Available from the {tier} tier", {"tier": str(main.world.tier_names[mini(tier, main.world.tier_names.size() - 1)])}))
 	b.tooltip_text = "\n".join(lines)
 	b.mouse_filter = Control.MOUSE_FILTER_STOP
 	b.gui_input.connect(func(e):
@@ -698,7 +698,7 @@ func _inventory(box: Control) -> void:
 				fb.position = Vector2(4, 4)
 				cell.add_child(fb)
 				grid.add_child(cell)
-		legend.text = "Limit: %dt per slot" % _st_limit())
+		legend.text = Lang.t("Limit: {amount}t per slot", {"amount": _st_limit()}))
 
 
 # --- AccountTab --------------------------------------------------------------------------------
@@ -1003,7 +1003,7 @@ func _tier(level: int, box: Control) -> void:
 			l.text = str(int(per.get(n, 0)))
 			table.add_child(l)
 			residents += n * int(per.get(n, 0))
-		summary.text = "houses %d    residents %d" % [list.size(), residents])
+		summary.text = Lang.t("houses {houses}    residents {residents}", {"houses": list.size(), "residents": residents}))
 
 
 # --- ships: TradeShipOverviewTab (overview_trade_ship.xml), TradeTab (tradetab.xml) ----------------
@@ -1289,7 +1289,7 @@ func _ship(ship: Dictionary, box: Control, fighting := false) -> void:
 		else:
 			tb.tooltip_text = "Load/Unload" if main.sim.building_owner(partner) == main.sim.me else "Buy/Sell"
 		if main.sim.warehouse() == null:
-			hint.text = "Sail to the coast and build a warehouse within %d tiles of the ship." % int(main.world.ship_build_distance)
+			hint.text = Lang.t("Sail to the coast and build a warehouse within {distance} tiles of the ship.", {"distance": int(main.world.ship_build_distance)})
 		elif not main.sim.ship_at_warehouse(ship):
 			hint.text = "Sail next to a warehouse to load and unload goods."
 		else:
@@ -1300,7 +1300,7 @@ func _trade(ship: Dictionary, box: Control) -> void:
 	headline("Trade", box)
 	var top := HBoxContainer.new()
 	var sl := Label.new()
-	sl.text = "Ship:  %s" % str(ship.name)
+	sl.text = Lang.t("Ship:") + "  " + str(ship.name)
 	sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(sl)
 	top.add_child(icon("images/tabwidget/icon_trade_ship.png"))
@@ -1395,9 +1395,9 @@ func _trade(ship: Dictionary, box: Control) -> void:
 		if ps == null:
 			pl.text = "Trade partner: none in range"
 		elif fp != null:  # Ship.get_location_based_status: "<settlement> (<owner>)"
-			pl.text = "Trade partner: %s (%s)" % [ps.name, str(main.sim.owner_of(ps).get("name", ""))]
+			pl.text = Lang.t("Trade partner:") + " %s (%s)" % [ps.name, str(main.sim.owner_of(ps).get("name", ""))]
 		else:
-			pl.text = "Trade partner: %s" % ps.name)
+			pl.text = Lang.t("Trade partner:") + " " + str(ps.name))
 
 
 ## The settlement of another player whose warehouse is the nearest in the ship's range.
@@ -1455,8 +1455,10 @@ func _buysell(box: Control) -> void:
 			return "" if post.slots.any(func(x): return x != null) else "Click on one of the resource slots to add a trade offer."
 		var price: float = float(main.world.resources[s.res].value) * float(t.PRICE_MODIFIER)
 		if s.selling:
-			return "Will sell %s for %d gold/t whenever more than %dt are available." % [res_name(s.res), int(price), int(s.limit)]
-		return "Will buy %s for %d gold/t whenever less than %dt are in stock." % [res_name(s.res), int(price), int(s.limit)]
+			return Lang.t("Will sell {resource_name} for {price} gold/t whenever more than {limit}t are available.",
+					{"resource_name": res_name(s.res), "price": int(price), "limit": int(s.limit)})
+		return Lang.t("Will buy {resource_name} for {price} gold/t whenever less than {limit}t are in stock.",
+				{"resource_name": res_name(s.res), "price": int(price), "limit": int(s.limit)})
 	var sid: int = int(st.id) if st != null else -1
 	var untouched := {}  # new offers whose slider was not moved yet
 	for i in t.SLOTS:
@@ -1587,7 +1589,7 @@ func _buysell(box: Control) -> void:
 			emblem.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			line.add_child(emblem)
 			var who := Label.new()
-			who.text = str(with.name) if with != null else "Free trader"
+			who.text = str(with.name) if with != null else Lang.t("Free Trader")
 			who.clip_text = true
 			who.custom_minimum_size = Vector2(80, 0)
 			line.add_child(who)
@@ -1745,7 +1747,7 @@ func _boatbuilder(o: Dictionary, box: Control) -> void:
 	progress_box.add_child(needed)
 	var cancel_row := HBoxContainer.new()  # UB_cancel_container
 	var cl := Label.new()
-	cl.text = "Cancel building:\n(lose all resources)"
+	cl.text = Lang.t("Cancel building:") + "\n" + Lang.t("(lose all resources)")
 	cl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cancel_row.add_child(cl)
 	var cancel := TextureButton.new()
@@ -1795,7 +1797,7 @@ func _boatbuilder(o: Dictionary, box: Control) -> void:
 				th.texture_normal = _tex("icons/thumbnails/%d.png" % uid)
 				if th.texture_normal == null:
 					th.texture_normal = _tex("icons/thumbnails/unknown_unit.png")
-				th.tooltip_text = "%s (place in queue: %d)" % [main.world.ship_units[q[k]].name, k + 1]
+				th.tooltip_text = Lang.t("{ship} (place in queue: {place})", {"ship": main.world.ship_units[q[k]].name, "place": k + 1})
 				th.focus_mode = Control.FOCUS_NONE
 				th.pressed.connect(func():  # RemoveFromQueue
 					main.commands.give("yard_remove", [int(o.id), k])
@@ -1900,7 +1902,7 @@ func _st_buildings() -> Array:
 
 ## ImageFillStatusButton.init_for_res with its price (the goods to choose from).
 func price_tip(r: String) -> String:
-	return "%s: %d gold" % [res_name(r), int(main.world.resources[r].value)]
+	return Lang.t("{resource_name}: {price} gold", {"resource_name": res_name(r), "price": int(main.world.resources[r].value)})
 
 
 ## [sale, buying] of the settlement's trade post in the last month.
@@ -1948,7 +1950,7 @@ func _tree_area(o: Dictionary, box: Control) -> void:
 		button.texture_normal = _tex(path + "_u.png")
 		button.texture_hover = _tex(path + "_h.png")
 		button.texture_pressed = _tex(path + "_d.png")
-		button.tooltip_text = "Fill range with %d trees" % n
+		button.tooltip_text = Lang.t("Fill range with {how_many} trees", {"how_many": n})
 	button.pressed.connect(func():
 		main.fill_tree_area(o)
 		main.ui.set_construction(costs.call(), null, st))

@@ -1080,6 +1080,8 @@ def main():
 	world['object_pages'] = sorted(everyday | (ships_and_combat - set(packer.rare)))
 	(out / 'world.json').write_text(json.dumps(world, separators=(',', ':')))
 	write_scenarios(uh, out, res, unit_ids, building_ids, kind_of)
+	from convert_lang import write_translations  # gen/lang/<lang>.json
+	write_translations(uh, out, Path(__file__).resolve().parent.parent)
 
 	# the main menu (horizons/gui/gui.py MainMenu, mainmenu.xml): backgrounds, panel, logo
 	# and the Linux Libertine fonts (OFL, see the UH doc/LICENSE)

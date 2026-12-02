@@ -28,7 +28,7 @@ static func open_help(parent: Node) -> CanvasLayer:
 	var tips := VBoxContainer.new()
 	tips.add_theme_constant_override("separation", 6)
 	for tip in Loading.GAMEPLAY_TIPS:
-		var l := Dialogs.label(str(tip).replace("{tier}", str(tiers)))
+		var l := Dialogs.label(Lang.t(str(tip), {"tier": tiers}))
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size = Vector2(COLUMN.x - 20, 0)
 		tips.add_child(l)

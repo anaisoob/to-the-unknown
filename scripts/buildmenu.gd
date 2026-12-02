@@ -206,7 +206,7 @@ func _tooltip(kind: String) -> String:
 	if kind == "trail":
 		var names: Array = main.world.trail_names
 		return main.ui.tooltip(str(names[mini(main.sim.settler_level, names.size() - 1)]) + key, main.world.trail_tooltip,
-				main.ui.cost_text(main.world.trail_costs) + " per tile")
+				main.ui.cost_text(main.world.trail_costs) + " " + Lang.t("per tile"))
 	var b: Dictionary = main.world.buildings[kind]
 	return main.ui.tooltip(str(b.names[mini(main.sim.settler_level, b.names.size() - 1)]) + key,
 			b.tooltip, main.ui.cost_text(b.costs))

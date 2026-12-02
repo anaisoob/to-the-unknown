@@ -112,7 +112,7 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 	too_many.custom_minimum_size = Vector2(260, 0)
 	right.add_child(too_many)
 	var show_map := func(i: int):
-		players.text = "Recommended number of players: %s" % maps[i].players
+		players.text = Lang.t("Recommended number of players: {number}", {"number": maps[i].players})
 		preview.texture = ImageTexture.create_from_image(preview_image(str(maps[i].name)))
 	list.item_selected.connect(show_map)
 	if not maps.is_empty():  # select the first entry
@@ -146,7 +146,7 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 		var n: int = ai_count.selected + 1
 		var most: int = max_players(maps[picked[0]]) if not picked.is_empty() else 0
 		too_many.text = "" if most <= 0 or n <= most else \
-				"This map is too small for %d players: there is not enough land for everyone." % n
+				Lang.t("This map is too small for {players} players: there is not enough land for everyone.", {"players": n})
 	ai_count.item_selected.connect(func(i):
 		save_setting("AIPlayers", i)
 		warn.call())
@@ -361,6 +361,7 @@ static func _scenario_page(parent: Control) -> Dictionary:
 	lang_row.add_child(Dialogs.label("Select a language:", 16))
 	var langs := OptionButton.new()
 	langs.focus_mode = Control.FOCUS_NONE
+	langs.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # the languages' own names
 	lang_row.add_child(langs)
 	right.add_child(lang_row)
 	var info := Dialogs.label("", 15)
@@ -375,12 +376,14 @@ static func _scenario_page(parent: Control) -> Dictionary:
 			info.text = ""
 			return
 		var m: Dictionary = all[picked[0]].langs[codes[langs.selected]]
-		info.text = "Author: %s\nDifficulty: %s\nDescription: %s" % [m.author, m.difficulty,
-			str(m.description).strip_edges()]
+		info.text = "\n".join([Lang.t("Author: {author}", {"author": m.author}),
+			Lang.t("Difficulty: {difficulty}", {"difficulty": m.difficulty}),
+			Lang.t("Description: {desc}", {"desc": str(m.description).strip_edges()})])
 		if str(m.get("translation_status", "")) != "":
 			info.text += "\n\n" + str(m.translation_status)
 	var show := func(i: int):
-		var before: String = codes[langs.selected] if langs.selected >= 0 and langs.selected < codes.size() else "en"
+		# the language shown first: the one picked before, else the game's
+		var before: String = codes[langs.selected] if langs.selected >= 0 and langs.selected < codes.size() else Lang.code
 		codes.clear()
 		langs.clear()
 		for code in all[i].langs:

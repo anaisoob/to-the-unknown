@@ -28,7 +28,7 @@ engine/engine.py	Fife.remove_key_for_action	1dd15b6198	unneeded		2026-12-01	Pyth
 engine/engine.py	Fife.replace_key_for_action	7444a825de	unneeded		2026-12-01	Python / FIFE structure
 engine/engine.py	Fife.save_settings	6ce38fd740	same	settings.gd:set_option	2026-12-01	
 engine/engine.py	Fife.play_sound	a96ade09ce	unneeded		2026-12-01	Python / FIFE structure
-engine/engine.py	Fife.get_locale	b972e7a879	missing		2026-12-01	translations later
+engine/engine.py	Fife.get_locale	b972e7a879	same	lang.gd:system_code	2026-12-03	OS.get_locale_language
 engine/engine.py	Fife.run	30d27f970f	unneeded		2026-12-01	Python / FIFE structure
 engine/engine.py	Fife.loop	699186b30b	unneeded		2026-12-01	Python / FIFE structure
 engine/engine.py	Fife.__kill_engine	572e66c254	same	shutdown.gd:quit	2026-12-01	
@@ -77,11 +77,11 @@ engine/settings.py	Settings.set	be87f3e8d6	same	settings.gd:set_option	2026-12-0
 engine/settings.py	Settings.get_module_settings	f13c0695b3	unneeded		2026-12-01	Python / FIFE structure
 engine/settings.py	Settings.get_module_template_settings	6c85550468	unneeded		2026-12-01	Python / FIFE structure
 engine/settings.py	Settings.save	5253c5fa49	same	settings.gd:set_option	2026-12-01	
-engine/settings.py	Settings.apply	36f433865e	missing		2026-12-01	translations later
+engine/settings.py	Settings.apply	36f433865e	same	lang.gd:_ready	2026-12-03	the saved language when the program starts (--lang=CODE for one run)
 engine/settings.py	Settings.set_defaults	f07f34817e	same	settings.gd:open	2026-12-01	
 engine/settings.py	Settings.upgrade_settings	643adb1bc7	unneeded		2026-12-01	Python / FIFE structure
-engine/settings.py	Settings.get_unknownhorizons_Language	958895fcec	missing		2026-12-01	translations later
-engine/settings.py	Settings.set_unknownhorizons_Language	142511b1ca	missing		2026-12-01	translations later
+engine/settings.py	Settings.get_unknownhorizons_Language	958895fcec	same	lang.gd:setting	2026-12-03	the code, \"\" for System default
+engine/settings.py	Settings.set_unknownhorizons_Language	142511b1ca	same	lang.gd:save_setting	2026-12-03	
 engine/sound.py	(constants)	1dcf859b57	same	audio.gd:_ready	2026-12-01	
 engine/sound.py	load_music_tracks	e2c92be28c	same	audio.gd:_ready	2026-12-01	
 engine/sound.py	track_name	23b21833f2	same	audio.gd:_ready	2026-12-01	
