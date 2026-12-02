@@ -162,7 +162,8 @@ func _stitch_sections_together(section_plans: Array, vertical_roads: Dictionary,
 			lm.roads[c] = true
 
 
-static func _remove_unreachable_roads(sp: Dictionary, main_square: Rect2i) -> void:
+## roads: the road tiles of sp (only those are looked at at the end; else all of sp)
+static func _remove_unreachable_roads(sp: Dictionary, main_square: Rect2i, roads = null) -> void:
 	var reachable := {}
 	var queue := []
 	for c in Geom.cells(main_square):
@@ -171,14 +172,16 @@ static func _remove_unreachable_roads(sp: Dictionary, main_square: Rect2i) -> vo
 			if sp.get(c2) == "road" and not reachable.has(c2):
 				queue.append(c2)
 				reachable[c2] = true
-	while not queue.is_empty():
-		var c: Vector2i = queue.pop_front()
+	var at := 0
+	while at < queue.size():
+		var c: Vector2i = queue[at]
+		at += 1
 		for m in MOVES:
 			var c2: Vector2i = c + m
 			if sp.get(c2) == "road" and not reachable.has(c2):
 				reachable[c2] = true
 				queue.append(c2)
-	for c in sp:
+	for c in (sp if roads == null else roads):
 		if sp[c] == "road" and not reachable.has(c):
 			sp[c] = "none"
 
@@ -234,19 +237,55 @@ func _create_section_plan(coords_set: Dictionary, vertical_roads: Dictionary, ho
 	residence_keys.sort()
 	var square_keys := square_positions.keys()
 	square_keys.sort()
+	var empty := {}  # every square's plan starts from it (copied, not filled anew: faster)
+	for c in coords_set:
+		empty[c] = "none"
+	# what a road row or column gives does not depend on the square: [its road tiles, how many
+	# of its tiles cannot be road], worked out once
+	var row_of := {}
+	for road_y in yl:
+		var cells := []
+		var bad := 0
+		for road_x in xl:
+			if not vertical_roads.has(road_x):
+				var c := Vector2i(road_x, road_y)
+				if road_positions.has(c):
+					cells.append(c)
+				else:
+					bad += 1
+		row_of[road_y] = [cells, bad]
+	var column_of := {}
+	for road_x in xl:
+		var cells := []
+		var bad := 0
+		for road_y in yl:
+			if not horizontal_roads.has(road_y):
+				var c := Vector2i(road_x, road_y)
+				if road_positions.has(c):
+					cells.append(c)
+				else:
+					bad += 1
+		column_of[road_x] = [cells, bad]
+	var sq_size := size_of("main_square")
+	var res_size := size_of("residence")
+	var by_x := {}  # x -> the tent spots of that column, in the order of residence_keys
+	for c in residence_keys:
+		if not by_x.has(c.x):
+			by_x[c.x] = []
+		by_x[c.x].append(c)
+	var tent_radius: int = radius_of("tent")
 	for sq in square_keys:
 		var x: int = sq.x
 		var y: int = sq.y
 		var main_square: Rect2i = square_positions[sq]
-		var sp := {}
-		for c in coords_set:
-			sp[c] = "none"
+		var sp := empty.duplicate()
 		var bad_roads := 0
 		var good_tents := 0
 		var double_roads := 0
 		for c in Geom.cells(main_square):
 			sp[c] = "reserved"
 		sp[sq] = "main_square"
+		var road_cells := []
 		var last_road_y = null
 		for road_y in yl:
 			if not horizontal_roads.has(road_y):
@@ -258,13 +297,11 @@ func _create_section_plan(coords_set: Dictionary, vertical_roads: Dictionary, ho
 			if last_road_y == road_y - 1:
 				double_roads += 1
 			last_road_y = road_y
-			for road_x in xl:
-				if not vertical_roads.has(road_x):
-					var c := Vector2i(road_x, road_y)
-					if road_positions.has(c):
-						sp[c] = "road"
-					else:
-						bad_roads += 1
+			var row: Array = row_of[road_y]
+			for c in row[0]:
+				sp[c] = "road"
+			road_cells.append_array(row[0])
+			bad_roads += int(row[1])
 		var last_road_x = null
 		for road_x in xl:
 			if not vertical_roads.has(road_x):
@@ -276,24 +313,34 @@ func _create_section_plan(coords_set: Dictionary, vertical_roads: Dictionary, ho
 			if last_road_x == road_x - 1:
 				double_roads += 1
 			last_road_x = road_x
-			for road_y in yl:
-				if not horizontal_roads.has(road_y):
-					var c := Vector2i(road_x, road_y)
-					if road_positions.has(c):
-						sp[c] = "road"
-					else:
-						bad_roads += 1
+			var column: Array = column_of[road_x]
+			for c in column[0]:
+				sp[c] = "road"
+			road_cells.append_array(column[0])
+			bad_roads += int(column[1])
 		if bad_roads > 0:
-			_remove_unreachable_roads(sp, main_square)
-		for c in residence_keys:
+			_remove_unreachable_roads(sp, main_square, road_cells)
+		# Geom.distance_rect_rect_sq(main_square, the tent's spot), written out
+		var sl := x
+		var st := y
+		var sr := x + sq_size.x - 1
+		var sb := y + sq_size.y - 1
+		var near := []  # the spots of the columns within reach, still in the order of residence_keys
+		for cx in range(sl - tent_radius - res_size.x + 1, sr + tent_radius + 1):
+			if by_x.has(cx):
+				near.append_array(by_x[cx])
+		for c in near:
+			# the distance first: it rules out most spots and changes nothing
+			var gx := maxi(0, maxi(sl - (c.x + res_size.x - 1), c.x - sr))
+			var gy := maxi(0, maxi(st - (c.y + res_size.y - 1), c.y - sb))
+			if gx * gx + gy * gy > tent_radius_sq:
+				continue
 			var ok := true
 			for d in TENT_SQUARES:
 				if sp.get(c + d) != "none":
 					ok = false
 					break
 			if not ok:
-				continue
-			if Geom.distance_rect_rect_sq(main_square, residence_positions[c]) > tent_radius_sq:
 				continue
 			ok = false
 			for d in ROAD_CONNECTIONS:
@@ -401,15 +448,15 @@ func _replace_planned_residence(new_purpose: String, max_buildings: int, capacit
 			break
 		var best_score = null
 		var best_pos = null
+		var sum_x := 0
+		var sum_y := 0
+		var in_plan := {}
+		for r in planned_tents:
+			sum_x += r.position.x
+			sum_y += r.position.y
+			in_plan[r] = true
 		for replaced in possible:
-			var pairs := _centroid_distance_pairs(planned_tents, replaced)
-			var score := 0.0
-			var in_range := 0
-			for p in pairs:
-				if in_range < capacity and Geom.distance_rect_rect_sq(replaced, p[1]) <= tent_range_sq:
-					in_range += 1
-				else:
-					score += float(p[0])
+			var score := _replacement_score(planned_tents, replaced, capacity, tent_range_sq, sum_x, sum_y, in_plan.has(replaced))
 			if best_score == null or best_score > score:
 				best_score = score
 				best_pos = replaced
@@ -425,6 +472,50 @@ func _replace_planned_residence(new_purpose: String, max_buildings: int, capacit
 		possible.erase(best_pos)
 		var c: Vector2i = best_pos.position
 		plan[c] = [new_purpose, plan[c][1], null]
+
+
+## The score of the loop over _centroid_distance_pairs above, the same to the last bit but
+## without its sort by a script function (the village plan took up to a second): the
+## distances of the tents not covered, added from the farthest. Covered are the `capacity`
+## farthest tents in range; which of equally far ones does not change the sum.
+func _replacement_score(planned: Array, blocked: Rect2i, capacity: int, range_sq: int, sum_x: int, sum_y: int,
+		blocked_planned: bool) -> float:
+	var n: int = planned.size() - (1 if blocked_planned else 0)
+	var x := float(sum_x - (blocked.position.x if blocked_planned else 0)) / maxi(1, n)
+	var y := float(sum_y - (blocked.position.y if blocked_planned else 0)) / maxi(1, n)
+	var all := PackedFloat64Array()
+	var covered := PackedFloat64Array()
+	var bl := blocked.position.x
+	var bt := blocked.position.y
+	var br := bl + blocked.size.x - 1
+	var bb := bt + blocked.size.y - 1
+	for r in planned:
+		if r == blocked:
+			continue
+		var l: int = r.position.x
+		var t: int = r.position.y
+		var rr: int = l + r.size.x - 1
+		var rb: int = t + r.size.y - 1
+		var dx := maxf(0.0, maxf(l - x, x - rr))
+		var dy := maxf(0.0, maxf(t - y, y - rb))
+		var d := sqrt(dx * dx + dy * dy)
+		all.append(d)
+		var gx := maxi(0, maxi(bl - rr, l - br))
+		var gy := maxi(0, maxi(bt - rb, t - bb))
+		if gx * gx + gy * gy <= range_sq:
+			covered.append(d)
+	all.sort()
+	covered.sort()
+	var skip := mini(capacity, covered.size())  # the largest `skip` of covered
+	var j := covered.size() - 1
+	var score := 0.0
+	for i in range(all.size() - 1, -1, -1):
+		if skip > 0 and all[i] == covered[j]:
+			skip -= 1
+			j -= 1
+			continue
+		score += all[i]
+	return score
 
 
 func _centroid_distance_pairs(planned: Array, blocked: Rect2i) -> Array:
