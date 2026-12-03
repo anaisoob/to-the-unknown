@@ -29,6 +29,9 @@ signal lobby_error(text: String)  # a change of name or colour the host refused
 const TO_HOST := ["hello", "loaded", "order", "check", "lobbysay", "lobbyme"]
 const TO_CLIENT := ["game", "cmd", "now", "go", "lobby", "lobbychat", "refused", "you", "kicked", "lobbyerror"]
 const MAX_NAME := 40
+const MAX_SAVE := 128 * 1024 * 1024  # client: the largest game the host may send (unpacked)
+const MAX_CHAT_LINES := 100          # the lobby's chat kept
+const RESYNC_GAP := 30000            # host: ms between two reloads a desync may cause
 
 var role := ""             # "", "host" or "client"
 var lobby: Array = []      # before the start: [[name, color], ...], the host first
@@ -61,6 +64,8 @@ var _start_pending := false  # host: the lobby's game is being made
 var _ping_at := 0
 var _lobby_wait := 0
 var _told_address := false
+var _resync_at := -RESYNC_GAP
+var _resync_queued := false
 
 
 ## This computer's addresses in the local network (IPv4, not the loopback).
@@ -204,8 +209,9 @@ func attach(game: Main) -> void:
 	_hashes.clear()
 	_theirs.clear()
 	for due in _carry:
-		for e in _carry[due]:
-			main.commands.enqueue(int(due), str(e[0]), str(e[1]), e[2])
+		for e in (_carry[due] if _carry[due] is Array else []):
+			if e is Array and e.size() == 3 and e[2] is Array:
+				main.commands.enqueue(int(due), str(e[0]), str(e[1]), e[2])
 	_carry = {}
 	if role == "client":
 		main.sim.set_me(me)
@@ -269,6 +275,7 @@ func ticked() -> void:
 				_compare(int(e[0]), tick, e[1])
 			_theirs.erase(tick)
 			_hashes.erase(tick - CHECK_EVERY * 30)  # a slow computer is at most 5 minutes behind
+			_theirs.erase(tick - CHECK_EVERY * 30)
 	if _end_tick >= 0 and tick >= _end_tick:
 		_end_tick = -1
 		print("net: %s ends at tick %d: %d checkups agreed, %d differed; orders carried out %s; gold %s" % [role, tick,
@@ -345,27 +352,35 @@ func _handle(from: int, m: Dictionary) -> void:
 				if not _held:
 					status = "running"
 		"order":
-			if clients.has(from) and is_instance_valid(main) and m.get("args") is Array:
+			if clients.has(from) and is_instance_valid(main) and main.commands.valid(str(m.get("name", "")), m.get("args")):
 				_accept(str(clients[from].id), str(m.name), m.args)
 		"check":
-			if clients.has(from):
-				if _hashes.has(int(m.tick)):
-					_compare(from, int(m.tick), m.hash)
+			# only a checkup tick the host still keeps or will come to, once per computer
+			var tick := int(m.get("tick", -1))
+			if clients.has(from) and is_instance_valid(main) and m.get("hash") is Dictionary \
+					and tick % CHECK_EVERY == 0 and absi(tick - int(main.sim.tick)) <= CHECK_EVERY * 30:
+				if _hashes.has(tick):
+					_compare(from, tick, m.hash)
 				else:
-					if not _theirs.has(int(m.tick)):
-						_theirs[int(m.tick)] = []
-					_theirs[int(m.tick)].append([from, m.hash])
+					if not _theirs.has(tick):
+						_theirs[tick] = []
+					if not _theirs[tick].any(func(e): return e[0] == from):
+						_theirs[tick].append([from, m.hash])
 		# client
 		"game":
 			_load_game(m)
 		"cmd":
-			main.commands.enqueue(int(m.tick), str(m.player), str(m.name), m.args)
+			if m.get("args") is Array:
+				main.commands.enqueue(int(m.tick), str(m.player), str(m.name), m.args)
 		"now":
-			main.commands.execute(str(m.player), str(m.name), m.args)
+			if m.get("args") is Array:
+				main.commands.execute(str(m.player), str(m.name), m.args)
 		"go":
 			upto = maxi(upto, int(m.upto))
 			delay = int(m.get("delay", DELAY))
 		"lobby":
+			if not m.get("players") is Array or not m.players.all(func(p): return p is Array and p.size() >= 2):
+				return
 			lobby = m.players
 			lobby_map = str(m.get("map", ""))
 			status = "lobby"
@@ -382,11 +397,12 @@ func _handle(from: int, m: Dictionary) -> void:
 			lobby_error.emit(Lang.t(str(m.text)))
 		"lobbyme":  # host: a player of the lobby changes name or colour
 			if clients.has(from):
-				var why := _change(from, str(m.name).strip_edges().left(MAX_NAME), int(m.color))
+				var why := _change(from, _clean(m.get("name", "")), int(m.get("color", 0)))
 				if why != "":
 					_send(from, {"t": "lobbyerror", "text": why})
 		"lobbychat":
 			lobby_chat.append([str(m.line), m.get("values", {}) if m.get("values") is Dictionary else {}])
+			lobby_chat = lobby_chat.slice(-MAX_CHAT_LINES)
 			lobby_changed.emit()
 		"lobbysay":  # host
 			if clients.has(from):
@@ -420,16 +436,20 @@ func _compare(from: int, tick: int, theirs) -> void:
 	desyncs += 1
 	status = "desync at tick %d (%s): %s" % [tick, clients[from].name if clients.has(from) else "?", ", ".join(bad)]
 	print("net: ", status)
-	resync()
+	# a computer that keeps reporting other hashes must not keep everybody reloading
+	if Time.get_ticks_msec() - _resync_at >= RESYNC_GAP:
+		_queue_resync()
 
 
 # --- players come and go ---------------------------------------------------------------------------
 
 func _on_hello(from: int, m: Dictionary) -> void:
+	if clients.has(from):
+		return  # once per connection (a second hello made everybody reload)
 	if int(m.get("version", 0)) != VERSION:
 		_send(from, {"t": "refused", "why": "another version of the game"})
 		return
-	var name := str(m.get("name", "")).strip_edges().left(MAX_NAME)
+	var name := _clean(m.get("name", ""))
 	if name == "":  # cmd_changename.validate
 		_send(from, {"t": "refused", "why": "a player needs a name"})
 		return
@@ -454,7 +474,12 @@ func _on_hello(from: int, m: Dictionary) -> void:
 		return
 	clients[from] = {"id": _player_for(name, int(m.get("color", 1))), "name": name, "color": int(m.get("color", 1)), "loaded": false}
 	_tell(Lang.t("{player} has joined the game", {"player": name}))
-	resync()
+	_queue_resync()
+
+
+## A player's name as typed: no control characters, not too long (cmd_changename.validate).
+static func _clean(name) -> String:
+	return preload("res://scripts/commands.gd").clean_name(str(name), MAX_NAME)
 
 
 ## A player of the game by that name (one who comes back plays his own again), else a new one.
@@ -540,7 +565,7 @@ func _change(who: int, name: String, color: int) -> String:
 ## The lobby: this computer's player takes another name or colour (GameLobby's player details).
 func lobby_change(name: String, color: int) -> void:
 	if role == "host":
-		var why := _change(0, name.strip_edges().left(MAX_NAME), color)
+		var why := _change(0, _clean(name), color)
 		if why != "":
 			lobby_error.emit(Lang.t(why))
 	elif role == "client":
@@ -567,6 +592,7 @@ func kick(name: String) -> void:
 ## computer shows it in its own language.
 func _lobby_line(line: String, values := {}) -> void:
 	lobby_chat.append([line, values])
+	lobby_chat = lobby_chat.slice(-MAX_CHAT_LINES)
 	_broadcast({"t": "lobbychat", "line": line, "values": values})
 	lobby_changed.emit()
 
@@ -638,10 +664,23 @@ func _on_left(from: int) -> void:
 	_held = clients.values().any(func(e): return not e.loaded)
 
 
+## resync after the frame: a checkup comes in the middle of the frame's ticks, and the game
+## must not be taken away while it still runs them (that gave script errors on the host).
+func _queue_resync() -> void:
+	if _resync_queued:
+		return
+	_resync_queued = true
+	(func():
+		_resync_queued = false
+		resync()).call_deferred()
+
+
 ## The host: everybody, the host too, loads the host's game as it is now.
 func resync() -> void:
 	if role != "host" or not is_instance_valid(main):
 		return
+	_resync_at = Time.get_ticks_msec()
+	print("net: everybody loads the game of tick %d" % main.sim.tick)
 	DirAccess.make_dir_recursive_absolute(HOST_SAVE.get_base_dir())
 	main.saves.save_game(HOST_SAVE, "")
 	var data := FileAccess.get_file_as_bytes(HOST_SAVE)
@@ -660,7 +699,15 @@ func resync() -> void:
 
 ## The client: the host's game.
 func _load_game(m: Dictionary) -> void:
+	# what the host sends is checked as well: a size it names is not simply believed
+	if not m.get("save") is PackedByteArray or int(m.get("size", 0)) <= 0 or int(m.size) > MAX_SAVE \
+			or not m.get("orders") is Dictionary:
+		print("net: the host sent a game that cannot be loaded")
+		return
 	var data: PackedByteArray = m.save.decompress(int(m.size), FileAccess.COMPRESSION_ZSTD)
+	if data.size() != int(m.size):
+		print("net: the host sent a game that cannot be loaded")
+		return
 	DirAccess.make_dir_recursive_absolute(CLIENT_SAVE.get_base_dir())
 	var f := FileAccess.open(CLIENT_SAVE, FileAccess.WRITE)
 	f.store_buffer(data)

@@ -117,10 +117,87 @@ func _note_waiting(name: String, args: Array) -> void:
 		waiting.append([str(args[1]), Vector2i(int(args[2]), int(args[3])), int(args[4]), args])
 
 
+## The values each order takes (the fork's commands check theirs, NetworkInterface): an order
+## from another computer may be anything, so its form is checked before anything is done.
+## i: a whole number (ids, tiles, amounts; within MAX_NUMBER, so no sum overflows), f: a
+## number, b: true/false, s: a word or text (at most MAX_TEXT), c: a list of tiles, *: as it is.
+const ARGS := {"speed_up": "", "speed_down": "", "toggle_pause": "", "chat": "s",
+	"tax": "iif", "upgrades": "iib", "trade_slot": "iisbi", "trade_clear": "ii", "rename": "sis",
+	"line": "ii", "yard_order": "is", "yard_pause": "i", "yard_cancel": "i", "yard_remove": "ii",
+	"sail": "iii", "attack": "isi", "stance": "is", "equip": "i", "unequip": "i", "transfer": "isi",
+	"discard": "i", "deal": "iisib", "give_up": "i", "diplomacy": "ss", "build": "siii*",
+	"found": "isiii*b", "trails": "c", "trees": "c", "tear": "c", "tear_range": "i"}
+## route: [ship, what, ...]: what comes after "what"
+const ROUTE_ARGS := {"append": "i", "remove": "i", "move": "is", "switch": "is", "set": "isi", "unset": "is",
+	"wait_load": "b", "wait_unload": "b", "start": "", "stop": ""}
+const MAX_NUMBER := 1000000000
+const MAX_TEXT := 200
+const MAX_CELLS := 20000
+const MAX_NAME := 40  # a settlement's or ship's name
+
+
+## Whether the values have the form the order takes.
+static func valid(name: String, args) -> bool:
+	if not args is Array:
+		return false
+	var form := ""
+	if name == "route":
+		if args.size() < 2 or not _fits("i", args[0]) or not _fits("s", args[1]) \
+				or not ROUTE_ARGS.has(str(args[1])):
+			return false
+		form = "is" + str(ROUTE_ARGS[str(args[1])])
+	elif ARGS.has(name):
+		form = ARGS[name]
+	else:
+		return false
+	if args.size() != form.length():
+		return false
+	for i in form.length():
+		if not _fits(form[i], args[i]):
+			return false
+	return true
+
+
+static func _number(v) -> bool:
+	return (v is int or v is float) and is_finite(float(v)) and absf(float(v)) <= MAX_NUMBER
+
+
+static func _fits(kind: String, v) -> bool:
+	match kind:
+		"i":
+			return _number(v)
+		"f":
+			return _number(v)
+		"b":
+			return v is bool or v is int
+		"s":
+			return (v is String or v is StringName) and str(v).length() <= MAX_TEXT
+		"c":
+			if not v is Array or v.size() > MAX_CELLS:
+				return false
+			for c in v:
+				if c is Vector2i:
+					continue
+				if not c is Array or c.size() != 2 or not _number(c[0]) or not _number(c[1]):
+					return false
+			return true
+	return true  # "*"
+
+
+## A name typed by a player (a ship, a settlement, a player): no line breaks or other control
+## characters, not too long.
+static func clean_name(text: String, longest := MAX_NAME) -> String:
+	var out := ""
+	for ch in text:
+		if ch.unicode_at(0) >= 32 and ch.unicode_at(0) != 127:
+			out += ch
+	return out.strip_edges().left(longest)
+
+
 ## Carried out for a player; null when it is not (no longer) possible or not allowed.
 func execute(player: String, name: String, args: Array):
-	if not has_method("_do_" + name):
-		push_error("no command %s" % name)
+	if not has_method("_do_" + name) or not valid(name, args):
+		push_error("no such command or wrong values: %s %s" % [name, str(args).left(200)])
 		return null
 	if record:
 		log.append([main.sim.tick, name, JSON.stringify(args), player])
@@ -181,10 +258,11 @@ func _do_toggle_pause(_player: String, _a: Array):
 
 ## [text] Chat: "{player}: {message}" to everyone
 func _do_chat(player: String, a: Array):
-	if a.is_empty():
+	var text := str(a[0]).strip_edges()
+	if text == "":  # cmd_chatmsg.validate
 		return
 	var p = main.sim.player_by_id(player)
-	main.send_chat(str(a[0]), main.player_name if player == main.sim.me or p == null else str(p.name))
+	main.send_chat(text, main.player_name if player == main.sim.me or p == null else str(p.name))
 
 
 # --- what the ids stand for; only the player's own ------------------------------------------------
@@ -213,40 +291,54 @@ func _settlement(player: String, id):
 ## [settlement, tier, tax] SetTaxSetting
 func _do_tax(player: String, a: Array):
 	var st = _settlement(player, a[0])
-	if st != null:
+	if st != null and int(a[1]) >= 0 and int(a[1]) < st.tax.size():
 		main.sim.set_tax(st, int(a[1]), float(a[2]))
-	return st != null
+	return st != null and int(a[1]) >= 0 and int(a[1]) < st.tax.size()
 
 
 ## [settlement, tier, allowed] SetSettlementUpgradePermissions
 func _do_upgrades(player: String, a: Array):
 	var st = _settlement(player, a[0])
-	if st != null:
+	if st != null and int(a[1]) >= 0 and int(a[1]) < st.perms.size():
 		main.sim.set_upgrade_permission(st, int(a[1]), bool(a[2]))
 
 
 ## [settlement, slot, good, selling, limit] SetTradeSlot
 func _do_trade_slot(player: String, a: Array):
 	var st = _settlement(player, a[0])
-	if st != null:
-		main.sim.trader.set_slot(st.trade, int(a[1]), str(a[2]), bool(a[3]), int(a[4]))
+	if st != null and _slot_ok(a[1]) and _tradeable(a[2]):
+		main.sim.trader.set_slot(st.trade, int(a[1]), str(a[2]), bool(a[3]),
+				clampi(int(a[4]), 0, main.sim.trader.ITEMS_PER_TRADE_SLOT))
 
 
 ## [settlement, slot] ClearTradeSlot
 func _do_trade_clear(player: String, a: Array):
 	var st = _settlement(player, a[0])
-	if st != null:
+	if st != null and _slot_ok(a[1]):
 		main.sim.trader.clear_slot(st.trade, int(a[1]))
+
+
+func _slot_ok(i) -> bool:
+	return int(i) >= 0 and int(i) < main.sim.trader.SLOTS
+
+
+func _tradeable(r) -> bool:
+	return main.world.resources.has(str(r)) and bool(main.world.resources[str(r)].get("tradeable", false))
+
+
+func _good(r) -> bool:
+	return main.world.resources.has(str(r))
 
 
 ## ["settlement" or "ship", id, name] RenameObject
 func _do_rename(player: String, a: Array):
-	var o = _settlement(player, a[1]) if a[0] == "settlement" else _ship(player, a[1])
-	if o == null:
+	var o = _settlement(player, a[1]) if a[0] == "settlement" else _ship(player, a[1]) if a[0] == "ship" else null
+	var name := clean_name(str(a[2]))
+	if o == null or name == "":
 		return
 	main.sim.names_used.erase(o.name)  # NamedComponent.set_name
-	main.sim.names_used.append(str(a[2]))
-	o.name = str(a[2])
+	main.sim.names_used.append(name)
+	o.name = name
 
 
 # --- buildings ------------------------------------------------------------------------------------
@@ -254,7 +346,7 @@ func _do_rename(player: String, a: Array):
 ## [building, line] ToggleActive
 func _do_line(player: String, a: Array):
 	var b = _building(player, a[0])
-	if b != null and int(a[1]) < b.lines.size():
+	if b != null and int(a[1]) >= 0 and int(a[1]) < b.lines.size():
 		main.sim.toggle_line(b, int(a[1]))
 
 
@@ -282,7 +374,7 @@ func _do_yard_cancel(player: String, a: Array):
 ## [building, place in the queue] RemoveFromQueue
 func _do_yard_remove(player: String, a: Array):
 	var b = _building(player, a[0])
-	if b != null and int(a[1]) < b.get("queue", []).size():
+	if b != null and int(a[1]) >= 0 and int(a[1]) < b.get("queue", []).size():
 		main.sim.shipyard.remove_from_queue(b, int(a[1]))
 
 
@@ -329,7 +421,7 @@ func _do_unequip(player: String, a: Array):
 ## [ship, good, tons: unloaded, below 0 loaded] TransferResource; whether anything moved
 func _do_transfer(player: String, a: Array):
 	var s = _ship(player, a[0])
-	return s != null and main.sim.transfer(s, str(a[1]), int(a[2]))
+	return s != null and _good(a[1]) and main.sim.transfer(s, str(a[1]), int(a[2]))
 
 
 ## [ship] the cargo overboard
@@ -343,7 +435,7 @@ func _do_discard(player: String, a: Array):
 ## warehouse the ship lies at
 func _do_deal(player: String, a: Array):
 	var s = _ship(player, a[1])
-	if s == null:
+	if s == null or not _tradeable(a[2]) or int(a[3]) <= 0:
 		return 0
 	var w = main.sim.trade_partner_near(s)
 	var st = main.sim.settlement_of(w) if w != null else null
@@ -381,16 +473,21 @@ func _do_route(player: String, a: Array):
 		return null
 	match str(a[1]):
 		"append":
-			if n < r.MAX_ENTRIES:
+			# a warehouse of a player one may trade with (RouteConfig.append_warehouse)
+			var w = main.sim.warehouses().filter(func(e): return int(e.id) == int(a[2]))
+			if n < r.MAX_ENTRIES and not w.is_empty() \
+					and main.sim.can_trade(player, main.sim.building_owner(w[0])):
 				r.append(s, int(a[2]))
 		"remove":
 			r.remove_waypoint(s, place)
 		"move":
-			r.move_waypoint(s, place, str(a[3]))
+			if str(a[3]) in ["up", "down"]:
+				r.move_waypoint(s, place, str(a[3]))
 		"switch":
 			r.toggle_load_unload(s, place, str(a[3]))
 		"set":
-			r.add_to_resource_list(s, place, str(a[3]), int(a[4]))
+			if _good(a[3]):
+				r.add_to_resource_list(s, place, str(a[3]), clampi(int(a[4]), -1000000, 1000000))
 		"unset":
 			r.remove_from_resource_list(s, place, str(a[3]))
 		"wait_load":

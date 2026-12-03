@@ -55,7 +55,7 @@ static func index() -> Array:
 
 
 static func read(name: String) -> Dictionary:
-	var path := "res://gen/scenarios/%s.json" % name
+	var path := "res://gen/scenarios/%s.json" % name.validate_filename()  # a saved game names it
 	if not FileAccess.file_exists(path):
 		return {}
 	var d = JSON.parse_string(FileAccess.get_file_as_string(path))

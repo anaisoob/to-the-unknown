@@ -25,9 +25,10 @@ static func user_id(name: String) -> String:
 
 
 static func path_of(id: String) -> String:
+	# the id comes from saved games too (another player's): no way out of the folders
 	if is_user_map(id):
-		return USER_DIR.path_join(title(id) + ".json")
-	return "res://gen/maps/%s.json" % id
+		return USER_DIR.path_join(title(id).validate_filename() + ".json")
+	return "res://gen/maps/%s.json" % id.validate_filename()
 
 
 ## The map, or {} when there is none of that id.

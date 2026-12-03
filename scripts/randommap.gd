@@ -431,9 +431,14 @@ static func map_id(seed, p: Dictionary) -> String:
 		p.max_island_size, p.preferred_island_size, p.island_size_deviation]
 
 
+## The id may come from another player's saved game: missing parts take the defaults and the
+## numbers are kept within what the new game window offers (a huge map would not fit in memory).
 static func parse_id(id: String) -> Array:
 	var parts := id.split(":")
-	return [parts[1].uri_decode(), int(parts[2]), int(parts[3]), int(parts[4]), int(parts[5]), int(parts[6])]
+	var n := func(i: int, fallback: int, lo: int, hi: int) -> int:
+		return clampi(int(parts[i]) if parts.size() > i and parts[i].is_valid_int() else fallback, lo, hi)
+	return [parts[1].uri_decode() if parts.size() > 1 else "", n.call(2, 150, 20, 300), n.call(3, 50, 0, 95),
+		n.call(4, 50, 10, 150), n.call(5, 50, 10, 150), n.call(6, 20, 0, 100)]
 
 
 ## A world map like gen/maps/<name>.json: {"map", "ground" [[x, y, gid, tile key, rotation]],
