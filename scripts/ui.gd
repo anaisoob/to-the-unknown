@@ -81,7 +81,7 @@ func add_toolbar() -> void:
 		tabs.refreshers.clear()  # their lambdas hold the tabs object (a reference cycle)
 		tabs.cogs.clear()
 		main.place_panel.free_content()
-		for c in [info_panel, buildmenu.content]:
+		for c in [info_panel, buildmenu.content, diplomacy.content]:
 			if is_instance_valid(c) and c.get_parent() == null:
 				c.free())
 	update_toolbar()
