@@ -20,8 +20,9 @@ Download the newest release for your system from the
 - **Windows:** `ToTheUnknown-windows.zip`. Unpack it and start `ToTheUnknown.exe`.
   The program is not signed, so Windows asks once before it runs it.
 - **Linux (x86-64):** `ToTheUnknown-linux.tar.gz`. Unpack it and start
-  `ToTheUnknown.x86_64`. `to-the-unknown.desktop` beside it puts it into your menu and
-  asks for the stronger graphics card on laptops with two.
+  `ToTheUnknown.x86_64`. On a laptop with two graphics cards, start the game with a
+  double click on `to-the-unknown.desktop` instead: it asks for the stronger card.
+  A Flatpak package will follow if there is interest.
 
 The game needs a graphics card with Vulkan or OpenGL 3.3. Saved games and
 settings live in `%APPDATA%\to-the-unknown` (Windows) or `~/.local/share/to-the-unknown`
