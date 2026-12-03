@@ -97,6 +97,10 @@ for target in linux windows; do  # the authors and licences of the art, sounds a
 	cp "$uh/doc/LICENSE" "$out/$target/LICENSE.txt"
 	cp -r "$uh/doc/licenses" "$out/$target/licenses"
 done
+# the engine's own licence and those of the libraries built into it (MIT: must go along)
+"$godot" --headless --script "$here/tools/godot_license.gd" 2>/dev/null | sed '1,2{/^Godot Engine v/d;/^$/d}' \
+	> "$out/linux/licenses/GODOT.txt"
+cp "$out/linux/licenses/GODOT.txt" "$out/windows/licenses/GODOT.txt"
 # for Linux menus: asks the desktop (GNOME, KDE) for the stronger graphics card of two; it
 # starts the game next to it (%k: where this file lies)
 cp "$here/gen/gui/icon.png" "$out/linux/to-the-unknown.png"  # an icon to choose for it

@@ -3,7 +3,10 @@ config_version=5
 
 [application]
 
-config/name="To The Unknown (Godot proof)"
+config/name="To The Unknown"
+config/version="0.1.0"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="to-the-unknown"
 run/main_scene="res://scenes/menu.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://gen/gui/icon.png"
