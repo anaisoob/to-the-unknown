@@ -43,6 +43,7 @@ var peer: ENetMultiplayerPeer = null
 var main: Main = null      # the game while one runs
 var me := ""               # client: the player id the host gave us
 var my_name := ""          # client: what we told the host
+var _my_view := {}         # client: its own view (camera, groups, selection) kept over a reload
 var my_color := 0
 var upto := 0              # client: the ticks below this may run
 var clients := {}          # host: peer id -> {"id", "name", "color", "loaded"}
@@ -171,6 +172,7 @@ func leave() -> void:
 	role = ""
 	status = ""
 	me = ""
+	_my_view = {}
 	lobby = []
 	lobby_chat = []
 	lobby_map = ""
@@ -218,6 +220,7 @@ func attach(game: Main) -> void:
 		main.player_name = str(main.sim.player.name)
 		main.player_color_id = int(main.sim.player.color)
 		main.world.player_color = main.player_color().rgb
+		_own_view()
 		upto = main.sim.tick
 		_send(1, {"t": "loaded", "tick": main.sim.tick})
 		for m in _inbox:
@@ -697,6 +700,30 @@ func resync() -> void:
 	tree.reload_current_scene()
 
 
+## The client: the save is the host's, with the host's view (camera, selection, unit groups,
+## settlement): put back this player's own, or on joining look at his ship (or warehouse).
+func _own_view() -> void:
+	main.last_settlement = main.sim.first_settlement()
+	main.multi.choose([])
+	if not _my_view.is_empty():
+		main.camera.zoom = Vector2.ONE * float(_my_view.zoom)
+		main.camera.position = main.to_screen(Vector2(_my_view.camera))
+		main.multi.groups = main.multi.groups.map(func(_g): return [])
+		main.multi.load_state(_my_view.groups)
+		main.multi.load_selected(_my_view.selected, int(_my_view.tab))
+	else:
+		main.multi.groups = main.multi.groups.map(func(_g): return [])
+		var mine: Array = main.sim.ships.filter(func(s): return s.get("owner") == me)
+		var home = main.sim.warehouse()
+		if not mine.is_empty():
+			main.camera.position = main.to_screen(Vector2(main.sim.ship_cell(mine[0])))
+			main.multi.choose([mine[0]])
+			main.multi.groups[1] = [mine[0]]
+		elif home != null:
+			main.camera.position = main.to_screen(Vector2(home.origin) + Vector2(1, 1))
+	main._refresh_view()
+
+
 ## The client: the host's game.
 func _load_game(m: Dictionary) -> void:
 	# what the host sends is checked as well: a size it names is not simply believed
@@ -714,6 +741,9 @@ func _load_game(m: Dictionary) -> void:
 	f.close()
 	me = str(m.you)
 	_carry = m.orders
+	if is_instance_valid(main) and main.sim != null:  # a reload: the view stays this player's
+		_my_view = {"camera": main.to_tile(main.camera.position), "zoom": main.camera.zoom.x,
+			"groups": main.multi.save_state(), "selected": main.multi.save_selected(), "tab": main.ui.tab_index}
 	status = "loading"
 	Main.pending_load = CLIENT_SAVE
 	main = null
