@@ -2,8 +2,8 @@ extends RefCounted
 ## The slow frame log (on while "Show FPS" is on): every frame longer than SLOW_MS with
 ## what took its time - the simulation (its ticks and their costliest calls), the rest of
 ## the game's frame, drawing - and every SUMMARY_SECONDS a line with the frames per second
-## and the longest frame. Written to dist/perf/slow-frames.log in our dist folder (the
-## exported build and the source run both live there), else user://perf.
+## and the longest frame. Written to perf/slow-frames.log of a developer's checkout (one
+## with local notes/: the source run and its build/ both find it), else user://perf.
 
 const SLOW_MS := 100.0
 const SUMMARY_SECONDS := 10.0
@@ -44,9 +44,10 @@ func _mark_pre_draw() -> void:
 
 
 static func folder() -> String:
-	var exe_dist := OS.get_executable_path().get_base_dir().get_base_dir().get_base_dir()  # dist/<build>/linux/<exe>
-	var src_dist := ProjectSettings.globalize_path("res://").trim_suffix("/").get_base_dir()  # dist/godot-ttu
-	for d in [src_dist, exe_dist]:
+	# a checkout with local notes/ (the developers'): run from the source or from its build/<os>/<exe>
+	var exe_root := OS.get_executable_path().get_base_dir().get_base_dir().get_base_dir()
+	var src_root := ProjectSettings.globalize_path("res://").trim_suffix("/")
+	for d in [src_root, exe_root]:
 		if DirAccess.dir_exists_absolute(d.path_join("notes")):
 			return d.path_join("perf")
 	return ProjectSettings.globalize_path("user://perf")

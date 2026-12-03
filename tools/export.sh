@@ -1,28 +1,28 @@
 #!/usr/bin/env bash
 # Exports the game for Linux and Windows in one go, from Linux:
-#   dist/godot-ttu/tools/export.sh [out dir]
-# Default out dir: dist/godot-ttu-export/{linux,windows} on master, dist/godot-ttu-ai-export on
-# ai-players, dist/godot-ttu-<branch>-export on other branches. Each holds the program and its
-# .pck (the game's data); copy the whole folder to play it elsewhere.
+#   tools/export.sh [out dir]
+# Default out dir: build/{linux,windows} on the main line (main, master, ai-players),
+# build-<branch>/ on other branches. Each holds the program and its .pck (the game's data);
+# copy the whole folder to play it elsewhere.
 #
-# Needs (all under external/ of the UH checkout, not in git):
-#   godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64   the editor (does the export)
-#   godot-4.7.2-templates/linux_release.x86_64      from the official export templates
-#   godot-4.7.2-templates/windows_release_x86_64.exe   (Godot_v4.7.2-stable_export_templates.tpz)
+# Needs (see tools/paths.sh for where they are looked for):
+#   GODOT       the Godot 4.7.2 editor (does the export)
+#   TEMPLATES   linux_release.x86_64 and windows_release_x86_64.exe from the official
+#               export templates (Godot_v4.7.2-stable_export_templates.tpz)
 # and gen/ made by tools/convert_uh.py. The presets are written here each time with the
 # templates' absolute paths (export_presets.cfg is not in git).
 set -euo pipefail
 
-here="$(cd "$(dirname "$0")/.." && pwd)"
-uh="$(cd "$here/../.." && pwd)"
-godot="$uh/external/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64"
-templates="$uh/external/godot-4.7.2-templates"
+source "$(dirname "$0")/paths.sh"
+here="$ROOT"
+uh="$UH"
+godot="$GODOT"
+templates="$TEMPLATES"
 # default by branch: master's build and a branch's build never overwrite each other
 branch="$(git -C "$here" branch --show-current 2>/dev/null || true)"
 case "$branch" in
-	master|"") default="$uh/dist/godot-ttu-export" ;;
-	ai-players) default="$uh/dist/godot-ttu-ai-export" ;;
-	*) default="$uh/dist/godot-ttu-${branch//\//-}-export" ;;
+	main|master|ai-players|"") default="$here/build" ;;
+	*) default="$here/build-${branch//\//-}" ;;
 esac
 out="$(realpath -m "${1:-$default}")"
 

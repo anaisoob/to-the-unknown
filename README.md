@@ -134,10 +134,10 @@ weaver; headless runs keep going after the test, add `--quit-after 5` before `--
 
 ## Linux and Windows builds
 
-`tools/export.sh` exports both from Linux into `dist/godot-ttu-export/linux` and
-`dist/godot-ttu-export/windows` (the program and its `.pck`; copy the whole folder). It
+`tools/export.sh` exports both from Linux into `build/linux` and
+`build/windows` (the program and its `.pck`; copy the whole folder). It
 needs the official export templates of Godot 4.7.2: from
 `Godot_v4.7.2-stable_export_templates.tpz` (a zip) only `templates/linux_release.x86_64`
 and `templates/windows_release_x86_64.exe`, put into `external/godot-4.7.2-templates/` of
-the UH checkout. The Windows program keeps Godot's icon (setting our own needs rcedit with
+the UH checkout (or anywhere, with `TEMPLATES=...`; see `tools/paths.sh`). The Windows program keeps Godot's icon (setting our own needs rcedit with
 Wine) and is not signed, so Windows asks once before it runs it.

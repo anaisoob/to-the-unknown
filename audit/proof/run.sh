@@ -1,8 +1,8 @@
 #!/bin/bash
 # The proof of the AI: audit/proof/run.sh SAVE.json... (see README.md)
-SAVES=$(realpath "$@"); cd "$(dirname "$0")/../.." || exit 1
-G=$(realpath ../../external/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64)
-UH=$(realpath ../..); HERE=$PWD/audit/proof; OUT=$(mktemp -d)
+SAVES=$(realpath "$@"); source "$(dirname "$0")/../../tools/paths.sh"
+cd "$ROOT" || exit 1
+G=$GODOT; HERE=$PWD/audit/proof; OUT=$(mktemp -d)
 COPY=$(mktemp -d); cp -r scripts scenes project.godot .godot "$COPY/"; ln -s "$PWD/gen" "$COPY/gen"
 cp "$HERE/port.gd" "$COPY/scripts/proof.gd"
 # every option instead of a random sample of them; the hook after loading

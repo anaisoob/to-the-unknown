@@ -1,12 +1,13 @@
 # Trying things out
 
-Commands to try the port by hand, each with what it shows. Run them from the root of the
-UH checkout (`~/workspace/python/unknown-horizons`). `G` below stands for
+Commands to try the port by hand, each with what it shows. Run them from the root of
+this checkout (`~/workspace/python/to-the-unknown`, beside `~/workspace/python/unknown-horizons`).
+`G` below stands for
 
-    external/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 --path dist/godot-ttu
+    ../unknown-horizons/external/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 --path .
 
 so `G -- --combat=far:0` means
-`external/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 --path dist/godot-ttu -- --combat=far:0`.
+`../unknown-horizons/external/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 --path . -- --combat=far:0`.
 
 Anything after `--` skips the main menu and starts a game on the `development` map.
 Options can be combined. A test that "runs N seconds" computes them first (the window
@@ -108,16 +109,16 @@ stays black or still for a few seconds), then the game goes on and you can play.
 ## Without a window (prints only)
 
 Add `--headless --quit-after 5` before `--`, e.g.
-`external/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 --headless --path dist/godot-ttu --quit-after 5 -- --autotest=900 --pavilion --clay`
+`../unknown-horizons/external/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 --headless --path . --quit-after 5 -- --autotest=900 --pavilion --clay`
 prints the stock every minute. Also `--combat=duel:120` (health every 5 s),
 `--piratewatch=600 --peace=0` (what the pirate does, every 20 s), `--saveto=/path.json`
 (save at the end) and `--combat=watch:60` in a loaded game.
 
 ## Builds for other computers
 
-`dist/godot-ttu/tools/export.sh` makes `dist/godot-ttu-export/linux/ToTheUnknown.x86_64`
-and `dist/godot-ttu-export/windows/ToTheUnknown.exe` (each with its `.pck` beside it).
-Try the Windows one on Windows, or with `wine dist/godot-ttu-export/windows/ToTheUnknown.exe`.
+`tools/export.sh` makes `build/linux/ToTheUnknown.x86_64`
+and `build/windows/ToTheUnknown.exe` (each with its `.pck` beside it).
+Try the Windows one on Windows, or with `wine build/windows/ToTheUnknown.exe`.
 
 ## Look and leaving the game
 
@@ -133,7 +134,7 @@ Try the Windows one on Windows, or with `wine dist/godot-ttu-export/windows/ToTh
 | In a game: Esc, Cancel game, the tick | Saved; the main menu shows "Your game has been saved." for a few seconds. The bin quits without saving, the cross goes back. |
 | In a game: close the window | "Quit Game": save and quit (the game shows "Your game has been saved." and closes), quit without saving, or back. Test: `G -- --quickstart --askquit`. |
 
-## AI players (branch ai-players, build in dist/godot-ttu-ai-export/)
+## AI players (branch ai-players, build in build/)
 
 | Command | What it shows |
 |---|---|
@@ -174,12 +175,12 @@ Try the Windows one on Windows, or with `wine dist/godot-ttu-export/windows/ToTh
 
 | `G` (new game), then zoom with the wheel and turn with `,` / `.` | Animated sea and seamless coast (2026-11-22): watch the open sea and the surf move in step (8 s loop, as in the FIFE fork); at the default zoom no dark lines along the shallow water, also after zooming and turning the view (`,` / `.`). |
 | `G`, Settings, Graphics: "Show FPS" | Frames per second, the average frame time and the longest frame of the last half second at the top of the screen (menu and game); shown at once, kept with OK, Cancel takes it back. A stutter shows as a high "max" while the FPS still look fine. |
-| Settings, Graphics: "Show FPS" on, then play | The slow frame log: `dist/perf/slow-frames.log` gets every frame over 100 ms (what took its time: simulation ticks and their costliest calls, the rest of the game, drawing, rendering) and every 10 s a summary line. |
+| Settings, Graphics: "Show FPS" on, then play | The slow frame log: `perf/slow-frames.log` gets every frame over 100 ms (what took its time: simulation ticks and their costliest calls, the rest of the game, drawing, rendering) and every 10 s a summary line. |
 | `G` (new game), select your ship, scroll away | The selected ship: a pulsing white ring on the minimap; off screen an arrow in its owner's colour at the screen's edge points to it. |
 | `G`, Settings | Unticked check boxes have a frame (visible on the light card). |
 | `G` (new game, with AI players) | No stutter in the first seconds: the first second of the game runs while the loading screen shows. |
 | `G -- --map=random:6:150:50:70:70:30 --seed=6 --ai=1`, 20x speed, ~15 minutes | Once the AI has settlers it plants sugar cane fields at its farms and builds distilleries and a tavern in its village, salt ponds on the coast, tobacco fields and tobacconists, and by 60 minutes an iron mine, a charcoal burner, a smeltery, a toolmaker and a boat builder on the coast (it builds ships once the AI founds more settlements). Between 60 and 90 minutes its ship fetches boards, food and tools and founds a second settlement on another island. |
-| `G -- --map=random:6:150:50:70:70:30 --seed=6 --ai=1 --speed=320` | The game starts at 20x (`--speed` = ticks per second, 16 is normal). With Show FPS on, `dist/perf/slow-frames.log` shows where slow frames go. |
+| `G -- --map=random:6:150:50:70:70:30 --seed=6 --ai=1 --speed=320` | The game starts at 20x (`--speed` = ticks per second, 16 is normal). With Show FPS on, `perf/slow-frames.log` shows where slow frames go. |
 | `G` (new game), F5 several times, then Esc, Load game | Several quicksaves with date and time; the details show a picture, how often saved and the version. Settings: "Number of quicksaves". F9 loads the newest. Leave with saving: "Continue" loads it. |
 | `G`, Settings, Graphics: "Frame limit" | Shown at once (look with Show FPS); Cancel takes it back. "Screen refresh rate" is the default. |
 | `G`, Settings, Game: "Scroll speed", "Mouse wheel zoom speed" | 100 % is as before; scroll with the keys and (full screen) at the edge, zoom with the wheel. |
@@ -189,8 +190,8 @@ Try the Windows one on Windows, or with `wine dist/godot-ttu-export/windows/ToTh
 | `G`, zoom out with the wheel to the end; scroll beyond the sea | Twice as far out as before (0.25); the middle of the view stays on the map. |
 | `G`, build, tear, trails, trees, taxes, trade offers, routes, ship orders | Everything as before: the orders go through one place now (preparing multiplayer). |
 | `G`, butchery, charcoal burner, smeltery, toolmaker, distillery, salt ponds, tobacco field, tobacconist, vineyard, ruin, pioneers' storage tent | HD images. |
-| On Windows: copy `dist/godot-ttu-ai-export/windows` and `dist/godot-ttu-ai-export/replaytest` side by side, run `replaytest\run-on-windows.bat` | About a minute, no game window; it writes `replaytest\windows.json`. Bring that file back: it shows whether Windows reaches the same game as Linux (multiplayer needs that). |
-| Replay test on Linux: `G --headless --quit-after 5 -- --loadfrom=dist/notes/saves/land-taken.json --replay=record --replaylog=/tmp/r.json --replaysecs=600`, then the same with `--replay=play` | A scripted player gives orders for 10 minutes; playing them again must print `replay: SAME`. `--replayout=PATH` writes the run's own fingerprints (compare Windows: play with `--replaylog=windows.json`). |
+| On Windows: copy `build/windows` and `build/replaytest` side by side, run `replaytest\run-on-windows.bat` | About a minute, no game window; it writes `replaytest\windows.json`. Bring that file back: it shows whether Windows reaches the same game as Linux (multiplayer needs that). |
+| Replay test on Linux: `G --headless --quit-after 5 -- --loadfrom=notes/saves/land-taken.json --replay=record --replaylog=/tmp/r.json --replaysecs=600`, then the same with `--replay=play` | A scripted player gives orders for 10 minutes; playing them again must print `replay: SAME`. `--replayout=PATH` writes the run's own fingerprints (compare Windows: play with `--replaylog=windows.json`). |
 | Same game seen from another player: the replay play command plus `--me=ai1` | Must print `replay: SAME` as well: what this computer's player is changes only messages and the interface, never the game. |
 | `G`, a game: Space / P (pause), + and - (speed), the speed buttons of the HUD, chat (C or the logbook's chat) | As before; these orders go through the command list now (multiplayer). |
 | `G`, Esc (pause menu) or the logbook | Pauses the game as before (in a game of several players later it will not). |

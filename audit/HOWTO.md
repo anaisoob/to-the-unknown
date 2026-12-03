@@ -39,10 +39,10 @@ editor last**. Reports to the user in Croatian.
 
 ## AI games
 
-`audit/games/run.sh NAME` (25 minutes), `python3 -I audit/games/people.py ../notes/ai-games`. Results so
-far in `dist/notes/ai-games` (M_old = before the fixes of 2026-11-29, M_new = with 1-6, a, b, c).
+`audit/games/run.sh NAME` (25 minutes), `python3 -I audit/games/people.py notes/ai-games`. Results so
+far in `notes/ai-games` (local, not in git) (M_old = before the fixes of 2026-11-29, M_new = with 1-6, a, b, c).
 One game says little (seed-6 Hard: 277 to 475 people by the seed alone): compare the same seeds.
-At most two headless games at once. Saves to load in tests: `dist/notes/saves` (bench.json: Hard, 75
+At most two headless games at once. Saves to load in tests: `notes/saves` (bench.json: Hard, 75
 min; c2.json: chickens; a2.json: old).
 
 ## The proof of the AI
