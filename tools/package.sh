@@ -14,10 +14,10 @@ for t in linux windows; do
 done
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-cp -r "$build/linux" "$tmp/$name"
+mkdir -p "$tmp/$name" && cp -r "$build/linux/." "$tmp/$name/"  # (build/linux is a link)
 tar -C "$tmp" -czf "$build/ToTheUnknown-linux.tar.gz" "$name"
 rm -rf "${tmp:?}/$name"
-cp -r "$build/windows" "$tmp/$name"
+mkdir -p "$tmp/$name" && cp -r "$build/windows/." "$tmp/$name/"
 (cd "$tmp" && python3 -I -c 'import sys, zipfile, os
 with zipfile.ZipFile(sys.argv[1], "w", zipfile.ZIP_DEFLATED) as z:
     for d, _, fs in os.walk(sys.argv[2]):
