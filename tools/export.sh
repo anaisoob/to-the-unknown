@@ -88,33 +88,23 @@ EOF
 # the imported resources must be up to date, otherwise the export lacks them
 "$godot" --headless --path "$here" --import >/dev/null 2>&1
 
-# Linux: a new folder each time, build/linux points to the newest. A game started from an
-# older build keeps running: deleting its folder under it (its working folder and the .pck it
-# reads from) made the host fail to load the next game of several players. The last three stay.
-stamp="$(date +%Y%m%d-%H%M%S)"
-mkdir -p "$out"
-if [ -d "$out/linux" ] && [ ! -L "$out/linux" ]; then
-	mv "$out/linux" "$out/linux-before-$stamp"
-fi
-linux="$out/linux-$stamp"
-rm -rf "$out/windows"
-mkdir -p "$linux" "$out/windows"
+rm -rf "$out/linux" "$out/windows"
+mkdir -p "$out/linux" "$out/windows"
 touch "$out/.gdignore"  # inside the project (build/): Godot must not import or export it
-"$godot" --headless --path "$here" --export-release "Linux" "$linux/ToTheUnknown.x86_64"
+"$godot" --headless --path "$here" --export-release "Linux" "$out/linux/ToTheUnknown.x86_64"
 "$godot" --headless --path "$here" --export-release "Windows" "$out/windows/ToTheUnknown.exe"
 for target in linux windows; do  # the authors and licences of the art, sounds and fonts
-	dir="$out/$target"; [ "$target" = linux ] && dir="$linux"
-	cp "$uh/doc/LICENSE" "$dir/LICENSE.txt"
-	cp -r "$uh/doc/licenses" "$dir/licenses"
+	cp "$uh/doc/LICENSE" "$out/$target/LICENSE.txt"
+	cp -r "$uh/doc/licenses" "$out/$target/licenses"
 done
 # the engine's own licence and those of the libraries built into it (MIT: must go along)
 "$godot" --headless --script "$here/tools/godot_license.gd" 2>/dev/null | sed '1,2{/^Godot Engine v/d;/^$/d}' \
-	> "$linux/licenses/GODOT.txt"
-cp "$linux/licenses/GODOT.txt" "$out/windows/licenses/GODOT.txt"
+	> "$out/linux/licenses/GODOT.txt"
+cp "$out/linux/licenses/GODOT.txt" "$out/windows/licenses/GODOT.txt"
 # for Linux menus: asks the desktop (GNOME, KDE) for the stronger graphics card of two; it
 # starts the game next to it (%k: where this file lies)
-cp "$here/gen/gui/icon.png" "$linux/to-the-unknown.png"  # an icon to choose for it
-cat > "$linux/to-the-unknown.desktop" <<'EOF'
+cp "$here/gen/gui/icon.png" "$out/linux/to-the-unknown.png"  # an icon to choose for it
+cat > "$out/linux/to-the-unknown.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application
 Name=To The Unknown
@@ -126,8 +116,5 @@ Terminal=false
 PrefersNonDefaultGPU=true
 X-KDE-RunOnDiscreteGpu=true
 EOF
-chmod +x "$linux/to-the-unknown.desktop"
-ln -sfn "$(basename "$linux")" "$out/linux"
-# the last three Linux builds stay (a game may still run from one)
-ls -1dt "$out"/linux-*/ 2>/dev/null | tail -n +4 | xargs -r rm -rf
-ls -la "$out/linux/" "$out/windows"
+chmod +x "$out/linux/to-the-unknown.desktop"
+ls -la "$out/linux" "$out/windows"
