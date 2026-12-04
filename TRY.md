@@ -190,6 +190,7 @@ Try the Windows one on Windows, or with `wine build/windows/ToTheUnknown.exe`.
 | `G`, zoom out with the wheel to the end; scroll beyond the sea | Twice as far out as before (0.25); the middle of the view stays on the map. |
 | `G`, build, tear, trails, trees, taxes, trade offers, routes, ship orders | Everything as before: the orders go through one place now (preparing multiplayer). |
 | `G`, butchery, charcoal burner, smeltery, toolmaker, distillery, salt ponds, tobacco field, tobacconist, vineyard, ruin, pioneers' storage tent | HD images. |
+| `G`, a wild fox and a rabbit on an island (zoom in) | HD images: sharper, matte fur like the HD deer; walking and standing as before. |
 | On Windows: copy `build/windows` and `build/replaytest` side by side, run `replaytest\run-on-windows.bat` | About a minute, no game window; it writes `replaytest\windows.json`. Bring that file back: it shows whether Windows reaches the same game as Linux (multiplayer needs that). |
 | Replay test on Linux: `G --headless --quit-after 5 -- --loadfrom=notes/saves/land-taken.json --replay=record --replaylog=/tmp/r.json --replaysecs=600`, then the same with `--replay=play` | A scripted player gives orders for 10 minutes; playing them again must print `replay: SAME`. `--replayout=PATH` writes the run's own fingerprints (compare Windows: play with `--replaylog=windows.json`). |
 | Same game seen from another player: the replay play command plus `--me=ai1` | Must print `replay: SAME` as well: what this computer's player is changes only messages and the interface, never the game. |
