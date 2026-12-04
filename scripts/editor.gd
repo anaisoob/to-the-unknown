@@ -275,6 +275,8 @@ func _paint_at_mouse() -> void:
 		main._order_chunks()
 	for chunk in _dirty:
 		chunk.rebuild()
+	if not _dirty.is_empty():
+		main._litter_ok.clear()  # litter needs habitat around the tree
 	_dirty.clear()
 
 

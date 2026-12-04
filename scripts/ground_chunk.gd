@@ -12,6 +12,8 @@ var animated := false
 var _frame_ms := 0         # the shortest frame of its animated tiles: they change only then
 var _bounds := Rect2()     # where its images are (view rotation), to skip it off screen
 var _drawn_step := -1      # the animation step its images show
+var _views := {}           # view rotation -> [tiles, bounds, frame ms]: worked out once
+var _dirty := false        # turned while off screen: drawn when it comes into view
 
 
 func add_tile(p: Vector2i, key: String, rotation: int, gid: int, frames: int) -> void:
@@ -23,6 +25,7 @@ func add_tile(p: Vector2i, key: String, rotation: int, gid: int, frames: int) ->
 		if not main.is_water_synced(key):
 			offset = ((p.x * 73856093) ^ (p.y * 19349663)) % 4
 	cells.append([p, key, rotation, gid, offset])
+	_views.clear()
 
 
 ## The map editor: the tile of a place changes (key "": none, the open sea shows); rebuild()
@@ -34,14 +37,47 @@ func set_cell(p: Vector2i, key: String, rotation: int, gid: int, frames: int) ->
 			break
 	if key != "":
 		add_tile(p, key, rotation, gid, frames)
+	_views.clear()
 	set_process(animated)
 
 
-## Resolve images and draw order for the current view rotation.
+## Images and draw order for the current view rotation; drawn at once when on screen,
+## else when it comes into view (turning a big map redraws only what is seen).
 func rebuild() -> void:
-	tiles.clear()
+	if not _views.has(main.view_rot):
+		_views[main.view_rot] = _work_out()
+	var view: Array = _views[main.view_rot]
+	tiles = view[0]
+	_bounds = view[1]
+	if view[2] > 0 and (_frame_ms == 0 or view[2] < _frame_ms):
+		_frame_ms = view[2]
+	_drawn_step = -1
+	_dirty = true
+	visible = false  # its old images must not show where the other view had them
+	set_process(true)
+	_draw_if_seen()
+
+
+## Works out another view rotation ahead of time (main.prepare_turns), so that turning
+## the view finds it ready.
+func prepare(rot: int) -> void:
+	if _views.has(rot):
+		return
+	var keep: int = main.view_rot
+	main.view_rot = rot
+	_views[rot] = _work_out()
+	main.view_rot = keep
+
+
+func _work_out() -> Array:
+	var out: Array = []
+	var bounds := Rect2()
+	var frame_ms := 0
 	var order := cells.duplicate()
-	order.sort_custom(func(a, b): return main.depth(a[0]) < main.depth(b[0]))
+	var depth := {}
+	for c in order:
+		depth[c[0]] = main.depth(c[0])
+	order.sort_custom(func(a, b): return depth[a[0]] < depth[b[0]])
 	for c in order:
 		# the HD habitat tiles (3, 4) have instance rotation 0 in UH; the rest use the map's
 		var rot: int = 0 if c[3] in [3, 4] else c[2]
@@ -51,18 +87,34 @@ func rebuild() -> void:
 		if ends.size() > 1:
 			for i in ends.size():
 				var ms: int = int(ends[i]) - (int(ends[i - 1]) if i > 0 else 0)
-				if ms > 0 and (_frame_ms == 0 or ms < _frame_ms):
-					_frame_ms = ms
+				if ms > 0 and (frame_ms == 0 or ms < frame_ms):
+					frame_ms = ms
 			var first: int = c[4] * ends.size() / 4
 			offset = int(ends[first - 1]) if first > 0 else 0
 		var p := Vector2(c[0])
 		var anchor: Vector2 = main.to_screen(p)
 		var r := Rect2(anchor - Vector2(80, 112), Vector2(160, 160))  # a tile's image and its overhangs
-		_bounds = r if tiles.is_empty() else _bounds.merge(r)
-		tiles.append([anchor, tile, offset,
+		bounds = r if out.is_empty() else bounds.merge(r)
+		out.append([anchor, tile, offset,
 			main.ground_diamond(p - Vector2(0.5, 0.5), p + Vector2(0.5, 0.5)), main.is_translucent_ground(c[1]),
 			main.wave_kind(tile)])
-	_drawn_step = -1
+	return [out, bounds, frame_ms]
+
+
+func _seen(margin := 0.0) -> bool:
+	if not is_inside_tree():
+		return false
+	# from the camera itself: right after a turn the viewport has not followed it yet
+	var size: Vector2 = get_viewport_rect().size / main.camera.zoom
+	var view := Rect2(main.camera.position - size / 2, size)
+	return view.grow(margin).intersects(_bounds)
+
+
+func _draw_if_seen() -> void:
+	if not _dirty or not _seen(256):
+		return
+	_dirty = false
+	visible = true
 	queue_redraw()
 	if opaque != null:
 		opaque.queue_redraw()
@@ -118,6 +170,9 @@ func _draw_opaque() -> void:
 
 
 func _process(_delta: float) -> void:
+	if _dirty:
+		_draw_if_seen()
+		return
 	if not animated:  # only the surf: the graphics card moves it
 		set_process(false)
 		return
@@ -126,8 +181,7 @@ func _process(_delta: float) -> void:
 	if step == _drawn_step:
 		return
 	# only on screen: off screen it is redrawn when it comes into view
-	var view := get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()
-	if not view.intersects(_bounds):
+	if not _seen():
 		return
 	_drawn_step = step
 	queue_redraw()

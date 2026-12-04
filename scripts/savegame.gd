@@ -331,6 +331,7 @@ func load_game(path: String) -> void:
 	main.multi.load_state(d.view.get("groups", []))
 	main.ui.hud.load_resbar(d.view.get("resbar", {}))
 	main._refresh_view()
+	main.prepare_turns()
 	main.redraw_fields()
 	main.multi.load_selected(d.view.get("selected", []), int(d.view.get("tab", 0)))
 	main.ui.show_toast("Game loaded")

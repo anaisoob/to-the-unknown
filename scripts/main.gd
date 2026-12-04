@@ -383,6 +383,7 @@ func _ready() -> void:
 	await _pages_loaded()
 	await _stage("session_finish")
 	_refresh_view()
+	prepare_turns()
 	if loading != null and not quick:
 		# the first second of a new game while the loading screen still shows: the pirate's,
 		# the trader's, the AI players' and the animals' first searches all fall into its
@@ -774,6 +775,31 @@ func _refresh_view() -> void:
 		if build_type not in ["", "trail", "demolish", "tree"]:
 			ghost = _new_ghost(build_type)
 	_update_ghost()
+
+
+## The other three view rotations worked out ahead of time, so that turning the view
+## does not stall on a big map: the deep water's mesh while the loading screen shows, the
+## ground blocks a few each frame once the game runs (_prepare_some_turns).
+var _turns_to_prepare: Array = []  # [ground block, view rotation]
+
+
+func prepare_turns() -> void:
+	_turns_to_prepare.clear()
+	for r in ROTATIONS:
+		if r == view_rot:
+			continue
+		if depth_shade != null:
+			depth_shade.prepare(r)
+		for c in chunks:
+			_turns_to_prepare.append([c, r])
+
+
+func _prepare_some_turns() -> void:
+	var until := Time.get_ticks_usec() + 3000
+	while not _turns_to_prepare.is_empty() and Time.get_ticks_usec() < until:
+		var e: Array = _turns_to_prepare.pop_back()
+		if is_instance_valid(e[0]):
+			e[0].prepare(e[1])
 
 
 func rotate_view(step: int) -> void:
@@ -1474,24 +1500,56 @@ func _fields_changed(p: Vector2i) -> void:
 	if _litter_bands.is_empty():
 		return
 	var i := _field_band(p)
+	_litter_spots.erase(i)
 	_litter_bands[i].queue_redraw()
 	_road_bands[i].queue_redraw()
 
 
 func redraw_fields() -> void:
+	_litter_sorted = false
 	for n in _litter_bands + _road_bands:
 		n.queue_redraw()
 
 
 func _draw_litter_band(band: int, n: Node2D) -> void:
 	var litter: Array = world.litter[str(image_rotation(0))]
-	var spots: Array = []
-	for p in trees_at:
-		if _field_band(p) == band and _has_litter(p):
-			spots.append(p)
-	spots.sort_custom(func(a, b): return depth(a) < depth(b))
-	for p in spots:
+	for p in _litter_of(band):
 		draw_image(n, litter, to_screen(Vector2(p)))
+
+
+var _litter_spots := {}  # band -> its trees with litter, back to front (this view rotation)
+var _litter_sorted := false  # every band's list is made (redraw_fields starts again)
+var _litter_ok := {}  # tree place -> _has_litter (the ground does not change in a game)
+
+
+## The trees with litter in a band. All bands in one pass after a turn of the view (one
+## pass per band took a quarter second on a big map), one band again when one of its trees
+## came or went.
+func _litter_of(band: int) -> Array:
+	if not _litter_sorted:
+		_litter_spots.clear()
+		for i in _litter_bands.size():
+			_litter_spots[i] = []
+		for p in _by_depth(trees_at.keys().filter(_litter_at)):
+			_litter_spots[_field_band(p)].append(p)
+		_litter_sorted = true
+	elif not _litter_spots.has(band):
+		_litter_spots[band] = _by_depth(trees_at.keys().filter(
+			func(p): return _field_band(p) == band and _litter_at(p)))
+	return _litter_spots[band]
+
+
+func _litter_at(p: Vector2i) -> bool:
+	if not _litter_ok.has(p):
+		_litter_ok[p] = _has_litter(p)
+	return _litter_ok[p]
+
+
+## Places back to front (sorted as numbers, without a comparison call per pair).
+func _by_depth(cells: Array) -> Array:
+	var keyed: Array = cells.map(func(p): return Vector3(depth(p), p.x, p.y))
+	keyed.sort()
+	return keyed.map(func(k): return Vector2i(int(k.y), int(k.z)))
 
 
 func _draw_road_band(band: int, n: Node2D) -> void:
@@ -2477,6 +2535,8 @@ func _process(delta: float) -> void:
 		perflog = preload("res://scripts/perflog.gd").new(self)
 	perflog.frame_started()
 	_run_ticks(delta)
+	if not _turns_to_prepare.is_empty():
+		_prepare_some_turns()
 	_update_cursor()
 	_update_hover_settlement()
 	_update_listener()

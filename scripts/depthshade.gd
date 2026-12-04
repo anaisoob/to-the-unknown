@@ -86,8 +86,27 @@ static func _darkness(distance: int) -> float:
 	return t * t * (3 - 2 * t)  # smoothstep
 
 
+var _meshes := {}  # view rotation -> its mesh, made once
+
+
 ## The mesh for the current view rotation (cell corners go through to_screen).
 func rebuild() -> void:
+	if not _meshes.has(main.view_rot):
+		_meshes[main.view_rot] = _make_mesh()
+	mesh = _meshes[main.view_rot]
+
+
+## Makes another view rotation's mesh ahead of time (main.prepare_turns).
+func prepare(rot: int) -> void:
+	if _meshes.has(rot):
+		return
+	var keep: int = main.view_rot
+	main.view_rot = rot
+	_meshes[rot] = _make_mesh()
+	main.view_rot = keep
+
+
+func _make_mesh() -> ArrayMesh:
 	var verts := PackedVector2Array()
 	var colors := PackedColorArray()
 	verts.resize((width + 1) * (height + 1))
@@ -114,4 +133,4 @@ func rebuild() -> void:
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	mesh = m
+	return m
