@@ -36,7 +36,7 @@ stays black or still for a few seconds), then the game goes on and you can play.
 | `G -- --map=random:6:150:50:70:70:30 --seed=6 --ai=1 --aidiff=hard --nopirate --run=2000 --visitai` | Trial: from the pioneers on, warehouse and storage carriers pull a cart along the roads (sailors carry; empty, or loaded with sacks and boxes). Only with `local_art.json`, not to be published. |
 | `G -- --nopirate --autotest=60 --place=storagetent@25,38 --report=20 --at=26,39` | A storage tent without a road: the crossed icon, its tooltip and the message. |
 | `G -- --nopirate --autotest=60 "--place=farm@41,30;chickenrun@41,27;chickenrun@41,33;potatofield@38,27" --at=42,30 --zoom=2` | Chicken runs by a farm. In the build menu: pioneers, Animals; or the farm's second tab. |
-| The same, watch the farmer at the lower chicken run, and a farm whose food store is full (an AI farm late in a game) | The farmer at the back of a run walks over it, not half under the fence or coop. Chickens (also sheep, cattle, pigs) keep walking when the run waits for the farmer. |
+| The same, watch the farmer at the lower chicken run, and a farm whose food store is full (an AI farm late in a game) | The farmer at the back of a run walks over it, not half under the fence or coop. Chickens (also sheep, cattle, pigs) keep walking when the run waits for the farmer, smoothly at any game speed (at most twice as fast as normal), and stand still in the pause. |
 | `G -- --autotest=900 --iron` | Storage tents out to the mountain, iron mine, charcoal burner, smeltery, toolmaker. |
 | `G -- --autotest=900 --iron --cannons` | The iron chain and a cannon foundry (citizens): cannons in storage grow from the 12 of the start. |
 | `G -- --autotest=900 --stone` | Citizens: a stone pit on a stone deposit and a stonemason. |
@@ -67,7 +67,7 @@ stays black or still for a few seconds), then the game goes on and you can play.
 |---|---|
 | `G -- --nopirate --combat=far:0` | A frigate and a passive pirate ship far away. Select the frigate (left click): its tab shows the cannons and the four stance buttons. Hover the pirate ship: the cursor becomes a sword; right click: the frigate attacks (broadsides, smoke, splashes, health bars, the pirate sinks). |
 | `G -- --nopirate --combat=duel:0` | A frigate next to a passive pirate ship: the frigate attacks by itself (hold ground) and sails back afterwards. |
-| `G -- --nopirate --combat=duel:0`, zoom in on the fight | The cannon balls fly: small dark balls leave the side of the ship at deck height and fly nearly flat with a faint trail and a shadow on the water to where they fall, then the splash or hit. A ball in the air when a game was saved does not show after loading (it still falls). |
+| `G -- --nopirate --combat=duel:0`, zoom in on the fight | The cannon balls fly: small dark balls leave the side of the ship at deck height and fly nearly flat with a shadow on the water to where they fall, then the splash or hit. A ball in the air when a game was saved does not show after loading (it still falls). |
 | `G -- --combat=duel:0 --peace=0` | The same with the real pirate: he fights back, below half health he flees home and mends. |
 | `G -- --nopirate --combat=hunt:0` | A pirate ship attacks the huker: the huker flees (it is faster). |
 | `G -- --nopirate --combat=scare:0` | The pirate fires at the huker for 8 s, then sails away: the huker flees and afterwards sails back to where it was. With `--shiptest` (a warehouse) the damaged huker goes to the warehouse instead and is repaired there. |
