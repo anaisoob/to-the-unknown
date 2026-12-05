@@ -3487,5 +3487,8 @@ func _update_status_icon(b: Dictionary, now: int, seen: Dictionary) -> void:
 	var e: Array = frame_at(world.status["no_main_square" if status == "not_connected" else status], now)
 	sprite.texture = _tex(e)
 	var size := Vector2(_size(b.kind, b.rot))
-	sprite.position = to_screen(Vector2(b.origin) + size / 4.0) + Vector2(0, -30) / camera.zoom
-	sprite.scale = Vector2.ONE * float(e[5]) / camera.zoom
+	# the same size on screen when zoomed out (UH); zoomed in it grows with the buildings,
+	# so that at 2x it is not half their size (the HD frames are sharp up to 2x)
+	var grow := maxf(1.0, camera.zoom.x)
+	sprite.position = to_screen(Vector2(b.origin) + size / 4.0) + Vector2(0, -30) * grow / camera.zoom
+	sprite.scale = Vector2.ONE * float(e[5]) * grow / camera.zoom
