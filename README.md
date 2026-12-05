@@ -41,8 +41,9 @@ settings live in `%APPDATA%\to-the-unknown` (Windows) or `~/.local/share/to-the-
   23455/UDP open on the host); everybody plays the same world in step.
 - **Maps:** random islands, the maps of Unknown Horizons, scenarios, two tutorials,
   and a map editor.
-- **Look and sound:** high-resolution buildings, animated sea and coast, seagulls,
-  animals that live and breed in the forests; music and sounds of the original game.
+- **Look and sound:** high-resolution art throughout: buildings, ships, people of every
+  tier and trade, animals that live and breed in the forests, trees that a breeze moves
+  now and then; animated sea and coast, seagulls; music and sounds of the original game.
 - **Languages:** English and German.
 
 ## Build it yourself
