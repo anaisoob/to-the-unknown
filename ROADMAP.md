@@ -12,6 +12,22 @@ being changed on the way. Each entry is marked:
 
 Last full review: 2026-11-22.
 
+## Next steps (user, 2026-12-05)
+
+- Publishing, in this order: the engine fork anaisoob/fifengine (source only, archived at
+  once, no builds), the art fork anaisoob/unknown-horizons, then this game with release
+  0.1.0. Before the game: Codex's beach, brewery and clinker signal fire, merge hd-buildings,
+  the uh/ submodule, a build from a clean clone without local_art.json (the cart trial uses
+  Martin Geiger's figure).
+- People and workers stay SD (the fork's shipped sprites) until Martin Geiger answers. About
+  2026-12-13 a short reminder, and a question in the Unknown Horizons community. Meanwhile a
+  trial carrier from a CC0 figure beside the old one; with no answer by the new year, people
+  are made from free models. Inken's models (carrier, hunter) have no licence either.
+- Backup of the model sources (external/uh-gfx, external/polyhaven, about 5.5 GB): the user
+  picks the place (external disk or cloud); doc/art-sources.md in the fork has the checksums.
+- Internet play: test on two computers. Speed at 20x with three AIs and the AI's hitches
+  (below).
+
 ## Next (user, 2026-11-22)
 
 - Done 2026-11-22: the selected ship has a pulsing ring on the minimap and, off screen,
