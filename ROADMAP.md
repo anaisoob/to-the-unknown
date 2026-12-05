@@ -487,6 +487,10 @@ hard); people 130 107 169 -> 263 107 155, 272 279 450 -> 272 313 460, 268 -> 272
 
 ## Drawing
 
+- [art] LATER (user, 2026-12-05): maybe a real HD fire for the burning-building status icon
+  (as_on_fire). A painted HD flame looked far less real than Daniel Stephens' 2012 frames, so
+  for now those frames are only scaled up and sharpened (development/make_hd_fire_icon.py in
+  the fork, commit eef163624). A Blender fire simulation could give a real HD fire.
 - [art] LATER (user, 2026-12-04): the HD free trader (as_trader0) is still too plain next to
   the original SD frames. Its 3D scene is lost, so it was rebuilt from scratch
   (development/render_hd_trader.py in the fork, branch hd-ships) with only a first round of
