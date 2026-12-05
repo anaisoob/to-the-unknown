@@ -491,13 +491,6 @@ hard); people 130 107 169 -> 263 107 155, 272 279 450 -> 272 313 460, 268 -> 272
   (as_on_fire). A painted HD flame looked far less real than Daniel Stephens' 2012 frames, so
   for now those frames are only scaled up and sharpened (development/make_hd_fire_icon.py in
   the fork, commit eef163624). A Blender fire simulation could give a real HD fire.
-- [art] LATER (user, 2026-12-04): the HD free trader (as_trader0) is still too plain next to
-  the original SD frames. Its 3D scene is lost, so it was rebuilt from scratch
-  (development/render_hd_trader.py in the fork, branch hd-ships) with only a first round of
-  details. Another round: richer hull planking and wales, more rigging (shrouds, ratlines,
-  stays), deck clutter (cargo, barrels, boat), weathering; compare all eight headings with
-  the SD frames again. If it stays too simple, look for a CC0/CC-BY brig model online.
-
 - [port] DONE 2026-11-29 (user saw no difference): the atlas is BC7 compressed, about 1.0 GB of
   graphics memory with mipmaps instead of 4.1 (process memory under software GL 2994 -> 1124 MB).
   Import 2 min 20 s; the .pck 1.2 GB (zipped 0.28 instead of 0.45). Cards without BC7 (older

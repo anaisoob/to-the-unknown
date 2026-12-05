@@ -465,7 +465,11 @@ def write_scenarios(uh, out, res, unit_ids, building_ids, kind_of):
 	ordered = sorted(index.values(), key=lambda e: ('tutorial' not in e['name'], e['name']))
 	(sdir / 'index.json').write_text(json.dumps(ordered, ensure_ascii=False, indent=1))
 	for pic in sorted(pictures):  # content/gui/x -> gen/gui/x, content/gfx/x -> gen/gui/gfx/x
-		if pic.startswith('content/') and (uh / pic).exists():
+		if not pic.startswith('content/'):
+			continue
+		if not (uh / pic).exists() and pic.endswith('.png'):
+			pic = pic[:-4] + '@2x.png'  # an HD frame only (logbook.gd shows it at half size)
+		if (uh / pic).exists():
 			dest = out / 'gui' / pic.removeprefix('content/gui/').removeprefix('content/')
 			dest.parent.mkdir(parents=True, exist_ok=True)
 			shutil.copyfile(uh / pic, dest)

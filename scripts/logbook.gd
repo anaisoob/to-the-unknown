@@ -231,6 +231,20 @@ func _scroll(direction: int) -> void:
 	_show("logbook")
 
 
+## A picture of a page; a status frame that is only HD (name@2x.png) at its logical size.
+func _picture(path: String) -> TextureRect:
+	var t := TextureRect.new()
+	var name := path.trim_prefix("content/gui/").trim_prefix("content/")
+	t.texture = Tabs._tex(name)
+	if t.texture == null and name.ends_with(".png"):
+		t.texture = Tabs._tex(name.trim_suffix(".png") + "@2x.png")
+		if t.texture != null:
+			t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			t.custom_minimum_size = t.texture.get_size() / 2
+	return t
+
+
 ## parse_logbook_item for one page.
 func _page(items: Array, parent: VBoxContainer) -> void:
 	for p in items:
@@ -259,17 +273,13 @@ func _page(items: Array, parent: VBoxContainer) -> void:
 				l.add_theme_font_override("font", Dialogs.font("res://gen/gui/LinLibertineBI.ttf"))
 				parent.add_child(l)
 			"Image":
-				var t := TextureRect.new()
-				t.texture = Tabs._tex(str(value).trim_prefix("content/gui/").trim_prefix("content/"))
-				parent.add_child(t)
+				parent.add_child(_picture(str(value)))
 			"Label":
 				parent.add_child(_label(str(value)))
 			"Gallery":
 				var row := HBoxContainer.new()
 				for pic in (value if value is Array else [value]):
-					var t := TextureRect.new()
-					t.texture = Tabs._tex(str(pic).trim_prefix("content/gui/").trim_prefix("content/"))
-					row.add_child(t)
+					row.add_child(_picture(str(pic)))
 				parent.add_child(row)
 			_:
 				pass  # Message: shown when the logbook closes (add_entry)
