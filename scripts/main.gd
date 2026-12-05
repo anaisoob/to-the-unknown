@@ -818,7 +818,7 @@ func _turn_sprites() -> void:
 			_update_sprite(o)
 		else:
 			o.sprite.visible = false
-			o.sprite.position = at
+			o.sprite.position = at - Vector2(0, float(o.sprite.get_meta(&"lift", 0.0)))
 			_sprites_to_turn.append(o)
 
 
@@ -1169,11 +1169,32 @@ func _find_spot(kind: String) -> Vector2i:
 	return mid
 
 
+var _animal_runs := {}  # "kind set" -> its work images are animals walking (a loop)
+
+
+## A run of animals: its work animation is a loop much shorter than a production (a
+## field's work images are its growth, as long as the production).
+func _animals(kind: String, set: String) -> bool:
+	var key := kind + " " + set
+	if not _animal_runs.has(key):
+		var d: Dictionary = world.buildings[kind]
+		var ends: Array = d.work[set]["45"].ends if d.work.has(set) else []
+		var prods: Array = d.get("productions", [])
+		_animal_runs[key] = not ends.is_empty() and not prods.is_empty() \
+			and float(ends[-1]) * 2.0 < float(prods[0].time) * 1000.0
+	return _animal_runs[key]
+
+
 func _image(o: Dictionary) -> Array:
 	var r := str(image_rotation(o.rot))
 	if world.buildings.has(o.kind) and o.kind != "tree":
 		var work: Dictionary = world.buildings[o.kind].work
-		if work.has(o.set) and o.get("state", "") == "producing":  # sheep on the pasture
+		if work.has(o.set) and _animals(o.kind, o.set):
+			# chickens, sheep, cattle, pigs walk about whether the run produces or waits
+			# for the farmer (UH froze them on one picture once their store was full)
+			var ms := int((sim.tick + tick_acc) * 1000.0 / sim.TICKS_PER_SECOND) + int(o.id) * 977
+			return frame_at(work[o.set][r], ms)
+		if work.has(o.set) and o.get("state", "") == "producing":  # a field growing
 			# between two ticks too: a tick is nearly as long as a picture
 			var since := int((sim.tick + tick_acc - int(o.started)) * 1000.0 / sim.TICKS_PER_SECOND)
 			return frame_at(work[o.set][r], since)
@@ -1272,7 +1293,7 @@ func _set_sprite_image(sprite: Sprite2D, e: Array) -> void:
 	var h := roundf(_full_h(e) * s)
 	sprite.texture = tex
 	sprite.scale = Vector2(s, s)
-	sprite.offset = Vector2(0, int(w) / 4 - int(h) / 2) / s
+	sprite.offset = Vector2(0, int(w) / 4 - int(h) / 2 + float(sprite.get_meta(&"lift", 0.0))) / s
 	if e.size() > 6:  # trimmed: the kept part's centre lies off the full image's centre
 		sprite.offset += Vector2(float(e[6]) + float(e[3]) / 2 - float(e[8]) / 2,
 				float(e[7]) + float(e[4]) / 2 - float(e[9]) / 2)
@@ -1280,8 +1301,20 @@ func _set_sprite_image(sprite: Sprite2D, e: Array) -> void:
 
 func _update_sprite(o: Dictionary) -> void:
 	_set_sprite_image(o.sprite, _image(o))
-	o.sprite.position = to_screen(_middle(o.kind, o.origin, o.rot))
+	o.sprite.position = to_screen(_middle(o.kind, o.origin, o.rot)) - Vector2(0, float(o.sprite.get_meta(&"lift", 0.0)))
 	_update_overlays(o)
+
+
+## A field one walks on (pasture, chicken run, ...) is sorted by its back corner, not its
+## middle: a farmer or an animal on any of its tiles is drawn over it (sorted by the
+## middle, one on its back half went under the fence and the coop). The image stays put:
+## the sprite's offset makes up for it.
+func _sort_lift(kind: String, rot: int) -> float:
+	var d = world.buildings.get(kind)
+	if d == null or not d.get("field", false) or not d.get("walkable", false):
+		return 0.0
+	var s := _size(kind, rot)
+	return (s.x - 1 + s.y - 1) / 2.0 * TILE_H / 2 + TILE_H / 4
 
 
 ## UH InventoryOverlayComponent: logs and planks drawn over the building by amount.
@@ -1301,13 +1334,14 @@ func _update_overlays(o: Dictionary) -> void:
 			continue
 		var child := _sprite_for(pick[str(image_rotation(o.rot))])
 		child.scale /= o.sprite.scale
+		child.position.y = float(o.sprite.get_meta(&"lift", 0.0)) / o.sprite.scale.y  # see _sort_lift
 		o.sprite.add_child(child)
 
 
 func _on_building_changed(b: Dictionary) -> void:
 	if not b.has("sprite") or b.get("removed", false):
 		return
-	if b.kind == "tree" or world.buildings[b.kind].work.has(b.set):
+	if b.kind == "tree" or (world.buildings[b.kind].work.has(b.set) and not _animals(b.kind, b.set)):
 		var moving: Dictionary = growing if b.kind == "tree" else working
 		if b.state == "producing":
 			moving[b.id] = b
@@ -1335,10 +1369,14 @@ func _add_object(kind: String, set: String, origin: Vector2i, rot: int, id := -1
 	if kind == "fishdeposit":
 		o.speed = 0.7 + view_rng.randf() * 0.6  # UH Fish: different speeds
 	o.sprite = _sprite_for(_image(o))
-	o.sprite.position = to_screen(_middle(kind, origin, rot))
+	var lift := _sort_lift(kind, rot)
+	if lift > 0:
+		o.sprite.set_meta(&"lift", lift)
+		o.sprite.offset.y += lift / o.sprite.scale.y
+	o.sprite.position = to_screen(_middle(kind, origin, rot)) - Vector2(0, lift)
 	(fish_layer if kind == "fishdeposit" else objects_layer).add_child(o.sprite)
 	if kind != "tree" and world.buildings.has(kind):
-		if world.buildings[kind].sets[set]["45"].frames.size() > 1:
+		if world.buildings[kind].sets[set]["45"].frames.size() > 1 or _animals(kind, set):
 			animated[o.id] = o
 	objects.append(o)
 	for cell in _footprint(kind, origin, rot):
