@@ -178,9 +178,11 @@ func update(delta: float, speed: float) -> void:
 
 # --- the balls in flight (a port addition: UH stopped drawing them in 2014) ---------------
 
-const BALL_SIZE := 7.0          # world pixels across (the SD cannonball was 8)
-const ARC := 4.0                # world pixels the arc rises per tile of the shot's length
-const MAX_ARC := 48.0
+const BALL_SIZE := 6.0          # world pixels across (the SD cannonball was 8)
+const MUZZLE := 12.0            # world pixels over the water where it leaves the gun
+const ARC := 1.0                # world pixels a shot rises over its straight line per tile:
+const MAX_ARC := 12.0           # nearly flat, a cannon shot, not a throw
+const STREAK := 14.0            # world pixels of the faint trail behind it
 
 
 ## A cast-iron ball, 2x for the HD view: dark, lit from the upper left.
@@ -213,11 +215,17 @@ func _draw_balls() -> void:
 		if not near_view(p):
 			continue
 		var ground := main.to_screen(p)
-		var lift := minf(MAX_ARC, ARC * from.distance_to(b.dest)) * 4.0 * f * (1.0 - f)
-		# its shadow on the water, smaller and fainter the higher it flies
-		var r := BALL_SIZE * 0.45 * (1.0 - 0.4 * lift / MAX_ARC)
+		var lift := MUZZLE * (1.0 - f) + minf(MAX_ARC, ARC * from.distance_to(b.dest)) * 4.0 * f * (1.0 - f)
+		var top := MUZZLE + MAX_ARC
+		# its shadow on the water, fainter the higher it flies
 		flights.draw_set_transform(ground, 0.0, Vector2(1.0, 0.5))
-		flights.draw_circle(Vector2.ZERO, r, Color(0, 0, 0, 0.22 - 0.12 * lift / MAX_ARC))
+		flights.draw_circle(Vector2.ZERO, BALL_SIZE * 0.45, Color(0, 0, 0, 0.2 - 0.1 * lift / top))
 		flights.draw_set_transform(Vector2.ZERO)
+		var at := ground - Vector2(0, lift)
+		# a short faint trail back along its way: it goes fast
+		var back := main.to_screen(from) - Vector2(0, MUZZLE) - at
+		if back.length() > 1.0:
+			var tail := at + back.normalized() * minf(STREAK, back.length())
+			flights.draw_line(at, tail, Color(0.85, 0.85, 0.8, 0.28), BALL_SIZE * 0.5, true)
 		var size := Vector2(BALL_SIZE, BALL_SIZE)
-		flights.draw_texture_rect(ball_texture, Rect2(ground - Vector2(0, lift) - size / 2, size), false)
+		flights.draw_texture_rect(ball_texture, Rect2(at - size / 2, size), false)
