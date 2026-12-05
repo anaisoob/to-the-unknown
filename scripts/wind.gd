@@ -1,31 +1,35 @@
 extends RefCounted
 ## Wind in the trees (the port's own; a trial while only some trees have "gust" images):
-## now and then a gust crosses a patch of the view, and the grown trees in its way that
-## have gust images bend once, one after another as the front reaches them, then stand
-## still again. Only the view: not saved, own random numbers; it waits while the game is
-## paused (and is not faster with the game speed).
+## a light breeze from one side (it turns a little now and then) sends waves across the
+## view; the grown trees that have gust images bend once, slowly, one after another as a
+## wave reaches them, then stand still until the next. Only the view: not saved, own
+## random numbers; it waits while the game is paused (and is not faster with the game speed).
 
 const Main := preload("res://scripts/main.gd")
 
-const FIRST_GUST_AFTER := [4.0, 12.0]  # seconds after the game starts
-const GUST_INTERVAL := [15.0, 45.0]    # seconds between two gusts
-const SPEED := 6.0                     # tiles per second the front moves
-const LENGTH := [10.0, 18.0]           # tiles of the patch along the wind
-const WIDTH := [6.0, 12.0]             # tiles across it
-const SHARE := 0.85                    # of the trees in the patch, so many move
-const JITTER := 0.2                    # seconds a tree may start late
+const FIRST_GUST_AFTER := [1.0, 3.0]   # seconds after the game starts
+const GUST_INTERVAL := [5.0, 9.0]      # seconds between two waves
+const SPEED := 3.0                     # tiles per second a wave moves
+const LENGTH := [50.0, 50.0]           # tiles along the wind (the whole view)
+const WIDTH := [60.0, 60.0]            # tiles across it
+const SHARE := 0.9                     # of the trees a wave passes, so many move
+const JITTER := 1.0                    # seconds a tree may start late
+const PLAYBACK := 0.5                  # the gust images at half speed: a breeze, not a storm
+const TURN := 0.35                     # radians the wind's side may turn from wave to wave
 
 var main: Main
 var rng := RandomNumberGenerator.new()
 var clock := 0.0                       # seconds of unpaused real time
 var next_gust := 0.0
 var moving := {}                       # tree id -> [tree, start (clock)]
+var side := 0.0                        # where the wind blows to (radians, in tiles)
 
 
 func _init(view: Main) -> void:
 	main = view
 	rng.randomize()
 	next_gust = rng.randf_range(FIRST_GUST_AFTER[0], FIRST_GUST_AFTER[1])
+	side = rng.randf_range(0.0, TAU)
 
 
 func _gust_of(o: Dictionary):
@@ -34,11 +38,12 @@ func _gust_of(o: Dictionary):
 	return main.world.nature.tree.sets[o.set].get("gust")
 
 
-## A patch somewhere in the view, the wind from a random side.
+## A wave across the view, from about the wind's side.
 func _gust() -> void:
 	var view := main.get_viewport().get_canvas_transform().affine_inverse() * main.get_viewport_rect()
-	var centre := main.to_tile(view.position + view.size * Vector2(rng.randf_range(0.2, 0.8), rng.randf_range(0.2, 0.8)))
-	var dir := Vector2.from_angle(rng.randf_range(0.0, TAU))
+	var centre := main.to_tile(view.position + view.size * 0.5)
+	side += rng.randf_range(-TURN, TURN) * 0.3
+	var dir := Vector2.from_angle(side + rng.randf_range(-TURN, TURN))
 	var across := dir.orthogonal()
 	var length := rng.randf_range(LENGTH[0], LENGTH[1])
 	var width := rng.randf_range(WIDTH[0], WIDTH[1])
@@ -62,7 +67,7 @@ func update(delta: float, paused: bool) -> void:
 		_gust()
 	for id in moving.keys():
 		var o: Dictionary = moving[id][0]
-		var ms := int((clock - float(moving[id][1])) * 1000.0)
+		var ms := int((clock - float(moving[id][1])) * 1000.0 * PLAYBACK)
 		if ms < 0:
 			continue
 		var gust = _gust_of(o)
