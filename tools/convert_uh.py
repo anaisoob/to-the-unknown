@@ -608,8 +608,37 @@ def main():
 	# Art tried out on this machine only: local_art.json (not in git) names a folder of the
 	# UH checkout per unit, <set>/<action>/<rotation>/*.png, 500 ms a cycle as the others.
 	local = Path(__file__).resolve().parent.parent / 'local_art.json'
-	if local.exists():
-		for name, folder in json.loads(local.read_text()).items():
+	local_art = json.loads(local.read_text()) if local.exists() else {}
+	local_nature = {}  # tree set -> extra actions, see below
+	# "sets": {set id: {"folder": ..., "seconds": {action: one cycle}}} redraws a set wherever a
+	# unit uses it (actions the folder lacks keep the old images; a cycle is 0.5 s if not given)
+	for set_id, spec in local_art.pop('sets', {}).items():
+		for unit in units.values():
+			if set_id not in unit['sets']:
+				continue
+			for action in sorted((uh / spec['folder']).iterdir()):
+				if action.name not in unit['sets'][set_id]:
+					continue
+				cycle = spec.get('seconds', {}).get(action.name, 0.5)
+				for rotation in sorted(action.iterdir()):
+					files = sorted(rotation.glob('*.png'))
+					step = cycle / len(files)
+					unit['sets'][set_id][action.name][rotation.name] = animation(
+						uh, {str(f.relative_to(uh)): [step * (i + 1)] for i, f in enumerate(files)}, packer)
+	# "nature": {tree set: {"folder": ..., "seconds": {action: one play}}} adds actions to a
+	# tree (e.g. "gust" for wind.gd); <action>/<rotation>/*.png
+	for set_id, spec in local_art.pop('nature', {}).items():
+		for action in sorted(p for p in (uh / spec['folder']).iterdir() if p.is_dir()):
+			cycle = spec.get('seconds', {}).get(action.name, 0.5)
+			by_rotation = {}
+			for rotation in sorted(p for p in action.iterdir() if p.is_dir()):
+				files = sorted(rotation.glob('*.png'))
+				step = cycle / len(files)
+				by_rotation[rotation.name] = animation(
+					uh, {str(f.relative_to(uh)): [step * (i + 1)] for i, f in enumerate(files)}, packer)
+			local_nature[set_id] = local_nature.get(set_id, {}) | {action.name: by_rotation}
+	if local_art:
+		for name, folder in local_art.items():
 			actions = {}
 			for action in sorted((uh / folder).iterdir()):
 				actions[action.name] = {}
@@ -785,6 +814,10 @@ def main():
 			'weights': weights,
 			'sets': {s: {a: anim_rotations(s, a) for a in actions} for s in weights},
 		}
+	for set_id, actions in local_nature.items():
+		for kind in nature.values():
+			if set_id in kind['sets']:
+				kind['sets'][set_id].update(actions)
 
 	# the wooden tower's selection shows where it fires (its cannons reach 15), not its
 	# radius of 9 (our port's choice, the user's wish 2026-11-21)

@@ -103,6 +103,7 @@ var bar_layer: Node2D   # health bars (Unit.draw_health)
 var combatfx            # combatfx.gd: smoke, splashes, hits, ships going under
 var wakes               # wakes.gd: foam at the bows and behind the sterns
 var seagulls            # seagulls.gd: a flock now and then
+var wind                # wind.gd: a gust through some trees now and then
 var range_layer: Node2D  # tiles in range of the selected building
 var range_cells := {}    # Vector2i -> true
 var range_tinted := []   # sprites of the objects in that range
@@ -318,6 +319,7 @@ func _ready() -> void:
 	add_child(bar_layer)
 	combatfx = preload("res://scripts/combatfx.gd").new(self)
 	seagulls = preload("res://scripts/seagulls.gd").new(self)
+	wind = preload("res://scripts/wind.gd").new(self)
 
 	camera = Camera2D.new()
 	add_child(camera)
@@ -2930,6 +2932,7 @@ func _run_ticks(delta: float) -> void:
 	combatfx.update(delta, tick_rate / 16.0)
 	wakes.update(delta, tick_rate / 16.0)
 	seagulls.update(delta, tick_rate == 0)
+	wind.update(delta, tick_rate == 0)
 	if not rubble.is_empty():
 		_clear_rubble()
 	_anim_timer += delta
@@ -3026,8 +3029,10 @@ func _on_unit_removed(u: Dictionary) -> void:
 
 
 ## FIFE picks the unit image nearest to facing + camera rotation (8 directions).
+## A walk plays on the game's clock (animal_ms), so the steps keep pace with the way covered
+## up to twice the normal speed; each unit starts its cycle at another point.
 func _update_units() -> void:
-	var now := Time.get_ticks_msec()
+	var now := int(animal_ms)
 	# only those in view are moved and animated (hundreds of animals cost ~1.5 ms a frame);
 	# one out of view keeps its old place and picture until it comes into view
 	var shown := (get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()).grow(200.0)
@@ -3051,9 +3056,10 @@ func _update_units() -> void:
 		var action: String = u.action
 		if not actions.has(action):
 			action = "move" if action == "move_full" and actions.has("move") else "idle"
-		var moving: bool = u.seg != null and tick_rate > 0
+		# Collector.begin_working: act('work', repeating) plays at the job as the walk does
+		var moving: bool = (u.seg != null or action == "work") and tick_rate > 0
 		var anim: Dictionary = actions[action][str(angle)]
-		_set_sprite_image(sprite, frame_at(anim, now if moving else 0))
+		_set_sprite_image(sprite, frame_at(anim, now + int(u.id) * 977 if moving else 0))
 
 
 func _draw_area() -> void:

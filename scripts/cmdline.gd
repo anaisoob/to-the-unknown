@@ -1452,6 +1452,14 @@ func run_cmdline(args: Dictionary) -> void:
 		if args.has("at"):
 			main.camera.position = main.to_screen(Vector2(point(args.at)))
 			main._update_status_icons()
+		if args.has("atunit"):  # --atunit=TYPE: the view on a walking unit of that type (people's art)
+			for pair in main.unit_sprites.values():
+				if pair[0].type == args.atunit and pair[0].seg != null and pair[0].visible:
+					main.camera.position = main.to_screen(Vector2(pair[0].cell))
+					print("atunit ", pair[0].type, " ", pair[0].set, " ", pair[0].cell)
+					break
+			for i in 6:
+				await main.get_tree().process_frame
 		await main.get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		main.get_viewport().get_texture().get_image().save_png(args.shot)
