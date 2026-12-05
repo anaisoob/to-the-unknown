@@ -61,9 +61,9 @@ Last full review: 2026-11-22.
 - [port] DONE 2026-11-29 (user): a storage tent of the player no road joins to the warehouse has an
   icon (the fork's "no main square") and one message a minute after it was built. Nothing else
   changes (sim.storage_warned).
-- [port] TO FIX (user, 2026-11-29): the chicken run's animation is not smooth, it seems to stutter while
-  everything else runs normally. To look at: 12 frames a second (96 in 8 s), the loop's joint, atlas pages
-  loaded while it runs.
+- [port] DONE 2026-12-05 (user, 2026-11-29): the chicken run's animation stuttered: the hen model's walk
+  carries the body forward and the render moved the hens on top, so they jumped back once a step;
+  re-rendered with the walk kept in place. The animals also walk on a smooth clock of their own now.
 - [port] DONE 2026-11-29 (user; not in the fork): the chicken run, a field of the farm (pioneers, 100
   gold, 1 board): an egg every 28 s, the farm makes one food of two eggs (a potato field: a potato
   every 26 s, two a food). tools/extras (yaml, icons, render_chickens.py), EXTRA_* in convert_uh.py,
