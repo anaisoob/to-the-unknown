@@ -763,8 +763,7 @@ func _refresh_view() -> void:
 	_order_chunks()
 	for c in chunks:
 		c.rebuild()
-	for o in objects:
-		_update_sprite(o)
+	_turn_sprites()
 	redraw_fields()
 	area_layer.queue_redraw()
 	range_layer.queue_redraw()
@@ -785,9 +784,9 @@ var _turns_to_prepare: Array = []  # [ground block, view rotation]
 
 func prepare_turns() -> void:
 	_turns_to_prepare.clear()
-	for r in ROTATIONS:
-		if r == view_rot:
-			continue
+	var at := ROTATIONS.find(view_rot)
+	for step in [2, -1, 1]:  # taken from the back: the neighbouring views first
+		var r: int = ROTATIONS[posmod(at + step, 4)]
 		if depth_shade != null:
 			depth_shade.prepare(r)
 		for c in chunks:
@@ -800,6 +799,46 @@ func _prepare_some_turns() -> void:
 		var e: Array = _turns_to_prepare.pop_back()
 		if is_instance_valid(e[0]):
 			e[0].prepare(e[1])
+
+
+## After a turn only the objects in and around the view get their new images at once;
+## the others are hidden and catch up a few each frame (_turn_some_sprites), so that a
+## turn costs the same however many buildings and trees the map has.
+var _sprites_to_turn: Array = []
+
+
+func _turn_sprites() -> void:
+	var near := seen_rect()
+	near = near.grow_individual(near.size.x / 2, near.size.y / 2, near.size.x / 2, near.size.y)
+	_sprites_to_turn.clear()
+	for o in objects:
+		var at := to_screen(_middle(o.kind, o.origin, o.rot))
+		if near.has_point(at):
+			o.sprite.visible = true
+			_update_sprite(o)
+		else:
+			o.sprite.visible = false
+			o.sprite.position = at
+			_sprites_to_turn.append(o)
+
+
+func _turn_some_sprites() -> void:
+	if _sprites_to_turn.is_empty():
+		return
+	var until := Time.get_ticks_usec() + 2000
+	while not _sprites_to_turn.is_empty() and Time.get_ticks_usec() < until:
+		var o: Dictionary = _sprites_to_turn.pop_back()
+		if o.get("removed", false) or not is_instance_valid(o.sprite):
+			continue
+		_update_sprite(o)
+		o.sprite.visible = true
+
+
+## The part of the world the camera shows, from the camera itself: right after a turn
+## the viewport has not followed it yet.
+func seen_rect() -> Rect2:
+	var size: Vector2 = get_viewport().get_visible_rect().size / camera.zoom
+	return Rect2(camera.position - size / 2, size)
 
 
 func rotate_view(step: int) -> void:
@@ -1508,7 +1547,32 @@ func _fields_changed(p: Vector2i) -> void:
 func redraw_fields() -> void:
 	_litter_sorted = false
 	for n in _litter_bands + _road_bands:
+		n.visible = false
 		n.queue_redraw()
+	_bands_hidden = true
+	_show_seen_bands()
+
+
+## After a turn only the bands in and around the view are drawn at once (all of them took
+## half the turn on a big map); the others stay hidden until the camera comes near them
+## (a band that is shown again draws itself).
+var _bands_hidden := false
+
+
+func _show_seen_bands() -> void:
+	if not _bands_hidden:
+		return
+	_bands_hidden = false
+	var near := seen_rect().grow(256)
+	for i in _litter_bands.size():
+		var top := float(i * FIELD_BAND - _band_reach - 2) * TILE_H / 2
+		if _litter_bands[i].visible:
+			continue
+		if near.intersects(Rect2(near.position.x, top, 1, float(FIELD_BAND + 4) * TILE_H / 2)):
+			_litter_bands[i].visible = true
+			_road_bands[i].visible = true
+		else:
+			_bands_hidden = true
 
 
 func _draw_litter_band(band: int, n: Node2D) -> void:
@@ -2537,6 +2601,8 @@ func _process(delta: float) -> void:
 	_run_ticks(delta)
 	if not _turns_to_prepare.is_empty():
 		_prepare_some_turns()
+	_turn_some_sprites()
+	_show_seen_bands()
 	_update_cursor()
 	_update_hover_settlement()
 	_update_listener()

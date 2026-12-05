@@ -44,18 +44,36 @@ func set_cell(p: Vector2i, key: String, rotation: int, gid: int, frames: int) ->
 ## Images and draw order for the current view rotation; drawn at once when on screen,
 ## else when it comes into view (turning a big map redraws only what is seen).
 func rebuild() -> void:
-	if not _views.has(main.view_rot):
-		_views[main.view_rot] = _work_out()
-	var view: Array = _views[main.view_rot]
-	tiles = view[0]
-	_bounds = view[1]
-	if view[2] > 0 and (_frame_ms == 0 or view[2] < _frame_ms):
-		_frame_ms = view[2]
+	if _views.has(main.view_rot):
+		_use_view()
+	else:  # worked out only once it comes into view (a turn before prepare() got to it)
+		_bounds = _bounds_of(_cells_at())
 	_drawn_step = -1
 	_dirty = true
 	visible = false  # its old images must not show where the other view had them
 	set_process(true)
 	_draw_if_seen()
+
+
+func _use_view() -> void:
+	var view: Array = _views[main.view_rot]
+	tiles = view[0]
+	_bounds = view[1]
+	if view[2] > 0 and (_frame_ms == 0 or view[2] < _frame_ms):
+		_frame_ms = view[2]
+
+
+func _cells_at() -> Array:
+	return cells.map(func(c): return main.to_screen(Vector2(c[0])))
+
+
+## Where a tile's image and its overhangs can be, around its anchors.
+static func _bounds_of(anchors: Array) -> Rect2:
+	var bounds := Rect2()
+	for i in anchors.size():
+		var r := Rect2(anchors[i] - Vector2(80, 112), Vector2(160, 160))
+		bounds = r if i == 0 else bounds.merge(r)
+	return bounds
 
 
 ## Works out another view rotation ahead of time (main.prepare_turns), so that turning
@@ -71,7 +89,6 @@ func prepare(rot: int) -> void:
 
 func _work_out() -> Array:
 	var out: Array = []
-	var bounds := Rect2()
 	var frame_ms := 0
 	var order := cells.duplicate()
 	var depth := {}
@@ -93,12 +110,10 @@ func _work_out() -> Array:
 			offset = int(ends[first - 1]) if first > 0 else 0
 		var p := Vector2(c[0])
 		var anchor: Vector2 = main.to_screen(p)
-		var r := Rect2(anchor - Vector2(80, 112), Vector2(160, 160))  # a tile's image and its overhangs
-		bounds = r if out.is_empty() else bounds.merge(r)
 		out.append([anchor, tile, offset,
 			main.ground_diamond(p - Vector2(0.5, 0.5), p + Vector2(0.5, 0.5)), main.is_translucent_ground(c[1]),
 			main.wave_kind(tile)])
-	return [out, bounds, frame_ms]
+	return [out, _bounds_of(out.map(func(e): return e[0])), frame_ms]
 
 
 func _seen(margin := 0.0) -> bool:
@@ -113,6 +128,9 @@ func _seen(margin := 0.0) -> bool:
 func _draw_if_seen() -> void:
 	if not _dirty or not _seen(256):
 		return
+	if not _views.has(main.view_rot):
+		_views[main.view_rot] = _work_out()
+		_use_view()
 	_dirty = false
 	visible = true
 	queue_redraw()
