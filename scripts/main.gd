@@ -68,6 +68,10 @@ var dragging := false
 var sim
 var tick_rate := 16
 var tick_acc := 0.0
+## The animals' clock: smooth, stopped by the pause, at most twice as fast as normal (game
+## ticks come unevenly when the game is busy or fast, and the animals jerked with them).
+var animal_ms := 0.0
+const ANIMALS_FASTEST := 2.0
 var unit_sprites := {}  # unit dictionary -> Sprite2D
 var growing := {}       # trees in their growing animation -> true
 var working := {}       # buildings with work images that work now: id -> building
@@ -1192,8 +1196,7 @@ func _image(o: Dictionary) -> Array:
 		if work.has(o.set) and _animals(o.kind, o.set):
 			# chickens, sheep, cattle, pigs walk about whether the run produces or waits
 			# for the farmer (UH froze them on one picture once their store was full)
-			var ms := int((sim.tick + tick_acc) * 1000.0 / sim.TICKS_PER_SECOND) + int(o.id) * 977
-			return frame_at(work[o.set][r], ms)
+			return frame_at(work[o.set][r], int(animal_ms) + int(o.id) * 977)
 		if work.has(o.set) and o.get("state", "") == "producing":  # a field growing
 			# between two ticks too: a tick is nearly as long as a picture
 			var since := int((sim.tick + tick_acc - int(o.started)) * 1000.0 / sim.TICKS_PER_SECOND)
@@ -2637,6 +2640,7 @@ func _process(delta: float) -> void:
 		perflog = preload("res://scripts/perflog.gd").new(self)
 	perflog.frame_started()
 	_run_ticks(delta)
+	animal_ms += delta * 1000.0 * minf(ANIMALS_FASTEST, float(tick_rate) / sim.TICKS_PER_SECOND)
 	if not _turns_to_prepare.is_empty():
 		_prepare_some_turns()
 	_turn_some_sprites()

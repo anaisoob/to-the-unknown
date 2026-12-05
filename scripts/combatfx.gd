@@ -182,7 +182,6 @@ const BALL_SIZE := 6.0          # world pixels across (the SD cannonball was 8)
 const MUZZLE := 12.0            # world pixels over the water where it leaves the gun
 const ARC := 1.0                # world pixels a shot rises over its straight line per tile:
 const MAX_ARC := 12.0           # nearly flat, a cannon shot, not a throw
-const STREAK := 14.0            # world pixels of the faint trail behind it
 
 
 ## A cast-iron ball, 2x for the HD view: dark, lit from the upper left.
@@ -222,10 +221,5 @@ func _draw_balls() -> void:
 		flights.draw_circle(Vector2.ZERO, BALL_SIZE * 0.45, Color(0, 0, 0, 0.2 - 0.1 * lift / top))
 		flights.draw_set_transform(Vector2.ZERO)
 		var at := ground - Vector2(0, lift)
-		# a short faint trail back along its way: it goes fast
-		var back := main.to_screen(from) - Vector2(0, MUZZLE) - at
-		if back.length() > 1.0:
-			var tail := at + back.normalized() * minf(STREAK, back.length())
-			flights.draw_line(at, tail, Color(0.85, 0.85, 0.8, 0.28), BALL_SIZE * 0.5, true)
 		var size := Vector2(BALL_SIZE, BALL_SIZE)
 		flights.draw_texture_rect(ball_texture, Rect2(at - size / 2, size), false)
