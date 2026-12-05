@@ -12,6 +12,8 @@ the open-source economy and city building game, rebuilt on the
 
 **Website and downloads:** <https://anaisoob.github.io/to-the-unknown/>
 
+[![A town of citizens by the sea](docs/img/town-small.jpg)](docs/img/town.jpg)
+
 ## Play
 
 Download the newest release for your system from the
@@ -45,6 +47,9 @@ settings live in `%APPDATA%\to-the-unknown` (Windows) or `~/.local/share/to-the-
   tier and trade, animals that live and breed in the forests, trees that a breeze moves
   now and then; animated sea and coast, seagulls; music and sounds of the original game.
 - **Languages:** English and German.
+
+[![Houses, a market square and people on the roads](docs/img/street-small.jpg)](docs/img/street.jpg)
+[![Ships at a town's harbour, and the pirate](docs/img/harbour-small.jpg)](docs/img/harbour.jpg)
 
 ## Build it yourself
 

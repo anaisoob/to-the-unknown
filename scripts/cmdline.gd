@@ -1452,6 +1452,15 @@ func run_cmdline(args: Dictionary) -> void:
 		if args.has("at"):
 			main.camera.position = main.to_screen(Vector2(point(args.at)))
 			main._update_status_icons()
+		if args.has("atkind"):  # --atkind=KIND[:N]: the view on the N-th building of that kind (README pictures)
+			var parts: PackedStringArray = args.atkind.split(":")
+			var found := main.objects.filter(func(o): return o.kind == parts[0])
+			if not found.is_empty():
+				var o: Dictionary = found[mini(int(parts[1]) if parts.size() > 1 else 0, found.size() - 1)]
+				main.camera.position = main.to_screen(Vector2(o.origin))
+				print("atkind ", o.kind, " ", o.origin, " of ", found.size())
+			for i in 6:
+				await main.get_tree().process_frame
 		if args.has("atunit"):  # --atunit=TYPE: the view on a walking unit of that type (people's art)
 			for pair in main.unit_sprites.values():
 				if pair[0].type == args.atunit and pair[0].seg != null and pair[0].visible:
