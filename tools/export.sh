@@ -94,8 +94,9 @@ touch "$out/.gdignore"  # inside the project (build/): Godot must not import or 
 "$godot" --headless --path "$here" --export-release "Linux" "$out/linux/ToTheUnknown.x86_64"
 "$godot" --headless --path "$here" --export-release "Windows" "$out/windows/ToTheUnknown.exe"
 for target in linux windows; do  # the authors and licences of the art, sounds and fonts
-	cp "$uh/doc/LICENSE" "$out/$target/LICENSE.txt"
-	cp -r "$uh/doc/licenses" "$out/$target/licenses"
+	cp "$here/gen/LICENSE.txt" "$out/$target/LICENSE.txt"  # written by the converter with the art
+	cp -r "$here/gen/licenses" "$out/$target/licenses"
+	rm -f "$out/$target/licenses/.gdignore"
 done
 # the engine's own licence and those of the libraries built into it (MIT: must go along)
 "$godot" --headless --script "$here/tools/godot_license.gd" 2>/dev/null | sed '1,2{/^Godot Engine v/d;/^$/d}' \

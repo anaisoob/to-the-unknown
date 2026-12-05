@@ -480,6 +480,11 @@ def main():
 	map_name = sys.argv[2] if len(sys.argv) > 2 else 'development'
 	out = Path(__file__).resolve().parent.parent / 'gen'
 	out.mkdir(exist_ok=True)
+	# the authors and licences of exactly the art converted here (export.sh ships them)
+	shutil.copyfile(uh / 'doc/LICENSE', out / 'LICENSE.txt')
+	shutil.rmtree(out / 'licenses', ignore_errors=True)
+	shutil.copytree(uh / 'doc/licenses', out / 'licenses')
+	(out / 'licenses' / '.gdignore').write_text('')
 
 	tile_sets, classes = read_sql(uh / 'content/game.sql')
 	tilesets = json.loads((uh / 'content/tilesets.json').read_text())
@@ -812,7 +817,8 @@ def main():
 		weights = yaml_action_sets(objects / 'buildings' / yaml_file)
 		nature[name] = {
 			'weights': weights,
-			'sets': {s: {a: anim_rotations(s, a) for a in actions} for s in weights},
+			# a tree's 'gust' (wind.gd) where the set has one
+			'sets': {s: {a: anim_rotations(s, a) for a in actions + ('gust',) if a in actionsets[s]} for s in weights},
 		}
 	for set_id, actions in local_nature.items():
 		for kind in nature.values():
