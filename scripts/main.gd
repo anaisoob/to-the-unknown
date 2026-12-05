@@ -1310,13 +1310,14 @@ func _update_sprite(o: Dictionary) -> void:
 	_update_overlays(o)
 
 
-## A field one walks on (pasture, chicken run, ...) is sorted by its back corner, not its
-## middle: a farmer or an animal on any of its tiles is drawn over it (sorted by the
-## middle, one on its back half went under the fence and the coop). The image stays put:
-## the sprite's offset makes up for it.
+## A field one walks on (pasture, chicken run, ...) and the main square are sorted by their
+## back corner, not their middle: a farmer, an animal or a passer-by on any of their tiles
+## is drawn over them (sorted by the middle, one on the back half went under the fence and
+## the coop, or under the square's paving). The image stays put: the sprite's offset makes
+## up for it.
 func _sort_lift(kind: String, rot: int) -> float:
 	var d = world.buildings.get(kind)
-	if d == null or not d.get("field", false) or not d.get("walkable", false):
+	if d == null or not d.get("walkable", false) or not (d.get("field", false) or kind == "mainsquare"):
 		return 0.0
 	var s := _size(kind, rot)
 	return (s.x - 1 + s.y - 1) / 2.0 * TILE_H / 2 + TILE_H / 4
