@@ -23,6 +23,15 @@ Last full review: 2026-11-22.
   2026-12-13 a short reminder, and a question in the Unknown Horizons community. Meanwhile a
   trial carrier from a CC0 figure beside the old one; with no answer by the new year, people
   are made from free models. Inken's models (carrier, hunter) have no licence either.
+  2026-12-05: Codex made all 16 people sets from Quaternius' CC0 models; they are tried in
+  the local builds (local_art.json) and the user wants to keep them for 0.1.0 (the carrier
+  gets his load in his arms, the cart a CC0 puller). After 0.1.0 (user, 2026-12-05): one
+  trial figure (a pioneer) from MakeHuman / MPFB2 with free clothes and a walk from the CMU
+  motion capture database, beside the Quaternius one and the SD one; if it is better, all
+  people are redone so, step by step. Realistic people would fit the buildings better than
+  the stylized Quaternius figures, and each tier could have its own faces and clothes.
+  Before starting, check every licence (MakeHuman output and system assets CC0, community
+  clothes one by one, CMU's terms); no Mixamo (not a free licence), nothing NC or ND.
 - Backup of the model sources (external/uh-gfx, external/polyhaven, about 5.5 GB): the user
   picks the place (external disk or cloud); doc/art-sources.md in the fork has the checksums.
 - Internet play: test on two computers. Speed at 20x with three AIs and the AI's hitches
