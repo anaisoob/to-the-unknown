@@ -1,20 +1,20 @@
 extends RefCounted
 ## Wind in the trees (the port's own; a trial while only some trees have "gust" images):
-## a light breeze from one side (it turns a little now and then) sends waves across the
-## view; the grown trees that have gust images bend once, slowly, one after another as a
+## a light breeze from one side (it turns a little now and then) sends a wave across the
+## view now and then; the grown trees that have gust images bend once, slowly, one after another as a
 ## wave reaches them, then stand still until the next. Only the view: not saved, own
 ## random numbers; it waits while the game is paused (and is not faster with the game speed).
 
 const Main := preload("res://scripts/main.gd")
 
-const FIRST_GUST_AFTER := [1.0, 3.0]   # seconds after the game starts
-const GUST_INTERVAL := [5.0, 9.0]      # seconds between two waves
+const FIRST_GUST_AFTER := [5.0, 15.0]   # seconds after the game starts
+const GUST_INTERVAL := [25.0, 60.0]    # seconds between two waves: only now and then
 const SPEED := 3.0                     # tiles per second a wave moves
 const LENGTH := [50.0, 50.0]           # tiles along the wind (the whole view)
 const WIDTH := [60.0, 60.0]            # tiles across it
-const SHARE := 0.9                     # of the trees a wave passes, so many move
+const SHARE := 0.6                     # of the trees a wave passes, so many move
 const JITTER := 1.0                    # seconds a tree may start late
-const PLAYBACK := 0.5                  # the gust images at half speed: a breeze, not a storm
+const PLAYBACK := 0.4                  # the gust images slower: a breeze, not a storm
 const TURN := 0.35                     # radians the wind's side may turn from wave to wave
 
 var main: Main
