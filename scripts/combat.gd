@@ -52,6 +52,13 @@ const SHELLING_MESSAGE_INTERVAL := 60
 const BATTERY_CANNONS := 2
 const BATTERY_RANGE := 12
 const SILENT_BELOW := 0.3
+# Our addition: ships that are no warships (trade routes, the AI's traders, the free
+# trader) steer clear of a fight that is not at their start or goal, and wait before it
+# when there is no way round.
+const FIGHT_SECONDS := 15          # a place where a ball fell is a fight so long
+const FIGHT_RADIUS := 7            # tiles around it they keep out of
+const FIGHT_DETOUR := 2            # a way round at most so many times the way left (+ FIGHT_RADIUS * 4)
+const FIGHT_WAIT_NEAR := 2         # tiles before a fight with no way round where they wait
 # stances (stancecomponent.py): [stance_radius, move_range]
 const STANCES := {"hold_ground": [5, 15], "aggressive": [15, 25]}
 
@@ -64,6 +71,7 @@ var pirates: Array = []                 # the pirate's ships
 var balls: Array = []                   # balls in the air: {"at", "dest", "damage", "weapon", "owner", "id", "from", "fired"}
 var next_ball := 0
 var last_shelling_message := {}        # Settlement._last_shelling_message: settlement id -> tick
+var fights: Array = []                  # [centre, until tick]: where balls fell lately (not saved)
 
 
 func _init(simulation, seed: int) -> void:
@@ -521,6 +529,7 @@ func on_impact(at: Vector2, damage: float, owner: String) -> void:
 		var db := _distance_to(b, at)
 		return da < db or (da == db and int(a.id) < int(b.id)))
 	impact.emit(at, units[0] if not units.is_empty() else null)
+	_note_fight(at)
 	for i in units.size():
 		if units[i].has("ticks"):
 			deal_damage(units[i], damage * (1.0 if i == 0 else SPLASH_SHARE))
@@ -1301,3 +1310,65 @@ func load_state(d: Dictionary) -> void:
 		sim.load_step(ship, p.get("step"))
 		if p.target != null:
 			sim.move_ship(ship, Vector2i(int(p.target[0]), int(p.target[1])), Callable(), true)
+
+
+## A ball fell here: a fight goes on around it (one entry for the balls near each other).
+func _note_fight(at: Vector2) -> void:
+	var until: int = sim.tick + FIGHT_SECONDS * TPS
+	for f in fights:
+		if f[0].distance_to(at) <= FIGHT_RADIUS:
+			f[1] = until
+			return
+	fights.append([at, until])
+
+
+static func _in_fight(p: Vector2i, f: Array) -> bool:
+	return Vector2(p).distance_to(f[0]) <= FIGHT_RADIUS
+
+
+## Before a ship's step from path[i]: the way on past the fights. The same path, another
+## one from path[i] (round them), or null: wait here (none round, the fight just ahead).
+func steer(u: Dictionary, path: Array, i: int):
+	if not u.has("unit") or is_warship(u) or fights.is_empty():
+		return path
+	fights = fights.filter(func(f): return int(f[1]) > sim.tick)
+	var here: Vector2i = path[i]
+	var goal: Vector2i = path[-1]
+	var ahead := []    # the fights on its way (not those it is in or sails to)
+	var first := path.size()
+	for f in fights:
+		if _in_fight(here, f) or _in_fight(goal, f):
+			continue
+		for j in range(i + 1, path.size()):
+			if _in_fight(path[j], f):
+				ahead.append(f)
+				first = mini(first, j)
+				break
+	if ahead.is_empty():
+		return path
+	if int(u.get("steer_again", 0)) <= sim.tick:
+		var around := _way_round(here, goal, ahead)
+		if not around.is_empty() and around.size() <= (path.size() - i) * FIGHT_DETOUR + FIGHT_RADIUS * 4:
+			return around
+		u.steer_again = sim.tick + sim.traffic.RETRY * TPS  # none: looked at again so late
+	return null if first - i <= FIGHT_WAIT_NEAR else path
+
+
+## A way over the sea from a to b that keeps out of these fights; [] if there is none.
+func _way_round(a: Vector2i, b: Vector2i, around: Array) -> Array:
+	var g: AStarGrid2D = sim._sea_grid
+	if g == null or not g.is_in_boundsv(a) or not g.is_in_boundsv(b):
+		return []
+	var closed := []
+	for f in around:
+		var c: Vector2 = f[0]
+		for x in range(floori(c.x - FIGHT_RADIUS), ceili(c.x + FIGHT_RADIUS) + 1):
+			for y in range(floori(c.y - FIGHT_RADIUS), ceili(c.y + FIGHT_RADIUS) + 1):
+				var p := Vector2i(x, y)
+				if p != a and p != b and _in_fight(p, f) and g.is_in_boundsv(p) and not g.is_point_solid(p):
+					g.set_point_solid(p, true)
+					closed.append(p)
+	var path := Array(g.get_id_path(a, b))
+	for p in closed:
+		g.set_point_solid(p, false)
+	return path

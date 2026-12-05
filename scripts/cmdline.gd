@@ -920,6 +920,27 @@ func combat_test(spec: String) -> void:
 		pirate = c.pirates[0] if not c.pirates.is_empty() else {}
 	if kind == "duel":
 		frigate = main.sim.add_ship(sea_near(huker.cell, 3), {}, -1, {}, "FRIGATE")
+	var open_sea = null  # cross: a place with open sea 20 tiles round, for the fight
+	if kind == "cross":
+		var best_d := INF
+		for cell in main.sea_cells:
+			var d2: float = Vector2(cell - Vector2i(huker.cell)).length()
+			if d2 >= best_d:
+				continue
+			var ok := true
+			for o in [Vector2i(14, 0), Vector2i(-14, 0), Vector2i(0, 16), Vector2i(0, -16), Vector2i(10, 10),
+					Vector2i(-10, 10), Vector2i(10, -10), Vector2i(-10, -10), Vector2i(0, 8), Vector2i(0, -8)]:
+				if not main.sea_cells.has(cell + o):
+					ok = false
+					break
+			if ok:
+				best_d = d2
+				open_sea = cell
+		if open_sea == null:
+			print("cross: no open sea on this map")
+			return
+		frigate = main.sim.add_ship(open_sea + Vector2i(-6, 0), {}, -1, {}, "FRIGATE")
+		pirate = c.add_pirate(open_sea + Vector2i(6, 0))
 	if kind == "tower":  # after --shiptest: a wooden tower on the coast, a pirate ship near it
 		var wh2 = main.sim.warehouse()
 		main.sim.settler_level = maxi(main.sim.settler_level, 1)  # pioneers: the tower is unlocked
@@ -956,12 +977,20 @@ func combat_test(spec: String) -> void:
 		var wh3 = main.sim.warehouse()
 		pirate = c.add_pirate(sea_near(wh3.origin + Vector2i(1, 1), 6))
 		print("huker at ", main.sim.ship_cell(huker), " (should stay: only enemy balls scare it)")
-	if kind not in ["watch", "shore", "tower", "battery"]:
+	if kind not in ["watch", "shore", "tower", "battery", "cross"]:
 		pirate = c.add_pirate(sea_near(huker.cell, 24 if kind == "far" else 14))
 	print("combat ", kind, ": huker ", huker.cell, " frigate ", frigate.cell if frigate != null else null,
 			" pirate ", pirate.get("cell"), " ", pirate.get("name"), " health ", pirate.get("health"))
 	if kind in ["hunt", "scare"]:
 		c.attack(pirate, huker)
+	var crosser = null  # cross: a duel, and a second huker sent right through it after 6 s
+	var closest := [INF]
+	if kind == "cross":
+		crosser = main.sim.add_ship(open_sea + Vector2i(0, -16), {})
+		var goal: Vector2i = open_sea + Vector2i(0, 16)
+		c.attack(frigate, pirate)
+		print("cross: huker 2 at ", crosser.cell, " to ", goal, " through ", open_sea)
+		main.sim.add_call(func(): print("cross: sails ", main.sim.move_ship(crosser, goal)), 6 * 16)
 	if kind == "scare":  # :scare: 8 s of shots, then the pirate sails far away
 		var start: Vector2i = main.sim.ship_cell(huker)
 		print("huker start ", start)
@@ -972,6 +1001,9 @@ func combat_test(spec: String) -> void:
 	c.sunk.connect(func(sh): sunk.append([sh.name, main.sim.tick / 16.0]))
 	for i in seconds * 16:
 		main.sim.step()
+		if crosser != null:
+			for f in c.fights:
+				closest[0] = minf(closest[0], Vector2(main.sim.ship_cell(crosser)).distance_to(f[0]))
 		if i % 80 == 79:
 			var line := "  t=%ds" % ((i + 1) / 16)
 			if kind in ["scare", "battery"]:
@@ -987,6 +1019,8 @@ func combat_test(spec: String) -> void:
 							" sunk" if sh.get("removed", false) else (" -> %s" % c.target_of(sh).name if c.target_of(sh) != null else "")]
 			print(line)
 	print("sunk ", sunk, " balls in the air ", c.balls.size())
+	if crosser != null:
+		print("cross: huker 2 at ", main.sim.ship_cell(crosser), " ", crosser.action, ", nearest to a fight %.1f tiles (keeps out of %d)" % [closest[0], c.FIGHT_RADIUS])
 	if kind != "far" and frigate != null:
 		main.ui.select(frigate)
 	_print_ship_screens.call_deferred()
@@ -1215,7 +1249,7 @@ func run_cmdline(args: Dictionary) -> void:
 			main.camera.position = main.to_screen(Vector2(point(args.at)))
 	if args.has("shiptest"):
 		ship_test()
-	if args.has("combat"):  # --combat=duel|hunt[:seconds]
+	if args.has("combat"):  # --combat=duel|hunt|cross[:seconds]
 		combat_test(args.combat)
 	if args.has("gulls"):  # --gulls: the first flock of seagulls at once
 		main.seagulls.next_flock = 0.5

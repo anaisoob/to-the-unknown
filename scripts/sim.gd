@@ -1899,6 +1899,20 @@ func _walk_step(u: Dictionary, path: Array, i: int, done: Callable, walk_id: int
 			traffic.claim(u)
 		done.call()
 		return
+	if traffic.sails(u) and not combat.fights.is_empty():  # our addition: round fights
+		var steered = combat.steer(u, path, i)
+		if steered == null:  # no way round, the fight just ahead: wait
+			u.cell = path[i]
+			u.seg = null
+			traffic.claim(u)
+			var pause: int = traffic.RETRY * TICKS_PER_SECOND
+			_remember_step(u, path, i, pause)
+			add_call(_walk_step.bind(u, path, i, done, walk_id), pause)
+			u.call_seq = last_call_seq
+			return
+		if not is_same(steered, path):
+			path = steered
+			i = 0
 	if traffic.sails(u):
 		var way: Array = traffic.way_on(u, path, i)
 		if way.is_empty():  # taken, and no way around: wait
