@@ -61,7 +61,7 @@ var sim:  # held weakly: the simulation owns this (no reference cycle)
 var _sim: WeakRef
 var rng := RandomNumberGenerator.new()  # where the balls fall (own stream)
 var pirates: Array = []                 # the pirate's ships
-var balls: Array = []                   # balls in the air: {"at", "dest", "damage", "weapon", "owner", "id"}
+var balls: Array = []                   # balls in the air: {"at", "dest", "damage", "weapon", "owner", "id", "from", "fired"}
 var next_ball := 0
 var last_shelling_message := {}        # Settlement._last_shelling_message: settlement id -> tick
 
@@ -476,7 +476,8 @@ func _launch(origin: Vector2, dest: Vector2, lo: int, hi: int, owner: String) ->
 	var ticks := int(TPS * distance / float(w.speed))
 	next_ball += 1
 	var ball := {"id": next_ball, "at": sim.tick + maxi(ticks, 1), "dest": dest,
-		"damage": float(w.damage), "owner": owner}
+		"damage": float(w.damage), "owner": owner,
+		"from": origin, "fired": sim.tick}  # from, fired: only for the view (its flight)
 	balls.append(ball)
 	_schedule_ball(ball)
 	shot.emit(origin)  # Weapon._play_shot

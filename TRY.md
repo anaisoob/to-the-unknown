@@ -66,6 +66,7 @@ stays black or still for a few seconds), then the game goes on and you can play.
 |---|---|
 | `G -- --nopirate --combat=far:0` | A frigate and a passive pirate ship far away. Select the frigate (left click): its tab shows the cannons and the four stance buttons. Hover the pirate ship: the cursor becomes a sword; right click: the frigate attacks (broadsides, smoke, splashes, health bars, the pirate sinks). |
 | `G -- --nopirate --combat=duel:0` | A frigate next to a passive pirate ship: the frigate attacks by itself (hold ground) and sails back afterwards. |
+| `G -- --nopirate --combat=duel:0`, zoom in on the fight | The cannon balls fly: small dark balls in a low arc from the ship to where they fall, with a faint shadow on the water, then the splash or hit. A ball in the air when a game was saved does not show after loading (it still falls). |
 | `G -- --combat=duel:0 --peace=0` | The same with the real pirate: he fights back, below half health he flees home and mends. |
 | `G -- --nopirate --combat=hunt:0` | A pirate ship attacks the huker: the huker flees (it is faster). |
 | `G -- --nopirate --combat=scare:0` | The pirate fires at the huker for 8 s, then sails away: the huker flees and afterwards sails back to where it was. With `--shiptest` (a warehouse) the damaged huker goes to the warehouse instead and is repaired there. |

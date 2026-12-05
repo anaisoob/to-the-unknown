@@ -19,6 +19,9 @@ var under: Node2D            # splashes: below the ships
 var over: Node2D             # smoke and hits: above the ships
 var effects: Array = []      # [sprite, animation, age, lifetime, real time]
 var rng := RandomNumberGenerator.new()
+var flights: Node2D          # the balls in the air (draws combat.balls)
+var ball_texture: Texture2D
+var _flying := false         # balls were drawn the last frame
 
 
 func _init(view: Main) -> void:
@@ -30,6 +33,11 @@ func _init(view: Main) -> void:
 	over = Node2D.new()
 	over.z_index = 2
 	main.add_child(over)
+	flights = Node2D.new()
+	flights.z_index = 2
+	flights.draw.connect(_draw_balls)
+	main.add_child(flights)
+	ball_texture = _make_ball()
 
 
 func near_view(p: Vector2) -> bool:
@@ -150,6 +158,10 @@ func _frame(e: Array) -> void:
 ## Every frame: game time goes with the game speed (and stands while paused), a
 ## destruction plays in real time.
 func update(delta: float, speed: float) -> void:
+	var flying: bool = not main.sim.combat.balls.is_empty()
+	if flying or _flying:
+		flights.queue_redraw()
+	_flying = flying
 	if effects.is_empty():
 		return
 	var alive: Array = []
@@ -162,3 +174,50 @@ func update(delta: float, speed: float) -> void:
 			_frame(e)
 			alive.append(e)
 	effects = alive
+
+
+# --- the balls in flight (a port addition: UH stopped drawing them in 2014) ---------------
+
+const BALL_SIZE := 7.0          # world pixels across (the SD cannonball was 8)
+const ARC := 4.0                # world pixels the arc rises per tile of the shot's length
+const MAX_ARC := 48.0
+
+
+## A cast-iron ball, 2x for the HD view: dark, lit from the upper left.
+static func _make_ball() -> Texture2D:
+	var n := 16
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var c := Vector2(n, n) / 2.0
+	var light := c + Vector2(-2.2, -2.4)
+	for y in n:
+		for x in n:
+			var p := Vector2(x + 0.5, y + 0.5)
+			var edge := clampf(c.x - p.distance_to(c), 0.0, 1.0)  # soft rim
+			if edge <= 0.0:
+				continue
+			var shine := clampf(1.0 - p.distance_to(light) / 6.5, 0.0, 1.0)
+			var v := 0.09 + 0.38 * shine * shine
+			img.set_pixel(x, y, Color(v, v * 0.97, v * 0.95, edge))
+	return ImageTexture.create_from_image(img)
+
+
+func _draw_balls() -> void:
+	var now := float(main.sim.tick) + main.tick_acc
+	for b in main.sim.combat.balls:
+		if not b.has("from"):
+			continue  # from a saved game: its start is not known
+		var from: Vector2 = b.from
+		var span := maxf(1.0, float(b.at) - float(b.fired))
+		var f := clampf((now - float(b.fired)) / span, 0.0, 1.0)
+		var p: Vector2 = from.lerp(b.dest, f)
+		if not near_view(p):
+			continue
+		var ground := main.to_screen(p)
+		var lift := minf(MAX_ARC, ARC * from.distance_to(b.dest)) * 4.0 * f * (1.0 - f)
+		# its shadow on the water, smaller and fainter the higher it flies
+		var r := BALL_SIZE * 0.45 * (1.0 - 0.4 * lift / MAX_ARC)
+		flights.draw_set_transform(ground, 0.0, Vector2(1.0, 0.5))
+		flights.draw_circle(Vector2.ZERO, r, Color(0, 0, 0, 0.22 - 0.12 * lift / MAX_ARC))
+		flights.draw_set_transform(Vector2.ZERO)
+		var size := Vector2(BALL_SIZE, BALL_SIZE)
+		flights.draw_texture_rect(ball_texture, Rect2(ground - Vector2(0, lift) - size / 2, size), false)
