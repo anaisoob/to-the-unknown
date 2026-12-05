@@ -32,6 +32,16 @@ Last full review: 2026-11-22.
   the stylized Quaternius figures, and each tier could have its own faces and clothes.
   Before starting, check every licence (MakeHuman output and system assets CC0, community
   clothes one by one, CMU's terms); no Mixamo (not a free licence), nothing NC or ND.
+  Checked 2026-12-05: MakeHuman/MPFB2 core assets CC0 (static.makehumancommunity.org/about/
+  license.html); the old asset repository and forums are offline, its checked assets are in
+  the asset packs (static.makehumancommunity.org/assets/assetpacks.html, licence per item).
+  Period clothes there are few: CC0 viking tunic/pants/boots (RehmanPolanski, suits02), monk
+  robes (Donitz, suits02), wool pants, bodice top, bodice dress, long full and tiered skirts,
+  ankle boots (MargaretToigo), newsboy cap (jujube); CC-BY medieval dress + medieval boots
+  (punkduck), ladies' apron, peasant blouse, maid bonnet, flat cap, felt shoes (Elvaerwyn),
+  tunic and sash (DredNicolson). No coats, waistcoats or tricorns: those would be modelled
+  by us. CMU mocap: free also in sold products, the data itself not to be resold; keep it in
+  external/, cite it.
 - Backup of the model sources (external/uh-gfx, external/polyhaven, about 5.5 GB): the user
   picks the place (external disk or cloud); doc/art-sources.md in the fork has the checksums.
 - Internet play: test on two computers. Speed at 20x with three AIs and the AI's hitches
