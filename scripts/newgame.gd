@@ -16,7 +16,8 @@ const WATER := Color8(198, 188, 165)
 # settings-template.xml
 const DEFAULTS := {"MapResourceDensity": 2.0, "MapSettingsFreeTraderEnabled": true,
 	"MapSettingsPirateEnabled": true, "MapSettingsDisastersEnabled": true,
-	"Nickname": "Unnamed Traveler", "ColorID": 1, "AIPlayers": 1, "AIDifficulty": 1}
+	"Nickname": "Unnamed Traveler", "ColorID": 1, "AIPlayers": 1, "AIDifficulty": 1,
+	"NewGameMode": "scenario"}
 const MAX_PLAYER_COUNT := 8  # MULTIPLAYER.MAX_PLAYER_COUNT
 const DEFAULT_NAME := "Unnamed Traveler"
 const RandomMap := preload("res://scripts/randommap.gd")
@@ -84,7 +85,6 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 	pages.add_child(free_box)
 	var random := _random_page(pages, world.get("ground_sets", {}))
 	random.box.visible = false
-	mode_free.button_pressed = true
 	var scenario := _scenario_page(pages)
 	scenario.box.visible = false
 	free_box.add_child(Dialogs.label("Choose a map to play:", 20))
@@ -194,6 +194,22 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 			random.update.call()
 	for b in [mode_scenario, mode_random, mode_free]:
 		b.toggled.connect(func(_on): show_mode.call())
+	# The page shown first: the one the player chose last time. On the very first game that is
+	# the scenarios with Tutorial 1 picked (tutorials first), so a new player starts there.
+	# (The fork always opens on the scenarios.) Multiplayer has no scenarios: free play.
+	var single := mode_scenario.visible
+	var mode_buttons := {"scenario": mode_scenario, "random": mode_random, "free": mode_free}
+	var first: String = setting("NewGameMode") if single else "free"
+	(mode_buttons.get(first, mode_free) as Button).button_pressed = true
+	if not (mode_buttons.get(first, mode_free) as Button).visible:
+		mode_free.button_pressed = true
+	show_mode.call()
+	if single:
+		for key in mode_buttons:
+			var b: Button = mode_buttons[key]
+			b.toggled.connect(func(on: bool):
+				if on:
+					save_setting("NewGameMode", key))
 
 	var buttons := Dialogs._buttons(box)
 	var save_player := func():  # PlayerDataSelection.save_settings (SingleplayerMenu.hide)
@@ -358,7 +374,9 @@ static func _scenario_page(parent: Control) -> Dictionary:
 	right.custom_minimum_size = Vector2(280, 0)
 	row.add_child(right)
 	var lang_row := HBoxContainer.new()
-	lang_row.add_child(Dialogs.label("Select a language:", 16))
+	var lang_label := Dialogs.label("Select a language:", 16)
+	lang_label.autowrap_mode = TextServer.AUTOWRAP_OFF  # in a row it would be squeezed to one word a line
+	lang_row.add_child(lang_label)
 	var langs := OptionButton.new()
 	langs.focus_mode = Control.FOCUS_NONE
 	langs.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # the languages' own names

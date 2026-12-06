@@ -342,7 +342,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 782 | 55 | 0 | 281 | 0 |
+| 781 | 56 | 0 | 281 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
@@ -449,6 +449,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `gui/modules/settings.py` SettingsDialog._apply_FrameLimit: at once; none by default (the screen's rate, VSync), there 60
 - `gui/modules/settings.py` SettingsDialog._apply_NetworkPort: fixed port 23455; joining takes address:port
 - `gui/modules/settings.py` get_screen_resolutions: common sizes that fit, not the display's modes
+- `gui/modules/singleplayermenu.py` SingleplayerMenu.show: the fork always opens on the scenarios (tutorial first); the port opens on the page chosen last, the first time the scenarios with Tutorial 1 (NewGameMode)
 - `gui/modules/singleplayermenu.py` RandomMapWidget._on_preview_click: a seed of its own, not made from the one before
 - `gui/modules/singleplayermenu.py` ScenarioMapWidget.guess_suitable_default_locale: the language chosen before, else English: the port has no language setting yet (de/en translations later)
 - `gui/mousetools/buildingtool.py` ShipBuildingToolLogic.highlight_buildable: around every own ship, not only the selected one

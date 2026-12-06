@@ -131,6 +131,7 @@ Try the Windows one on Windows, or with `wine build/windows/ToTheUnknown.exe`.
 | Command | What to look at |
 |---|---|
 | `G` then Settings, Graphics: Menu theme | Light or Dark (the fork's MenuTheme): every dialog on the fork's cards with its OK / Cancel / bin buttons, at once; OK keeps it, Cancel goes back. Previews: `G -- --quickstart --theme=dark --dialog=pause` (pause, save, load, quit, rename, chat, popup, settings). |
+| `G` then Singleplayer | The first time: the Scenario page with "Tutorial 1: Basics" picked, so Start begins the tutorial. Pick Random map or Free play, close, open again: it opens on that page. Multiplayer always opens on Free play. Preview: `G -- --newgame --menushot=/tmp/n.png`. |
 | `G` then Settings | The fork's four pages on its wide card: Graphics (window size, full screen, menu theme; sound; mouse: scroll at the map edge, cursor centred zoom, middle button pan), Hotkeys (click a key box, press the new key; Esc clears it; a key of another action asks first), Game (autosave; uninterrupted building, auto-unload ship, scroll delay, quotes), Music. Previews: `G -- --settingsdialog=1 --menushot=/tmp/s.png` (0 Graphics ... 3 Music). |
 | `G -- --quickstart`, build a tent | As in the fork: after one building the tool ends and the build menu comes back; hold Shift (or tick Settings, Game: Uninterrupted building) to place several. Roads always go on. |
 | `G`, Singleplayer, build the warehouse from the ship | The ship unloads its goods into the new settlement at once (Settings, Game: Auto-unload ship). |

@@ -305,7 +305,7 @@ gui/modules/settings.py	get_screen_resolutions	bcf8d2364f	different	settings.gd:
 gui/modules/singleplayermenu.py	_get_horizons_main	26d18d1309	unneeded		2026-12-01	imports
 gui/modules/singleplayermenu.py	SingleplayerMenu.__init__	695110741b	same	newgame.gd:open	2026-12-01	
 gui/modules/singleplayermenu.py	SingleplayerMenu.hide	de330f5bce	same	newgame.gd:open	2026-12-01	
-gui/modules/singleplayermenu.py	SingleplayerMenu.show	cb086005ca	same	newgame.gd:open	2026-12-01	
+gui/modules/singleplayermenu.py	SingleplayerMenu.show	cb086005ca	different	newgame.gd:open	2026-12-06	the fork always opens on the scenarios (tutorial first); the port opens on the page chosen last, the first time the scenarios with Tutorial 1 (NewGameMode)
 gui/modules/singleplayermenu.py	SingleplayerMenu.on_return	56acd0ae6b	same	dialogs.gd:_keys	2026-12-01	
 gui/modules/singleplayermenu.py	SingleplayerMenu._select_mode	974de53f19	same	newgame.gd:open	2026-12-01	
 gui/modules/singleplayermenu.py	SingleplayerMenu.act	6f1150f5f3	same	newgame.gd:open	2026-12-01	
