@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Exports the game for Linux and Windows in one go, from Linux:
 #   tools/export.sh [out dir]
-# Default out dir: build/{linux,windows} on the main line (main, master, ai-players),
+# Default out dir: build/{linux,windows} on main,
 # build-<branch>/ on other branches. Each holds the program and its .pck (the game's data);
 # copy the whole folder to play it elsewhere.
 #
@@ -18,10 +18,10 @@ here="$ROOT"
 uh="$UH"
 godot="$GODOT"
 templates="$TEMPLATES"
-# default by branch: master's build and a branch's build never overwrite each other
+# default by branch: main's build and a branch's build never overwrite each other
 branch="$(git -C "$here" branch --show-current 2>/dev/null || true)"
 case "$branch" in
-	main|master|ai-players|"") default="$here/build" ;;
+	main|"") default="$here/build" ;;
 	*) default="$here/build-${branch//\//-}" ;;
 esac
 out="$(realpath -m "${1:-$default}")"

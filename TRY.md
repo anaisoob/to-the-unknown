@@ -141,7 +141,7 @@ Try the Windows one on Windows, or with `wine build/windows/ToTheUnknown.exe`.
 | In a game: Esc, Cancel game, the tick | Saved; the main menu shows "Your game has been saved." for a few seconds. The bin quits without saving, the cross goes back. |
 | In a game: close the window | "Quit Game": save and quit (the game shows "Your game has been saved." and closes), quit without saving, or back. Test: `G -- --quickstart --askquit`. |
 
-## AI players (branch ai-players, build in build/)
+## AI players (build in build/)
 
 | Command | What it shows |
 |---|---|

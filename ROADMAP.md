@@ -157,7 +157,7 @@ Last full review: 2026-11-22.
 
 ## AI players: difficulty levels (user's direction 2026-11-22)
 
-The AI is being ported 1:1 first (branch ai-players); the fork's AI is the yardstick
+The AI is being ported 1:1 first; the fork's AI is the yardstick
 (same map, compared minute by minute). After that, three levels:
 
 1. **Easy** - the fork's AI as it is (1:1). Its weaknesses (below) make it easy: it
@@ -241,7 +241,7 @@ Standard a test with a scripted "player" of known pace that the AI must stay nea
   (gold 49197 -> 36988), random 11 549 -> 551, random 23 688 -> 687.
   Open: about half the butcheries still wait with their food ("full").
 
-## AI: what is not ported yet (branch ai-players)
+## AI: what is not ported yet
 
 - [port] DONE 2026-11-29: the other seven themes of the list: farm before fisher, brickyard and charcoal burner
   both ways round, buildings turned at random, empty deposits, the mine's loading area, fish of other waters and
