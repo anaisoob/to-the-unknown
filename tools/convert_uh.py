@@ -14,6 +14,7 @@ Usage: uv run --no-project --with pillow --with pyyaml python tools/convert_uh.p
 
 import hashlib
 import json
+import os
 import re
 import shutil
 import sqlite3
@@ -97,7 +98,8 @@ EXTRA_BUILDING_IDS = {'CHICKEN_RUN': 150}
 EXTRA_ICONS = {'resources/32/150.png': 'eggs.png', 'resources/32/greyscale/150.png': 'eggs_grey.png',
                '150.png': 'chickenrun.png', '150_h.png': 'chickenrun_h.png',
                'greyscale/150.png': 'chickenrun_grey.png'}
-EXTRA_FRAMES = {'as_chickenrun0': 'external/uh-gfx/chicken/frames'}  # a_<angle>_<frame>.png, 12 a second
+# a_<angle>_<frame>.png, 12 a second, HD (art/chickenrun: rendered by its render_chickens.py)
+EXTRA_FRAMES = {'as_chickenrun0': Path(__file__).resolve().parent.parent / 'art/chickenrun'}
 # the farm: two eggs are one ton of food (as two potatoes)
 EXTRA_FARM_LINE = {'levels': None, 'time': 1, 'consumes': {'150': 2}, 'produces': {'5': 1}}
 EXTRA_FARM_STORAGE = {'150': 6}
@@ -465,7 +467,7 @@ class Packer:
 			if group == 'rare':
 				self.rare.append(c[0])
 		self.pages[c[0]].paste(img, (c[1], c[2]))
-		hd = HD_MARK in path.name or 'uh-gfx/chicken/frames' in str(path)
+		hd = HD_MARK in path.name or path.resolve().parent == EXTRA_FRAMES['as_chickenrun0']
 		entry = [c[0], c[1], c[2], w, h, 0.5 if hd else 1.0] + (crop or [])
 		c[1] = aligned(c[1] + w)
 		c[3] = max(c[3], h)
@@ -635,7 +637,7 @@ def main():
 		actionsets[set_id] = {'idle': {}, 'work': {}}
 		for r in ROTATIONS:
 			files = sorted((uh / folder).glob(f'a_{r}_*.png'))
-			names = [str(f.relative_to(uh)) for f in files]
+			names = [os.path.relpath(f, uh) for f in files]
 			actionsets[set_id]['idle'][r] = {names[0]: [0.0]}
 			actionsets[set_id]['work'][r] = {n: [(i + 1) / 12] for i, n in enumerate(names)}
 	packer = Packer()
