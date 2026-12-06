@@ -23,8 +23,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PORT = HERE.parent
-# the fork as it is published: local/main in the uh-publish worktree (AUDIT_UH to override)
-UH = Path(os.environ.get('AUDIT_UH', PORT.parent / 'uh-publish'))
+# the fork as it is published: local/main in ../unknown-horizons (AUDIT_UH to override)
+UH = Path(os.environ.get('AUDIT_UH', PORT.parent / 'unknown-horizons'))
 STATES = ('same', 'different', 'missing', 'unneeded', 'todo')
 FIELDS = ['file', 'name', 'hash', 'state', 'place', 'date', 'note']
 
