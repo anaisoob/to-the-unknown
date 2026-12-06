@@ -338,6 +338,26 @@ def hd_path(path):
 	return path
 
 
+def write_splash(menu):
+	"""gen/menu/splash.png, the first picture while the game starts (project.godot
+	application/boot_splash): the main menu's ship picture, blurred and darkened, the logo in
+	the middle and "Made with Godot Engine" below (the user's choice C, 2026-12-06)."""
+	from PIL import ImageDraw, ImageFilter, ImageFont
+	size = (1920, 1080)
+	picture = Image.open(menu / 'bg_2.png').convert('RGBA').resize(size, Image.LANCZOS)
+	picture = picture.filter(ImageFilter.GaussianBlur(9))
+	splash = Image.alpha_composite(picture, Image.new('RGBA', size, (0, 0, 0, 110)))
+	logo = Image.open(menu / 'ttu.png').convert('RGBA')
+	logo = logo.resize((logo.width * 3 // 2, logo.height * 3 // 2), Image.LANCZOS)
+	splash.paste(logo, ((size[0] - logo.width) // 2, (size[1] - logo.height) // 2 - 30), logo)
+	font = ImageFont.truetype(str(menu / 'LinLibertine.ttf'), 32)
+	draw = ImageDraw.Draw(splash)
+	text = 'Made with Godot Engine'
+	draw.text(((size[0] - draw.textlength(text, font=font)) / 2, size[1] - 110), text, font=font,
+	          fill=(235, 225, 200))
+	splash.convert('RGB').save(menu / 'splash.png')
+
+
 # Every image starts on a multiple of ALIGN (and at least GAP after the last one): the
 # mipmaps of a page are made of blocks of 2x2, 4x4 ... pixels, and with the frames of an
 # animation at odd places each got other blocks, so a building with a fire shook when
@@ -1213,6 +1233,7 @@ def main():
 			uh / 'content/fonts/LinLibertine.ttf', uh / 'content/fonts/LinLibertineC.ttf',
 			uh / 'content/fonts/LinLibertineI.ttf']:
 		shutil.copyfile(src, menu / src.name)
+	write_splash(menu)
 	# the credits (CreditsPickbeltWidget.sections, credits.xml made from doc/AUTHORS.md): per
 	# page two columns; a column: its headline, then groups of a headline and the names
 	import xml.etree.ElementTree as ET
