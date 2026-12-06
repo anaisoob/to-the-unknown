@@ -118,13 +118,9 @@ PrefersNonDefaultGPU=true
 X-KDE-RunOnDiscreteGpu=true
 EOF
 chmod +x "$out/linux/to-the-unknown.desktop"
-# Windows installer (tools/windows-installer.iss) when Wine and Inno Setup are there
-if [ -x "$WINE" ] && [ -f "$ISCC" ]; then
-	version="$(sed -n 's/^config\/version="\(.*\)"/\1/p' "$here/project.godot")"
-	rm -f "$out"/ToTheUnknown-*-setup.exe
-	WINEPREFIX="$ISCC_PREFIX" WINEDEBUG=-all "$WINE" "$ISCC" /Q "/DAppVersion=$version" \
-		"/DSourceDir=Z:${out//\//\\}\\windows" "/DOutputDir=Z:${out//\//\\}" \
-		"Z:${here//\//\\}\\tools\\windows-installer.iss"
+# Windows installer (tools/windows-installer.sh) when Wine and Inno Setup are there
+if command -v "$WINE" >/dev/null 2>&1 && [ -f "$ISCC" ]; then
+	"$here/tools/windows-installer.sh" "$out"
 else
 	echo "no Windows installer: Wine or Inno Setup missing (see tools/paths.sh)"
 fi
