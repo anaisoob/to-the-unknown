@@ -216,12 +216,12 @@ func connect_by_trail(a: Dictionary, b: Dictionary) -> int:
 	return path.size()
 
 
-func nearest_spot(kind: String, near: Vector2i, min_r := 0) -> Variant:
+func nearest_spot(kind: String, near: Vector2i, min_r := 0, check_costs := true) -> Variant:
 	for r in range(min_r, 25):
 		for dx in range(-r, r + 1):
 			for dy in range(-r, r + 1):
 				var o := near + Vector2i(dx, dy)
-				if maxi(absi(dx), absi(dy)) == r and main.can_build(kind, o):
+				if maxi(absi(dx), absi(dy)) == r and main.can_build(kind, o, 45, check_costs):
 					return o
 	return null
 
@@ -1206,13 +1206,20 @@ func run_cmdline(args: Dictionary) -> void:
 			print("player warehouse at ", spot)
 		else:
 			print("cannot place the player's warehouse at ", spot)
-	if args.has("place"):  # --place=kind@x,y@rot;... (cheats the costs, checks the rules)
+	if args.has("place"):  # --place=kind@x,y@rot[@set];... (cheats the costs, checks the rules; ~x,y: the
+		# nearest spot to x,y where it may stand; set: another tier's look)
 		for e in args.place.split(";"):
 			var parts: PackedStringArray = e.split("@")
 			var rot := int(parts[2]) if parts.size() > 2 else 45
-			if main.can_build(parts[0], point(parts[1]), rot):
-				main._place(parts[0], point(parts[1]), rot)
-				print("placed ", e, " cells ", main.sim.cells_of(main.occupied[point(parts[1])]))
+			var at = point(parts[1].trim_prefix("~"))
+			if parts[1].begins_with("~"):
+				at = nearest_spot(parts[0], at, 0, false)
+			if at != null and main.can_build(parts[0], at, rot, false):
+				if parts.size() > 3:
+					main._place(parts[0], at, rot, parts[3])
+				else:
+					main._place(parts[0], at, rot)
+				print("placed ", e, " at ", at, " cells ", main.sim.cells_of(main.occupied[at]))
 			else:
 				print("cannot place ", e)
 	if args.has("roads"):

@@ -15,7 +15,7 @@ Last full review: 2026-11-22.
 ## Next steps (user, 2026-12-05)
 
 - Publishing, in this order: the engine fork anaisoob/fifengine (source only, archived at
-  once, no builds), the art fork anaisoob/unknown-horizons, then this game with release
+  once, no builds), the art fork anaisoob/to-the-unknown-art, then this game with release
   0.1.0. Before the game: Codex's beach, brewery and clinker signal fire, merge hd-buildings,
   the uh/ submodule, a build from a clean clone without local_art.json (the cart trial uses
   Martin Geiger's figure).
