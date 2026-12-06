@@ -1465,6 +1465,23 @@ func run_cmdline(args: Dictionary) -> void:
 				print("atkind ", o.kind, " ", o.origin, " of ", found.size())
 			for i in 6:
 				await main.get_tree().process_frame
+		if args.has("squaretest"):  # --squaretest=SET[:ROT] (with --settled): that main square by the warehouse, a carrier on every tile
+			var parts: PackedStringArray = args.squaretest.split(":")
+			var wh = main.objects.filter(func(o): return o.kind == "warehouse")[0]
+			main.sim.alter(main.sim.warehouse(), "4", 30)  # its boards (the start's may be short)
+			main._place("mainsquare", nearest_spot("mainsquare", wh.origin, 12), int(parts[1]) if parts.size() > 1 else 45)
+			var sq = main.objects.filter(func(o): return o.kind == "mainsquare")[0]
+			args.squaretest = parts[0]
+			sq.set = args.squaretest
+			main._update_sprite(sq)
+			var e: Array = main.world.units.SettlerCollector.sets.values()[0].idle["45"].frames[0]
+			for cell in main._footprint(sq.kind, sq.origin, sq.rot):
+				var s: Sprite2D = main._sprite_for(e)
+				s.position = main.to_screen(Vector2(cell))
+				main.objects_layer.add_child(s)
+			main.camera.position = main.to_screen(Vector2(sq.origin) + Vector2(2.5, 2.5))
+			for i in 4:
+				await main.get_tree().process_frame
 		if args.has("atunit"):  # --atunit=TYPE: the view on a walking unit of that type (people's art)
 			for pair in main.unit_sprites.values():
 				if pair[0].type == args.atunit and pair[0].seg != null and pair[0].visible:

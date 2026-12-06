@@ -12,6 +12,7 @@ All four view rotations are packed, so the camera can turn like in the FIFE vers
 Usage: uv run --no-project --with pillow --with pyyaml python tools/convert_uh.py <uh checkout> [map]
 """
 
+import hashlib
 import json
 import re
 import shutil
@@ -361,7 +362,7 @@ class Packer:
 		self.rare = []  # the pages of the trimmed images
 		self.done = {}
 
-	def add(self, path, image=None, key=None, trim=False):
+	def add(self, path, image=None, key=None, trim=False, group=None):
 		"""[page, x, y, w, h, scale]; with *trim* the transparent border is left out:
 		[page, x, y, w, h, scale, left, top, full width, full height] (big animations,
 		e.g. a ship sinking, are mostly empty)."""
@@ -379,14 +380,14 @@ class Packer:
 			img = img.crop(box)
 			crop = [box[0], box[1], full[0], full[1]]
 		w, h = img.size
-		group = 'rare' if trim else 'common'
+		group = group or ('rare' if trim else 'common')
 		c = self.cursors.get(group)
 		if c is not None and c[1] + w + GAP > PAGE:
 			c[1], c[2], c[3] = 0, aligned(c[2] + c[3]), 0
 		if c is None or c[2] + h + GAP > PAGE:
 			self.pages.append(Image.new('RGBA', (PAGE, PAGE)))
 			c = self.cursors[group] = [len(self.pages) - 1, 0, 0, 0]
-			if trim:
+			if group == 'rare':
 				self.rare.append(c[0])
 		self.pages[c[0]].paste(img, (c[1], c[2]))
 		hd = HD_MARK in path.name or 'uh-gfx/chicken/frames' in str(path)
@@ -403,6 +404,72 @@ def animation(uh, frames, packer, trim=False):
 	images = [packer.add(uh / f, trim=trim) for f, _ in ordered]
 	ends = [int(float(v[0]) * 1000) for _, v in ordered]
 	return {'frames': images, 'ends': ends if len(images) > 1 else []}
+
+
+# The Main Squares are cut by their depth maps (art/mainsquare-depth, made by
+# tools/render_mainsquare_depth.py): the flat part (paving, earth) and bands of upright pixels
+# (houses, stalls, the fountain) by the screen row of the ground under them, BAND logical
+# pixels each. The game draws the flat part under the walkers and sorts each band by its
+# foot, so people walk behind a house and in front of it.
+DEPTH = Path(__file__).resolve().parent.parent / 'art/mainsquare-depth'
+BAND = 4
+
+
+def depth_labels(path):
+	"""The map's labels (L image): 255 flat, else 1 + the foot row (logical px). Pixels the
+	depth render missed (smoke, the soft edge of a leaf) take the nearest upright neighbour's,
+	else count as flat."""
+	from PIL import ImageChops, ImageFilter
+	labels = Image.open(path).convert('L')
+	upright = labels.point(lambda v: 0 if v == 255 else v)
+	for _ in range(200):
+		empty = labels.point(lambda v: 255 if v == 0 else 0)
+		if not empty.getbbox():
+			break
+		grown = upright.filter(ImageFilter.MaxFilter(3))
+		fill = ImageChops.multiply(empty, grown.point(lambda v: 255 if v else 0))
+		if not fill.getbbox():
+			break
+		labels.paste(grown, mask=fill)
+		upright.paste(grown, mask=fill)
+	return labels.point(lambda v: 255 if v == 0 else v)
+
+
+def split_animation(uh, frames, labels, packer):
+	"""As animation(), but each frame is its flat part; 'bands' has per frame [[lift, band],
+	...], lift as main.gd's _sort_lift: the band's foot above the image's middle (logical px).
+	The pieces are packed tallest first (a shelf is as high as its tallest piece)."""
+	ordered = sorted(frames.items(), key=lambda item: float(item[1][0]))
+	clear = Image.new('RGBA', labels.size)
+	counts = labels.histogram()
+	bands = sorted({(v - 1) // BAND for v in range(1, 255) if counts[v]})
+	masks = {k: labels.point(lambda v, k=k: 255 if v != 255 and (v - 1) // BAND == k else 0) for k in bands}
+	flat_mask = labels.point(lambda v: 255 if v == 255 else 0)
+	pieces = []  # [path, image, key, slot]: the slot gets the entry
+	flats, cut = [], []
+	for f, _ in ordered:
+		path = hd_path(uh / f)
+		img = Image.open(path).convert('RGBA')
+		assert img.size == labels.size, (path, img.size, labels.size)
+		scale = 0.5 if HD_MARK in path.name else 1.0
+		full_w, full_h = img.width * scale, img.height * scale
+		flat = Image.composite(img, clear, flat_mask)
+		assert flat.getchannel('A').getbbox(), path
+		flats.append(None)
+		pieces.append([path, flat, ('flat', str(path)), (flats, len(flats) - 1)])
+		cut.append([])
+		for k in bands:
+			band = Image.composite(img, clear, masks[k])
+			if band.getchannel('A').getbbox():
+				foot = (k + 0.5) * BAND  # the band's middle row
+				cut[-1].append([round(full_h - full_w / 4 - foot, 1), None])
+				key = ('band', hashlib.sha1(band.tobytes()).hexdigest())
+				pieces.append([path, band, key, (cut[-1][-1], 1)])
+	for path, image, key, (into, i) in sorted(
+			pieces, key=lambda p: -(p[1].getchannel('A').getbbox()[3] - p[1].getchannel('A').getbbox()[1])):
+		into[i] = packer.add(path, image=image, key=key, trim=True, group='common')
+	return {'frames': flats, 'ends': [int(float(v[0]) * 1000) for _, v in ordered] if len(flats) > 1 else [],
+	        'bands': cut}
 
 
 def still(uh, frames, packer):
@@ -789,14 +856,22 @@ def main():
 					bounds = image.getchannel('A').point(lambda a: 255 if a > 32 else 0).getbbox()
 					y = y + round(bounds[1] * scale) - 4 if bounds else y + 12
 			b['bar_y'][set_id] = y
-		# idle, or work for the main square
-		b['sets'] = {s: anim_rotations(s, next(iter(actionsets[s]))) for s in all_sets}
+		# idle, or work for the main square; a square cut by its depth maps (split_animation)
+		# has its flat parts here and the full first frame in 'ghost' (placing, the menu)
+		cut = [s for s in all_sets if (DEPTH / s).is_dir()]
+		b['sets'] = {s: {r: split_animation(uh, f, depth_labels(DEPTH / s / f'{r}.png'), packer)
+		                 for r, f in actionsets[s][next(iter(actionsets[s]))].items()}
+		             if s in cut else anim_rotations(s, next(iter(actionsets[s]))) for s in all_sets}
+		if cut:
+			b['ghost'] = {s: {r: packer.add(uh / min(f, key=lambda x: float(f[x][0])))
+			                  for r, f in actionsets[s][next(iter(actionsets[s]))].items()} for s in cut}
 		# shown while producing (Producer._on_production_change), e.g. the sheep on a pasture
 		b['work'] = {s: anim_rotations(s, 'work') for s in all_sets
 		             if 'work' in actionsets[s] and next(iter(actionsets[s])) != 'work'}
 		# shown while its storage is full (inventory_full -> idle_full), e.g. ripe potatoes
 		b['full'] = {s: anim_rotations(s, 'idle_full') for s in all_sets if 'idle_full' in actionsets[s]}
-		b['rotations'] = {r: a['frames'][0] for r, a in b['sets'][first_set].items()}
+		b['rotations'] = b['ghost'][first_set] if first_set in cut else \
+			{r: a['frames'][0] for r, a in b['sets'][first_set].items()}
 		overlays = components(data).get('InventoryOverlayComponent', {}).get('overlays', {})
 		b['overlays'] = {  # per image set: resource -> [[amount, image or None], ...]
 			set_name: {str(res[r.removeprefix('RES.')]): [[n, a and rotations(set_name, a)] for n, a in steps]

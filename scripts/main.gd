@@ -1302,6 +1302,53 @@ func _set_sprite_image(sprite: Sprite2D, e: Array) -> void:
 	if e.size() > 6:  # trimmed: the kept part's centre lies off the full image's centre
 		sprite.offset += Vector2(float(e[6]) + float(e[3]) / 2 - float(e[8]) / 2,
 				float(e[7]) + float(e[4]) / 2 - float(e[9]) / 2)
+	if sprite.has_meta(&"bands"):
+		_set_bands(sprite, _bands_of(e))
+
+
+## A main square is cut by its depth maps (tools/render_mainsquare_depth.py, convert_uh.py
+## split_animation): its sprite shows the flat part (paving, earth), sorted by the back
+## corner as a field, so walkers on the square are drawn over it; the upright parts (houses,
+## stalls, the fountain) are bands of a few rows each, children of the sprite (which y-sorts
+## them with the other objects), each sorted by the ground under it: a passer-by goes behind
+## a house and in front of it.
+var _bands := {}  # flat part (its atlas entry) -> [[lift, band], ...]
+
+
+func _bands_of(e: Array) -> Array:
+	if _bands.is_empty():
+		for kind in world.buildings:
+			if not world.buildings[kind].has("ghost"):
+				continue
+			for set in world.buildings[kind].sets:
+				for r in world.buildings[kind].sets[set]:
+					var anim: Dictionary = world.buildings[kind].sets[set][r]
+					if anim.has("bands"):
+						for i in anim.frames.size():
+							_bands[anim.frames[i]] = anim.bands[i]
+		_bands[NO_IMG] = []  # (looked up once)
+	return _bands.get(e, [])
+
+
+func _set_bands(sprite: Sprite2D, bands: Array) -> void:
+	var have: Array = sprite.get_meta(&"bands")
+	while have.size() < bands.size():
+		var child := Sprite2D.new()
+		sprite.add_child(child)
+		have.append(child)
+	var base := float(sprite.get_meta(&"lift", 0.0))
+	for i in have.size():
+		var child: Sprite2D = have[i]
+		child.visible = i < bands.size()
+		if not child.visible:
+			continue
+		var lift := float(bands[i][0])
+		if float(child.get_meta(&"lift", 0.0)) != lift:
+			child.set_meta(&"lift", lift)
+			child.set_meta(&"img", NO_IMG)  # its offset follows the lift
+		_set_sprite_image(child, bands[i][1])
+		child.scale /= sprite.scale
+		child.position.y = (base - lift) / sprite.scale.y
 
 
 func _update_sprite(o: Dictionary) -> void:
@@ -1313,8 +1360,8 @@ func _update_sprite(o: Dictionary) -> void:
 ## A field one walks on (pasture, chicken run, ...) and the main square are sorted by their
 ## back corner, not their middle: a farmer, an animal or a passer-by on any of their tiles
 ## is drawn over them (sorted by the middle, one on the back half went under the fence and
-## the coop, or under the square's paving). The image stays put: the sprite's offset makes
-## up for it.
+## the coop, or under the square's paving; the square's houses are sorted on their own, see
+## _bands_of). The image stays put: the sprite's offset makes up for it.
 func _sort_lift(kind: String, rot: int) -> float:
 	var d = world.buildings.get(kind)
 	if d == null or not d.get("walkable", false) or not (d.get("field", false) or kind == "mainsquare"):
@@ -1374,11 +1421,14 @@ func _add_object(kind: String, set: String, origin: Vector2i, rot: int, id := -1
 		"look": look}
 	if kind == "fishdeposit":
 		o.speed = 0.7 + view_rng.randf() * 0.6  # UH Fish: different speeds
-	o.sprite = _sprite_for(_image(o))
+	o.sprite = Sprite2D.new()
 	var lift := _sort_lift(kind, rot)
 	if lift > 0:
 		o.sprite.set_meta(&"lift", lift)
-		o.sprite.offset.y += lift / o.sprite.scale.y
+	if world.buildings.has(kind) and world.buildings[kind].has("ghost"):
+		o.sprite.set_meta(&"bands", [])  # see _bands_of
+		o.sprite.y_sort_enabled = true
+	_set_sprite_image(o.sprite, _image(o))
 	o.sprite.position = to_screen(_middle(kind, origin, rot)) - Vector2(0, lift)
 	(fish_layer if kind == "fishdeposit" else objects_layer).add_child(o.sprite)
 	if kind != "tree" and world.buildings.has(kind):
@@ -1971,6 +2021,8 @@ func _build_set(kind: String) -> String:
 
 func _ghost_image(kind: String, rot: int) -> Array:
 	var d: Dictionary = world.buildings[kind]
+	if ghost_set != "" and d.has("ghost") and d.ghost.has(ghost_set):
+		return d.ghost[ghost_set][str(image_rotation(rot))]  # a main square: all of it
 	if ghost_set != "" and d.sets.has(ghost_set):
 		return d.sets[ghost_set][str(image_rotation(rot))].frames[0]
 	return d.rotations[str(image_rotation(rot))]

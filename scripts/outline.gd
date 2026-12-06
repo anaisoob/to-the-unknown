@@ -18,9 +18,14 @@ func _init() -> void:
 	material = m
 
 
+func _enter_tree() -> void:
+	if get_parent().has_meta(&"bands"):
+		z_index = -1  # a main square's parts are sorted one by one: under all objects
+
+
 func _process(_delta: float) -> void:
 	var sprite: Sprite2D = get_parent()
-	if sprite.texture != _shown or sprite.offset != _offset:
+	if sprite.texture != _shown or sprite.offset != _offset or sprite.has_meta(&"bands"):
 		queue_redraw()
 
 
@@ -33,3 +38,8 @@ func _draw() -> void:
 	var at := _offset - _shown.get_size() / 2
 	for w in WAYS:
 		draw_texture(_shown, at + w * WIDTH / sprite.scale.x)
+	for part in sprite.get_meta(&"bands", []):  # a main square's upright parts (main.gd _set_bands)
+		if part.visible:
+			var p: Sprite2D = part
+			for w in WAYS:
+				draw_texture(p.texture, p.position + p.offset - p.texture.get_size() / 2 + w * WIDTH / sprite.scale.x)
