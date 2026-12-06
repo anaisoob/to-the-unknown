@@ -39,8 +39,9 @@ settings live in `%APPDATA%\to-the-unknown` (Windows) or `~/.local/share/to-the-
   sea battles with broadsides, warehouses and towers that defend the coast.
 - **Opponents:** computer players in three levels of difficulty who settle, trade,
   build a navy and go to war, with diplomacy between all players.
-- **Several players:** games over the local network (or the internet, with port
-  23455/UDP open on the host); everybody plays the same world in step.
+- **Several players (experimental):** games over the local network (or the internet,
+  with port 23455/UDP open on the host); everybody plays the same world in step. It
+  works in our tests, but has not been played much yet: please report what goes wrong.
 - **Maps:** random islands, the maps of Unknown Horizons, scenarios, two tutorials,
   and a map editor.
 - **Look and sound:** high-resolution art throughout: buildings, ships, people of every

@@ -1,0 +1,388 @@
+extends RefCounted
+## --tutorialbot[=minutes]: plays Tutorial 1 (--scenario=tutorial_en) or Tutorial 2
+## (--scenario=tutorial_at_sea_en) as a player would,
+## headless, to show that it can be finished. Each task of the logbook is done through the
+## player's own orders (build, trails, sail, found, trade slots, tax), paid as the player pays,
+## then the game runs until the scenario gives the next task. It prints every task it gets,
+## what it built, and in the end the time it took or where it got stuck.
+
+const Main := preload("res://scripts/main.gd")
+const TPS := 16
+
+var main: Main
+var cmd  # cmdline.gd: nearest_spot, neighbours, sea_near
+var sim
+var built := {}  # kind -> how many the bot ordered (for the log)
+
+
+func _init(view: Main, cmdline) -> void:
+	main = view
+	cmd = cmdline
+	sim = view.sim
+
+
+func progress() -> int:
+	return int(main.scenario.vars.get("tutorial_progress", 0))
+
+
+func won() -> bool:
+	return main.scenario.events.is_empty()
+
+
+## Steps the game as _run_ticks does (orders, simulation, scenario).
+func run_ticks(n: int) -> void:
+	for i in n:
+		main.commands.run_due()
+		sim.step()
+		main.scenario.tick()
+
+
+func run(minutes: int) -> void:
+	var last := -1
+	var since := 0
+	var end: int = sim.tick + minutes * 60 * TPS
+	while sim.tick < end and not won():
+		var p := progress()
+		if p != last:
+			print("t=%d s  task %d" % [sim.tick / TPS, p])
+			last = p
+			since = sim.tick
+		elif sim.tick - since > 20 * 60 * TPS:
+			print("STUCK at task %d for 20 minutes" % p)
+			_report()
+			return
+		_act(p)
+		run_ticks(2 * TPS)
+	if won():
+		print("WON after %d min %d s of game time" % [sim.tick / TPS / 60, sim.tick / TPS % 60])
+	else:
+		print("NOT WON after %d minutes, task %d" % [minutes, progress()])
+	_report()
+
+
+func _report() -> void:
+	var st = _st()
+	print("  gold ", sim.gold, " people ", sim.inhabitants(), " tier ", sim.settler_level,
+			" storage ", st.inventory if st != null else {}, " built ", built)
+	var yard = _first("boatbuilder")
+	if yard != null:
+		print("  boat builder: inv ", yard.inv, " job ", yard.get("ship_job"), " queue ", yard.get("queue"))
+	print("  ships: ", _my_ships().map(func(s): return [s.unit, s.inv, s.get("route", {}).get("waypoints", []).size()]))
+	print("  tents [level, people, connected]: ", sim.buildings.filter(func(b): return b.kind == "tent").map(
+			func(b): return [b.level, int(b.get("inhabitants", 0)), b.get("connected", null)]))
+
+
+# --- the tasks -------------------------------------------------------------------------------------
+
+var _tents_seen := {}
+
+
+func _watch() -> void:
+	var now := {}
+	for b in sim.buildings.filter(func(b): return b.kind == "tent"):
+		now[b.origin] = true
+	for o in _tents_seen:
+		if not now.has(o):
+			print("   tent at ", o, " is gone; there now: ", main.occupied[o].kind if main.occupied.has(o) else "nothing")
+	_tents_seen = now
+
+
+func _act(p: int) -> void:
+	_watch()
+	var wh = sim.warehouse()
+	if wh == null:
+		_found()
+		return
+	if main.scenario.file.contains("at_sea"):
+		_at_sea(p, wh)
+		return
+	match p:
+		19:
+			_have("lumberjack", 1, wh, wh, 3, func(o): return _trees_near(o) >= 6)
+		22:
+			_have("hunter", 1, wh, wh, 3)
+			_have("fisherman", 1, wh, wh, 0, func(o): return cmd.boat_reaches_fish(o))
+		25:
+			_have("mainsquare", 1, wh, wh, 6)
+		28, 31:
+			_tents(5)
+		34:
+			_have("signalfire", 1, wh, null, 0)
+		37:  # buy tools from the trader: slot 0, buy up to 40
+			var st = _st()
+			if st.trade.slots[0] == null or str(st.trade.slots[0].get("res", "")) != "6":
+				main.commands.give("trade_slot", [st.id, 0, "6", false, 40])
+				print("   buys tools")
+		40:
+			_have("pavilion", 1, _square(), _square(), 0)
+		43:  # the sailors' tax to the lowest
+			var st = _st()
+			if float(st.tax[0]) > sim.TAX_MIN:
+				main.commands.give("tax", [st.id, 0, sim.TAX_MIN])
+				print("   tax low")
+			_tents(8)
+		46:
+			_have("farm", 1, _square(), wh, 6, func(o): return _free_around(o, 3) >= 30)
+		49:
+			var farm = _first("farm")
+			_have("pasture", 1, farm, null, 0, func(o): return sim.rect_distance2(farm.origin, Vector2i(3, 3), o) <= 16)
+		52:
+			_have("storagetent", 1, _first("farm"), _first("farm"), 2)
+		55:
+			_have("weaver", 1, _first("storagetent") if _first("storagetent") != null else wh, wh, 2)
+		58:  # more people: more tents, and boards for them
+			_have("lumberjack", 3, wh, wh, 3, func(o): return _trees_near(o) >= 6)
+			_tents(24)
+
+
+## The ship sails to the coast nearest to it and founds the settlement there (the warehouse,
+## everything unloaded), as the player does with the build menu of the ship; not on the
+## island `away_from` (a second settlement).
+func _found(ship = null, away_from = null) -> void:
+	if ship == null:
+		for s in _my_ships():
+			ship = s
+	if ship == null:
+		return
+	var here: Vector2i = sim.ship_cell(ship)
+	var spot = null
+	var best := INF
+	for c in main.ground.keys():
+		var d := Vector2(c - here).length()
+		if away_from != null and sim.island_of.get(c) == away_from:
+			continue
+		if d < best and d < 120 and main.can_build("warehouse", c, 45, true, sim.me, null, false):
+			best = d
+			spot = c
+	if spot == null:
+		return
+	if main.can_build("warehouse", spot, 45, true, sim.me, ship):
+		var ok = main.commands.give("found", [ship.id, "warehouse", spot.x, spot.y, 45, "", true])
+		built.warehouse = int(built.get("warehouse", 0))
+		print("   warehouse at ", spot, ": ", ok)
+		built.warehouse += 1
+	elif ship.seg == null:
+		var to: Vector2i = cmd.sea_near(spot, 2)
+		print("   ship sails from ", here, " to ", to)
+		main.commands.give("sail", [ship.id, to.x, to.y])
+
+
+## At least n of kind; a new one at the nearest spot to `near` (ring min_r on) that `ok`
+## allows, joined by trails to `link` if given.
+func _have(kind: String, n: int, near, link, min_r: int, ok := Callable()) -> void:
+	if near == null:
+		return
+	var have: Array = sim.buildings.filter(func(b): return b.kind == kind and sim.building_owner(b) == sim.me)
+	for b in have:
+		if link != null and not _linked(b, link):
+			_trail(b, link)
+	if have.size() >= n:
+		return
+	if not sim.can_afford(main.world.buildings[kind].costs, 1, sim.settlement_at(near.origin)):
+		return
+	for r in range(min_r, 30):
+		for dx in range(-r, r + 1):
+			for dy in range(-r, r + 1):
+				if maxi(absi(dx), absi(dy)) != r:
+					continue
+				var o: Vector2i = near.origin + Vector2i(dx, dy)
+				if main.can_build(kind, o) and (not ok.is_valid() or ok.call(o)):
+					if main.commands.give("build", [kind, o.x, o.y, 45, ""]):
+						built[kind] = int(built.get(kind, 0)) + 1
+						print("   %s at %s" % [kind, o])
+						if link != null and main.occupied.has(o):
+							_trail(main.occupied[o], link)
+					return
+
+
+## Tents around the main square up to n, each joined to it.
+func _tents(n: int) -> void:
+	var squares: Array = sim.buildings.filter(func(b): return b.kind == "mainsquare" and sim.building_owner(b) == sim.me)
+	if squares.is_empty():
+		return
+	for b in sim.buildings.filter(func(b): return b.kind == "tent"):
+		var sq = _nearest(b, squares)
+		if not _linked(b, sq):
+			_trail(b, sq)
+	var count: int = sim.buildings.filter(func(b): return b.kind == "tent").size()
+	if count >= n or not sim.can_afford(main.world.buildings.tent.costs, 1, _st()):
+		return
+	# next to a road or a square first, then anywhere in a square's range with a trail to it
+	for loose in [false, true]:
+		for sq in squares:
+			for r in range(1, 12):
+				for dx in range(-r, r + 6 + 1):
+					for dy in range(-r, r + 6 + 1):
+						var o: Vector2i = sq.origin + Vector2i(dx, dy)
+						if main.can_build("tent", o) and _in_square_range(o, sq) and (loose or _near_road_or_square(o, sq)):
+							if main.commands.give("build", ["tent", o.x, o.y, 45, ""]):
+								built.tent = int(built.get("tent", 0)) + 1
+								print("   tent at ", o)
+								if main.occupied.has(o):
+									_trail(main.occupied[o], sq)
+							return
+	# no room left: another main square, as a player does for a bigger town
+	print("   no room for tents: another main square")
+	_have("mainsquare", squares.size() + 1, squares[0], sim.warehouse(), 8)
+
+
+func _nearest(b: Dictionary, list: Array):
+	var best = null
+	for x in list:
+		if best == null or sim.rects_distance2(b, x) < sim.rects_distance2(b, best):
+			best = x
+	return best
+
+
+# --- Tutorial 2: at sea ----------------------------------------------------------------------------
+
+func _at_sea(p: int, wh: Dictionary) -> void:
+	var yard = _first("boatbuilder")
+	match p:
+		20:
+			_have("boatbuilder", 1, wh, wh, 0)
+		30:
+			_order(yard, "HUKER_SHIP", 2)
+		40:  # boards and gold on a ship, to another island
+			var ship = _idle_ship("HUKER_SHIP")
+			if ship == null:
+				return
+			if int(ship.inv.get("4", 0)) < 12:  # "move at least 12 boards on board"
+				if sim.ship_at_warehouse(ship):
+					main.commands.give("transfer", [ship.id, "4", -12])
+					print("   loads boards: ", ship.inv)
+				elif ship.seg == null:
+					var to: Vector2i = cmd.sea_near(wh.origin, 2)
+					main.commands.give("sail", [ship.id, to.x, to.y])
+					print("   ship to the warehouse")
+			else:
+				_found(ship, sim.island_of.get(wh.origin))
+		50:  # food from the first warehouse to the second (the boards stay for the frigate)
+			var whs: Array = sim.warehouses(sim.me)
+			var ship = _idle_ship("HUKER_SHIP")
+			if whs.size() < 2 or ship == null or _my_ships().any(func(x): return x.has("route") and bool(x.route.get("enabled", false))):
+				return
+			for w in whs:
+				main.commands.give("route", [ship.id, "append", w.id])
+			main.commands.give("route", [ship.id, "set", 0, "5", 5])
+			main.commands.give("route", [ship.id, "set", 1, "5", -5])
+			print("   trade route: ", main.commands.give("route", [ship.id, "start"]))
+		60:  # the frigate's boards (13): a lumberjack when the stock is short, as the task says
+			if int(_st().inventory.get("4", 0)) + int(yard.inv.get("4", 0)) < 13 if yard != null else false:
+				_have("lumberjack", 1, wh, wh, 3, func(o): return _trees_near(o) >= 6)
+			_order(yard, "FRIGATE", 1)
+		70:
+			var frigate = null
+			for s in _my_ships():
+				if str(s.get("unit", "")) == "FRIGATE":
+					frigate = s
+			var pirates: Array = sim.combat.pirates.filter(func(s): return not s.get("removed", false))
+			if frigate == null or pirates.is_empty():
+				return
+			if sim.tick - _attacked_at > 30 * TPS:  # as a player clicks again now and then
+				_attacked_at = sim.tick
+				main.commands.give("attack", [frigate.id, "ship", pirates[0].id])
+				print("   frigate (health %s) attacks the pirate at %s" % [frigate.get("health"), sim.ship_cell(pirates[0])])
+
+
+var _attacked_at := -100000
+
+
+## One more ship of that type until there are `want`.
+func _order(yard, unit: String, want: int) -> void:
+	if yard == null or yard.get("ship_job") != null or not yard.get("queue", []).is_empty():
+		return
+	if _my_ships().filter(func(s): return str(s.get("unit", "")) == unit).size() >= want:
+		return
+	main.commands.give("yard_order", [yard.id, unit])
+	print("   ordered a ", unit)
+
+
+func _my_ships() -> Array:
+	return sim.ships.filter(func(s): return str(s.get("owner", "")) == sim.me and not s.get("removed", false))
+
+
+## A ship of that type not on a trade route (the newest first).
+func _idle_ship(unit: String):
+	var list := _my_ships().filter(func(s): return str(s.get("unit", "")) == unit)
+	list.reverse()
+	for s in list:
+		if not s.has("route") or not bool(s.route.get("enabled", false)):
+			return s
+	return null
+
+
+# --- helpers ---------------------------------------------------------------------------------------
+
+func _st():
+	var wh = sim.warehouse()
+	return sim.settlement_of(wh) if wh != null else null
+
+
+func _first(kind: String):
+	for b in sim.buildings:
+		if b.kind == kind and sim.building_owner(b) == sim.me:
+			return b
+	return null
+
+
+func _square():
+	return _first("mainsquare")
+
+
+func _linked(b: Dictionary, target: Dictionary) -> bool:
+	var cells := {}
+	for c in sim.cells_of(target):
+		cells[c] = true
+	return main.scenario._reaches(b, cells)
+
+
+## The shortest trail between the two buildings, ordered as the player drags it.
+func _trail(a: Dictionary, b: Dictionary) -> void:
+	var path := []
+	for x in cmd.neighbours(a):
+		for y in cmd.neighbours(b):
+			var p: Array = main.road_path_between(x, y)
+			if not p.is_empty() and (path.is_empty() or p.size() < path.size()):
+				path = p
+	if path.is_empty():
+		return
+	var cells := path.filter(func(c): return not main.roads.has(c)).map(func(c): return [c.x, c.y])
+	if not cells.is_empty():
+		main.commands.give("trails", [cells])
+
+
+func _trees_near(o: Vector2i) -> int:
+	var n := 0
+	for t in main.trees_at:
+		if sim.rect_distance2(o, Vector2i(2, 2), t) <= 16:
+			n += 1
+	return n
+
+
+func _free_around(o: Vector2i, r: int) -> int:
+	var n := 0
+	for x in range(o.x - r, o.x + 3 + r):
+		for y in range(o.y - r, o.y + 3 + r):
+			var c := Vector2i(x, y)
+			if main.ground.has(c) and not main.occupied.has(c) and not main.roads.has(c):
+				n += 1
+	return n
+
+
+func _near_road_or_square(o: Vector2i, sq: Dictionary) -> bool:
+	var sq_cells := {}
+	for c in sim.cells_of(sq):
+		sq_cells[c] = true
+	for x in range(o.x - 1, o.x + 3):
+		for y in range(o.y - 1, o.y + 3):
+			var c := Vector2i(x, y)
+			if sq_cells.has(c) or main.roads.has(c):
+				return true
+	return false
+
+
+## Within the tent's radius of the square (else it has no market and falls into ruin).
+func _in_square_range(o: Vector2i, sq: Dictionary) -> bool:
+	var r := int(main.world.buildings.tent.get("radius", 10))
+	return sim.rects_distance2({"origin": o, "kind": "tent", "rot": 45}, sq) <= r * r
