@@ -85,8 +85,11 @@ application/product_name="To The Unknown"
 application/file_description="To The Unknown"
 EOF
 
-# the imported resources must be up to date, otherwise the export lacks them
-"$godot" --headless --path "$here" --import >/dev/null 2>&1
+# the imported resources must be up to date, otherwise the export lacks them; the very first
+# import of a fresh clone (no .godot/ yet) imports everything but Godot 4.7.2 aborts at its end,
+# a second run finishes it
+"$godot" --headless --path "$here" --import >/dev/null 2>&1 ||
+	"$godot" --headless --path "$here" --import >/dev/null 2>&1
 
 rm -rf "$out/linux" "$out/windows"
 mkdir -p "$out/linux" "$out/windows"
