@@ -492,7 +492,7 @@ gui/mousetools/tearingtool.py	TearingTool._restore_transparent_instances	f6f1003
 gui/mousetools/tearingtool.py	TearingTool._on_object_deleted	3d1ccfcd5d	same	main.gd:_remove_object	2026-12-01	
 gui/mousetools/tilelayingtool.py	TileLayingTool.(constants)	3acdc0e4e7	same	editor.gd	2026-12-02	HIGHLIGHT
 gui/mousetools/tilelayingtool.py	TileLayingTool.__init__	d9b3b6bce4	same	editor.gd:set_tool	2026-12-02	the four grounds (deep water, shallow water, sand, grass)
-gui/mousetools/tilelayingtool.py	TileLayingTool._set_cursor_image	46ba82079f	same	editor.gd:_cursor_image	2026-12-02	64 wide; not for deep water
+gui/mousetools/tilelayingtool.py	TileLayingTool._set_cursor_image	ab5918adcb	same	editor.gd:_cursor_image	2026-12-06	64 wide; not for deep water; the fork's sand-cursor fix is for FIFE's cursor scaling
 gui/mousetools/tilelayingtool.py	TileLayingTool.remove	9a42e5a487	same	editor.gd:stop_tool	2026-12-02	highlight gone, default cursor
 gui/mousetools/tilelayingtool.py	TileLayingTool.on_escape	3f1ba34f59	same	editor.gd:input	2026-12-02	Esc or right click: back to selecting
 gui/mousetools/tilelayingtool.py	TileLayingTool.mouseMoved	9def62b417	same	editor.gd:input	2026-12-02	the brush highlighted, not over the interface
@@ -831,7 +831,7 @@ gui/widgets/logbook.py	LogBook.display_messages	7952eee5c9	same	logbook.gd:_disp
 gui/widgets/logbook.py	LogBook.hide	ff5eb9c957	different	logbook.gd:close	2026-12-01	the speed before comes back (there a game paused before goes on)
 gui/widgets/logbook.py	LogBook.is_visible	9066285f12	same	logbook.gd:is_open	2026-12-01	
 gui/widgets/logbook.py	LogBook._redraw_captainslog	28dd94a2fb	same	logbook.gd:_logbook	2026-12-01	
-gui/widgets/logbook.py	LogBook.parse_logbook_item	9eb2286c29	same	logbook.gd:_page	2026-12-02	Label (also a bare string), Headline (done tick on earlier spreads), BoldLabel (LinLibertineBI), Image, Gallery; Message to add_entry
+gui/widgets/logbook.py	LogBook.parse_logbook_item	159da2e11f	same	logbook.gd:_picture	2026-12-06	HD status icons (tutorial): the @2x at 64x64, as there; dark theme is the port's own
 gui/widgets/logbook.py	LogBook._display_parameters_on_page	a132db2fab	same	logbook.gd:_page	2026-12-01	
 gui/widgets/logbook.py	LogBook.add_captainslog_entry	3c0c98324b	same	logbook.gd:add_entry	2026-12-01	
 gui/widgets/logbook.py	LogBook.clear	a7fa191f85	unneeded		2026-12-01	nobody calls it outside of scenarios

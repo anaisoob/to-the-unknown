@@ -914,7 +914,11 @@ world/units/movingobject.py	MovingObject._setup_move	dc2d398169	same	main.gd:_up
 world/units/movingobject.py	MovingObject.move	3c22819d64	same	sim.gd:move_ship	2026-12-01	
 world/units/movingobject.py	MovingObject._movement_finished	beeaeae1c6	same	sim.gd:_walk_step	2026-12-01	
 world/units/movingobject.py	MovingObject._stand_still	b564e2a59a	same	main.gd:_update_units	2026-12-01	
-world/units/movingobject.py	MovingObject._move_tick	032a684867	same	sim.gd:_walk_step	2026-12-01	
+world/units/movingobject.py	MovingObject._move_tick	3c132ffd7e	same	sim.gd:_walk_step	2026-12-06	the fork split its FIFE graphics part out (diagnostics seam); simulation unchanged
+world/units/movingobject.py	MovingObject._sync_graphics_position	780b3a9369	unneeded		2026-12-06	FIFE graphics route of a step (split out for diagnostics)
+world/units/movingobject.py	MovingObject._create_graphics_route	9faf13bb53	unneeded		2026-12-06	FIFE graphics route of a step (split out for diagnostics)
+world/units/movingobject.py	MovingObject._follow_graphics_route	ddf3840b2f	unneeded		2026-12-06	FIFE graphics route of a step (split out for diagnostics)
+world/units/movingobject.py	MovingObject._update_graphics_movement	2ab7f8e50c	unneeded		2026-12-06	FIFE graphics route of a step (split out for diagnostics)
 world/units/movingobject.py	MovingObject.teleport	054f2e4234	unneeded		2026-12-01	see the collectors
 world/units/movingobject.py	MovingObject.add_move_callback	0d9716d5b5	same	sim.gd:move_ship	2026-12-01	
 world/units/movingobject.py	MovingObject.add_blocked_callback	0da036a5e5	different	sim.gd:_walk_step	2026-12-01	waits and tries again by itself

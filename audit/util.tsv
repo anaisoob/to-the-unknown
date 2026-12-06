@@ -128,6 +128,18 @@ util/migratepaths.py	check_data_migration	af51f6eb4e	unneeded		2026-12-01	no old
 util/migratepaths.py	migrate_data	886f7e3bcf	unneeded		2026-12-01	no old folders
 util/migratepaths.py	link_data	32f08aae27	unneeded		2026-12-01	no old folders
 util/migratepaths.py	leave_note	1868268b4b	unneeded		2026-12-01	no old folders
+util/movementprofile.py	distribution	6c0b70c9e9	unneeded		2026-12-06	opt-in FIFE movement diagnostics (developer tool)
+util/movementprofile.py	MovementProfile.(constants)	170d6eb83d	unneeded		2026-12-06	opt-in FIFE movement diagnostics (developer tool)
+util/movementprofile.py	MovementProfile.__init__	897dea750a	unneeded		2026-12-06	opt-in FIFE movement diagnostics (developer tool)
+util/movementprofile.py	MovementProfile._context	99c0ad27b1	unneeded		2026-12-06	opt-in FIFE movement diagnostics (developer tool)
+util/movementprofile.py	MovementProfile._record	10073a5bbb	unneeded		2026-12-06	opt-in FIFE movement diagnostics (developer tool)
+util/movementprofile.py	MovementProfile._watch	e2bc6f2779	unneeded		2026-12-06	opt-in FIFE movement diagnostics (developer tool)
+util/movementprofile.py	MovementProfile.start	67f729ceec	unneeded		2026-12-06	opt-in FIFE movement diagnostics (developer tool)
+util/movementprofile.py	MovementProfile._frame_head	36285eb9b8	unneeded		2026-12-06	opt-in FIFE movement diagnostics (developer tool)
+util/movementprofile.py	MovementProfile._frame_tail	762487fae0	unneeded		2026-12-06	opt-in FIFE movement diagnostics (developer tool)
+util/movementprofile.py	MovementProfile.stop	f375628939	unneeded		2026-12-06	opt-in FIFE movement diagnostics (developer tool)
+util/movementprofile.py	MovementProfile.report	155150b443	unneeded		2026-12-06	opt-in FIFE movement diagnostics (developer tool)
+util/movementprofile.py	MovementProfile.close	e900d71544	unneeded		2026-12-06	opt-in FIFE movement diagnostics (developer tool)
 util/pathfinding/pather.py	AbstractPather.__init__	610d008bd8	unneeded		2026-12-01	Python structure
 util/pathfinding/pather.py	AbstractPather.unit	97b49ef852	unneeded		2026-12-01	Python structure
 util/pathfinding/pather.py	AbstractPather._get_path_nodes	c1bbf2dc20	unneeded		2026-12-01	Python structure
@@ -149,15 +161,18 @@ util/pathfinding/pather.py	ShipPather._get_path_nodes	6f7db6b08e	same	sim.gd:set
 util/pathfinding/pather.py	ShipPather._other_ships_coords	63c88a7d3d	same	traffic.gd:_taken	2026-12-01	
 util/pathfinding/pather.py	ShipPather._get_blocked_coords	df351d0db9	same	traffic.gd:on	2026-12-01	
 util/pathfinding/pather.py	ShipPather._crowded_coords	6b1cd9e038	same	traffic.gd:_is_crowded	2026-12-01	
-util/pathfinding/pather.py	ShipPather._find_path	d29ce96cc4	same	traffic.gd:clear_course	2026-12-01	
+util/pathfinding/pather.py	ShipPather._find_water_path	660ae0ac6b	unneeded		2026-12-06	speed only: open sea goes straight without A*, the same route A* finds
+util/pathfinding/pather.py	ShipPather._find_path	a45eaee6ab	same	traffic.gd:clear_course	2026-12-06	now via _find_water_path (speed only)
 util/pathfinding/pather.py	ShipPather.move_on_path	f22300b260	same	traffic.gd:clear_course	2026-12-01	
 util/pathfinding/pather.py	ShipPather._check_for_obstacles	bb301c4c0a	same	traffic.gd:_obstacle	2026-12-01	
 util/pathfinding/pather.py	FisherShipPather.(constants)	1a884c8e7b	same	traffic.gd:_obstacle	2026-12-01	
 util/pathfinding/pather.py	FisherShipPather._get_path_nodes	3d5666ba5e	same	sim.gd:_passable	2026-12-01	
 util/pathfinding/pather.py	BuildingCollectorPather.__init__	bc2883467d	same	sim.gd:_search_path	2026-12-01	
 util/pathfinding/pather.py	BuildingCollectorPather._get_path_nodes	cd608d109a	same	sim.gd:_passable	2026-12-01	
+util/pathfinding/pather.py	RoadPather.(constants)	112a01223e	unneeded		2026-12-06	speed only: a cache of road routes per island (256), cleared when roads change
 util/pathfinding/pather.py	RoadPather.__init__	5ca00df9b0	same	sim.gd:_search_path	2026-12-01	
 util/pathfinding/pather.py	RoadPather._get_path_nodes	27a76e8192	same	sim.gd:_passable	2026-12-01	
+util/pathfinding/pather.py	RoadPather._find_path	6729b333d7	unneeded		2026-12-06	speed only: a cache of road routes per island (256), cleared when roads change
 util/pathfinding/pather.py	SoldierPather.__init__	d12e96333c	same	sim.gd:_search_path	2026-12-01	
 util/pathfinding/pather.py	SoldierPather._get_path_nodes	c9840fb95d	same	sim.gd:_passable	2026-12-01	
 util/pathfinding/pather.py	SoldierPather._get_blocked_coords	29344c168d	unneeded		2026-12-01	no soldiers; a way that is built over is walked to its end
@@ -167,14 +182,14 @@ util/pathfinding/pathfinder.py	(constants)	c5e9beae06	same	main.gd:_preferred_tu
 util/pathfinding/pathfinder.py	is_preferred_turn	26cc2058bd	same	main.gd:_preferred_turn	2026-12-01	
 util/pathfinding/pathfinder.py	a_star_find_path	571b5195cb	same	main.gd:road_path_between	2026-12-01	164 ways compared 2026-12-01
 util/pathfinding/pathfinding.py	FindPath.__call__	46de3fd544	same	sim.gd:_search_path	2026-12-01	
-util/pathfinding/pathfinding.py	FindPath.setup	a43b5f31bb	same	sim.gd:_search_path	2026-12-01	
-util/pathfinding/pathfinding.py	FindPath.execute	bea80ed4b4	different	sim.gd:_search_path	2026-12-01	a diagonal step costs what it takes (17 to 12), there as much as a straight one
+util/pathfinding/pathfinding.py	FindPath.setup	77b9289805	same	sim.gd:_search_path	2026-12-06	leaner setup, same results
+util/pathfinding/pathfinding.py	FindPath.execute	3e5bce417d	different	sim.gd:_search_path	2026-12-06	a diagonal step costs what it takes (17 to 12), there as much as a straight one; the fork made A* leaner, same results
 util/pathfinding/pathnodes.py	PathNodes.(constants)	4c30b09822	same	sim.gd:_passable	2026-12-01	
 util/pathfinding/pathnodes.py	PathNodes.__init__	5c437c6b1e	unneeded		2026-12-01	Python structure
 util/pathfinding/pathnodes.py	ConsumerBuildingPathNodes.__init__	ab4031e97a	same	sim.gd:_passable	2026-12-01	
-util/pathfinding/pathnodes.py	IslandPathNodes.__init__	dd29747dd3	same	main.gd:_walkable	2026-12-01	
-util/pathfinding/pathnodes.py	IslandPathNodes.register_road	fe73b5290a	same	sim.gd:_passable	2026-12-01	
-util/pathfinding/pathnodes.py	IslandPathNodes.unregister_road	d6b0ba2ddb	same	sim.gd:_passable	2026-12-01	
+util/pathfinding/pathnodes.py	IslandPathNodes.__init__	a5ddc99ac1	same	sim.gd:_passable	2026-12-06	also clears the fork's road route cache (speed only)
+util/pathfinding/pathnodes.py	IslandPathNodes.register_road	b731c6f226	same	sim.gd:_passable	2026-12-06	also clears the fork's road route cache (speed only)
+util/pathfinding/pathnodes.py	IslandPathNodes.unregister_road	9a2ba0a4dd	same	sim.gd:_passable	2026-12-06	also clears the fork's road route cache (speed only)
 util/pathfinding/pathnodes.py	IslandPathNodes.is_road	dbbe2a8a98	same	sim.gd:_passable	2026-12-01	
 util/pathfinding/pathnodes.py	IslandPathNodes.is_walkable	82ab8259a0	same	main.gd:_walkable	2026-12-01	
 util/pathfinding/pathnodes.py	IslandPathNodes.reset_tile_walkability	26bee1bec4	same	main.gd:_walkable	2026-12-01	

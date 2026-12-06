@@ -313,22 +313,15 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 55 | 1 | 4 | 51 | 0 |
+| 59 | 1 | 0 | 51 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
-| engine/engine.py | 36 | 36 | 1 |
+| engine/engine.py | 36 | 36 |  |
 | engine/generate_atlases.py | 30 | 30 |  |
 | engine/pychan_util.py | 5 | 5 |  |
-| engine/settings.py | 12 | 12 | 3 |
+| engine/settings.py | 12 | 12 |  |
 | engine/sound.py | 28 | 28 |  |
-
-### Missing
-
-- `engine/engine.py` Fife.get_locale: translations later
-- `engine/settings.py` Settings.apply: translations later
-- `engine/settings.py` Settings.get_unknownhorizons_Language: translations later
-- `engine/settings.py` Settings.set_unknownhorizons_Language: translations later
 
 ### Different on purpose
 
@@ -349,12 +342,12 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 780 | 50 | 9 | 279 | 0 |
+| 782 | 55 | 0 | 281 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
 | gui/gui.py | 37 | 37 |  |
-| gui/i18n.py | 4 | 4 | 4 |
+| gui/i18n.py | 4 | 4 |  |
 | gui/ingamegui.py | 43 | 43 |  |
 | gui/keylisteners/ingamekeylistener.py | 5 | 5 |  |
 | gui/keylisteners/keyconfig.py | 13 | 13 |  |
@@ -370,7 +363,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | gui/modules/playerdataselection.py | 8 | 8 |  |
 | gui/modules/quitsession.py | 5 | 5 |  |
 | gui/modules/select_savegame.py | 7 | 7 |  |
-| gui/modules/settings.py | 27 | 27 | 3 |
+| gui/modules/settings.py | 27 | 27 |  |
 | gui/modules/singleplayermenu.py | 51 | 51 |  |
 | gui/mousetools/attackingtool.py | 7 | 7 |  |
 | gui/mousetools/buildingtool.py | 52 | 52 |  |
@@ -401,7 +394,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | gui/tabs/tabinterface.py | 14 | 14 |  |
 | gui/tabs/tabwidget.py | 7 | 7 |  |
 | gui/tabs/tradetab.py | 13 | 13 |  |
-| gui/translations.py | 2 | 2 | 2 |
+| gui/translations.py | 2 | 2 |  |
 | gui/util.py | 11 | 11 |  |
 | gui/widgets/buysellinventory.py | 4 | 4 |  |
 | gui/widgets/fpsdisplay.py | 5 | 5 |  |
@@ -429,21 +422,12 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | gui/widgets/unitoverview.py | 14 | 14 |  |
 | gui/windows.py | 37 | 37 |  |
 
-### Missing
-
-- `gui/i18n.py` (constants): translations later
-- `gui/i18n.py` translate_widget: translations later
-- `gui/i18n.py` replace_attribute: translations later
-- `gui/i18n.py` update_translations: translations later
-- `gui/modules/settings.py` SettingsDialog._init_settings: mouse sensitivity (the system has it), language, log, network port
-- `gui/modules/settings.py` SettingsDialog._apply_Language: translations later
-- `gui/modules/settings.py` SettingsDialog._on_Language_changed: translations later
-- `gui/translations.py` (constants): translations later (its English texts were compared with the port)
-- `gui/translations.py` set_translations: translations later (its English texts were compared with the port)
-
 ### Different on purpose
 
 - `gui/gui.py` MainMenu.hide: the menu stays behind a window, dimmed
+- `gui/i18n.py` (constants): Godot translates controls' texts and tooltips itself (auto-translate)
+- `gui/i18n.py` translate_widget: TranslationServer.set_locale: Godot translates the controls again
+- `gui/i18n.py` update_translations: after a change of language in the main menu the menu is made again
 - `gui/ingamegui.py` IngameGui.load: the message icons shown are not saved, the history is
 - `gui/modules/editorstartmenu.py` EditorSelectMapWidget.show: the player's maps first, then the game's (get_maps sorts the paths); the first is chosen at the start; the map's preview is shown (the fork's icon stays empty)
 - `gui/modules/editorstartmenu.py` EditorSelectMapWidget.act: nothing chosen cannot happen (the fork then opens the LAST map: it reads index -1)
@@ -461,6 +445,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `gui/modules/multiplayermenu.py` GameLobby._on_ready_button_pressed: no ready button: the host presses Start game
 - `gui/modules/multiplayermenu.py` GameLobby._on_player_toggled_ready: no ready flag
 - `gui/modules/select_savegame.py` SelectSavegameDialog.prepare: without saves the window says so (there a popup); a name by date and time to begin with
+- `gui/modules/settings.py` SettingsDialog._init_settings: language on the Game page (right); no mouse sensitivity (the system has it), debug log or network port
 - `gui/modules/settings.py` SettingsDialog._apply_FrameLimit: at once; none by default (the screen's rate, VSync), there 60
 - `gui/modules/settings.py` SettingsDialog._apply_NetworkPort: fixed port 23455; joining takes address:port
 - `gui/modules/settings.py` get_screen_resolutions: common sizes that fit, not the display's modes
@@ -484,6 +469,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `gui/tabs/shiptabs.py` ShipOverviewTab.hide: the route window stays until it is closed
 - `gui/tabs/shiptabs.py` FightingShipOverviewTab._refresh_combat: the cannons in the hold have the good's name as tooltip
 - `gui/tabs/tabinterface.py` TabInterface._schedule_refresh: refreshed every frame while it shows
+- `gui/translations.py` (constants): the widgets' English texts are the msgids, translated by Godot
 - `gui/widgets/inventory.py` Inventory._draw: sorted by the good, a good does not keep its slot; a ship's goods have a bar
 - `gui/widgets/logbook.py` LogBook.show: the game is paused while it is open
 - `gui/widgets/logbook.py` LogBook.hide: the speed before comes back (there a game paused before goes on)
@@ -498,28 +484,20 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 7 | 1 | 9 | 2 | 0 |
+| 10 | 5 | 0 | 4 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
-| i18n/__init__.py | 10 | 10 | 8 |
-| i18n/objecttranslations.py | 1 | 1 | 1 |
+| i18n/__init__.py | 10 | 10 |  |
+| i18n/objecttranslations.py | 1 | 1 |  |
 | i18n/voice.py | 8 | 8 |  |
-
-### Missing
-
-- `i18n/__init__.py` (constants): translations later (de + en from the fork's .po)
-- `i18n/__init__.py` gettext: translations later (de + en from the fork's .po)
-- `i18n/__init__.py` ngettext: translations later (de + en from the fork's .po)
-- `i18n/__init__.py` disable_translations: translations later (de + en from the fork's .po)
-- `i18n/__init__.py` reset_language: translations later (de + en from the fork's .po)
-- `i18n/__init__.py` find_available_languages: translations later (de + en from the fork's .po)
-- `i18n/__init__.py` change_language: translations later (de + en from the fork's .po)
-- `i18n/__init__.py` get_language_translation_stats: translations later (de + en from the fork's .po)
-- `i18n/objecttranslations.py` (constants): translations later (de + en from the fork's .po)
 
 ### Different on purpose
 
+- `i18n/__init__.py` (constants): LANGS: de and en only (memory: translations de + en); catalogues in gen/lang/<lang>.json from the .po (tools/convert_lang.py)
+- `i18n/__init__.py` find_available_languages: a fixed list (de, en) instead of looking for .mo files
+- `i18n/__init__.py` change_language: no language: the system's if the port has it, else English; texts made of parts (names, tooltips with values) change from the next game
+- `i18n/objecttranslations.py` (constants): names and tooltips of buildings, goods, ships, tiers, build menu, messages through the catalogue (the fork's object texts are msgids of de.po); missing German in lang/de.po
 - `i18n/voice.py` get_speech_file: English speech only; the language of the speech comes with the translations (de + en)
 
 ## messaging: 53 of 53 reviewed (100 %)
@@ -577,11 +555,11 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 131 | 9 | 3 | 101 | 0 |
+| 131 | 11 | 0 | 102 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
-| constants.py | 43 | 43 | 3 |
+| constants.py | 43 | 43 |  |
 | entities.py | 9 | 9 |  |
 | extscheduler.py | 11 | 11 |  |
 | globals.py | 1 | 1 |  |
@@ -595,14 +573,10 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | timer.py | 10 | 10 |  |
 | view.py | 22 | 22 |  |
 
-### Missing
-
-- `constants.py` _LanguageNameDict.__getitem__: translations later
-- `constants.py` _LanguageNameDict.get_english: translations later
-- `constants.py` _LanguageNameDict.get_by_value: translations later
-
 ### Different on purpose
 
+- `constants.py` _LanguageNameDict.__getitem__: the two languages' own names
+- `constants.py` _LanguageNameDict.get_by_value: the list keeps the codes beside the names
 - `manager.py` MPManager.can_tick: a tick runs when the host allowed it ("go"); the host does not wait for a slow computer, which catches up (decided)
 - `manager.py` MPManager.hash_value_check: a desync: everybody loads the host's game and plays on (the fork: "Out of sync", the game cannot go on)
 - `mpsession.py` MPSession.autosave: every computer autosaves (the fork: skipped)
@@ -636,11 +610,11 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `scenario/scenarioeventhandler.py` ScenarioEventHandler.check_events: events in file order (the fork: a set); a check from inside an action waits a tick
 - `scenario/scenarioeventhandler.py` ScenarioEventHandler.get_metadata_from_file: index.json: author, difficulty, description ("unknown" if missing), translation_status (tools/convert_uh.py write_scenarios)
 
-## util: 486 of 486 reviewed (100 %)
+## util: 501 of 501 reviewed (100 %)
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 71 | 7 | 10 | 398 | 0 |
+| 72 | 7 | 7 | 415 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
@@ -665,7 +639,8 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | util/loaders/tilesetloader.py | 4 | 4 |  |
 | util/loaders/water.py | 4 | 4 |  |
 | util/migratepaths.py | 10 | 10 |  |
-| util/pathfinding/pather.py | 35 | 35 |  |
+| util/movementprofile.py | 12 | 12 |  |
+| util/pathfinding/pather.py | 38 | 38 |  |
 | util/pathfinding/pathfinder.py | 3 | 3 |  |
 | util/pathfinding/pathfinding.py | 3 | 3 |  |
 | util/pathfinding/pathnodes.py | 12 | 12 |  |
@@ -693,7 +668,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | util/shapes/radiusshape.py | 2 | 2 |  |
 | util/shapes/rect.py | 26 | 26 |  |
 | util/startgameoptions.py | 13 | 13 |  |
-| util/systemlocale.py | 3 | 3 | 3 |
+| util/systemlocale.py | 3 | 3 |  |
 | util/tile_orientation.py | 1 | 1 |  |
 | util/uhdbaccessor.py | 31 | 31 |  |
 | util/worldobject.py | 11 | 11 |  |
@@ -709,25 +684,22 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `util/checkupdates.py` VersionHint.__init__: the question of a new version: when the port is published
 - `util/checkupdates.py` VersionHint.prepare: the question of a new version: when the port is published
 - `util/checkupdates.py` setup_async_update_check: the question of a new version: when the port is published
-- `util/systemlocale.py` (constants): translations later
-- `util/systemlocale.py` _windows_locale: translations later
-- `util/systemlocale.py` get_system_locale: translations later
 
 ### Different on purpose
 
 - `util/pathfinding/pather.py` AbstractPather.save: a ship's course is found again
 - `util/pathfinding/pather.py` AbstractPather.load: a ship's course is found again
-- `util/pathfinding/pathfinding.py` FindPath.execute: a diagonal step costs what it takes (17 to 12), there as much as a straight one
+- `util/pathfinding/pathfinding.py` FindPath.execute: a diagonal step costs what it takes (17 to 12), there as much as a straight one; the fork made A* leaner, same results
 - `util/random_map.py` generate_random_seed: a number
 - `util/savegameaccessor.py` SavegameAccessor._map_file_exists: only the player's own maps are kept in the save (map_data); the game's maps and random ones by their id
 - `util/savegameaccessor.py` SavegameAccessor._use_embedded_map: only the player's own maps are kept in the save (map_data); the game's maps and random ones by their id
 - `util/savegameaccessor.py` SavegameAccessor.get_map_data: only the player's own maps are kept in the save (map_data); the game's maps and random ones by their id
 
-## world: 1091 of 1091 reviewed (100 %)
+## world: 1095 of 1095 reviewed (100 %)
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 711 | 116 | 0 | 264 | 0 |
+| 711 | 116 | 0 | 268 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
@@ -792,7 +764,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | world/units/collectors/collector.py | 45 | 45 |  |
 | world/units/fightingship.py | 7 | 7 |  |
 | world/units/groundunit.py | 8 | 8 |  |
-| world/units/movingobject.py | 19 | 19 |  |
+| world/units/movingobject.py | 23 | 23 |  |
 | world/units/pirateship.py | 2 | 2 |  |
 | world/units/ship.py | 46 | 46 |  |
 | world/units/unit.py | 19 | 19 |  |

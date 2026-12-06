@@ -16,13 +16,15 @@ import ast
 import csv
 import datetime
 import hashlib
+import os
 import re
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PORT = HERE.parent
-UH = PORT.parent.parent
+# the fork as it is published: local/main in the uh-publish worktree (AUDIT_UH to override)
+UH = Path(os.environ.get('AUDIT_UH', PORT.parent / 'uh-publish'))
 STATES = ('same', 'different', 'missing', 'unneeded', 'todo')
 FIELDS = ['file', 'name', 'hash', 'state', 'place', 'date', 'note']
 
