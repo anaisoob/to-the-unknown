@@ -1,6 +1,6 @@
 # What the interface changes in the simulation (for multiplayer: each becomes a command)
 
-Found while reading the gui beside the fork (2026-12-01). Decision: ROADMAP.md "MULTIPLAYER, DECIDED". In brackets the fork's command.
+Found while reading the gui beside the fork (2026-12-01). Decision: lockstep as in the fork (every computer runs the simulation, only commands travel). In brackets the fork's command.
 
 **Since 2026-12-02 everything in the table goes through scripts/commands.gd**, chat and game speed too (speed, pause and chat are
 carried out at once, not at a tick: no tick comes while paused). The pause menu, the logbook and the quit question pause only a game of

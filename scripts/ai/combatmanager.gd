@@ -160,7 +160,7 @@ func _act(behaviour: String, action: String, env: Dictionary) -> void:
 				for pair in closest_for_each(group, enemies):
 					sim.combat.attack(pair[0], enemies[0])  # (the fork: every ship at the first pirate)
 		["regular", "fighting_ships_in_sight"]:
-			# too weak when the balance is against it (the fork had the check inverted, ROADMAP)
+			# too weak when the balance is against it (the fork had the check inverted)
 			if float(env.power_balance) < REGULAR_THRESHOLD:
 				return
 			if hostile(enemies[0]):

@@ -836,7 +836,7 @@ def main():
 	def bar_y(set_id, fallback):
 		"""Ship._health_bar_y (healthbar.unit_health_bar_y): just above the visible ship. The
 		fork fits only the huker so; the frigate and the pirate keep FightingShip's fixed
-		-190 there, far above their masts. The port fits every ship (ROADMAP)."""
+		-190 there, far above their masts. The port fits every ship."""
 		heights = []
 		for action in ('idle', 'color_idle'):
 			for frames in actionsets[set_id].get(action, {}).values():

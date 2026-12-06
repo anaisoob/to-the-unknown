@@ -1,5 +1,5 @@
 extends RefCounted
-## The AI's difficulty level (the port's own, ROADMAP "AI players: difficulty levels"):
+## The AI's difficulty level (the port's own):
 ##
 ## - easy: the fork's AI as it is (1:1).
 ## - standard: mirrors the local player. Every AI tick it compares its score (people

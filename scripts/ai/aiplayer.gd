@@ -83,7 +83,7 @@ var difficulty  # difficulty.gd: easy (the fork's), standard (mirrors the player
 const DO_NOTHING_LIKELIHOOD := 0.1  # DoNothingGoal: the share of ticks it builds nothing
 var idle_rng := RandomNumberGenerator.new()
 const PERSONALITIES := ["default", "other"]
-const RANDOM_PERSONALITY := false  # true as in the fork: the user decides (ROADMAP); --aipers sets one
+const RANDOM_PERSONALITY := false  # true as in the fork: off until decided; --aipers sets one
 var personality := "default"
 
 

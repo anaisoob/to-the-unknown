@@ -534,7 +534,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 ### Different on purpose
 
-- `network/common.py` Player.toggle_ready: no ready flag: the host starts the game when he wants (decided design, ROADMAP)
+- `network/common.py` Player.toggle_ready: no ready flag: the host starts the game when he wants (decided design)
 - `network/common.py` Game.State.(constants): lobby (main null), starting (_start_pending), running (main)
 - `network/common.py` Game.State.__init__: lobby (main null), starting (_start_pending), running (main)
 - `network/common.py` Game.State.__str__: lobby (main null), starting (_start_pending), running (main)

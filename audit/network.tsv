@@ -16,7 +16,7 @@ network/common.py	Player.__eq__	fb201005ab	unneeded		2026-12-02	Python data clas
 network/common.py	Player.__ne__	4e946047e3	unneeded		2026-12-02	Python data class plumbing
 network/common.py	Player.__str__	7d5f2a6711	unneeded		2026-12-02	Python data class plumbing
 network/common.py	Player.join	b428fd8399	same	net.gd:_on_hello	2026-12-02	name, colour from the hello
-network/common.py	Player.toggle_ready	af79bc3213	different	net.gd:start_game	2026-12-02	no ready flag: the host starts the game when he wants (decided design, ROADMAP)
+network/common.py	Player.toggle_ready	af79bc3213	different	net.gd:start_game	2026-12-02	no ready flag: the host starts the game when he wants (decided design)
 network/common.py	Game.State.(constants)	a643d529c6	different	net.gd:_start_pending	2026-12-02	lobby (main null), starting (_start_pending), running (main)
 network/common.py	Game.State.__init__	e2d63cd7de	different	net.gd:_start_pending	2026-12-02	lobby (main null), starting (_start_pending), running (main)
 network/common.py	Game.State.__str__	ae544541bf	different	net.gd:_start_pending	2026-12-02	lobby (main null), starting (_start_pending), running (main)

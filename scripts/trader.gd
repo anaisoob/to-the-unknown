@@ -397,7 +397,7 @@ func clear_slot(post: Dictionary, i: int) -> void:
 
 ## The trade posts are saved with their settlements. Each ship with what it is doing: the
 ## next step of its routine and when, or its voyage (path, step, where it goes to trade),
-## so a loaded game goes on exactly (the fork's trader starts anew; ROADMAP).
+## so a loaded game goes on exactly (the fork's trader starts anew).
 func save_state() -> Dictionary:
 	var out := []
 	for sh in ships:

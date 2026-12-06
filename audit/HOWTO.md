@@ -1,8 +1,7 @@
 # How to check that everything of the fork is in the port
 
-The user's wish (2026-11-29): go through the fork step by step and write down what was checked and in
-which state it is. Order: **the AI first, then all the rest that is ported, then multiplayer, the map
-editor last**. Reports to the user in Croatian.
+Go through the fork step by step and write down what was checked and in which state it is. Order: **the AI first, then all the rest that is ported, then multiplayer, the map
+editor last**.
 
 `README.md` (made by `audit.py report`) is the state; the `.tsv` files are the lists, one a part.
 
@@ -22,14 +21,14 @@ editor last**. Reports to the user in Croatian.
 
 1. `python3 -I audit/audit.py scan PART`: new or changed code of the fork becomes `todo`.
 2. `audit.py todo PART [FILE]`; read the fork's function AND the port's beside each other, in the
-   code, never from ROADMAP or notes (they were wrong twice). Look for: what it does in which order,
+   code, never from plans or notes (they were wrong twice). Look for: what it does in which order,
    constants, ties of sorts and the order of lists, conditions on owner and tier, saving, and above
    all what it writes for OTHERS (the biggest find was a side effect: register_change adds to
    land_manager.roads).
 3. `audit.py set FILE NAME STATE PLACE NOTE`, or a short script with `audit.load` / `audit.save` for
    many. `same` only if both were read. `different` needs the reason, `missing` what is missing.
 4. `audit.py check`, `audit.py report`, commit.
-5. The missing ones as a short table to the user with a recommendation; fix what they say. After a
+5. The missing ones as a short table with a recommendation; fix what is decided. After a
    fix: the state to `same`, games (below), commit, export, notes.
 6. The proof for what matters: the same input through the fork and the port, the results compared
    (fork: `.venv-container`, headless; port: `--headless --script` or a `cmdline.gd` option). For the
