@@ -38,7 +38,8 @@ SetupIconFile=..\gen\gui\icon.ico
 UninstallDisplayIcon={app}\ToTheUnknown.exe
 LicenseFile={#SourceDir}\LICENSE.txt
 OutputDir={#OutputDir}
-OutputBaseFilename=ToTheUnknown-{#AppVersion}-setup
+; no version in the name: the web page links releases/latest/download/ToTheUnknown-windows-setup.exe
+OutputBaseFilename=ToTheUnknown-windows-setup
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
