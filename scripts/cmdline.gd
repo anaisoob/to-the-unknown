@@ -1524,6 +1524,7 @@ func run_cmdline(args: Dictionary) -> void:
 func film(args: Dictionary) -> void:
 	if args.has("noui"):
 		main.ui.ui_layer.visible = false
+		main.ui.select(null)  # no selection ring either
 	var keys: Array = []
 	for k in str(args.get("campath", "")).split(";", false):
 		var p: PackedStringArray = k.split("@")
