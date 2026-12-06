@@ -12,6 +12,24 @@ being changed on the way. Each entry is marked:
 
 Last full review: 2026-11-22.
 
+## One repository (user, 2026-12-06): to be done once
+
+The game uses only data from the art fork anaisoob/to-the-unknown-art (submodule uh/): content/gfx
+(about 965 MB in git), audio (66 MB), gui images and fonts (60 MB), maps, scenarios, game.sql,
+objects yaml, po/. The fork is frozen (FIFE abandoned). Move it here once:
+1. Copy only what tools/convert_uh.py, convert_lang.py and reconvert.sh read (no FIFE code, no
+   unused SD originals) into this repo; this repo grows from about 100 MB to about 1.2 GB (no file
+   over 100 MB; push in two or three parts).
+2. The tools read it here instead of uh/ or ../unknown-horizons; remove the submodule.
+3. Check: gen/ byte for byte the same as before; a build from a fresh clone; LICENSE, licenses/,
+   AUTHORS and doc/art-sources.md (who made and changed which art, CC-BY-SA) come along.
+4. Move external/ (Blender, source models, Godot, templates; local, not in git) out of
+   ~/workspace/python/unknown-horizons, so that checkout can be deleted.
+5. GitHub: archive anaisoob/to-the-unknown-art (not delete: v0.1.0 and older commits of this repo
+   point to it as uh/, so their full source stays there); README points to this repo.
+   anaisoob/fifengine may be deleted (nothing built from it is offered) once the art fork's CI no
+   longer builds FIFE.
+
 ## Next steps (user, 2026-12-05)
 
 - Publishing, in this order: the engine fork anaisoob/fifengine (source only, archived at
