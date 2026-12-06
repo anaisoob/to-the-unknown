@@ -358,6 +358,61 @@ def write_splash(menu):
 	splash.convert('RGB').save(menu / 'splash.png')
 
 
+def scan_sets(uh, prefix):
+	"""The action sets (prefix 'as_') or tile sets ('ts_') under content/gfx, as the fork's
+	ActionSetLoader/TileSetLoader read them without atlases (horizons/util/loaders/loader.py):
+	{set: {action: {rotation: {path: [end in seconds]}}}}, the form of the actionsets.json and
+	tilesets.json that the fork's atlas generator writes. A fresh clone has no such json."""
+	def files(folder, time):
+		found = sorted(folder.glob('*.png'), key=lambda f: int(re.search(r'\d+', f.name).group()))
+		return {str(f.relative_to(uh)): [i * time / 1000 / len(found)] for i, f in enumerate(found, 1)}
+
+	def rotations(folder):
+		names = sorted(p.name for p in folder.iterdir())
+		timing = next((n for n in names if n.startswith('tm_')), None)
+		time = int(timing.split('_')[1]) if timing else 500  # ACTION_SETS.DEFAULT_ANIMATION_LENGTH
+		return {int(n): files(folder / n, time) for n in names if n != timing}
+
+	def mirrored(action, by_rotation):
+		"""Roads and walls: the other rotations of a piece are other pieces (_load_mirrored_roads)."""
+		extra = {}
+		for base, frames in by_rotation.items():
+			name = action
+			for step in range(1, 4):
+				if name != 'single':
+					ring = 'abcda' + 'efghe'
+					name = ''.join(sorted(ring[ring.index(c) + 1] for c in name))
+				extra.setdefault(name, {})[(base + step * 90) % 360] = frames
+		return extra
+
+	sets = {}
+
+	def walk(folder):
+		for entry in sorted(folder.iterdir(), key=lambda p: p.name):
+			if entry.name.startswith(prefix):
+				actions = {}
+				for action in sorted(p.name for p in entry.iterdir()):
+					if (entry / action).is_dir():
+						actions[action] = rotations(entry / action)
+						if 'streets' in str(entry) or 'wall' in str(entry):
+							actions.update(mirrored(action, actions[action]))
+				sets[entry.name] = actions
+			elif entry.is_dir():
+				walk(entry)
+	walk(uh / 'content/gfx')
+	sea = sets.get('ts_deep0', {}).get('straight', {})
+	if 45 in sea:  # the sea's four views share one set of frames (horizons/util/loaders/water.py)
+		for r in (135, 225, 315):
+			sea[r] = sea[45]
+	return json.loads(json.dumps(sets))  # rotations as strings, as in the json files
+
+
+def load_sets(uh, name, prefix):
+	"""content/<name>.json if the fork's atlas generator made it, else read from the folders."""
+	path = uh / 'content' / name
+	return json.loads(path.read_text()) if path.exists() else scan_sets(uh, prefix)
+
+
 # Every image starts on a multiple of ALIGN (and at least GAP after the last one): the
 # mipmaps of a page are made of blocks of 2x2, 4x4 ... pixels, and with the frames of an
 # animation at odd places each got other blocks, so a building with a fire shook when
@@ -574,8 +629,8 @@ def main():
 	(out / 'licenses' / '.gdignore').write_text('')
 
 	tile_sets, classes = read_sql(uh / 'content/game.sql')
-	tilesets = json.loads((uh / 'content/tilesets.json').read_text())
-	actionsets = json.loads((uh / 'content/actionsets.json').read_text())
+	tilesets = load_sets(uh, 'tilesets.json', 'ts_')
+	actionsets = load_sets(uh, 'actionsets.json', 'as_')
 	for set_id, folder in EXTRA_FRAMES.items():
 		actionsets[set_id] = {'idle': {}, 'work': {}}
 		for r in ROTATIONS:
