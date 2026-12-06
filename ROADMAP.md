@@ -554,6 +554,20 @@ hard); people 130 107 169 -> 263 107 155, 272 279 450 -> 272 313 460, 268 -> 272
 
 ## Economy and tiers
 
+- [idea] Pacing, a big question for 0.2 (user, 2026-12-06: does the game progress too
+  fast?). Measured: the Hard AI reaches the citizens on the development map from minute 30
+  (about 340 people); a practised player is about as fast. The citizens are the last real
+  tier, so the game's content is used up in one or two hours. Plan, in this order:
+  1. Measure first: the minute of each tier in a normal game of the user and the reports
+     of the first players of 0.1.0; change numbers only then.
+  2. Harder steps between tiers rather than a slower game (no longer builds or dearer
+     materials across the board): a house rises only when most needs of its tier are met,
+     not only with enough happiness, and/or a tier opens only with enough inhabitants of the
+     tier below.
+  3. More at the top: the merchants and aristocrats exist in the data and part of their HD
+     houses is done, but they are not finished tiers. A fifth tier with chains of its own
+     (it would use the goods nobody needs now: beer, confectionery, candles; see below)
+     gives a longer goal.
 - [fork] Citizens have no needs of their own: a stone house wants the same goods as a
   settler's house (tent.yaml lines stop at the settlers' needs). Upgrading only changes
   the look and the number of inhabitants. A new need, e.g. bread or wine, would give the
