@@ -4,8 +4,9 @@
 ; It asks first: for the current user only (no administrator, into
 ; %LOCALAPPDATA%\Programs\To The Unknown, the default) or for all users (administrator, into
 ; C:\Program Files\To The Unknown); /CURRENTUSER or /ALLUSERS choose without asking. A Start
-; menu entry, an optional desktop icon and an uninstaller. A new version installs over the old one. Saved games and settings are
-; not in the game's folder (Godot keeps them in %APPDATA%\to-the-unknown) and stay.
+; menu entry, an optional desktop icon and an uninstaller. A new version installs over the
+; old one. Saved games and settings are not in the game's folder (Godot keeps them in
+; %APPDATA%\to-the-unknown) and stay.
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"
