@@ -52,6 +52,10 @@ h3 { margin: 0 0 0.3rem; color: var(--sea); }
 .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; }
 .gallery img { width: 100%; height: auto; display: block; border: 3px solid var(--parchment-dark); border-radius: 4px; }
 .gallery a:hover img { border-color: var(--gold); }
+.gallery.two { grid-template-columns: repeat(2, 1fr); }
+.gallery figure { margin: 0; }
+.gallery figcaption { text-align: center; margin-top: 0.3rem; font-variant: small-caps; }
+.tiers { margin-top: 1.5rem; }
 
 .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem 1.6rem; }
 .grid p { margin: 0; }

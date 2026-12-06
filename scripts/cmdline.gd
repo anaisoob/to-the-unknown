@@ -1463,13 +1463,24 @@ func run_cmdline(args: Dictionary) -> void:
 		if args.has("at"):
 			main.camera.position = main.to_screen(Vector2(point(args.at)))
 			main._update_status_icons()
-		if args.has("atkind"):  # --atkind=KIND[:N]: the view on the N-th building of that kind (README pictures)
-			var parts: PackedStringArray = args.atkind.split(":")
+		if args.has("atkind"):  # --atkind=KIND[:N][@LEVEL]: the view on the N-th building of that kind (README
+			# pictures); @LEVEL: those with most houses of that tier near first (0 sailors ... 3 citizens; KIND
+			# house: the houses of that tier)
+			var at_level: PackedStringArray = args.atkind.split("@")
+			var parts: PackedStringArray = at_level[0].split(":")
 			var found := main.objects.filter(func(o): return o.kind == parts[0])
+			if at_level.size() > 1:
+				var level := int(at_level[1])
+				var same: Array = main.sim.buildings.filter(func(b): return main.sim.data(b).get("settler", false) \
+						and b.level == level)
+				found = same if parts[0] == "house" else main.sim.buildings.filter(func(b): return b.kind == parts[0])
+				var near: Callable = func(o): return same.filter(func(b): return (b.origin - o.origin).length() < 7).size()
+				found.sort_custom(func(a, b): return near.call(a) > near.call(b))
 			if not found.is_empty():
 				var o: Dictionary = found[mini(int(parts[1]) if parts.size() > 1 else 0, found.size() - 1)]
 				main.camera.position = main.to_screen(Vector2(o.origin))
 				print("atkind ", o.kind, " ", o.origin, " of ", found.size())
+				main.ui.select(null)  # no panel over the picture
 			for i in 6:
 				await main.get_tree().process_frame
 		if args.has("squaretest"):  # --squaretest=SET[:ROT] (with --settled): that main square by the warehouse, a carrier on every tile

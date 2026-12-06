@@ -52,6 +52,14 @@ settings live in `%APPDATA%\to-the-unknown` (Windows) or `~/.local/share/to-the-
 [![Houses, a market square and people on the roads](docs/img/street-small.jpg)](docs/img/street.jpg)
 [![Ships at a town's harbour, and the pirate](docs/img/harbour-small.jpg)](docs/img/harbour.jpg)
 
+### From tents to a town
+
+| Sailors | Pioneers |
+|---|---|
+| [![Sailors: tents around the first market place](docs/img/sailors-small.jpg)](docs/img/sailors.jpg) | [![Pioneers: wooden houses, a chapel and a tavern](docs/img/pioneers-small.jpg)](docs/img/pioneers.jpg) |
+| **Settlers** | **Citizens** |
+| [![Settlers: half-timbered and stone houses, a clinker church](docs/img/settlers-small.jpg)](docs/img/settlers.jpg) | [![Citizens: stone houses with blue roofs, fields and the harbour](docs/img/citizens-small.jpg)](docs/img/citizens.jpg) |
+
 ## Build it yourself
 
 The game's art is converted from our fork of Unknown Horizons, included here as the
