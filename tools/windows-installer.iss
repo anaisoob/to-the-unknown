@@ -1,9 +1,10 @@
 ; Windows installer of the game (Inno Setup 6.3 or newer), made by tools/export.sh from
 ; build/windows:
 ;   ISCC.exe /DAppVersion=0.1.0 /DSourceDir=<build>\windows /DOutputDir=<build> windows-installer.iss
-; It installs for the current user only (no administrator), into
-; %LOCALAPPDATA%\Programs\To The Unknown, with a Start menu entry, an optional desktop icon
-; and an uninstaller. A new version installs over the old one. Saved games and settings are
+; It asks first: for the current user only (no administrator, into
+; %LOCALAPPDATA%\Programs\To The Unknown, the default) or for all users (administrator, into
+; C:\Program Files\To The Unknown); /CURRENTUSER or /ALLUSERS choose without asking. A Start
+; menu entry, an optional desktop icon and an uninstaller. A new version installs over the old one. Saved games and settings are
 ; not in the game's folder (Godot keeps them in %APPDATA%\to-the-unknown) and stay.
 
 #ifndef AppVersion
@@ -29,6 +30,7 @@ DefaultDirName={autopf}\To The Unknown
 DefaultGroupName=To The Unknown
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
+PrivilegesRequiredOverridesAllowed=dialog commandline
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 SetupIconFile=..\gen\gui\icon.ico
