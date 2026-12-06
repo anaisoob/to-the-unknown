@@ -1450,6 +1450,8 @@ func run_cmdline(args: Dictionary) -> void:
 			var st: String = main.sim.status_of(b)
 			if st != "":
 				print("status ", b.kind, " ", st, " screen ", xf * main.to_screen(Vector2(b.origin)))
+	if args.has("film"):
+		await film(args)
 	if args.has("shot"):
 		for i in 10:
 			await main.get_tree().process_frame
@@ -1512,6 +1514,44 @@ func run_cmdline(args: Dictionary) -> void:
 		await RenderingServer.frame_post_draw
 		main.get_viewport().get_texture().get_image().save_png(args.shot)
 		Shutdown.quit(main.get_tree())
+
+
+## A clip for the trailer; record it with Godot's own movie maker:
+##   G --resolution 1920x1080 --write-movie /dir/f.png --fixed-fps 30 -- ... --film=SECS
+## --film=SECS: the game runs on that long (game time), then quits. --campath=x,y@zoom;x,y@zoom;...:
+## the camera glides through those tiles, eased per leg. --follow=OWNER: the camera keeps on the
+## first ship of that owner (player, an AI's id, pirate). --noui: no panels over the picture.
+func film(args: Dictionary) -> void:
+	if args.has("noui"):
+		main.ui.ui_layer.visible = false
+	var keys: Array = []
+	for k in str(args.get("campath", "")).split(";", false):
+		var p: PackedStringArray = k.split("@")
+		keys.append([Vector2(point(p[0])), float(p[1]) if p.size() > 1 else main.camera.zoom.x])
+	var secs := float(args.film)
+	for s in main.sim.ships:  # where the ships are (to plan a clip)
+		print("film ship ", s.get("owner", "player"), " ", s.cell)
+	for b in main.sim.buildings.filter(func(b): return b.kind in ["warehouse", "mainsquare"]):
+		print("film ", b.kind, " ", b.get("owner", ""), " ", b.origin)
+	var t := 0.0
+	while t < secs:
+		if keys.size() == 1:
+			main.camera.position = main.to_screen(keys[0][0])
+			main.camera.zoom = Vector2.ONE * float(keys[0][1])
+		elif keys.size() > 1:
+			var f := t / secs * (keys.size() - 1)
+			var i := mini(int(f), keys.size() - 2)
+			var u := smoothstep(0.0, 1.0, f - i)
+			main.camera.position = main.to_screen(keys[i][0].lerp(keys[i + 1][0], u))
+			main.camera.zoom = Vector2.ONE * float(keys[i][1]) * pow(float(keys[i + 1][1]) / float(keys[i][1]), u)
+		if args.has("follow"):
+			for s in main.sim.ships:
+				if str(s.get("owner", "player")) == args.follow:
+					main.camera.position = main.to_screen(main.ships.ship_position(s))
+					break
+		await main.get_tree().process_frame
+		t += main.get_process_delta_time()
+	Shutdown.quit(main.get_tree())
 
 
 ## Several settlements: a second warehouse built from a ship on another island; each has
