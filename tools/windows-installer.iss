@@ -38,8 +38,8 @@ SetupIconFile=..\gen\gui\icon.ico
 UninstallDisplayIcon={app}\ToTheUnknown.exe
 LicenseFile={#SourceDir}\LICENSE.txt
 OutputDir={#OutputDir}
-; no version in the name: the web page links releases/latest/download/ToTheUnknown-windows-setup.exe
-OutputBaseFilename=ToTheUnknown-windows-setup
+; with the version, as the other downloads (tools/package.sh, tools/release_names.py)
+OutputBaseFilename=ToTheUnknown-{#AppVersion}-windows-setup
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
