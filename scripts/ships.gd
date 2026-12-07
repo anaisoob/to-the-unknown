@@ -209,8 +209,11 @@ func update_ships() -> void:
 		if not unit.masks.has(action):  # the frigate has no owner colour
 			mask.visible = false
 			continue
-		main._set_sprite_image(mask, unit.masks[action][angle])
-		mask.scale /= sprite.scale
+		var m: Array = unit.masks[action][angle]
+		main._set_sprite_image(mask, m)
+		# set, not divided: _set_sprite_image skips an unchanged picture, so a division
+		# each frame doubled the mask every frame (a red shape flashed when a ship turned)
+		mask.scale = Vector2(m[5], m[5]) / sprite.scale
 		mask.modulate.a = 1.0
 	if main.selected != null and main.selected.has("ticks"):
 		main.ring_layer.queue_redraw()  # the selection ring follows the ship
