@@ -6,6 +6,8 @@ What changed for players, newest first. Release notes are taken from here.
 
 - Linux: after the first start, `to-the-unknown.desktop` in the game's folder shows the game's icon
   (before, a generic game icon).
+- Two of the citizens' stone houses no longer look stuck onto the grass: one has grass tufts,
+  bushes and flowers at its walls, the other trodden earth, loose stones and weeds.
 
 ## 0.1.1 (2026-12-07)
 

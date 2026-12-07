@@ -105,6 +105,9 @@ EXTRA_ICONS = {'resources/32/150.png': 'eggs.png', 'resources/32/greyscale/150.p
                'greyscale/150.png': 'chickenrun_grey.png'}
 # a_<angle>_<frame>.png, 12 a second, HD (art/chickenrun: rendered by its render_chickens.py)
 EXTRA_FRAMES = {'as_chickenrun0': Path(__file__).resolve().parent.parent / 'art/chickenrun'}
+# image sets drawn again here (art/<folder>/<set>/idle/<rotation>/0@2x.png, HD, still): the
+# citizens' townhouses with uneven ground at their foot (art/citizen-townhouses, render.py)
+REDRAWN = {'as_stonehouse1': 'citizen-townhouses', 'as_stonehouse4': 'citizen-townhouses'}
 # the farm: two eggs are one ton of food (as two potatoes)
 EXTRA_FARM_LINE = {'levels': None, 'time': 1, 'consumes': {'150': 2}, 'produces': {'5': 1}}
 EXTRA_FARM_STORAGE = {'150': 6}
@@ -645,6 +648,12 @@ def main():
 			names = [os.path.relpath(f, uh) for f in files]
 			actionsets[set_id]['idle'][r] = {names[0]: [0.0]}
 			actionsets[set_id]['work'][r] = {n: [(i + 1) / 12] for i, n in enumerate(names)}
+	for set_id, folder in REDRAWN.items():
+		art = Path(__file__).resolve().parent.parent / 'art' / folder / set_id / 'idle'
+		for r in ROTATIONS:
+			old = actionsets[set_id]['idle'][r]
+			times = next(iter(old.values()))
+			actionsets[set_id]['idle'][r] = {os.path.relpath(art / r / f'0{HD_MARK}.png', uh): times}
 	packer = Packer()
 	tiles = {}
 
