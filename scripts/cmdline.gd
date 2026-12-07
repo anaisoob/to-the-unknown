@@ -1262,6 +1262,13 @@ func run_cmdline(args: Dictionary) -> void:
 		ship_test()
 	if args.has("combat"):  # --combat=duel|hunt|cross[:seconds]
 		combat_test(args.combat)
+	if args.has("tier"):  # --tier=N: as if the local player had reached that tier (menu previews)
+		main.sim.settler_level = int(args.tier)
+		main.ui.update_toolbar()
+	if args.has("gold"):  # --gold=N: the local player's gold (the warnings when it runs out)
+		main.sim.gold = int(args.gold)
+	if args.has("sinkship"):  # --sinkship[=SECS]: the local player's ships go down (game over without a settlement)
+		_sink_my_ships(int(args.sinkship if args.sinkship != "" else "3"))
 	if args.has("gulls"):  # --gulls: the first flock of seagulls at once
 		main.seagulls.next_flock = 0.5
 	if args.has("peace"):  # --peace=SECS: the pirate's peace time from now
@@ -1514,6 +1521,15 @@ func run_cmdline(args: Dictionary) -> void:
 		await RenderingServer.frame_post_draw
 		main.get_viewport().get_texture().get_image().save_png(args.shot)
 		Shutdown.quit(main.get_tree())
+
+
+func _sink_my_ships(secs: int) -> void:
+	var at: int = main.sim.tick + secs * 16
+	while main.sim.tick < at:
+		await main.get_tree().process_frame
+	for s in main.sim.ships.filter(func(s): return str(s.get("owner", "player")) == main.sim.me):
+		s.health = 0.0
+		main.sim.combat.sink(s)
 
 
 ## A clip for the trailer; record it with Godot's own movie maker:

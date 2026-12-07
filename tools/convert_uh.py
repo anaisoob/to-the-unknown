@@ -89,6 +89,11 @@ BUILDINGS = {
 }
 # the storage tent is drawn with its HD re-render (see storagetent.yaml), not the old image
 SET_OVERRIDE = {'storagetent': 'as_storagetent_modern0'}
+# the fork's texts that say something wrong (the stone pit stands on a stone deposit)
+TOOLTIP_FIX = {'stonepit': 'Gets stone from deposit.'}
+# the tier that unlocks a building, where the fork's yaml disagrees with its build menu
+# (the brewery says pioneers, but its hops only grow from the citizens on: it moves to them)
+TIER_FIX = {'brewery': 'TIER.CITIZENS'}
 # --- the port's own additions (tools/extras; not in the fork) ---
 EXTRAS = Path(__file__).resolve().parent / 'extras'
 BUILDINGS['chickenrun'] = str(EXTRAS / 'chickenrun.yaml')  # an absolute path stays one when joined
@@ -897,7 +902,10 @@ def main():
 	         for name, f in BUILDINGS.items()}
 	for name, yaml_file in BUILDINGS.items():
 		data = yaml.safe_load((objects / 'buildings' / yaml_file).read_text())
+		data['tier'] = TIER_FIX.get(name, data.get('tier'))
 		b = buildings[name] = building_data(data, res, unit_names, kinds)
+		if name in TOOLTIP_FIX:
+			b['tooltip'] = TOOLTIP_FIX[name]
 		weights = yaml_action_sets(objects / 'buildings' / yaml_file)
 		if name in SET_OVERRIDE:
 			weights = {SET_OVERRIDE[name]: DEFAULT_WEIGHT}
@@ -1072,6 +1080,15 @@ def main():
 	# and the cannon foundry, which makes the cannons for it and the frigate (same wish)
 	menu_text = re.sub(r'#(\s*- BUILDINGS\.CANNON_FOUNDRY)\b.*', r'\1', menu_text)
 	menu_yaml = yaml.safe_load(menu_text)
+	# the citizens' tab: the fork's second "Fields" row also held the stone pit, the stonemason
+	# and the pigsty; the brewery (on the settlers' tab, with nothing to brew before the
+	# citizens' hop fields) stands with its hop field, as the farm with its fields
+	menu_yaml['tab3'][-1].remove('BUILDINGS.BREWERY')
+	tab4 = menu_yaml['tab4']
+	fields2 = next(i for i, row in enumerate(tab4) if isinstance(row, list) and 'BUILDINGS.HOP_FIELD' in row)
+	tab4[fields2:fields2 + 1] = [
+		['_ Fields', 'BUILDINGS.BREWERY', 'BUILDINGS.HOP_FIELD', 'BUILDINGS.PIGSTY'],
+		['_ Mining', 'BUILDINGS.STONE_PIT', 'BUILDINGS.STONEMASON']]
 	build_menu_classes = menu_per_class(objects, building_ids, kind_of)
 	build_menu = []
 	for tab, tabdata in sorted(menu_yaml.items()):

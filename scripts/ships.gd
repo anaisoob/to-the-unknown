@@ -2,6 +2,7 @@ extends RefCounted
 ## The player's ships in the view: sprites, selection ring, building from the ship, the start.
 
 const Main := preload("res://scripts/main.gd")
+const Dialogs := preload("res://scripts/dialogs.gd")
 
 var main: Main  # the view this belongs to
 
@@ -120,6 +121,27 @@ func on_sunk(ship: Dictionary) -> void:
 		main.ui.route_window.close()
 	main.multi.removed(ship)
 	main.bar_layer.queue_redraw()
+	_last_ship_gone(ship)
+
+
+## The port's own (the fork says nothing): the local player's last ship is gone and there is
+## no settlement of theirs, so nothing can be built any more and the game cannot go on. A game of one
+## player asks whether to go back to the main menu; in a network game the others play on.
+func _last_ship_gone(ship: Dictionary) -> void:
+	var me: String = main.sim.me
+	if str(ship.get("owner", "player")) != me or ship.get("trader", false) or main.editor != null:
+		return
+	if main.sim.ships.any(func(s): return str(s.get("owner", "player")) == me and not s.get("removed", false)):
+		return
+	if main.sim.settlements.any(func(st): return st.owner == me):
+		return
+	Audio.play_ui("lose.ogg", 10.0, "sounds/events/scenario")
+	var text := "Your last ship is lost, and you have no settlement: nothing can be built any more."
+	if Net.active():
+		main.ui.add_custom(text)
+		return
+	Dialogs.confirm(main, "Game over", Lang.t(text) + "\n\n" + Lang.t("Return to the main menu?"),
+			func(): main.get_tree().change_scene_to_file("res://scenes/menu.tscn"))
 
 
 ## Unit.draw_health: the bar over the selected ship, and for AUTOMATIC_HEALTH_DISPLAY_TIMEOUT

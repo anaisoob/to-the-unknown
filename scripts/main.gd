@@ -47,6 +47,7 @@ var camera: Camera2D
 var sea: Node2D
 var hud_dirty := true  # the top bar and the build menu need an update (see _run_ticks)
 var depth_shade  # depthshade.gd: darker water away from the islands
+var map_edge  # mapedge.gd: the sea beyond where ships may sail is darker
 var chunks: Array = []
 var fields: Node2D      # forest litter and roads (UH LAYERS.FIELDS)
 # fields is drawn in diagonal bands of FIELD_BAND depths: all litter bands first, then all
@@ -277,6 +278,9 @@ func _ready() -> void:
 		depth_shade.z_index = -3  # over the sea images, under the island tiles
 		add_child(depth_shade)
 		depth_shade.setup(self, ground, world.sea)
+	if not args.has("editor"):  # where ships may sail: the sea beyond is darker
+		map_edge = preload("res://scripts/mapedge.gd").new(self, str(args.get("edge", "dark")))
+		add_child(map_edge)
 	await _stage("world_load_buildings")
 	wakes = preload("res://scripts/wakes.gd").new(self)  # foam on the open sea, under the islands
 	fields = Node2D.new()
@@ -766,6 +770,8 @@ func _refresh_view() -> void:
 	sea.queue_redraw()
 	if depth_shade != null:
 		depth_shade.rebuild()
+	if map_edge != null:
+		map_edge.queue_redraw()
 	_order_chunks()
 	for c in chunks:
 		c.rebuild()

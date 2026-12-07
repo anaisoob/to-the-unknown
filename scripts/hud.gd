@@ -284,8 +284,10 @@ func update() -> void:
 		balance_label.add_theme_color_override("font_color",
 				Color8(170, 20, 10) if ui._have("1") < int(ui.construction["1"]) else BROWN)
 	else:
-		balance_label.text = "%+d" % balance()
+		var bal := balance()
+		balance_label.text = "%+d" % bal
 		balance_label.add_theme_color_override("font_color", BROWN)
+		_check_gold(ui._have("1"), bal)
 	for r in entries:
 		if r == "":
 			continue
@@ -528,6 +530,27 @@ func _tip(text: String, action: String) -> String:
 
 
 ## Settlement.balance: taxes of the last round minus the running costs, plus the trade.
+## The port's own warnings (the fork says nothing): the gold is a PositiveStorage, so running
+## costs that cannot be paid are simply not taken. Once when the gold lasts only about
+## LOW_MONTHS more months of the deficit, once when it is gone; again only after the balance
+## or the gold has recovered (no repeats while the gold goes up and down near nothing).
+const LOW_MONTHS := 10
+var _gold_warned := 0  # 0 none, 1 low, 2 empty
+
+
+func _check_gold(gold: int, bal: int) -> void:
+	if main.sim.settlements.all(func(st): return st.owner != main.sim.me):
+		return
+	if bal >= 0 or gold > -bal * LOW_MONTHS * 2:
+		_gold_warned = 0
+	elif gold <= 0 and _gold_warned < 2:
+		_gold_warned = 2
+		main.ui.add_custom("Your treasury is empty: the running costs of your buildings can no longer be paid. Raise the taxes, sell goods or pause buildings you do not need.")
+	elif gold <= -bal * LOW_MONTHS and _gold_warned < 1:
+		_gold_warned = 1
+		main.ui.add_custom("Your gold is running low: your buildings cost more each month than your taxes and trade bring in.")
+
+
 func balance() -> int:
 	var b := 0
 	for building in main.sim.buildings:  # the local player's (he pays for those outside too)

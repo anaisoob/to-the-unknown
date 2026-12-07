@@ -12,6 +12,9 @@ msgstr ""
 msgid "Saved at {time}"
 msgstr "Gespeichert am {time}"
 
+msgid "Gets stone from deposit."
+msgstr "Fördert Steine aus Steinvorkommen."
+
 # --- the fork's newer texts its de.po has not yet ----------------------------------------------
 
 msgid "Will buy {resource_name} for {price} gold/t whenever less than {limit}t are in stock."
@@ -93,6 +96,21 @@ msgid "A game of several players cannot be loaded here. Leave it, then host the 
 msgstr "Ein Spiel mehrerer Spieler kann hier nicht geladen werden. Verlasst es und bietet dann den Spielstand im Mehrspielermodus an."
 
 # --- the game ---------------------------------------------------------------------------------
+
+msgid "Your gold is running low: your buildings cost more each month than your taxes and trade bring in."
+msgstr "Euer Gold wird knapp: Eure Gebäude kosten jeden Monat mehr, als Steuern und Handel einbringen."
+
+msgid "Your treasury is empty: the running costs of your buildings can no longer be paid. Raise the taxes, sell goods or pause buildings you do not need."
+msgstr "Eure Schatzkammer ist leer: Die laufenden Kosten Eurer Gebäude können nicht mehr bezahlt werden. Erhöht die Steuern, verkauft Waren oder haltet Gebäude an, die Ihr nicht braucht."
+
+msgid "Your last ship is lost, and you have no settlement: nothing can be built any more."
+msgstr "Euer letztes Schiff ist verloren, und Ihr habt keine Siedlung: Es kann nichts mehr gebaut werden."
+
+msgid "Game over"
+msgstr "Spiel vorbei"
+
+msgid "Return to the main menu?"
+msgstr "Zurück zum Hauptmenü?"
 
 msgid "Gold"
 msgstr "Gold"

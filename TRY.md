@@ -19,6 +19,8 @@ stays black or still for a few seconds), then the game goes on and you can play.
 | Command | What it shows |
 |---|---|
 | `G` | The main menu: Continue, Singleplayer, Load game, Quit. A normal game: the ship with its goods, the pirate (he attacks only after 10 minutes). |
+| `G -- --nopirate --sinkship=2` | After 2 s your ship goes down; with no settlement the game asks "Game over": ✓ goes to the main menu, ✕ stays. In a network game only a message. |
+| `G -- --nopirate --run=5 --at=0,-6 --zoom=0.6` | The edge of the sea ships may sail on: beyond it the sea darkens. Trial looks: `--edge=haze`, `--edge=line`. |
 | `G -- --quickstart` | A game that starts with the warehouse already built. |
 | `G -- --loadfrom=/path/save.json` | Loads a saved game (also autosaves from `~/.local/share/to-the-unknown/...`). |
 | `G -- --autotest=300 --pavilion --clay --saveto=/tmp/a.json --report=200`, then `G -- --loadfrom=/tmp/a.json --report=200` | Save and load: both print the same storage after 200 s. Carriers on their way, at work or waiting go on where they were. |
@@ -51,6 +53,8 @@ stays black or still for a few seconds), then the game goes on and you can play.
 | `G -- --autotest=1 --fire` | A fire breaks out in a tent as the game opens; the fire station by the main square puts it out. `--fire=ruin`: no station, the tent burns down after 30 s. `--fire=spread`: no station, it spreads to the neighbours. |
 | `G -- --autotest=1 --plague` | Black death in a tent as the game opens, healed by the doctor. `--plague=nodoctor`: no doctor. `--plague=herbs`: the doctor gets herbs from a farm with herbaries. |
 | `G -- --autotest=300 --buildmenu=3` | The build menu open on the citizens' tab (0 sailors ... 3 citizens). |
+| `G -- --quickstart --tier=3 --buildmenu=3` (`--tier=N`: as if that tier were reached) | Citizens' tab: "Fields" brewery, hop field, pigsty; "Mining" stone pit, stonemason. The settlers' tab has no brewery any more. The stone pit's tooltip: "Gets stone from deposit." |
+| `G -- --quickstart --nopirate --gold=40` | Gold 40 with a balance of -5: "Your gold is running low..." (once). `--gold=0`: "Your treasury is empty...". Again only after the balance or the gold has recovered. |
 
 ## Ships and trade
 
