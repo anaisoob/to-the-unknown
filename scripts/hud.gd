@@ -529,7 +529,6 @@ func _tip(text: String, action: String) -> String:
 	return Lang.t(text) if keys.is_empty() else Lang.t(text + " ({key})", {"key": Hotkeys.key_name(keys[0]).capitalize()})
 
 
-## Settlement.balance: taxes of the last round minus the running costs, plus the trade.
 ## The port's own warnings (the fork says nothing): the gold is a PositiveStorage, so running
 ## costs that cannot be paid are simply not taken. Once when the gold lasts only about
 ## LOW_MONTHS more months of the deficit, once when it is gone; again only after the balance
@@ -551,6 +550,7 @@ func _check_gold(gold: int, bal: int) -> void:
 		main.ui.add_custom("Your gold is running low: your buildings cost more each month than your taxes and trade bring in.")
 
 
+## Settlement.balance: taxes of the last round minus the running costs, plus the trade.
 func balance() -> int:
 	var b := 0
 	for building in main.sim.buildings:  # the local player's (he pays for those outside too)
