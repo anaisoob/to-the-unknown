@@ -112,6 +112,21 @@ msgstr "Spiel vorbei"
 msgid "Return to the main menu?"
 msgstr "Zurück zum Hauptmenü?"
 
+msgid "Check for updates"
+msgstr "Nach Updates suchen"
+
+msgid "Check for updates:"
+msgstr "Nach Updates suchen:"
+
+msgid "At each start, look online whether a newer version of To The Unknown is out"
+msgstr "Bei jedem Start online nachsehen, ob es eine neuere Version von To The Unknown gibt"
+
+msgid "Should To The Unknown look online at each start whether a newer version is out? It only fetches the number of the latest version from GitHub; nothing about you or your games is sent."
+msgstr "Soll To The Unknown bei jedem Start online nachsehen, ob es eine neuere Version gibt? Dabei wird nur die Nummer der neuesten Version von GitHub abgerufen; nichts über Euch oder Eure Spiele wird gesendet."
+
+msgid "You can change this later in the settings (Game)."
+msgstr "Ihr könnt dies später in den Einstellungen (Spiel) ändern."
+
 msgid "Gold"
 msgstr "Gold"
 

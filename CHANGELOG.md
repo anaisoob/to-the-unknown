@@ -4,6 +4,9 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased (0.1.1)
 
+- The game can tell you when a newer version is out. At the first start it asks whether it may look
+  online (it only fetches the number of the latest release from GitHub); Settings, Game, "Check for
+  updates" changes it later. Before the release: `application/config/version` in project.godot to 0.1.1.
 - The sea beyond where ships may sail is darker, so the edge of the map can be seen (a click past it
   was refused with nothing to show why).
 - A warning when your gold runs low while your buildings cost more than taxes and trade bring in,

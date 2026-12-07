@@ -256,6 +256,8 @@ static func open(parent: Node, first_page := 0) -> void:
 			"Whether to unload the ship after founding a settlement")
 	var indicators := _check(general, "Production indicators:", option("ShowResourceIcons"),
 			"Whether to show resource icons over buildings whenever they finish production")
+	var updates := _check(general, "Check for updates:", int(option("UpdateCheck")) == 1,
+			"At each start, look online whether a newer version of To The Unknown is out")
 	var ql := Dialogs.label("Choose a quote type:")
 	ql.tooltip_text = "What kind of quote to display while loading a game"
 	ql.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -383,6 +385,8 @@ static func open(parent: Node, first_page := 0) -> void:
 		c2.set_value("uh", "MapScrollSpeed", speed.value)
 		c2.set_value("uh", "ZoomSpeed", zoom.value)
 		c2.set_value("uh", "ShowResourceIcons", indicators.button_pressed)
+		if updates.button_pressed or int(option("UpdateCheck")) != -1:  # not asked yet stays so
+			c2.set_value("uh", "UpdateCheck", 1 if updates.button_pressed else 0)
 		c2.set_value("uh", "ShowFPS", fps.button_pressed)
 		c2.set_value("uh", "FrameLimit", FRAME_LIMITS[limits.selected])
 		c2.save(Audio.SETTINGS)
@@ -433,7 +437,7 @@ const FRAME_LIMITS := [0, 30, 45, 60, 90, 120, 144, 165, 240]  # 0: the screen's
 const MAX_SCROLL := 400.0  # percent
 const OPTION_DEFAULTS := {"EdgeScrolling": true, "CursorCenteredZoom": true, "MiddleMousePan": true,
 	"UninterruptedBuilding": false, "AutoUnload": true, "MapScrollSpeed": 100.0, "ZoomSpeed": 100.0, "ShowResourceIcons": true,
-	"ShowFPS": false, "FrameLimit": 0, "Buildstyle": 0, "ResourceOverviewBarConfiguration": []}
+	"ShowFPS": false, "FrameLimit": 0, "UpdateCheck": -1, "Buildstyle": 0, "ResourceOverviewBarConfiguration": []}
 static var _options := {}
 
 

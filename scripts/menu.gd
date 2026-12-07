@@ -123,6 +123,7 @@ func _ready() -> void:
 			_quit()
 		if a.begins_with("--menushot="):
 			_shot(a.trim_prefix("--menushot="))
+	preload("res://scripts/updatecheck.gd").start(self)  # after the previews' dialogs
 
 
 ## Background: the pictures in order, the last session's first (LatestBackground).
@@ -454,6 +455,9 @@ func _credits() -> void:
 func _shot(path: String) -> void:
 	for i in 5:
 		await get_tree().process_frame
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--menuwait="):  # seconds before the shot (the update check's answer)
+			await get_tree().create_timer(float(a.trim_prefix("--menuwait="))).timeout
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(path)
 	Shutdown.quit(get_tree())
