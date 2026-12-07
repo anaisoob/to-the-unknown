@@ -20,7 +20,7 @@ stays black or still for a few seconds), then the game goes on and you can play.
 |---|---|
 | `G` | The main menu: Continue, Singleplayer, Load game, Quit. A normal game: the ship with its goods, the pirate (he attacks only after 10 minutes). |
 | `G -- --nopirate --sinkship=2` | After 2 s your ship goes down; with no settlement the game asks "Game over": ✓ goes to the main menu, ✕ stays. In a network game only a message. |
-| `G -- --nopirate --run=5 --at=0,-6 --zoom=0.6` | The edge of the sea ships may sail on: beyond it the sea darkens. Trial looks: `--edge=haze`, `--edge=line`. |
+| `G -- --nopirate --run=5 --at=0,-6 --zoom=0.6` | The edge of the sea ships may sail on: beyond it the sea darkens. Darker or lighter: `--edge=dark:0.4` (0.3 is the default); trial looks: `--edge=haze`, `--edge=line`. |
 | `G -- --quickstart` | A game that starts with the warehouse already built. |
 | `G -- --loadfrom=/path/save.json` | Loads a saved game (also autosaves from `~/.local/share/to-the-unknown/...`). |
 | `G -- --autotest=300 --pavilion --clay --saveto=/tmp/a.json --report=200`, then `G -- --loadfrom=/tmp/a.json --report=200` | Save and load: both print the same storage after 200 s. Carriers on their way, at work or waiting go on where they were. |

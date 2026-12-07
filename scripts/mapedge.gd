@@ -10,11 +10,15 @@ const OUTER := 60.0                       # tiles beyond the edge (past MAP.BORD
 
 var main
 var style := "dark"                       # dark, haze, line (the trial's variants)
+var strength := 0.3                       # the darkness beyond the fade
 
 
+## variant: dark, haze or line, with :alpha for dark and haze (dark:0.3).
 func _init(view, variant := "dark") -> void:
 	main = view
-	style = variant
+	var parts := variant.split(":")
+	style = parts[0]
+	strength = float(parts[1]) if parts.size() > 1 else (0.3 if style == "dark" else 0.5)
 	z_index = -2  # over the sea and its depth shading; no island reaches past the edge
 
 
@@ -27,7 +31,7 @@ func _draw() -> void:
 		draw_polyline(c, Color(0.93, 0.89, 0.8, 0.55), 3.0, true)
 		return
 	var colour := Color8(4, 14, 30) if style == "dark" else Color8(196, 210, 222)
-	var alpha := 0.55 if style == "dark" else 0.5
+	var alpha := strength
 	_ring(inner, inner.grow(FADE), Color(colour, 0.0), Color(colour, alpha))
 	_ring(inner.grow(FADE), inner.grow(OUTER), Color(colour, alpha), Color(colour, alpha))
 
