@@ -108,6 +108,9 @@ EXTRA_FRAMES = {'as_chickenrun0': Path(__file__).resolve().parent.parent / 'art/
 # image sets drawn again here (art/<folder>/<set>/idle/<rotation>/0@2x.png, HD, still): the
 # citizens' townhouses with uneven ground at their foot (art/citizen-townhouses, render.py)
 REDRAWN = {'as_stonehouse1': 'citizen-townhouses', 'as_stonehouse4': 'citizen-townhouses'}
+# new image sets beside the fork's, drawn here likewise: set -> (building, tier, art folder, the
+# fork's set whose timing it takes); one more look at that tier, as likely as the others
+EXTRA_VARIANTS = {'as_estate0_faithful': ('tent', 'TIER.MERCHANTS', 'merchant-estate0', 'as_estate0')}
 # the farm: two eggs are one ton of food (as two potatoes)
 EXTRA_FARM_LINE = {'levels': None, 'time': 1, 'consumes': {'150': 2}, 'produces': {'5': 1}}
 EXTRA_FARM_STORAGE = {'150': 6}
@@ -654,6 +657,12 @@ def main():
 			old = actionsets[set_id]['idle'][r]
 			times = next(iter(old.values()))
 			actionsets[set_id]['idle'][r] = {os.path.relpath(art / r / f'0{HD_MARK}.png', uh): times}
+	for set_id, (_, _, folder, like) in EXTRA_VARIANTS.items():
+		art = Path(__file__).resolve().parent.parent / 'art' / folder / set_id / 'idle'
+		actionsets[set_id] = {'idle': {}}
+		for r in ROTATIONS:
+			times = next(iter(actionsets[like]['idle'][r].values()))
+			actionsets[set_id]['idle'][r] = {os.path.relpath(art / r / f'0{HD_MARK}.png', uh): times}
 	packer = Packer()
 	tiles = {}
 
@@ -928,6 +937,8 @@ def main():
 			if t in data.get('actionsets', {}):
 				b['level_weights'].append({k: DEFAULT_WEIGHT if w is None else w
 				                           for k, w in data['actionsets'][t].items()})
+				b['level_weights'][-1] |= {k: DEFAULT_WEIGHT for k, (bn, tier, _, _) in EXTRA_VARIANTS.items()
+				                           if bn == name and tier == t}
 			else:
 				b['level_weights'].append(b['level_weights'][-1])
 		# sorted: a plain set's order changes from run to run (PYTHONHASHSEED), and with it
