@@ -2,6 +2,11 @@
 
 What changed for players, newest first. Release notes are taken from here.
 
+## Unreleased
+
+- Linux: after the first start, `to-the-unknown.desktop` in the game's folder shows the game's icon
+  (before, a generic game icon).
+
 ## 0.1.1 (2026-12-07)
 
 - The game can tell you when a newer version is out. At the first start it asks whether it may look

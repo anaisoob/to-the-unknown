@@ -107,7 +107,9 @@ done
 cp "$out/linux/licenses/GODOT.txt" "$out/windows/licenses/GODOT.txt"
 # for Linux menus: asks the desktop (GNOME, KDE) for the stronger graphics card of two; it
 # starts the game next to it (%k: where this file lies)
-cp "$here/gen/gui/icon.png" "$out/linux/to-the-unknown.png"  # an icon to choose for it
+# the game writes the absolute path of the icon into it at each start (scripts/desktopicon.gd);
+# until the first start it shows a generic one (a relative Icon= path is not allowed)
+cp "$here/gen/gui/icon.png" "$out/linux/to-the-unknown.png"
 cat > "$out/linux/to-the-unknown.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application

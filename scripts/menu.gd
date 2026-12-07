@@ -124,6 +124,7 @@ func _ready() -> void:
 		if a.begins_with("--menushot="):
 			_shot(a.trim_prefix("--menushot="))
 	preload("res://scripts/updatecheck.gd").start(self)  # after the previews' dialogs
+	preload("res://scripts/desktopicon.gd").fix()  # Linux: the game's icon in its .desktop file
 
 
 ## Background: the pictures in order, the last session's first (LatestBackground).
