@@ -19,11 +19,11 @@ the open-source economy and city building game, rebuilt on the
 Download the newest release for your system from the
 [releases page](https://github.com/anaisoob/to-the-unknown/releases/latest):
 
-- **Windows:** `ToTheUnknown-windows-setup.exe` installs the game for you alone (no
+- **Windows:** `ToTheUnknown-0.1.1-windows-setup.exe` installs the game for you alone (no
   administrator needed) or for all users, with a Start menu entry; a newer version installs
-  over it and keeps the saved games. Or `ToTheUnknown-windows.zip`: unpack it and start
+  over it and keeps the saved games. Or `ToTheUnknown-0.1.1-windows.zip`: unpack it and start
   `ToTheUnknown.exe`. The program is not signed yet, so Windows asks once before it runs it.
-- **Linux (x86-64):** `ToTheUnknown-linux.tar.gz`. Unpack it and start
+- **Linux (x86-64):** `ToTheUnknown-0.1.1-linux.tar.gz`. Unpack it and start
   `ToTheUnknown.x86_64`. On a laptop with two graphics cards, start the game with a
   double click on `to-the-unknown.desktop` instead: it asks for the stronger card.
   A Flatpak package will follow if there is interest.
