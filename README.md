@@ -64,18 +64,35 @@ settings live in `%APPDATA%\to-the-unknown` (Windows) or `~/.local/share/to-the-
 
 ## Build it yourself
 
-The game's art is converted from our fork of Unknown Horizons, included here as the
-submodule `uh/`. With Godot 4.7.2 and its export templates:
+The game is built on Linux (x86-64) and exported from there for Linux and Windows. You need:
+
+- **git**, **Python 3** and [uv](https://docs.astral.sh/uv/) (it fetches the two Python packages
+  the converter uses, Pillow and PyYAML);
+- **Godot 4.7.2** (the standard editor, not .NET): `Godot_v4.7.2-stable_linux.x86_64` from the
+  [Godot download archive](https://godotengine.org/download/archive/);
+- **Godot's export templates** of the same version, only to make the Linux and Windows
+  programs: `Godot_v4.7.2-stable_export_templates.tpz` from the same page. It is a zip file;
+  put `templates/linux_release.x86_64` and `templates/windows_release_x86_64.exe` from it
+  into one folder of your choice;
+- about 8 GB of disk space (the art, its conversion, Godot's import and the two builds).
+
+Then:
 
     git clone --recursive https://github.com/anaisoob/to-the-unknown.git
     cd to-the-unknown
     uv run --no-project --with pillow --with pyyaml python tools/convert_uh.py uh
-    GODOT=/path/to/godot TEMPLATES=/path/to/templates tools/export.sh
+    GODOT=/path/to/Godot_v4.7.2-stable_linux.x86_64 TEMPLATES=/path/to/that/folder tools/export.sh
 
-`tools/export.sh` writes `build/linux` and `build/windows`; `tools/paths.sh` says where the
-tools look for the fork, Godot and the templates. More in
-[doc/DEVELOPMENT.md](doc/DEVELOPMENT.md); commands to try parts of the game in
-[TRY.md](TRY.md), plans in [ROADMAP.md](ROADMAP.md).
+- `--recursive` also fetches the submodule `uh/` (about 1 GB): our fork of Unknown Horizons,
+  where the game's pictures, sounds, maps and texts come from.
+- `tools/convert_uh.py` turns them into what Godot reads, in `gen/` (about 10 minutes).
+- `tools/export.sh` lets Godot import `gen/` and writes the game to `build/linux` and
+  `build/windows`.
+
+To play it without exporting, after the converter: `godot --headless --path . --import` (on a
+fresh clone twice: Godot 4.7.2 stops at the end of the very first import), then
+`godot --path .`. More for working on the game: [doc/DEVELOPMENT.md](doc/DEVELOPMENT.md);
+commands to try parts of it: [TRY.md](TRY.md); plans: [ROADMAP.md](ROADMAP.md).
 
 ## Credits and licences
 
