@@ -19,6 +19,7 @@ var queue := {}  # due tick -> [[player, name, args], ...] in the order given
 ## goods as taken. Only while orders wait (multiplayer); empty while carrying one out.
 var waiting: Array = []
 var executing := false
+var given := 0  # orders the local player gave (tests: a window that only shows gives none)
 ## not bound to a tick: the speed (no tick comes while paused) and the chat
 const AT_ONCE := ["speed_up", "speed_down", "toggle_pause", "chat"]
 
@@ -31,6 +32,7 @@ func _init(view: Main) -> void:
 ## Waiting in the queue it returns what the interface may expect (it shows and sounds that
 ## at once, as the fork's tools do); if the order fails when it is carried out, _tell_failed.
 func give(name: String, args: Array):
+	given += 1
 	if (Net.active() and Net.main == main) or (delay > 0 and name not in AT_ONCE):
 		_note_waiting(name, args)
 	if Net.active() and Net.main == main:  # the host gives it its tick

@@ -1329,9 +1329,14 @@ func run_cmdline(args: Dictionary) -> void:
 		main.sim.pirate.peace_until = main.sim.tick + int(args.peace) * 16
 	if args.has("piratewatch"):  # --piratewatch=SECS: what the pirate does, every 20 s
 		pirate_watch(int(args.piratewatch))
+	if args.has("quicksavetwice"):  # two quicksaves in one second: both kept
+		print("quicksaves ", main.saves.quicksave(), main.saves.quicksave(), " ",
+			Array(DirAccess.get_files_at(main.saves.QUICKSAVE_DIR)).filter(func(f): return f.begins_with("quicksave-")),
+			" newest ", main.saves.newest_quicksave())
 	if args.has("routetest"):  # --routetest=SECS (with --quickstart --map=triple)
 		args_scare = args.has("scare")
-		route_test(int(args.routetest), args.has("wait"), args.has("reach"), args.has("restart"))
+		route_test(int(args.routetest), args.has("wait"), args.has("reach"), args.has("restart"), args.has("addgood"),
+				args.has("window"))
 	if args.has("twosettlements"):  # --twosettlements=SECS (with --quickstart, a map of islands)
 		two_settlements(int(args.twosettlements))
 		if args.has("look2"):  # previews: the camera on the second settlement's warehouse
@@ -1702,7 +1707,11 @@ var args_scare := false
 ## must not go back and forth between them in one step. --restart (with --wait): the route
 ## stopped and started while the ship waits for tools at the first warehouse; at the second
 ## it must still wait for its boards there (the tools still missing belong to the first).
-func route_test(seconds: int, wait: bool, reach := false, restart := false) -> void:
+## --addgood (with --wait): while the ship waits for tools at the first warehouse, 10 boards
+## are added to its loading there (the settlement has them): it must load them too.
+## --window: the route window opened and closed again gives no orders.
+func route_test(seconds: int, wait: bool, reach := false, restart := false, addgood := false,
+		window := false) -> void:
 	two_settlements(0)
 	var sim = main.sim
 	var whs: Array = sim.warehouses()
@@ -1724,9 +1733,24 @@ func route_test(seconds: int, wait: bool, reach := false, restart := false) -> v
 		routes.add_to_resource_list(ship, 1, "4", 10)  # ... and boards, which it lacks
 		st2.inventory["4"] = 0
 	print("route enabled: ", routes.enable(ship), " st1 tools ", st1.inventory.get("6"), " st2 tools ", st2.inventory.get("6"))
+	if window:
+		var before: int = main.commands.given
+		var waypoints := str(ship.route.waypoints)
+		preload("res://scripts/routeconfig.gd").open(main, ship)
+		print("route window: open %s, orders given %d, route unchanged %s" % [main.ui.route_window != null,
+			main.commands.given - before, str(ship.route.waypoints) == waypoints])
+		if main.ui.route_window != null:
+			main.ui.route_window.close()
 	var pirate = null
 	for i in seconds * sim.TICKS_PER_SECOND:
 		sim.step()
+		if addgood and i == 20 * 16:
+			st1.inventory["4"] = 30
+			print("  t=20s %s transfer %s: 10 boards added to the loading" % [routes.status_text(ship), ship.route.transfer])
+			routes.add_to_resource_list(ship, 0, "4", 10)
+		if addgood and i % (5 * 16) == 0 and i > 20 * 16 and i <= 40 * 16:
+			print("    t=%ds station %d %s transfer %s ship %s st1 boards %d" % [i / 16, ship.route.current,
+				routes.status_text(ship), ship.route.transfer, ship.inv, int(st1.inventory.get("4", 0))])
 		if restart and i == 20 * 16:
 			print("  t=20s %s transfer %s: route stopped and started" % [routes.status_text(ship), ship.route.transfer])
 			routes.disable(ship)

@@ -27,7 +27,7 @@ func _init(simulation) -> void:
 func route(ship: Dictionary) -> Dictionary:
 	if ship.get("route") == null:
 		ship.route = {"waypoints": [], "current": -1, "enabled": false, "wait_load": false,
-			"wait_unload": false, "transfer": null, "epoch": 0}
+			"wait_unload": false, "transfer": null, "transfer_list": null, "epoch": 0}
 	return ship.route
 
 
@@ -149,6 +149,7 @@ func move_to_next(ship: Dictionary, advance := true) -> void:
 		return
 	if advance:  # what was still to move belongs to the station it left (also after a restart)
 		route(ship).transfer = null
+		route(ship).transfer_list = null
 	var w = warehouse(wp)
 	if w == null:  # the warehouse is gone (shot down): the route cannot go on
 		disable(ship)
@@ -189,22 +190,45 @@ func on_reached(ship: Dictionary, epoch: int) -> void:
 		disable(ship)
 		return
 	var list: Dictionary = wp.res
+	var todo: Dictionary = list
 	if r.transfer != null:
-		for res in r.transfer.keys():
-			# the decision about this good changed meanwhile: do not keep trying
-			var cur: int = int(r.transfer[res])
-			var stock: int = int(list.get(res, 0))
-			if cur == 0 or stock == 0 or (cur < 0) != (stock < 0):
-				r.transfer.erase(res)
-	var todo: Dictionary = r.transfer if r.transfer != null and not r.transfer.is_empty() else list
+		todo = _still_to_move(list, r.get("transfer_list"), r.transfer)
 	# no messages from the second try on
 	var status := _transfer(ship, st, todo, list, r.transfer != null)
 	if (not status.space and r.wait_unload) or (not status.goods and r.wait_load):
+		# remaining is what is left of the list as it is now (todo = list - what moved before)
 		r.transfer = status.remaining
+		r.transfer_list = list.duplicate()
 		sim.add_call(on_reached.bind(ship, epoch), RETRY)
 	else:
 		r.transfer = null
+		r.transfer_list = null
 		move_to_next(ship)
+
+
+## While the ship waits: what is still to move by the station's list as it is now. A good added
+## meanwhile, or turned from load to unload, counts in full; a changed amount less what moved
+## already; a removed one not at all. before: the list when `remaining` was left of it (null:
+## a save from before 2026-12-08, only what was left then).
+static func _still_to_move(list: Dictionary, before, remaining: Dictionary) -> Dictionary:
+	var out := {}
+	for res in list:
+		var now := int(list[res])
+		if now == 0:
+			continue
+		if before == null:
+			var left := int(remaining.get(res, 0))
+			if left != 0 and (left < 0) == (now < 0):
+				out[res] = left
+			continue
+		var was := int(before.get(res, 0))
+		if was == 0 or (was < 0) != (now < 0):
+			out[res] = now
+			continue
+		var still := now - (was - int(remaining.get(res, 0)))
+		if still != 0 and (still < 0) == (now < 0):
+			out[res] = still
+	return out
 
 
 ## _transfer_resources: {goods (the settlement had all to load), space (it took all to
@@ -281,7 +305,8 @@ func save_route(ship: Dictionary):
 		return null
 	var r: Dictionary = ship.route
 	return {"waypoints": r.waypoints, "current": r.current, "enabled": r.enabled,
-		"wait_load": r.wait_load, "wait_unload": r.wait_unload, "transfer": r.transfer}
+		"wait_load": r.wait_load, "wait_unload": r.wait_unload, "transfer": r.transfer,
+		"transfer_list": r.get("transfer_list")}
 
 
 ## After the ships and buildings are there; fleeing: the flight takes the route up again.
@@ -299,10 +324,15 @@ func load_route(ship: Dictionary, d) -> void:
 	r.wait_load = bool(d.wait_load)
 	r.wait_unload = bool(d.wait_unload)
 	r.transfer = null
+	r.transfer_list = null
 	if d.transfer != null:
 		r.transfer = {}
 		for k in d.transfer:
 			r.transfer[str(k)] = int(d.transfer[k])
+	if d.get("transfer_list") != null:
+		r.transfer_list = {}
+		for k in d.transfer_list:
+			r.transfer_list[str(k)] = int(d.transfer_list[k])
 	var on: bool = bool(d.enabled)
 	var flight = ship.get("flight")
 	if on and flight != null and str(flight.get("resume_kind", "")) == "route":

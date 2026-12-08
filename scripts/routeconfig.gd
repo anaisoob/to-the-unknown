@@ -229,7 +229,7 @@ func _add_entry(w: Dictionary, resource_list: Dictionary) -> void:
 	for res in resource_list:
 		if i >= routes.SLOTS_PER_ENTRY:
 			break
-		_set_resource(entry, entry.slots[i], str(res), true, int(resource_list[res]))
+		_set_resource(entry, entry.slots[i], str(res), true, int(resource_list[res]), false)
 		i += 1
 
 
@@ -335,10 +335,12 @@ func _slider_adjust(entry: Dictionary, slot: Dictionary) -> void:
 	_order(["set", _position(entry), slot.res, -amount if slot.action == "unload" else amount])
 
 
-## add_resource: res "" empties the slot (the order is removed).
-func _set_resource(entry: Dictionary, slot: Dictionary, res: String, has_value := false, value := 0) -> void:
+## add_resource: res "" empties the slot (the order is removed). order false: only shows
+## what the route has (the window filled from it), no order goes out.
+func _set_resource(entry: Dictionary, slot: Dictionary, res: String, has_value := false, value := 0,
+		order := true) -> void:
 	var pos := _position(entry)
-	if slot.res != "":
+	if slot.res != "" and order:
 		_order(["unset", pos, slot.res])
 	slot.res = res
 	_hide_picker()
@@ -357,7 +359,8 @@ func _set_resource(entry: Dictionary, slot: Dictionary, res: String, has_value :
 	slot.slider.set_value_no_signal(absi(value))
 	if res != "":
 		slot.amount.text = "%dt" % absi(value)
-		_order(["set", pos, res, value])
+		if order:
+			_order(["set", pos, res, value])
 	else:
 		slot.amount.text = ""
 	_update_bar(entry, slot)
