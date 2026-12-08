@@ -4,6 +4,10 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- A fifth tier, the merchants: happy citizens move up into estates once their settlement has a
+  public bath (the merchants' tab of the build menu). Merchants want hygiene beside what citizens
+  want, pay more taxes, and their buildings are sturdier. Their streets are flagstone and their
+  pavilion a cathedral.
 - Linux: after the first start, `to-the-unknown.desktop` in the game's folder shows the game's icon
   (before, a generic game icon).
 - Two of the citizens' stone houses no longer look stuck onto the grass: one has grass tufts,

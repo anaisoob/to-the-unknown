@@ -17,6 +17,15 @@ msgstr "Fördert Steine aus Steinvorkommen."
 
 # --- the fork's newer texts its de.po has not yet ----------------------------------------------
 
+msgid "Public Bath"
+msgstr "Badehaus"
+
+msgid "Provides hygiene."
+msgstr "Bietet Hygiene."
+
+msgid "Flagstone Street"
+msgstr "Steinplattenstraße"
+
 msgid "Will buy {resource_name} for {price} gold/t whenever less than {limit}t are in stock."
 msgstr "Kauft {resource_name} für {price} Gold/t, solange weniger als {limit}t auf Lager sind."
 

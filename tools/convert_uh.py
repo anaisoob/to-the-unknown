@@ -86,11 +86,17 @@ BUILDINGS = {
 	'rubble': 'rubble.yaml',
 	'woodentower': 'woodentower.yaml',
 	'cannonfoundry': 'cannonfoundry.yaml',
+	'publicbath': 'publicbath.yaml',
 }
 # the storage tent is drawn with its HD re-render (see storagetent.yaml), not the old image
 SET_OVERRIDE = {'storagetent': 'as_storagetent_modern0'}
 # the fork's texts that say something wrong (the stone pit stands on a stone deposit)
-TOOLTIP_FIX = {'stonepit': 'Gets stone from deposit.'}
+# (the public bath has none)
+TOOLTIP_FIX = {'stonepit': 'Gets stone from deposit.',
+               'publicbath': 'Provides hygiene.'}
+# tiers a need is added for, where the fork forgot one: (building, production line) -> tiers
+# (the merchants live round a main square too, but its community was only listed up to citizens)
+LEVEL_FIX = {('tent', 30): ['TIER.MERCHANTS']}
 # the tier that unlocks a building, where the fork's yaml disagrees with its build menu
 # (the brewery says pioneers, but its hops only grow from the citizens on: it moves to them)
 TIER_FIX = {'brewery': 'TIER.CITIZENS'}
@@ -147,7 +153,8 @@ MESSAGES = ('NEW_WORLD', 'SETTLER_LEVEL_UP', 'SETTLERS_MOVED_OUT', 'NO_MAIN_SQUA
             'ROUTE_DISABLED', 'CHAT', 'DIPLOMACY_STATUS_ALLY_ENEMY', 'DIPLOMACY_STATUS_ALLY_NEUTRAL',
             'DIPLOMACY_STATUS_ENEMY_ALLY', 'DIPLOMACY_STATUS_ENEMY_NEUTRAL', 'DIPLOMACY_STATUS_NEUTRAL_ALLY',
             'DIPLOMACY_STATUS_NEUTRAL_ENEMY', 'YOU_HAVE_WON', 'YOU_LOST')
-TIERS = ('TIER.SAILORS', 'TIER.PIONEERS', 'TIER.SETTLERS', 'TIER.CITIZENS')  # ported so far (0..3)
+TIERS = ('TIER.SAILORS', 'TIER.PIONEERS', 'TIER.SETTLERS', 'TIER.CITIZENS',
+         'TIER.MERCHANTS')  # the fork's TIER.CURRENT_MAX (0..4); aristocrats are not playable there
 # nature objects: name -> (yaml file, action used on a new map)
 NATURE = {
 	'tree': ('tree.yaml', ('idle_full', 'work')),  # grown, growing
@@ -921,6 +928,9 @@ def main():
 	for name, yaml_file in BUILDINGS.items():
 		data = yaml.safe_load((objects / 'buildings' / yaml_file).read_text())
 		data['tier'] = TIER_FIX.get(name, data.get('tier'))
+		for (fix_name, line), tiers in LEVEL_FIX.items():
+			if fix_name == name:
+				components(data)['ProducerComponent']['productionlines'][line]['level'] += tiers
 		b = buildings[name] = building_data(data, res, unit_names, kinds)
 		if name in TOOLTIP_FIX:
 			b['tooltip'] = TOOLTIP_FIX[name]

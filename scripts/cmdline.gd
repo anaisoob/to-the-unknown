@@ -398,6 +398,56 @@ func autotest_stone(wh: Dictionary) -> void:
 	print("stonemason at ", spot, ", trail ", connect_by_trail(main.occupied[spot], wh))
 
 
+## --settled --merchants[=SECS]: a citizens' quarter by the warehouse (main square, four stone
+## houses full of people, pavilion, school, tavern, public bath) whose goods are kept in stock:
+## its houses should move up to the merchants. Prints tier and happiness every 30 s; quits
+## (headless) after SECS (default 900).
+func merchants_test(seconds: int) -> void:
+	var wh: Dictionary = main.sim.buildings.filter(func(b): return b.kind == "warehouse")[0]
+	main.sim.settler_level = 3  # as if the citizens were there
+	main.ui.update_toolbar()
+	main.sim.gold += 50000
+	# food, textile, boards, tools, bricks, liquor, salt, tobacco products
+	var stock := func():
+		for r in ["5", "3", "4", "6", "7", "22", "%d" % SALT, "%d" % TOBACCO_PRODUCTS]:
+			main.sim.inventory[r] = maxi(int(main.sim.inventory.get(r, 0)), 40)
+	stock.call()
+	var sq = nearest_spot("mainsquare", wh.origin, 5)
+	main.sim.pay(main.world.buildings.mainsquare.costs)
+	main._place("mainsquare", sq)
+	print("main square at ", sq, ", trail ", connect_by_trail(main.occupied[sq], wh))
+	var houses := []
+	for c in [Vector2i(-2, 0), Vector2i(6, 0), Vector2i(0, -2), Vector2i(0, 6), Vector2i(2, -2), Vector2i(2, 6),
+			Vector2i(-2, 2), Vector2i(6, 2)]:
+		if houses.size() < 4 and main.can_build("tent", sq + c):
+			main.sim.pay(main.world.buildings.tent.costs)
+			main._place("tent", sq + c)
+			var b: Dictionary = main.occupied[sq + c]
+			main.sim._set_level(b, 3)
+			b.inhabitants = main.sim.inhabitants_max(b)
+			houses.append(b)
+	for kind in ["pavilion", "villageschool", "tavern", "publicbath"]:
+		var at = nearest_spot(kind, sq + Vector2i(2, 2), 4)
+		if at == null:
+			print("no spot for ", kind)
+			continue
+		main.sim.pay(main.world.buildings[kind].costs)
+		main._place(kind, at)
+		print(kind, " at ", at, ", trail ", connect_by_trail(main.occupied[at], wh))
+	print("houses ", houses.map(func(b): return b.origin))
+	for i in seconds * main.sim.TICKS_PER_SECOND:
+		main.sim.step()
+		if i % main.sim.TICKS_PER_SECOND == 0:
+			stock.call()
+		if i % (30 * main.sim.TICKS_PER_SECOND) == 0 or i == seconds * main.sim.TICKS_PER_SECOND - 1:
+			print("t=", i / main.sim.TICKS_PER_SECOND, "s tier ", main.sim.settler_level, " houses ",
+					houses.map(func(b): return "L%d h%d p%d %s" % [b.level, main.sim.happiness(b), b.inhabitants, b.get("extra", {})]))
+	var merchants := houses.filter(func(b): return b.level == 4).size()
+	print("merchants: %d of %d houses, player tier %d" % [merchants, houses.size(), main.sim.settler_level])
+	if merchants > 0:
+		main.camera.position = main.to_screen(Vector2(houses.filter(func(b): return b.level == 4)[0].origin))
+
+
 ## The citizens' farm chains: fields around a farm, then what makes the end product.
 const CHAINS := {
 	"bread": {"fields": ["cornfield", "cornfield"], "makers": ["windmill", "bakery"], "goods": ["44", "5"]},
@@ -1262,6 +1312,10 @@ func run_cmdline(args: Dictionary) -> void:
 		ship_test()
 	if args.has("combat"):  # --combat=duel|hunt|cross[:seconds]
 		combat_test(args.combat)
+	if args.has("merchants"):
+		merchants_test(int(args.merchants) if args.merchants != "" else 900)
+		if DisplayServer.get_name() == "headless" and not args.has("saveto"):
+			main.get_tree().quit()
 	if args.has("tier"):  # --tier=N: as if the local player had reached that tier (menu previews)
 		main.sim.settler_level = int(args.tier)
 		main.ui.update_toolbar()

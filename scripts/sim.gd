@@ -3085,8 +3085,8 @@ func _flush_load_calls() -> void:
 
 # --- health by tier (the port's own, user 2026-11-29; the fork has one for all tiers) ------
 
-const HEALTH_BY_TIER := [1.0, 1.25, 1.5, 2.0]  # sailors ... citizens
-const TOWER_HEALTH_BY_TIER := [1.0, 1.0, 4.0 / 3.0, 5.0 / 3.0]
+const HEALTH_BY_TIER := [1.0, 1.25, 1.5, 2.0, 2.5]  # sailors ... merchants
+const TOWER_HEALTH_BY_TIER := [1.0, 1.0, 4.0 / 3.0, 5.0 / 3.0, 5.0 / 3.0]  # no merchants' tower
 const MIN_TIER_HEALTH := 1000  # fields, deposits and trees (10) are the same on all tiers
 
 
