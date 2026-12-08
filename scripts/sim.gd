@@ -2483,14 +2483,15 @@ func sea_path_near(a: Vector2i, centre: Vector2, radius: float, limit := 40000) 
 	var started := Time.get_ticks_usec()
 	var goal := func(p): return Vector2(p).distance_to(centre) <= radius
 	var path := []
-	if _goal_possible(goal, circle_bound(centre, radius)):
+	# the search made ahead from a (prepare_sea_search) where there is one, else the A*
+	var search := func(g: Callable) -> Array:
 		if _sea_floods.has(a) or _sea_mask.is_empty() or not _sea_rect.has_point(a):
-			path = _sea_path_to(a, goal, limit)
-		else:
-			path = _sea_path_to_packed(a, goal, limit, centre, radius)
+			return _sea_path_to(a, g, limit)
+		return _sea_path_to_packed(a, g, limit, centre, radius)
+	if _goal_possible(goal, circle_bound(centre, radius)):
+		path = search.call(goal)
 		if _end_taken(a, path):
-			path = _sea_path_to(a, _free_goal(a, goal), limit) if _sea_mask.is_empty() or not _sea_rect.has_point(a) \
-					else _sea_path_to_packed(a, _free_goal(a, goal), limit, centre, radius)
+			path = search.call(_free_goal(a, goal))
 	measure_path("sea_path_near", started)
 	return path
 

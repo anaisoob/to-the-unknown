@@ -162,7 +162,11 @@ func move_to_next(ship: Dictionary, advance := true) -> void:
 		sim.add_call(on_reached.bind(ship, epoch), RETRY)
 		return
 	var goal := func(p: Vector2i) -> bool: return Vector2(p).distance_to(c) <= radius
-	if not sim.move_ship_to(ship, goal, on_reached.bind(ship, epoch)):
+	# searched towards the warehouse (A*), not out in every direction: the same length
+	var path: Array = sim.sea_path_near(sim.ship_cell(ship), c, radius)
+	if not path.is_empty():
+		ship.next_goal = goal
+	if path.is_empty() or not sim.move_ship_path(ship, path, on_reached.bind(ship, epoch)):
 		sim.add_call(func():
 			if _current(ship, epoch):
 				move_to_next(ship, false), BLOCKED_RETRY)
