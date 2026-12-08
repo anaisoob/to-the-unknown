@@ -4,6 +4,9 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- Trade routes: a ship that reaches two warehouses of its route from where it lies no longer
+  crashes the game. A route stopped and started while its ship waited for goods no longer makes
+  the ship skip what it should load or wait for at the next warehouse.
 - Linux: after the first start, `to-the-unknown.desktop` in the game's folder shows the game's icon
   (before, a generic game icon).
 - Two of the citizens' stone houses no longer look stuck onto the grass: one has grass tufts,
