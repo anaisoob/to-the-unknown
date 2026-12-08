@@ -1,28 +1,35 @@
 # Roadmap
 
-What is planned for To The Unknown. Nothing here has a date; reports from players decide what
-comes first. Bugs and ideas are welcome in the
+What is planned for To The Unknown. Nothing here has a date; reports from players can change the
+order. Bugs and ideas are welcome in the
 [issues](https://github.com/anaisoob/to-the-unknown/issues).
 
-## Next: 0.1.x
+## 0.2: merchants and a tutorial
 
+- **The merchants**, a fifth tier, with the public bath and new houses.
+- **An interactive tutorial** that shows you the first steps in the game instead of long texts.
+- **What's new:** after an update the game shows in a few lines what changed.
 - Fixes for what players report.
-- The game tells you when a new version is out.
 
-## 0.2: a longer game
+## 0.3: a longer game
 
-- **Pacing.** A practised player reaches the citizens, the last tier for now, in about half
-  an hour. The steps between the tiers get harder, rather than everything
-  getting slower.
-- **A fifth tier** with needs of its own, using goods that nobody needs yet: beer,
-  confectionery and candles.
-- **Citizens with needs of their own**, for example bread, so that moving up a tier means
-  more than a bigger house.
-- **Varied food:** higher tiers want more than one kind of food.
+- **Pacing.** A practised player reaches the highest tier quickly. The steps between the tiers get
+  harder, rather than everything getting slower.
+- **Varied needs:** higher tiers want more than one kind of food, and moving up a tier means more
+  than a bigger house.
+- More looks for the houses and buildings, above all of the pioneers and settlers.
+
+## 0.4: the aristocrats
+
+- A sixth tier with needs, goods and buildings of its own.
+
+## 1.0
+
+- Soldiers and land battles.
+- Internet play tested between two computers (multiplayer is experimental for now).
 
 ## Later
 
-- Internet play tested between two computers (multiplayer is experimental for now).
 - Computer players: better trade and war on the higher difficulties, and personalities.
 - More realistic people, each tier with its own clothes.
 - The map editor finished.
