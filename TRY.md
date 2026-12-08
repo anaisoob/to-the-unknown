@@ -56,6 +56,7 @@ stays black or still for a few seconds), then the game goes on and you can play.
 | `G -- --autotest=300 --buildmenu=3` | The build menu open on the citizens' tab (0 sailors ... 3 citizens). |
 | `G -- --quickstart --tier=3 --buildmenu=3` (`--tier=N`: as if that tier were reached) | Citizens' tab: "Fields" brewery, hop field, pigsty; "Mining" stone pit, stonemason. The settlers' tab has no brewery any more. The stone pit's tooltip: "Gets stone from deposit." |
 | `G -- --nopirate --settled --merchants=900` | Merchants: a citizens' quarter (main square, four stone houses, pavilion, school, tavern, public bath) whose goods are kept in stock. The houses become estates (merchants); the message "Your inhabitants reached level 5." and the main square gets a "Merchants" tab. Headless it prints each house's tier every 30 s. |
+| `G -- --map=random:6:150:50:70:70:30 --seed=6 --ai=1 --aidiff=hard --nopirate --run=5400 --visitai` | The computer player's village after 90 minutes: some of its citizens have become merchants (estates) and it has built a public bath. Headless: `--report=5400 --aitrace=600` prints its people by tier. |
 | `G -- --quickstart --tier=4 --buildmenu=4` | The merchants' build menu tab: Services, the public bath ("Provides hygiene."). |
 | `G -- --quickstart --nopirate --gold=40` | Gold 40 with a balance of -5: "Your gold is running low..." (once). `--gold=0`: "Your treasury is empty...". Again only after the balance or the gold has recovered. |
 

@@ -1,7 +1,7 @@
 extends RefCounted
 ## VillageBuilder (horizons/ai/aiplayer/villagebuilder.py): the plan of the village area -
 ## sections with a main square, a road grid and tent spots, some tent spots given to the
-## pavilion, school, tavern, fire station and doctor - and building it: the roads, the
+## pavilion, school, tavern, fire station, doctor and public bath - and building it: the roads, the
 ## next tent in a pleasing order, the planned special buildings.
 ## plan: Vector2i -> [purpose, section, seq_no] (seq_no: the tent's place in the queue).
 
@@ -25,7 +25,7 @@ const FRACTION_OF_ASSIGNED_RESIDENCES_BUILT := 0.75  # AbstractVillageBuilding
 # BUILDING_PURPOSE and its buildings (the port's kinds)
 const KIND := {"main_square": "mainsquare", "residence": "tent", "pavilion": "pavilion",
 	"village_school": "villageschool", "tavern": "tavern", "fire_station": "fireservice",
-	"doctor": "doctor", "road": "trail"}
+	"doctor": "doctor", "public_bath": "publicbath", "road": "trail"}
 const TENT_SQUARES := [Vector2i(0, 0), Vector2i(0, 1), Vector2i(1, 0), Vector2i(1, 1)]
 const ROAD_CONNECTIONS := [Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, -1), Vector2i(0, 2),
 	Vector2i(1, -1), Vector2i(1, 2), Vector2i(2, 0), Vector2i(2, 1)]
@@ -428,10 +428,12 @@ func _sorted_positions(purpose: String) -> Array:
 
 ## _replace_planned_residence: up to max_buildings tent spots become the new building,
 ## each where it covers the most tents near the middle of the rest.
-func _replace_planned_residence(new_purpose: String, max_buildings: int, capacity: int) -> void:
+func _replace_planned_residence(new_purpose: String, max_buildings: int, capacity: int, only_free := false) -> void:
 	var tent_range_sq: int = radius_of("tent") * radius_of("tent")
 	var planned_tents := _sorted_positions("residence")
 	var possible := planned_tents.duplicate()
+	if only_free:
+		possible = possible.filter(func(r): return Geom.cells(r).all(func(c): return main().occupied.get(c) == null))
 	if new_purpose == "tavern":
 		var tavern_radius_sq: int = radius_of("tavern") * radius_of("tavern")
 		var storages := _sorted_positions("main_square")
@@ -562,7 +564,16 @@ func _reserve_special_village_building_spots() -> void:
 	_replace_planned_residence("fire_station", num_fire, MAX_FIRE_STATION_CAPACITY)
 	var num_doctors := maxi(0, _py_round_half(floori(float(tent_queue.size() - 3 * num_other) / NORMAL_DOCTOR_CAPACITY)))
 	_replace_planned_residence("doctor", num_doctors, MAX_DOCTOR_CAPACITY)
+	_reserve_public_baths(num_other)
 	_create_special_village_building_assignments()
+
+
+## The port's own (the fork's AI stops at the citizens): the merchants' public baths, as many
+## as pavilions, placed as they are (the bath serves the houses within a house's reach). Last,
+## so that the other buildings keep the spots they had before. only_free: only tent spots
+## with nothing built on them yet (a village planned before the merchants, from a save).
+func _reserve_public_baths(num: int, only_free := false) -> void:
+	_replace_planned_residence("public_bath", num, MAX_COVERAGE_BUILDING_CAPACITY, only_free)
 
 
 ## Python's round(q + 0.5) (half to even): q or q + 1, whichever is even.
@@ -574,7 +585,7 @@ func _create_special_village_building_assignments() -> void:
 	special_building_assignments = {}
 	var residences := _sorted_positions("residence")
 	var types := []
-	for p in ["pavilion", "village_school", "tavern"]:
+	for p in ["pavilion", "village_school", "tavern", "public_bath"]:
 		types.append([p, radius_of("tent"), MAX_COVERAGE_BUILDING_CAPACITY])
 	types.append(["fire_station", radius_of("fireservice"), MAX_FIRE_STATION_CAPACITY])
 	types.append(["doctor", radius_of("doctor"), MAX_DOCTOR_CAPACITY])
@@ -865,5 +876,8 @@ func load_state(d: Dictionary) -> void:
 	num_sections = int(d.get("num_sections", 0))
 	current_section = int(d.get("current_section", 0))
 	roads_built = bool(d.get("roads_built", false))
+	if not plan.is_empty() and not plan.values().any(func(e): return e[0] == "public_bath"):
+		# planned before the merchants: as many baths as pavilions, on tent spots still free
+		_reserve_public_baths(plan.values().filter(func(e): return e[0] == "pavilion").size(), true)
 	_recreate_tent_queue()
 	_create_special_village_building_assignments()

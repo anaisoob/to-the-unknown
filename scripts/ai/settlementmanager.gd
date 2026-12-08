@@ -2,7 +2,7 @@ extends RefCounted
 ## SettlementManager (horizons/ai/aiplayer/settlementmanager.py) of one AI settlement: its
 ## land, village builder and production builder, its goals, taxes and upgrade rights.
 ## Village goals here: CommunityGoal, FaithGoal, EducationGoal, TentGoal, FireStationGoal,
-## DoctorGoal; the production chains' goals are in production.gd.
+## DoctorGoal, HygieneGoal (the port's own: the merchants' public bath); the production chains' goals are in production.gd.
 
 const Geom := preload("res://scripts/ai/geom.gd")
 const VillageBuilder := preload("res://scripts/ai/villagebuilder.gd")
@@ -12,14 +12,15 @@ const ResourceManager := preload("res://scripts/ai/resourcemanager.gd")
 const TradeManager := preload("res://scripts/ai/trademanager.gd")
 
 # personality/default.py SettlementManager: taxes (sailors, pioneers, settlers, citizens,
-# merchants) and upgrade rights (sailors .. citizens) by the settlement's state
+# merchants) and upgrade rights (sailors .. merchants) by the settlement's state; the fork
+# never let its citizens move up (they were the highest tier then): here they may, in "final"
 const INITIAL_TAXES := [0.5, 0.8, 0.8, 0.8, 0.8]
-const INITIAL_UPGRADES := [false, false, false, false]
+const INITIAL_UPGRADES := [false, false, false, false, false]
 const TAX_PREFIXES := {
-	"early": [[0.9, 0.8, 0.8, 0.8, 0.8], [false, false, false, false]],
-	"no_school": [[0.9, 0.8, 0.8, 0.8, 0.8], [true, true, false, false]],
-	"school": [[0.9, 1.0, 0.8, 0.8, 0.8], [false, false, false, false]],
-	"final": [[0.9, 1.0, 1.0, 0.8, 0.8], [true, true, true, false]],
+	"early": [[0.9, 0.8, 0.8, 0.8, 0.8], [false, false, false, false, false]],
+	"no_school": [[0.9, 0.8, 0.8, 0.8, 0.8], [true, true, false, false, false]],
+	"school": [[0.9, 1.0, 0.8, 0.8, 0.8], [false, false, false, false, false]],
+	"final": [[0.9, 1.0, 1.0, 0.8, 0.8], [true, true, true, true, false]],
 }
 # goals: [name, default_priority, residences_required, min_tier]
 const COMMUNITY_GOAL := ["CommunityGoal", 900, 0, 0]
@@ -28,6 +29,7 @@ const EDUCATION_GOAL := ["EducationGoal", 300, 10, 1]
 const TENT_GOAL := ["TentGoal", 480, 0, 0]
 const FIRE_STATION_GOAL := ["FireStationGoal", 690, 5, 1]
 const DOCTOR_GOAL := ["DoctorGoal", 650, 5, 2]
+const HYGIENE_GOAL := ["HygieneGoal", 600, 10, 4]  # the bath comes with the merchants
 const TRADING_SHIP_GOAL := ["TradingShipGoal", 550, 0, 0]
 const COMBAT_SHIP_GOAL := ["CombatShipGoal", 560, 0, 0]  # alarm_priority 1000 (NavyPlanner)
 const COMBAT_SHIP_ALARM_PRIORITY := 1000
@@ -252,7 +254,8 @@ func add_goals(goals: Array) -> void:
 	production.add_goals(goals, tents)
 	# feeder islands have no village
 	var village := [] if land_manager.feeder_island else [COMMUNITY_GOAL, FAITH_GOAL, EDUCATION_GOAL, TENT_GOAL,
-		TRADING_SHIP_GOAL, COMBAT_SHIP_GOAL, FOUND_FEEDER_ISLAND_GOAL, FIRE_STATION_GOAL, DOCTOR_GOAL]
+		TRADING_SHIP_GOAL, COMBAT_SHIP_GOAL, FOUND_FEEDER_ISLAND_GOAL, FIRE_STATION_GOAL, DOCTOR_GOAL,
+		HYGIENE_GOAL]
 	for g in village:
 		if int(ai.player.settler_level) < int(g[3]) or int(g[2]) > tents:
 			continue  # Goal.can_be_activated
@@ -262,6 +265,8 @@ func add_goals(goals: Array) -> void:
 			continue
 		if g[0] == "EducationGoal" and (production.production("7") <= 0.0
 				or not village_builder.village_building_missing("village_school")):
+			continue
+		if g[0] == "HygieneGoal" and not village_builder.village_building_missing("public_bath"):
 			continue
 		if g[0] == "TentGoal" and village_builder.tent_queue.is_empty():
 			continue
@@ -299,6 +304,8 @@ func execute_goal(name: String) -> String:
 			result = village_builder.build_village_building("pavilion")
 		"EducationGoal":
 			result = village_builder.build_village_building("village_school")
+		"HygieneGoal":
+			result = village_builder.build_village_building("public_bath")
 		"TentGoal":
 			result = village_builder.build_tent()
 		"FireStationGoal", "DoctorGoal":
