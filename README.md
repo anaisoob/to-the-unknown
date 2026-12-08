@@ -3,7 +3,7 @@
 _To The Unknown_ is a real-time strategy game about economy and city building. Sail
 to an island, build a warehouse from your ship, and grow a small settlement into a
 wealthy colony: clear forests, farm, fish, trade, and give your inhabitants what they
-need to rise from pioneers to settlers and citizens. Keep a navy against the pirate,
+need to rise from pioneers to settlers, citizens and merchants. Keep a navy against the pirate,
 deal or fight with computer players, or play with friends.
 
 It is a continuation of [Unknown Horizons](https://github.com/unknown-horizons/unknown-horizons),
@@ -34,7 +34,7 @@ settings live in `%APPDATA%\to-the-unknown` (Windows) or `~/.local/share/to-the-
 
 ## What is in the game
 
-- **Economy:** four tiers of inhabitants (sailors, pioneers, settlers, citizens), dozens
+- **Economy:** five tiers of inhabitants (sailors, pioneers, settlers, citizens, merchants), dozens
   of buildings and production chains from lumber and fish to tools, bricks,
   beer and pastry; taxes, running costs and happiness.
 - **The sea:** ships to build and steer, trade routes, a free trader, the pirate,
