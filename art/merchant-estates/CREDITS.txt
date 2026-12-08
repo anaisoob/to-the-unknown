@@ -1,0 +1,5 @@
+The HD Merchants residences as_estate0 and as_estate1 in To The Unknown are the fork's
+procedurally modelled houses (development/render_hd_merchant_houses.py) rendered again
+with ground that fades into the grass (art/merchant-estates/render.py, art/ground.py).
+The original SD variants were contributed to Unknown Horizons by Jana Weigel (Janexx).
+Creative Commons Attribution ShareAlike 3.0 Unported.

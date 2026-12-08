@@ -1,0 +1,4 @@
+The HD public bath as_bath in To The Unknown is AndyMender's (Andrzej Bylicki) model, with
+door entrance and windows by Janexx (Jana Weigel) and Janexx's paving texture, rendered
+again with a smaller platform and ground that fades into the grass (art/publicbath/render.py,
+art/ground.py). Creative Commons Attribution ShareAlike 3.0 Unported.

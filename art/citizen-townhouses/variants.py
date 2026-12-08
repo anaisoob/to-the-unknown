@@ -2,10 +2,11 @@
 """Warmer looks for the Citizens' townhouses: the same houses (townhouses.py) with other roofs
 and walls, so a town of Citizens is not all grey stone under grey and blue slate.
 
-blender -b --factory-startup --disable-autoexec --python variants.py -- HOUSE GROUND ROOF WALLS OUT
+blender -b --factory-startup --disable-autoexec --python variants.py -- HOUSE GROUND ROOF WALLS OUT [WINDOWS]
 HOUSE d or e, GROUND as render.py; ROOF slate, plain (flat clay tiles) or pantile (curved
 clay tiles, the Merchants' roof made smaller; gable roofs only); WALLS stone, sandstone or
-limewash (whitewashed rubble).
+limewash (whitewashed rubble); WINDOWS dark (as the fork's), frames, shutters or curtains
+(windows.py).
 """
 import sys
 from pathlib import Path
@@ -16,6 +17,7 @@ import bpy
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import render as base  # noqa: E402
 import townhouses as th  # noqa: E402
+import windows  # noqa: E402
 
 CLAY = ((.185, .046, .020), (.33, .100, .041), (.42, .144, .055),
         (.37, .112, .046), (.47, .169, .067), (.30, .084, .036))
@@ -74,7 +76,8 @@ def recolour(prefix, colours):
 
 
 if __name__ == "__main__":
-	house, ground, roof, walls, out = sys.argv[sys.argv.index('--') + 1:]
+	house, ground, roof, walls, out, *rest = sys.argv[sys.argv.index('--') + 1:]
+	windows.use(rest[0] if rest else None)
 	base.choice, base.ground, base.out = house.upper(), ground, Path(out)
 	if roof == 'pantile':
 		assert house == 'e', 'curved tiles only on the gable roof (house e)'
@@ -87,5 +90,6 @@ if __name__ == "__main__":
 			recolour("Slate shade", PLAIN)
 		if walls in WALLS:
 			recolour("Weathered masonry", WALLS[walls])
+		windows.finish()
 	th.house = styled
 	base.render()

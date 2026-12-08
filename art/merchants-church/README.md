@@ -5,7 +5,9 @@ fork's gothic cathedral is far too big for the pavilion's 2x2 field and, shrunk 
 looks like a toy beside the Merchants' houses. This is a gothic town church on that field:
 a buttressed nave with tall pointed windows, a choir of half an octagon under a hipped
 roof, a west tower with a portal in three orders and a rose window, four pinnacles round a
-tall octagonal slate spire, a gilt cross, paving round it like the Merchants' houses.
+tall octagonal slate spire, a gilt cross. Slabs along its walls (an uneven edge) and to the
+portal, grass beyond thinning out into the map's grass (`GROUND = 'apron'`; `paved` and
+`green` are the other choices).
 
 It is modelled stone by stone and slate by slate with the townhouses' helpers
 (`art/citizen-townhouses/townhouses.py`: stones, materials, light), at the scale and with the

@@ -3,7 +3,7 @@
 a west tower with a portal and a rose window, pinnacles and a tall slate spire), built stone
 by stone and slate by slate like the townhouses (art/citizen-townhouses).
 
-blender -b --factory-startup --disable-autoexec --python render.py -- OUT
+blender -b --factory-startup --disable-autoexec --python render.py -- OUT [GROUND]
 
 Units and camera are the Merchants' houses' (3.61 units across 256 px, the 2x2 field is
 +-1.276); OUT gets 45.png ... 315.png, 256x448, the ground's middle at (128, 384).
@@ -309,7 +309,80 @@ def church(rng):
 	glass.create("Glass", [th.material("Leaded glass", (.035, .05, .07))])
 	wood.create("Door", [th.material("Oak door", (.14, .075, .04), 70)])
 	roof.create("Slates", slates)
-	paving(HALF - .03, rng)
+	ground(rng)
+
+
+GROUND = 'apron'  # paved: slabs over the whole field; apron: slabs by the walls and to the door,
+                  # fading into grass; green: grass round it, a path of slabs to the door
+
+
+def in_church(x, y, pad=0.0):
+	return ((abs(x) < NX + pad and YS - NX - pad < y < YN + pad)
+		or (abs(x) < TX + pad and TY - TX - pad < y < TY + TX + pad))
+
+
+def ground(rng):
+	from math import atan2, exp
+	if GROUND == 'paved':
+		return paving(HALF - .03, rng)
+	waves = [(k, rng.uniform(0, 2 * pi), rng.uniform(.5, 1.) / k) for k in (2, 3, 5, 7, 11)]
+
+	def reach(px, py):  # how far the slabs reach out from the walls there
+		a = atan2(py, px)
+		return (.34 if GROUND == 'apron' else .0) + .10 * sum(w * sin(k * a + ph) for k, ph, w in waves)
+
+	def wall_distance(px, py):
+		d = 9.0
+		for x0, x1, y0, y1 in ((-NX, NX, YS - NX, YN), (-TX, TX, TY - TX, TY + TX)):
+			dx = max(x0 - px, 0, px - x1)
+			dy = max(y0 - py, 0, py - y1)
+			d = min(d, sqrt(dx * dx + dy * dy))
+		return d
+
+	def paved(px, py):
+		if abs(px) < .17 + .02 * sin(9 * py) and py > TY:  # the path to the portal
+			return True
+		if GROUND == 'green':
+			return abs(px) < .32 and TY + TX < py < TY + TX + .14  # a small apron at the door
+		return wall_distance(px, py) < max(.05, reach(px, py)) or exp(-((px - .9) ** 2 + (py + .8) ** 2) / .03) > .5
+
+	slabs = th.Mesh()
+	half = HALF - .02
+	rows = 28
+	for row in range(rows):
+		bottom = -half + row * 2 * half / rows
+		left = -half
+		while left < half:
+			right = min(half, left + rng.uniform(.079, .163))
+			cx, cy = (left + right) / 2, bottom + half / rows
+			if right - left > .024 and paved(cx, cy) and not in_church(cx, cy, -.03):
+				slabs.stone(left + .004, right - .004, bottom + .003, bottom + 2 * half / rows - .004, .009,
+					rng.randrange(4), lambda a, b, c: (a, c, b - .004), rng)
+			left = right
+	slabs.create("Paving", [th.material(f"Paving {i}", c, 72) for i, c in enumerate(
+		((.22, .21, .19), (.27, .26, .23), (.32, .31, .28), (.25, .24, .22)))], .003)
+	greens = [th.material(f"Grass {i}", c) for i, c in enumerate(
+		((.060, .130, .028), (.095, .200, .042), (.140, .260, .055), (.190, .300, .075)))]
+	grass = th.Mesh()
+	for _ in range(26000):
+		px, py = rng.uniform(-half, half), rng.uniform(-half, half)
+		if paved(px, py) or in_church(px, py):
+			continue
+		if rng.random() > (half - max(abs(px), abs(py))) / .3 + .1:  # thinning out into the map's grass
+			continue
+		near = wall_distance(px, py)
+		h = rng.uniform(.015, .075) * (1.2 if near < .3 else .8)
+		sz = rng.uniform(.006, .013)
+		a = rng.uniform(0, 3.14)
+		ex, ey = sz * cos(a), sz * sin(a)
+		grass.face(((px - ex, py - ey, .003), (px + ex, py + ey, .003),
+			(px + rng.uniform(-.02, .02), py + rng.uniform(-.02, .02), h)), rng.randrange(4))
+	grass.create("Grass", greens)
+	sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "citizen-townhouses"))
+	import render as tufts  # the townhouses' bushes
+	for i, (cx, cy, size) in enumerate(((-.95, .95, .15), (.98, .55, .12), (-1.0, -.9, .14), (.75, -1.05, .11))):
+		if not paved(cx, cy):
+			tufts.shrub(cx, cy, size, rng, f"Bush {i}")
 
 
 def paving(half, rng):
@@ -363,4 +436,6 @@ def render(out):
 
 
 if __name__ == "__main__":
-	render(Path(sys.argv[sys.argv.index('--') + 1]))
+	args = sys.argv[sys.argv.index('--') + 1:]
+	GROUND = args[1] if len(args) > 1 else GROUND
+	render(Path(args[0]))

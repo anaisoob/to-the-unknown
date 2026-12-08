@@ -26,6 +26,9 @@ What changed for players, newest first. Release notes are taken from here.
 - The citizens' towns are no longer all grey stone under grey and blue slate: five more looks of
   their houses with red clay roofs, limewashed or sandstone walls, and fewer blue roofs. Their
   church is a new stone church built like their houses, with a red tiled roof.
+- The citizens' windows have light glass and white frames instead of looking like dark holes;
+  some houses have wooden shutters. The merchants' houses, public bath and church no longer stand
+  on a paved square: slabs along their walls and to the door, grass round them.
 - Computer players build a church, school, tavern or bath for about 40 houses instead of 22, so their
   towns no longer have a church on every corner.
 

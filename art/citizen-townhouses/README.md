@@ -32,16 +32,23 @@ for the scripts.
 for the Citizens (EXTRA_VARIANTS in `tools/convert_uh.py`, weight 6 each; the fork's blue
 roof `as_stonehouse3` goes down to 5), so a town is not all grey stone and slate:
 
-| Set | House | Ground | Roof | Walls |
-|---|---|---|---|---|
-| as_stonehouse6 | d | tufts | plain (flat clay tiles) | stone |
-| as_stonehouse7 | d | tufts | plain | limewash |
-| as_stonehouse8 | e | worn | pantile (curved clay tiles) | stone |
-| as_stonehouse9 | e | worn | pantile | sandstone |
-| as_stonehouse10 | e | tufts | slate | limewash |
+| Set | House | Ground | Roof | Walls | Windows |
+|---|---|---|---|---|---|
+| as_stonehouse1 | d | tufts | slate | stone | shutters |
+| as_stonehouse4 | e | worn | slate | stone | frames |
+| as_stonehouse6 | d | tufts | plain (flat clay tiles) | stone | frames |
+| as_stonehouse7 | d | tufts | plain | limewash | shutters |
+| as_stonehouse8 | e | worn | pantile (curved clay tiles) | stone | shutters |
+| as_stonehouse9 | e | worn | pantile | sandstone | frames |
+| as_stonehouse10 | e | tufts | slate | limewash | shutters |
+
+Windows (`windows.py`): the fork's dark glass and dark glazing bars read as black holes at
+the game's size; `frames` gives glass that catches the sky and white frames and bars,
+`shutters` adds open wooden shutters at about half the windows. as_stonehouse1 and 4 are
+rendered with `variants.py` too since then (slate, stone).
 
 ```bash
-$B -b --factory-startup --disable-autoexec --python art/citizen-townhouses/variants.py -- d tufts plain stone OUT
+$B -b --factory-startup --disable-autoexec --python art/citizen-townhouses/variants.py -- d tufts plain stone OUT frames
 uv run --no-project --with pillow python -I art/install_views.py OUT art/citizen-townhouses/as_stonehouse6
 ```
 
