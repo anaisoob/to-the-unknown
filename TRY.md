@@ -1,13 +1,12 @@
 # Trying things out
 
-Commands to try the port by hand, each with what it shows. Run them from the root of
-this checkout, with the art fork checked out beside it as `../unknown-horizons`.
-`G` below stands for
+Commands to try the game by hand, each with what it shows. Run them from the root of this
+checkout after converting (see the README, "Build it yourself"). `G` below stands for
 
-    ../unknown-horizons/external/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 --path .
+    /path/to/Godot_v4.7.2-stable_linux.x86_64 --path .
 
-so `G -- --combat=far:0` means
-`../unknown-horizons/external/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 --path . -- --combat=far:0`.
+so `G -- --combat=far:0` means `/path/to/Godot_v4.7.2-stable_linux.x86_64 --path . -- --combat=far:0`.
+Paths like `/tmp/x.png` are only examples.
 
 Anything after `--` skips the main menu and starts a game on the `development` map.
 Options can be combined. A test that "runs N seconds" computes them first (the window
@@ -123,7 +122,7 @@ stays black or still for a few seconds), then the game goes on and you can play.
 ## Without a window (prints only)
 
 Add `--headless --quit-after 5` before `--`, e.g.
-`../unknown-horizons/external/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 --headless --path . --quit-after 5 -- --autotest=900 --pavilion --clay`
+`G --headless --quit-after 5 -- --autotest=900 --pavilion --clay`
 prints the stock every minute. Also `--combat=duel:120` (health every 5 s),
 `--piratewatch=600 --peace=0` (what the pirate does, every 20 s), `--saveto=/path.json`
 (save at the end) and `--combat=watch:60` in a loaded game.
