@@ -19,8 +19,6 @@ from mathutils import Vector
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import townhouses as th  # noqa: E402
 
-args = sys.argv[sys.argv.index('--') + 1:]
-choice, ground, out = args[0].upper(), args[1], Path(args[2])
 HALF = 0.93  # half the 2x2 footprint in these units (the camera frames +-1/1.075)
 
 
@@ -301,4 +299,7 @@ def render():
 		bpy.ops.render.render(write_still=True)
 
 
-render()
+if __name__ == "__main__":
+	args = sys.argv[sys.argv.index('--') + 1:]
+	choice, ground, out = args[0].upper(), args[1], Path(args[2])
+	render()

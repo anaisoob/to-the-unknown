@@ -23,6 +23,9 @@ What changed for players, newest first. Release notes are taken from here.
   (before, a generic game icon).
 - Two of the citizens' stone houses no longer look stuck onto the grass: one has grass tufts,
   bushes and flowers at its walls, the other trodden earth, loose stones and weeds.
+- The citizens' towns are no longer all grey stone under grey and blue slate: five more looks of
+  their houses with red clay roofs, limewashed or sandstone walls, and fewer blue roofs. Their
+  church is a new stone church built like their houses, with a red tiled roof.
 
 ## 0.1.1 (2026-12-07)
 

@@ -25,3 +25,24 @@ The houses are procedurally modelled townhouses made for To The Unknown after th
 Horizons Citizens' house by Viktoria S; the ground adds no outside art. Licence: CC BY-SA 3.0
 for the images (the fork's `doc/LICENSE`, as_stonehouse1 and as_stonehouse4), GPL 2.0 or later
 for the scripts.
+
+## Other roofs and walls
+
+`variants.py` renders the same two houses with clay roofs and other walls, five more looks
+for the Citizens (EXTRA_VARIANTS in `tools/convert_uh.py`, weight 6 each; the fork's blue
+roof `as_stonehouse3` goes down to 5), so a town is not all grey stone and slate:
+
+| Set | House | Ground | Roof | Walls |
+|---|---|---|---|---|
+| as_stonehouse6 | d | tufts | plain (flat clay tiles) | stone |
+| as_stonehouse7 | d | tufts | plain | limewash |
+| as_stonehouse8 | e | worn | pantile (curved clay tiles) | stone |
+| as_stonehouse9 | e | worn | pantile | sandstone |
+| as_stonehouse10 | e | tufts | slate | limewash |
+
+```bash
+$B -b --factory-startup --disable-autoexec --python art/citizen-townhouses/variants.py -- d tufts plain stone OUT
+uv run --no-project --with pillow python -I art/install_views.py OUT art/citizen-townhouses/as_stonehouse6
+```
+
+Credits: `CREDITS.txt` (added to `LICENSE.txt`).

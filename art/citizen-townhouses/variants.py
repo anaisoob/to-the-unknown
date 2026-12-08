@@ -1,0 +1,91 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Warmer looks for the Citizens' townhouses: the same houses (townhouses.py) with other roofs
+and walls, so a town of Citizens is not all grey stone under grey and blue slate.
+
+blender -b --factory-startup --disable-autoexec --python variants.py -- HOUSE GROUND ROOF WALLS OUT
+HOUSE d or e, GROUND as render.py; ROOF slate, plain (flat clay tiles) or pantile (curved
+clay tiles, the Merchants' roof made smaller; gable roofs only); WALLS stone, sandstone or
+limewash (whitewashed rubble).
+"""
+import sys
+from pathlib import Path
+from random import Random
+
+import bpy
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import render as base  # noqa: E402
+import townhouses as th  # noqa: E402
+
+CLAY = ((.185, .046, .020), (.33, .100, .041), (.42, .144, .055),
+        (.37, .112, .046), (.47, .169, .067), (.30, .084, .036))
+PLAIN = ((.16, .060, .030), (.30, .110, .050), (.36, .140, .065), (.27, .095, .045),
+         (.40, .160, .075), (.33, .120, .055), (.24, .090, .042))
+WALLS = {
+	'sandstone': ((.38, .30, .20), (.45, .36, .25), (.50, .40, .27), (.36, .31, .23),
+	              (.53, .43, .30), (.42, .33, .22), (.40, .35, .27)),
+	'limewash': ((.56, .55, .50), (.62, .61, .56), (.66, .64, .58), (.52, .52, .49),
+	             (.70, .68, .62), (.59, .57, .52), (.60, .59, .55)),
+}
+TILE = .081 / 1.372  # the Merchants' tile, in the townhouses' units
+
+
+def pantile_roof(ax, ay, eave, rise, hip, materials, rng, shift=(0, 0, 0)):
+	"""The Merchants' curved clay tiles (render_hd_merchant_houses.roof_clay) on a gable roof."""
+	x0, y0, z0 = shift
+	tiles = [th.material(f"Fired roof clay {i}", c, 96) for i, c in enumerate(CLAY)]
+	mesh = th.Mesh()
+	cols = max(6, round(ay * 2 / TILE))
+	rows = max(6, round(12 * rise / .54))
+	s = 1 / 1.372
+	for sign in (-1, 1):
+		mesh.face(tuple((x0 + sign * ax * (1 - u), y0 + v * ay, z0 + eave + rise * u)
+		                for u, v in ((0, -1), (0, 1), (1, 1), (1, -1))), 0)
+		for row in range(rows):
+			start, end = row / rows, min(.999, (row + 1.09) / rows)
+			for column in range(cols):
+				a = -ay + column * 2 * ay / cols
+				width = 2 * ay / cols
+				color = rng.randrange(1, len(tiles))
+				profile = [(0.0, .003), (.23, .019), (.49, .027), (.73, .021), (.97, .003)]
+				for (u, d), (v, nd) in zip(profile, profile[1:]):
+					d, nd = d * s, nd * s
+					mesh.face((
+						(x0 + sign * ax * (1 - start), y0 + a + u * width, z0 + eave + rise * start + d + .007),
+						(x0 + sign * ax * (1 - start), y0 + a + v * width, z0 + eave + rise * start + nd + .007),
+						(x0 + sign * ax * (1 - end), y0 + a + v * width, z0 + eave + rise * end + nd * .61),
+						(x0 + sign * ax * (1 - end), y0 + a + u * width, z0 + eave + rise * end + d * .61),
+					), color)
+	for col in range(cols):
+		left = -ay + col * 2 * ay / cols
+		right = left + 2 * ay / cols - .002
+		points = ((-.03, 0), (-.018, .02), (0, .03), (.018, .02), (.03, 0))
+		for (x, z), (xx, zz) in zip(points, points[1:]):
+			mesh.face(((x0 + x, y0 + left, z0 + eave + rise + z), (x0 + xx, y0 + left, z0 + eave + rise + zz),
+			           (x0 + xx, y0 + right, z0 + eave + rise + zz), (x0 + x, y0 + right, z0 + eave + rise + z)), 3)
+	mesh.create("Curved clay tiles", tiles)
+
+
+def recolour(prefix, colours):
+	for mat in bpy.data.materials:
+		if mat.name.startswith(prefix):
+			i = int(mat.name.split()[-1].split('.')[0])
+			mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*colours[i % len(colours)], 1)
+
+
+if __name__ == "__main__":
+	house, ground, roof, walls, out = sys.argv[sys.argv.index('--') + 1:]
+	base.choice, base.ground, base.out = house.upper(), ground, Path(out)
+	if roof == 'pantile':
+		assert house == 'e', 'curved tiles only on the gable roof (house e)'
+		th.slate_roof = pantile_roof
+	original = th.house
+
+	def styled(choice):
+		original(choice)
+		if roof == 'plain':
+			recolour("Slate shade", PLAIN)
+		if walls in WALLS:
+			recolour("Weathered masonry", WALLS[walls])
+	th.house = styled
+	base.render()

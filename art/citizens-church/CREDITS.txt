@@ -1,0 +1,4 @@
+The HD Citizens church as_chapel_bordertown0 of To The Unknown is a procedurally
+modelled stone church built with the townhouses' masonry, roof tiles and trim
+(as_stonehouse1), made for To The Unknown. Creative Commons Attribution ShareAlike
+3.0 Unported. Render: art/citizens-church/render.py of To The Unknown.

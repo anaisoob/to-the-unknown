@@ -113,10 +113,22 @@ EXTRA_ICONS = {'resources/32/150.png': 'eggs.png', 'resources/32/greyscale/150.p
 EXTRA_FRAMES = {'as_chickenrun0': Path(__file__).resolve().parent.parent / 'art/chickenrun'}
 # image sets drawn again here (art/<folder>/<set>/idle/<rotation>/0@2x.png, HD, still): the
 # citizens' townhouses with uneven ground at their foot (art/citizen-townhouses, render.py)
-REDRAWN = {'as_stonehouse1': 'citizen-townhouses', 'as_stonehouse4': 'citizen-townhouses'}
+REDRAWN = {'as_stonehouse1': 'citizen-townhouses', 'as_stonehouse4': 'citizen-townhouses',
+           'as_chapel_bordertown0': 'citizens-church'}
 # new image sets beside the fork's, drawn here likewise: set -> (building, tier, art folder, the
-# fork's set whose timing it takes); one more look at that tier, as likely as the others
-EXTRA_VARIANTS = {'as_estate0_faithful': ('tent', 'TIER.MERCHANTS', 'merchant-estate0', 'as_estate0')}
+# fork's set whose timing it takes, its weight at that tier: DEFAULT_WEIGHT is as likely as a
+# set the fork's yaml gives no weight)
+EXTRA_VARIANTS = {
+	'as_estate0_faithful': ('tent', 'TIER.MERCHANTS', 'merchant-estate0', 'as_estate0', 10),
+	# the citizens' townhouses with clay roofs and other walls (art/citizen-townhouses/variants.py)
+	**{f'as_stonehouse{i}': ('tent', 'TIER.CITIZENS', 'citizen-townhouses', like, 6)
+	   for i, like in ((6, 'as_stonehouse1'), (7, 'as_stonehouse1'), (8, 'as_stonehouse4'),
+	                   (9, 'as_stonehouse4'), (10, 'as_stonehouse4'))},
+}
+# weights changed from the fork's yaml: (building, tier, set) -> weight; fewer blue roofs
+WEIGHT_FIX = {('tent', 'TIER.CITIZENS', 'as_stonehouse3'): 5}
+# credits of the art made here, added to the fork's doc/LICENSE in gen/LICENSE.txt
+ART_CREDITS = sorted((Path(__file__).resolve().parent.parent / 'art').glob('*/CREDITS.txt'))
 # the farm: two eggs are one ton of food (as two potatoes)
 EXTRA_FARM_LINE = {'levels': None, 'time': 1, 'consumes': {'150': 2}, 'produces': {'5': 1}}
 EXTRA_FARM_STORAGE = {'150': 6}
@@ -644,6 +656,9 @@ def main():
 	out.mkdir(exist_ok=True)
 	# the authors and licences of exactly the art converted here (export.sh ships them)
 	shutil.copyfile(uh / 'doc/LICENSE', out / 'LICENSE.txt')
+	with open(out / 'LICENSE.txt', 'a') as credits:
+		for f in ART_CREDITS:
+			credits.write('\n' + f.read_text())
 	shutil.rmtree(out / 'licenses', ignore_errors=True)
 	shutil.copytree(uh / 'doc/licenses', out / 'licenses')
 	(out / 'licenses' / '.gdignore').write_text('')
@@ -664,7 +679,7 @@ def main():
 			old = actionsets[set_id]['idle'][r]
 			times = next(iter(old.values()))
 			actionsets[set_id]['idle'][r] = {os.path.relpath(art / r / f'0{HD_MARK}.png', uh): times}
-	for set_id, (_, _, folder, like) in EXTRA_VARIANTS.items():
+	for set_id, (_, _, folder, like, _) in EXTRA_VARIANTS.items():
 		art = Path(__file__).resolve().parent.parent / 'art' / folder / set_id / 'idle'
 		actionsets[set_id] = {'idle': {}}
 		for r in ROTATIONS:
@@ -945,9 +960,9 @@ def main():
 			# a tier without own images keeps the look of the one before (update_action_set_level
 			# with exact_level: no change)
 			if t in data.get('actionsets', {}):
-				b['level_weights'].append({k: DEFAULT_WEIGHT if w is None else w
+				b['level_weights'].append({k: WEIGHT_FIX.get((name, t, k), DEFAULT_WEIGHT if w is None else w)
 				                           for k, w in data['actionsets'][t].items()})
-				b['level_weights'][-1] |= {k: DEFAULT_WEIGHT for k, (bn, tier, _, _) in EXTRA_VARIANTS.items()
+				b['level_weights'][-1] |= {k: weight for k, (bn, tier, _, _, weight) in EXTRA_VARIANTS.items()
 				                           if bn == name and tier == t}
 			else:
 				b['level_weights'].append(b['level_weights'][-1])
