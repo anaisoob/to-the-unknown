@@ -10,6 +10,11 @@ What changed for players, newest first. Release notes are taken from here.
 - Trade routes: goods added to a warehouse's list while the ship waits there are loaded or
   unloaded on that visit too. Opening the route window no longer sends the route's orders again.
 - Two quicksaves (or autosaves) in the same second are both kept; the second overwrote the first.
+- Boat builder: when a ship is finished, the next one ordered starts at once. An order given in
+  that moment no longer takes the gold of the waiting ship and drops it, and a game saved then
+  no longer leaves the boat builder idle after loading.
+- Map editor: a map can no longer be saved as "autosave" or "quicksave", where the editor's
+  own saves would overwrite it.
 - Linux: after the first start, `to-the-unknown.desktop` in the game's folder shows the game's icon
   (before, a generic game icon).
 - Two of the citizens' stone houses no longer look stuck onto the grass: one has grass tufts,

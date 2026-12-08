@@ -1125,6 +1125,23 @@ func ship_test() -> void:
 			for i in 20 * main.sim.TICKS_PER_SECOND:
 				main.sim.step()
 			print("frigate: ", yard.ship_job, " queue ", yard.queue)
+			# a ship finishes with another queued: the next starts in that same step, so an order
+			# given right then queues behind it (it used to start a ship that was then replaced)
+			yard.queue.clear()
+			main.sim.shipyard.cancel_current(yard)
+			main.sim.inventory["3"] = 50
+			main.sim.inventory["4"] = 100
+			main.sim.shipyard.order(yard, "HUKER_SHIP")
+			main.sim.shipyard.order(yard, "HUKER_SHIP")
+			var ships_before: int = main.sim.ships.size()
+			for i in 600 * main.sim.TICKS_PER_SECOND:
+				main.sim.step()
+				if main.sim.ships.size() > ships_before:
+					break
+			var next = yard.get("ship_job")
+			main.sim.shipyard.order(yard, "FRIGATE")
+			print("race: next ship started at once ", next != null, ", the order given then queued ",
+					yard.queue == ["FRIGATE"] and yard.ship_job == next)
 	if args_salt:  # salt ponds on the coast (settlers)
 		main.sim.settler_level = 2
 		main.ui.update_toolbar()
