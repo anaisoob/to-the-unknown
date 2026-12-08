@@ -147,6 +147,8 @@ func move_to_next(ship: Dictionary, advance := true) -> void:
 	var wp = next_destination(ship, advance)
 	if wp == null:
 		return
+	if advance:  # what was still to move belongs to the station it left (also after a restart)
+		route(ship).transfer = null
 	var w = warehouse(wp)
 	if w == null:  # the warehouse is gone (shot down): the route cannot go on
 		disable(ship)
@@ -155,7 +157,9 @@ func move_to_next(ship: Dictionary, advance := true) -> void:
 	var c := _centre(w)
 	var radius := float(sim.ship_data(ship).radius)
 	if Vector2(sim.ship_cell(ship)).distance_to(c) <= radius and ship.seg == null:
-		on_reached(ship, epoch)
+		# already there: a second later, not at once (a ship in reach of two warehouses of
+		# its route would go back and forth between them without end)
+		sim.add_call(on_reached.bind(ship, epoch), RETRY)
 		return
 	var goal := func(p: Vector2i) -> bool: return Vector2(p).distance_to(c) <= radius
 	if not sim.move_ship_to(ship, goal, on_reached.bind(ship, epoch)):

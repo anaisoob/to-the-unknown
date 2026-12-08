@@ -1331,7 +1331,7 @@ func run_cmdline(args: Dictionary) -> void:
 		pirate_watch(int(args.piratewatch))
 	if args.has("routetest"):  # --routetest=SECS (with --quickstart --map=triple)
 		args_scare = args.has("scare")
-		route_test(int(args.routetest), args.has("wait"))
+		route_test(int(args.routetest), args.has("wait"), args.has("reach"), args.has("restart"))
 	if args.has("twosettlements"):  # --twosettlements=SECS (with --quickstart, a map of islands)
 		two_settlements(int(args.twosettlements))
 		if args.has("look2"):  # previews: the camera on the second settlement's warehouse
@@ -1698,7 +1698,11 @@ func two_settlements(seconds: int) -> void:
 var args_scare := false
 
 
-func route_test(seconds: int, wait: bool) -> void:
+## --reach: the huker reaches both warehouses from where it is (its radius made huge): it
+## must not go back and forth between them in one step. --restart (with --wait): the route
+## stopped and started while the ship waits for tools at the first warehouse; at the second
+## it must still wait for its boards there (the tools still missing belong to the first).
+func route_test(seconds: int, wait: bool, reach := false, restart := false) -> void:
 	two_settlements(0)
 	var sim = main.sim
 	var whs: Array = sim.warehouses()
@@ -1712,10 +1716,24 @@ func route_test(seconds: int, wait: bool) -> void:
 	routes.add_to_resource_list(ship, 1, "6", -20)   # unload them
 	routes.set_wait_at_load(ship, wait)
 	st1.inventory["6"] = 12
+	if reach:
+		sim.ship_data(ship).radius = 10000
+	if restart:
+		routes.remove_from_resource_list(ship, 1, "6")
+		routes.add_to_resource_list(ship, 1, "6", 5)  # the second loads tools as well ...
+		routes.add_to_resource_list(ship, 1, "4", 10)  # ... and boards, which it lacks
+		st2.inventory["4"] = 0
 	print("route enabled: ", routes.enable(ship), " st1 tools ", st1.inventory.get("6"), " st2 tools ", st2.inventory.get("6"))
 	var pirate = null
 	for i in seconds * sim.TICKS_PER_SECOND:
 		sim.step()
+		if restart and i == 20 * 16:
+			print("  t=20s %s transfer %s: route stopped and started" % [routes.status_text(ship), ship.route.transfer])
+			routes.disable(ship)
+			routes.enable(ship)
+		if restart and i % (5 * 16) == 0 and i > 20 * 16:
+			print("    t=%ds station %d %s transfer %s ship %s" % [i / 16, ship.route.current,
+				routes.status_text(ship), ship.route.transfer, ship.inv])
 		if i == 40 * 16:
 			st1.inventory["6"] = int(st1.inventory.get("6", 0)) + 15  # more tools come
 		if args_scare and i == 15 * 16:  # --scare: a pirate shoots at it for 8 s, then leaves
