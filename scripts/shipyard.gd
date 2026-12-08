@@ -129,8 +129,9 @@ func _finished(b: Dictionary) -> void:
 							owner if owner != "" else sim.LOCAL)
 					if ship.get("owner", sim.LOCAL) == sim.me:  # the message is this computer's player's
 						sim.message.emit("NEW_SHIP", c, {"name": ship.name})
-					b.ship_job = null
-					sim.add_call(func(): _start_next(b), 1)
+					# the next order starts now: a call a tick later could be overtaken by a new order
+					# (it would start a second ship over the first, whose gold is gone) and is not saved
+					_start_next(b)
 					sim.building_changed.emit(b)
 					return
 	job.state = "waiting"  # no free water near: the ship waits for it
@@ -206,10 +207,13 @@ func remove_from_queue(b: Dictionary, index: int) -> void:
 	sim.building_changed.emit(b)
 
 
-## After loading: the current ship goes on where it was.
+## After loading: the current ship goes on where it was; with none, the next order starts
+## (a game saved by an older version between two ships).
 func restore(b: Dictionary) -> void:
 	var job = b.get("ship_job")
 	if job == null:
+		if not b.get("queue", []).is_empty():  # once the whole game is loaded (its owner's gold)
+			sim.add_call(func(): if b.get("ship_job") == null: _start_next(b), 1)
 		return
 	var remaining := {}
 	for r in job.remaining:

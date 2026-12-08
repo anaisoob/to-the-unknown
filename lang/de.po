@@ -643,3 +643,6 @@ msgstr "Verarbeitet Lammwolle zu Stoffen."
 
 msgid "Animals"
 msgstr "Tiere"
+
+msgid "This name is used by the automatic saves. Please choose another one."
+msgstr "Dieser Name ist für die automatischen Speicherstände vergeben. Bitte wählt einen anderen."

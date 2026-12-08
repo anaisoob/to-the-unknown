@@ -390,6 +390,9 @@ func save_dialog(on_saved := Callable()) -> void:
 		if name == "":
 			Dialogs.popup(main, "No filename given", "Please enter a valid filename.")
 			return
+		if name.to_lower() in ["autosave", "quicksave"]:  # the editor's own saves would overwrite it
+			Dialogs.popup(main, "Invalid filename", "This name is used by the automatic saves. Please choose another one.")
+			return
 		var go := func():
 			m[0].queue_free()
 			if save_map(name):

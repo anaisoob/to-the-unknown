@@ -68,7 +68,8 @@ stays black or still for a few seconds), then the game goes on and you can play.
 | `G -- --shiptest` | The ship sails, builds the warehouse on the coast and unloads. |
 | `G -- --quickstart` | Ship's hold: at the warehouse load goods onto the huker - it takes 120 tons of all goods together (4 kinds at most), not 120 of each. |
 | `G -- --shiptest --trade` | The free trader's ships visit the warehouse (its trade slots are set). |
-| `G -- --shiptest --boat` | A boat builder builds a huker, then a frigate is ordered. |
+| `G -- --shiptest --boat` | A boat builder builds a huker, then a frigate is ordered. Last line: when a ship is finished the next one in the queue starts at once, and an order given in that moment waits behind it (`race: ... true, ... true`). |
+| `G` then Editor, save a map named `autosave` or `quicksave` | "Invalid filename": those names belong to the editor's own saves, which would overwrite the map. |
 | `G -- --shiptest --salt` | Salt ponds on the coast. |
 
 ## Combat
