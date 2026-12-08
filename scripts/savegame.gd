@@ -108,7 +108,7 @@ func take_screen() -> void:
 ## Session.quicksave and save_on_quit: a new quicksave; the oldest beyond QuicksaveMaxCount go.
 func quicksave(message := "QUICKSAVE") -> bool:
 	DirAccess.make_dir_recursive_absolute(QUICKSAVE_DIR)
-	if not save_game(QUICKSAVE_DIR.path_join("quicksave-%s.json" % _stamp()), message):
+	if not save_game(_new_path(QUICKSAVE_DIR, "quicksave-"), message):
 		return false
 	_delete_dispensable(QUICKSAVE_DIR, "quicksave-", preload("res://scripts/settings.gd").autosave_settings()[2])
 	return true
@@ -127,6 +127,18 @@ static func newest_quicksave() -> String:
 
 static func _stamp() -> String:
 	return Time.get_datetime_string_from_system().replace("T", "--").replace(":", "-")
+
+
+## prefix + the time, made unique: a second save in the same second gets _02, _03 ... (sorted
+## after the first: "_" comes after the "." of ".json"), so it does not overwrite the first.
+static func _new_path(dir: String, prefix: String) -> String:
+	var base := dir.path_join(prefix + _stamp())
+	var path := base + ".json"
+	var n := 2
+	while FileAccess.file_exists(path):
+		path = "%s_%02d.json" % [base, n]
+		n += 1
+	return path
 
 
 ## delete_dispensable_savegames.
@@ -168,7 +180,7 @@ func autosave() -> void:
 	if main.tick_rate == 0:
 		return
 	DirAccess.make_dir_recursive_absolute(AUTOSAVE_DIR)
-	if save_game(AUTOSAVE_DIR.path_join("autosave-%s.json" % _stamp()), "AUTOSAVE"):
+	if save_game(_new_path(AUTOSAVE_DIR, "autosave-"), "AUTOSAVE"):
 		_delete_dispensable(AUTOSAVE_DIR, "autosave-", preload("res://scripts/settings.gd").autosave_settings()[1])
 	elif not _autosave_failure_reported:
 		_autosave_failure_reported = true  # tell once per game, not every interval

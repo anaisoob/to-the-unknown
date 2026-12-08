@@ -7,6 +7,9 @@ What changed for players, newest first. Release notes are taken from here.
 - Trade routes: a ship that reaches two warehouses of its route from where it lies no longer
   crashes the game. A route stopped and started while its ship waited for goods no longer makes
   the ship skip what it should load or wait for at the next warehouse.
+- Trade routes: goods added to a warehouse's list while the ship waits there are loaded or
+  unloaded on that visit too. Opening the route window no longer sends the route's orders again.
+- Two quicksaves (or autosaves) in the same second are both kept; the second overwrote the first.
 - Linux: after the first start, `to-the-unknown.desktop` in the game's folder shows the game's icon
   (before, a generic game icon).
 - Two of the citizens' stone houses no longer look stuck onto the grass: one has grass tufts,
