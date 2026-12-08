@@ -12,8 +12,10 @@ const MAX_VILLAGE_SECTION_SIZE := 22
 const TENT_VALUE := 10
 const BAD_ROAD_PENALTY := 1
 const DOUBLE_ROAD_PENALTY := 30
-const MAX_COVERAGE_BUILDING_CAPACITY := 22
-const NORMAL_COVERAGE_BUILDING_CAPACITY := 20
+# houses a pavilion, school, tavern or bath is planned for (the fork: 22 and 20, a church on
+# every corner; a pavilion's faith is enough for about 40 houses of grown families)
+const MAX_COVERAGE_BUILDING_CAPACITY := 40
+const NORMAL_COVERAGE_BUILDING_CAPACITY := 38
 const MAX_FIRE_STATION_CAPACITY := 40
 const NORMAL_FIRE_STATION_CAPACITY := 30
 const MAX_DOCTOR_CAPACITY := 40

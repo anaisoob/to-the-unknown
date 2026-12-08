@@ -1,0 +1,5 @@
+The HD Merchants church as_cathedral_gnemegorl0 of To The Unknown is a procedurally
+modelled gothic town church (dressed limestone, slate roofs and spire), made for
+To The Unknown in place of the cathedral, which is too large for the pavilion's field.
+Creative Commons Attribution ShareAlike 3.0 Unported.
+Render: art/merchants-church/render.py of To The Unknown.

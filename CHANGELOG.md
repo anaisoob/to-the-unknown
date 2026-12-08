@@ -7,7 +7,7 @@ What changed for players, newest first. Release notes are taken from here.
 - A fifth tier, the merchants: happy citizens move up into estates once their settlement has a
   public bath (the merchants' tab of the build menu). Merchants want hygiene beside what citizens
   want, pay more taxes, and their buildings are sturdier. Their streets are flagstone and their
-  pavilion a cathedral. Computer players move up to the merchants as well and build public baths.
+  pavilion a gothic town church with a tall spire. Computer players move up to the merchants as well and build public baths.
 - Trade routes: a ship that reaches two warehouses of its route from where it lies no longer
   crashes the game. A route stopped and started while its ship waited for goods no longer makes
   the ship skip what it should load or wait for at the next warehouse.
@@ -26,6 +26,8 @@ What changed for players, newest first. Release notes are taken from here.
 - The citizens' towns are no longer all grey stone under grey and blue slate: five more looks of
   their houses with red clay roofs, limewashed or sandstone walls, and fewer blue roofs. Their
   church is a new stone church built like their houses, with a red tiled roof.
+- Computer players build a church, school, tavern or bath for about 40 houses instead of 22, so their
+  towns no longer have a church on every corner.
 
 ## 0.1.1 (2026-12-07)
 

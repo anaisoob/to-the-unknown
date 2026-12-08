@@ -60,7 +60,9 @@ settings live in `%APPDATA%\to-the-unknown` (Windows) or `~/.local/share/to-the-
 |---|---|
 | [![Sailors: tents around the first market place](docs/img/sailors-small.jpg)](docs/img/sailors.jpg) | [![Pioneers: wooden houses, a chapel and a tavern](docs/img/pioneers-small.jpg)](docs/img/pioneers.jpg) |
 | **Settlers** | **Citizens** |
-| [![Settlers: half-timbered and stone houses, a clinker church](docs/img/settlers-small.jpg)](docs/img/settlers.jpg) | [![Citizens: stone houses with blue roofs, fields and the harbour](docs/img/citizens-small.jpg)](docs/img/citizens.jpg) |
+| [![Settlers: half-timbered and stone houses, a clinker church](docs/img/settlers-small.jpg)](docs/img/settlers.jpg) | [![Citizens: stone houses with clay and slate roofs, a stone church, the harbour](docs/img/citizens-small.jpg)](docs/img/citizens.jpg) |
+| **Merchants** | |
+| [![Merchants: stucco estates with red roofs, gothic churches, public baths and salt ponds](docs/img/merchants-small.jpg)](docs/img/merchants.jpg) | |
 
 ## Build it yourself
 

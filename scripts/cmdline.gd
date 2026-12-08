@@ -791,6 +791,16 @@ func report(seconds: int) -> void:
 		print("pathprof %-12s calls %5d avg %7.2f ms max %7.2f ms" % [k, e[0], e[1] / 1000.0 / e[0], e[2] / 1000.0])
 	if not main.ais.is_empty():
 		print("ai: ", ai_summary())
+		for ai in main.ais:  # how many houses share a church, school, tavern, bath; how happy they are
+			var id := str(ai.player.id)
+			var n := {}
+			for kind in ["tent", "pavilion", "villageschool", "tavern", "publicbath"]:
+				n[kind] = main.sim.of_kind(kind).filter(func(b): return main.sim.building_owner(b) == id)
+			var happy := 0.0
+			for b in n.tent:
+				happy += main.sim.happiness(b)
+			print("services %s: houses %d (happiness %.0f) pavilions %d schools %d taverns %d baths %d" % [id, n.tent.size(),
+				happy / maxi(1, n.tent.size()), n.pavilion.size(), n.villageschool.size(), n.tavern.size(), n.publicbath.size()])
 		print("navy: %s" % [main.ais.map(func(ai): return "%s wants %d has %d building %d need %s alarmed %s cannons %s" % [ai.player.id,
 			ai.navy_planner.wanted, ai.navy_planner.warships().size(), ai.num_combat_ships_being_built(),
 			ai.need_more_combat_ships, ai.navy_planner.alarmed(), ai.settlement_managers.map(func(sm): return int(sm.settlement.inventory.get("40", 0)))])])
@@ -1593,6 +1603,11 @@ func run_cmdline(args: Dictionary) -> void:
 					break
 			for i in 6:
 				await main.get_tree().process_frame
+		if args.has("clean"):  # --clean: no messages and no open dialog over the picture
+			main.ui.message_box.visible = false
+			for n in main.get_children():
+				if n is CanvasLayer and n.layer == 20:
+					n.visible = false
 		await main.get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		main.get_viewport().get_texture().get_image().save_png(args.shot)
