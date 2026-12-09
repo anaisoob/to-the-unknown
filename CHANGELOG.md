@@ -4,6 +4,10 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- Tutorial 1 has a task card instead of long journal pages: what each task is for in two lines, a
+  checklist that ticks itself, a gold ring round the button to press next and a marker on the map
+  where to build. "Show me" moves the view there, "More…" opens the journal with the full text,
+  "Skip" hides the card.
 - A fifth tier, the merchants: happy citizens move up into estates once their settlement has a
   public bath (the merchants' tab of the build menu). Merchants want hygiene beside what citizens
   want, pay more taxes, and their buildings are sturdier. Their streets are flagstone and their

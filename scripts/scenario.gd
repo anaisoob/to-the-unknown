@@ -103,6 +103,10 @@ func start() -> void:
 	# Player.notify_settler_reached_level: any player's new tier (the condition asks the local one)
 	sim.tier_reached.connect(func(_owner, _level): check_events("settler_level_greater"))
 	sim.combat.sunk.connect(_on_sunk)
+	var Tutorial := preload("res://scripts/tutorial.gd")
+	if Tutorial.wanted(file) and main.tutorial == null:  # the task card of Tutorial 1
+		main.tutorial = Tutorial.new(main)
+		main.add_child(main.tutorial)
 	check_events("game_started")  # also when a game is loaded, as the fork's start()
 	if next_check <= sim.tick:
 		next_check = sim.tick + CHECK_SECONDS * TPS
@@ -413,7 +417,8 @@ func _sleep(ticks: int) -> void:
 
 
 func _write_logbook(params: Array) -> void:
-	main.logbook.add_entry(params, true)
+	# with the tutorial's task card the journal does not open by itself ("More..." on the card)
+	main.logbook.add_entry(params, main.tutorial == null)
 
 
 ## do_win: paused, the message and the sound; play on or leave.

@@ -1,0 +1,512 @@
+extends Node
+## The tutorial's task card (Tutorial 1: Basics). The scenario's events (the fork's tutorial
+## yaml) still decide when a task is done; this shows the current one as a short card at the
+## top left: what it is for, a checklist that ticks itself, a gold ring round the button to
+## press next and a marker on the map where to build. "Show me" moves the camera there,
+## "More..." opens the journal with the fork's long text, "Skip" hides the card for good.
+## Only the view: nothing here changes the game (single player, the scenario is the rule).
+
+const Main := preload("res://scripts/main.gd")
+const Hud := preload("res://scripts/hud.gd")
+const MenuTheme := preload("res://scripts/menutheme.gd")
+const Dialogs := preload("res://scripts/dialogs.gd")
+const OFF := "_tutorial_card_off"   # scenario var: the player skipped the card
+const PROGRESS := "tutorial_progress"
+const LAST := 58                    # the last task's progress value; 61 and on: won
+const GOLD := Color8(255, 200, 60)
+const DONE_COLOUR := Color8(62, 42, 16, 140)
+
+var main: Main
+var card: PanelContainer
+var title: Label
+var text: Label
+var rows_box: VBoxContainer
+var ring: Control           # the gold ring over the HUD
+var marker: Node2D          # the place on the map
+var ticks: Array            # [unchecked, checked] textures
+var task := -1              # the progress value shown
+var done: Array = []        # per row of the task: ticked (stays ticked)
+var target: Control = null  # the button the ring is round
+var spot = null             # [kind, origin] the marker shows
+var _spot_kind := ""
+var _spot_checked := -10.0
+var _next_update := 0.0
+var _time := 0.0
+var _shown := ""
+
+
+## Whether this scenario gets the card (Tutorial 1 in any language).
+static func wanted(file: String) -> bool:
+	return file.begins_with("tutorial") and not file.contains("at_sea")
+
+
+func _init(view: Main) -> void:
+	main = view
+	name = "Tutorial"
+
+
+func _ready() -> void:
+	ticks = MenuTheme._ticks(Hud.TOOLTIP_BROWN, Color8(240, 235, 223))
+	_build_card()
+	ring = Control.new()
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ring.draw.connect(_draw_ring)
+	main.ui.hud.root.add_child(ring)
+	marker = Node2D.new()
+	marker.z_index = 3
+	marker.draw.connect(_draw_marker)
+	main.add_child(marker)
+	_update()
+
+
+## The card is on (not skipped, the tutorial not over).
+func on() -> bool:
+	return not bool(main.scenario.vars.get(OFF, false)) and int(main.scenario.vars.get(PROGRESS, 0)) <= LAST
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	if _time >= _next_update:
+		_next_update = _time + 0.25
+		_update()
+	ring.queue_redraw()
+	marker.queue_redraw()
+
+
+# --- the card ---------------------------------------------------------------------------------
+
+func _build_card() -> void:
+	card = PanelContainer.new()
+	card.add_theme_stylebox_override("panel", Hud.textbox_style())
+	card.position = Vector2(12, 116)
+	card.custom_minimum_size = Vector2(430, 0)
+	card.mouse_filter = Control.MOUSE_FILTER_STOP
+	main.ui.hud.root.add_child(card)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	card.add_child(box)
+	title = Label.new()
+	title.add_theme_font_override("font", main.ui.hud.fonts.LinLibertineC)
+	title.add_theme_font_size_override("font_size", 22)
+	title.add_theme_color_override("font_color", Hud.BROWN)
+	box.add_child(title)
+	var line := ColorRect.new()
+	line.color = Color8(198, 160, 92)
+	line.custom_minimum_size = Vector2(0, 1)
+	box.add_child(line)
+	text = Label.new()
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.custom_minimum_size = Vector2(394, 0)
+	text.add_theme_font_override("font", main.ui.hud.fonts.LinLibertineI)
+	text.add_theme_font_size_override("font_size", 17)
+	text.add_theme_color_override("font_color", Hud.TOOLTIP_BROWN)
+	box.add_child(text)
+	rows_box = VBoxContainer.new()
+	rows_box.add_theme_constant_override("separation", 3)
+	box.add_child(rows_box)
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 8)
+	box.add_child(buttons)
+	for b in [["Show me", _show_me], ["More…", _more], ["Skip", _skip]]:
+		var button := Button.new()
+		button.text = b[0]
+		button.focus_mode = Control.FOCUS_NONE
+		button.pressed.connect(b[1])
+		buttons.add_child(button)
+
+
+func _row(label: String, ticked: bool) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	var box := TextureRect.new()
+	box.texture = ticks[1 if ticked else 0]
+	box.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	box.custom_minimum_size = Vector2(18, 22)
+	row.add_child(box)
+	var l := RichTextLabel.new()
+	l.bbcode_enabled = true
+	l.fit_content = true
+	l.scroll_active = false
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(370, 0)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.add_theme_font_override("normal_font", main.ui.hud.fonts.LinLibertine)
+	l.add_theme_font_size_override("normal_font_size", 17)
+	l.add_theme_color_override("default_color", DONE_COLOUR if ticked else Hud.TOOLTIP_BROWN)
+	l.text = ("[s]%s[/s]" if ticked else "%s") % label.replace("[", "[lb]")
+	row.add_child(l)
+	return row
+
+
+func _update() -> void:
+	card.visible = on()
+	if not card.visible:
+		target = null
+		spot = null
+		return
+	var p := int(main.scenario.vars.get(PROGRESS, 0))
+	var tasks := _tasks()
+	if not tasks.has(p):
+		card.visible = false
+		target = null
+		spot = null
+		return
+	var t: Dictionary = tasks[p]
+	if p != task:
+		task = p
+		done = []
+		for r in t.rows:
+			done.append(false)
+		_spot_kind = ""
+	# a row done ticks it and every row before it (a later step shows the earlier ones happened)
+	var labels := []
+	for i in t.rows.size():
+		var r: Array = t.rows[i]
+		var state = r[1].call()
+		var ok: bool = state[0] if state is Array else bool(state)
+		labels.append(Lang.t(r[0], {"n": state[1]}) if state is Array else Lang.t(r[0]))
+		if ok:
+			for j in i + 1:
+				done[j] = true
+	var keys := tasks.keys()
+	keys.sort()
+	title.text = Lang.t("Task {n}/{total}", {"n": keys.find(p) + 1, "total": keys.size()}) + " · " + Lang.t(t.title)
+	text.text = Lang.t(t.text)
+	var shown := str([title.text, labels, done])
+	if shown != _shown:  # the rows again only when something changed
+		_shown = shown
+		for c in rows_box.get_children():
+			c.queue_free()
+		for i in t.rows.size():
+			rows_box.add_child(_row(labels[i], done[i]))
+		card.reset_size.call_deferred()
+	var current := done.find(false)
+	target = null
+	var want_spot := ""
+	if current >= 0:
+		var r: Array = t.rows[current]
+		target = _target(str(r[2]) if r.size() > 2 else "")
+		for i in range(current, t.rows.size()):  # the place to build shows already while choosing
+			if t.rows[i].size() > 3 and str(t.rows[i][3]) != "":
+				want_spot = str(t.rows[i][3])
+				break
+	_place_spot(want_spot)
+
+
+## The control a row points at: "build" (the build menu button), "menu:<kind>" (that button
+## of the build menu, or the build menu button while it is closed), "found" (the ship's
+## Build settlement).
+func _target(name: String) -> Control:
+	var c: Control = null
+	if name == "build" or (name.begins_with("menu:") and not main.ui.buildmenu.is_open()):
+		c = main.ui.hud.root.find_child("build", true, false)
+	elif name.begins_with("menu:"):
+		c = main.ui.buttons.get(name.trim_prefix("menu:"))
+	elif name == "found":
+		c = main.ui.found_button
+	if c != null and is_instance_valid(c) and c.is_visible_in_tree():
+		return c
+	return null
+
+
+# --- the ring and the marker ------------------------------------------------------------------
+
+func _draw_ring() -> void:
+	if target == null or not is_instance_valid(target) or not target.is_visible_in_tree() or not card.visible:
+		return
+	var r := target.get_global_rect()
+	r.position -= ring.get_global_rect().position
+	var pulse := 0.5 + 0.5 * sin(_time * 5.0)
+	for i in 3:
+		var grow := 3.0 + i * 3.0 + pulse * 3.0
+		var c := GOLD
+		c.a = [0.95, 0.5, 0.25][i] * (0.6 + 0.4 * pulse)
+		ring.draw_rect(r.grow(grow), c, false, 3.0 - i)
+
+
+func _draw_marker() -> void:
+	if spot == null or not card.visible:
+		return
+	var kind: String = spot[0]
+	var o: Vector2i = spot[1]
+	var s: Array = main.world.buildings[kind].size
+	var lo := Vector2(o) - Vector2(0.5, 0.5)
+	var d: PackedVector2Array = main.ground_diamond(lo, lo + Vector2(int(s[0]), int(s[1])))
+	var fill := GOLD
+	fill.a = 0.22
+	marker.draw_colored_polygon(d, fill)
+	var outline := d.duplicate()
+	outline.append(d[0])
+	marker.draw_polyline(outline, GOLD, 3.0, true)
+	var bob := 8.0 * sin(_time * 4.0)
+	var tip: Vector2 = d[0] + Vector2(0, -14 + bob)  # above the diamond's top corner
+	marker.draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-15, -26), tip + Vector2(15, -26)]), GOLD)
+	marker.draw_rect(Rect2(tip + Vector2(-5, -56), Vector2(10, 31)), GOLD)
+	marker.draw_polyline(PackedVector2Array([tip, tip + Vector2(-15, -26), tip + Vector2(-5, -26), tip + Vector2(-5, -56),
+			tip + Vector2(5, -56), tip + Vector2(5, -26), tip + Vector2(15, -26), tip]), Color8(110, 70, 10), 1.5, true)
+
+
+## The marker for kind: kept while it can still be built there, else looked for again (at
+## most once a second: a search tries many fields).
+func _place_spot(kind: String) -> void:
+	if kind == "":
+		spot = null
+		_spot_kind = ""
+		return
+	if kind == _spot_kind and spot != null and main.can_build(kind, spot[1], 45, false):
+		return
+	if kind == _spot_kind and _time - _spot_checked < 1.0:
+		return
+	_spot_kind = kind
+	_spot_checked = _time
+	var o = _find_spot(kind)
+	spot = [kind, o] if o != null else null
+
+
+func _find_spot(kind: String):
+	var sim = main.sim
+	var wh = sim.warehouse()
+	if wh == null and kind != "warehouse":
+		return null
+	match kind:
+		"warehouse":
+			var ship = _my_ship()
+			if ship == null:
+				return null
+			return _ring_search(kind, sim.ship_cell(ship), 0, 40, func(_o): return true, false)
+		"lumberjack":
+			return _ring_search(kind, wh.origin, 3, 30, func(o): return _trees_near(o) >= 6)
+		"hunter":
+			return _ring_search(kind, wh.origin, 3, 30, func(o): return _trees_near(o) >= 4)
+		"fisherman":
+			return _ring_search(kind, wh.origin, 0, 30, func(o): return main.cmd.boat_reaches_fish(o))
+		"mainsquare":
+			return _ring_search(kind, wh.origin, 6, 30, func(o): return _free_around(o, 2) >= 40)
+		"tent":
+			var sq = _first("mainsquare")
+			if sq == null:
+				return null
+			return _ring_search(kind, sq.origin, 1, 12, func(o): return _in_range(o, "tent", sq))
+		"pavilion":
+			var sq = _first("mainsquare")
+			return _ring_search(kind, sq.origin if sq != null else wh.origin, 1, 15)
+		"signalfire":
+			return _ring_search(kind, wh.origin, 0, 12)
+		"farm":
+			var sq = _first("mainsquare")
+			return _ring_search(kind, sq.origin if sq != null else wh.origin, 6, 30, func(o): return _free_around(o, 3) >= 30)
+		"pasture":
+			var farm = _first("farm")
+			if farm == null:
+				return null
+			return _ring_search(kind, farm.origin, 0, 6, func(o): return sim.rect_distance2(farm.origin, Vector2i(3, 3), o) <= 16)
+		"storagetent":
+			var farm = _first("farm")
+			return _ring_search(kind, farm.origin if farm != null else wh.origin, 2, 15)
+		"weaver":
+			var store = _first("storagetent")
+			return _ring_search(kind, store.origin if store != null else wh.origin, 2, 15)
+	return null
+
+
+func _ring_search(kind: String, near: Vector2i, min_r: int, max_r: int, ok := Callable(), need_ship := true):
+	for r in range(min_r, max_r):
+		for dx in range(-r, r + 1):
+			for dy in range(-r, r + 1):
+				if maxi(absi(dx), absi(dy)) != r:
+					continue
+				var o: Vector2i = near + Vector2i(dx, dy)
+				if main.can_build(kind, o, 45, false, main.sim.me, null, need_ship) and (not ok.is_valid() or ok.call(o)):
+					return o
+	return null
+
+
+func _trees_near(o: Vector2i) -> int:
+	var n := 0
+	for t in main.trees_at:
+		if main.sim.rect_distance2(o, Vector2i(2, 2), t) <= 16:
+			n += 1
+	return n
+
+
+func _free_around(o: Vector2i, r: int) -> int:
+	var n := 0
+	for x in range(o.x - r, o.x + 3 + r):
+		for y in range(o.y - r, o.y + 3 + r):
+			var c := Vector2i(x, y)
+			if main.ground.has(c) and not main.occupied.has(c) and not main.roads.has(c):
+				n += 1
+	return n
+
+
+func _in_range(o: Vector2i, kind: String, b: Dictionary) -> bool:
+	var r := int(main.world.buildings[kind].get("radius", 10))
+	return main.sim.rects_distance2({"origin": o, "kind": kind, "rot": 45}, b) <= r * r
+
+
+# --- buttons ----------------------------------------------------------------------------------
+
+func _show_me() -> void:
+	var at = null
+	if spot != null:
+		var s: Array = main.world.buildings[spot[0]].size
+		at = Vector2(spot[1]) + Vector2(int(s[0]), int(s[1])) / 2.0 - Vector2(0.5, 0.5)
+	elif task == 16 and _my_ship() != null:
+		at = Vector2(main.sim.ship_cell(_my_ship()))
+	elif task == 37 and main.sim.warehouse() != null:
+		at = Vector2(main.sim.warehouse().origin)
+	elif task == 43 and _first("mainsquare") != null:
+		at = Vector2(_first("mainsquare").origin)
+	elif main.sim.warehouse() != null:
+		at = Vector2(main.sim.warehouse().origin)
+	if at != null:
+		main.camera.position = main.to_screen(at)
+
+
+func _more() -> void:
+	main.logbook.open("logbook")
+
+
+func _skip() -> void:
+	Dialogs.confirm(main, "Skip the tutorial", "The task card goes away; the tasks stay in the journal.",
+			func():
+				main.scenario.vars[OFF] = true
+				_update())
+
+
+# --- the tasks --------------------------------------------------------------------------------
+
+func _mine(kind: String) -> Array:
+	return main.sim.of_kind(kind).filter(func(b): return not b.get("removed", false) and main.sim.building_owner(b) == main.sim.me)
+
+
+func _first(kind: String):
+	var l := _mine(kind)
+	return l[0] if not l.is_empty() else null
+
+
+func _my_ship():
+	for s in main.sim.ships:
+		if str(s.get("owner", "")) == main.sim.me and not s.get("removed", false):
+			return s
+	return null
+
+
+func _stored(res: String) -> int:
+	var n := 0
+	for st in main.scenario._settlements():
+		n = maxi(n, int(st.inventory.get(res, 0)))
+	return n
+
+
+func _chosen_or_built(kind: String) -> bool:
+	return main.build_type == kind or not _mine(kind).is_empty()
+
+
+## progress value -> {title, text, rows: [[label ({n}: the count), done () -> bool or
+## [bool, count], ring target, marker kind]]}. The progress values and what ends each task
+## are the fork's tutorial events (content/scenarios/tutorial_en.yaml).
+func _tasks() -> Dictionary:
+	var sc = main.scenario
+	var sim = main.sim
+	return {
+		16: {"title": "Found a settlement",
+			"text": "Your ship carries all a new settlement needs. Its first building is a warehouse on the coast.",
+			"rows": [
+				["Select your ship with a left click", func(): return main.selected is Dictionary and is_same(main.selected, _my_ship())],
+				["Sail close to the coast: right-click on the water there",
+					func(): return main.ui.found_button.is_visible_in_tree() and not main.ui.found_button.disabled, "", "warehouse"],
+				["Click \"Build settlement\" in the ship's panel", func(): return _chosen_or_built("warehouse"), "found", "warehouse"],
+				["Place the warehouse on the coast", func(): return sim.warehouse() != null, "", "warehouse"]]},
+		19: {"title": "Lumberjack",
+			"text": "The lumberjack fells the trees round his tent and makes boards. Goods reach the warehouse only along a path.",
+			"rows": [
+				["Choose the lumberjack's tent in the build menu (B)", func(): return _chosen_or_built("lumberjack"), "menu:lumberjack"],
+				["Place it beside the forest", func(): return not _mine("lumberjack").is_empty(), "", "lumberjack"],
+				["Connect it to the warehouse with a path", func(): return sc._connected("lumberjack", ["warehouse", "storagetent"]) > 0, "menu:trail"]]},
+		22: {"title": "Food",
+			"text": "The hunter needs a forest with animals, the fisherman a coast with fish. Both feed your people.",
+			"rows": [
+				["Build a hunter's tent by the forest", func(): return not _mine("hunter").is_empty(), "menu:hunter", "hunter"],
+				["Build a fisherman's hut on the coast near fish", func(): return not _mine("fisherman").is_empty(), "menu:fisherman", "fisherman"],
+				["Connect both to the warehouse with paths", func(): return sc._connected("hunter", ["warehouse", "storagetent"]) > 0 \
+					and sc._connected("fisherman", ["warehouse", "storagetent"]) > 0, "menu:trail"]]},
+		25: {"title": "Main Square",
+			"text": "Your people fetch their goods at the main square. Leave room round it for houses.",
+			"rows": [
+				["Build a main square away from your companies", func(): return not _mine("mainsquare").is_empty(), "menu:mainsquare", "mainsquare"]]},
+		28: {"title": "First tent",
+			"text": "People move into tents near the main square. Their taxes are your income for now.",
+			"rows": [
+				["Build a tent near the main square", func(): return not _mine("tent").is_empty(), "menu:tent", "tent"],
+				["Connect it to the main square with a path", func(): return sc._connected("tent", ["mainsquare"]) > 0, "menu:trail"]]},
+		31: {"title": "More tents",
+			"text": "Hold Shift to place several tents one after another.",
+			"rows": [
+				["Tents with a path to the main square: {n}/4", func():
+					var n: int = sc._connected("tent", ["mainsquare"])
+					return [n > 3, n], "menu:tent", "tent"]]},
+		34: {"title": "Signal Fire",
+			"text": "A signal fire on the coast shows the free trader the way to your warehouse.",
+			"rows": [
+				["Build a signal fire on the coast near the warehouse", func(): return sc._in_range("signalfire", "warehouse"), "menu:signalfire", "signalfire"]]},
+		37: {"title": "Trade",
+			"text": "Buy what you cannot make yet. The free trader comes by now and then: this can take a while.",
+			"rows": [
+				["Click the warehouse", func(): return main.selected is Dictionary and str(main.selected.get("kind", "")) == "warehouse"],
+				["In its Buy/Sell tab, set a slot to buy tools", func():
+					for st in sc._settlements():
+						for s in st.trade.slots:
+							if s != null and str(s.res) == "6" and not bool(s.selling):
+								return true
+					return false],
+				["Tools in the warehouse: {n}/30", func():
+					var n := _stored("6")
+					return [n > 29, n]]]},
+		40: {"title": "Pavilion",
+			"text": "Your sailors want a place to pray. Only tents with a path to the pavilion are reached.",
+			"rows": [
+				["Build a pavilion near the tents", func(): return not _mine("pavilion").is_empty(), "menu:pavilion", "pavilion"],
+				["Tents with a path to the pavilion: {n}/4", func():
+					var n: int = sc._connected("tent", ["pavilion"])
+					return [n > 3, n], "menu:trail"]]},
+		43: {"title": "Next tier",
+			"text": "With low taxes and their needs met, sailors move up to pioneers. Each upgrade costs boards.",
+			"rows": [
+				["Click the main square", func(): return main.selected is Dictionary and str(main.selected.get("kind", "")) == "mainsquare"],
+				["Set the sailors' tax to the lowest", func():
+					for st in sc._settlements():
+						if float(st.tax[0]) <= sim.TAX_MIN:
+							return true
+					return false],
+				["Wait until a tent becomes a pioneers' house", func(): return int(sim.player.settler_level) > 0]]},
+		46: {"title": "Farm",
+			"text": "A farm works the fields round it: build it where there is free land.",
+			"rows": [
+				["Build a farm with free land round it", func(): return not _mine("farm").is_empty(), "menu:farm", "farm"]]},
+		49: {"title": "Fields",
+			"text": "Sheep on a pasture give wool. The field has to lie within the farm's reach.",
+			"rows": [
+				["Build a pasture next to the farm", func(): return not _mine("pasture").is_empty(), "menu:pasture", "pasture"]]},
+		52: {"title": "Storage Tent",
+			"text": "A storage tent holds more goods and sends out its own collectors.",
+			"rows": [
+				["Build a storage tent", func(): return not _mine("storagetent").is_empty(), "menu:storagetent", "storagetent"]]},
+		55: {"title": "Weaver",
+			"text": "The weaver makes cloth from wool for your pioneers.",
+			"rows": [
+				["Build a weaver's hut near the storage tent", func(): return not _mine("weaver").is_empty(), "menu:weaver", "weaver"],
+				["Wait for the first wool in your storage: {n} t", func():
+					var n := _stored("10")
+					return [n > 0, n]]]},
+		58: {"title": "Your town",
+			"text": "Grow your town to 50 inhabitants with a positive balance, and the tutorial is done.",
+			"rows": [
+				["Inhabitants: {n}/50", func():
+					var n := 0
+					for st in sc._settlements():
+						n = maxi(n, int(sim.inhabitants(st)))
+					return [n > 50, n], "menu:tent", "tent"],
+				["A positive balance (main square: Account)", func(): return sc._settlements().reduce(func(s, st): return s + sc._balance(st), 0) > 0]]},
+	}

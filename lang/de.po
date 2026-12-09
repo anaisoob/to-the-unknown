@@ -655,3 +655,179 @@ msgstr "Tiere"
 
 msgid "This name is used by the automatic saves. Please choose another one."
 msgstr "Dieser Name ist für die automatischen Speicherstände vergeben. Bitte wählt einen anderen."
+
+# --- the tutorial's task card (scripts/tutorial.gd) ---------------------------------------------
+
+msgid "Task {n}/{total}"
+msgstr "Aufgabe {n}/{total}"
+
+msgid "Show me"
+msgstr "Zeigen"
+
+msgid "More…"
+msgstr "Mehr …"
+
+msgid "Skip"
+msgstr "Überspringen"
+
+msgid "Skip the tutorial"
+msgstr "Tutorial überspringen"
+
+msgid "The task card goes away; the tasks stay in the journal."
+msgstr "Die Aufgabenkarte verschwindet; die Aufgaben bleiben im Logbuch."
+
+msgid "Found a settlement"
+msgstr "Eine Siedlung gründen"
+
+msgid "Your ship carries all a new settlement needs. Its first building is a warehouse on the coast."
+msgstr "Euer Schiff hat alles für eine neue Siedlung an Bord. Ihr erstes Gebäude ist ein Kontor an der Küste."
+
+msgid "Select your ship with a left click"
+msgstr "Wählt Euer Schiff mit einem Linksklick aus"
+
+msgid "Sail close to the coast: right-click on the water there"
+msgstr "Segelt nah an die Küste: Rechtsklick auf das Wasser dort"
+
+msgid "Click \"Build settlement\" in the ship's panel"
+msgstr "Klickt im Schiffsmenü auf „Siedlung errichten“"
+
+msgid "Place the warehouse on the coast"
+msgstr "Setzt das Kontor an die Küste"
+
+msgid "Lumberjack"
+msgstr "Holzfäller"
+
+msgid "The lumberjack fells the trees round his tent and makes boards. Goods reach the warehouse only along a path."
+msgstr "Der Holzfäller fällt die Bäume um sein Zelt und macht Bretter daraus. Waren kommen nur über einen Weg ins Kontor."
+
+msgid "Choose the lumberjack's tent in the build menu (B)"
+msgstr "Wählt im Baumenü (B) das Holzfällerzelt"
+
+msgid "Place it beside the forest"
+msgstr "Setzt es an den Wald"
+
+msgid "Connect it to the warehouse with a path"
+msgstr "Verbindet es mit einem Weg mit dem Kontor"
+
+msgid "The hunter needs a forest with animals, the fisherman a coast with fish. Both feed your people."
+msgstr "Der Jäger braucht einen Wald mit Tieren, der Fischer eine Küste mit Fischen. Beide ernähren Eure Leute."
+
+msgid "Build a hunter's tent by the forest"
+msgstr "Baut ein Jägerzelt am Wald"
+
+msgid "Build a fisherman's hut on the coast near fish"
+msgstr "Baut eine Fischerhütte an der Küste nahe bei Fischen"
+
+msgid "Connect both to the warehouse with paths"
+msgstr "Verbindet beide mit Wegen mit dem Kontor"
+
+msgid "Your people fetch their goods at the main square. Leave room round it for houses."
+msgstr "Eure Leute holen ihre Waren am Marktplatz. Lasst rundherum Platz für Häuser."
+
+msgid "Build a main square away from your companies"
+msgstr "Baut einen Marktplatz abseits Eurer Betriebe"
+
+msgid "First tent"
+msgstr "Das erste Zelt"
+
+msgid "People move into tents near the main square. Their taxes are your income for now."
+msgstr "In Zelte nahe dem Marktplatz ziehen Leute ein. Ihre Steuern sind vorerst Eure Einnahmen."
+
+msgid "Build a tent near the main square"
+msgstr "Baut ein Zelt nahe dem Marktplatz"
+
+msgid "Connect it to the main square with a path"
+msgstr "Verbindet es mit einem Weg mit dem Marktplatz"
+
+msgid "More tents"
+msgstr "Mehr Zelte"
+
+msgid "Hold Shift to place several tents one after another."
+msgstr "Haltet die Umschalttaste, um mehrere Zelte nacheinander zu setzen."
+
+msgid "Tents with a path to the main square: {n}/4"
+msgstr "Zelte mit Weg zum Marktplatz: {n}/4"
+
+msgid "A signal fire on the coast shows the free trader the way to your warehouse."
+msgstr "Ein Signalfeuer an der Küste zeigt dem freien Händler den Weg zu Eurem Kontor."
+
+msgid "Build a signal fire on the coast near the warehouse"
+msgstr "Baut ein Signalfeuer an der Küste nahe dem Kontor"
+
+msgid "Buy what you cannot make yet. The free trader comes by now and then: this can take a while."
+msgstr "Kauft, was Ihr noch nicht herstellen könnt. Der freie Händler kommt ab und zu vorbei: Das kann eine Weile dauern."
+
+msgid "Click the warehouse"
+msgstr "Klickt auf das Kontor"
+
+msgid "In its Buy/Sell tab, set a slot to buy tools"
+msgstr "Stellt im Reiter „Handel treiben“ einen Platz auf den Kauf von Werkzeug"
+
+msgid "Tools in the warehouse: {n}/30"
+msgstr "Werkzeug im Kontor: {n}/30"
+
+msgid "Your sailors want a place to pray. Only tents with a path to the pavilion are reached."
+msgstr "Eure Seefahrer wollen einen Ort zum Beten. Nur Zelte mit einem Weg zum Pavillon werden erreicht."
+
+msgid "Build a pavilion near the tents"
+msgstr "Baut einen Pavillon nahe den Zelten"
+
+msgid "Tents with a path to the pavilion: {n}/4"
+msgstr "Zelte mit Weg zum Pavillon: {n}/4"
+
+msgid "Next tier"
+msgstr "Die nächste Stufe"
+
+msgid "With low taxes and their needs met, sailors move up to pioneers. Each upgrade costs boards."
+msgstr "Mit niedrigen Steuern und erfüllten Bedürfnissen steigen Seefahrer zu Pionieren auf. Jeder Aufstieg kostet Bretter."
+
+msgid "Click the main square"
+msgstr "Klickt auf den Marktplatz"
+
+msgid "Set the sailors' tax to the lowest"
+msgstr "Stellt die Steuer der Seefahrer auf das Minimum"
+
+msgid "Wait until a tent becomes a pioneers' house"
+msgstr "Wartet, bis aus einem Zelt ein Pionierhaus wird"
+
+msgid "A farm works the fields round it: build it where there is free land."
+msgstr "Ein Bauernhof bewirtschaftet die Felder um sich: Baut ihn, wo freies Land ist."
+
+msgid "Build a farm with free land round it"
+msgstr "Baut einen Bauernhof mit freiem Land rundherum"
+
+msgid "Sheep on a pasture give wool. The field has to lie within the farm's reach."
+msgstr "Schafe auf einer Weide geben Wolle. Das Feld muss in Reichweite des Bauernhofs liegen."
+
+msgid "Build a pasture next to the farm"
+msgstr "Baut eine Weide neben dem Bauernhof"
+
+msgid "A storage tent holds more goods and sends out its own collectors."
+msgstr "Ein Lagerzelt fasst mehr Waren und schickt eigene Sammler aus."
+
+msgid "Build a storage tent"
+msgstr "Baut ein Lagerzelt"
+
+msgid "Weaver"
+msgstr "Weber"
+
+msgid "The weaver makes cloth from wool for your pioneers."
+msgstr "Der Weber macht aus Wolle Stoff für Eure Pioniere."
+
+msgid "Build a weaver's hut near the storage tent"
+msgstr "Baut eine Weberhütte nahe dem Lagerzelt"
+
+msgid "Wait for the first wool in your storage: {n} t"
+msgstr "Wartet auf die erste Wolle im Lager: {n} t"
+
+msgid "Your town"
+msgstr "Eure Stadt"
+
+msgid "Grow your town to 50 inhabitants with a positive balance, and the tutorial is done."
+msgstr "Bringt Eure Stadt auf 50 Einwohner bei positiver Bilanz, dann ist das Tutorial geschafft."
+
+msgid "Inhabitants: {n}/50"
+msgstr "Einwohner: {n}/50"
+
+msgid "A positive balance (main square: Account)"
+msgstr "Eine positive Bilanz (Marktplatz: Finanzen)"

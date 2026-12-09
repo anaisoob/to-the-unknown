@@ -126,6 +126,7 @@ var ships: Ships
 var saves: SaveGame
 var commands  # commands.gd: what the player orders
 var scenario  # scenario.gd: the scenario's events (none in a free game)
+var tutorial = null  # tutorial.gd: Tutorial 1's task card (null in other games)
 var editor = null  # editor.gd while the map editor runs (--editor=ID or the menu's Editor)
 var logbook  # logbook.gd: the captain's log (entries, statistics, message history)
 var loading = null  # loading.gd while the game is being made (the player's games only)
