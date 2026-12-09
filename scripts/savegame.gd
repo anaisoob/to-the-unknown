@@ -20,6 +20,7 @@ const AUTOSAVE_DIR := "user://autosave"
 const SAVE_DIR := "user://saves"      # games saved with a name (pause menu)
 
 var autosave_seconds := -1.0  # real time, as UH's ExtScheduler; -1: the setting; --autosave-every=S
+var loaded_version := SAVE_VERSION  # the version of the save being loaded (old formats migrate)
 var counter := 0  # Session.savecounter: how often this game was saved
 var _screen: Image  # the game as it was before the open dialogs
 var _autosave_timer := 0.0
@@ -289,6 +290,7 @@ static func can_load(parent: Node, path: String) -> bool:
 func load_game(path: String) -> void:
 	var d := read(path)
 	forget()
+	loaded_version = int(d.get("version", 0))
 	main.quick = false
 	counter = int(d.get("savecounter", 0))
 	main.view_rot = int(d.view.rot)

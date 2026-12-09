@@ -195,6 +195,7 @@ func _ready() -> void:
 	for g in world.constructible:
 		constructible[int(g)] = true
 	var args := cmd.cmdline()
+	var load_in_game := pending_load != ""
 	if pending_load != "":  # a game loaded in the game (pause menu, the network): not the command line's
 		args.loadfrom = pending_load
 	_new_game_options(args)
@@ -329,8 +330,17 @@ func _ready() -> void:
 	add_child(camera)
 	if args.has("loadfrom"):
 		if SaveGame.read(args.loadfrom).is_empty():  # broken, or saved by a newer version
-			printerr("cannot load ", args.loadfrom, " (broken, or saved by a newer version)")
-			get_tree().quit(1)
+			if not load_in_game:  # --loadfrom: the test fails
+				printerr("cannot load ", args.loadfrom, " (broken, or saved by a newer version)")
+				get_tree().quit(1)
+				return
+			# a network game's save or one loaded in the game: told, then back to the menu
+			pending_load = ""
+			Dialogs.confirm(self, "Failed to start/load the game",
+				"The game you selected could not be started. The savegame might be broken or has been saved with an earlier version.",
+				func():
+					Net.leave()  # a network game cannot go on without the save
+					get_tree().change_scene_to_file("res://scenes/menu.tscn"), false)
 			return
 		pending_load = args.loadfrom
 	if pending_load != "":

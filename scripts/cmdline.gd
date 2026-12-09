@@ -408,6 +408,7 @@ func autotest_stone(wh: Dictionary) -> void:
 ## save), then the game runs on; prints the baths planned and built per settlement.
 func old_villages_test(seconds: int) -> void:
 	var sims = main.sim
+	main.saves.loaded_version = 1  # as if it were read from a save from before the merchants
 	for ai in main.ais:
 		for sm in ai.settlement_managers:
 			var vb = sm.village_builder
@@ -469,6 +470,9 @@ func merchants_test(seconds: int) -> bool:
 			main.sim.inventory[r] = maxi(int(main.sim.inventory.get(r, 0)), 40)
 	stock.call()
 	var sq = nearest_spot("mainsquare", wh.origin, 5)
+	if sq == null:
+		printerr("merchants test: no room for a main square by the warehouse")
+		return false
 	main.sim.pay(main.world.buildings.mainsquare.costs)
 	main._place("mainsquare", sq)
 	print("main square at ", sq, ", trail ", connect_by_trail(main.occupied[sq], wh))

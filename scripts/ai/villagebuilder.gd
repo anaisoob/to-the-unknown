@@ -824,7 +824,20 @@ func build_village_building(purpose: String) -> String:
 			if not sm.in_settlement(c2):
 				return sm.production_builder.extend_settlement_with_storage(_position(c, purpose))
 		if purpose == "public_bath" and o != null and o.kind == "tent" and o.origin == c:
-			sm.ai.tear(o)  # a bath planned on a house of a village from before the merchants
+			# a bath planned on a house of a village from before the merchants: the house goes
+			# only if the bath can stand there once it is gone
+			var cells := Geom.cells(_position(c, purpose))
+			var hidden := {}
+			for c2 in cells:
+				if is_same(main().occupied.get(c2), o):
+					hidden[c2] = o
+					main().occupied.erase(c2)
+			var fits: bool = main().can_build(kind, c, 45, true, sm.ai.player.id)
+			for c2 in hidden:
+				main().occupied[c2] = o
+			if not fits:
+				return "impossible"
+			sm.ai.tear(o)
 		if not sm.build(kind, c):
 			return "impossible"
 		if purpose == "main_square" and not roads_built:
@@ -880,11 +893,13 @@ func load_state(d: Dictionary) -> void:
 	num_sections = int(d.get("num_sections", 0))
 	current_section = int(d.get("current_section", 0))
 	roads_built = bool(d.get("roads_built", false))
-	if not plan.is_empty() and not plan.values().any(func(e): return e[0] == "public_bath"):
-		# planned before the merchants: as many baths as pavilions, on tent spots still free;
-		# a full village (no free spot) gives up houses for them (build_village_building)
+	if main().saves.loaded_version < 2 and not plan.is_empty() \
+			and not plan.values().any(func(e): return e[0] == "public_bath"):
+		# planned before the merchants (save version 1): as many baths as pavilions, on tent
+		# spots still free; a full village gives up houses for them (build_village_building)
 		var wanted: int = plan.values().filter(func(e): return e[0] == "pavilion").size()
-		_reserve_public_baths(wanted, true)
+		if wanted > 0:
+			_reserve_public_baths(wanted, true)
 		var got: int = plan.values().filter(func(e): return e[0] == "public_bath").size()
 		if got < wanted:
 			_reserve_public_baths(wanted - got)
