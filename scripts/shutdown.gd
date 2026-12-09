@@ -37,9 +37,12 @@ static func _copy_dir(from: String, to: String) -> void:
 		_copy_dir(from.path_join(d), to.path_join(d))
 
 
-## Instead of get_tree().quit(): the sounds stop first (Audio.stop_all).
+## Instead of get_tree().quit(): the sounds stop first (Audio.stop_all), and the program
+## ends a moment later: the audio server lets go of a stopped sound only in its next mix,
+## and the sounds still held at exit (a click on the Quit button) were reported as leaked.
 func quit(tree: SceneTree) -> void:
 	Audio.stop_all()
+	await tree.create_timer(0.1, true, false, true).timeout
 	tree.quit()
 
 

@@ -211,7 +211,7 @@ func _set_music_gain() -> void:
 
 
 func _on() -> bool:
-	return play_sounds and not muted
+	return play_sounds and not muted and not _stopped  # nothing new once the program ends
 
 
 ## NEXT_TRACK (M): the next track now.
