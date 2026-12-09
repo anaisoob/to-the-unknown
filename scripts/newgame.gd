@@ -22,6 +22,8 @@ const MAX_PLAYER_COUNT := 8  # MULTIPLAYER.MAX_PLAYER_COUNT
 const DEFAULT_NAME := "Unnamed Traveler"
 const RandomMap := preload("res://scripts/randommap.gd")
 const MenuTheme := preload("res://scripts/menutheme.gd")
+## The seed explained to a player (the fork's "String to initialize random number generator with")
+const SEED_TIP := "The map's code: the same code always makes the same map.\nRoll the die or click the map for another one."
 const Scenario := preload("res://scripts/scenario.gd")
 const Maps := preload("res://scripts/maps.gd")
 # RandomMapWidget (sp_random.xml): [parameter, label, setting, steps, default step value]
@@ -447,13 +449,16 @@ static func _random_page(parent: Control, sets: Dictionary) -> Dictionary:
 	left.add_child(seed_row)
 	var sl := Dialogs.label("Seed:", 18)
 	sl.custom_minimum_size = Vector2(150, 0)
-	sl.tooltip_text = "String to initialize random number generator with"
+	sl.tooltip_text = SEED_TIP
 	sl.mouse_filter = Control.MOUSE_FILTER_PASS
 	seed_row.add_child(sl)
 	var seed_field := LineEdit.new()
 	seed_field.custom_minimum_size = Vector2(200, 0)
 	seed_field.text = new_seed()
+	seed_field.tooltip_text = SEED_TIP
 	seed_row.add_child(seed_field)
+	var dice := MenuTheme.dice_button("Another random map")
+	seed_row.add_child(dice)
 	var values := {}
 	var sliders := []
 	for e in RANDOM_PARAMS:
@@ -506,10 +511,13 @@ static func _random_page(parent: Control, sets: Dictionary) -> Dictionary:
 	seed_field.text_changed.connect(func(_t): update.call())
 	for e in sliders:
 		e[1].value_changed.connect(func(_v): update.call())
+	var reroll := func():
+		seed_field.text = new_seed()
+		update.call()
 	preview.gui_input.connect(func(ev: InputEvent):  # _on_preview_click: another seed
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-			seed_field.text = new_seed()
-			update.call())
+			reroll.call())
+	dice.pressed.connect(reroll)
 	return {"box": box, "update": update, "map_id": map_id}
 
 

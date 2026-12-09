@@ -142,6 +142,38 @@ static func action_button(action: String, tip := "") -> TextureButton:
 	return b
 
 
+## A button like the action buttons with a die on it (the close button's frame and colours,
+## its cross painted over): another random map.
+static func dice_button(tip := "") -> TextureButton:
+	var b := TextureButton.new()
+	b.focus_mode = Control.FOCUS_NONE
+	b.tooltip_text = tip
+	var base := GUI + "images/buttons/actions/%s/close" % current()
+	b.texture_normal = _dice(load(base + ".png"))
+	b.texture_hover = _dice(load(base + "_h.png"))
+	b.texture_pressed = _dice(load(base + "_d.png"))
+	return b
+
+
+static func _dice(frame: Texture2D) -> ImageTexture:
+	var img := frame.get_image()
+	img.convert(Image.FORMAT_RGBA8)
+	var fill := img.get_pixel(7, 10)
+	var ink := img.get_pixel(12, 15)  # a pixel of the cross
+	img.fill_rect(Rect2i(5, 7, 24, 23), fill)
+	var c := Vector2(16.5, 18.5)
+	for x in range(5, 29):
+		for y in range(7, 30):
+			var d := (Vector2(x + 0.5, y + 0.5) - c).abs()
+			var r := maxf(d.x, d.y)
+			var corner := d.x > 6.0 and d.y > 6.0 and (d - Vector2(6.0, 6.0)).length() > 3.4
+			if r > 7.7 and r <= 9.4 and not corner:
+				img.set_pixel(x, y, ink)  # the die's rounded outline
+	for p in [Vector2(-4, -4), Vector2(4, -4), Vector2(0, 0), Vector2(-4, 4), Vector2(4, 4)]:  # five
+		img.fill_rect(Rect2i(int(c.x + p.x) - 1, int(c.y + p.y) - 1, 3, 3), ink)
+	return ImageTexture.create_from_image(img)
+
+
 static func _set_action(b: TextureButton, action: String) -> void:
 	var base := GUI + "images/buttons/actions/%s/%s" % [current(), action]
 	b.texture_normal = load(base + ".png")

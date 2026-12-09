@@ -432,6 +432,12 @@ msgstr "Leicht: die KI wie im ursprünglichen Spiel. Normal: sie hält mit Euch 
 msgid "String to initialize random number generator with"
 msgstr "Zeichenkette, mit der der Zufallsgenerator beginnt"
 
+msgid "The map's code: the same code always makes the same map.\nRoll the die or click the map for another one."
+msgstr "Der Code der Karte: Derselbe Code ergibt immer dieselbe Karte.\nWürfelt oder klickt auf die Karte für eine andere."
+
+msgid "Another random map"
+msgstr "Eine andere Zufallskarte"
+
 # --- multiplayer ------------------------------------------------------------------------------
 
 msgid "Multiplayer works within your own network: one player hosts the game on their computer, the others join with its address."
