@@ -31,6 +31,8 @@ What changed for players, newest first. Release notes are taken from here.
   windows stand on grass or trodden earth instead of a paved square. The merchants' houses, public
   bath and church no longer stand on a paved square either: slabs along their walls and to the
   door, grass round them.
+- The tooltips in the main menu's windows (new game, settings, ...) are the game's parchment box
+  instead of a grey see-through one that was hard to read.
 - Computer players build a church, school, tavern or bath for about 40 houses instead of 22, so their
   towns no longer have a church on every corner.
 

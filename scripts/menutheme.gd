@@ -255,7 +255,13 @@ static func _build(d: bool) -> Theme:
 	t.set_font_size("font_size", "PopupMenu", 16)
 	t.set_icon("radio_checked", "PopupMenu", ticks[3])
 	t.set_icon("radio_unchecked", "PopupMenu", ticks[2])
-	# tooltips stay the game's (textbox.py)
+	# tooltips: the game's box (textbox.py), in both themes; without it the engine's grey
+	# see-through box was hard to read on the light card
+	var Hud := preload("res://scripts/hud.gd")
+	t.set_stylebox("panel", "TooltipPanel", Hud.textbox_style())
+	t.set_font("font", "TooltipLabel", font("LinLibertine.ttf"))
+	t.set_font_size("font_size", "TooltipLabel", 17)
+	t.set_color("font_color", "TooltipLabel", Hud.TOOLTIP_BROWN)
 	return t
 
 
