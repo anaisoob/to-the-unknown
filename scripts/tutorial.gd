@@ -3,14 +3,14 @@ extends Node
 ## yaml) still decide when a task is done; this shows the current one as a short card at the
 ## top left: what it is for, a checklist that ticks itself, a gold ring round the button to
 ## press next and a marker on the map where to build. "Show me" moves the camera there,
-## "More..." opens the journal with the fork's long text, "Skip" hides the card for good.
+## "More..." opens the journal with the fork's long text, "Hide" folds the card to its title
+## line (and takes the ring and the marker away) until "Open" there.
 ## Only the view: nothing here changes the game (single player, the scenario is the rule).
 
 const Main := preload("res://scripts/main.gd")
 const Hud := preload("res://scripts/hud.gd")
 const MenuTheme := preload("res://scripts/menutheme.gd")
-const Dialogs := preload("res://scripts/dialogs.gd")
-const OFF := "_tutorial_card_off"   # scenario var: the player skipped the card
+const FOLDED := "_tutorial_card_folded"   # scenario var: the player folded the card
 const PROGRESS := "tutorial_progress"
 const LAST := 58                    # the last task's progress value; 61 and on: won
 const GOLD := Color8(255, 200, 60)
@@ -33,6 +33,11 @@ var _spot_checked := -10.0
 var _next_update := 0.0
 var _time := 0.0
 var _shown := ""
+var _fold_shown := ""
+var hide_button: Button
+var body: Array = []        # what folding hides
+var current := -1           # the row to do now
+var ship_ring := false      # a ring round the ship on the map (the row is about the ship)
 
 
 ## Whether this scenario gets the card (Tutorial 1 in any language).
@@ -60,9 +65,13 @@ func _ready() -> void:
 	_update()
 
 
-## The card is on (not skipped, the tutorial not over).
+## The card is on (the tutorial not over).
 func on() -> bool:
-	return not bool(main.scenario.vars.get(OFF, false)) and int(main.scenario.vars.get(PROGRESS, 0)) <= LAST
+	return int(main.scenario.vars.get(PROGRESS, 0)) <= LAST
+
+
+func folded() -> bool:
+	return bool(main.scenario.vars.get(FOLDED, false))
 
 
 func _process(delta: float) -> void:
@@ -108,12 +117,14 @@ func _build_card() -> void:
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 8)
 	box.add_child(buttons)
-	for b in [["Show me", _show_me], ["More…", _more], ["Skip", _skip]]:
+	for b in [["Show me", _show_me], ["More…", _more], ["Hide", _fold]]:
 		var button := Button.new()
 		button.text = b[0]
 		button.focus_mode = Control.FOCUS_NONE
 		button.pressed.connect(b[1])
 		buttons.add_child(button)
+		hide_button = button
+	body = [line, text, rows_box]
 
 
 func _row(label: String, ticked: bool) -> Control:
@@ -153,12 +164,17 @@ func _update() -> void:
 		spot = null
 		return
 	var t: Dictionary = tasks[p]
-	if p != task:
+	var fold := folded()
+	for c in body:
+		c.visible = not fold
+	hide_button.text = Lang.t("Open" if fold else "Hide")
+	if p != task or t.get("live", false):  # live: the rows follow the state (the ship can be deselected)
+		if p != task:
+			_spot_kind = ""
 		task = p
 		done = []
 		for r in t.rows:
 			done.append(false)
-		_spot_kind = ""
 	# a row done ticks it and every row before it (a later step shows the earlier ones happened)
 	var labels := []
 	for i in t.rows.size():
@@ -177,16 +193,27 @@ func _update() -> void:
 	if shown != _shown:  # the rows again only when something changed
 		_shown = shown
 		for c in rows_box.get_children():
+			rows_box.remove_child(c)
 			c.queue_free()
 		for i in t.rows.size():
 			rows_box.add_child(_row(labels[i], done[i]))
+	if str(fold) != _fold_shown:
+		_fold_shown = str(fold)
+		card.size = Vector2.ZERO  # shrink to the content
 		card.reset_size.call_deferred()
-	var current := done.find(false)
+	current = done.find(false)
 	target = null
+	ship_ring = false
 	var want_spot := ""
+	if fold:
+		_place_spot("")
+		return
 	if current >= 0:
 		var r: Array = t.rows[current]
-		target = _target(str(r[2]) if r.size() > 2 else "")
+		var aim := str(r[2]) if r.size() > 2 else ""
+		target = _target(aim)
+		# the ship's buttons show only while it is selected: then the ring goes round the ship
+		ship_ring = aim == "ship" or (aim == "found" and target == null)
 		for i in range(current, t.rows.size()):  # the place to build shows already while choosing
 			if t.rows[i].size() > 3 and str(t.rows[i][3]) != "":
 				want_spot = str(t.rows[i][3])
@@ -204,7 +231,9 @@ func _target(name: String) -> Control:
 	elif name.begins_with("menu:"):
 		c = main.ui.buttons.get(name.trim_prefix("menu:"))
 	elif name == "found":
-		c = main.ui.found_button
+		var b = main.ui.tabs.found_button
+		if b != null and is_instance_valid(b) and not b.disabled:
+			c = b.get_parent()  # the round frame round the anchor
 	if c != null and is_instance_valid(c) and c.is_visible_in_tree():
 		return c
 	return null
@@ -226,7 +255,22 @@ func _draw_ring() -> void:
 
 
 func _draw_marker() -> void:
-	if spot == null or not card.visible:
+	if not card.visible:
+		return
+	var ship = _my_ship()
+	if ship_ring and ship != null:
+		var at: Vector2 = main.to_screen(main.ships.ship_position(ship))
+		var pulse := 0.5 + 0.5 * sin(_time * 5.0)
+		for i in 3:
+			var c := GOLD
+			c.a = [0.95, 0.5, 0.25][i] * (0.6 + 0.4 * pulse)
+			var rx := 62.0 + i * 6.0 + pulse * 5.0
+			var pts := PackedVector2Array()
+			for k in 41:
+				var a := TAU * k / 40.0
+				pts.append(at + Vector2(cos(a) * rx, sin(a) * rx * 0.5))
+			marker.draw_polyline(pts, c, 3.0 - i, true)
+	if spot == null:
 		return
 	var kind: String = spot[0]
 	var o: Vector2i = spot[1]
@@ -274,7 +318,12 @@ func _find_spot(kind: String):
 			var ship = _my_ship()
 			if ship == null:
 				return null
-			return _ring_search(kind, sim.ship_cell(ship), 0, 40, func(_o): return true, false)
+			var cell: Vector2i = sim.ship_cell(ship)
+			if sim.found_settlement_state(ship)[0]:  # near enough: a spot the ship can build on
+				var o = _ring_search(kind, cell, 0, 12, func(_o): return true, true)
+				if o != null:
+					return o
+			return _ring_search(kind, cell, 0, 40, func(_o): return true, false)
 		"lumberjack":
 			return _ring_search(kind, wh.origin, 3, 30, func(o): return _trees_near(o) >= 6)
 		"hunter":
@@ -349,11 +398,11 @@ func _in_range(o: Vector2i, kind: String, b: Dictionary) -> bool:
 
 func _show_me() -> void:
 	var at = null
-	if spot != null:
+	if task == 16 and current < 3 and _my_ship() != null:  # the ship's rows: the ship
+		at = main.ships.ship_position(_my_ship())
+	elif spot != null:
 		var s: Array = main.world.buildings[spot[0]].size
 		at = Vector2(spot[1]) + Vector2(int(s[0]), int(s[1])) / 2.0 - Vector2(0.5, 0.5)
-	elif task == 16 and _my_ship() != null:
-		at = Vector2(main.sim.ship_cell(_my_ship()))
 	elif task == 37 and main.sim.warehouse() != null:
 		at = Vector2(main.sim.warehouse().origin)
 	elif task == 43 and _first("mainsquare") != null:
@@ -368,11 +417,9 @@ func _more() -> void:
 	main.logbook.open("logbook")
 
 
-func _skip() -> void:
-	Dialogs.confirm(main, "Skip the tutorial", "The task card goes away; the tasks stay in the journal.",
-			func():
-				main.scenario.vars[OFF] = true
-				_update())
+func _fold() -> void:
+	main.scenario.vars[FOLDED] = not folded()
+	_update()
 
 
 # --- the tasks --------------------------------------------------------------------------------
@@ -393,6 +440,10 @@ func _my_ship():
 	return null
 
 
+func _ship_selected() -> bool:
+	return main.selected is Dictionary and is_same(main.selected, _my_ship())
+
+
 func _stored(res: String) -> int:
 	var n := 0
 	for st in main.scenario._settlements():
@@ -411,14 +462,14 @@ func _tasks() -> Dictionary:
 	var sc = main.scenario
 	var sim = main.sim
 	return {
-		16: {"title": "Found a settlement",
+		16: {"title": "Found a settlement", "live": true,
 			"text": "Your ship carries all a new settlement needs. Its first building is a warehouse on the coast.",
 			"rows": [
-				["Select your ship with a left click", func(): return main.selected is Dictionary and is_same(main.selected, _my_ship())],
-				["Sail close to the coast: right-click on the water there",
-					func(): return main.ui.found_button.is_visible_in_tree() and not main.ui.found_button.disabled, "", "warehouse"],
-				["Click \"Build settlement\" in the ship's panel", func(): return _chosen_or_built("warehouse"), "found", "warehouse"],
-				["Place the warehouse on the coast", func(): return sim.warehouse() != null, "", "warehouse"]]},
+				["Select your ship with a left click", _ship_selected, "ship"],
+				["Sail close to the coast: right-click on the water near the gold field",
+					func(): return _ship_selected() and main.sim.found_settlement_state(_my_ship())[0], "", "warehouse"],
+				["Click the anchor (\"Build settlement\") in the ship's panel on the right", func(): return _chosen_or_built("warehouse"), "found", "warehouse"],
+				["Place the warehouse on the gold field (or anywhere on the coast near the ship) with a left click", func(): return sim.warehouse() != null, "", "warehouse"]]},
 		19: {"title": "Lumberjack",
 			"text": "The lumberjack fells the trees round his tent and makes boards. Goods reach the warehouse only along a path.",
 			"rows": [

@@ -667,14 +667,8 @@ msgstr "Zeigen"
 msgid "More…"
 msgstr "Mehr …"
 
-msgid "Skip"
-msgstr "Überspringen"
 
-msgid "Skip the tutorial"
-msgstr "Tutorial überspringen"
 
-msgid "The task card goes away; the tasks stay in the journal."
-msgstr "Die Aufgabenkarte verschwindet; die Aufgaben bleiben im Logbuch."
 
 msgid "Found a settlement"
 msgstr "Eine Siedlung gründen"
@@ -685,14 +679,8 @@ msgstr "Euer Schiff hat alles für eine neue Siedlung an Bord. Ihr erstes Gebäu
 msgid "Select your ship with a left click"
 msgstr "Wählt Euer Schiff mit einem Linksklick aus"
 
-msgid "Sail close to the coast: right-click on the water there"
-msgstr "Segelt nah an die Küste: Rechtsklick auf das Wasser dort"
 
-msgid "Click \"Build settlement\" in the ship's panel"
-msgstr "Klickt im Schiffsmenü auf „Siedlung errichten“"
 
-msgid "Place the warehouse on the coast"
-msgstr "Setzt das Kontor an die Küste"
 
 msgid "Lumberjack"
 msgstr "Holzfäller"
@@ -831,3 +819,18 @@ msgstr "Einwohner: {n}/50"
 
 msgid "A positive balance (main square: Account)"
 msgstr "Eine positive Bilanz (Marktplatz: Finanzen)"
+
+msgid "Hide"
+msgstr "Einklappen"
+
+msgid "Open"
+msgstr "Aufklappen"
+
+msgid "Sail close to the coast: right-click on the water near the gold field"
+msgstr "Segelt nah an die Küste: Rechtsklick auf das Wasser beim goldenen Feld"
+
+msgid "Click the anchor (\"Build settlement\") in the ship's panel on the right"
+msgstr "Klickt rechts im Schiffsmenü auf den Anker („Siedlung errichten“)"
+
+msgid "Place the warehouse on the gold field (or anywhere on the coast near the ship) with a left click"
+msgstr "Setzt das Kontor mit einem Linksklick auf das goldene Feld (oder sonst an die Küste nahe dem Schiff)"
