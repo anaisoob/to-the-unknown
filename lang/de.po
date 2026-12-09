@@ -77,6 +77,9 @@ msgstr "Beim Schnellspeichern ist ein Fehler aufgetreten.\nEuer Spiel wurde nich
 msgid "The game you selected could not be started. The savegame might be broken or has been saved with an earlier version."
 msgstr "Das gewählte Spiel konnte nicht gestartet werden. Der Spielstand ist vielleicht beschädigt oder wurde mit einer älteren Version gespeichert."
 
+msgid "This game was saved with a newer version of To The Unknown. Update the game to load it."
+msgstr "Dieses Spiel wurde mit einer neueren Version von To The Unknown gespeichert. Aktualisiert das Spiel, um es zu laden."
+
 msgid "There are no saved games yet."
 msgstr "Es gibt noch keine Spielstände."
 

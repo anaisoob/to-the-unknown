@@ -31,6 +31,10 @@ What changed for players, newest first. Release notes are taken from here.
   windows stand on grass or trodden earth instead of a paved square. The merchants' houses, public
   bath and church no longer stand on a paved square either: slabs along their walls and to the
   door, grass round them.
+- Saved games carry a new version number: a game saved with the merchants can no longer be
+  loaded by an older version of the game that does not know them; it says the game needs an
+  update instead. (0.1.1 itself cannot tell yet: do not load newer saves there.) Network games
+  between this version and 0.1.1 are refused at the start ("another version of the game").
 - New game, random map: a die beside the map's code (seed) rolls another map, and the code's
   tooltip says what it is: the same code always makes the same map.
 - The tooltips in the main menu's windows (new game, settings, ...) are the game's parchment box

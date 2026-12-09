@@ -221,7 +221,7 @@ static func _details(box: Control) -> Callable:
 		if int(d.counter) >= 0:
 			lines.append(Lang.tn("Saved {amount} time", "Saved {amount} times", int(d.counter), {"amount": int(d.counter)}))
 		lines.append(Lang.t("Savegame version {version}", {"version": int(d.version)})
-				+ ("" if int(d.version) == SaveGame.SAVE_VERSION else " " + Lang.t("(probably incompatible)")))
+				+ ("" if int(d.version) <= SaveGame.SAVE_VERSION else " " + Lang.t("(probably incompatible)")))
 		text.text = "\n".join(lines)
 
 

@@ -13,7 +13,9 @@ const OLD_QUICKSAVE := "user://quicksave.json"  # the one quicksave there was be
 const QUICKSAVE_DIR := "user://quicksave"
 const SCREEN_WIDTH := 290             # savegame_screenshot_width
 const HEAD_BYTES := 400000            # what is read of a game for its details
-const SAVE_VERSION := 1
+## 2: the merchants tier (0.2). A game saved by a newer version is not loaded: what it holds
+## (tiers, buildings) the older program does not know, and 0.1.1 crashed on such a game.
+const SAVE_VERSION := 2
 const AUTOSAVE_DIR := "user://autosave"
 const SAVE_DIR := "user://saves"      # games saved with a name (pause menu)
 
@@ -260,7 +262,8 @@ static func read(path: String) -> Dictionary:
 		_read = [path, {}]
 		var json := JSON.new()
 		if FileAccess.file_exists(path) and json.parse(FileAccess.get_file_as_string(path)) == OK \
-				and json.data is Dictionary and ["map", "sim", "objects", "view"].all(func(k): return json.data.has(k)):
+				and json.data is Dictionary and ["map", "sim", "objects", "view"].all(func(k): return json.data.has(k)) \
+				and int(json.data.get("version", 0)) <= SAVE_VERSION:
 			_read[1] = json.data
 	return _read[1]
 
@@ -274,6 +277,10 @@ static func can_load(parent: Node, path: String) -> bool:
 	forget()
 	if not read(path).is_empty():
 		return true
+	if int(details(path).version) > SAVE_VERSION:
+		preload("res://scripts/dialogs.gd").popup(parent, "Failed to start/load the game",
+				"This game was saved with a newer version of To The Unknown. Update the game to load it.")
+		return false
 	preload("res://scripts/dialogs.gd").popup(parent, "Failed to start/load the game",
 			"The game you selected could not be started. The savegame might be broken or has been saved with an earlier version.")
 	return false

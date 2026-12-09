@@ -328,6 +328,10 @@ func _ready() -> void:
 	camera = Camera2D.new()
 	add_child(camera)
 	if args.has("loadfrom"):
+		if SaveGame.read(args.loadfrom).is_empty():  # broken, or saved by a newer version
+			printerr("cannot load ", args.loadfrom, " (broken, or saved by a newer version)")
+			get_tree().quit(1)
+			return
 		pending_load = args.loadfrom
 	if pending_load != "":
 		var path := pending_load

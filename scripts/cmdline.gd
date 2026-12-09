@@ -402,8 +402,13 @@ func autotest_stone(wh: Dictionary) -> void:
 ## houses full of people, pavilion, school, tavern, public bath) whose goods are kept in stock:
 ## its houses should move up to the merchants. Prints tier and happiness every 30 s; quits
 ## (headless) after SECS (default 900).
-func merchants_test(seconds: int) -> void:
-	var wh: Dictionary = main.sim.buildings.filter(func(b): return b.kind == "warehouse")[0]
+## Whether it passed: every house became a merchants' house (the program's exit code, headless).
+func merchants_test(seconds: int) -> bool:
+	var warehouses: Array = main.sim.buildings.filter(func(b): return b.kind == "warehouse")
+	if warehouses.is_empty():
+		printerr("merchants test: no warehouse (start it with --settled)")
+		return false
+	var wh: Dictionary = warehouses[0]
 	main.sim.settler_level = 3  # as if the citizens were there
 	main.ui.update_toolbar()
 	main.sim.gold += 50000
@@ -446,6 +451,7 @@ func merchants_test(seconds: int) -> void:
 	print("merchants: %d of %d houses, player tier %d" % [merchants, houses.size(), main.sim.settler_level])
 	if merchants > 0:
 		main.camera.position = main.to_screen(Vector2(houses.filter(func(b): return b.level == 4)[0].origin))
+	return not houses.is_empty() and merchants == houses.size()
 
 
 ## The citizens' farm chains: fields around a farm, then what makes the end product.
@@ -1340,9 +1346,9 @@ func run_cmdline(args: Dictionary) -> void:
 	if args.has("combat"):  # --combat=duel|hunt|cross[:seconds]
 		combat_test(args.combat)
 	if args.has("merchants"):
-		merchants_test(int(args.merchants) if args.merchants != "" else 900)
+		var passed := merchants_test(int(args.merchants) if args.merchants != "" else 900)
 		if DisplayServer.get_name() == "headless" and not args.has("saveto"):
-			main.get_tree().quit()
+			main.get_tree().quit(0 if passed else 1)
 	if args.has("tier"):  # --tier=N: as if the local player had reached that tier (menu previews)
 		main.sim.settler_level = int(args.tier)
 		main.ui.update_toolbar()
