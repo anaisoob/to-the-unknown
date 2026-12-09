@@ -403,6 +403,57 @@ func autotest_stone(wh: Dictionary) -> void:
 ## its houses should move up to the merchants. Prints tier and happiness every 30 s; quits
 ## (headless) after SECS (default 900).
 ## Whether it passed: every house became a merchants' house (the program's exit code, headless).
+## --oldvillages: every AI village is made one from before the merchants (no bath planned or
+## built) with a house on every house spot, its plan loaded again (the migration of an old
+## save), then the game runs on; prints the baths planned and built per settlement.
+func old_villages_test(seconds: int) -> void:
+	var sims = main.sim
+	for ai in main.ais:
+		for sm in ai.settlement_managers:
+			var vb = sm.village_builder
+			for c in vb.plan.keys():
+				if vb.plan[c][0] == "public_bath":
+					vb.plan[c][0] = "residence"
+					var o = main.occupied.get(c)
+					if o != null and o.kind == "publicbath":
+						main._tear_down(o)
+			var filled := 0
+			for c in vb.plan.keys():
+				if vb.plan[c][0] == "residence" and main.occupied.get(c) == null:
+					if main.can_build("tent", c, 45, false, ai.player.id):
+						main._place("tent", c, 45, "", ai.player.id)
+						filled += 1
+			var free: int = vb.plan.keys().filter(func(c): return vb.plan[c][0] == "residence" and main.occupied.get(c) == null).size()
+			vb.load_state(vb.save_state())
+			print("old village %s/%d: %d houses added, %d house spots still free, baths planned after loading: %d" % [
+				ai.player.id, sm.land_manager.island, filled, free, _baths(vb)[0]])
+	for i in seconds * sims.TICKS_PER_SECOND:
+		sims.step()
+	for ai in main.ais:
+		for sm in ai.settlement_managers:
+			var b := _baths(sm.village_builder)
+			var houses: int = main.objects.filter(func(o): return o.kind == "tent" and sims.building_owner(o) == ai.player.id \
+					and sims.settlement_of(o) == sm.settlement).size()
+			print("after %d s %s/%d: baths planned %d, built %d; houses %d, tier %d" % [seconds, ai.player.id,
+				sm.land_manager.island, b[0], b[1], houses, int(sims.owner_of(sm.settlement).settler_level)])
+
+
+func _baths(vb) -> Array:
+	var planned := 0
+	var built := 0
+	for c in vb.plan:
+		if vb.plan[c][0] == "public_bath":
+			planned += 1
+			var o = main.occupied.get(c)
+			if o != null and o.kind == "publicbath":
+				built += 1
+	return [planned, built]
+
+
+const MERCHANT_HOUSES := 4
+var merchants_passed := false  # --merchants: all its houses became merchants
+
+
 func merchants_test(seconds: int) -> bool:
 	var warehouses: Array = main.sim.buildings.filter(func(b): return b.kind == "warehouse")
 	if warehouses.is_empty():
@@ -424,7 +475,7 @@ func merchants_test(seconds: int) -> bool:
 	var houses := []
 	for c in [Vector2i(-2, 0), Vector2i(6, 0), Vector2i(0, -2), Vector2i(0, 6), Vector2i(2, -2), Vector2i(2, 6),
 			Vector2i(-2, 2), Vector2i(6, 2)]:
-		if houses.size() < 4 and main.can_build("tent", sq + c):
+		if houses.size() < MERCHANT_HOUSES and main.can_build("tent", sq + c):
 			main.sim.pay(main.world.buildings.tent.costs)
 			main._place("tent", sq + c)
 			var b: Dictionary = main.occupied[sq + c]
@@ -440,6 +491,9 @@ func merchants_test(seconds: int) -> bool:
 		main._place(kind, at)
 		print(kind, " at ", at, ", trail ", connect_by_trail(main.occupied[at], wh))
 	print("houses ", houses.map(func(b): return b.origin))
+	if houses.size() < MERCHANT_HOUSES:  # a test with fewer houses would pass on less
+		printerr("merchants test: only %d of %d houses could be placed by the main square" % [houses.size(), MERCHANT_HOUSES])
+		return false
 	for i in seconds * main.sim.TICKS_PER_SECOND:
 		main.sim.step()
 		if i % main.sim.TICKS_PER_SECOND == 0:
@@ -451,7 +505,7 @@ func merchants_test(seconds: int) -> bool:
 	print("merchants: %d of %d houses, player tier %d" % [merchants, houses.size(), main.sim.settler_level])
 	if merchants > 0:
 		main.camera.position = main.to_screen(Vector2(houses.filter(func(b): return b.level == 4)[0].origin))
-	return not houses.is_empty() and merchants == houses.size()
+	return merchants == MERCHANT_HOUSES
 
 
 ## The citizens' farm chains: fields around a farm, then what makes the end product.
@@ -1345,10 +1399,12 @@ func run_cmdline(args: Dictionary) -> void:
 		ship_test()
 	if args.has("combat"):  # --combat=duel|hunt|cross[:seconds]
 		combat_test(args.combat)
+	if args.has("oldvillages"):  # --oldvillages[=SECS] (with --loadfrom of an AI game): as a full town from before the merchants
+		old_villages_test(int(args.oldvillages) if args.oldvillages != "" else 600)
 	if args.has("merchants"):
-		var passed := merchants_test(int(args.merchants) if args.merchants != "" else 900)
+		merchants_passed = merchants_test(int(args.merchants) if args.merchants != "" else 900)
 		if DisplayServer.get_name() == "headless" and not args.has("saveto"):
-			main.get_tree().quit(0 if passed else 1)
+			main.get_tree().quit(0 if merchants_passed else 1)
 	if args.has("tier"):  # --tier=N: as if the local player had reached that tier (menu previews)
 		main.sim.settler_level = int(args.tier)
 		main.ui.update_toolbar()
@@ -1452,6 +1508,8 @@ func run_cmdline(args: Dictionary) -> void:
 			int(args.get("replaysaveat", "-1")), str(args.get("replaysaveto", "")), int(args.get("replaydump", "-1")), str(args.get("replayout", "")), int(args.get("replaydelay", "0")))
 	if args.has("saveto"):
 		main.saves.save_game(args.saveto)
+		if args.has("merchants") and DisplayServer.get_name() == "headless":
+			main.get_tree().quit(0 if merchants_passed else 1)  # saved: the test's result
 	if args.has("report"):
 		aitrace = int(args.get("aitrace", "0"))
 		report(int(args.report))

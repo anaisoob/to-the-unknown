@@ -17,6 +17,8 @@ stays black or still for a few seconds), then the game goes on and you can play.
 
 | Command | What it shows |
 |---|---|
+| `G -- --map=random:6:150:50:70:70:30 --seed=6 --ai=2 --aidiff=hard --nopirate --run=5400 --saveto=/tmp/ai90.json`, then `G -- --loadfrom=/tmp/ai90.json --oldvillages=600` (headless; stop it after the last line) | The AI towns made full towns from before the merchants (no bath, a house on every house spot): baths are planned after loading and built within 10 minutes ("baths planned N, built M"). |
+| `G -- --scenario=tutorial_en --settled --merchants=60 --saveto=/tmp/m.json` (headless) | Exits with 1: too short for merchants, the save does not hide the failure. |
 | `G` (menu: Singleplayer, Random map) | Seed: hover it for the tooltip (the map's code, parchment box); the die beside it rolls another code and map, as a click on the map does. |
 | `G` | The main menu: Continue, Singleplayer, Load game, Quit. A normal game: the ship with its goods, the pirate (he attacks only after 10 minutes). |
 | `G -- --updatecheck --updatever=0.0.9` (fresh settings: `XDG_DATA_HOME=/tmp/u G -- ...`) | The update check (else only in exported builds): the first time it asks "Check for updates" (✓ yes, ✕ no; Settings, Game, "Check for updates" later); with yes the latest release on GitHub is newer than 0.0.9, so "New version of To The Unknown" with "Click to download" (opens the release page). |

@@ -4,10 +4,11 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
-- A fifth tier, the merchants: happy citizens move up into estates once their settlement has a
-  public bath (the merchants' tab of the build menu). Merchants want hygiene beside what citizens
-  want, pay more taxes, and their buildings are sturdier. Their streets are flagstone and their
-  pavilion a gothic town church with a tall spire. Computer players move up to the merchants as well and build public baths.
+- A fifth tier, the merchants: happy citizens move up into estates, as the tiers before (their
+  needs met, the building material in store). The first merchants open the merchants' tab of the
+  build menu with the public bath: merchants want its hygiene beside what citizens want, pay more taxes, and their buildings are sturdier. Their streets are flagstone and their
+  pavilion a gothic town church with a tall spire. Computer players move up to the merchants as well and build public baths (in a town
+  from an older save with no free house spot left, a house gives way to the bath).
 - Trade routes: a ship that reaches two warehouses of its route from where it lies no longer
   crashes the game. A route stopped and started while its ship waited for goods no longer makes
   the ship skip what it should load or wait for at the next warehouse.
