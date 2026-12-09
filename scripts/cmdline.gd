@@ -1337,12 +1337,12 @@ func run_cmdline(args: Dictionary) -> void:
 		autotest(int(args.autotest))
 		if args.has("at"):  # the autotest looks at the lumberjack in the end
 			main.camera.position = main.to_screen(Vector2(point(args.at)))
-	if args.has("tutorialstep"):  # previews: --scenario=tutorial_en --settled --tutorialstep=19 (that task's card)
-		main.scenario.vars["tutorial_progress"] = int(args.tutorialstep)
 	if args.has("tutorialbot"):  # --scenario=tutorial_en --tutorialbot[=minutes]: plays it through
 		preload("res://scripts/tutorialbot.gd").new(main, self).run(int(args.tutorialbot) if args.tutorialbot != "" else 240)
 		if DisplayServer.get_name() == "headless":
 			main.get_tree().quit()
+	if args.has("tutorialstep"):  # previews: --scenario=tutorial_en --settled --tutorialstep=19 (that task's card; after --tutorialbot=M: in its town)
+		main.scenario.vars["tutorial_progress"] = int(args.tutorialstep)
 	if args.has("shiptest"):
 		ship_test()
 	if args.has("combat"):  # --combat=duel|hunt|cross[:seconds]

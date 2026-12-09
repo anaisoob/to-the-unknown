@@ -15,6 +15,7 @@ const PROGRESS := "tutorial_progress"
 const LAST := 58                    # the last task's progress value; 61 and on: won
 const GOLD := Color8(255, 200, 60)
 const DONE_COLOUR := Color8(62, 42, 16, 140)
+const WARN_COLOUR := Color8(150, 30, 20)
 
 var main: Main
 var card: PanelContainer
@@ -30,10 +31,11 @@ var target: Control = null  # the button the ring is round
 var spot = null             # [kind, origin] the marker shows
 var _spot_kind := ""
 var _spot_checked := -10.0
+var _spot_change := -1
+var _sums := {}  # _tree_sums: the trees of the search area, summed for quick counts
 var _next_update := 0.0
 var _time := 0.0
 var _shown := ""
-var _fold_shown := ""
 var hide_button: Button
 var body: Array = []        # what folding hides
 var current := -1           # the row to do now
@@ -127,14 +129,24 @@ func _build_card() -> void:
 	body = [line, text, rows_box]
 
 
-func _row(label: String, ticked: bool) -> Control:
+func _row(label: String, ticked: bool, warning := false) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
-	var box := TextureRect.new()
-	box.texture = ticks[1 if ticked else 0]
-	box.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	box.custom_minimum_size = Vector2(18, 22)
-	row.add_child(box)
+	if warning:
+		var mark := Label.new()
+		mark.text = "!"
+		mark.custom_minimum_size = Vector2(18, 22)
+		mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		mark.add_theme_font_override("font", main.ui.hud.fonts.LinLibertineC)
+		mark.add_theme_font_size_override("font_size", 22)
+		mark.add_theme_color_override("font_color", WARN_COLOUR)
+		row.add_child(mark)
+	else:
+		var box := TextureRect.new()
+		box.texture = ticks[1 if ticked else 0]
+		box.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		box.custom_minimum_size = Vector2(18, 22)
+		row.add_child(box)
 	var l := RichTextLabel.new()
 	l.bbcode_enabled = true
 	l.fit_content = true
@@ -144,7 +156,7 @@ func _row(label: String, ticked: bool) -> Control:
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.add_theme_font_override("normal_font", main.ui.hud.fonts.LinLibertine)
 	l.add_theme_font_size_override("normal_font_size", 17)
-	l.add_theme_color_override("default_color", DONE_COLOUR if ticked else Hud.TOOLTIP_BROWN)
+	l.add_theme_color_override("default_color", WARN_COLOUR if warning else DONE_COLOUR if ticked else Hud.TOOLTIP_BROWN)
 	l.text = ("[s]%s[/s]" if ticked else "%s") % label.replace("[", "[lb]")
 	row.add_child(l)
 	return row
@@ -189,16 +201,17 @@ func _update() -> void:
 	keys.sort()
 	title.text = Lang.t("Task {n}/{total}", {"n": keys.find(p) + 1, "total": keys.size()}) + " · " + Lang.t(t.title)
 	text.text = Lang.t(t.text)
-	var shown := str([title.text, labels, done])
+	var trouble := _trouble(p)
+	var shown := str([title.text, labels, done, trouble, fold])
 	if shown != _shown:  # the rows again only when something changed
 		_shown = shown
 		for c in rows_box.get_children():
 			rows_box.remove_child(c)
 			c.queue_free()
+		if trouble != "":
+			rows_box.add_child(_row(trouble, false, true))
 		for i in t.rows.size():
 			rows_box.add_child(_row(labels[i], done[i]))
-	if str(fold) != _fold_shown:
-		_fold_shown = str(fold)
 		card.size = Vector2.ZERO  # shrink to the content
 		card.reset_size.call_deferred()
 	current = done.find(false)
@@ -207,6 +220,10 @@ func _update() -> void:
 	var want_spot := ""
 	if fold:
 		_place_spot("")
+		return
+	if trouble != "":  # first out of the dead end: another lumberjack
+		target = _target("menu:lumberjack")
+		_place_spot("lumberjack")
 		return
 	if current >= 0:
 		var r: Array = t.rows[current]
@@ -300,10 +317,11 @@ func _place_spot(kind: String) -> void:
 		return
 	if kind == _spot_kind and spot != null and main.can_build(kind, spot[1], 45, false):
 		return
-	if kind == _spot_kind and _time - _spot_checked < 1.0:
-		return
+	if kind == _spot_kind and (_time - _spot_checked < 1.0 or _spot_change == main.sim.change_id):
+		return  # nothing built or felled since: the same answer
 	_spot_kind = kind
 	_spot_checked = _time
+	_spot_change = main.sim.change_id
 	var o = _find_spot(kind)
 	spot = [kind, o] if o != null else null
 
@@ -324,39 +342,219 @@ func _find_spot(kind: String):
 				if o != null:
 					return o
 			return _ring_search(kind, cell, 0, 40, func(_o): return true, false)
-		"lumberjack":
-			return _ring_search(kind, wh.origin, 3, 30, func(o): return _trees_near(o) >= 6)
-		"hunter":
-			return _ring_search(kind, wh.origin, 3, 30, func(o): return _trees_near(o) >= 4)
-		"fisherman":
-			return _ring_search(kind, wh.origin, 0, 30, func(o): return main.cmd.boat_reaches_fish(o))
-		"mainsquare":
-			return _ring_search(kind, wh.origin, 6, 30, func(o): return _free_around(o, 2) >= 40)
-		"tent":
+		"lumberjack":  # deep in the forest: the most trees in its small reach no other lumberjack has
+			_tree_sums(wh.origin, 22 + 6, true)
+			return _best(kind, wh.origin, 22, func(o):
+				var n := _count_reach(o, kind)
+				return null if n < 10 else -float(n) + 0.6 * _dist(o, wh.origin), true)
+		"hunter":  # at the forest's edge: many trees in reach, none under it
+			_tree_sums(wh.origin, 22 + 13, false)
+			return _best(kind, wh.origin, 22, func(o):
+				var n := _count_reach(o, kind)
+				return null if n < 12 else -minf(n, 60) + _dist(o, wh.origin))
+		"fisherman":  # the nearest coast with fish, no trees cut
+			var o = _ring_search(kind, wh.origin, 0, 25, func(o): return _trees_under(o, kind) == 0 and main.cmd.boat_reaches_fish(o))
+			return o if o != null else _ring_search(kind, wh.origin, 0, 25, func(o): return main.cmd.boat_reaches_fish(o))
+		"mainsquare":  # open land some way from the warehouse, room round it for tents
+			_land_sums(wh.origin, 20 + 11)
+			return _best(kind, wh.origin, 20, func(o):
+				var free := _free_land(o, kind, 4)
+				return -free + 2.0 * absf(_dist(o, wh.origin) - 10.0) if _dist(o, wh.origin) >= 6.0 else null)
+		"tent":  # close to the main square, beside a path or the square, on open land
 			var sq = _first("mainsquare")
 			if sq == null:
 				return null
-			return _ring_search(kind, sq.origin, 1, 12, func(o): return _in_range(o, "tent", sq))
-		"pavilion":
-			var sq = _first("mainsquare")
-			return _ring_search(kind, sq.origin if sq != null else wh.origin, 1, 15)
+			_tree_sums(sq.origin, 14 + 4, false)
+			return _best(kind, sq.origin, 14, func(o):
+				if not _in_range(o, kind, sq):
+					return null
+				return _dist(o, sq.origin) + (0.0 if _touches_way(o, kind) else 6.0) + 2.0 * _count_reach(o, kind, 1))
+		"pavilion":  # among the tents, beside a path
+			var at = _middle("tent")
+			if at == null:
+				return null
+			return _best(kind, at, 12, func(o): return _dist(o, at) + (0.0 if _touches_way(o, kind) else 8.0))
 		"signalfire":
-			return _ring_search(kind, wh.origin, 0, 12)
-		"farm":
+			var o = _ring_search(kind, wh.origin, 0, 12, func(o): return _trees_under(o, kind) == 0)
+			return o if o != null else _ring_search(kind, wh.origin, 0, 12)
+		"farm":  # free land all round for the fields, away from the forest
 			var sq = _first("mainsquare")
-			return _ring_search(kind, sq.origin if sq != null else wh.origin, 6, 30, func(o): return _free_around(o, 3) >= 30)
-		"pasture":
+			var near: Vector2i = sq.origin if sq != null else wh.origin
+			_land_sums(near, 22 + 8)
+			return _best(kind, near, 22, func(o):
+				var free := _free_land(o, kind, 4)
+				return -free + 0.5 * _dist(o, near))
+		"pasture":  # in the farm's reach
 			var farm = _first("farm")
 			if farm == null:
 				return null
-			return _ring_search(kind, farm.origin, 0, 6, func(o): return sim.rect_distance2(farm.origin, Vector2i(3, 3), o) <= 16)
+			return _best(kind, farm.origin, 8, func(o):
+				return null if not _in_range(o, "farm", farm, true) else _dist(o, farm.origin))
 		"storagetent":
 			var farm = _first("farm")
-			return _ring_search(kind, farm.origin if farm != null else wh.origin, 2, 15)
+			var near: Vector2i = farm.origin if farm != null else wh.origin
+			return _best(kind, near, 14, func(o): return _dist(o, near) + (0.0 if _touches_way(o, kind) else 6.0))
 		"weaver":
 			var store = _first("storagetent")
-			return _ring_search(kind, store.origin if store != null else wh.origin, 2, 15)
+			var near: Vector2i = store.origin if store != null else wh.origin
+			return _best(kind, near, 14, func(o): return _dist(o, near) + (0.0 if _touches_way(o, kind) else 6.0))
 	return null
+
+
+## The best place for kind round near: every spot in the player's settlement is scored by
+## score(origin) (lower is better, null: not there); trees under it cost (building there
+## fells them) unless trees_ok.
+func _best(kind: String, near: Vector2i, max_r: int, score: Callable, trees_ok := false):
+	var best = null
+	var best_score := INF
+	var sim = main.sim
+	for dx in range(-max_r, max_r + 1):
+		for dy in range(-max_r, max_r + 1):
+			var o: Vector2i = near + Vector2i(dx, dy)
+			var st = sim.settlement_at(o)
+			if st == null or str(st.owner) != sim.me:
+				continue
+			var sc = score.call(o)
+			if sc == null:
+				continue
+			if not trees_ok:
+				sc = float(sc) + 4.0 * _trees_under(o, kind)
+			if float(sc) >= best_score:
+				continue
+			if main.can_build(kind, o, 45, false):
+				best = o
+				best_score = float(sc)
+	return best
+
+
+func _size(kind: String) -> Vector2i:
+	var s: Array = main.world.buildings[kind].size
+	return Vector2i(int(s[0]), int(s[1]))
+
+
+func _dist(a: Vector2i, b: Vector2i) -> float:
+	return Vector2(a).distance_to(Vector2(b))
+
+
+func _trees_under(o: Vector2i, kind: String) -> int:
+	var n := 0
+	var s := _size(kind)
+	for x in s.x:
+		for y in s.y:
+			if main.trees_at.has(o + Vector2i(x, y)):
+				n += 1
+	return n
+
+
+## Trees within reach of kind at o (its radius, or r), not under it, in the player's settlement.
+func _trees_in_reach(o: Vector2i, kind: String, r := -1) -> int:
+	if r < 0:
+		r = int(main.world.buildings[kind].get("radius", 3))
+	var sim = main.sim
+	var s := _size(kind)
+	var me := {"origin": o, "kind": kind, "rot": 45}
+	var n := 0
+	for t in sim.trees_near(o + s / 2, r + maxi(s.x, s.y)):
+		var c: Vector2i = t.origin
+		if c.x >= o.x and c.y >= o.y and c.x < o.x + s.x and c.y < o.y + s.y:
+			continue
+		if sim.rects_distance2(me, t) > r * r:
+			continue
+		var st = sim.settlement_at(c)
+		if st == null or str(st.owner) != sim.me:
+			continue
+		n += 1
+	return n
+
+
+## Sums the player's trees round center (half: the square's half width; skip_reached: not
+## those an existing lumberjack reaches) for _count_reach.
+func _tree_sums(center: Vector2i, half: int, skip_reached: bool) -> void:
+	var sim = main.sim
+	var reached := {}
+	if skip_reached:
+		for l in _mine("lumberjack"):
+			for t in sim.trees_near(l.origin + Vector2i(1, 1), 6):
+				if sim.rects_distance2(l, t) <= 9:
+					reached[t.origin] = true
+	_sums = _summed(center, half, func(c):
+		if not main.trees_at.has(c) or reached.has(c):
+			return false
+		var st = sim.settlement_at(c)
+		return st != null and str(st.owner) == sim.me)
+
+
+## Free land (no tree, building or path) of a settlement round center, summed for _count.
+func _land_sums(center: Vector2i, half: int) -> void:
+	_sums = _summed(center, half, func(c):
+		return main.ground.has(c) and not main.occupied.has(c) and not main.roads.has(c) and main.sim.settlement_at(c) != null)
+
+
+## Prefix sums of the cells where yes(cell) round center (a square of half width half).
+func _summed(center: Vector2i, half: int, yes: Callable) -> Dictionary:
+	var x0 := center.x - half
+	var y0 := center.y - half
+	var w := 2 * half + 2
+	var sum := PackedInt32Array()
+	sum.resize(w * w)
+	for y in range(1, w):
+		var row := 0
+		for x in range(1, w):
+			if yes.call(Vector2i(x0 + x - 1, y0 + y - 1)):
+				row += 1
+			sum[y * w + x] = sum[(y - 1) * w + x] + row
+	return {"x0": x0, "y0": y0, "w": w, "sum": sum}
+
+
+## The summed cells in a..b (inclusive), clipped to the summed square.
+func _count(a: Vector2i, b: Vector2i) -> int:
+	var w: int = _sums.w
+	var ax := clampi(a.x - _sums.x0, 0, w - 1)
+	var ay := clampi(a.y - _sums.y0, 0, w - 1)
+	var bx := clampi(b.x - _sums.x0 + 1, 0, w - 1)
+	var by := clampi(b.y - _sums.y0 + 1, 0, w - 1)
+	if bx <= ax or by <= ay:
+		return 0
+	var sum: PackedInt32Array = _sums.sum
+	return sum[by * w + bx] - sum[ay * w + bx] - sum[by * w + ax] + sum[ay * w + ax]
+
+
+## Trees in reach of kind at o (a square of its radius, or r, round it; not under it).
+func _count_reach(o: Vector2i, kind: String, r := -1) -> int:
+	if r < 0:
+		r = int(main.world.buildings[kind].get("radius", 3))
+	var s := _size(kind)
+	return _count(o - Vector2i(r, r), o + s - Vector2i(1, 1) + Vector2i(r, r)) - _count(o, o + s - Vector2i(1, 1))
+
+
+## Free land in a margin round kind at o (after _land_sums).
+func _free_land(o: Vector2i, kind: String, margin: int) -> int:
+	return _count(o - Vector2i(margin, margin), o + _size(kind) - Vector2i(1, 1) + Vector2i(margin, margin))
+
+
+## A path or the main square touches kind at o (it can be connected at once).
+func _touches_way(o: Vector2i, kind: String) -> bool:
+	var s := _size(kind)
+	for x in range(o.x - 1, o.x + s.x + 1):
+		for y in range(o.y - 1, o.y + s.y + 1):
+			var c := Vector2i(x, y)
+			if main.roads.has(c):
+				return true
+			var b = main.occupied.get(c)
+			if b is Dictionary and str(b.get("kind", "")) == "mainsquare":
+				return true
+	return false
+
+
+## The middle of the player's buildings of kind (null: none).
+func _middle(kind: String):
+	var l := _mine(kind)
+	if l.is_empty():
+		return null
+	var sum := Vector2.ZERO
+	for b in l:
+		sum += Vector2(b.origin)
+	return Vector2i((sum / l.size()).round())
 
 
 func _ring_search(kind: String, near: Vector2i, min_r: int, max_r: int, ok := Callable(), need_ship := true):
@@ -371,27 +569,11 @@ func _ring_search(kind: String, near: Vector2i, min_r: int, max_r: int, ok := Ca
 	return null
 
 
-func _trees_near(o: Vector2i) -> int:
-	var n := 0
-	for t in main.trees_at:
-		if main.sim.rect_distance2(o, Vector2i(2, 2), t) <= 16:
-			n += 1
-	return n
-
-
-func _free_around(o: Vector2i, r: int) -> int:
-	var n := 0
-	for x in range(o.x - r, o.x + 3 + r):
-		for y in range(o.y - r, o.y + 3 + r):
-			var c := Vector2i(x, y)
-			if main.ground.has(c) and not main.occupied.has(c) and not main.roads.has(c):
-				n += 1
-	return n
-
-
-func _in_range(o: Vector2i, kind: String, b: Dictionary) -> bool:
+## Building b within the reach of kind at o (of b's reach round o: reverse).
+func _in_range(o: Vector2i, kind: String, b: Dictionary, reverse := false) -> bool:
 	var r := int(main.world.buildings[kind].get("radius", 10))
-	return main.sim.rects_distance2({"origin": o, "kind": kind, "rot": 45}, b) <= r * r
+	var probe := {"origin": o, "kind": "pasture" if reverse else kind, "rot": 45}
+	return main.sim.rects_distance2(probe, b) <= r * r
 
 
 # --- buttons ----------------------------------------------------------------------------------
@@ -440,6 +622,32 @@ func _my_ship():
 	return null
 
 
+## What blocks the tutorial now ("": nothing): boards run out while the lumberjacks reach
+## hardly any trees (a lumberjack costs no boards, so another one in the forest gets out).
+func _trouble(p: int) -> String:
+	if p <= 19 or _mine("lumberjack").is_empty():
+		return ""
+	var boards := _stored_any("4")
+	var ship = _my_ship()
+	if ship != null:
+		boards += int(ship.inv.get("4", 0)) if ship.has("inv") else 0
+	if boards >= 6:
+		return ""
+	var trees := 0
+	for l in _mine("lumberjack"):
+		trees += _trees_in_reach(l.origin, "lumberjack")
+	if trees >= 8:
+		return ""
+	return "Boards are running out and your lumberjacks reach too few trees. Build another lumberjack deep in the forest (gold field; it needs no boards) and connect it with a path."
+
+
+func _stored_any(res: String) -> int:
+	var n := 0
+	for st in main.scenario._settlements():
+		n += int(st.inventory.get(res, 0))
+	return n
+
+
 func _ship_selected() -> bool:
 	return main.selected is Dictionary and is_same(main.selected, _my_ship())
 
@@ -465,7 +673,7 @@ func _tasks() -> Dictionary:
 		16: {"title": "Found a settlement", "live": true,
 			"text": "Your ship carries all a new settlement needs. Its first building is a warehouse on the coast.",
 			"rows": [
-				["Select your ship with a left click", _ship_selected, "ship"],
+				["Your ship is selected, its panel is on the right (if not: left-click the ship)", _ship_selected, "ship"],
 				["Sail close to the coast: right-click on the water near the gold field",
 					func(): return _ship_selected() and main.sim.found_settlement_state(_my_ship())[0], "", "warehouse"],
 				["Click the anchor (\"Build settlement\") in the ship's panel on the right", func(): return _chosen_or_built("warehouse"), "found", "warehouse"],
