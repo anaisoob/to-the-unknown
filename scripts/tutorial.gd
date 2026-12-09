@@ -31,7 +31,7 @@ var target: Control = null  # the button the ring is round
 var spot = null             # [kind, origin] the marker shows
 var _spot_kind := ""
 var _spot_checked := -10.0
-var _spot_change := -1
+var _spot_key := ""  # what the last search depended on (_search_key)
 var _sums := {}  # _tree_sums: the trees of the search area, summed for quick counts
 var _next_update := 0.0
 var _time := 0.0
@@ -164,6 +164,7 @@ func _row(label: String, ticked: bool, warning := false) -> Control:
 
 func _update() -> void:
 	card.visible = on()
+	_make_room()
 	if not card.visible:
 		target = null
 		spot = null
@@ -238,6 +239,18 @@ func _update() -> void:
 	_place_spot(want_spot)
 
 
+## The game's messages (left edge, from 125 px above the middle) start below the card, so
+## that it covers none of them.
+func _make_room() -> void:
+	var box: Control = main.ui.message_box
+	var top := -125.0
+	if card.visible:
+		var middle: float = main.ui.hud.root.size.y / 2.0
+		top = maxf(top, card.position.y + card.size.y + 10.0 - middle)
+	if box.offset_top != top:
+		box.offset_top = top
+
+
 ## The control a row points at: "build" (the build menu button), "menu:<kind>" (that button
 ## of the build menu, or the build menu button while it is closed), "found" (the ship's
 ## Build settlement).
@@ -246,13 +259,27 @@ func _target(name: String) -> Control:
 	if name == "build" or (name.begins_with("menu:") and not main.ui.buildmenu.is_open()):
 		c = main.ui.hud.root.find_child("build", true, false)
 	elif name.begins_with("menu:"):
-		c = main.ui.buttons.get(name.trim_prefix("menu:"))
+		var kind := name.trim_prefix("menu:")
+		c = main.ui.buttons.get(kind)
+		if c == null:  # on another tab of the build menu: ring that tab
+			c = _tab_with(kind)
 	elif name == "found":
 		var b = main.ui.tabs.found_button
 		if b != null and is_instance_valid(b) and not b.disabled:
 			c = b.get_parent()  # the round frame round the anchor
 	if c != null and is_instance_valid(c) and c.is_visible_in_tree():
 		return c
+	return null
+
+
+## The build menu's tab button that holds kind (null: none shown).
+func _tab_with(kind: String) -> Control:
+	var bm = main.ui.buildmenu
+	var tabs: Node = main.ui.hud.tab_buttons
+	for i in mini(bm._tab_count(), tabs.get_child_count()):
+		for row in bm._menu()[i].rows:
+			if kind in row.kinds:
+				return tabs.get_child(i)
 	return null
 
 
@@ -317,13 +344,28 @@ func _place_spot(kind: String) -> void:
 		return
 	if kind == _spot_kind and spot != null and main.can_build(kind, spot[1], 45, false):
 		return
-	if kind == _spot_kind and (_time - _spot_checked < 1.0 or _spot_change == main.sim.change_id):
+	var key := _search_key(kind)
+	if kind == _spot_kind and (_time - _spot_checked < 1.0 or _spot_key == key):
 		return  # nothing built or felled since: the same answer
 	_spot_kind = kind
 	_spot_checked = _time
-	_spot_change = main.sim.change_id
+	_spot_key = key
 	var o = _find_spot(kind)
 	spot = [kind, o] if o != null else null
+
+
+## What a search for kind depends on: the warehouse's on where the ship is (it sails without
+## changing the map); the fisherman's only on the island's buildings and paths (path searches
+## to the fish are dear, and every felled tree would change change_id); the rest on change_id.
+func _search_key(kind: String) -> String:
+	var sim = main.sim
+	if kind == "warehouse":
+		var ship = _my_ship()
+		return "none" if ship == null else "%s %s" % [sim.ship_cell(ship), sim.found_settlement_state(ship)[0]]
+	if kind == "fisherman" and sim.warehouse() != null:
+		var wh = sim.warehouse()
+		return "%d %d" % [sim.island_change(int(sim.island_of.get(wh.origin, -1))), _mine("fisherman").size()]
+	return str(sim.change_id)
 
 
 func _find_spot(kind: String):
@@ -353,8 +395,12 @@ func _find_spot(kind: String):
 				var n := _count_reach(o, kind)
 				return null if n < 12 else -minf(n, 60) + _dist(o, wh.origin))
 		"fisherman":  # the nearest coast with fish, no trees cut
-			var o = _ring_search(kind, wh.origin, 0, 25, func(o): return _trees_under(o, kind) == 0 and main.cmd.boat_reaches_fish(o))
-			return o if o != null else _ring_search(kind, wh.origin, 0, 25, func(o): return main.cmd.boat_reaches_fish(o))
+			var fish: Array = sim.buildings.filter(func(f): return f.kind == "fishdeposit" and _dist(f.origin, wh.origin) < 45)
+			var near_fish := func(o):  # a fish ground in the hut's reach (before the dear path search)
+				var probe := {"kind": "fisherman", "origin": o}
+				return fish.any(func(f): return sim.rects_distance2(probe, f) <= 256)
+			var o = _ring_search(kind, wh.origin, 0, 25, func(o): return _trees_under(o, kind) == 0 and near_fish.call(o) and main.cmd.boat_reaches_fish(o))
+			return o if o != null else _ring_search(kind, wh.origin, 0, 25, func(o): return near_fish.call(o) and main.cmd.boat_reaches_fish(o))
 		"mainsquare":  # open land some way from the warehouse, room round it for tents
 			_land_sums(wh.origin, 20 + 11)
 			return _best(kind, wh.origin, 20, func(o):
@@ -756,13 +802,13 @@ func _tasks() -> Dictionary:
 			"text": "The weaver makes cloth from wool for your pioneers.",
 			"rows": [
 				["Build a weaver's hut near the storage tent", func(): return not _mine("weaver").is_empty(), "menu:weaver", "weaver"],
-				["Wait for the first wool in your storage: {n} t", func():
-					var n := _stored("10")
+				["Wait for the first cloth in your storage: {n} t", func():
+					var n := _stored("3")
 					return [n > 0, n]]]},
 		58: {"title": "Your town",
 			"text": "Grow your town to 50 inhabitants with a positive balance, and the tutorial is done.",
 			"rows": [
-				["Inhabitants: {n}/50", func():
+				["More than 50 inhabitants: {n}", func():
 					var n := 0
 					for st in sc._settlements():
 						n = maxi(n, int(sim.inhabitants(st)))

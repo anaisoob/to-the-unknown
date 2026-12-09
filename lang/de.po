@@ -805,8 +805,8 @@ msgstr "Der Weber macht aus Wolle Stoff für Eure Pioniere."
 msgid "Build a weaver's hut near the storage tent"
 msgstr "Baut eine Weberhütte nahe dem Lagerzelt"
 
-msgid "Wait for the first wool in your storage: {n} t"
-msgstr "Wartet auf die erste Wolle im Lager: {n} t"
+msgid "Wait for the first cloth in your storage: {n} t"
+msgstr "Wartet auf den ersten Stoff im Lager: {n} t"
 
 msgid "Your town"
 msgstr "Eure Stadt"
@@ -814,8 +814,8 @@ msgstr "Eure Stadt"
 msgid "Grow your town to 50 inhabitants with a positive balance, and the tutorial is done."
 msgstr "Bringt Eure Stadt auf 50 Einwohner bei positiver Bilanz, dann ist das Tutorial geschafft."
 
-msgid "Inhabitants: {n}/50"
-msgstr "Einwohner: {n}/50"
+msgid "More than 50 inhabitants: {n}"
+msgstr "Mehr als 50 Einwohner: {n}"
 
 msgid "A positive balance (main square: Account)"
 msgstr "Eine positive Bilanz (Marktplatz: Finanzen)"
