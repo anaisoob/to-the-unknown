@@ -116,7 +116,10 @@ EXTRA_FRAMES = {'as_chickenrun0': Path(__file__).resolve().parent.parent / 'art/
 REDRAWN = {'as_stonehouse1': 'citizen-townhouses', 'as_stonehouse4': 'citizen-townhouses',
            'as_chapel_bordertown0': 'citizens-church', 'as_cathedral_gnemegorl0': 'merchants-church',
            # the merchants' houses and public bath with ground that fades into the grass
-           'as_estate0': 'merchant-estates', 'as_estate1': 'merchant-estates', 'as_bath': 'publicbath'}
+           'as_estate0': 'merchant-estates', 'as_estate1': 'merchant-estates', 'as_bath': 'publicbath',
+           # the citizens' houses whose windows read as holes: light windows, ground instead of paving
+           'as_stonehouse2': 'citizen-house2', 'as_stonehouse5': 'citizen-house2',
+           'as_stonehouse3': 'citizen-house3'}
 # new image sets beside the fork's, drawn here likewise: set -> (building, tier, art folder, the
 # fork's set whose timing it takes, its weight at that tier: DEFAULT_WEIGHT is as likely as a
 # set the fork's yaml gives no weight)

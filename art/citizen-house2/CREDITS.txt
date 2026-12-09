@@ -1,0 +1,4 @@
+The HD Citizens residences as_stonehouse2 and as_stonehouse5 in To The Unknown are a procedural
+reconstruction of the original Citizens house by Viktoria S, rendered again with light windows
+and ground that fades into the grass (art/citizen-house2/render.py). Creative Commons
+Attribution ShareAlike 3.0 Unported.

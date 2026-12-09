@@ -1,0 +1,4 @@
+The HD Citizens residence as_stonehouse3 in To The Unknown is the procedural sandstone
+residence made after the original Citizens house by Viktoria S, rendered again with light
+windows and ground that fades into the grass (art/citizen-house3/render.py). Creative Commons
+Attribution ShareAlike 3.0 Unported.
