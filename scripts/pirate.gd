@@ -28,6 +28,7 @@ const START_HEALTH := 0.6
 const FIGHT_HEALTH := 0.5
 const SETTLEMENT_DISTANCE := 25    # PirateRoutine: its random point lies this far from warehouses
 const TARGET_TRIES := 20
+const ANSWER_SECONDS := 30         # our addition: he keeps fighting a warship that broke off so long
 
 var sim:  # held weakly: the simulation owns this (no reference cycle)
 	get:
@@ -39,6 +40,7 @@ var home := Vector2i.ZERO
 var peace_until := PEACE_SECONDS * TPS
 var chases := {}                        # pirate ship id -> [target ship, tick the chase began]
 var spared := {}                        # ship id -> tick until which it is spared
+var foes := {}                          # pirate ship id -> [warship that attacked him, tick until he answers it]
 var epoch := 0                          # stops the ticks of an earlier start (loading)
 
 
@@ -215,9 +217,19 @@ func decide(pirate: Dictionary) -> Array:
 	if not attackers.is_empty():
 		if chases.has(pirate.id):
 			_give_up(pirate, false)
+		foes[pirate.id] = [attackers[0], sim.tick + ANSWER_SECONDS * TPS]
 		if health >= FIGHT_HEALTH and attackers.size() == 1:
 			return ["fight", attackers[0]]
 		return ["flee", null]
+	# our addition: a warship that attacked him and broke off is answered a while longer
+	# (it could leave a lost fight with a click and come back to a pirate that only flees)
+	var foe = foes.get(pirate.id)
+	if foe != null:
+		var ship: Dictionary = foe[0]
+		if int(foe[1]) > sim.tick and not ship.get("removed", false) and health >= FIGHT_HEALTH \
+				and c.pos(ship).distance_to(c.pos(pirate)) <= COMBAT_RANGE:
+			return ["fight", ship]
+		foes.erase(pirate.id)
 	if not chases.has(pirate.id) and pirate.has("attack_target"):
 		c.stop_attack(pirate)  # answered an attack that stopped, or a loaded game: let it go
 	if chases.has(pirate.id):
@@ -387,6 +399,7 @@ func _abort(ship: Dictionary) -> void:
 ## A pirate ship was sunk (Pirate.remove_unit).
 func on_sunk(ship: Dictionary) -> void:
 	chases.erase(ship.id)
+	foes.erase(ship.id)
 
 
 # --- saving ------------------------------------------------------------------------------
@@ -401,8 +414,8 @@ func save_state() -> Dictionary:
 					"target": [s.mission.target.x, s.mission.target.y], "combat": s.mission.combat}})}
 
 
-## After the pirate's ships are loaded (combat.load_state). Chases are not saved: he looks
-## around again.
+## After the pirate's ships are loaded (combat.load_state). Chases and foes are not saved: he
+## looks around again.
 func load_state(d: Dictionary) -> void:
 	if d.is_empty():
 		return

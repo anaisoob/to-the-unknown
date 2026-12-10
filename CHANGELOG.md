@@ -17,6 +17,10 @@ What changed for players, newest first. Release notes are taken from here.
 - An animal a hunter had picked eats and breeds again when his tent is torn down; an animal due to
   die at the moment of a save no longer lives forever after loading.
 - An AI player that was attacked stays alarmed after a save and load (and wants its warships).
+- The tutorial goes on as soon as the first cloth reaches the store (it could wait for the next
+  look at the store); the gold field shows only from the step that needs it; the pirate is
+  ringed in the last task of Tutorial 2. The pirate goes on answering a warship that broke
+  off its attack for a while, as long as he is healthy enough.
 - The tutorials start with the ship out at sea, so sailing to the coast and founding are
   really done; the weaver's task asks for its path; from the next tier on the settlers'
   supplies bring boards now and then in every task.

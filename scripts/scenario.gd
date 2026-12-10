@@ -104,6 +104,9 @@ func start() -> void:
 	# Player.notify_settler_reached_level: any player's new tier (the condition asks the local one)
 	sim.tier_reached.connect(func(_owner, _level): check_events("settler_level_greater"))
 	sim.combat.sunk.connect(_on_sunk)
+	# a good in store for a moment only (the pioneers take the first cloth at once) is seen too,
+	# not only when the periodic check falls on it
+	sim.inventory_changed.connect(func(): schedule_check("settlement_res_stored_greater"))
 	var Tutorial := preload("res://scripts/tutorial.gd")
 	if Tutorial.wanted(file) and main.tutorial == null:  # the task card of Tutorial 1
 		main.tutorial = Tutorial.new(main)

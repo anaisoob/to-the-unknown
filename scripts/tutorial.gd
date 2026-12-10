@@ -384,8 +384,11 @@ func _update() -> void:
 			ship_ring = true
 			ring_ship = _my_ship()
 		for i in range(current, t.rows.size()):  # the place to build shows already while choosing
-			if t.rows[i].size() > 3 and str(t.rows[i][3]) != "":
-				want_spot = str(t.rows[i][3])
+			if t.rows[i].size() > 3 and str(t.rows[i][3]) != "":  # (the building, the ship), not
+				want_spot = str(t.rows[i][3])          # across a step of its own (loading boards)
+				break
+			var ahead := str(t.rows[i][2]) if t.rows[i].size() > 2 else ""
+			if not (ahead.begins_with("menu:") or ahead in ["found", "ship"]):
 				break
 	for tip in tips:  # waiting: the trader's ship on its way, else the speed button
 		if target == null and not ship_ring and tip[1] is Dictionary:
@@ -1083,9 +1086,17 @@ func _frigate():
 	return null
 
 
+## The pirate's ship nearest the frigate (his ships are kept in combat.pirates, not sim.ships).
 func _pirate():
-	var ships: Array = main.scenario._ships_of("pirate")
-	return ships[0] if not ships.is_empty() else null
+	var ships: Array = main.sim.combat.pirates.filter(func(s): return not s.get("removed", false))
+	if ships.is_empty():
+		return null
+	var f = _frigate()
+	if f != null:
+		var at := Vector2(main.sim.ship_cell(f))
+		ships.sort_custom(func(a, b): return Vector2(main.sim.ship_cell(a)).distance_squared_to(at) \
+				< Vector2(main.sim.ship_cell(b)).distance_squared_to(at))
+	return ships[0]
 
 
 func _ships(unit: String) -> int:
@@ -1361,6 +1372,6 @@ func _sea_tasks() -> Dictionary:
 					return f != null and f.has("attack_target"), "pirate"],
 				["Sink it: the pirate's health {n} %", func():
 					var pir = _pirate()
-					var n := 0 if pir == null else int(round(100.0 * float(pir.get("health", 0)) / maxf(1.0, float(sim.ship_data(pir).maxhealth))))
+					var n := 0 if pir == null else int(round(100.0 * sim.combat.health_share(pir)))
 					return [sc._holds({"type": "pirate_ships_sunk_gt", "arguments": [0]}), n], "pirate"]]},
 	}
