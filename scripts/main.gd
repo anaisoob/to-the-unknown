@@ -336,7 +336,10 @@ func _ready() -> void:
 				return
 			# a network game's save or one loaded in the game: told, then back to the menu
 			pending_load = ""
+			_loading_done()  # the loading screen would cover the dialog
+			var newer: bool = int(SaveGame.details(args.loadfrom).version) > SaveGame.SAVE_VERSION
 			Dialogs.confirm(self, "Failed to start/load the game",
+				"This game was saved with a newer version of To The Unknown. Update the game to load it." if newer else
 				"The game you selected could not be started. The savegame might be broken or has been saved with an earlier version.",
 				func():
 					Net.leave()  # a network game cannot go on without the save

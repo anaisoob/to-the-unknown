@@ -808,6 +808,7 @@ func build_tent(coords = null) -> String:
 ## the first not built in the sections reached; outside the settlement: extend it.
 func build_village_building(purpose: String) -> String:
 	var kind: String = KIND[purpose]
+	var blocked := false  # a bath spot whose house cannot give way
 	var keys := plan.keys()
 	keys.sort()
 	for c in keys:
@@ -836,14 +837,15 @@ func build_village_building(purpose: String) -> String:
 			for c2 in hidden:
 				main().occupied[c2] = o
 			if not fits:
-				return "impossible"
+				blocked = true
+				continue  # another planned bath spot may still take one
 			sm.ai.tear(o)
 		if not sm.build(kind, c):
 			return "impossible"
 		if purpose == "main_square" and not roads_built:
 			build_roads()
 		return "ok"
-	return "skip"
+	return "impossible" if blocked else "skip"
 
 
 ## need_to_build_more_buildings for the main square: one planned but not built yet.
