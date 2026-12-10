@@ -72,6 +72,11 @@ var _done_note := ""        # "Done: <last task>" for a moment after a task
 var _done_until := 0.0
 var _flash_until := 0.0
 var _ways := {}            # path cells that lead to the main square (_ways_to)
+var _room_key := ""
+var _room_checked := -100.0
+var _room := true
+var _land_key := ""
+var _land := {}
 var _ways_key := ""
 var _was_on := false        # the card was on: when it goes, the journal opens (the last pages)
 
@@ -345,9 +350,15 @@ func _update() -> void:
 		else:
 			_place_spot(str(trouble[2]))
 		return
+	if _route_left_open(p):  # first shut the route window: it covers the map
+		target = main.ui.route_window.exit_button
+		_place_spot("")
+		return
 	if current >= 0:
 		var r: Array = t.rows[current]
 		var aim := str(r[2]) if r.size() > 2 else ""
+		if aim == "menu:tent" and not _tent_room():  # full round the square: boards for the
+			aim = "menu:lumberjack" if _mine("lumberjack").size() < 2 else ""  # tents that grow
 		if aim.begins_with("order:"):  # unit@tab@kind: the ship's order button, else its tab, else the yard
 			var parts := aim.trim_prefix("order:").split("@")
 			var b = main.ui.tabs.order_buttons.get(parts[0])
@@ -393,11 +404,16 @@ func _update() -> void:
 			return
 		# the ship's buttons show only while it is selected: then the ring goes round the ship
 		if aim == "found" and target == null:
-			ship_ring = true
-			ring_ship = _my_ship()
+			if _ship_selected() and main.ui.tab_index != 0 and main.ui.hud.tab_buttons.get_child_count() > 0:
+				target = main.ui.hud.tab_buttons.get_child(0)  # the anchor is on the ship's first tab
+			else:
+				ship_ring = true
+				ring_ship = _my_ship()
 		for i in range(current, t.rows.size()):  # the place to build shows already while choosing
 			if t.rows[i].size() > 3 and str(t.rows[i][3]) != "":  # (the building, the ship), not
 				want_spot = str(t.rows[i][3])          # across a step of its own (loading boards)
+				if want_spot == "tent" and not _tent_room():
+					want_spot = "lumberjack" if aim == "menu:lumberjack" else ""
 				break
 			var ahead := str(t.rows[i][2]) if t.rows[i].size() > 2 else ""
 			if not (ahead.begins_with("menu:") or ahead in ["found", "ship"]):
@@ -561,6 +577,8 @@ func _make_room() -> void:
 ## Build settlement).
 func _target(name: String) -> Control:
 	var c: Control = null
+	if name.begins_with("menu:") and main.build_type == name.trim_prefix("menu:"):
+		return null  # chosen: now it is placed (or a path dragged), the menu would cancel it
 	if name == "build" or (name.begins_with("menu:") and not main.ui.buildmenu.is_open()):
 		c = main.ui.hud.root.find_child("build", true, false)
 	elif name.begins_with("menu:"):
@@ -792,8 +810,9 @@ func _find_spot(kind: String):
 				return _dist(o, middle) + 0.5 * _dist(o, centre) + 2.0 * _count_reach(o, kind, 1))
 			if o != null:
 				return o
+			var land := _path_land(sq)
 			return _best(kind, sq.origin, 14, func(o):  # no such place: beside any path (then a path to it)
-				if not reach.call(o):
+				if not reach.call(o) or not _touches(o, kind, land):  # (and room left for that path)
 					return null
 				return _dist(o, sq.origin) + (0.0 if _touches_way(o, kind) else 6.0) + 2.0 * _count_reach(o, kind, 1))
 		"pavilion":  # among the tents, beside a path
@@ -987,6 +1006,33 @@ func _ways_to(b: Dictionary) -> Dictionary:
 	return seen
 
 
+## The cells a path could join the building from: its paths and the free land they and it
+## reach (within 18 tiles).
+func _path_land(b: Dictionary) -> Dictionary:
+	var key := "%s %d" % [str(main.sim.change_id), int(b.id)]
+	if _land_key == key:
+		return _land
+	var seen := {}
+	var queue := []
+	for c in main.sim.cells_of(b):
+		seen[c] = true
+		queue.append(c)
+	var i := 0
+	while i < queue.size():
+		var c: Vector2i = queue[i]
+		i += 1
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n: Vector2i = c + d
+			if seen.has(n) or absi(n.x - b.origin.x) + absi(n.y - b.origin.y) > 18:
+				continue
+			if main.sim.roads.has(n) or main.sim.path_cells.has(n) or main._road_ok(n):
+				seen[n] = true
+				queue.append(n)
+	_land_key = key
+	_land = seen
+	return seen
+
+
 func _touches(o: Vector2i, kind: String, cells: Dictionary) -> bool:
 	var s := _size(kind)
 	for x in range(o.x, o.x + s.x):  # beside it, not across a corner (paths join at the sides)
@@ -1096,6 +1142,14 @@ func _my_ship():
 	return best
 
 
+## The ship lies within founding reach of the gold field's island (not of any island).
+func _near_field(ship: Dictionary) -> bool:
+	if spot == null or str(spot[0]) != "warehouse":
+		return true
+	var island = main.sim.island_of.get(Vector2i(spot[1]))
+	return island == null or int(island) in main.sim.islands_near(main.sim.ship_cell(ship), float(main.sim.ship_data(ship).radius))
+
+
 ## The frigate's cannons on deck and in its hold.
 func _cannons(f: Dictionary) -> int:
 	return (f.weapons.size() if f.has("weapons") else 0) + int(f.inv.get("40", 0))
@@ -1176,6 +1230,10 @@ func _unconnected_tents() -> Array:
 ## free trader's ship) and that the game can run faster meanwhile.
 func _tips(t: Dictionary, p: int, lacks: Array) -> Array:
 	var out := []
+	if not sea and p == LAST and not _tent_room():
+		out.append([Lang.t("No room for more tents round the main square and the pavilion. Your tents grow into pioneers' houses with more inhabitants: they need boards (a second lumberjack) and settlers that are content (their goods, low taxes)."), ""])
+	if _route_left_open(p):
+		out.append([Lang.t("The trade route window is still open: close it with its tick (ringed)."), ""])
 	var waiting: bool = not lacks.is_empty() or (current >= 0 and current in t.get("waits", []))
 	if not waiting:
 		return out
@@ -1201,6 +1259,24 @@ func _stored_any(res: String) -> int:
 	for st in main.scenario._settlements():
 		n += int(st.inventory.get(res, 0))
 	return n
+
+
+## A tent still fits where the card would put it (looked up at most every 2 s).
+func _tent_room() -> bool:
+	if _first("mainsquare") == null:
+		return true
+	var key := str(main.sim.change_id)
+	if key != _room_key and _time - _room_checked >= 2.0:
+		_room_key = key
+		_room_checked = _time
+		_room = _find_spot("tent") != null
+	return _room
+
+
+## The trade route window open in a task that is not about the route.
+func _route_left_open(p: int) -> bool:
+	var rw = main.ui.route_window
+	return rw != null and rw.layer != null and is_instance_valid(rw.exit_button) and not (sea and p == 50)
 
 
 func _ship_selected() -> bool:
@@ -1318,7 +1394,7 @@ func _tasks() -> Dictionary:
 				["Wait for the first cloth in your storage: {n} t", func():
 					var n := _stored("3")
 					return [n > 0, n]]]},
-		58: {"title": "Your town", "each": true, "waits": [0, 1],
+		58: {"title": "Your town", "each": true, "live": true,  # both at once; no "waits": tents to build
 			"text": "Grow your town to 50 inhabitants with a positive balance, and the tutorial is done.",
 			"rows": [
 				["More than 50 inhabitants: {n}", func():
@@ -1369,7 +1445,7 @@ func _sea_tasks() -> Dictionary:
 					func():  # with its boards on board (else this row ticked the boards' row with it)
 						var ship = _my_ship()
 						return _ship_selected() and ship != null and int(ship.inv.get("4", 0)) >= 12 \
-							and sim.found_settlement_state(ship)[0], "ship", "warehouse"],
+							and sim.found_settlement_state(ship)[0] and _near_field(ship), "ship", "warehouse"],
 				["Click the anchor (\"Build settlement\") and place the warehouse on the coast", func(): return sc._settlements().size() > 1, "found", "warehouse"]]},
 		50: {"title": "A trade route",
 			"text": "A trade route lets a ship sail between your warehouses by itself, loading and unloading what you choose.",

@@ -1400,6 +1400,10 @@ func run_cmdline(args: Dictionary) -> void:
 				float(args.tutorialbot) if args.tutorialbot != "" else 240.0)
 		if DisplayServer.get_name() == "headless":
 			main.get_tree().quit(0 if bot_won else 1)  # (tests: a run that did not win fails)
+	if args.has("cardbot"):  # --scenario=tutorial_en --cardbot[=minutes] (in a window): plays it from the card
+		var card_won: bool = await preload("res://scripts/cardbot.gd").new(main, self).run(
+				float(args.cardbot) if args.cardbot != "" else 240.0)
+		main.get_tree().quit(0 if card_won else 1)
 	if args.has("tutorialstep"):  # previews: --scenario=tutorial_en --settled --tutorialstep=19 (that task's card; after --tutorialbot=M: in its town)
 		main.scenario.vars["tutorial_progress"] = int(args.tutorialstep)
 	if args.has("shiptest"):

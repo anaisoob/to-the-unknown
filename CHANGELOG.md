@@ -4,6 +4,12 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- Tutorials: the task card no longer rings the build menu while you place the building it chose
+  (a click there cancelled it); in the last task of Tutorial 1 it shows where the next tents go
+  instead of only "speed up", never puts a tent where no path can reach it, and when no room is
+  left it says how the tents grow; its two rows must hold at the same time. Tutorial 2: "Sail to
+  another island" ticks only near the gold field's island; the anchor's tab is ringed when the
+  ship shows another tab; a trade route window left open is ringed to be closed.
 - A macOS build (a universal app for Intel and Apple Silicon, not notarised by Apple yet:
   the first start needs right-click, Open).
 - Network play: a player who joins, or an order given, while the game is being reloaded for

@@ -25,6 +25,7 @@ var hint: Label              # "Click on a settlement to add a waypoint!"
 var picker: GridContainer    # the resource selection
 var picker_label: Label
 var start_button: TextureButton
+var exit_button: TextureButton  # (the tutorial rings it when the window is left open)
 var map_rect: TextureRect
 var _transform := []          # [centre, ratio] of the map image
 
@@ -108,7 +109,8 @@ func _build(view: Main, s: Dictionary) -> void:
 	start_button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 	start_button.pressed.connect(_toggle_route)
 	row.add_child(start_button)
-	Dialogs._keys(Dialogs.ok_button(row, "Exit", close), [KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE])
+	exit_button = Dialogs.ok_button(row, "Exit", close)
+	Dialogs._keys(exit_button, [KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE])
 	var timer := Timer.new()  # on_route_change: the route may stop by itself
 	timer.wait_time = 0.5
 	timer.autostart = true

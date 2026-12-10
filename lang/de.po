@@ -981,5 +981,11 @@ msgstr "Eure Siedler brauchen auch Bretter, um aufzusteigen; die Vorräte der Si
 msgid "Waiting? Speed the game up with + or the ringed button by the minimap."
 msgstr "Wartet Ihr? Beschleunigt das Spiel mit + oder dem eingekreisten Knopf an der Minikarte."
 
+msgid "No room for more tents round the main square and the pavilion. Your tents grow into pioneers' houses with more inhabitants: they need boards (a second lumberjack) and settlers that are content (their goods, low taxes)."
+msgstr "Rund um den Marktplatz und den Pavillon ist kein Platz mehr für Zelte. Eure Zelte wachsen zu Pionierhäusern mit mehr Einwohnern: Sie brauchen Bretter (ein zweiter Holzfäller) und zufriedene Siedler (ihre Waren, niedrige Steuern)."
+
+msgid "The trade route window is still open: close it with its tick (ringed)."
+msgstr "Das Fenster der Handelsroute ist noch offen: Schließt es mit seinem Haken (eingekreist)."
+
 msgid "Your settlers also use boards to move up a tier: wait a little."
 msgstr "Eure Siedler brauchen auch Bretter, um aufzusteigen: Wartet ein wenig."
