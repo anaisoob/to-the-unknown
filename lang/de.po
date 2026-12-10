@@ -745,11 +745,11 @@ msgstr "Baut ein Signalfeuer an der Küste nahe dem Kontor"
 msgid "Buy what you cannot make yet. The free trader comes by now and then: this can take a while."
 msgstr "Kauft, was Ihr noch nicht herstellen könnt. Der freie Händler kommt ab und zu vorbei: Das kann eine Weile dauern."
 
-msgid "Click the warehouse"
-msgstr "Klickt auf das Kontor"
+msgid "Click the warehouse (gold arrow)"
+msgstr "Klickt auf das Kontor (goldener Pfeil)"
 
-msgid "In its Buy/Sell tab, set a slot to buy tools"
-msgstr "Stellt im Reiter „Handel treiben“ einen Platz auf den Kauf von Werkzeug"
+msgid "Open its Buy/Sell tab (ringed, at the panel's left), click an empty slot, choose tools and leave it on buying"
+msgstr "Öffnet den Reiter „Handel treiben“ (eingekreist, links am Menü), klickt auf einen leeren Platz, wählt Werkzeug und lasst ihn auf Kaufen"
 
 msgid "Tools in the warehouse: {n}/30"
 msgstr "Werkzeug im Kontor: {n}/30"
@@ -769,11 +769,11 @@ msgstr "Die nächste Stufe"
 msgid "With low taxes and their needs met, sailors move up to pioneers. Each upgrade costs boards."
 msgstr "Mit niedrigen Steuern und erfüllten Bedürfnissen steigen Seefahrer zu Pionieren auf. Jeder Aufstieg kostet Bretter."
 
-msgid "Click the main square"
-msgstr "Klickt auf den Marktplatz"
+msgid "Click the main square (gold arrow)"
+msgstr "Klickt auf den Marktplatz (goldener Pfeil)"
 
-msgid "Set the sailors' tax to the lowest"
-msgstr "Stellt die Steuer der Seefahrer auf das Minimum"
+msgid "In its Sailors tab (ringed), move the tax slider all the way to the left"
+msgstr "Schiebt im Reiter der Seefahrer (eingekreist) den Steuerregler ganz nach links"
 
 msgid "Wait until a tent becomes a pioneers' house"
 msgstr "Wartet, bis aus einem Zelt ein Pionierhaus wird"
@@ -837,3 +837,21 @@ msgstr "Setzt das Kontor mit einem Linksklick auf das goldene Feld (oder sonst a
 
 msgid "Boards are running out and your lumberjacks reach too few trees. Build another lumberjack deep in the forest (gold field; it needs no boards) and connect it with a path."
 msgstr "Die Bretter gehen aus und Eure Holzfäller erreichen zu wenige Bäume. Baut einen weiteren Holzfäller tief im Wald (goldenes Feld; er braucht keine Bretter) und verbindet ihn mit einem Weg."
+
+msgid "Done: {task}"
+msgstr "Geschafft: {task}"
+
+msgid "Your settlers' supplies: +{n} boards for this task"
+msgstr "Vorräte Eurer Siedler: +{n} Bretter für diese Aufgabe"
+
+msgid "Waiting for {res}: {have}/{need}."
+msgstr "Es fehlt noch {res}: {have}/{need}."
+
+msgid "Taxes bring gold in."
+msgstr "Steuern bringen Gold ein."
+
+msgid "Your lumberjack makes them: wait a little."
+msgstr "Euer Holzfäller stellt sie her: Wartet ein wenig."
+
+msgid "Tools cannot be made yet: buy them from the free trader."
+msgstr "Werkzeug kann noch nicht hergestellt werden: Kauft es beim freien Händler."

@@ -5,7 +5,8 @@ extends Node
 ## press next and a marker on the map where to build. "Show me" moves the camera there,
 ## "More..." opens the journal with the fork's long text, "Hide" folds the card to its title
 ## line (and takes the ring and the marker away) until "Open" there.
-## Only the view: nothing here changes the game (single player, the scenario is the rule).
+## It changes the game in one way only: when a task starts, the settlers' supplies fill the
+## boards up to what the task needs (SUPPLIES), so that nobody waits long for the lumberjack.
 
 const Main := preload("res://scripts/main.gd")
 const Hud := preload("res://scripts/hud.gd")
@@ -14,8 +15,23 @@ const FOLDED := "_tutorial_card_folded"   # scenario var: the player folded the 
 const PROGRESS := "tutorial_progress"
 const LAST := 58                    # the last task's progress value; 61 and on: won
 const GOLD := Color8(255, 200, 60)
-const DONE_COLOUR := Color8(62, 42, 16, 140)
-const WARN_COLOUR := Color8(150, 30, 20)
+const SUPPLIED := "_tutorial_supplied_"   # scenario var + progress: the task's boards came
+## progress -> boards the task's buildings need (hunter 2 + fisherman 3, square 5, a tent 2,
+## three more tents, signal fire 5, pavilion 5, farm 4, pasture 1 (and one spare), storage
+## tent 4, weaver 3)
+const SUPPLIES := {22: 5, 25: 5, 28: 2, 31: 6, 34: 5, 40: 5, 46: 4, 49: 2, 52: 4, 55: 3}
+## The card's looks (--cardstyle=N for previews): bg, border, title, text, done, warn, wait, line
+const STYLES := [
+	{"bg": Color8(52, 36, 22, 245), "border": Color8(201, 160, 72), "title": Color8(250, 222, 150),
+		"text": Color8(238, 226, 204), "done": Color8(238, 226, 204, 110), "warn": Color8(255, 150, 120),
+		"wait": Color8(250, 200, 110), "line": Color8(201, 160, 72), "dark": true},
+	{"bg": Color8(24, 22, 20, 235), "border": Color8(230, 190, 90), "title": Color8(255, 210, 100),
+		"text": Color8(222, 216, 204), "done": Color8(222, 216, 204, 100), "warn": Color8(255, 140, 110),
+		"wait": Color8(255, 210, 100), "line": Color8(150, 120, 60), "dark": true},
+	{"bg": Color8(214, 190, 140), "border": Color8(84, 54, 22), "title": Color8(66, 38, 10),
+		"text": Color8(56, 38, 16), "done": Color8(56, 38, 16, 120), "warn": Color8(150, 30, 20),
+		"wait": Color8(120, 60, 0), "line": Color8(120, 80, 30), "dark": false},
+]
 
 var main: Main
 var card: PanelContainer
@@ -40,6 +56,11 @@ var hide_button: Button
 var body: Array = []        # what folding hides
 var current := -1           # the row to do now
 var ship_ring := false      # a ring round the ship on the map (the row is about the ship)
+var style: Dictionary       # one of STYLES
+var icon: TextureRect       # the task's building
+var _done_note := ""        # "Done: <last task>" for a moment after a task
+var _done_until := 0.0
+var _flash_until := 0.0
 
 
 ## Whether this scenario gets the card (Tutorial 1 in any language).
@@ -53,7 +74,12 @@ func _init(view: Main) -> void:
 
 
 func _ready() -> void:
-	ticks = MenuTheme._ticks(Hud.TOOLTIP_BROWN, Color8(240, 235, 223))
+	var n := 0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--cardstyle="):
+			n = clampi(int(a.trim_prefix("--cardstyle=")) - 1, 0, STYLES.size() - 1)
+	style = STYLES[n]
+	ticks = MenuTheme._ticks(style.text, style.bg) if style.dark else MenuTheme._ticks(style.text, Color8(240, 235, 223))
 	_build_card()
 	ring = Control.new()
 	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -78,6 +104,12 @@ func folded() -> bool:
 
 func _process(delta: float) -> void:
 	_time += delta
+	if _flash_until > 0.0:  # a task done: the border glows gold for a moment
+		var k := clampf((_flash_until - _time) / 1.5, 0.0, 1.0)
+		var sb: StyleBoxFlat = card.get_theme_stylebox("panel")
+		sb.border_color = style.border.lerp(GOLD, k * (0.5 + 0.5 * sin(_time * 12.0)))
+		if k <= 0.0:
+			_flash_until = 0.0
 	if _time >= _next_update:
 		_next_update = _time + 0.25
 		_update()
@@ -89,7 +121,19 @@ func _process(delta: float) -> void:
 
 func _build_card() -> void:
 	card = PanelContainer.new()
-	card.add_theme_stylebox_override("panel", Hud.textbox_style())
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = style.bg
+	sb.border_color = style.border
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(5)
+	sb.shadow_color = Color(0, 0, 0, 0.45)
+	sb.shadow_size = 8
+	sb.shadow_offset = Vector2(2, 3)
+	sb.content_margin_left = 14
+	sb.content_margin_right = 14
+	sb.content_margin_top = 10
+	sb.content_margin_bottom = 10
+	card.add_theme_stylebox_override("panel", sb)
 	card.position = Vector2(12, 116)
 	card.custom_minimum_size = Vector2(430, 0)
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -97,13 +141,22 @@ func _build_card() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
 	card.add_child(box)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 10)
+	box.add_child(head)
+	icon = TextureRect.new()
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.custom_minimum_size = Vector2(46, 40)
+	head.add_child(icon)
 	title = Label.new()
 	title.add_theme_font_override("font", main.ui.hud.fonts.LinLibertineC)
 	title.add_theme_font_size_override("font_size", 22)
-	title.add_theme_color_override("font_color", Hud.BROWN)
-	box.add_child(title)
+	title.add_theme_color_override("font_color", style.title)
+	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(title)
 	var line := ColorRect.new()
-	line.color = Color8(198, 160, 92)
+	line.color = style.line
 	line.custom_minimum_size = Vector2(0, 1)
 	box.add_child(line)
 	text = Label.new()
@@ -111,7 +164,7 @@ func _build_card() -> void:
 	text.custom_minimum_size = Vector2(394, 0)
 	text.add_theme_font_override("font", main.ui.hud.fonts.LinLibertineI)
 	text.add_theme_font_size_override("font_size", 17)
-	text.add_theme_color_override("font_color", Hud.TOOLTIP_BROWN)
+	text.add_theme_color_override("font_color", style.text)
 	box.add_child(text)
 	rows_box = VBoxContainer.new()
 	rows_box.add_theme_constant_override("separation", 3)
@@ -129,17 +182,36 @@ func _build_card() -> void:
 	body = [line, text, rows_box]
 
 
-func _row(label: String, ticked: bool, warning := false) -> Control:
+## A row: a box ticked or not; kind "warn" (a "!"), "wait" (the good's icon: what the next
+## building still lacks), "note" (a gold tick: done, or supplies that came).
+func _row(label: String, ticked: bool, kind := "", res := "") -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
-	if warning:
+	var warning := kind == "warn"
+	var colour: Color = style.warn if warning else style.wait if kind in ["wait", "note"] else style.done if ticked else style.text
+	if kind == "wait" and res != "":
+		var pic := TextureRect.new()
+		pic.texture = Hud.tex("icons/resources/32/%03d.png" % int(res))
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.custom_minimum_size = Vector2(18, 22)
+		row.add_child(pic)
+	elif kind == "note":
+		var mark := Label.new()
+		mark.text = "✓"
+		mark.custom_minimum_size = Vector2(18, 22)
+		mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		mark.add_theme_font_size_override("font_size", 18)
+		mark.add_theme_color_override("font_color", style.wait)
+		row.add_child(mark)
+	elif warning:
 		var mark := Label.new()
 		mark.text = "!"
 		mark.custom_minimum_size = Vector2(18, 22)
 		mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		mark.add_theme_font_override("font", main.ui.hud.fonts.LinLibertineC)
 		mark.add_theme_font_size_override("font_size", 22)
-		mark.add_theme_color_override("font_color", WARN_COLOUR)
+		mark.add_theme_color_override("font_color", style.warn)
 		row.add_child(mark)
 	else:
 		var box := TextureRect.new()
@@ -156,7 +228,7 @@ func _row(label: String, ticked: bool, warning := false) -> Control:
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.add_theme_font_override("normal_font", main.ui.hud.fonts.LinLibertine)
 	l.add_theme_font_size_override("normal_font_size", 17)
-	l.add_theme_color_override("default_color", WARN_COLOUR if warning else DONE_COLOUR if ticked else Hud.TOOLTIP_BROWN)
+	l.add_theme_color_override("default_color", colour)
 	l.text = ("[s]%s[/s]" if ticked else "%s") % label.replace("[", "[lb]")
 	row.add_child(l)
 	return row
@@ -181,6 +253,16 @@ func _update() -> void:
 	for c in body:
 		c.visible = not fold
 	hide_button.text = Lang.t("Open" if fold else "Hide")
+	if p != task:
+		if task >= 0 and tasks.has(task):  # the last one done: said for a moment, with a sound
+			_done_note = Lang.t("Done: {task}", {"task": Lang.t(tasks[task].title)})
+			_done_until = _time + 4.0
+			_flash_until = _time + 1.5
+			Audio.special("success")
+		_supply(p)
+		icon.texture = _task_icon(t, p)
+	if _done_note != "" and _time > _done_until:
+		_done_note = ""
 	if p != task or t.get("live", false):  # live: the rows follow the state (the ship can be deselected)
 		if p != task:
 			_spot_kind = ""
@@ -203,16 +285,24 @@ func _update() -> void:
 	title.text = Lang.t("Task {n}/{total}", {"n": keys.find(p) + 1, "total": keys.size()}) + " · " + Lang.t(t.title)
 	text.text = Lang.t(t.text)
 	var trouble := _trouble(p)
-	var shown := str([title.text, labels, done, trouble, fold])
+	var lacks := _lacking(t) if done.has(false) else []
+	var supplied := int(main.scenario.vars.get(SUPPLIED + str(p), 0))
+	var shown := str([title.text, labels, done, trouble, fold, lacks, supplied, _done_note])
 	if shown != _shown:  # the rows again only when something changed
 		_shown = shown
 		for c in rows_box.get_children():
 			rows_box.remove_child(c)
 			c.queue_free()
+		if _done_note != "":
+			rows_box.add_child(_row(_done_note, false, "note"))
 		if trouble != "":
-			rows_box.add_child(_row(trouble, false, true))
+			rows_box.add_child(_row(trouble, false, "warn"))
 		for i in t.rows.size():
 			rows_box.add_child(_row(labels[i], done[i]))
+		if supplied > 0:
+			rows_box.add_child(_row(Lang.t("Your settlers' supplies: +{n} boards for this task", {"n": supplied}), false, "note"))
+		for l in lacks:
+			rows_box.add_child(_row(l[1], false, "wait", l[0]))
 		card.size = Vector2.ZERO  # shrink to the content
 		card.reset_size.call_deferred()
 	current = done.find(false)
@@ -229,7 +319,18 @@ func _update() -> void:
 	if current >= 0:
 		var r: Array = t.rows[current]
 		var aim := str(r[2]) if r.size() > 2 else ""
-		target = _target(aim)
+		if aim.begins_with("tab:"):  # a tab of the selected building, or that building on the map
+			var parts := aim.trim_prefix("tab:").split("@")
+			target = _tab_target(parts[0], parts[1])
+			if target == null and not (main.selected is Dictionary and str(main.selected.get("kind", "")) == parts[1]):
+				aim = "at:" + parts[1]
+		elif not aim.begins_with("at:"):
+			target = _target(aim)
+		if aim.begins_with("at:"):  # an arrow over a building of the player
+			var b = _first(aim.trim_prefix("at:"))
+			_spot_kind = ""
+			spot = [b.kind, b.origin] if b != null else null
+			return
 		# the ship's buttons show only while it is selected: then the ring goes round the ship
 		ship_ring = aim == "ship" or (aim == "found" and target == null)
 		for i in range(current, t.rows.size()):  # the place to build shows already while choosing
@@ -237,6 +338,62 @@ func _update() -> void:
 				want_spot = str(t.rows[i][3])
 				break
 	_place_spot(want_spot)
+
+
+## When a task starts: the boards filled up to what it needs (once; as far as the store holds).
+func _supply(p: int) -> void:
+	var vars: Dictionary = main.scenario.vars
+	if not SUPPLIES.has(p) or vars.has(SUPPLIED + str(p)):
+		return
+	var sts: Array = main.scenario._settlements()
+	if sts.is_empty():
+		return
+	var st: Dictionary = sts[0]
+	var have := int(st.inventory.get("4", 0))
+	var add := clampi(int(SUPPLIES[p]) - have, 0, maxi(0, int(st.limit) - have))
+	if add > 0:
+		st.inventory["4"] = have + add
+		main.sim.inventory_changed.emit()
+	vars[SUPPLIED + str(p)] = add
+
+
+## What the next building of the task still lacks: [[res, text]] (gold, boards, tools ...).
+func _lacking(t: Dictionary) -> Array:
+	var kind := ""
+	for i in range(maxi(current, 0), t.rows.size()):
+		if t.rows[i].size() > 3 and str(t.rows[i][3]) != "" and not done[i]:
+			kind = str(t.rows[i][3])
+			break
+	if kind == "" or kind == "warehouse":
+		return []
+	var sts: Array = main.scenario._settlements()
+	var inv: Dictionary = sts[0].inventory if not sts.is_empty() else {}
+	var out := []
+	var costs: Dictionary = main.world.buildings[kind].costs
+	for r in costs:
+		var need := int(costs[r])
+		var have := int(main.sim.gold) if r == "1" else int(inv.get(r, 0))
+		if have >= need:
+			continue
+		var name: String = Lang.t(str(main.world.resources[r].name)) if main.world.resources.has(r) else r
+		var how: String = {"1": "Taxes bring gold in.", "4": "Your lumberjack makes them: wait a little.",
+			"6": "Tools cannot be made yet: buy them from the free trader."}.get(r, "")
+		out.append([r, Lang.t("Waiting for {res}: {have}/{need}.", {"res": name, "have": have, "need": need}) + (" " + Lang.t(how) if how != "" else "")])
+	return out
+
+
+## The task's building, for the card's head.
+func _task_icon(t: Dictionary, p: int) -> Texture2D:
+	var kind := ""
+	for row in t.rows:
+		if row.size() > 3 and str(row[3]) != "":
+			kind = str(row[3])
+			break
+	if kind == "":  # trade: the warehouse, the next tier: the main square
+		kind = {37: "warehouse", 43: "mainsquare"}.get(p, "")
+	if kind == "" or not main.world.buildings.has(kind):
+		return null
+	return main.ui.atlas_icon(main.world.buildings[kind].rotations["45"])
 
 
 ## The game's messages (left edge, from 125 px above the middle) start below the card, so
@@ -272,6 +429,16 @@ func _target(name: String) -> Control:
 	return null
 
 
+## The tab button of the selected building's panel (null: another building, or that tab open).
+func _tab_target(tab: String, kind: String) -> Control:
+	if not (main.selected is Dictionary and str(main.selected.get("kind", "")) == kind):
+		return null
+	var i: int = main.ui.tab_names.find(tab)
+	if i < 0 or i == main.ui.tab_index or i >= main.ui.hud.tab_buttons.get_child_count():
+		return null
+	return main.ui.hud.tab_buttons.get_child(i)
+
+
 ## The build menu's tab button that holds kind (null: none shown).
 func _tab_with(kind: String) -> Control:
 	var bm = main.ui.buildmenu
@@ -296,6 +463,14 @@ func _draw_ring() -> void:
 		var c := GOLD
 		c.a = [0.95, 0.5, 0.25][i] * (0.6 + 0.4 * pulse)
 		ring.draw_rect(r.grow(grow), c, false, 3.0 - i)
+	# and an arrow from the left pointing at it: easy to see on the busy panel
+	var bob := 8.0 * sin(_time * 4.0)
+	var tip := Vector2(r.position.x - 10.0 - bob, r.get_center().y)
+	var arrow := PackedVector2Array([tip, tip + Vector2(-24, -14), tip + Vector2(-24, -5), tip + Vector2(-50, -5),
+			tip + Vector2(-50, 5), tip + Vector2(-24, 5), tip + Vector2(-24, 14)])
+	ring.draw_colored_polygon(arrow, GOLD)
+	arrow.append(tip)
+	ring.draw_polyline(arrow, Color8(110, 70, 10), 1.5, true)
 
 
 func _draw_marker() -> void:
@@ -759,13 +934,13 @@ func _tasks() -> Dictionary:
 		37: {"title": "Trade",
 			"text": "Buy what you cannot make yet. The free trader comes by now and then: this can take a while.",
 			"rows": [
-				["Click the warehouse", func(): return main.selected is Dictionary and str(main.selected.get("kind", "")) == "warehouse"],
-				["In its Buy/Sell tab, set a slot to buy tools", func():
+				["Click the warehouse (gold arrow)", func(): return main.selected is Dictionary and str(main.selected.get("kind", "")) == "warehouse", "at:warehouse"],
+				["Open its Buy/Sell tab (ringed, at the panel's left), click an empty slot, choose tools and leave it on buying", func():
 					for st in sc._settlements():
 						for s in st.trade.slots:
 							if s != null and str(s.res) == "6" and not bool(s.selling):
 								return true
-					return false],
+					return false, "tab:BuySellTab@warehouse"],
 				["Tools in the warehouse: {n}/30", func():
 					var n := _stored("6")
 					return [n > 29, n]]]},
@@ -779,12 +954,12 @@ func _tasks() -> Dictionary:
 		43: {"title": "Next tier",
 			"text": "With low taxes and their needs met, sailors move up to pioneers. Each upgrade costs boards.",
 			"rows": [
-				["Click the main square", func(): return main.selected is Dictionary and str(main.selected.get("kind", "")) == "mainsquare"],
-				["Set the sailors' tax to the lowest", func():
+				["Click the main square (gold arrow)", func(): return main.selected is Dictionary and str(main.selected.get("kind", "")) == "mainsquare", "at:mainsquare"],
+				["In its Sailors tab (ringed), move the tax slider all the way to the left", func():
 					for st in sc._settlements():
 						if float(st.tax[0]) <= sim.TAX_MIN:
 							return true
-					return false],
+					return false, "tab:MainSquareSailorsTab@mainsquare"],
 				["Wait until a tent becomes a pioneers' house", func(): return int(sim.player.settler_level) > 0]]},
 		46: {"title": "Farm",
 			"text": "A farm works the fields round it: build it where there is free land.",

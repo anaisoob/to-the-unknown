@@ -7,7 +7,10 @@ What changed for players, newest first. Release notes are taken from here.
 - Tutorial 1 has a task card instead of long journal pages: what each task is for in two lines, a
   checklist that ticks itself, a gold ring round the button to press next and a marker on the map
   where to build. "Show me" moves the view there, "More…" opens the journal with the full text,
-  "Hide" folds it to its title line and "Open" brings it back.
+  "Hide" folds it to its title line and "Open" brings it back. A gold arrow points at the button,
+  the tab or the building to click; the card says what the next building still lacks and where it
+  comes from, and a finished task is ticked off with a sound. The settlers' supplies fill the boards
+  up for each task, so the tutorial does not stall waiting for wood.
 - A fifth tier, the merchants: happy citizens move up into estates, as the tiers before (their
   needs met, the building material in store). The first merchants open the merchants' tab of the
   build menu with the public bath: merchants want its hygiene beside what citizens want, pay more
