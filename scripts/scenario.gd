@@ -132,6 +132,8 @@ func tick() -> void:
 		next_check = now + CHECK_SECONDS * TPS
 		for c in PERIODIC:
 			check_events(c)
+	if main.tutorial != null:
+		main.tutorial.supply()
 
 
 func _later(at: int, kind: String, value) -> void:

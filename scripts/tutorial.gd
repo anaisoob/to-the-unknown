@@ -270,7 +270,6 @@ func _update() -> void:
 			_done_until = _time + 4.0
 			_flash_until = _time + 1.5
 			Audio.special("success")
-		_supply(p)
 		icon.texture = _task_icon(t, p)
 	if _done_note != "" and _time > _done_until:
 		_done_note = ""
@@ -375,6 +374,12 @@ func _update() -> void:
 
 
 ## When a task starts: the boards filled up to what it needs (once; as far as the store holds).
+## After every tick of the scenario (in the game's own time, so a replay gets the boards at
+## the same tick): the settlers' supplies of the task that has just begun.
+func supply() -> void:
+	_supply(int(main.scenario.vars.get(PROGRESS, 0)))
+
+
 func _supply(p: int) -> void:
 	var vars: Dictionary = main.scenario.vars
 	var supplies: Dictionary = SEA_SUPPLIES if sea else SUPPLIES
@@ -603,7 +608,8 @@ func _place_spot(kind: String) -> void:
 		spot = null
 		_spot_kind = ""
 		return
-	if kind == _spot_kind and spot != null and main.can_build(kind, spot[1], 45, false):
+	# (need_ship false: a far warehouse spot is still good while the ship sails there)
+	if kind == _spot_kind and spot != null and main.can_build(kind, spot[1], 45, false, main.sim.me, null, false):
 		return
 	var key := _search_key(kind)
 	if kind == _spot_kind and (_time - _spot_checked < 1.0 or _spot_key == key):
