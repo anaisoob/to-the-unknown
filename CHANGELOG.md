@@ -6,6 +6,17 @@ What changed for players, newest first. Release notes are taken from here.
 
 - A macOS build (a universal app for Intel and Apple Silicon, not notarised by Apple yet:
   the first start needs right-click, Open).
+- Network play: a player who joins, or an order given, while the game is being reloaded for
+  everybody no longer stops the game or gets lost; checkups from before a reload no longer count
+  as a desync; after a network game that failed to load the next one loads again, and nothing
+  runs or can be saved behind its message.
+- Trade route window: a waypoint whose warehouse is gone keeps its row ("?"), so deleting or
+  changing another one changes the right one; the goods of a just added waypoint open at once.
+- Quicksaves and autosaves are kept and loaded by the time they were written (the night the clocks
+  go back no longer deletes the newest one).
+- An animal a hunter had picked eats and breeds again when his tent is torn down; an animal due to
+  die at the moment of a save no longer lives forever after loading.
+- An AI player that was attacked stays alarmed after a save and load (and wants its warships).
 - Tutorial 1 has a task card instead of long journal pages: what each task is for in two lines, a
   checklist that ticks itself, a gold ring round the button to press next and a marker on the map
   where to build. "Show me" moves the view there, "More…" opens the journal with the full text,
