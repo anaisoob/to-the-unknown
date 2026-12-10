@@ -17,6 +17,11 @@ What changed for players, newest first. Release notes are taken from here.
 - An animal a hunter had picked eats and breeds again when his tent is torn down; an animal due to
   die at the moment of a save no longer lives forever after loading.
 - An AI player that was attacked stays alarmed after a save and load (and wants its warships).
+- While a task waits (for the free trader, boards, settlers moving up) the tutorial card says
+  what comes and how to speed the game up; in the trade task the free trader's ship comes at once.
+  Tents are only suggested beside a path that leads to the main square, and tents without one
+  are pointed out before they decline; in the last task the settlers' supplies bring boards now
+  and then (the houses that move up use them).
 - Tutorial 1 has a task card instead of long journal pages: what each task is for in two lines, a
   checklist that ticks itself, a gold ring round the button to press next and a marker on the map
   where to build. "Show me" moves the view there, "More…" opens the journal with the full text,

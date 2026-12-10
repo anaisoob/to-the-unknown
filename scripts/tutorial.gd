@@ -16,7 +16,10 @@ const PROGRESS := "tutorial_progress"
 const LAST := 58                    # Tutorial 1's last task's progress value; 61 and on: won
 const SEA_LAST := 70                # Tutorial 2's (the pirate); 80: won
 const GOLD := Color8(255, 200, 60)
-const SUPPLIED := "_tutorial_supplied_"   # scenario var + progress: the task's boards came
+const SUPPLIED := "_tutorial_supplied_"
+const CALLED := "_tutorial_trader_called"
+const REFILL := {58: 45}    # task -> seconds: at most so often 4 boards when the store has fewer than 2
+const REFILLED := "_tutorial_refilled"  # the free trader's ship was called for the trade task   # scenario var + progress: the task's boards came
 ## progress -> boards the task's buildings need (hunter 2 + fisherman 3, square 5, a tent 2,
 ## three more tents, signal fire 5, pavilion 5, farm 4, pasture 1 (and one spare), storage
 ## tent 4, weaver 3)
@@ -66,6 +69,8 @@ var icon: TextureRect       # the task's building
 var _done_note := ""        # "Done: <last task>" for a moment after a task
 var _done_until := 0.0
 var _flash_until := 0.0
+var _ways := {}            # path cells that lead to the main square (_ways_to)
+var _ways_key := ""
 var _was_on := false        # the card was on: when it goes, the journal opens (the last pages)
 
 
@@ -195,7 +200,7 @@ func _row(label: String, ticked: bool, kind := "", res := "") -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	var warning := kind == "warn"
-	var colour: Color = style.warn if warning else style.wait if kind in ["wait", "note"] else style.done if ticked else style.text
+	var colour: Color = style.warn if warning else style.wait if kind in ["wait", "note", "tip"] else style.done if ticked else style.text
 	if kind == "wait" and res != "":
 		var pic := TextureRect.new()
 		pic.texture = Hud.tex("icons/resources/32/%03d.png" % int(res))
@@ -203,9 +208,9 @@ func _row(label: String, ticked: bool, kind := "", res := "") -> Control:
 		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		pic.custom_minimum_size = Vector2(18, 22)
 		row.add_child(pic)
-	elif kind == "note":
+	elif kind in ["note", "tip"]:
 		var mark := Label.new()
-		mark.text = "✓"
+		mark.text = "✓" if kind == "note" else "»"
 		mark.custom_minimum_size = Vector2(18, 22)
 		mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		mark.add_theme_font_size_override("font_size", 18)
@@ -298,10 +303,11 @@ func _update() -> void:
 	title.text = Lang.t("Task {n}/{total}", {"n": keys.find(p) + 1, "total": keys.size()}) + " · " + Lang.t(t.title)
 	text.text = Lang.t(t.text)
 	current = done.find(false)  # (_lacking reads it)
-	var trouble := _trouble(p)
+	var trouble: Array = _trouble(p)
 	var lacks := _lacking(t) if done.has(false) else []
+	var tips: Array = _tips(t, p, lacks)
 	var supplied := int(main.scenario.vars.get(SUPPLIED + str(p), 0))
-	var shown := str([title.text, labels, done, trouble, fold, lacks, supplied, _done_note])
+	var shown := str([title.text, labels, done, trouble, fold, lacks, supplied, _done_note, tips])
 	if shown != _shown:  # the rows again only when something changed
 		_shown = shown
 		for c in rows_box.get_children():
@@ -309,14 +315,16 @@ func _update() -> void:
 			c.queue_free()
 		if _done_note != "":
 			rows_box.add_child(_row(_done_note, false, "note"))
-		if trouble != "":
-			rows_box.add_child(_row(trouble, false, "warn"))
+		if not trouble.is_empty():
+			rows_box.add_child(_row(Lang.t(trouble[0], {"n": trouble[3]}), false, "warn"))
 		for i in t.rows.size():
 			rows_box.add_child(_row(labels[i], done[i]))
 		if supplied > 0:
 			rows_box.add_child(_row(Lang.t("Your settlers' supplies: +{n} boards for this task", {"n": supplied}), false, "note"))
 		for l in lacks:
 			rows_box.add_child(_row(l[1], false, "wait", l[0]))
+		for tip in tips:
+			rows_box.add_child(_row(tip[0], false, "tip"))
 		card.size = Vector2.ZERO  # shrink to the content
 		card.reset_size.call_deferred()
 	current = done.find(false)
@@ -327,9 +335,13 @@ func _update() -> void:
 	if fold:
 		_place_spot("")
 		return
-	if trouble != "":  # first out of the dead end: another lumberjack
-		target = _target("menu:lumberjack")
-		_place_spot("lumberjack")
+	if not trouble.is_empty():  # first out of the dead end: what it says (a lumberjack, a path)
+		target = _target(trouble[1])
+		if trouble[2] is Array:  # an arrow over the building it is about
+			_spot_kind = ""
+			spot = trouble[2]
+		else:
+			_place_spot(str(trouble[2]))
 		return
 	if current >= 0:
 		var r: Array = t.rows[current]
@@ -369,6 +381,13 @@ func _update() -> void:
 		if aim == "found" and target == null:
 			ship_ring = true
 			ring_ship = _my_ship()
+	for tip in tips:  # waiting: the trader's ship on its way, else the speed button
+		if target == null and not ship_ring and tip[1] is Dictionary:
+			ring_ship = tip[1]
+			ship_ring = true
+		elif target == null and not ship_ring and str(tip[1]) == "speed" and main.ui.hud.speed_up != null \
+				and main.ui.hud.speed_up.is_visible_in_tree():
+			target = main.ui.hud.speed_up
 		for i in range(current, t.rows.size()):  # the place to build shows already while choosing
 			if t.rows[i].size() > 3 and str(t.rows[i][3]) != "":
 				want_spot = str(t.rows[i][3])
@@ -380,7 +399,54 @@ func _update() -> void:
 ## After every tick of the scenario (in the game's own time, so a replay gets the boards at
 ## the same tick): the settlers' supplies of the task that has just begun.
 func supply() -> void:
-	_supply(int(main.scenario.vars.get(PROGRESS, 0)))
+	var p := int(main.scenario.vars.get(PROGRESS, 0))
+	_supply(p)
+	if not sea and p == 37:
+		_call_trader()
+	if not sea and REFILL.has(p):
+		_refill(p)
+
+
+## The last task (more inhabitants): the houses that move up take the boards as they come, so
+## a new tent could wait for its two for ever; the settlers' supplies bring some now and then.
+func _refill(p: int) -> void:
+	var vars: Dictionary = main.scenario.vars
+	var sts: Array = main.scenario._settlements()
+	if sts.is_empty():
+		return
+	var st: Dictionary = sts[0]
+	var have := int(st.inventory.get("4", 0))
+	var last := int(vars.get(REFILLED, -1000000000))
+	if have >= 2 or main.sim.tick - last < int(REFILL[p]) * main.sim.TICKS_PER_SECOND:
+		return
+	st.inventory["4"] = mini(have + 4, int(st.limit))
+	main.sim.inventory_changed.emit()
+	vars[REFILLED] = main.sim.tick
+
+
+## Tutorial 1's trade task: once the warehouse buys tools, the nearest ship of the free trader
+## comes at once (it would come by in its own time, minutes later).
+func _call_trader() -> void:
+	var vars: Dictionary = main.scenario.vars
+	var wh = main.sim.warehouse()
+	if vars.has(CALLED) or wh == null or main.sim.trader == null or main.sim.trader.ships.is_empty():
+		return
+	var buys := false
+	for st in main.scenario._settlements():
+		for slot in st.trade.slots:
+			if slot != null and str(slot.res) == "6" and not bool(slot.selling):
+				buys = true
+	if not buys:
+		return
+	vars[CALLED] = true
+	var at := Vector2(wh.origin)
+	var ships: Array = main.sim.trader.ships.duplicate()
+	ships.sort_custom(func(a, b): return Vector2(main.sim.ship_cell(a)).distance_squared_to(at) \
+			< Vector2(main.sim.ship_cell(b)).distance_squared_to(at))
+	for ship in ships:
+		if str(ship.get("state", "")) == "moving_to_warehouse" and ship.get("trade_with") == wh.id:
+			return  # one is coming already
+	main.sim.trader.send_to_warehouse(ships[0], wh)
 
 
 func _supply(p: int) -> void:
@@ -430,7 +496,9 @@ func _lacking(t: Dictionary) -> Array:
 		if have >= need:
 			continue
 		var name: String = Lang.t(str(main.world.resources[r].name)) if main.world.resources.has(r) else r
-		var how: String = {"1": "Taxes bring gold in.", "4": "Your lumberjack makes them: wait a little.",
+		var how: String = {"1": "Taxes bring gold in.", "4": "Your lumberjack makes them: wait a little."
+				if main.sim.player.settler_level == 0 else "Your settlers also use boards to move up a tier; the settlers' supplies bring some now and then."
+				if REFILL.has(int(main.scenario.vars.get(PROGRESS, 0))) else "Your settlers also use boards to move up a tier: wait a little.",
 			"6": "Tools cannot be made yet: buy them from the free trader."}.get(r, "")
 		if sea:
 			how = {"1": "Taxes bring gold in.", "4": "Build a lumberjack, or wait for the free trader.",
@@ -683,13 +751,27 @@ func _find_spot(kind: String):
 			return _best(kind, wh.origin, 20, func(o):
 				var free := _free_land(o, kind, 4)
 				return -free + 2.0 * absf(_dist(o, wh.origin) - 10.0) if _dist(o, wh.origin) >= 6.0 else null)
-		"tent":  # close to the main square, beside a path or the square, on open land
+		"tent":  # in the main square's (and the pavilion's) reach, on a path that leads to the
+			# square: a tent there gets its goods at once; next to the other tents
 			var sq = _first("mainsquare")
 			if sq == null:
 				return null
+			var pav = _first("pavilion")
+			var ways := _ways_to(sq)
+			var near = _middle("tent")
+			var centre: Vector2i = near if near != null else sq.origin
 			_tree_sums(sq.origin, 14 + 4, false)
-			return _best(kind, sq.origin, 14, func(o):
-				if not _in_range(o, kind, sq):
+			var reach := func(o):
+				return _in_range(o, kind, sq) and (pav == null or _in_range(o, kind, pav))
+			var middle: Vector2i = sq.origin + _size("mainsquare") / 2
+			var o = _best(kind, sq.origin, 14, func(o):
+				if not reach.call(o) or not _touches(o, kind, ways):
+					return null
+				return _dist(o, middle) + 0.5 * _dist(o, centre) + 2.0 * _count_reach(o, kind, 1))
+			if o != null:
+				return o
+			return _best(kind, sq.origin, 14, func(o):  # no such place: beside any path (then a path to it)
+				if not reach.call(o):
 					return null
 				return _dist(o, sq.origin) + (0.0 if _touches_way(o, kind) else 6.0) + 2.0 * _count_reach(o, kind, 1))
 		"pavilion":  # among the tents, beside a path
@@ -859,6 +941,43 @@ func _free_land(o: Vector2i, kind: String, margin: int) -> int:
 
 
 ## A path or the main square touches kind at o (it can be connected at once).
+## The path cells that lead to the square b (and its own cells): a tent beside one is connected.
+func _ways_to(b: Dictionary) -> Dictionary:
+	var key := "%s %d" % [str(main.sim.change_id), int(b.id)]
+	if _ways_key == key:
+		return _ways
+	var seen := {}
+	var queue := []
+	for c in main.sim.cells_of(b):
+		seen[c] = true
+		queue.append(c)
+	var i := 0
+	while i < queue.size():
+		var c: Vector2i = queue[i]
+		i += 1
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n: Vector2i = c + d
+			if not seen.has(n) and (main.sim.roads.has(n) or main.sim.path_cells.has(n)):
+				seen[n] = true
+				queue.append(n)
+	_ways_key = key
+	_ways = seen
+	return seen
+
+
+func _touches(o: Vector2i, kind: String, cells: Dictionary) -> bool:
+	var s := _size(kind)
+	for x in range(o.x, o.x + s.x):  # beside it, not across a corner (paths join at the sides)
+		for y in [o.y - 1, o.y + s.y]:
+			if cells.has(Vector2i(x, y)):
+				return true
+	for y in range(o.y, o.y + s.y):
+		for x in [o.x - 1, o.x + s.x]:
+			if cells.has(Vector2i(x, y)):
+				return true
+	return false
+
+
 func _touches_way(o: Vector2i, kind: String) -> bool:
 	var s := _size(kind)
 	for x in range(o.x - 1, o.x + s.x + 1):
@@ -984,21 +1103,62 @@ func _ordered(unit: String) -> bool:
 
 ## What blocks the tutorial now ("": nothing): boards run out while the lumberjacks reach
 ## hardly any trees (a lumberjack costs no boards, so another one in the forest gets out).
-func _trouble(p: int) -> String:
+## What blocks the town (Tutorial 1): [text, ring target, marker kind or [kind, origin], {n}],
+## or []. Boards run out with the forest out of reach; tents without a path to the main square
+## get none of its goods and decline.
+func _trouble(p: int) -> Array:
 	if sea or p <= 19 or _mine("lumberjack").is_empty():
-		return ""
+		return []
 	var boards := _stored_any("4")
 	var ship = _my_ship()
 	if ship != null:
 		boards += int(ship.inv.get("4", 0)) if ship.has("inv") else 0
-	if boards >= 6:
-		return ""
-	var trees := 0
-	for l in _mine("lumberjack"):
-		trees += _trees_in_reach(l.origin, "lumberjack")
-	if trees >= 8:
-		return ""
-	return "Boards are running out and your lumberjacks reach too few trees. Build another lumberjack deep in the forest (gold field; it needs no boards) and connect it with a path."
+	if boards < 6:
+		var trees := 0
+		for l in _mine("lumberjack"):
+			trees += _trees_in_reach(l.origin, "lumberjack")
+		if trees < 8:
+			return ["Boards are running out and your lumberjacks reach too few trees. Build another lumberjack deep in the forest (gold field; it needs no boards) and connect it with a path.",
+				"menu:lumberjack", "lumberjack", 0]
+	if p > 28 and _first("mainsquare") != null:
+		var loose := _unconnected_tents()
+		if not loose.is_empty():
+			return ["Tents without a path to the main square: {n}. They get none of its goods and decline: connect them with a path (gold arrow).",
+				"menu:trail", ["tent", loose[0].origin], loose.size()]
+	return []
+
+
+## The player's tents with no path to a main square.
+func _unconnected_tents() -> Array:
+	var target := {}
+	for sq in _mine("mainsquare"):
+		for c in main.sim.cells_of(sq):
+			target[c] = true
+	return _mine("tent").filter(func(b): return not main.scenario._reaches(b, target))
+
+
+## Rows while the player waits, [text, what to ring: "speed", a ship or ""]: what comes (the
+## free trader's ship) and that the game can run faster meanwhile.
+func _tips(t: Dictionary, p: int, lacks: Array) -> Array:
+	var out := []
+	var waiting: bool = not lacks.is_empty() or (current >= 0 and current in t.get("waits", []))
+	if not waiting:
+		return out
+	if t.get("trader", false) or lacks.any(func(l): return str(l[0]) == "6" or (sea and str(l[0]) != "1")):
+		var coming = null
+		var wh = main.sim.warehouse()
+		for s in main.sim.trader.ships:
+			if wh != null and str(s.get("state", "")) == "moving_to_warehouse" and s.get("trade_with") == wh.id:
+				coming = s
+		if coming != null:
+			out.append([Lang.t("The free trader's ship is on its way (gold ring)."), coming])
+		else:
+			out.append([Lang.t("The free trader's ship comes by every few minutes; your signal fire calls the ships that sail past."), ""])
+	if not sea and p >= 43 and lacks.any(func(l): return str(l[0]) == "4") and _mine("lumberjack").size() < 2:
+		out.append([Lang.t("A second lumberjack keeps the boards coming."), ""])
+	if main.tick_rate <= main.sim.TICKS_PER_SECOND:
+		out.append([Lang.t("Waiting? Speed the game up with + or the ringed button by the minimap."), "speed"])
+	return out
 
 
 func _stored_any(res: String) -> int:
@@ -1072,7 +1232,7 @@ func _tasks() -> Dictionary:
 			"text": "A signal fire on the coast shows the free trader the way to your warehouse.",
 			"rows": [
 				["Build a signal fire on the coast near the warehouse", func(): return sc._in_range("signalfire", "warehouse"), "menu:signalfire", "signalfire"]]},
-		37: {"title": "Trade",
+		37: {"title": "Trade", "waits": [2], "trader": true,
 			"text": "Buy what you cannot make yet. The free trader comes by now and then: this can take a while.",
 			"rows": [
 				["Click the warehouse (gold arrow)", func(): return main.selected is Dictionary and str(main.selected.get("kind", "")) == "warehouse", "at:warehouse"],
@@ -1092,7 +1252,7 @@ func _tasks() -> Dictionary:
 				["Tents with a path to the pavilion: {n}/4", func():
 					var n: int = sc._connected("tent", ["pavilion"])
 					return [n > 3, n], "menu:trail"]]},
-		43: {"title": "Next tier",
+		43: {"title": "Next tier", "waits": [2],
 			"text": "With low taxes and their needs met, sailors move up to pioneers. Each upgrade costs boards.",
 			"rows": [
 				["Click the main square (gold arrow)", func(): return main.selected is Dictionary and str(main.selected.get("kind", "")) == "mainsquare", "at:mainsquare"],
@@ -1114,14 +1274,14 @@ func _tasks() -> Dictionary:
 			"text": "A storage tent holds more goods and sends out its own collectors.",
 			"rows": [
 				["Build a storage tent", func(): return not _mine("storagetent").is_empty(), "menu:storagetent", "storagetent"]]},
-		55: {"title": "Weaver",
+		55: {"title": "Weaver", "waits": [1],
 			"text": "The weaver makes cloth from wool for your pioneers.",
 			"rows": [
 				["Build a weaver's hut near the storage tent", func(): return not _mine("weaver").is_empty(), "menu:weaver", "weaver"],
 				["Wait for the first cloth in your storage: {n} t", func():
 					var n := _stored("3")
 					return [n > 0, n]]]},
-		58: {"title": "Your town", "each": true,
+		58: {"title": "Your town", "each": true, "waits": [0, 1],
 			"text": "Grow your town to 50 inhabitants with a positive balance, and the tutorial is done.",
 			"rows": [
 				["More than 50 inhabitants: {n}", func():
@@ -1153,7 +1313,7 @@ func _sea_tasks() -> Dictionary:
 				["Choose the boat builder in the build menu, on the pioneers' tab (II)", func(): return _chosen_or_built("boatbuilder"), "menu:boatbuilder"],
 				["Place it on the coast (gold field)", func(): return not _mine("boatbuilder").is_empty(), "", "boatbuilder"],
 				["Connect it to the warehouse with a path", func(): return sc._connected("boatbuilder", ["warehouse", "storagetent"]) > 0, "menu:trail"]]},
-		30: {"title": "A trade ship", "ship": "HUKER_SHIP",
+		30: {"title": "A trade ship", "ship": "HUKER_SHIP", "waits": [2],
 			"text": "The huker carries goods and trades. It has no cannons and cannot defend itself.",
 			"rows": [
 				["Click the boat builder (gold arrow)", func(): return main.selected is Dictionary and str(main.selected.get("kind", "")) == "boatbuilder", "at:boatbuilder"],
@@ -1169,7 +1329,10 @@ func _sea_tasks() -> Dictionary:
 					var n: int = int(ship.inv.get("4", 0)) if ship != null else 0
 					return [n >= 12, n], "trade"],
 				["Sail to another island: right-click on the water near the gold field",
-					func(): return _ship_selected() and sim.found_settlement_state(_my_ship())[0], "ship", "warehouse"],
+					func():  # with its boards on board (else this row ticked the boards' row with it)
+						var ship = _my_ship()
+						return _ship_selected() and ship != null and int(ship.inv.get("4", 0)) >= 12 \
+							and sim.found_settlement_state(ship)[0], "ship", "warehouse"],
 				["Click the anchor (\"Build settlement\") and place the warehouse on the coast", func(): return sc._settlements().size() > 1, "found", "warehouse"]]},
 		50: {"title": "A trade route",
 			"text": "A trade route lets a ship sail between your warehouses by itself, loading and unloading what you choose.",
@@ -1179,7 +1342,7 @@ func _sea_tasks() -> Dictionary:
 					or sc._holds({"type": "player_trade_routes_gt", "arguments": [0]}), "route"],
 				["Click both warehouses on the map as stops, choose the goods to load and unload at each, then press \"Start route\"",
 					func(): return sc._holds({"type": "player_trade_routes_gt", "arguments": [0]})]]},
-		60: {"title": "A warship", "ship": "FRIGATE",
+		60: {"title": "A warship", "ship": "FRIGATE", "waits": [2],
 			"text": "The frigate carries cannons. The boat builder needs 7 cannons and 13 boards from your stock for it.",
 			"rows": [
 				["Click the boat builder (gold arrow)", func(): return main.selected is Dictionary and str(main.selected.get("kind", "")) == "boatbuilder", "at:boatbuilder"],
