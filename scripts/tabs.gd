@@ -55,7 +55,10 @@ var refreshers: Array = []         # callables of the shown tab, called every 0.
 var cogs: Array = []               # the turning cogs (animations/cogs/large)
 var small_cogs: Array = []         # the farm's (animations/cogs/small)
 var exchange := 50                 # TradeTab: tons per click (1, 5, 10, 20, 50)
-var found_button: TextureButton    # the ship's "Build settlement" (tests)
+var found_button: TextureButton    # the ship's "Build settlement" (tests, the tutorial's ring)
+var trade_button: TextureButton    # the ship's Load/Unload (the tutorial's ring)
+var route_button: TextureButton    # the ship's "Configure trade route" (the tutorial's ring)
+var order_buttons := {}            # unit -> a boat builder's "Build this ship!" (the tutorial's ring)
 var st = null                      # the settlement of the shown building (instance.settlement)
 
 
@@ -1211,6 +1214,7 @@ func _ship(ship: Dictionary, box: Control, fighting := false) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 0)
 	var trade := round_button("icons/ship/load-unload_32", "Trade", func(): main.ui._show_tab(1))
+	trade_button = trade.get_meta("button")
 	row.add_child(trade)
 	var found := round_button("icons/ship/anchor", "Build settlement", func():
 		main.start_building("warehouse"), Vector2(6, 5))
@@ -1227,6 +1231,7 @@ func _ship(ship: Dictionary, box: Control, fighting := false) -> void:
 	route.texture_disabled = _tex("icons/ship/traderoute_configure_onroute.png")
 	route.focus_mode = Control.FOCUS_NONE
 	route.pressed.connect(func(): preload("res://scripts/routeconfig.gd").open(main, ship))
+	route_button = route
 	row.add_child(route)
 	# _refresh_traderoute_config_button: only with more than one settlement to sail to
 	refreshers.append(func():
@@ -1846,6 +1851,7 @@ func _showcase(o: Dictionary, name: String, box: Control) -> void:
 		ok.position = Vector2(60, 50)
 		ok.tooltip_text = "Build this ship!"
 		ok.focus_mode = Control.FOCUS_NONE
+		order_buttons[unit_key] = ok
 		ok.pressed.connect(func():  # AddProduction, then the overview tab
 			main.commands.give("yard_order", [int(o.id), unit_key])
 			main.ui._show_tab(0))

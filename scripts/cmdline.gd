@@ -1396,7 +1396,7 @@ func run_cmdline(args: Dictionary) -> void:
 		if args.has("at"):  # the autotest looks at the lumberjack in the end
 			main.camera.position = main.to_screen(Vector2(point(args.at)))
 	if args.has("tutorialbot"):  # --scenario=tutorial_en --tutorialbot[=minutes]: plays it through
-		preload("res://scripts/tutorialbot.gd").new(main, self).run(int(args.tutorialbot) if args.tutorialbot != "" else 240)
+		preload("res://scripts/tutorialbot.gd").new(main, self).run(float(args.tutorialbot) if args.tutorialbot != "" else 240.0)
 		if DisplayServer.get_name() == "headless":
 			main.get_tree().quit()
 	if args.has("tutorialstep"):  # previews: --scenario=tutorial_en --settled --tutorialstep=19 (that task's card; after --tutorialbot=M: in its town)

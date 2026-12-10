@@ -855,3 +855,98 @@ msgstr "Euer Holzfäller stellt sie her: Wartet ein wenig."
 
 msgid "Tools cannot be made yet: buy them from the free trader."
 msgstr "Werkzeug kann noch nicht hergestellt werden: Kauft es beim freien Händler."
+
+# --- Tutorial 2's task card ---
+
+msgid "A new warehouse is built from the ship that founds it: the ship must carry its 12 boards. One settlement per island."
+msgstr "Ein neues Kontor wird vom Schiff aus gebaut, das es gründet: Das Schiff muss seine 12 Bretter an Bord haben. Eine Siedlung pro Insel."
+
+msgid "A second island"
+msgstr "Eine zweite Insel"
+
+msgid "A trade route"
+msgstr "Eine Handelsroute"
+
+msgid "A trade route lets a ship sail between your warehouses by itself, loading and unloading what you choose."
+msgstr "Auf einer Handelsroute fährt ein Schiff von selbst zwischen Euren Kontoren und lädt ein und aus, was Ihr wählt."
+
+msgid "A trade ship"
+msgstr "Ein Handelsschiff"
+
+msgid "A warship"
+msgstr "Ein Kriegsschiff"
+
+msgid "Build a lumberjack, or wait for the free trader."
+msgstr "Baut einen Holzfäller oder wartet auf den freien Händler."
+
+msgid "Buy cannons from the free trader."
+msgstr "Kauft Kanonen beim freien Händler."
+
+msgid "Buy it from the free trader."
+msgstr "Kauft es beim freien Händler."
+
+msgid "Choose the boat builder in the build menu, on the pioneers' tab (II)"
+msgstr "Wählt im Baumenü den Bootsbauer, im Reiter der Pioniere (II)"
+
+msgid "Click both warehouses on the map as stops, choose the goods to load and unload at each, then press \"Start route\""
+msgstr "Klickt beide Kontore auf der Karte als Halte an, wählt für jeden die Waren zum Laden und Entladen, dann „Handelsroute starten“"
+
+msgid "Click the anchor (\"Build settlement\") and place the warehouse on the coast"
+msgstr "Klickt auf den Anker („Siedlung errichten“) und setzt das Kontor an die Küste"
+
+msgid "Click the boat builder (gold arrow)"
+msgstr "Klickt auf den Bootsbauer (goldener Pfeil)"
+
+msgid "On its \"Trade boats\" tab (ringed), press the tick beside the huker"
+msgstr "Drückt im Reiter „Handelsschiffe“ (eingekreist) den Haken neben dem Huker"
+
+msgid "On its \"War ships\" tab (ringed), press the tick beside the frigate"
+msgstr "Drückt im Reiter „Kriegsschiffe“ (eingekreist) den Haken neben der Fregatte"
+
+msgid "Open its Load/Unload (ringed) and move boards on board: {n}/12"
+msgstr "Öffnet „Laden/Entladen“ (eingekreist) und bringt Bretter an Bord: {n}/12"
+
+msgid "Place it on the coast (gold field)"
+msgstr "Setzt ihn an die Küste (goldenes Feld)"
+
+msgid "Press \"Configure trade route\" in its panel (ringed)"
+msgstr "Drückt in seinem Menü „Handelsroute einrichten“ (eingekreist)"
+
+msgid "Right-click the pirate ship (gold ring) to attack it"
+msgstr "Rechtsklick auf das Piratenschiff (goldener Ring), um es anzugreifen"
+
+msgid "Sail to another island: right-click on the water near the gold field"
+msgstr "Segelt zu einer anderen Insel: Rechtsklick auf das Wasser beim goldenen Feld"
+
+msgid "Select a ship"
+msgstr "Wählt ein Schiff aus"
+
+msgid "Select a ship next to your warehouse"
+msgstr "Wählt ein Schiff neben Eurem Kontor aus"
+
+msgid "Select your frigate (gold ring)"
+msgstr "Wählt Eure Fregatte aus (goldener Ring)"
+
+msgid "Sink it: the pirate's health {n} %"
+msgstr "Versenkt es: Zustand des Piraten {n} %"
+
+msgid "The boat builder builds ships. It stands on the coast; its collector fetches the goods from the warehouse along a path."
+msgstr "Der Bootsbauer baut Schiffe. Er steht an der Küste; sein Sammler holt die Waren über einen Weg aus dem Kontor."
+
+msgid "The frigate carries cannons. The boat builder needs 7 cannons and 13 boards from your stock for it."
+msgstr "Die Fregatte trägt Kanonen. Der Bootsbauer braucht dafür 7 Kanonen und 13 Bretter aus Eurem Lager."
+
+msgid "The huker carries goods and trades. It has no cannons and cannot defend itself."
+msgstr "Der Huker trägt Waren und handelt. Er hat keine Kanonen und kann sich nicht wehren."
+
+msgid "The pirate"
+msgstr "Der Pirat"
+
+msgid "The pirate hunts lone trade ships. He does not attack a frigate, but he fights back. Damaged ships are mended at your warehouses."
+msgstr "Der Pirat jagt einsame Handelsschiffe. Eine Fregatte greift er nicht an, aber er wehrt sich. Beschädigte Schiffe werden an Euren Kontoren repariert."
+
+msgid "Wait until it is launched"
+msgstr "Wartet, bis es vom Stapel läuft"
+
+msgid "Wait until it is launched: the collector brings the goods first"
+msgstr "Wartet, bis es vom Stapel läuft: Zuerst bringt der Sammler die Waren"

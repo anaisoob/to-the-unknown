@@ -10,7 +10,10 @@ What changed for players, newest first. Release notes are taken from here.
   "Hide" folds it to its title line and "Open" brings it back. A gold arrow points at the button,
   the tab or the building to click; the card says what the next building still lacks and where it
   comes from, and a finished task is ticked off with a sound. The settlers' supplies fill the boards
-  up for each task, so the tutorial does not stall waiting for wood.
+  up for each task, so the tutorial does not stall waiting for wood. Tutorial 2 (At sea) has the
+  same card: the boat builder, ordering a huker, loading boards and founding on a second island,
+  the trade route, the frigate and the pirate, with rings on the ship's and the boat builder's
+  buttons. A gold arrow at the window's edge points to a place or a ship out of view.
 - A fifth tier, the merchants: happy citizens move up into estates, as the tiers before (their
   needs met, the building material in store). The first merchants open the merchants' tab of the
   build menu with the public bath: merchants want its hygiene beside what citizens want, pay more

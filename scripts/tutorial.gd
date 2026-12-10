@@ -1,5 +1,5 @@
 extends Node
-## The tutorial's task card (Tutorial 1: Basics). The scenario's events (the fork's tutorial
+## The tutorials' task card (Tutorial 1: Basics, Tutorial 2: At sea). The scenario's events (the fork's tutorial
 ## yaml) still decide when a task is done; this shows the current one as a short card at the
 ## top left: what it is for, a checklist that ticks itself, a gold ring round the button to
 ## press next and a marker on the map where to build. "Show me" moves the camera there,
@@ -13,13 +13,16 @@ const Hud := preload("res://scripts/hud.gd")
 const MenuTheme := preload("res://scripts/menutheme.gd")
 const FOLDED := "_tutorial_card_folded"   # scenario var: the player folded the card
 const PROGRESS := "tutorial_progress"
-const LAST := 58                    # the last task's progress value; 61 and on: won
+const LAST := 58                    # Tutorial 1's last task's progress value; 61 and on: won
+const SEA_LAST := 70                # Tutorial 2's (the pirate); 80: won
 const GOLD := Color8(255, 200, 60)
 const SUPPLIED := "_tutorial_supplied_"   # scenario var + progress: the task's boards came
 ## progress -> boards the task's buildings need (hunter 2 + fisherman 3, square 5, a tent 2,
 ## three more tents, signal fire 5, pavilion 5, farm 4, pasture 1 (and one spare), storage
 ## tent 4, weaver 3)
 const SUPPLIES := {22: 5, 25: 5, 28: 2, 31: 6, 34: 5, 40: 5, 46: 4, 49: 2, 52: 4, 55: 3}
+## Tutorial 2: boat builder 4, huker 8, the second warehouse 12 (loaded on a ship), frigate 13
+const SEA_SUPPLIES := {20: 4, 30: 8, 40: 12, 60: 13}
 ## The card's looks (--cardstyle=N for previews): bg, border, title, text, done, warn, wait, line
 const STYLES := [
 	{"bg": Color8(52, 36, 22, 245), "border": Color8(201, 160, 72), "title": Color8(250, 222, 150),
@@ -55,7 +58,9 @@ var _shown := ""
 var hide_button: Button
 var body: Array = []        # what folding hides
 var current := -1           # the row to do now
-var ship_ring := false      # a ring round the ship on the map (the row is about the ship)
+var ship_ring := false      # a ring round a ship on the map (the row is about it): ring_ship
+var ring_ship = null        # that ship
+var sea := false            # Tutorial 2 (At sea)
 var style: Dictionary       # one of STYLES
 var icon: TextureRect       # the task's building
 var _done_note := ""        # "Done: <last task>" for a moment after a task
@@ -63,18 +68,19 @@ var _done_until := 0.0
 var _flash_until := 0.0
 
 
-## Whether this scenario gets the card (Tutorial 1 in any language).
+## Whether this scenario gets the card (both tutorials, in any language).
 static func wanted(file: String) -> bool:
-	return file.begins_with("tutorial") and not file.contains("at_sea")
+	return file.begins_with("tutorial")
 
 
 func _init(view: Main) -> void:
 	main = view
 	name = "Tutorial"
+	sea = str(main.scenario.file).contains("at_sea")
 
 
 func _ready() -> void:
-	var n := 0
+	var n := 2  # the user's pick: deep parchment
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--cardstyle="):
 			n = clampi(int(a.trim_prefix("--cardstyle=")) - 1, 0, STYLES.size() - 1)
@@ -95,7 +101,7 @@ func _ready() -> void:
 
 ## The card is on (the tutorial not over).
 func on() -> bool:
-	return int(main.scenario.vars.get(PROGRESS, 0)) <= LAST
+	return int(main.scenario.vars.get(PROGRESS, 0)) <= (SEA_LAST if sea else LAST)
 
 
 func folded() -> bool:
@@ -308,6 +314,7 @@ func _update() -> void:
 	current = done.find(false)
 	target = null
 	ship_ring = false
+	ring_ship = null
 	var want_spot := ""
 	if fold:
 		_place_spot("")
@@ -319,12 +326,31 @@ func _update() -> void:
 	if current >= 0:
 		var r: Array = t.rows[current]
 		var aim := str(r[2]) if r.size() > 2 else ""
+		if aim.begins_with("order:"):  # unit@tab@kind: the ship's order button, else its tab, else the yard
+			var parts := aim.trim_prefix("order:").split("@")
+			var b = main.ui.tabs.order_buttons.get(parts[0])
+			if b != null and is_instance_valid(b) and b.is_visible_in_tree():
+				target = b
+				aim = ""
+			else:
+				aim = "tab:%s@%s" % [parts[1], parts[2]]
+		if aim in ["trade", "route"]:  # a button of the selected ship's panel, else the ship
+			var b = main.ui.tabs.trade_button if aim == "trade" else main.ui.tabs.route_button
+			if _ship_selected() and b != null and is_instance_valid(b) and b.is_visible_in_tree():
+				target = b.get_parent() if aim == "trade" else b
+				aim = ""
+			else:
+				aim = "ship"
+		if aim in ["ship", "frigate", "pirate"]:  # a ring round that ship on the map
+			ring_ship = _my_ship() if aim == "ship" else _frigate() if aim == "frigate" else _pirate()
+			ship_ring = ring_ship != null
+			aim = ""
 		if aim.begins_with("tab:"):  # a tab of the selected building, or that building on the map
 			var parts := aim.trim_prefix("tab:").split("@")
 			target = _tab_target(parts[0], parts[1])
 			if target == null and not (main.selected is Dictionary and str(main.selected.get("kind", "")) == parts[1]):
 				aim = "at:" + parts[1]
-		elif not aim.begins_with("at:"):
+		elif aim != "" and not aim.begins_with("at:"):
 			target = _target(aim)
 		if aim.begins_with("at:"):  # an arrow over a building of the player
 			var b = _first(aim.trim_prefix("at:"))
@@ -332,7 +358,9 @@ func _update() -> void:
 			spot = [b.kind, b.origin] if b != null else null
 			return
 		# the ship's buttons show only while it is selected: then the ring goes round the ship
-		ship_ring = aim == "ship" or (aim == "found" and target == null)
+		if aim == "found" and target == null:
+			ship_ring = true
+			ring_ship = _my_ship()
 		for i in range(current, t.rows.size()):  # the place to build shows already while choosing
 			if t.rows[i].size() > 3 and str(t.rows[i][3]) != "":
 				want_spot = str(t.rows[i][3])
@@ -343,14 +371,15 @@ func _update() -> void:
 ## When a task starts: the boards filled up to what it needs (once; as far as the store holds).
 func _supply(p: int) -> void:
 	var vars: Dictionary = main.scenario.vars
-	if not SUPPLIES.has(p) or vars.has(SUPPLIED + str(p)):
+	var supplies: Dictionary = SEA_SUPPLIES if sea else SUPPLIES
+	if not supplies.has(p) or vars.has(SUPPLIED + str(p)):
 		return
 	var sts: Array = main.scenario._settlements()
 	if sts.is_empty():
 		return
 	var st: Dictionary = sts[0]
 	var have := int(st.inventory.get("4", 0))
-	var add := clampi(int(SUPPLIES[p]) - have, 0, maxi(0, int(st.limit) - have))
+	var add := clampi(int(supplies[p]) - have, 0, maxi(0, int(st.limit) - have))
 	if add > 0:
 		st.inventory["4"] = have + add
 		main.sim.inventory_changed.emit()
@@ -364,12 +393,23 @@ func _lacking(t: Dictionary) -> Array:
 		if t.rows[i].size() > 3 and str(t.rows[i][3]) != "" and not done[i]:
 			kind = str(t.rows[i][3])
 			break
-	if kind == "" or kind == "warehouse":
+	var costs: Dictionary = {}
+	if t.has("ship"):  # a ship to order: what its line consumes, or what its order still needs
+		for line in main.world.buildings.boatbuilder.ship_lines:
+			if line.unit == t.ship:
+				costs = line.consumes
+		for yard in _mine("boatbuilder"):
+			var job = yard.get("ship_job")
+			if job != null and str(job.unit) == str(t.ship):
+				costs = job.remaining  # the collector has brought the rest to the yard
+				break
+	elif kind == "" or kind == "warehouse":
 		return []
+	else:
+		costs = main.world.buildings[kind].costs
 	var sts: Array = main.scenario._settlements()
 	var inv: Dictionary = sts[0].inventory if not sts.is_empty() else {}
 	var out := []
-	var costs: Dictionary = main.world.buildings[kind].costs
 	for r in costs:
 		var need := int(costs[r])
 		var have := int(main.sim.gold) if r == "1" else int(inv.get(r, 0))
@@ -378,6 +418,9 @@ func _lacking(t: Dictionary) -> Array:
 		var name: String = Lang.t(str(main.world.resources[r].name)) if main.world.resources.has(r) else r
 		var how: String = {"1": "Taxes bring gold in.", "4": "Your lumberjack makes them: wait a little.",
 			"6": "Tools cannot be made yet: buy them from the free trader."}.get(r, "")
+		if sea:
+			how = {"1": "Taxes bring gold in.", "4": "Build a lumberjack, or wait for the free trader.",
+				"40": "Buy cannons from the free trader."}.get(r, "Buy it from the free trader.")
 		out.append([r, Lang.t("Waiting for {res}: {have}/{need}.", {"res": name, "have": have, "need": need}) + (" " + Lang.t(how) if how != "" else "")])
 	return out
 
@@ -389,8 +432,9 @@ func _task_icon(t: Dictionary, p: int) -> Texture2D:
 		if row.size() > 3 and str(row[3]) != "":
 			kind = str(row[3])
 			break
-	if kind == "":  # trade: the warehouse, the next tier: the main square
-		kind = {37: "warehouse", 43: "mainsquare"}.get(p, "")
+	if kind == "":  # trade: the warehouse, the next tier: the main square; at sea: by task
+		kind = ({30: "boatbuilder", 40: "warehouse", 50: "warehouse", 60: "boatbuilder"} if sea else
+			{37: "warehouse", 43: "mainsquare"}).get(p, "")
 	if kind == "" or not main.world.buildings.has(kind):
 		return null
 	return main.ui.atlas_icon(main.world.buildings[kind].rotations["45"])
@@ -453,6 +497,7 @@ func _tab_with(kind: String) -> Control:
 # --- the ring and the marker ------------------------------------------------------------------
 
 func _draw_ring() -> void:
+	_draw_offscreen()
 	if target == null or not is_instance_valid(target) or not target.is_visible_in_tree() or not card.visible:
 		return
 	var r := target.get_global_rect()
@@ -473,11 +518,46 @@ func _draw_ring() -> void:
 	ring.draw_polyline(arrow, Color8(110, 70, 10), 1.5, true)
 
 
+## The marker or the ringed ship outside the view: a gold arrow at the window's edge points
+## the way ("Show me" goes there).
+func _draw_offscreen() -> void:
+	if not card.visible or folded():
+		return
+	var world = null
+	if spot != null:
+		var s: Array = main.world.buildings[spot[0]].size
+		world = main.to_screen(Vector2(spot[1]) + Vector2(int(s[0]), int(s[1])) / 2.0 - Vector2(0.5, 0.5))
+	elif ship_ring and ring_ship != null:
+		world = main.to_screen(main.ships.ship_position(ring_ship))
+	if world == null:
+		return
+	var at: Vector2 = main.get_viewport().get_canvas_transform() * world - ring.get_global_rect().position
+	var view := Rect2(Vector2.ZERO, ring.size)
+	if view.grow(-20).has_point(at):
+		return
+	var centre := view.get_center()
+	var dir := (at - centre).normalized()
+	var inner := view.grow(-60)
+	# where the line from the middle leaves the inner rectangle
+	var t := INF
+	if dir.x != 0.0:
+		t = minf(t, ((inner.end.x if dir.x > 0 else inner.position.x) - centre.x) / dir.x)
+	if dir.y != 0.0:
+		t = minf(t, ((inner.end.y if dir.y > 0 else inner.position.y) - centre.y) / dir.y)
+	var tip := centre + dir * t + dir * (6.0 * sin(_time * 4.0))
+	var side := Vector2(-dir.y, dir.x)
+	var arrow := PackedVector2Array([tip, tip - dir * 26 + side * 16, tip - dir * 26 + side * 6, tip - dir * 54 + side * 6,
+			tip - dir * 54 - side * 6, tip - dir * 26 - side * 6, tip - dir * 26 - side * 16])
+	ring.draw_colored_polygon(arrow, GOLD)
+	arrow.append(tip)
+	ring.draw_polyline(arrow, Color8(110, 70, 10), 1.5, true)
+
+
 func _draw_marker() -> void:
 	if not card.visible:
 		return
-	var ship = _my_ship()
-	if ship_ring and ship != null:
+	var ship = ring_ship
+	if ship_ring and ship != null and not ship.get("removed", false):
 		var at: Vector2 = main.to_screen(main.ships.ship_position(ship))
 		var pulse := 0.5 + 0.5 * sin(_time * 5.0)
 		for i in 3:
@@ -536,7 +616,12 @@ func _search_key(kind: String) -> String:
 	var sim = main.sim
 	if kind == "warehouse":
 		var ship = _my_ship()
-		return "none" if ship == null else "%s %s" % [sim.ship_cell(ship), sim.found_settlement_state(ship)[0]]
+		if ship == null:
+			return "none"
+		var near: bool = sim.found_settlement_state(ship)[0]
+		if sim.warehouse() != null and not near:  # the second island: found once, from the first warehouse
+			return "far %d" % sim.change_id
+		return "%s %s" % [sim.ship_cell(ship), near]
 	if kind == "fisherman" and sim.warehouse() != null:
 		var wh = sim.warehouse()
 		return "%d %d" % [sim.island_change(int(sim.island_of.get(wh.origin, -1))), _mine("fisherman").size()]
@@ -558,6 +643,8 @@ func _find_spot(kind: String):
 				var o = _ring_search(kind, cell, 0, 12, func(_o): return true, true)
 				if o != null:
 					return o
+			if wh != null:  # another island (can_build refuses the settled one), nearest the first
+				return _ring_search(kind, wh.origin, 6, 70, func(_o): return true, false, 2)
 			return _ring_search(kind, cell, 0, 40, func(_o): return true, false)
 		"lumberjack":  # deep in the forest: the most trees in its small reach no other lumberjack has
 			_tree_sums(wh.origin, 22 + 6, true)
@@ -595,6 +682,9 @@ func _find_spot(kind: String):
 			if at == null:
 				return null
 			return _best(kind, at, 12, func(o): return _dist(o, at) + (0.0 if _touches_way(o, kind) else 8.0))
+		"boatbuilder":  # on the coast near the warehouse
+			var o = _ring_search(kind, wh.origin, 0, 16, func(o): return _trees_under(o, kind) == 0)
+			return o if o != null else _ring_search(kind, wh.origin, 0, 16)
 		"signalfire":
 			var o = _ring_search(kind, wh.origin, 0, 12, func(o): return _trees_under(o, kind) == 0)
 			return o if o != null else _ring_search(kind, wh.origin, 0, 12)
@@ -778,10 +868,10 @@ func _middle(kind: String):
 	return Vector2i((sum / l.size()).round())
 
 
-func _ring_search(kind: String, near: Vector2i, min_r: int, max_r: int, ok := Callable(), need_ship := true):
-	for r in range(min_r, max_r):
-		for dx in range(-r, r + 1):
-			for dy in range(-r, r + 1):
+func _ring_search(kind: String, near: Vector2i, min_r: int, max_r: int, ok := Callable(), need_ship := true, step := 1):
+	for r in range(min_r, max_r, step):
+		for dx in range(-r, r + 1, step):
+			for dy in range(-r, r + 1, step):
 				if maxi(absi(dx), absi(dy)) != r:
 					continue
 				var o: Vector2i = near + Vector2i(dx, dy)
@@ -801,8 +891,8 @@ func _in_range(o: Vector2i, kind: String, b: Dictionary, reverse := false) -> bo
 
 func _show_me() -> void:
 	var at = null
-	if task == 16 and current < 3 and _my_ship() != null:  # the ship's rows: the ship
-		at = main.ships.ship_position(_my_ship())
+	if ship_ring and ring_ship != null:  # a row about a ship: the ship
+		at = main.ships.ship_position(ring_ship)
 	elif spot != null:
 		var s: Array = main.world.buildings[spot[0]].size
 		at = Vector2(spot[1]) + Vector2(int(s[0]), int(s[1])) / 2.0 - Vector2(0.5, 0.5)
@@ -836,17 +926,51 @@ func _first(kind: String):
 	return l[0] if not l.is_empty() else null
 
 
+## The player's ship the rows mean: the selected one, else the one with the most boards on board
+## (Tutorial 2 founds the second settlement from it), else the first.
 func _my_ship():
+	if main.selected is Dictionary and main.selected.has("ticks") and str(main.selected.get("owner", "")) == main.sim.me \
+			and not main.selected.get("removed", false):
+		return main.selected
+	var best = null
 	for s in main.sim.ships:
-		if str(s.get("owner", "")) == main.sim.me and not s.get("removed", false):
+		if str(s.get("owner", "")) == main.sim.me and not s.get("removed", false) \
+				and (best == null or int(s.inv.get("4", 0)) > int(best.inv.get("4", 0))):
+			best = s
+	return best
+
+
+func _frigate():
+	for s in main.scenario._ships_of(main.sim.me):
+		if str(s.get("unit", "")) == "FRIGATE":
 			return s
 	return null
+
+
+func _pirate():
+	var ships: Array = main.scenario._ships_of("pirate")
+	return ships[0] if not ships.is_empty() else null
+
+
+func _ships(unit: String) -> int:
+	return main.scenario._ships_of(main.sim.me).filter(func(s): return str(s.get("unit", "")) == unit).size()
+
+
+## The boat builder has the unit ordered (waiting or being built) or launched more than had.
+func _ordered(unit: String) -> bool:
+	for b in _mine("boatbuilder"):
+		var job = b.get("ship_job")
+		if job != null and str(job.unit) == unit:
+			return true
+		if unit in b.get("queue", []):
+			return true
+	return false
 
 
 ## What blocks the tutorial now ("": nothing): boards run out while the lumberjacks reach
 ## hardly any trees (a lumberjack costs no boards, so another one in the forest gets out).
 func _trouble(p: int) -> String:
-	if p <= 19 or _mine("lumberjack").is_empty():
+	if sea or p <= 19 or _mine("lumberjack").is_empty():
 		return ""
 	var boards := _stored_any("4")
 	var ship = _my_ship()
@@ -870,7 +994,7 @@ func _stored_any(res: String) -> int:
 
 
 func _ship_selected() -> bool:
-	return main.selected is Dictionary and is_same(main.selected, _my_ship())
+	return main.selected is Dictionary and main.selected.has("ticks") and str(main.selected.get("owner", "")) == main.sim.me
 
 
 func _stored(res: String) -> int:
@@ -888,6 +1012,8 @@ func _chosen_or_built(kind: String) -> bool:
 ## [bool, count], ring target, marker kind]]}. The progress values and what ends each task
 ## are the fork's tutorial events (content/scenarios/tutorial_en.yaml).
 func _tasks() -> Dictionary:
+	if sea:
+		return _sea_tasks()
 	var sc = main.scenario
 	var sim = main.sim
 	return {
@@ -989,4 +1115,71 @@ func _tasks() -> Dictionary:
 						n = maxi(n, int(sim.inhabitants(st)))
 					return [n > 50, n], "menu:tent", "tent"],
 				["A positive balance (main square: Account)", func(): return sc._settlements().reduce(func(s, st): return s + sc._balance(st), 0) > 0]]},
+	}
+
+
+## Tutorial 2 (At sea, content/scenarios/tutorial_at_sea_en.yaml): as _tasks; "ship" the unit
+## a task orders (its line's goods: the missing ones are shown).
+func _sea_tasks() -> Dictionary:
+	var sc = main.scenario
+	var sim = main.sim
+	return {
+		10: {"title": "Found a settlement", "live": true,
+			"text": "Your ship carries all a new settlement needs. Its first building is a warehouse on the coast.",
+			"rows": [
+				["Your ship is selected, its panel is on the right (if not: left-click the ship)", _ship_selected, "ship"],
+				["Sail close to the coast: right-click on the water near the gold field",
+					func(): return _ship_selected() and sim.found_settlement_state(_my_ship())[0], "", "warehouse"],
+				["Click the anchor (\"Build settlement\") in the ship's panel on the right", func(): return _chosen_or_built("warehouse"), "found", "warehouse"],
+				["Place the warehouse on the gold field (or anywhere on the coast near the ship) with a left click", func(): return sim.warehouse() != null, "", "warehouse"]]},
+		20: {"title": "Boat Builder",
+			"text": "The boat builder builds ships. It stands on the coast; its collector fetches the goods from the warehouse along a path.",
+			"rows": [
+				["Choose the boat builder in the build menu, on the pioneers' tab (II)", func(): return _chosen_or_built("boatbuilder"), "menu:boatbuilder"],
+				["Place it on the coast (gold field)", func(): return not _mine("boatbuilder").is_empty(), "", "boatbuilder"],
+				["Connect it to the warehouse with a path", func(): return sc._connected("boatbuilder", ["warehouse", "storagetent"]) > 0, "menu:trail"]]},
+		30: {"title": "A trade ship", "ship": "HUKER_SHIP",
+			"text": "The huker carries goods and trades. It has no cannons and cannot defend itself.",
+			"rows": [
+				["Click the boat builder (gold arrow)", func(): return main.selected is Dictionary and str(main.selected.get("kind", "")) == "boatbuilder", "at:boatbuilder"],
+				["On its \"Trade boats\" tab (ringed), press the tick beside the huker", func(): return _ordered("HUKER_SHIP") or _ships("HUKER_SHIP") > 1,
+					"order:HUKER_SHIP@BoatbuilderTradeTab@boatbuilder"],
+				["Wait until it is launched: the collector brings the goods first", func(): return _ships("HUKER_SHIP") > 1]]},
+		40: {"title": "A second island",
+			"text": "A new warehouse is built from the ship that founds it: the ship must carry its 12 boards. One settlement per island.",
+			"rows": [
+				["Select a ship next to your warehouse", _ship_selected, "ship"],
+				["Open its Load/Unload (ringed) and move boards on board: {n}/12", func():
+					var ship = _my_ship()
+					var n: int = int(ship.inv.get("4", 0)) if ship != null else 0
+					return [n >= 12, n], "trade"],
+				["Sail to another island: right-click on the water near the gold field",
+					func(): return _ship_selected() and sim.found_settlement_state(_my_ship())[0], "ship", "warehouse"],
+				["Click the anchor (\"Build settlement\") and place the warehouse on the coast", func(): return sc._settlements().size() > 1, "found", "warehouse"]]},
+		50: {"title": "A trade route",
+			"text": "A trade route lets a ship sail between your warehouses by itself, loading and unloading what you choose.",
+			"rows": [
+				["Select a ship", _ship_selected, "ship"],
+				["Press \"Configure trade route\" in its panel (ringed)", func(): return (main.ui.route_window != null and is_instance_valid(main.ui.route_window)) \
+					or sc._holds({"type": "player_trade_routes_gt", "arguments": [0]}), "route"],
+				["Click both warehouses on the map as stops, choose the goods to load and unload at each, then press \"Start route\"",
+					func(): return sc._holds({"type": "player_trade_routes_gt", "arguments": [0]})]]},
+		60: {"title": "A warship", "ship": "FRIGATE",
+			"text": "The frigate carries cannons. The boat builder needs 7 cannons and 13 boards from your stock for it.",
+			"rows": [
+				["Click the boat builder (gold arrow)", func(): return main.selected is Dictionary and str(main.selected.get("kind", "")) == "boatbuilder", "at:boatbuilder"],
+				["On its \"War ships\" tab (ringed), press the tick beside the frigate", func(): return _ordered("FRIGATE") or _ships("FRIGATE") > 0,
+					"order:FRIGATE@BoatbuilderWar2Tab@boatbuilder"],
+				["Wait until it is launched", func(): return _ships("FRIGATE") > 0]]},
+		70: {"title": "The pirate",
+			"text": "The pirate hunts lone trade ships. He does not attack a frigate, but he fights back. Damaged ships are mended at your warehouses.",
+			"rows": [
+				["Select your frigate (gold ring)", func(): return main.selected is Dictionary and is_same(main.selected, _frigate()), "frigate"],
+				["Right-click the pirate ship (gold ring) to attack it", func():
+					var f = _frigate()
+					return f != null and f.has("attack_target"), "pirate"],
+				["Sink it: the pirate's health {n} %", func():
+					var pir = _pirate()
+					var n := 0 if pir == null else int(round(100.0 * float(pir.get("health", 0)) / maxf(1.0, float(sim.ship_data(pir).maxhealth))))
+					return [sc._holds({"type": "pirate_ships_sunk_gt", "arguments": [0]}), n], "pirate"]]},
 	}

@@ -37,10 +37,10 @@ func run_ticks(n: int) -> void:
 		main.scenario.tick()
 
 
-func run(minutes: int) -> void:
+func run(minutes: float) -> void:
 	var last := -1
 	var since := 0
-	var end: int = sim.tick + minutes * 60 * TPS
+	var end: int = sim.tick + int(minutes * 60 * TPS)
 	while sim.tick < end and not won():
 		var p := progress()
 		if p != last:
@@ -56,7 +56,7 @@ func run(minutes: int) -> void:
 	if won():
 		print("WON after %d min %d s of game time" % [sim.tick / TPS / 60, sim.tick / TPS % 60])
 	else:
-		print("NOT WON after %d minutes, task %d" % [minutes, progress()])
+		print("NOT WON after %s minutes, task %d" % [minutes, progress()])
 	_report()
 
 
