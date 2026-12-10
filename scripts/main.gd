@@ -130,6 +130,7 @@ var tutorial = null  # tutorial.gd: Tutorial 1's task card (null in other games)
 var editor = null  # editor.gd while the map editor runs (--editor=ID or the menu's Editor)
 var logbook  # logbook.gd: the captain's log (entries, statistics, message history)
 var loading = null  # loading.gd while the game is being made (the player's games only)
+var halted := false  # a save that failed to load: the game behind its message does not run
 var cmd: Cmdline
 var deposits: Deposits
 var hints: BuildHints
@@ -337,6 +338,8 @@ func _ready() -> void:
 				return
 			# a network game's save or one loaded in the game: told, then back to the menu
 			pending_load = ""
+			SaveGame.forget()  # the next network game's save comes to the same path
+			halted = true  # the default map behind the dialog must not play (nor autosave)
 			_loading_done()  # the loading screen would cover the dialog
 			var newer: bool = int(SaveGame.details(args.loadfrom).version) > SaveGame.SAVE_VERSION
 			Dialogs.confirm(self, "Failed to start/load the game",
@@ -2713,8 +2716,8 @@ func quickload() -> void:
 
 
 func _process(delta: float) -> void:
-	if loading != null or sim == null:
-		return  # still loading
+	if loading != null or sim == null or halted:
+		return  # still loading (or a save that failed to load: only its message)
 	if perflog == null:
 		perflog = preload("res://scripts/perflog.gd").new(self)
 	perflog.frame_started()
