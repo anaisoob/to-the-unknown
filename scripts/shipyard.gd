@@ -5,6 +5,7 @@ extends RefCounted
 ## those goods are worth, and waits when nothing is there. The finished ship is put on the
 ## nearest free water tile. Cancelling loses the goods already used.
 
+const SPACE := 3  # tiles a launched ship keeps from the others first (_finished)
 const WAIT_TICKS := 32  # waiting for goods: look again (UH listens to the inventories)
 
 var sim:
@@ -112,30 +113,51 @@ func _non_gold(amounts: Dictionary) -> int:
 	return n
 
 
-## ShipProducer._place_unit: circles around the building until a free water tile.
+## ShipProducer._place_unit: circles around the building until a free water tile. Ours keeps
+## SPACE tiles from every other ship first (a ship is drawn over some tiles: launched on the
+## next tile it lay on top of the one before), then less.
 func _finished(b: Dictionary) -> void:
 	var job: Dictionary = b.ship_job
 	var size: Vector2i = sim.size_of(b)
 	var center := Vector2(b.origin) + Vector2(size) / 2.0
+	for space in range(SPACE, -1, -1):
+		var c = _launch_cell(center, space)
+		if c != null:
+			_launch(b, job, c)
+			return
+	job.state = "waiting"  # no free water near: the ship waits for it
+	sim.add_call(_finished_again.bind(b, int(job.id)), WAIT_TICKS)
+
+
+func _launch_cell(center: Vector2, space: int):
 	for radius in range(1, 30):
 		for x in range(int(center.x) - radius, int(center.x) + radius + 1):
 			for y in range(int(center.y) - radius, int(center.y) + radius + 1):
 				var c := Vector2i(x, y)
 				if Vector2(c).distance_squared_to(center) > radius * radius:
 					continue
-				if sim.sea.call(c) and sim.traffic.on(c) == null:
-					var owner: String = sim.building_owner(b)
-					var ship: Dictionary = sim.add_ship(c, {}, -1, {}, job.unit, "",
-							owner if owner != "" else sim.LOCAL)
-					if ship.get("owner", sim.LOCAL) == sim.me:  # the message is this computer's player's
-						sim.message.emit("NEW_SHIP", c, {"name": ship.name})
-					# the next order starts now: a call a tick later could be overtaken by a new order
-					# (it would start a second ship over the first, whose gold is gone) and is not saved
-					_start_next(b)
-					sim.building_changed.emit(b)
-					return
-	job.state = "waiting"  # no free water near: the ship waits for it
-	sim.add_call(_finished_again.bind(b, int(job.id)), WAIT_TICKS)
+				if sim.sea.call(c) and _clear(c, space):
+					return c
+	return null
+
+
+func _clear(c: Vector2i, space: int) -> bool:
+	for dx in range(-space, space + 1):
+		for dy in range(-space, space + 1):
+			if sim.traffic.on(c + Vector2i(dx, dy)) != null:
+				return false
+	return true
+
+
+func _launch(b: Dictionary, job: Dictionary, c: Vector2i) -> void:
+	var owner: String = sim.building_owner(b)
+	var ship: Dictionary = sim.add_ship(c, {}, -1, {}, job.unit, "", owner if owner != "" else sim.LOCAL)
+	if ship.get("owner", sim.LOCAL) == sim.me:  # the message is this computer's player's
+		sim.message.emit("NEW_SHIP", c, {"name": ship.name})
+	# the next order starts now: a call a tick later could be overtaken by a new order
+	# (it would start a second ship over the first, whose gold is gone) and is not saved
+	_start_next(b)
+	sim.building_changed.emit(b)
 
 
 func _finished_again(b: Dictionary, job_id: int) -> void:
