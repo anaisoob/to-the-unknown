@@ -284,6 +284,16 @@ func _at_sea(p: int, wh: Dictionary) -> void:
 			var pirates: Array = sim.combat.pirates.filter(func(s): return not s.get("removed", false))
 			if frigate == null or pirates.is_empty():
 				return
+			if frigate.weapons.size() < 14:  # 7 cannons more, as the card says
+				if int(frigate.inv.get("40", 0)) > 0:
+					main.commands.give("equip", [frigate.id])
+				elif sim.ship_at_warehouse(frigate):
+					main.commands.give("transfer", [frigate.id, "40", -7])
+					print("   loads cannons: ", frigate.inv)
+				elif frigate.seg == null:
+					var to: Vector2i = cmd.sea_near(wh.origin, 2)
+					main.commands.give("sail", [frigate.id, to.x, to.y])
+				return
 			if sim.tick - _attacked_at > 30 * TPS:  # as a player clicks again now and then
 				_attacked_at = sim.tick
 				main.commands.give("attack", [frigate.id, "ship", pirates[0].id])

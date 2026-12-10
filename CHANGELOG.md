@@ -17,6 +17,9 @@ What changed for players, newest first. Release notes are taken from here.
 - An animal a hunter had picked eats and breeds again when his tent is torn down; an animal due to
   die at the moment of a save no longer lives forever after loading.
 - An AI player that was attacked stays alarmed after a save and load (and wants its warships).
+- The pirate is no longer a sitting duck once beaten: fleeing, and at his home, he fires back
+  at the warship that chases him. Tutorial 2 teaches to put 7 more cannons on the frigate
+  (they are supplied) and that the warehouse helps.
 - The tutorial goes on as soon as the first cloth reaches the store (it could wait for the next
   look at the store); the gold field shows only from the step that needs it; the pirate is
   ringed in the last task of Tutorial 2. The pirate goes on answering a warship that broke

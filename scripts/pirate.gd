@@ -9,7 +9,9 @@ extends RefCounted
 ## chases lone trading ships (no warship of a player within GUARD of it or of him), at
 ## most CHASE_SECONDS, then spares that ship for SPARE_SECONDS; nobody in the first
 ## PEACE_SECONDS of a game. A warship he answers only when it attacks him, alone and
-## while he is healthy enough (FIGHT_HEALTH); else he flees home and mends there.
+## while he is healthy enough (FIGHT_HEALTH); else he flees home and mends there, firing
+## back at the warship that chases him (our addition), and answers a warship that broke
+## off for ANSWER_SECONDS more (our addition).
 
 const TPS := 16
 const TICK_INTERVAL := 32          # Pirate.tick_interval: combat manager, respawn
@@ -266,6 +268,22 @@ func _act(pirate: Dictionary, action: String, target) -> void:
 			combat().attack(pirate, target)
 
 
+## Our addition: a warship attacking him that he does not fight (he flees, or he is at home
+## with nowhere left to go) gets his broadside when it is within his cannons' range, so a
+## beaten pirate is not a sitting duck: chasing him costs health too.
+func _return_fire(pirate: Dictionary) -> void:
+	var c = combat()
+	if pirate.get("removed", false) or c.is_attacking(pirate):
+		return
+	var best = null
+	for s in _warships_near(c.pos(pirate), c.max_range(pirate)):
+		if int(s.get("attack_target", -1)) == int(pirate.id) and not s.get("removed", false) \
+				and (best == null or c.pos(s).distance_to(c.pos(pirate)) < c.pos(best).distance_to(c.pos(pirate))):
+			best = s
+	if best != null:
+		c.fire_all_weapons(pirate, c.pos(best))
+
+
 func _flee_home(pirate: Dictionary) -> void:
 	combat().stop_attack(pirate)
 	var h := Vector2(home)
@@ -274,6 +292,8 @@ func _flee_home(pirate: Dictionary) -> void:
 
 ## CombatManager.lookout: missions in combat, missions that may want to be, idle ships.
 func lookout() -> void:
+	for ship in ships().duplicate():  # our addition: fleeing, he still fires back
+		_return_fire(ship)
 	for ship in ships().duplicate():
 		var m = ship.get("mission")
 		if m == null:

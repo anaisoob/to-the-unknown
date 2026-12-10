@@ -27,7 +27,7 @@ const REFILLED := "_tutorial_refilled"
 ## tent 4, weaver 3)
 const SUPPLIES := {22: 5, 25: 5, 28: 2, 31: 6, 34: 5, 40: 5, 46: 4, 49: 2, 52: 4, 55: 3}
 ## Tutorial 2: boat builder 4, huker 8, the second warehouse 12 (loaded on a ship), frigate 13
-const SEA_SUPPLIES := {20: 4, 30: 8, 40: 12, 60: 13}
+const SEA_SUPPLIES := {20: 4, 30: 8, 40: 12, 60: 13, 70: {"40": 7}}  # boards, or {good: tons}
 ## The card's looks (--cardstyle=N for previews): bg, border, title, text, done, warn, wait, line
 const STYLES := [
 	{"bg": Color8(52, 36, 22, 245), "border": Color8(201, 160, 72), "title": Color8(250, 222, 150),
@@ -463,12 +463,17 @@ func _supply(p: int) -> void:
 	if sts.is_empty():
 		return
 	var st: Dictionary = sts[0]
-	var have := int(st.inventory.get("4", 0))
-	var add := clampi(int(supplies[p]) - have, 0, maxi(0, int(st.limit) - have))
-	if add > 0:
-		st.inventory["4"] = have + add
-		main.sim.inventory_changed.emit()
-	vars[SUPPLIED + str(p)] = add
+	var want: Dictionary = supplies[p] if supplies[p] is Dictionary else {"4": supplies[p]}
+	var added := 0
+	for r in want:
+		var have := int(st.inventory.get(r, 0))
+		var add := clampi(int(want[r]) - have, 0, maxi(0, int(st.limit) - have))
+		if add > 0:
+			st.inventory[r] = have + add
+			main.sim.inventory_changed.emit()
+		if r == "4":
+			added = add
+	vars[SUPPLIED + str(p)] = added
 
 
 ## What the next building of the task still lacks: [[res, text]] (gold, boards, tools ...).
@@ -1363,10 +1368,14 @@ func _sea_tasks() -> Dictionary:
 				["On its \"War ships\" tab (ringed), press the tick beside the frigate", func(): return _ordered("FRIGATE") or _ships("FRIGATE") > 0,
 					"order:FRIGATE@BoatbuilderWar2Tab@boatbuilder"],
 				["Wait until it is launched", func(): return _ships("FRIGATE") > 0]]},
-		70: {"title": "The pirate",
-			"text": "The pirate hunts lone trade ships. He does not attack a frigate, but he fights back. Damaged ships are mended at your warehouses.",
+		70: {"title": "The pirate", "each": true,
+			"text": "The pirate hunts lone trade ships. His ship is stronger than a frigate with its 7 cannons: give yours more. Below half health he flees and fires back. Near your warehouse its cannons help, and damaged ships are mended there.",
 			"rows": [
 				["Select your frigate (gold ring)", func(): return main.selected is Dictionary and is_same(main.selected, _frigate()), "frigate"],
+				["At the warehouse open the frigate's Load/Unload (ringed), move 7 cannons on board and click them in its hold to put them on deck: {n}/14", func():
+					var f = _frigate()
+					var n: int = f.weapons.size() if f != null and f.has("weapons") else 0
+					return [n >= 14, n], "trade"],
 				["Right-click the pirate ship (gold ring) to attack it", func():
 					var f = _frigate()
 					return f != null and f.has("attack_target"), "pirate"],
