@@ -1,4 +1,4 @@
-# More Merchants' houses (work in progress)
+# More Merchants' houses
 
 The Merchants are the highest tier, so a grown town is mostly their houses, and there were only
 two looks of them (`as_estate0`, `as_estate1`, and `as_estate0_faithful`). `houses.py` models
@@ -13,6 +13,11 @@ on the 2x2 field of a residence:
 | `georgian` | Williamsburg / Boston, about 1720: five bays, sash windows, hipped roof with dormers, picket fence | red brick, white woodwork, shingles |
 | `quebec` | Quebec, about 1700: fire walls above the roof with the chimneys, dormers, bell-cast eaves | limewash, wood shingles |
 | `iberian`, `iberian_blue` | Havana / Cartagena, about 1700: covered wooden balcony, barred windows, walled patio | coloured stucco, curved tiles |
+
+In the game (chosen 2026-12-10), weight 10 each as the other Merchants' houses
+(EXTRA_VARIANTS in `tools/convert_uh.py`): `as_estate2` fachwerk, `as_estate3` dutch_step,
+`as_estate4` dutch_neck, `as_estate5` georgian, `as_estate6` quebec. The Spanish house stays
+a draft.
 
 ```bash
 python3 art/merchant-houses/textures.py      # the Poly Haven textures (CC0), not in git

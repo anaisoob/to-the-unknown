@@ -125,6 +125,9 @@ REDRAWN = {'as_stonehouse1': 'citizen-townhouses', 'as_stonehouse4': 'citizen-to
 # set the fork's yaml gives no weight)
 EXTRA_VARIANTS = {
 	'as_estate0_faithful': ('tent', 'TIER.MERCHANTS', 'merchant-estate0', 'as_estate0', 10),
+	# more merchants' houses after merchants' homes of 1600-1730 (art/merchant-houses/houses.py):
+	# German half-timbered, Dutch step and neck gables, English colonial brick, Quebec
+	**{f'as_estate{i}': ('tent', 'TIER.MERCHANTS', 'merchant-houses', 'as_estate0', 10) for i in range(2, 7)},
 	# the citizens' townhouses with clay roofs and other walls (art/citizen-townhouses/variants.py)
 	**{f'as_stonehouse{i}': ('tent', 'TIER.CITIZENS', 'citizen-townhouses', like, 6)
 	   for i, like in ((6, 'as_stonehouse1'), (7, 'as_stonehouse1'), (8, 'as_stonehouse4'),

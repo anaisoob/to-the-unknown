@@ -1,0 +1,7 @@
+The HD Merchants residences as_estate2 to as_estate6 in To The Unknown are procedurally
+modelled houses after merchants' homes of about 1600 to 1730 (a German half-timbered house,
+Dutch step and neck gables, an English colonial brick house, a Quebec house), made for To The
+Unknown (art/merchant-houses/houses.py). Creative Commons Attribution ShareAlike 3.0 Unported.
+Their walls and roofs use textures from Poly Haven (polyhaven.com), CC0: red_brick_03,
+medieval_red_brick, roof_slates_02, medieval_wood by Rob Tuytel; plastered_wall_02 by
+Charlotte Baglioni; clay_roof_tiles_02 by Amal Kumar; weathered_plank_siding by Dimitrios Savva.

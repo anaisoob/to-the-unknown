@@ -17,6 +17,8 @@ What changed for players, newest first. Release notes are taken from here.
 - An animal a hunter had picked eats and breeds again when his tent is torn down; an animal due to
   die at the moment of a save no longer lives forever after loading.
 - An AI player that was attacked stays alarmed after a save and load (and wants its warships).
+- Five more Merchants' houses after merchants' homes of 1600-1730: a German half-timbered
+  house, two Dutch gabled houses, an English colonial brick house and a Quebec house.
 - While a task waits (for the free trader, boards, settlers moving up) the tutorial card says
   what comes and how to speed the game up; in the trade task the free trader's ship comes at once.
   Tents are only suggested beside a path that leads to the main square, and tents without one
