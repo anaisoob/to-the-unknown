@@ -381,6 +381,10 @@ func _update() -> void:
 		if aim == "found" and target == null:
 			ship_ring = true
 			ring_ship = _my_ship()
+		for i in range(current, t.rows.size()):  # the place to build shows already while choosing
+			if t.rows[i].size() > 3 and str(t.rows[i][3]) != "":
+				want_spot = str(t.rows[i][3])
+				break
 	for tip in tips:  # waiting: the trader's ship on its way, else the speed button
 		if target == null and not ship_ring and tip[1] is Dictionary:
 			ring_ship = tip[1]
@@ -388,10 +392,6 @@ func _update() -> void:
 		elif target == null and not ship_ring and str(tip[1]) == "speed" and main.ui.hud.speed_up != null \
 				and main.ui.hud.speed_up.is_visible_in_tree():
 			target = main.ui.hud.speed_up
-		for i in range(current, t.rows.size()):  # the place to build shows already while choosing
-			if t.rows[i].size() > 3 and str(t.rows[i][3]) != "":
-				want_spot = str(t.rows[i][3])
-				break
 	_place_spot(want_spot)
 
 
