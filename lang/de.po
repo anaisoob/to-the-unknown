@@ -948,8 +948,14 @@ msgstr "Der Pirat"
 msgid "The pirate hunts lone trade ships. His ship is stronger than a frigate with its 7 cannons: give yours more. Below half health he flees and fires back. Near your warehouse its cannons help, and damaged ships are mended there."
 msgstr "Der Pirat jagt einzelne Handelsschiffe. Sein Schiff ist stärker als eine Fregatte mit ihren 7 Kanonen: Gebt Eurer mehr. Unter halber Gesundheit flieht er und schießt zurück. Nahe Eurem Kontor helfen dessen Kanonen, und beschädigte Schiffe werden dort repariert."
 
-msgid "At the warehouse open the frigate's Load/Unload (ringed), move 7 cannons on board and click them in its hold to put them on deck: {n}/14"
-msgstr "Öffnet am Kontor „Laden/Entladen“ der Fregatte (eingekreist), bringt 7 Kanonen an Bord und klickt sie im Laderaum an, um sie aufs Deck zu stellen: {n}/14"
+msgid "Sail the frigate next to your warehouse"
+msgstr "Segelt die Fregatte an Euer Kontor"
+
+msgid "Open its Load/Unload (ringed) and move 7 cannons on board: {n}/7"
+msgstr "Öffnet „Laden/Entladen“ (eingekreist) und bringt 7 Kanonen an Bord: {n}/7"
+
+msgid "Back on the frigate's first tab (ringed), click the cannons in its hold to put them on deck: {n}/14"
+msgstr "Klickt auf dem ersten Reiter der Fregatte (eingekreist) die Kanonen im Laderaum an, um sie aufs Deck zu stellen: {n}/14"
 
 msgid "Wait until it is launched"
 msgstr "Wartet, bis es vom Stapel läuft"

@@ -57,6 +57,7 @@ var small_cogs: Array = []         # the farm's (animations/cogs/small)
 var exchange := 50                 # TradeTab: tons per click (1, 5, 10, 20, 50)
 var found_button: TextureButton    # the ship's "Build settlement" (tests, the tutorial's ring)
 var trade_button: TextureButton    # the ship's Load/Unload (the tutorial's ring)
+var hold_grid: Control              # a warship's hold on its first tab (the tutorial rings its cannons)
 var route_button: TextureButton    # the ship's "Configure trade route" (the tutorial's ring)
 var order_buttons := {}            # unit -> a boat builder's "Build this ship!" (the tutorial's ring)
 var st = null                      # the settlement of the shown building (instance.settlement)
@@ -1055,6 +1056,7 @@ func slot_row(goods: Callable, slots: int, limit: Callable, on_click := Callable
 			cell.add_child(icon("images/background/inv_bg.png"))
 			if k < list.size():
 				var r: String = list[k][0]
+				cell.set_meta("res", r)
 				var fb := fill_button(r, func(): return int(list[k][1]), limit, 0, false)
 				if int(list[k][1]) == 0:  # use_inactive_icon
 					fb.get_child(0).texture = _tex("icons/resources/32/greyscale/%03d.png" % int(r))
@@ -1261,7 +1263,10 @@ func _ship(ship: Dictionary, box: Control, fighting := false) -> void:
 			if r == main.sim.combat.CANNON:
 				Dialogs.popup(main, "Cannot equip trade ship with weapons",
 						"It is not possible to equip a trade ship with weapons.")
-	box.add_child(slot_row(func(): return _ship_goods(ship), int(data.slots), func(): return int(data.limit), equip, func(): return _ship_full(ship)))
+	var hold := slot_row(func(): return _ship_goods(ship), int(data.slots), func(): return int(data.limit), equip, func(): return _ship_full(ship))
+	if fighting:
+		hold_grid = hold
+	box.add_child(hold)
 	var load := Label.new()
 	load.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	box.add_child(load)

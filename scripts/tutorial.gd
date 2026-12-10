@@ -362,7 +362,19 @@ func _update() -> void:
 				target = b.get_parent() if aim == "trade" else b
 				aim = ""
 			else:
-				aim = "ship"
+				aim = "frigate" if sea and p == SEA_LAST else "ship"  # (the pirate task: the frigate's)
+		if aim == "hold":  # the cannons in the selected warship's hold, else its first tab, else the ship
+			var grid = main.ui.tabs.hold_grid
+			if _ship_selected() and grid != null and is_instance_valid(grid) and grid.is_visible_in_tree():
+				for cell in grid.get_children():
+					if str(cell.get_meta("res", "")) == "40":
+						target = cell
+				aim = ""
+			elif _ship_selected() and main.ui.tab_index != 0 and main.ui.hud.tab_buttons.get_child_count() > 0:
+				target = main.ui.hud.tab_buttons.get_child(0)
+				aim = ""
+			else:
+				aim = "frigate"
 		if aim in ["ship", "frigate", "pirate"]:  # a ring round that ship on the map
 			ring_ship = _my_ship() if aim == "ship" else _frigate() if aim == "frigate" else _pirate()
 			ship_ring = ring_ship != null
@@ -1084,6 +1096,11 @@ func _my_ship():
 	return best
 
 
+## The frigate's cannons on deck and in its hold.
+func _cannons(f: Dictionary) -> int:
+	return (f.weapons.size() if f.has("weapons") else 0) + int(f.inv.get("40", 0))
+
+
 func _frigate():
 	for s in main.scenario._ships_of(main.sim.me):
 		if str(s.get("unit", "")) == "FRIGATE":
@@ -1373,10 +1390,17 @@ func _sea_tasks() -> Dictionary:
 			"text": "The pirate hunts lone trade ships. His ship is stronger than a frigate with its 7 cannons: give yours more. Below half health he flees and fires back. Near your warehouse its cannons help, and damaged ships are mended there.",
 			"rows": [
 				["Select your frigate (gold ring)", func(): return main.selected is Dictionary and is_same(main.selected, _frigate()), "frigate"],
-				["At the warehouse open the frigate's Load/Unload (ringed), move 7 cannons on board and click them in its hold to put them on deck: {n}/14", func():
+				["Sail the frigate next to your warehouse", func():
+					var f = _frigate()
+					return f != null and (sim.ship_at_warehouse(f) or _cannons(f) >= 14), "frigate"],
+				["Open its Load/Unload (ringed) and move 7 cannons on board: {n}/7", func():
+					var f = _frigate()
+					var n := clampi(_cannons(f) - 7, 0, 7) if f != null else 0
+					return [n >= 7, n], "trade"],
+				["Back on the frigate's first tab (ringed), click the cannons in its hold to put them on deck: {n}/14", func():
 					var f = _frigate()
 					var n: int = f.weapons.size() if f != null and f.has("weapons") else 0
-					return [n >= 14, n], "trade"],
+					return [n >= 14, n], "hold"],
 				["Right-click the pirate ship (gold ring) to attack it", func():
 					var f = _frigate()
 					return f != null and f.has("attack_target"), "pirate"],

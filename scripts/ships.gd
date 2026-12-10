@@ -283,9 +283,28 @@ func update_buoy() -> void:
 	buoy.visible = true
 
 
+## The ship drawn under the mouse: of those whose picture is hit there the front one (the
+## lower on the screen is drawn over the other), else the nearest within reach of its middle.
 func ship_under_mouse():
-	var m := main.get_global_mouse_position()
+	return ship_at(main.get_global_mouse_position())
+
+
+func ship_at(m: Vector2):
+	var front = null
+	var near = null
+	var near_d := 48.0
 	for entry in ship_sprites.values():
-		if entry[1].position.distance_to(m + Vector2(0, 20)) < 48:
-			return entry[0]
-	return null
+		var sprite: Sprite2D = entry[1]
+		if not sprite.visible or sprite.texture == null:
+			continue
+		var local := sprite.to_local(m)
+		if sprite.get_rect().has_point(local) and sprite.is_pixel_opaque(local) \
+				and (front == null or sprite.position.y > front[1].position.y):
+			front = entry
+		var d := sprite.position.distance_to(m + Vector2(0, 20))
+		if d < near_d:
+			near_d = d
+			near = entry
+	if front != null:
+		return front[0]
+	return near[0] if near != null else null
