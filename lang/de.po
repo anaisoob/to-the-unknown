@@ -950,3 +950,24 @@ msgstr "Wartet, bis es vom Stapel läuft"
 
 msgid "Wait until it is launched: the collector brings the goods first"
 msgstr "Wartet, bis es vom Stapel läuft: Zuerst bringt der Sammler die Waren"
+
+msgid "Tents without a path to the main square: {n}. They get none of its goods and decline: connect them with a path (gold arrow)."
+msgstr "Zelte ohne Weg zum Marktplatz: {n}. Sie bekommen keine seiner Waren und verfallen: Verbindet sie mit einem Weg (goldener Pfeil)."
+
+msgid "The free trader's ship is on its way (gold ring)."
+msgstr "Das Schiff des freien Händlers ist unterwegs (goldener Ring)."
+
+msgid "The free trader's ship comes by every few minutes; your signal fire calls the ships that sail past."
+msgstr "Das Schiff des freien Händlers kommt alle paar Minuten vorbei; Euer Signalfeuer ruft die Schiffe, die vorbeisegeln."
+
+msgid "A second lumberjack keeps the boards coming."
+msgstr "Ein zweiter Holzfäller sorgt für Nachschub an Brettern."
+
+msgid "Your settlers also use boards to move up a tier; the settlers' supplies bring some now and then."
+msgstr "Eure Siedler brauchen auch Bretter, um aufzusteigen; die Vorräte der Siedler bringen ab und zu welche."
+
+msgid "Waiting? Speed the game up with + or the ringed button by the minimap."
+msgstr "Wartet Ihr? Beschleunigt das Spiel mit + oder dem eingekreisten Knopf an der Minikarte."
+
+msgid "Your settlers also use boards to move up a tier: wait a little."
+msgstr "Eure Siedler brauchen auch Bretter, um aufzusteigen: Wartet ein wenig."
