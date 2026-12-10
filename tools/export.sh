@@ -177,4 +177,6 @@ else
 	echo "no Windows installer: Wine or Inno Setup missing (see tools/paths.sh)"
 fi
 ls -la "$out/linux" "$out/windows"
-[ -d "$out/macos" ] && ls -la "$out/macos"
+if [ -d "$out/macos" ]; then  # (an "&&" here would end the script with 1 without it)
+	ls -la "$out/macos"
+fi

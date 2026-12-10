@@ -280,14 +280,17 @@ func _update() -> void:
 		done = []
 		for r in t.rows:
 			done.append(false)
-	# a row done ticks it and every row before it (a later step shows the earlier ones happened)
+	# a row done ticks it and every row before it (a later step shows the earlier ones happened);
+	# "each": the rows are separate things to do (the hunter does not follow from the fisherman)
 	var labels := []
 	for i in t.rows.size():
 		var r: Array = t.rows[i]
 		var state = r[1].call()
 		var ok: bool = state[0] if state is Array else bool(state)
 		labels.append(Lang.t(r[0], {"n": state[1]}) if state is Array else Lang.t(r[0]))
-		if ok:
+		if ok and t.get("each", false):
+			done[i] = true
+		elif ok:
 			for j in i + 1:
 				done[j] = true
 	var keys := tasks.keys()
@@ -1043,7 +1046,7 @@ func _tasks() -> Dictionary:
 				["Choose the lumberjack's tent in the build menu (B)", func(): return _chosen_or_built("lumberjack"), "menu:lumberjack"],
 				["Place it beside the forest", func(): return not _mine("lumberjack").is_empty(), "", "lumberjack"],
 				["Connect it to the warehouse with a path", func(): return sc._connected("lumberjack", ["warehouse", "storagetent"]) > 0, "menu:trail"]]},
-		22: {"title": "Food",
+		22: {"title": "Food", "each": true,
 			"text": "The hunter needs a forest with animals, the fisherman a coast with fish. Both feed your people.",
 			"rows": [
 				["Build a hunter's tent by the forest", func(): return not _mine("hunter").is_empty(), "menu:hunter", "hunter"],
@@ -1118,7 +1121,7 @@ func _tasks() -> Dictionary:
 				["Wait for the first cloth in your storage: {n} t", func():
 					var n := _stored("3")
 					return [n > 0, n]]]},
-		58: {"title": "Your town",
+		58: {"title": "Your town", "each": true,
 			"text": "Grow your town to 50 inhabitants with a positive balance, and the tutorial is done.",
 			"rows": [
 				["More than 50 inhabitants: {n}", func():

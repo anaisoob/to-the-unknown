@@ -26,7 +26,7 @@ func progress() -> int:
 
 
 func won() -> bool:
-	return main.scenario.events.is_empty()
+	return main.scenario.won  # its "win" action (no events left can also mean no scenario at all)
 
 
 ## Steps the game as _run_ticks does (orders, simulation, scenario).
@@ -37,7 +37,10 @@ func run_ticks(n: int) -> void:
 		main.scenario.tick()
 
 
-func run(minutes: float) -> void:
+func run(minutes: float) -> bool:
+	if not main.scenario.active() or main.scenario.events.is_empty():
+		print("NOT WON: no scenario loaded (--scenario=tutorial_en, tutorial_at_sea_en ...)")
+		return false
 	var last := -1
 	var since := 0
 	var end: int = sim.tick + int(minutes * 60 * TPS)
@@ -50,7 +53,7 @@ func run(minutes: float) -> void:
 		elif sim.tick - since > 20 * 60 * TPS:
 			print("STUCK at task %d for 20 minutes" % p)
 			_report()
-			return
+			return false
 		_act(p)
 		run_ticks(2 * TPS)
 	if won():
@@ -58,6 +61,7 @@ func run(minutes: float) -> void:
 	else:
 		print("NOT WON after %s minutes, task %d" % [minutes, progress()])
 	_report()
+	return won()
 
 
 func _report() -> void:

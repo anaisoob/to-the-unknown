@@ -32,6 +32,7 @@ var vars := {}                # set_var, var_eq, ...
 var sleep_until := 0          # wait: nothing of the scenario happens before this tick
 var pending: Array = []       # [tick, kind, value]: actions, logbook entries, checks for later
 var next_check := 0           # the next periodic check
+var won := false              # its "win" action ran
 var _started := false
 var _checking := false
 
@@ -426,6 +427,7 @@ func _write_logbook(params: Array) -> void:
 
 ## do_win: paused, the message and the sound; play on or leave.
 func _win() -> void:
+	won = true
 	var rate: int = main.tick_rate if main.tick_rate > 0 else 16
 	main.set_speed(0)
 	main.ui.add_message("YOU_HAVE_WON")
@@ -441,7 +443,7 @@ func save_state() -> Dictionary:
 	if file == "":
 		return {}
 	return {"file": file, "events": events, "vars": vars, "sleep_until": sleep_until, "pending": pending,
-		"next_check": next_check}
+		"next_check": next_check, "won": won}
 
 
 func load_state(d: Dictionary) -> void:
@@ -451,3 +453,4 @@ func load_state(d: Dictionary) -> void:
 	sleep_until = int(d.get("sleep_until", 0))
 	pending = d.get("pending", [])
 	next_check = int(d.get("next_check", 0))
+	won = bool(d.get("won", false))
