@@ -115,10 +115,8 @@ func _build(view: Main, s: Dictionary) -> void:
 	timer.timeout.connect(_update_start)
 	layer.add_child(timer)
 
-	for wp in r.waypoints:
-		var w = routes.warehouse(wp)
-		if w != null:
-			_add_entry(w, wp.res)
+	for wp in r.waypoints:  # a warehouse that is gone keeps its row ("?"): the rows are the
+		_add_entry(routes.warehouse(wp), wp.res)  # route's waypoints, index for index
 	_check_hint()
 	_update_start()
 
@@ -190,8 +188,8 @@ func append_warehouse(w: Dictionary) -> void:
 	_check_hint()
 
 
-func _add_entry(w: Dictionary, resource_list: Dictionary) -> void:
-	var st = main.sim.settlement_of(w)
+func _add_entry(w, resource_list: Dictionary) -> void:
+	var st = main.sim.settlement_of(w) if w != null else null
 	var c := Control.new()
 	c.custom_minimum_size = Vector2(440, 90)
 	entries_box.add_child(c)
@@ -204,7 +202,7 @@ func _add_entry(w: Dictionary, resource_list: Dictionary) -> void:
 	nl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	nl.position = Vector2(0, 0)
 	c.add_child(nl)
-	var owner = main.sim.player_by_id(main.sim.building_owner(w))
+	var owner = main.sim.player_by_id(main.sim.building_owner(w)) if w != null else null
 	var player: String = str(owner.name) if owner != null else ""
 	if player.length() > PLAYER_CHARS:
 		player = player.substr(0, PLAYER_CHARS) + "..."
@@ -383,7 +381,11 @@ func _show_picker(entry: Dictionary, slot: Dictionary) -> void:
 	_hide_picker()
 	picker_label.text = "Select a resource:"
 	var pos := _position(entry)
-	var listed: Dictionary = routes.route(ship).waypoints[pos].res
+	var wps: Array = routes.route(ship).waypoints  # (a waypoint just added: its order still on the way)
+	var listed: Dictionary = wps[pos].res.duplicate() if pos >= 0 and pos < wps.size() else {}
+	for other in entry.slots:  # what the window already shows counts too
+		if other.res != "":
+			listed[other.res] = true
 	var none := TextureButton.new()
 	none.texture_normal = _tex("icons/resources/none.png")
 	none.tooltip_text = "None"

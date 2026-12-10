@@ -67,6 +67,11 @@ var _lobby_wait := 0
 var _told_address := false
 var _resync_at := -RESYNC_GAP
 var _resync_queued := false
+var _in_game := false      # host: a game runs (also while it reloads); before: the lobby
+var _reloading := false    # host: from a resync until the reloaded game attaches
+var _held_back := []       # host: [peer, message] that came while it reloaded, handled after
+var _epoch := 0            # the count of games sent (host) or loaded (client): older checkups and
+                           # "loaded" messages belong to a game that is gone
 
 
 ## This computer's addresses in the local network (IPv4, not the loopback).
@@ -180,6 +185,9 @@ func leave() -> void:
 	delay = DELAY
 	_told_address = false
 	clients.clear()
+	_in_game = false
+	_reloading = false
+	_held_back.clear()
 	main = null
 
 
@@ -196,6 +204,9 @@ func attach(game: Main) -> void:
 	main = game
 	if role == "":
 		return
+	if role == "host":
+		_in_game = true
+		_reloading = false
 	if role == "host" and _start_pending:  # the lobby's players get their ships; everybody loads this game
 		_start_pending = false
 		for id in clients:
@@ -222,13 +233,17 @@ func attach(game: Main) -> void:
 		main.world.player_color = main.player_color().rgb
 		_own_view()
 		upto = main.sim.tick
-		_send(1, {"t": "loaded", "tick": main.sim.tick})
+		_send(1, {"t": "loaded", "tick": main.sim.tick, "epoch": _epoch})
 		for m in _inbox:
 			_handle(1, m)
 		_inbox.clear()
 	else:
 		_held = clients.values().any(func(c): return not c.loaded)
 		_sent_upto = -1
+		var later := _held_back  # joins and orders that came while the game reloaded
+		_held_back = []
+		for e in later:
+			_handle(int(e[0]), e[1])
 	var args := main.cmd.cmdline()
 	if args.has("netsecs") and not _end_set:
 		_end_set = true
@@ -271,7 +286,7 @@ func ticked() -> void:
 	if tick % CHECK_EVERY == 0:
 		var h: Dictionary = _hasher.fingerprint()  # md5 per part: a desync tells which parts
 		if role == "client":
-			_send(1, {"t": "check", "tick": tick, "hash": h})
+			_send(1, {"t": "check", "tick": tick, "hash": h, "epoch": _epoch})
 		else:
 			_hashes[tick] = h
 			for e in _theirs.get(tick, []):
@@ -312,6 +327,8 @@ func _process(_delta: float) -> void:
 		if m is Dictionary and _allowed(from, m):
 			if role == "client" and main == null and str(m.get("t", "")) in ["cmd", "now", "go"]:
 				_inbox.append(m)
+			elif role == "host" and _reloading and str(m.get("t", "")) in ["hello", "order", "check"]:
+				_held_back.append([from, m])  # the game is not there yet
 			else:
 				_handle(from, m)
 	if role == "host" and is_instance_valid(main) and main.sim != null and not _held:
@@ -349,7 +366,7 @@ func _handle(from: int, m: Dictionary) -> void:
 		"hello":
 			_on_hello(from, m)
 		"loaded":
-			if clients.has(from):
+			if clients.has(from) and int(m.get("epoch", -1)) == _epoch:  # not one of a game before
 				clients[from].loaded = true
 				_held = clients.values().any(func(c): return not c.loaded)
 				if not _held:
@@ -361,6 +378,7 @@ func _handle(from: int, m: Dictionary) -> void:
 			# only a checkup tick the host still keeps or will come to, once per computer
 			var tick := int(m.get("tick", -1))
 			if clients.has(from) and is_instance_valid(main) and m.get("hash") is Dictionary \
+					and int(m.get("epoch", -1)) == _epoch \
 					and tick % CHECK_EVERY == 0 and absi(tick - int(main.sim.tick)) <= CHECK_EVERY * 30:
 				if _hashes.has(tick):
 					_compare(from, tick, m.hash)
@@ -456,7 +474,7 @@ func _on_hello(from: int, m: Dictionary) -> void:
 	if name == "":  # cmd_changename.validate
 		_send(from, {"t": "refused", "why": "a player needs a name"})
 		return
-	if not is_instance_valid(main) or main.sim == null:  # the lobby: the game starts later
+	if not _in_game:  # the lobby: the game starts later
 		if _start_pending:
 			_send(from, {"t": "refused", "why": "the game is starting"})
 			return
@@ -655,11 +673,12 @@ func _new_player(name: String, color: int) -> String:
 
 
 func _on_left(from: int) -> void:
+	_held_back = _held_back.filter(func(e): return int(e[0]) != from)  # its hello or orders: gone with it
 	if not clients.has(from):
 		return
 	var c: Dictionary = clients[from]
 	clients.erase(from)
-	if not is_instance_valid(main):  # the lobby
+	if not _in_game:  # the lobby
 		_lobby_update()
 		_lobby_line("{player} has left the game", {"player": c.name})
 		return
@@ -688,10 +707,12 @@ func resync() -> void:
 	main.saves.save_game(HOST_SAVE, "")
 	var data := FileAccess.get_file_as_bytes(HOST_SAVE)
 	_carry = main.commands.queue.duplicate(true)
+	_epoch += 1
+	_reloading = true
 	for id in clients:
 		clients[id].loaded = false
 		_send(id, {"t": "game", "save": data.compress(FileAccess.COMPRESSION_ZSTD), "size": data.size(),
-			"you": clients[id].id, "orders": _carry})
+			"you": clients[id].id, "orders": _carry, "epoch": _epoch})
 	_held = not clients.is_empty()
 	status = "loading"
 	Main.pending_load = HOST_SAVE
@@ -741,6 +762,7 @@ func _load_game(m: Dictionary) -> void:
 	f.close()
 	me = str(m.you)
 	_carry = m.orders
+	_epoch = int(m.get("epoch", 0))
 	if is_instance_valid(main) and main.sim != null:  # a reload: the view stays this player's
 		_my_view = {"camera": main.to_tile(main.camera.position), "zoom": main.camera.zoom.x,
 			"groups": main.multi.save_state(), "selected": main.multi.save_selected(), "tab": main.ui.tab_index}
