@@ -1329,7 +1329,10 @@ func _sea_tasks() -> Dictionary:
 					var n: int = int(ship.inv.get("4", 0)) if ship != null else 0
 					return [n >= 12, n], "trade"],
 				["Sail to another island: right-click on the water near the gold field",
-					func(): return _ship_selected() and sim.found_settlement_state(_my_ship())[0], "ship", "warehouse"],
+					func():  # with its boards on board (else this row ticked the boards' row with it)
+						var ship = _my_ship()
+						return _ship_selected() and ship != null and int(ship.inv.get("4", 0)) >= 12 \
+							and sim.found_settlement_state(ship)[0], "ship", "warehouse"],
 				["Click the anchor (\"Build settlement\") and place the warehouse on the coast", func(): return sc._settlements().size() > 1, "found", "warehouse"]]},
 		50: {"title": "A trade route",
 			"text": "A trade route lets a ship sail between your warehouses by itself, loading and unloading what you choose.",
