@@ -122,7 +122,7 @@ static func newest_quicksave() -> String:
 	if DirAccess.dir_exists_absolute(QUICKSAVE_DIR):
 		var files := Array(DirAccess.get_files_at(QUICKSAVE_DIR)).filter(
 				func(f): return f.begins_with("quicksave-") and f.ends_with(".json"))
-		files.sort()
+		_oldest_first(QUICKSAVE_DIR, files)
 		if not files.is_empty():
 			return QUICKSAVE_DIR.path_join(files[-1])
 	return OLD_QUICKSAVE if FileAccess.file_exists(OLD_QUICKSAVE) else ""
@@ -144,11 +144,20 @@ static func _new_path(dir: String, prefix: String) -> String:
 	return path
 
 
+## By the time they were written, the name (its local time) after it: in the hour that comes
+## twice when the clocks go back, the names alone would put the newest first.
+static func _oldest_first(dir: String, files: Array) -> void:
+	var at := {}
+	for f in files:
+		at[f] = FileAccess.get_modified_time(dir.path_join(f))
+	files.sort_custom(func(a, b): return at[a] < at[b] or (at[a] == at[b] and a < b))
+
+
 ## delete_dispensable_savegames.
 static func _delete_dispensable(dir: String, prefix: String, keep: int) -> void:
 	var files := Array(DirAccess.get_files_at(dir)).filter(
 			func(f): return f.begins_with(prefix) and f.ends_with(".json"))
-	files.sort()
+	_oldest_first(dir, files)
 	for f in files.slice(0, maxi(0, files.size() - keep)):
 		DirAccess.remove_absolute(dir.path_join(f))
 
