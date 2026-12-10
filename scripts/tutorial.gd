@@ -66,6 +66,7 @@ var icon: TextureRect       # the task's building
 var _done_note := ""        # "Done: <last task>" for a moment after a task
 var _done_until := 0.0
 var _flash_until := 0.0
+var _was_on := false        # the card was on: when it goes, the journal opens (the last pages)
 
 
 ## Whether this scenario gets the card (both tutorials, in any language).
@@ -242,6 +243,9 @@ func _row(label: String, ticked: bool, kind := "", res := "") -> Control:
 
 func _update() -> void:
 	card.visible = on()
+	if _was_on and not card.visible:  # the tutorial is over: its closing pages
+		main.logbook.open("logbook")
+	_was_on = card.visible
 	_make_room()
 	if not card.visible:
 		target = null
@@ -249,8 +253,9 @@ func _update() -> void:
 		return
 	var p := int(main.scenario.vars.get(PROGRESS, 0))
 	var tasks := _tasks()
-	if not tasks.has(p):
+	if not tasks.has(p):  # between two tasks (Tutorial 2's 15) or before the first
 		card.visible = false
+		_make_room()
 		target = null
 		spot = null
 		return
@@ -290,6 +295,7 @@ func _update() -> void:
 	keys.sort()
 	title.text = Lang.t("Task {n}/{total}", {"n": keys.find(p) + 1, "total": keys.size()}) + " · " + Lang.t(t.title)
 	text.text = Lang.t(t.text)
+	current = done.find(false)  # (_lacking reads it)
 	var trouble := _trouble(p)
 	var lacks := _lacking(t) if done.has(false) else []
 	var supplied := int(main.scenario.vars.get(SUPPLIED + str(p), 0))
@@ -620,7 +626,7 @@ func _search_key(kind: String) -> String:
 			return "none"
 		var near: bool = sim.found_settlement_state(ship)[0]
 		if sim.warehouse() != null and not near:  # the second island: found once, from the first warehouse
-			return "far %d" % sim.change_id
+			return "far %d" % sim.settlements.size()  # (change_id would change with every felled tree)
 		return "%s %s" % [sim.ship_cell(ship), near]
 	if kind == "fisherman" and sim.warehouse() != null:
 		var wh = sim.warehouse()

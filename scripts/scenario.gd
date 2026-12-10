@@ -418,7 +418,8 @@ func _sleep(ticks: int) -> void:
 
 func _write_logbook(params: Array) -> void:
 	# with the tutorial's task card the journal does not open by itself ("More..." on the card)
-	main.logbook.add_entry(params, main.tutorial == null)
+	# (the closing pages come after the last task: the card opens the journal when it goes)
+	main.logbook.add_entry(params, main.tutorial == null or not main.tutorial.on())
 
 
 ## do_win: paused, the message and the sound; play on or leave.

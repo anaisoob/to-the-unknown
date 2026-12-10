@@ -47,6 +47,8 @@ func run(minutes: float) -> void:
 			print("t=%d s  task %d" % [sim.tick / TPS, p])
 			last = p
 			since = sim.tick
+			if main.tutorial != null:  # the supplies the card gives a player (no frames run here)
+				main.tutorial._supply(p)
 		elif sim.tick - since > 20 * 60 * TPS:
 			print("STUCK at task %d for 20 minutes" % p)
 			_report()
