@@ -17,6 +17,9 @@ What changed for players, newest first. Release notes are taken from here.
 - An animal a hunter had picked eats and breeds again when his tent is torn down; an animal due to
   die at the moment of a save no longer lives forever after loading.
 - An AI player that was attacked stays alarmed after a save and load (and wants its warships).
+- The tutorials start with the ship out at sea, so sailing to the coast and founding are
+  really done; the weaver's task asks for its path; from the next tier on the settlers'
+  supplies bring boards now and then in every task.
 - Five more Merchants' houses after merchants' homes of 1600-1730: a German half-timbered
   house, two Dutch gabled houses, an English colonial brick house and a Quebec house.
 - While a task waits (for the free trader, boards, settlers moving up) the tutorial card says

@@ -402,7 +402,10 @@ func _ready() -> void:
 		camera.position = to_screen(Vector2(start) + Vector2(1, 1))
 	else:
 		# UH World.init_new_world: the player starts with a ship carrying the start goods
-		var ship: Dictionary = sim.add_ship(ships.ship_start(int(args.get("seed", "1"))), world.start.ship)
+		# a tutorial's ship starts out at sea: sailing to the coast is its first lesson
+		var clear := float(world.ship_units.HUKER_SHIP.radius) + 3.0 \
+			if str(args.get("scenario", "")).get_file().begins_with("tutorial") else 0.0
+		var ship: Dictionary = sim.add_ship(ships.ship_start(int(args.get("seed", "1")), clear), world.start.ship)
 		_add_ai_players(int(args.get("ai", "0")), int(args.get("seed", "1")), str(args.get("aidiff", "easy")),
 			str(args.get("aipers", "")))
 		camera.position = to_screen(Vector2(ship.cell))

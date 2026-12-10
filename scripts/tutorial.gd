@@ -16,10 +16,12 @@ const PROGRESS := "tutorial_progress"
 const LAST := 58                    # Tutorial 1's last task's progress value; 61 and on: won
 const SEA_LAST := 70                # Tutorial 2's (the pirate); 80: won
 const GOLD := Color8(255, 200, 60)
-const SUPPLIED := "_tutorial_supplied_"
-const CALLED := "_tutorial_trader_called"
-const REFILL := {58: 45}    # task -> seconds: at most so often 4 boards when the store has fewer than 2
-const REFILLED := "_tutorial_refilled"  # the free trader's ship was called for the trade task   # scenario var + progress: the task's boards came
+const SUPPLIED := "_tutorial_supplied_"  # scenario var + progress: the task's boards came
+const CALLED := "_tutorial_trader_called"  # the free trader's ship was called for the trade task
+# task -> seconds: at most so often 4 boards while the store has fewer than 2 (from the next
+# tier on the houses that move up take the boards)
+const REFILL := {43: 45, 46: 45, 49: 45, 52: 45, 55: 45, 58: 45}
+const REFILLED := "_tutorial_refilled"
 ## progress -> boards the task's buildings need (hunter 2 + fisherman 3, square 5, a tent 2,
 ## three more tents, signal fire 5, pavilion 5, farm 4, pasture 1 (and one spare), storage
 ## tent 4, weaver 3)
@@ -407,8 +409,8 @@ func supply() -> void:
 		_refill(p)
 
 
-## The last task (more inhabitants): the houses that move up take the boards as they come, so
-## a new tent could wait for its two for ever; the settlers' supplies bring some now and then.
+## From the next tier on the houses that move up take the boards as they come, so a new
+## building could wait for its boards for ever; the settlers' supplies bring some now and then.
 func _refill(p: int) -> void:
 	var vars: Dictionary = main.scenario.vars
 	var sts: Array = main.scenario._settlements()
@@ -1274,10 +1276,11 @@ func _tasks() -> Dictionary:
 			"text": "A storage tent holds more goods and sends out its own collectors.",
 			"rows": [
 				["Build a storage tent", func(): return not _mine("storagetent").is_empty(), "menu:storagetent", "storagetent"]]},
-		55: {"title": "Weaver", "waits": [1],
+		55: {"title": "Weaver", "waits": [2],
 			"text": "The weaver makes cloth from wool for your pioneers.",
 			"rows": [
 				["Build a weaver's hut near the storage tent", func(): return not _mine("weaver").is_empty(), "menu:weaver", "weaver"],
+				["Connect it to the storage tent or the warehouse with a path", func(): return sc._connected("weaver", ["warehouse", "storagetent"]) > 0, "menu:trail"],
 				["Wait for the first cloth in your storage: {n} t", func():
 					var n := _stored("3")
 					return [n > 0, n]]]},

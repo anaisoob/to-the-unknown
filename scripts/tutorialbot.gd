@@ -133,7 +133,8 @@ func _act(p: int) -> void:
 		52:
 			_have("storagetent", 1, _first("farm"), _first("farm"), 2)
 		55:
-			_have("weaver", 1, _first("storagetent") if _first("storagetent") != null else wh, wh, 2)
+			var store = _first("storagetent") if _first("storagetent") != null else wh
+			_have("weaver", 1, store, store, 2)
 		58:  # more people: more tents, and boards for them
 			_have("lumberjack", 3, wh, wh, 3, func(o): return _trees_near(o) >= 6)
 			_tents(24)

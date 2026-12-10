@@ -808,6 +808,9 @@ msgstr "Baut eine Weberhütte nahe dem Lagerzelt"
 msgid "Wait for the first cloth in your storage: {n} t"
 msgstr "Wartet auf den ersten Stoff im Lager: {n} t"
 
+msgid "Connect it to the storage tent or the warehouse with a path"
+msgstr "Verbindet den Weber mit einem Weg mit dem Lagerzelt oder dem Kontor"
+
 msgid "Your town"
 msgstr "Eure Stadt"
 

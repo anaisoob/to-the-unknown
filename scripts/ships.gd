@@ -38,7 +38,9 @@ func ocean_near(origin: Vector2i, size: Vector2i) -> bool:
 
 
 ## UH worldutils.get_random_possible_ship_position: open water, no island within 2 tiles.
-func ship_start(seed: int) -> Vector2i:
+## clear > 0 (the tutorials): then the nearest sea cell more than clear from every island, so
+## the first steps (sail to the coast, found) are still to do, off the same coast.
+func ship_start(seed: int, clear := 0.0) -> Vector2i:
 	var r := RandomNumberGenerator.new()
 	r.seed = seed
 	var b: Array = main.world.bounds
@@ -50,8 +52,27 @@ func ship_start(seed: int) -> Vector2i:
 				if main.ground.has(p + Vector2i(sx * 2, sy * 2)) and not main.sea_cells.has(p + Vector2i(sx * 2, sy * 2)):
 					ok = false
 		if ok:
-			return p
+			return _off_coast(p, clear) if clear > 0.0 else p
 	return Vector2i.ZERO
+
+
+func _off_coast(p: Vector2i, clear: float) -> Vector2i:
+	var b: Array = main.world.bounds
+	for d in range(0, 40):
+		var best = null
+		for dx in range(-d, d + 1):
+			for dy in range(-d, d + 1):
+				if maxi(absi(dx), absi(dy)) != d:
+					continue
+				var c := p + Vector2i(dx, dy)
+				if c.x < int(b[0]) + 2 or c.y < int(b[1]) + 2 or c.x > int(b[2]) - 3 or c.y > int(b[3]) - 3:
+					continue
+				if main.sea_cells.has(c) and main.sim.islands_near(c, clear).is_empty() \
+						and (best == null or Vector2(c - p).length() < Vector2(best - p).length()):
+					best = c
+		if best != null:
+			return best
+	return p
 
 
 ## A ring on the water under the selected ship.
