@@ -167,6 +167,8 @@ func add_entry(parameters: Array, show := true) -> void:
 			split[-1].append(p)
 	if split[-1].is_empty():
 		split.pop_back()
+	if split.is_empty():  # only page breaks: no page to show
+		return
 	var len_old := pages.size()
 	pages.append_array(split)
 	cur_entry = len_old - 1 if len_old % 2 == 1 else len_old
