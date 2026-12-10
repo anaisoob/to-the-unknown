@@ -8,7 +8,9 @@
 # Needs (see tools/paths.sh for where they are looked for):
 #   GODOT       the Godot 4.7.2 editor (does the export)
 #   TEMPLATES   linux_release.x86_64 and windows_release_x86_64.exe from the official
-#               export templates (Godot_v4.7.2-stable_export_templates.tpz)
+#               export templates (Godot_v4.7.2-stable_export_templates.tpz); macos.zip
+#               from there too gives a macOS build (build*/macos/ToTheUnknown-macos.zip,
+#               a universal .app, signed ad-hoc only, not notarised: see its README.txt)
 # and gen/ made by tools/convert_uh.py. The presets are written here each time with the
 # templates' absolute paths (export_presets.cfg is not in git).
 set -euo pipefail
@@ -34,6 +36,7 @@ for f in "$godot" "$templates/linux_release.x86_64" "$templates/windows_release_
 	fi
 done
 
+version="$(sed -n 's/^config\/version="\(.*\)"/\1/p' "$here/project.godot")"
 cat > "$here/export_presets.cfg" <<EOF
 [preset.0]
 
@@ -83,6 +86,39 @@ application/modify_resources=true
 application/icon="res://gen/gui/icon.ico"
 application/product_name="To The Unknown"
 application/file_description="To The Unknown"
+
+[preset.2]
+
+name="macOS"
+platform="macOS"
+runnable=true
+dedicated_server=false
+custom_features=""
+export_filter="all_resources"
+include_filter="*.json"
+exclude_filter="tools/*"
+export_path=""
+
+[preset.2.options]
+
+export/distribution_type=1
+binary_format/architecture="universal"
+custom_template/debug="$templates/macos.zip"
+custom_template/release="$templates/macos.zip"
+debug/export_console_wrapper=0
+application/icon="res://gen/gui/icon.png"
+application/bundle_identifier="io.github.anaisoob.totheunknown"
+application/signature="TTUK"
+application/app_category="Strategy-games"
+application/short_version="$version"
+application/version="$version"
+application/min_macos_version_x86_64="10.13"
+application/min_macos_version_arm64="11.00"
+display/high_res=true
+codesign/codesign=1
+notarization/notarization=0
+texture_format/s3tc_bptc=true
+texture_format/etc2_astc=true
 EOF
 
 # the imported resources must be up to date, otherwise the export lacks them; the very first
@@ -91,7 +127,7 @@ EOF
 "$godot" --headless --path "$here" --import >/dev/null 2>&1 ||
 	"$godot" --headless --path "$here" --import >/dev/null 2>&1
 
-rm -rf "$out/linux" "$out/windows"
+rm -rf "$out/linux" "$out/windows" "$out/macos"
 mkdir -p "$out/linux" "$out/windows"
 touch "$out/.gdignore"  # inside the project (build/): Godot must not import or export it
 "$godot" --headless --path "$here" --export-release "Linux" "$out/linux/ToTheUnknown.x86_64"
@@ -105,6 +141,17 @@ done
 "$godot" --headless --script "$here/tools/godot_license.gd" 2>/dev/null | sed '1,2{/^Godot Engine v/d;/^$/d}' \
 	> "$out/linux/licenses/GODOT.txt"
 cp "$out/linux/licenses/GODOT.txt" "$out/windows/licenses/GODOT.txt"
+# macOS: a universal .app in a zip, written from Linux (ad-hoc signed, not notarised), the
+# licences and a note on the first start beside it
+if [ -f "$templates/macos.zip" ]; then
+	mkdir -p "$out/macos"
+	"$godot" --headless --path "$here" --export-release "macOS" "$out/macos/ToTheUnknown-macos.zip"
+	cp "$here/gen/LICENSE.txt" "$out/macos/LICENSE.txt"
+	cp -r "$out/linux/licenses" "$out/macos/licenses"
+	cp "$here/tools/macos-README.txt" "$out/macos/README.txt"
+else
+	echo "no macOS build: macos.zip missing in $templates"
+fi
 # for Linux menus: asks the desktop (GNOME, KDE) for the stronger graphics card of two; it
 # starts the game next to it (%k: where this file lies)
 # the game writes the absolute path of the icon into it at each start (scripts/desktopicon.gd);
@@ -130,3 +177,4 @@ else
 	echo "no Windows installer: Wine or Inno Setup missing (see tools/paths.sh)"
 fi
 ls -la "$out/linux" "$out/windows"
+[ -d "$out/macos" ] && ls -la "$out/macos"

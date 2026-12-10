@@ -66,17 +66,17 @@ settings live in `%APPDATA%\to-the-unknown` (Windows) or `~/.local/share/to-the-
 
 ## Build it yourself
 
-The game is built on Linux (x86-64) and exported from there for Linux and Windows. You need:
+The game is built on Linux (x86-64) and exported from there for Linux, Windows and macOS. You need:
 
 - **git**, **Python 3** and [uv](https://docs.astral.sh/uv/) (it fetches the two Python packages
   the converter uses, Pillow and PyYAML);
 - **Godot 4.7.2** (the standard editor, not .NET): `Godot_v4.7.2-stable_linux.x86_64` from the
   [Godot download archive](https://godotengine.org/download/archive/);
-- **Godot's export templates** of the same version, only to make the Linux and Windows
-  programs: `Godot_v4.7.2-stable_export_templates.tpz` from the same page. It is a zip file;
+- **Godot's export templates** of the same version, only to make the programs:
+  `Godot_v4.7.2-stable_export_templates.tpz` from the same page. It is a zip file;
   put `templates/linux_release.x86_64` and `templates/windows_release_x86_64.exe` from it
-  into one folder of your choice;
-- about 8 GB of disk space (the art, its conversion, Godot's import and the two builds).
+  into one folder of your choice, and `templates/macos.zip` too for the macOS build;
+- about 10 GB of disk space (the art, its conversion, Godot's import and the builds).
 
 Then:
 
@@ -88,8 +88,9 @@ Then:
 - `--recursive` also fetches the submodule `uh/` (about 1 GB): our fork of Unknown Horizons,
   where the game's pictures, sounds, maps and texts come from.
 - `tools/convert_uh.py` turns them into what Godot reads, in `gen/` (about 10 minutes).
-- `tools/export.sh` lets Godot import `gen/` and writes the game to `build/linux` and
-  `build/windows`.
+- `tools/export.sh` lets Godot import `gen/` and writes the game to `build/linux`,
+  `build/windows` and `build/macos` (a zip with a universal .app, signed ad-hoc but not
+  notarised by Apple: its `README.txt` says how to open it the first time).
 
 To play it without exporting, after the converter: `godot --headless --path . --import` (on a
 fresh clone twice: Godot 4.7.2 stops at the end of the very first import), then

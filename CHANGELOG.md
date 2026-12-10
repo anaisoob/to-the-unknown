@@ -4,6 +4,8 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- A macOS build (a universal app for Intel and Apple Silicon, not notarised by Apple yet:
+  the first start needs right-click, Open).
 - Tutorial 1 has a task card instead of long journal pages: what each task is for in two lines, a
   checklist that ticks itself, a gold ring round the button to press next and a marker on the map
   where to build. "Show me" moves the view there, "More…" opens the journal with the full text,

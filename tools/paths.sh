@@ -3,7 +3,8 @@
 #   UH         the Unknown Horizons fork the art comes from: ../unknown-horizons beside
 #              this checkout if it is there, else the uh/ submodule
 #   GODOT      the Godot 4.7.2 editor (default: under external/ of UH)
-#   TEMPLATES  Godot 4.7.2 export templates: linux_release.x86_64, windows_release_x86_64.exe
+#   TEMPLATES  Godot 4.7.2 export templates: linux_release.x86_64, windows_release_x86_64.exe,
+#              macos.zip (optional: the macOS build)
 #   WINE, ISCC the Windows installer (optional, tools/windows-installer.sh): Wine and Inno
 #              Setup 6's ISCC.exe in the prefix ISCC_PREFIX (default: the system's wine, prefix
 #              ~/.wine-inno); without them export.sh makes no installer
