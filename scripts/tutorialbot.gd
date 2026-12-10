@@ -38,6 +38,9 @@ func run_ticks(n: int) -> void:
 
 
 func run(minutes: float) -> bool:
+	if won():  # a finished tutorial loaded: its win has run already
+		print("WON already (the loaded game's scenario was won)")
+		return true
 	if not main.scenario.active() or main.scenario.events.is_empty():
 		print("NOT WON: no scenario loaded (--scenario=tutorial_en, tutorial_at_sea_en ...)")
 		return false

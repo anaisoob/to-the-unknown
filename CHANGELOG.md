@@ -17,6 +17,9 @@ What changed for players, newest first. Release notes are taken from here.
 - An animal a hunter had picked eats and breeds again when his tent is torn down; an animal due to
   die at the moment of a save no longer lives forever after loading.
 - An AI player that was attacked stays alarmed after a save and load (and wants its warships).
+- Tutorial 1's trade task asks to move the tools slider to 30 (a new buy slot stops 5 above
+  the stock); the replay test runs the scenario too; the tutorial bot accepts a loaded game
+  whose tutorial was won.
 - The pirate is no longer a sitting duck once beaten: fleeing, and at his home, he fires back
   at the warship that chases him. Tutorial 2 teaches to put 7 more cannons on the frigate
   (they are supplied) and that the warehouse helps.

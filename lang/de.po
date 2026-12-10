@@ -748,8 +748,8 @@ msgstr "Kauft, was Ihr noch nicht herstellen könnt. Der freie Händler kommt ab
 msgid "Click the warehouse (gold arrow)"
 msgstr "Klickt auf das Kontor (goldener Pfeil)"
 
-msgid "Open its Buy/Sell tab (ringed, at the panel's left), click an empty slot, choose tools and leave it on buying"
-msgstr "Öffnet den Reiter „Handel treiben“ (eingekreist, links am Menü), klickt auf einen leeren Platz, wählt Werkzeug und lasst ihn auf Kaufen"
+msgid "Open its Buy/Sell tab (ringed, at the panel's left), click an empty slot, choose tools, leave it on buying and move its slider to 30 or more: {n}"
+msgstr "Öffnet den Reiter „Handel treiben“ (eingekreist, links am Menü), klickt auf einen leeren Platz, wählt Werkzeug, lasst ihn auf Kaufen und schiebt seinen Regler auf 30 oder mehr: {n}"
 
 msgid "Tools in the warehouse: {n}/30"
 msgstr "Werkzeug im Kontor: {n}/30"

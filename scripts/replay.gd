@@ -37,6 +37,8 @@ func state() -> Dictionary:
 	for ai in main.ais:
 		parts["ai." + str(ai.player.id)] = ai.save_state()
 	parts.next_id = main.next_id
+	if main.scenario.active():  # what the scenario did (its variables, events left, won)
+		parts.scenario = {"vars": main.scenario.vars, "events": main.scenario.events.size(), "won": main.scenario.won}
 	parts.view_rng = str(main.view_rng.state)
 	return parts
 
@@ -107,6 +109,7 @@ func run(mode: String, log_path: String, secs: int, save_at := -1, save_to := ""
 			print("replay: saved at tick %d to %s" % [sim.tick, save_to])
 			break
 		sim.step()
+		main.scenario.tick()  # as the game (_run_ticks): a tutorial's supplies, its events
 	c.record = false
 	c.delay = 0
 	if mode == "record" or out != "":

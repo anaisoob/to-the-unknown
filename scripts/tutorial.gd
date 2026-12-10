@@ -1254,12 +1254,13 @@ func _tasks() -> Dictionary:
 			"text": "Buy what you cannot make yet. The free trader comes by now and then: this can take a while.",
 			"rows": [
 				["Click the warehouse (gold arrow)", func(): return main.selected is Dictionary and str(main.selected.get("kind", "")) == "warehouse", "at:warehouse"],
-				["Open its Buy/Sell tab (ringed, at the panel's left), click an empty slot, choose tools and leave it on buying", func():
+				["Open its Buy/Sell tab (ringed, at the panel's left), click an empty slot, choose tools, leave it on buying and move its slider to 30 or more: {n}", func():
+					var n := 0  # (a new buy slot starts at the stock + 5: the trader stops there)
 					for st in sc._settlements():
 						for s in st.trade.slots:
 							if s != null and str(s.res) == "6" and not bool(s.selling):
-								return true
-					return false, "tab:BuySellTab@warehouse"],
+								n = maxi(n, int(s.limit))
+					return [n >= 30, n], "tab:BuySellTab@warehouse"],
 				["Tools in the warehouse: {n}/30", func():
 					var n := _stored("6")
 					return [n > 29, n]]]},
