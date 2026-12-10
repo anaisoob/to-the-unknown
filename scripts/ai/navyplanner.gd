@@ -7,7 +7,7 @@ extends RefCounted
 ## (ALARM_SHIPS_AFTER_LOSS after losing a warship), while its combat ship and cannon goals
 ## get their alarm priority; at most one warship per RESIDENCES_PER_SHIP tents (at least
 ## one) and MAX_SHIPS. It also keeps the map of danger (danger_near) for its towers.
-## Not saved (as the fork's): after loading the AI looks around again.
+## Saved with the AI (the fork's was not): an AI that was attacked stays alarmed after loading.
 
 const TICK_SECONDS := 30
 const HOME_GUARD := 2
@@ -50,6 +50,38 @@ func _init(owner) -> void:
 var sim:
 	get:
 		return ai.sim
+
+
+## Lists, in the order of the dictionaries (it decides the order of the danger notes).
+func save_state() -> Dictionary:
+	return {"alarm_until": _alarm_until, "alarm_ships": _alarm_ships, "sunk_under_fire": _sunk_under_fire,
+		"wanted": wanted, "warships": _warships.keys(),
+		"health": _health.keys().map(func(id): return [id, _health[id]]),
+		"sightings": _sightings.keys().map(func(o): return [o, _sightings[o].keys().map(
+			func(id): return [id, _sightings[o][id]])]),
+		"danger": _danger.keys().map(func(c): return [c.x, c.y, _danger[c][0], _danger[c][1]])}
+
+
+func load_state(d: Dictionary) -> void:
+	_alarm_until = int(d.get("alarm_until", -1))
+	_alarm_ships = int(d.get("alarm_ships", 0))
+	_sunk_under_fire = bool(d.get("sunk_under_fire", false))
+	wanted = int(d.get("wanted", 0))
+	_warships = {}
+	for id in d.get("warships", []):
+		_warships[int(id)] = true
+	_health = {}
+	for e in d.get("health", []):
+		_health[int(e[0])] = float(e[1])
+	_sightings = {}
+	for e in d.get("sightings", []):
+		var seen := {}
+		for f in e[1]:
+			seen[int(f[0])] = int(f[1])
+		_sightings[str(e[0])] = seen
+	_danger = {}
+	for e in d.get("danger", []):
+		_danger[Vector2i(int(e[0]), int(e[1]))] = [float(e[2]), int(e[3])]
 
 
 func alarmed() -> bool:
@@ -248,7 +280,7 @@ func _on_building_hit(b: Dictionary) -> void:
 		return
 	b.danger_noted = sim.tick
 	var s: Vector2i = sim.size_of(b)
-	note_danger(Vector2((2 * b.origin.x + s.x - 1) / 2, (2 * b.origin.y + s.y - 1) / 2), DANGER_HIT)
+	note_danger(Vector2((2 * b.origin.x + s.x - 1) / 2.0, (2 * b.origin.y + s.y - 1) / 2.0), DANGER_HIT)
 
 
 ## Cannons to keep in stock: those of the warships still wanted, or of one.

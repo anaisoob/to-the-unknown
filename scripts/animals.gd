@@ -35,6 +35,20 @@ var list: Array = []                    # the living animals
 func _init(simulation, seed: int) -> void:
 	_sim = weakref(simulation)
 	rng.seed = seed + 21
+	simulation.unit_removed.connect(_unit_removed)
+
+
+## A hunter that goes with his tent lets his animal go: it eats again (it would wait for him
+## for good).
+func _unit_removed(u: Dictionary) -> void:
+	if u.get("animal", false) or u.get("job") == null:
+		return
+	var a = u.job.get("target")
+	if a is Dictionary and a.get("animal", false) and is_same(a.get("hunter"), u):
+		a.hunter = null
+		if a.state == "waiting_for_herder":
+			a.state = "idle"
+			sim.add_call(search_job.bind(a), 1)
 
 
 const CHECK_POPULATION := 120 * 16   # Island.check_wild_animal_population: every 2 minutes
@@ -142,6 +156,8 @@ func _needs_food(a: Dictionary) -> bool:
 func search_job(a: Dictionary) -> void:
 	if a.get("removed", false):
 		return
+	if a.hunter != null and a.hunter.get("removed", false):
+		a.hunter = null  # (a save from before: its hunter went with his tent)
 	if a.hunter != null:
 		a.state = "waiting_for_herder"
 		a.action = "idle"
@@ -408,8 +424,9 @@ func load_state(saved: Array) -> void:
 			a.inv[r] = int(d.inv[r])
 		list.append(a)
 		sim.unit_added.emit(a)
-		if int(d.dies_in) > 0:
-			a.dies_at = sim.tick + int(d.dies_in)
-			sim.add_call(_die.bind(a), int(d.dies_in))
+		if int(d.dies_in) != -1:  # (0 or less: it was to die on the tick of the save)
+			var dies_in := maxi(1, int(d.dies_in))
+			a.dies_at = sim.tick + dies_in
+			sim.add_call(_die.bind(a), dies_in)
 		_digest(a)
 		sim.add_call(search_job.bind(a), 1 + rng.randi_range(0, sim.WAIT_TICKS))

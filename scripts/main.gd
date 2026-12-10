@@ -513,7 +513,7 @@ var perflog  # the slow frame log (perflog.gd)
 
 
 func _ask_quit() -> void:
-	if loading != null or sim == null or _quitting:
+	if loading != null or sim == null or _quitting or halted:
 		Shutdown.quit(get_tree())
 		return
 	if editor != null:  # the fork quits at once; here only an unsaved map is asked about
@@ -2420,7 +2420,7 @@ func _toggle(kind: String) -> void:
 ## Dragging the map with the middle button: handled before the GUI, so moving across a
 ## panel or releasing over one does not stop or stick the drag.
 func _input(event: InputEvent) -> void:
-	if loading != null or sim == null:
+	if loading != null or sim == null or halted:
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_MIDDLE:
 		dragging = event.pressed and Settings.option("MiddleMousePan")
@@ -2463,7 +2463,7 @@ func _edge_scroll() -> Vector2:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if loading != null or sim == null:
+	if loading != null or sim == null or halted:
 		return
 	if is_instance_valid(help_layer):  # the help waits for Esc, F1 or its button
 		if event is InputEventKey and event.pressed and not event.echo and \

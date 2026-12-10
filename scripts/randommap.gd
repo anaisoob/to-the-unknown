@@ -16,9 +16,6 @@ const SHALLOW := 1
 const COAST := 5            # sand to shallow water
 const BEACH := 4            # grass to sand
 const DEEP := 2             # shallow to deep water
-# defaults of the fork's settings-template.xml (RandomMap*)
-const DEFAULTS := {"map_size": 150, "water_percent": 50, "max_island_size": 70,
-	"preferred_island_size": 70, "island_size_deviation": 30}
 
 
 # --- Python's random.Random -------------------------------------------------------------------

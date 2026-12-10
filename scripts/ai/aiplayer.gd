@@ -1198,6 +1198,7 @@ func save_state() -> Dictionary:
 		"missions": missions.map(_save_mission), "strategy": strategy.save_state(),
 		"combat": combat_manager.save_state(),
 		"difficulty": difficulty.save_state(), "cleanup": cleanup.save_state(),
+		"navy": navy_planner.save_state(),
 		"expansions": settlement_expansions.map(func(e): return [e[0].x, e[0].y, e[1]])}
 
 
@@ -1275,6 +1276,7 @@ func load_state(d: Dictionary) -> void:
 	need_more_combat_ships = bool(d.get("need_more_combat_ships", true))
 	difficulty.load_state(d.get("difficulty", {}))
 	cleanup.load_state(d.get("cleanup", {}))
+	navy_planner.load_state(d.get("navy", {}))  # (older saves: it looks around again)
 	settlement_expansions = d.get("expansions", []).map(func(e): return [Vector2i(int(e[0]), int(e[1])), int(e[2])])
 	for id in d.get("ships", {}):
 		ship_states[int(id)] = str(d.ships[id])
