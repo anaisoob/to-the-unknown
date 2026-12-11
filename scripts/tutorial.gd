@@ -456,10 +456,13 @@ func _yard_refill() -> void:
 		for r in ["4", "40"]:
 			var need := int(job.remaining.get(r, 0)) - int(yard.inv.get(r, 0))
 			var have := int(st.inventory.get(r, 0))
-			if need > have:
-				st.inventory[r] = mini(need, int(st.limit))
+			var now := mini(need, int(st.limit))
+			if now > have:
+				st.inventory[r] = now
 				vars[REFILLED] = main.sim.tick
-				vars[SUPPLIED + str(int(vars.get(PROGRESS, 0)))] = int(vars.get(SUPPLIED + str(int(vars.get(PROGRESS, 0))), 0)) + (need - have if r == "4" else 0)
+				if r == "4":  # the card's "+n boards for this task": what was given
+					var key := SUPPLIED + str(int(vars.get(PROGRESS, 0)))
+					vars[key] = int(vars.get(key, 0)) + now - have
 				main.sim.inventory_changed.emit()
 
 
@@ -746,7 +749,8 @@ func _place_spot(kind: String) -> void:
 	if kind == _spot_kind and spot != null and main.can_build(kind, spot[1], 45, false, main.sim.me, null, false):
 		return
 	var key := _search_key(kind)
-	if kind == _spot_kind and (_time - _spot_checked < 1.0 or _spot_key == key):
+	var lost: bool = kind == _spot_kind and spot != null  # the field kept can no longer be built on
+	if kind == _spot_kind and (_time - _spot_checked < 1.0 or (_spot_key == key and not lost)):
 		return  # nothing built or felled since: the same answer
 	_spot_kind = kind
 	_spot_checked = _time
@@ -1266,7 +1270,7 @@ func _tips(t: Dictionary, p: int, lacks: Array) -> Array:
 	if t.get("trader", false) or lacks.any(func(l): return str(l[0]) == "6" or (sea and str(l[0]) != "1")):
 		var coming = null
 		var wh = main.sim.warehouse()
-		for s in main.sim.trader.ships:
+		for s in (main.sim.trader.ships if main.sim.trader != null else []):
 			if wh != null and str(s.get("state", "")) == "moving_to_warehouse" and s.get("trade_with") == wh.id:
 				coming = s
 		if coming != null:

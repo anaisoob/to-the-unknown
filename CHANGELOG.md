@@ -4,6 +4,11 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- A new ship is launched by its boat builder (keeping clear of the other ships there), not far
+  off behind the island; a warship whose target got far away approaches closely again; aiming
+  ahead never sends the balls past the cannons' reach; the pirate no longer comes back at a
+  warship that broke off while another one is near; the tutorial's gold field moves when its
+  place gets built on.
 - Tutorial 2: the gold field for the second island shows also when your first warehouse stands
   at the far end of its island; a ship on order whose boards or cannons went elsewhere (a trade
   route) gets what it still lacks from the settlers, as the tutorial has no lumberjack.

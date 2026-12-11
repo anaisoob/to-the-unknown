@@ -26,6 +26,7 @@ const SPLASH_SHARE := 0.3          # weapon.py: what the units near the one hit 
 const NEAR_MISS := 4               # a ship this near a falling ball knows it is shot at
 const SPREAD := 0.25               # tiles a ball may fall off per tile of distance
 const ENGAGE_RANGE := 9            # MovingWeaponHolder: sail this near before the first shot
+const ENGAGE_MARGIN := 10           # a ship target this far past the guns' reach: engage anew
 const PURSUIT_CHECK := 2           # seconds between looks at a target that sails away
 const PURSUIT_DRIFT := 3           # tiles it may move before a new course is set
 const SLOWEST_SPEED := 0.5         # ship.py: speed with no health left
@@ -348,10 +349,11 @@ func attack_in_engage_range(ship: Dictionary) -> bool:
 		return false
 	var d := _distance(ship, t)
 	var in_range := min_range(ship) <= d and d <= _engage_range(ship)
-	if not in_range and d > max_range(ship) and not t.has("ticks"):
+	if not in_range and d > max_range(ship) + (ENGAGE_MARGIN if t.has("ticks") else 0):
 		ship.engaged = false  # it got away: approach it again
-	# (a ship once fired at stays engaged: a fleeing one is fired at from as far as the guns
-	# reach, as it fires back from there; else a chaser sails into its balls without firing)
+	# (a ship fired at stays engaged while it is just out of reach: a fleeing one is fired at
+	# from as far as the guns reach, as it fires back from there; else a chaser sails into its
+	# balls without firing. Far off, the next approach is a close one again.)
 	return in_range
 
 
@@ -441,7 +443,13 @@ func aim_at(ship: Dictionary, t: Dictionary) -> Vector2:
 	var w: Dictionary = sim.world.weapons[CANNON]
 	var flight := TPS * pos(ship).distance_to(at) / float(w.speed)  # ticks
 	var step := Vector2(seg[1] - seg[0]) / maxf(1.0, float(seg[3]))  # tiles a tick
-	return at + step * flight
+	var led := at + step * flight
+	var here := pos(ship)
+	var d := here.distance_to(led)
+	if d > max_range(ship) or d < min_range(ship):  # out of reach led: as far as the guns
+		var r := clampf(d, float(min_range(ship)), float(max_range(ship)))  # reach that way
+		led = here + (led - here).normalized() * r if d > 0.0 else at
+	return led
 
 
 ## WeaponHolder.fire_all_weapons with rotated=True (FightingShip): the balls of a

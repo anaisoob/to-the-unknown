@@ -229,7 +229,8 @@ func decide(pirate: Dictionary) -> Array:
 	if foe != null:
 		var ship: Dictionary = foe[0]
 		if int(foe[1]) > sim.tick and not ship.get("removed", false) and health >= FIGHT_HEALTH \
-				and c.pos(ship).distance_to(c.pos(pirate)) <= COMBAT_RANGE:
+				and c.pos(ship).distance_to(c.pos(pirate)) <= COMBAT_RANGE \
+				and _warships_near(c.pos(pirate), COMBAT_RANGE).size() <= 1:  # alone, as an attack
 			return ["fight", ship]
 		foes.erase(pirate.id)
 	if not chases.has(pirate.id) and pirate.has("attack_target"):

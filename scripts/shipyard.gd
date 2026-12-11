@@ -6,6 +6,7 @@ extends RefCounted
 ## nearest free water tile. Cancelling loses the goods already used.
 
 const SPACE := 3  # tiles a launched ship keeps from the others first (_finished)
+const NEAR := 9   # ... within so many tiles of the yard (not on the far side of the island)
 const WAIT_TICKS := 32  # waiting for goods: look again (UH listens to the inventories)
 
 var sim:
@@ -120,8 +121,8 @@ func _finished(b: Dictionary) -> void:
 	var job: Dictionary = b.ship_job
 	var size: Vector2i = sim.size_of(b)
 	var center := Vector2(b.origin) + Vector2(size) / 2.0
-	for space in range(SPACE, -1, -1):
-		var c = _launch_cell(center, space)
+	for space in range(SPACE, -2, -1):  # by the yard, less spaced as needed; at last any free water
+		var c = _launch_cell(center, maxi(space, 0), NEAR if space >= 0 else 30)
 		if c != null:
 			_launch(b, job, c)
 			return
@@ -129,8 +130,8 @@ func _finished(b: Dictionary) -> void:
 	sim.add_call(_finished_again.bind(b, int(job.id)), WAIT_TICKS)
 
 
-func _launch_cell(center: Vector2, space: int):
-	for radius in range(1, 30):
+func _launch_cell(center: Vector2, space: int, max_radius := 30):
+	for radius in range(1, max_radius):
 		for x in range(int(center.x) - radius, int(center.x) + radius + 1):
 			for y in range(int(center.y) - radius, int(center.y) + radius + 1):
 				var c := Vector2i(x, y)
