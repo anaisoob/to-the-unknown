@@ -4,6 +4,10 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- Sea fights: a warship you send after a fleeing ship now fires at it from as far as its cannons
+  reach, as the fleeing ship fires back (before, it only sailed after it and took the shots);
+  cannons aim where a sailing ship will be when the balls land, for every ship alike; the pirate
+  no longer mends his ship while a warship hunts him, only once he has shaken it off.
 - Tutorials: the task card no longer rings the build menu while you place the building it chose
   (a click there cancelled it); in the last task of Tutorial 1 it shows where the next tents go
   instead of only "speed up", never puts a tent where no path can reach it, and when no room is

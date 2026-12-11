@@ -281,7 +281,7 @@ func _return_fire(pirate: Dictionary) -> void:
 				and (best == null or c.pos(s).distance_to(c.pos(pirate)) < c.pos(best).distance_to(c.pos(pirate))):
 			best = s
 	if best != null:
-		c.fire_all_weapons(pirate, c.pos(best))
+		c.fire_all_weapons(pirate, c.aim_at(pirate, best))
 
 
 func _flee_home(pirate: Dictionary) -> void:

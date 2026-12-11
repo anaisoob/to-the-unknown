@@ -348,8 +348,10 @@ func attack_in_engage_range(ship: Dictionary) -> bool:
 		return false
 	var d := _distance(ship, t)
 	var in_range := min_range(ship) <= d and d <= _engage_range(ship)
-	if not in_range and d > max_range(ship):
+	if not in_range and d > max_range(ship) and not t.has("ticks"):
 		ship.engaged = false  # it got away: approach it again
+	# (a ship once fired at stays engaged: a fleeing one is fired at from as far as the guns
+	# reach, as it fires back from there; else a chaser sails into its balls without firing)
 	return in_range
 
 
@@ -379,7 +381,7 @@ func try_attack_target(ship: Dictionary) -> void:
 	if ship.seg != null or ship.action == "move":
 		if fireable(ship) > 0:
 			sim.stop_ship(ship)  # stop to shoot
-	var dest: Vector2 = _tpos(t)
+	var dest: Vector2 = aim_at(ship, t)
 	var before := fireable(ship)
 	var fired := fire_all_weapons(ship, dest)
 	if fired > 0:
@@ -426,6 +428,20 @@ func _check_pursuit(ship: Dictionary, pid: int) -> void:
 		try_attack_target(ship)
 	else:
 		sim.add_call(func(): _check_pursuit(ship, pid), TPS * PURSUIT_CHECK)
+
+
+## Where to aim at a target: a sailing ship where it will be when the balls land (our
+## addition, for every shooter alike: a ball aimed at where a ship was falls behind it, so a
+## ship sailing away was hardly ever hit, while one sailing towards the shooter was).
+func aim_at(ship: Dictionary, t: Dictionary) -> Vector2:
+	var at := _tpos(t)
+	var seg = t.get("seg")
+	if not t.has("ticks") or seg == null or int(t.get("hold_until", 0)) > sim.tick:
+		return at
+	var w: Dictionary = sim.world.weapons[CANNON]
+	var flight := TPS * pos(ship).distance_to(at) / float(w.speed)  # ticks
+	var step := Vector2(seg[1] - seg[0]) / maxf(1.0, float(seg[3]))  # tiles a tick
+	return at + step * flight
 
 
 ## WeaponHolder.fire_all_weapons with rotated=True (FightingShip): the balls of a
@@ -912,14 +928,22 @@ func _repair_tick(ship: Dictionary) -> void:
 	if hit != null and sim.tick - int(hit) < TPS * REPAIR_AFTER:
 		return  # still under fire
 	if ship.owner == "pirate":
-		if is_attacking(ship):
-			return
+		if is_attacking(ship) or _chased(ship):
+			return  # no mending in a fight or on the run (only once he has shaken off his hunter)
 		_repair(ship, PIRATE_REPAIR_SHARE * max_health)
 		return
 	var w = sim.nearest_warehouse(sim.ship_cell(ship), str(ship.owner))  # its owner's
 	if w == null or sim.ship_distance(ship, w.origin, sim.size_of(w)) > float(sim.ship_data(ship).radius):
 		return
 	_repair(ship, REPAIR_SHARE * max_health)
+
+
+## A warship attacking this ship is within FLEE_SIGHT of it.
+func _chased(ship: Dictionary) -> bool:
+	for s in health_instances(pos(ship), FLEE_SIGHT):
+		if int(s.get("attack_target", -1)) == int(ship.id) and not s.get("attack_building", false) and _alive(s):
+			return true
+	return false
 
 
 func _repair(ship: Dictionary, amount: float) -> void:
@@ -972,7 +996,7 @@ func _stance_tick(ship: Dictionary) -> void:
 			if ship.stance == "aggressive":
 				var t2 = get_target(ship, max_range(ship))
 				if t2 != null:
-					fire_all_weapons(ship, pos(t2))
+					fire_all_weapons(ship, aim_at(ship, t2))
 		"user_attack":
 			if not is_attacking(ship):
 				ship.stance_state = "idle"
@@ -980,7 +1004,7 @@ func _stance_tick(ship: Dictionary) -> void:
 			if ship.stance == "aggressive":
 				var t3 = get_target(ship, max_range(ship))
 				if t3 != null:
-					fire_all_weapons(ship, pos(t3))
+					fire_all_weapons(ship, aim_at(ship, t3))
 		"move_back":
 			var t4 = get_target(ship, sr + max_range(ship), Vector2(ship.return_position))
 			if t4 != null:
