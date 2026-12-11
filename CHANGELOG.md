@@ -4,6 +4,9 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- Tutorial 2: the gold field for the second island shows also when your first warehouse stands
+  at the far end of its island; a ship on order whose boards or cannons went elsewhere (a trade
+  route) gets what it still lacks from the settlers, as the tutorial has no lumberjack.
 - Sea fights: a warship you send after a fleeing ship now fires at it from as far as its cannons
   reach, as the fleeing ship fires back (before, it only sailed after it and took the shots);
   cannons aim where a sailing ship will be when the balls land, for every ship alike; the pirate

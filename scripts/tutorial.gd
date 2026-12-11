@@ -438,6 +438,29 @@ func supply() -> void:
 		_call_trader()
 	if not sea and REFILL.has(p):
 		_refill(p)
+	if sea and p in [30, 60]:
+		_yard_refill()
+
+
+## Tutorial 2 has no lumberjack: a ship on order whose boards (or cannons) went elsewhere (a
+## trade route, a ship's hold) gets what it still lacks from the settlers every 20 s.
+func _yard_refill() -> void:
+	var vars: Dictionary = main.scenario.vars
+	if main.sim.tick - int(vars.get(REFILLED, -1000000000)) < 20 * main.sim.TICKS_PER_SECOND:
+		return
+	for yard in _mine("boatbuilder"):
+		var job = yard.get("ship_job")
+		var st = main.sim.settlement_of(yard)
+		if job == null or st == null:
+			continue
+		for r in ["4", "40"]:
+			var need := int(job.remaining.get(r, 0)) - int(yard.inv.get(r, 0))
+			var have := int(st.inventory.get(r, 0))
+			if need > have:
+				st.inventory[r] = mini(need, int(st.limit))
+				vars[REFILLED] = main.sim.tick
+				vars[SUPPLIED + str(int(vars.get(PROGRESS, 0)))] = int(vars.get(SUPPLIED + str(int(vars.get(PROGRESS, 0))), 0)) + (need - have if r == "4" else 0)
+				main.sim.inventory_changed.emit()
 
 
 ## From the next tier on the houses that move up take the boards as they come, so a new
@@ -767,7 +790,10 @@ func _find_spot(kind: String):
 				if o != null:
 					return o
 			if wh != null:  # another island (can_build refuses the settled one), nearest the first
-				return _ring_search(kind, wh.origin, 6, 70, func(_o): return true, false, 2)
+				var far = _ring_search(kind, wh.origin, 6, 70, func(_o): return true, false, 2)
+				if far == null:  # (a warehouse at the far end of its island)
+					far = _ring_search(kind, wh.origin, 70, 200, func(_o): return true, false, 2)
+				return far
 			return _ring_search(kind, cell, 0, 40, func(_o): return true, false)
 		"lumberjack":  # deep in the forest: the most trees in its small reach no other lumberjack has
 			_tree_sums(wh.origin, 22 + 6, true)

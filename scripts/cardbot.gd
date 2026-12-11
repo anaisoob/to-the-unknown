@@ -43,6 +43,7 @@ func _init(view: Main, cmdline) -> void:
 
 
 var _most_people := 0
+var _drained := false
 
 
 func _people() -> int:
@@ -85,6 +86,12 @@ func run(minutes: float) -> bool:
 		elif sim.tick - since > STUCK_MINUTES * 60 * TPS:
 			_fail("no progress for %d minutes" % STUCK_MINUTES)
 			break
+		if p == 60 and not _drained and "--carddrain" in OS.get_cmdline_user_args():
+			_drained = true  # as a trade route that carried the boards away
+			for st in main.scenario._settlements():
+				st.inventory.erase("4")
+			sim.inventory_changed.emit()
+			print("   (test) the boards in store taken away")
 		var acted: bool = await _step(p)
 		var key := str([p, tut.done, tut.current, sim.buildings.size(), main.roads.size()])
 		if key != _card_key:
