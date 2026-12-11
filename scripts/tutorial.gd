@@ -292,6 +292,9 @@ func _update() -> void:
 		done = []
 		for r in t.rows:
 			done.append(false)
+	if sea and p == SEA_LAST and _frigate() == null:  # sunk: the steps again with a new one
+		for i in done.size():
+			done[i] = false
 	# a row done ticks it and every row before it (a later step shows the earlier ones happened);
 	# "each": the rows are separate things to do (the hunter does not follow from the fisherman)
 	var labels := []
@@ -343,12 +346,12 @@ func _update() -> void:
 		_place_spot("")
 		return
 	if not trouble.is_empty():  # first out of the dead end: what it says (a lumberjack, a path)
-		target = _target(trouble[1])
+		target = trouble[1] if trouble[1] is Control else _target(str(trouble[1]))
 		if trouble[2] is Array:  # an arrow over the building it is about
 			_spot_kind = ""
 			spot = trouble[2]
 		else:
-			_place_spot(str(trouble[2]))
+			_place_spot(str(trouble[2]) if trouble[2] != null else "")
 		return
 	if _route_left_open(p):  # first shut the route window: it covers the map
 		target = main.ui.route_window.exit_button
@@ -386,6 +389,9 @@ func _update() -> void:
 				aim = ""
 			else:
 				aim = "frigate"
+		if aim == "frigate>warehouse":  # the frigate to select, then the warehouse to sail to
+			var f = _frigate()
+			aim = "at:warehouse" if f != null and is_same(main.selected, f) else "frigate"
 		if aim in ["ship", "frigate", "pirate"]:  # a ring round that ship on the map
 			ring_ship = _my_ship() if aim == "ship" else _frigate() if aim == "frigate" else _pirate()
 			ship_ring = ring_ship != null
@@ -438,8 +444,25 @@ func supply() -> void:
 		_call_trader()
 	if not sea and REFILL.has(p):
 		_refill(p)
-	if sea and p in [30, 60]:
+	if sea and p in [30, 60, SEA_LAST]:
 		_yard_refill()
+	if sea and p == SEA_LAST:
+		_deck_refill()
+
+
+## A new frigate after the first was sunk: the 7 cannons to load are in store again.
+func _deck_refill() -> void:
+	var f = _frigate()
+	var sts: Array = main.scenario._settlements()
+	if f == null or sts.is_empty() or _cannons(f) >= 14:
+		return
+	var st: Dictionary = sts[0]
+	var want := 14 - _cannons(f)
+	if int(st.inventory.get("40", 0)) < want and int(main.scenario.vars.get(SUPPLIED + "70", -1)) >= 0 \
+			and main.sim.tick - int(main.scenario.vars.get(REFILLED, -1000000000)) >= 20 * main.sim.TICKS_PER_SECOND:
+		st.inventory["40"] = mini(want, int(st.limit))
+		main.scenario.vars[REFILLED] = main.sim.tick
+		main.sim.inventory_changed.emit()
 
 
 ## Tutorial 2 has no lumberjack: a ship on order whose boards (or cannons) went elsewhere (a
@@ -612,6 +635,8 @@ func _target(name: String) -> Control:
 		c = main.ui.buttons.get(kind)
 		if c == null:  # on another tab of the build menu: ring that tab
 			c = _tab_with(kind)
+	elif name == "speed":
+		c = main.ui.hud.speed_up
 	elif name == "found":
 		var b = main.ui.tabs.found_button
 		if b != null and is_instance_valid(b) and not b.disabled:
@@ -1226,7 +1251,9 @@ func _ordered(unit: String) -> bool:
 ## or []. Boards run out with the forest out of reach; tents without a path to the main square
 ## get none of its goods and decline.
 func _trouble(p: int) -> Array:
-	if sea or p <= 19 or _mine("lumberjack").is_empty():
+	if sea:
+		return _frigate_lost(p)
+	if p <= 19 or _mine("lumberjack").is_empty():
 		return []
 	var boards := _stored_any("4")
 	var ship = _my_ship()
@@ -1245,6 +1272,25 @@ func _trouble(p: int) -> Array:
 			return ["Tents without a path to the main square: {n}. They get none of its goods and decline: connect them with a path (gold arrow).",
 				"menu:trail", ["tent", loose[0].origin], loose.size()]
 	return []
+
+
+## Tutorial 2's pirate task with the frigate sunk: a new one is ordered at the boat builder
+## (the settlers bring its boards and cannons), then the task's steps begin again.
+func _frigate_lost(p: int) -> Array:
+	if p != SEA_LAST or _frigate() != null:
+		return []
+	var yard = _first("boatbuilder")
+	if yard == null:
+		return []
+	if _ordered("FRIGATE"):
+		return ["Your frigate was sunk. A new one is being built: wait until it is launched.", "speed", null, 0]
+	var text := "Your frigate was sunk. Order a new one: click the boat builder (gold arrow), and on its \"War ships\" tab press the tick beside the frigate."
+	if not (main.selected is Dictionary and is_same(main.selected, yard)):
+		return [text, "", ["boatbuilder", yard.origin], 0]
+	var b = main.ui.tabs.order_buttons.get("FRIGATE")
+	if b != null and is_instance_valid(b) and b.is_visible_in_tree():
+		return [text, b, null, 0]
+	return [text, _tab_target("BoatbuilderWar2Tab", "boatbuilder"), null, 0]
 
 
 ## The player's tents with no path to a main square.
@@ -1496,9 +1542,9 @@ func _sea_tasks() -> Dictionary:
 			"text": "The pirate hunts lone trade ships. His ship is stronger than a frigate with its 7 cannons: give yours more. Below half health he flees and fires back. Near your warehouse its cannons help, and damaged ships are mended there.",
 			"rows": [
 				["Select your frigate (gold ring)", func(): return main.selected is Dictionary and is_same(main.selected, _frigate()), "frigate"],
-				["Sail the frigate next to your warehouse", func():
+				["Sail the frigate next to your warehouse (gold arrow): right-click on the water beside it", func():
 					var f = _frigate()
-					return f != null and (sim.ship_at_warehouse(f) or _cannons(f) >= 14), "frigate"],
+					return f != null and (sim.ship_at_warehouse(f) or _cannons(f) >= 14), "frigate>warehouse"],
 				["Open its Load/Unload (ringed) and move 7 cannons on board: {n}/7", func():
 					var f = _frigate()
 					var n := clampi(_cannons(f) - 7, 0, 7) if f != null else 0

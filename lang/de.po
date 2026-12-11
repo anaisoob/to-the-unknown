@@ -948,8 +948,8 @@ msgstr "Der Pirat"
 msgid "The pirate hunts lone trade ships. His ship is stronger than a frigate with its 7 cannons: give yours more. Below half health he flees and fires back. Near your warehouse its cannons help, and damaged ships are mended there."
 msgstr "Der Pirat jagt einzelne Handelsschiffe. Sein Schiff ist stärker als eine Fregatte mit ihren 7 Kanonen: Gebt Eurer mehr. Unter halber Gesundheit flieht er und schießt zurück. Nahe Eurem Kontor helfen dessen Kanonen, und beschädigte Schiffe werden dort repariert."
 
-msgid "Sail the frigate next to your warehouse"
-msgstr "Segelt die Fregatte an Euer Kontor"
+msgid "Sail the frigate next to your warehouse (gold arrow): right-click on the water beside it"
+msgstr "Segelt die Fregatte an Euer Kontor (goldener Pfeil): Rechtsklick auf das Wasser daneben"
 
 msgid "Open its Load/Unload (ringed) and move 7 cannons on board: {n}/7"
 msgstr "Öffnet „Laden/Entladen“ (eingekreist) und bringt 7 Kanonen an Bord: {n}/7"
@@ -989,3 +989,9 @@ msgstr "Das Fenster der Handelsroute ist noch offen: Schließt es mit seinem Hak
 
 msgid "Your settlers also use boards to move up a tier: wait a little."
 msgstr "Eure Siedler brauchen auch Bretter, um aufzusteigen: Wartet ein wenig."
+
+msgid "Your frigate was sunk. A new one is being built: wait until it is launched."
+msgstr "Eure Fregatte wurde versenkt. Eine neue wird gebaut: Wartet, bis sie vom Stapel läuft."
+
+msgid "Your frigate was sunk. Order a new one: click the boat builder (gold arrow), and on its \"War ships\" tab press the tick beside the frigate."
+msgstr "Eure Fregatte wurde versenkt. Bestellt eine neue: Klickt auf den Bootsbauer (goldener Pfeil) und drückt auf seinem Reiter „Kriegsschiffe“ den Haken neben der Fregatte."

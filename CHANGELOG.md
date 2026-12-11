@@ -4,6 +4,9 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- Tutorial 2's pirate task: a gold arrow shows the warehouse the frigate is to sail to; when the
+  frigate is sunk, the card leads to a new one at the boat builder (the settlers bring its
+  boards and cannons) and the task's steps begin again.
 - A new ship is launched by its boat builder (keeping clear of the other ships there), not far
   off behind the island; a warship whose target got far away approaches closely again; aiming
   ahead never sends the balls past the cannons' reach; the pirate no longer comes back at a

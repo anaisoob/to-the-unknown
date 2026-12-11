@@ -44,6 +44,7 @@ func _init(view: Main, cmdline) -> void:
 
 var _most_people := 0
 var _drained := false
+var _moved := false
 
 
 func _people() -> int:
@@ -92,6 +93,22 @@ func run(minutes: float) -> bool:
 				st.inventory.erase("4")
 			sim.inventory_changed.emit()
 			print("   (test) the boards in store taken away")
+		if p == 70 and not _moved and "--cardfar" in OS.get_cmdline_user_args() and tut._frigate() != null:
+			_moved = true  # as a frigate launched off the warehouse: the card must lead it there
+			var f: Dictionary = tut._frigate()
+			var wh = sim.warehouse()
+			var far = null
+			for c in main.sea_cells:
+				var d := Vector2(c - wh.origin).length()
+				if d >= 14 and d <= 18 and sim.ships.all(func(o): return Vector2(sim.ship_cell(o) - Vector2i(c)).length() > 3):
+					far = c
+					break
+			if far != null:
+				sim.stop_ship(f)
+				f.cell = far
+				f.seg = null
+				main.ui.select(null)
+				print("   (test) the frigate put at ", far, ", away from the warehouse")
 		var acted: bool = await _step(p)
 		var key := str([p, tut.done, tut.current, sim.buildings.size(), main.roads.size()])
 		if key != _card_key:
@@ -244,7 +261,14 @@ func _step(p: int) -> bool:
 	# 3. a ringed ship
 	if tut.ship_ring and tut.ring_ship != null:
 		return await _ship_row(tut.ring_ship, label)
-	# 4. an arrow over a building of the player: click it
+	# 4. an arrow over a building to sail to (a ship selected, the row says sail): sail there
+	if tut.spot != null and label.begins_with("Sail") and main.selected is Dictionary \
+			and main.selected.has("ticks"):
+		var sel: Dictionary = main.selected
+		if sim.ship_at_warehouse(sel):
+			return false
+		return await _sail_to(sel, Vector2i(tut.spot[1]))
+	# 5. an arrow over a building of the player: click it
 	if tut.spot != null and main.occupied.get(Vector2i(tut.spot[1])) is Dictionary \
 			and main.occupied[Vector2i(tut.spot[1])].get("kind", "") == str(tut.spot[0]):
 		var b: Dictionary = main.occupied[Vector2i(tut.spot[1])]
