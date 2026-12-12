@@ -4,6 +4,7 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- A ship's Load/Unload moves 5 t a click at first (was 50 t); 1, 10, 20 and 50 t stay to choose.
 - Tutorial 2's pirate task: a gold arrow shows the warehouse the frigate is to sail to; when the
   frigate is sunk, the card leads to a new one at the boat builder (the settlers bring its
   boards and cannons) and the task's steps begin again.

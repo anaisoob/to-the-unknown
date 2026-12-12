@@ -54,7 +54,7 @@ var main: Main
 var refreshers: Array = []         # callables of the shown tab, called every 0.25 s
 var cogs: Array = []               # the turning cogs (animations/cogs/large)
 var small_cogs: Array = []         # the farm's (animations/cogs/small)
-var exchange := 50                 # TradeTab: tons per click (1, 5, 10, 20, 50)
+var exchange := 5                  # TradeTab: tons per click (1, 5, 10, 20, 50); the fork starts at 50
 var found_button: TextureButton    # the ship's "Build settlement" (tests, the tutorial's ring)
 var trade_button: TextureButton    # the ship's Load/Unload (the tutorial's ring)
 var hold_grid: Control              # a warship's hold on its first tab (the tutorial rings its cannons)
