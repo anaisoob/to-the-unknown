@@ -24,6 +24,7 @@ const DEFAULT_WEAPONS := 7         # WEAPONS.DEFAULT_FIGHTING_SHIP_WEAPONS_NUM
 const MAX_WEAPONS := 30            # WeaponHolder.total_number_of_weapons
 const SPLASH_SHARE := 0.3          # weapon.py: what the units near the one hit take
 const NEAR_MISS := 4               # a ship this near a falling ball knows it is shot at
+const FAN := PI / 12               # a broadside's balls within 15 degrees (our change, see fire_all_weapons)
 const SPREAD := 0.25               # tiles a ball may fall off per tile of distance
 const ENGAGE_RANGE := 9            # MovingWeaponHolder: sail this near before the first shot
 const ENGAGE_MARGIN := 10           # a ship target this far past the guns' reach: engage anew
@@ -453,7 +454,9 @@ func aim_at(ship: Dictionary, t: Dictionary) -> Vector2:
 
 
 ## WeaponHolder.fire_all_weapons with rotated=True (FightingShip): the balls of a
-## broadside are aimed at points turned pi/60 apart around the ship. Returns how many fired.
+## broadside are aimed at points turned pi/60 apart around the ship, but (our change) the
+## whole broadside within FAN: in UH 14 cannons fanned over 42 degrees and the outer balls
+## fell far off the target, so more cannons hardly hit more. Returns how many fired.
 func fire_all_weapons(ship: Dictionary, dest: Vector2) -> int:
 	var n := fireable(ship)
 	if n == 0:
@@ -464,15 +467,16 @@ func fire_all_weapons(ship: Dictionary, dest: Vector2) -> int:
 		return 0
 	var x := here.x
 	var y := here.y
-	var angle := (PI / 60) * (-n / 2.0)
+	var turn := minf(PI / 60, FAN / maxf(1.0, float(n)))
+	var angle := turn * (-n / 2.0)
 	var c := cos(angle)
 	var s := sin(angle)
 	var dx := dest.x
 	var dy := dest.y
 	dx = (dx - x) * c - (dy - y) * s + x
 	dy = (dx - x) * s + (dy - y) * c + y  # (UH uses the new x here too)
-	c = cos(PI / 60)
-	s = sin(PI / 60)
+	c = cos(turn)
+	s = sin(turn)
 	var fired := 0
 	for i in ship.weapons.size():
 		if int(ship.weapons[i]) > sim.tick:

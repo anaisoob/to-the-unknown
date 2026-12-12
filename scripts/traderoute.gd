@@ -196,14 +196,31 @@ func on_reached(ship: Dictionary, epoch: int) -> void:
 	# no messages from the second try on
 	var status := _transfer(ship, st, todo, list, r.transfer != null)
 	if (not status.space and r.wait_unload) or (not status.goods and r.wait_load):
-		# remaining is what is left of the list as it is now (todo = list - what moved before)
-		r.transfer = status.remaining
+		r.transfer = _left_of(list, r.get("transfer_list"), r.transfer, todo, status.remaining)
 		r.transfer_list = list.duplicate()
 		sim.add_call(on_reached.bind(ship, epoch), RETRY)
 	else:
 		r.transfer = null
 		r.transfer_list = null
 		move_to_next(ship)
+
+
+## What is left of the list as it is now, for every good in it: its amount less all that
+## moved of it on this stop (before this try and in it), so that a later change of the amount
+## counts from what really moved (a good done already is kept too: lowered and raised again
+## it was moving it twice). before/remaining: the state before this try (null: the first).
+static func _left_of(list: Dictionary, before, remaining, todo: Dictionary, after: Dictionary) -> Dictionary:
+	var out := {}
+	for res in list:
+		var now := int(list[res])
+		var moved := 0
+		if before != null and remaining != null and before.has(res):
+			var was := int(before[res])
+			if was != 0 and (was < 0) == (now < 0):  # turned load/unload: counts in full
+				moved = was - int(remaining.get(res, 0))
+		moved += int(todo.get(res, 0)) - int(after.get(res, todo.get(res, 0)))
+		out[res] = now - moved
+	return out
 
 
 ## While the ship waits: what is still to move by the station's list as it is now. A good added

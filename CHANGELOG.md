@@ -4,6 +4,9 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- Sea fights: every cannon of a broadside now counts (its balls fall within 15 degrees; before, the outer balls of 14 cannons fell far off): a frigate with 14 cannons beats the pirate at full health, with 21 it wins quickly; with its first 7 it still loses to him.
+- Trade routes: lowering and raising again the amount of a good while the ship waits at a stop no longer makes it load or unload that good twice.
+- Quicksaves: with several in one second, the newest is no longer deleted at once when only a few are kept.
 - Trade route window: the tons of a good can be typed (click the number) or set with the mouse wheel over its slot, 1 t a step (5 t with Shift).
 - A won scenario (as the end of Tutorial 2) shows its window and the closing pages once the sunk ship has gone under.
 - A ship's Load/Unload moves 5 t a click at first (was 50 t); 1, 10, 20 and 50 t stay to choose.

@@ -134,14 +134,21 @@ static func _stamp() -> String:
 
 ## prefix + the time, made unique: a second save in the same second gets _02, _03 ... (sorted
 ## after the first: "_" comes after the "." of ".json"), so it does not overwrite the first.
+## The number goes on after the highest of that second still there: a free name of one
+## deleted meanwhile would sort before the others and go as the oldest at once.
 static func _new_path(dir: String, prefix: String) -> String:
-	var base := dir.path_join(prefix + _stamp())
-	var path := base + ".json"
-	var n := 2
-	while FileAccess.file_exists(path):
-		path = "%s_%02d.json" % [base, n]
-		n += 1
-	return path
+	var name := prefix + _stamp()
+	var base := dir.path_join(name)
+	var last := 0
+	if DirAccess.dir_exists_absolute(dir):
+		for f in DirAccess.get_files_at(dir):
+			if f == name + ".json":
+				last = maxi(last, 1)
+			elif f.begins_with(name + "_") and f.ends_with(".json"):
+				var n := f.trim_prefix(name + "_").trim_suffix(".json")
+				if n.is_valid_int():
+					last = maxi(last, int(n))
+	return base + ".json" if last == 0 else "%s_%02d.json" % [base, last + 1]
 
 
 ## By the time they were written, the name (its local time) after it: in the hour that comes

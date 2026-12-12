@@ -1066,7 +1066,8 @@ func combat_test(spec: String) -> void:
 		frigate = main.sim.add_ship(open_sea + Vector2i(-6, 0), {}, -1, {}, "FRIGATE")
 		pirate = c.add_pirate(open_sea + Vector2i(6, 0))
 		if kind == "chase":  # the tutorial's frigate (14 cannons) after a pirate below half health
-			frigate.inv[c.CANNON] = 7
+			# chase:SECS:full:N: N cannons on the frigate (7 to 30; default 14)
+			frigate.inv[c.CANNON] = clampi(int(parts[3]), 7, 30) - 7 if parts.size() > 3 else 7
 			while c.equip(frigate):
 				pass
 			if not (parts.size() > 2 and parts[2] == "full"):  # chase:seconds:full: from full health
@@ -1394,6 +1395,7 @@ func run_cmdline(args: Dictionary) -> void:
 	args_iron = args.has("iron")
 	args_stone = args.has("stone")
 	args_cannons = args.has("cannons")
+	args_amountback = args.has("amountback")
 	if args.has("chains"):
 		args_chains = Array(args.chains.split(","))
 	args_trade = args.has("trade")
@@ -1449,6 +1451,22 @@ func run_cmdline(args: Dictionary) -> void:
 		print("quicksaves ", main.saves.quicksave(), main.saves.quicksave(), " ",
 			Array(DirAccess.get_files_at(main.saves.QUICKSAVE_DIR)).filter(func(f): return f.begins_with("quicksave-")),
 			" newest ", main.saves.newest_quicksave())
+		# four in one second, two kept (in a folder of its own): the last two stay, the 4th newest
+		var SG = preload("res://scripts/savegame.gd")
+		var dir := "user://quicksavetest"
+		DirAccess.make_dir_recursive_absolute(dir)
+		for f in DirAccess.get_files_at(dir):
+			DirAccess.remove_absolute(dir.path_join(f))
+		var written := []
+		for i in 4:
+			var path: String = SG._new_path(dir, "q-")
+			FileAccess.open(path, FileAccess.WRITE).store_string("{}")
+			written.append(path.get_file())
+			SG._delete_dispensable(dir, "q-", 2)
+		var left := Array(DirAccess.get_files_at(dir))
+		SG._oldest_first(dir, left)
+		print("quicksaves four, two kept: written %s left %s newest is the 4th %s" % [written, left,
+			not left.is_empty() and left[-1] == written[-1]])
 	if args.has("routetest"):  # --routetest=SECS (with --quickstart --map=triple)
 		args_scare = args.has("scare")
 		route_test(int(args.routetest), args.has("wait"), args.has("reach"), args.has("restart"), args.has("addgood"),
@@ -1826,6 +1844,7 @@ func two_settlements(seconds: int) -> void:
 ## A trade route between two settlements: load tools at the first, unload them at the
 ## second (--wait: wait at load until all 20 t are on board).
 var args_scare := false
+var args_amountback := false  # --amountback: see route_test
 
 
 ## --reach: the huker reaches both warehouses from where it is (its radius made huge): it
@@ -1857,6 +1876,11 @@ func route_test(seconds: int, wait: bool, reach := false, restart := false, addg
 		routes.add_to_resource_list(ship, 1, "6", 5)  # the second loads tools as well ...
 		routes.add_to_resource_list(ship, 1, "4", 10)  # ... and boards, which it lacks
 		st2.inventory["4"] = 0
+	var boards0 := 0
+	if args_amountback:  # --amountback (with --wait): the first stop also unloads 20 of the ship's 30 boards
+		ship.inv["4"] = 30
+		routes.add_to_resource_list(ship, 0, "4", -20)
+		st1.inventory["4"] = 0  # room for them
 	print("route enabled: ", routes.enable(ship), " st1 tools ", st1.inventory.get("6"), " st2 tools ", st2.inventory.get("6"))
 	if window:
 		var before: int = main.commands.given
@@ -1869,6 +1893,17 @@ func route_test(seconds: int, wait: bool, reach := false, restart := false, addg
 	var pirate = null
 	for i in seconds * sim.TICKS_PER_SECOND:
 		sim.step()
+		if args_amountback and i == 20 * 16:  # the boards to unload lowered and raised again while waiting
+			routes.remove_from_resource_list(ship, 0, "4")
+			routes.add_to_resource_list(ship, 0, "4", -10)
+			print("  t=20s boards to unload 20 -> 10, transfer %s" % [ship.route.transfer])
+		if args_amountback and i == 25 * 16:
+			routes.remove_from_resource_list(ship, 0, "4")
+			routes.add_to_resource_list(ship, 0, "4", -20)
+			print("  t=25s boards to unload 10 -> 20, transfer %s" % [ship.route.transfer])
+		if args_amountback and i == 35 * 16:
+			print("amountback: boards unloaded at the first stop %d (want 20), ship boards %d" % [
+				int(st1.inventory.get("4", 0)) - boards0, int(ship.inv.get("4", 0))])
 		if addgood and i == 20 * 16:
 			st1.inventory["4"] = 30
 			print("  t=20s %s transfer %s: 10 boards added to the loading" % [routes.status_text(ship), ship.route.transfer])
