@@ -33,6 +33,7 @@ var sleep_until := 0          # wait: nothing of the scenario happens before thi
 var pending: Array = []       # [tick, kind, value]: actions, logbook entries, checks for later
 var next_check := 0           # the next periodic check
 var won := false              # its "win" action ran
+var win_shown := true         # its window was shown (false: the game was saved while the winning ship sank)
 var _started := false
 var _checking := false
 
@@ -106,11 +107,13 @@ func start() -> void:
 	sim.combat.sunk.connect(_on_sunk)
 	# a good in store for a moment only (the pioneers take the first cloth at once) is seen too,
 	# not only when the periodic check falls on it
-	sim.inventory_changed.connect(func(): schedule_check("settlement_res_stored_greater"))
+	sim.inventory_changed.connect(func(): schedule_check("settlement_res_stored_greater", true))
 	var Tutorial := preload("res://scripts/tutorial.gd")
 	if Tutorial.wanted(file) and main.tutorial == null:  # the task card of Tutorial 1
 		main.tutorial = Tutorial.new(main)
 		main.add_child(main.tutorial)
+	if won and not win_shown:  # saved while the winning ship sank: its window now
+		_show_win.call_deferred()
 	check_events("game_started")  # also when a game is loaded, as the fork's start()
 	if next_check <= sim.tick:
 		next_check = sim.tick + CHECK_SECONDS * TPS
@@ -149,10 +152,12 @@ func _later(at: int, kind: String, value) -> void:
 
 ## schedule_check: the conditions of that type next tick (a building just built); once per
 ## tick (a dragged trail is a build for every tile).
-func schedule_check(condition: String) -> void:
+## now: still after this tick (a change inside sim.step, whose tick is already counted: a
+## good stored and taken again in the next step is seen), else after the next one.
+func schedule_check(condition: String, now := false) -> void:
 	if not active():
 		return
-	var at: int = main.sim.tick + 1 + maxi(0, sleep_until - main.sim.tick)
+	var at: int = main.sim.tick + (0 if now else 1) + maxi(0, sleep_until - main.sim.tick)
 	for e in pending:
 		if int(e[0]) == at and str(e[1]) == "check" and str(e[2]) == condition:
 			return
@@ -431,9 +436,18 @@ func _write_logbook(params: Array) -> void:
 ## do_win: paused, the message and the sound; play on or leave.
 func _win() -> void:
 	won = true
+	win_shown = false
 	var left: float = main.combatfx.sinking_left() if main.combatfx != null else 0.0
 	if left > 0.0:  # the ship that won it still goes under: the window after it
-		await main.get_tree().create_timer(left + 0.5).timeout
+		var view := main
+		await view.get_tree().create_timer(left + 0.5).timeout
+		if not is_instance_valid(view) or not view.is_inside_tree() or view.scenario != self or win_shown:
+			return  # left or loaded meanwhile (a save of these seconds shows it after loading)
+	_show_win()
+
+
+func _show_win() -> void:
+	win_shown = true
 	var rate: int = main.tick_rate if main.tick_rate > 0 else 16
 	main.set_speed(0)
 	main.ui.add_message("YOU_HAVE_WON")
@@ -449,7 +463,7 @@ func save_state() -> Dictionary:
 	if file == "":
 		return {}
 	return {"file": file, "events": events, "vars": vars, "sleep_until": sleep_until, "pending": pending,
-		"next_check": next_check, "won": won}
+		"next_check": next_check, "won": won, "win_shown": win_shown}
 
 
 func load_state(d: Dictionary) -> void:
@@ -460,3 +474,4 @@ func load_state(d: Dictionary) -> void:
 	pending = d.get("pending", [])
 	next_check = int(d.get("next_check", 0))
 	won = bool(d.get("won", false))
+	win_shown = bool(d.get("win_shown", true))

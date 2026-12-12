@@ -258,7 +258,10 @@ func _update() -> void:
 	if _was_on and not card.visible:  # the tutorial is over: its closing pages (after a sinking ship)
 		var left: float = main.combatfx.sinking_left() if main.combatfx != null else 0.0
 		if left > 0.0:
-			main.get_tree().create_timer(left + 0.5).timeout.connect(func(): main.logbook.open("logbook"))
+			var view := main
+			main.get_tree().create_timer(left + 0.5).timeout.connect(func():
+				if is_instance_valid(view) and view.is_inside_tree():
+					view.logbook.open("logbook"))
 		else:
 			main.logbook.open("logbook")
 	_was_on = card.visible

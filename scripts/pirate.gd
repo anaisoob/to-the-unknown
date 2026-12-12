@@ -430,13 +430,14 @@ func save_state() -> Dictionary:
 		return {}
 	return {"rng": str(rng.state), "home": [home.x, home.y],
 		"peace_remaining": maxi(0, peace_until - sim.tick),
+		"foes": foes.keys().map(func(k): return [int(k), int(foes[k][0].id), maxi(0, int(foes[k][1]) - sim.tick)]),
 		"ships": ships().map(func(s): return {"id": s.id, "pstate": s.get("pstate", "idle"),
 				"mission": null if s.get("mission") == null else {"state": s.mission.state,
 					"target": [s.mission.target.x, s.mission.target.y], "combat": s.mission.combat}})}
 
 
-## After the pirate's ships are loaded (combat.load_state). Chases and foes are not saved: he
-## looks around again.
+## After the pirate's ships are loaded (combat.load_state). Chases are not saved: he looks
+## around again; the warships he still answers are (they decide whether he fights).
 func load_state(d: Dictionary) -> void:
 	if d.is_empty():
 		return
@@ -447,6 +448,12 @@ func load_state(d: Dictionary) -> void:
 	var by_id := {}
 	for s in ships():
 		by_id[int(s.id)] = s
+	foes = {}
+	for f in d.get("foes", []):
+		var pirate = by_id.get(int(f[0]))
+		for w in combat().all_ships():
+			if pirate != null and int(w.id) == int(f[1]):
+				foes[pirate.id] = [w, sim.tick + int(f[2])]
 	for e in d.ships:
 		var ship = by_id.get(int(e.id))
 		if ship == null:

@@ -4,6 +4,7 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- A game saved in the seconds while the ship that won a scenario sinks shows the win after loading; a ship waiting at a route stop in a game saved with 0.1 no longer moves its goods twice after loading; the pirate's grudge against a warship that broke off is kept in saves; ships aim at the middle of a building.
 - Sea fights: every cannon of a broadside now counts (its balls fall within 15 degrees; before, the outer balls of 14 cannons fell far off): a frigate with 14 cannons beats the pirate at full health, with 21 it wins quickly; with its first 7 it still loses to him.
 - Trade routes: lowering and raising again the amount of a good while the ship waits at a stop no longer makes it load or unload that good twice.
 - Quicksaves: with several in one second, the newest is no longer deleted at once when only a few are kept.

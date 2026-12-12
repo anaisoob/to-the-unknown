@@ -313,7 +313,7 @@ func _tpos(t: Dictionary) -> Vector2:
 	if t.has("ticks"):
 		return pos(t)
 	var s: Vector2i = sim.size_of(t)
-	return Vector2((2 * t.origin.x + s.x - 1) / 2, (2 * t.origin.y + s.y - 1) / 2)
+	return Vector2((2 * t.origin.x + s.x - 1) / 2.0, (2 * t.origin.y + s.y - 1) / 2.0)
 
 
 func _schedule_try(ship: Dictionary, ticks: int) -> void:

@@ -218,6 +218,10 @@ static func _left_of(list: Dictionary, before, remaining, todo: Dictionary, afte
 			var was := int(before[res])
 			if was != 0 and (was < 0) == (now < 0):  # turned load/unload: counts in full
 				moved = was - int(remaining.get(res, 0))
+		elif before == null and remaining != null and remaining.has(res):  # a 0.1 save: only what was left
+			var left := int(remaining[res])
+			if left == 0 or (left < 0) == (now < 0):
+				moved = now - left
 		moved += int(todo.get(res, 0)) - int(after.get(res, todo.get(res, 0)))
 		out[res] = now - moved
 	return out
