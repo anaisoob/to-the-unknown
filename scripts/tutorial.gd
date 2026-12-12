@@ -848,11 +848,24 @@ func _find_spot(kind: String):
 				return fish.any(func(f): return sim.rects_distance2(probe, f) <= 256)
 			var o = _ring_search(kind, wh.origin, 0, 25, func(o): return _trees_under(o, kind) == 0 and near_fish.call(o) and main.cmd.boat_reaches_fish(o))
 			return o if o != null else _ring_search(kind, wh.origin, 0, 25, func(o): return near_fish.call(o) and main.cmd.boat_reaches_fish(o))
-		"mainsquare":  # open land some way from the warehouse, room round it for tents
+		"mainsquare":  # open land some way from the warehouse, room round it for tents: land on
+			# most sides (not a spit of land in the sea), open land best, forest (cut for the
+			# houses) counts a little less
+			_land_sums(wh.origin, 20 + 11, true)
+			var land := _sums
 			_land_sums(wh.origin, 20 + 11)
+			var free_sums := _sums
+			var area := (_size(kind).x + 10) * (_size(kind).y + 10)
 			return _best(kind, wh.origin, 20, func(o):
-				var free := _free_land(o, kind, 4)
-				return -free + 2.0 * absf(_dist(o, wh.origin) - 10.0) if _dist(o, wh.origin) >= 6.0 else null)
+				if _dist(o, wh.origin) < 6.0:
+					return null
+				_sums = land
+				var all := _free_land(o, kind, 5)
+				_sums = free_sums
+				var free := _free_land(o, kind, 5)
+				if all < area * 0.7:
+					return null
+				return -(free + 0.6 * (all - free)) + 2.0 * absf(_dist(o, wh.origin) - 10.0))
 		"tent":  # in the main square's (and the pavilion's) reach, on a path that leads to the
 			# square: a tent there gets its goods at once; next to the other tents
 			var sq = _first("mainsquare")
@@ -996,9 +1009,10 @@ func _tree_sums(center: Vector2i, half: int, skip_reached: bool) -> void:
 
 
 ## Free land (no tree, building or path) of a settlement round center, summed for _count.
-func _land_sums(center: Vector2i, half: int) -> void:
+func _land_sums(center: Vector2i, half: int, trees_ok := false) -> void:
 	_sums = _summed(center, half, func(c):
-		return main.ground.has(c) and not main.occupied.has(c) and not main.roads.has(c) and main.sim.settlement_at(c) != null)
+		return main.ground.has(c) and (not main.occupied.has(c) or (trees_ok and main.trees_at.has(c))) \
+				and not main.roads.has(c) and main.sim.settlement_at(c) != null)
 
 
 ## Prefix sums of the cells where yes(cell) round center (a square of half width half).
