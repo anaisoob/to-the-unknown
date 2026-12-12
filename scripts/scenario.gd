@@ -112,8 +112,10 @@ func start() -> void:
 	if Tutorial.wanted(file) and main.tutorial == null:  # the task card of Tutorial 1
 		main.tutorial = Tutorial.new(main)
 		main.add_child(main.tutorial)
-	if won and not win_shown:  # saved while the winning ship sank: its window now
-		_show_win.call_deferred()
+	if won and not win_shown:  # saved before the win window came: the closing pages, then the window
+		if main.tutorial != null and not logbook_due():  # (pages already written: shown again)
+			main.logbook.open.call_deferred("logbook")
+		_after_pages.call_deferred(main)
 	check_events("game_started")  # also when a game is loaded, as the fork's start()
 	if next_check <= sim.tick:
 		next_check = sim.tick + CHECK_SECONDS * TPS
@@ -444,7 +446,12 @@ func _win() -> void:
 	var view := main
 	if wait > 0.0:
 		await view.get_tree().create_timer(wait).timeout
-	# the last pages first (written a moment after the last task), until the player closes them
+	_after_pages(view)
+
+
+## The win window after the last pages (written a moment after the last task), once the player
+## has closed them; also after loading a game saved before the window came.
+func _after_pages(view) -> void:
 	while _waiting_for(view) and (view.logbook.is_open() or logbook_due()):
 		await view.get_tree().process_frame
 	if _waiting_for(view):  # (else left or loaded meanwhile: a save of these seconds shows it after loading)

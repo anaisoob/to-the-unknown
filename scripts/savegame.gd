@@ -304,7 +304,7 @@ static func complete(d: Dictionary) -> bool:
 			or not (view.get("camera") is Array and view.camera.size() == 2):
 		return false
 	for e in d.objects:
-		if not (e is Dictionary and e.has("kind") and e.has("rot") and e.has("id")
+		if not (e is Dictionary and e.has("kind") and e.has("set") and e.has("rot") and e.has("id")
 				and e.get("origin") is Array and e.origin.size() == 2):
 			return false
 	for r in d.roads:

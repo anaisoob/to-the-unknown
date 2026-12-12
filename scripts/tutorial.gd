@@ -401,6 +401,8 @@ func _update() -> void:
 			aim = "at:warehouse" if f != null and is_same(main.selected, f) else "frigate"
 		if aim in ["ship", "frigate", "pirate"]:  # a ring round that ship on the map
 			ring_ship = _my_ship() if aim == "ship" else _frigate() if aim == "frigate" else _pirate()
+			if sea and p == 40 and current == 0:  # one that lies by the warehouse (it loads the boards there)
+				ring_ship = _ship_by_warehouse()
 			ship_ring = ring_ship != null
 			aim = ""
 		if aim.begins_with("tab:"):  # a tab of the selected building, or that building on the map
@@ -1386,6 +1388,17 @@ func _route_left_open(p: int) -> bool:
 	return rw != null and rw.layer != null and is_instance_valid(rw.exit_button) and not (sea and p == 50)
 
 
+## Tutorial 2's second island: the player's ship by a warehouse, the selected one first.
+func _ship_by_warehouse():
+	var sim = main.sim
+	if _ship_selected() and sim.warehouse_near(main.selected) != null:
+		return main.selected
+	for s in sim.ships:
+		if str(s.get("owner", "")) == sim.me and not s.get("removed", false) and sim.warehouse_near(s) != null:
+			return s
+	return _my_ship()
+
+
 func _ship_selected() -> bool:
 	return main.selected is Dictionary and main.selected.has("ticks") and str(main.selected.get("owner", "")) == main.sim.me
 
@@ -1544,7 +1557,7 @@ func _sea_tasks() -> Dictionary:
 		40: {"title": "A second island",
 			"text": "A new warehouse is built from the ship that founds it: the ship must carry its 12 boards. One settlement per island.",
 			"rows": [
-				["Select a ship next to your warehouse", _ship_selected, "ship"],
+				["Select a ship next to your warehouse", func(): return _ship_selected() and main.sim.warehouse_near(main.selected) != null, "ship"],
 				["Open its Load/Unload (ringed) and move boards on board: {n}/12", func():
 					var ship = _my_ship()
 					var n: int = int(ship.inv.get("4", 0)) if ship != null else 0
