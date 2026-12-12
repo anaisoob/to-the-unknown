@@ -298,7 +298,8 @@ static func complete(d: Dictionary) -> bool:
 	if not (sim.get("settlements") is Array and sim.has("next_settlement")) \
 			and not (sim.has("inventory") and sim.has("tax")):  # (older saves: one storage)
 		return false
-	if sim.has("players") and not sim.players is Array:
+	if sim.has("players") and not (sim.players is Array and not sim.players.is_empty()
+			and sim.players.all(func(e): return e is Dictionary and e.has("id"))):
 		return false
 	if not ["rot", "zoom", "speed", "next_id", "rng"].all(func(k): return view.has(k)) \
 			or not (view.get("camera") is Array and view.camera.size() == 2):

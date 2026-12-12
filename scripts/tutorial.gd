@@ -379,7 +379,10 @@ func _update() -> void:
 				aim = "tab:%s@%s" % [parts[1], parts[2]]
 		if aim in ["trade", "route"]:  # a button of the selected ship's panel, else the ship
 			var b = main.ui.tabs.trade_button if aim == "trade" else main.ui.tabs.route_button
-			if _ship_selected() and b != null and is_instance_valid(b) and b.is_visible_in_tree():
+			# the ship the task means (the pirate task: the frigate), by a warehouse for Load/Unload
+			var right: bool = _ship_selected() and (not (sea and p == SEA_LAST) or is_same(main.selected, _frigate())) \
+					and (aim != "trade" or main.sim.warehouse_near(main.selected) != null)
+			if right and b != null and is_instance_valid(b) and b.is_visible_in_tree():
 				target = b.get_parent() if aim == "trade" else b
 				aim = ""
 			else:
@@ -1554,7 +1557,7 @@ func _sea_tasks() -> Dictionary:
 				["On its \"Trade boats\" tab (ringed), press the tick beside the huker", func(): return _ordered("HUKER_SHIP") or _ships("HUKER_SHIP") > 1,
 					"order:HUKER_SHIP@BoatbuilderTradeTab@boatbuilder"],
 				["Wait until it is launched: the collector brings the goods first", func(): return _ships("HUKER_SHIP") > 1]]},
-		40: {"title": "A second island",
+		40: {"title": "A second island", "live": true,  # (a ship that sails off without its boards: "next to your warehouse" again)
 			"text": "A new warehouse is built from the ship that founds it: the ship must carry its 12 boards. One settlement per island.",
 			"rows": [
 				["Select a ship next to your warehouse", func(): return _ship_selected() and main.sim.warehouse_near(main.selected) != null, "ship"],
