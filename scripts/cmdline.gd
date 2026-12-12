@@ -1646,6 +1646,8 @@ func run_cmdline(args: Dictionary) -> void:
 			for f in main.seagulls.flocks:
 				print("gulls on screen ", f.gulls.map(func(g): return xf * g.sprite.position))
 		main._update_status_icons()
+		if args.has("zoom"):  # again: a loaded game brings its own
+			main.camera.zoom = Vector2.ONE * float(args.zoom)
 		if args.has("at"):
 			main.camera.position = main.to_screen(Vector2(point(args.at)))
 			main._update_status_icons()
