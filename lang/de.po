@@ -995,3 +995,6 @@ msgstr "Eure Fregatte wurde versenkt. Eine neue wird gebaut: Wartet, bis sie vom
 
 msgid "Your frigate was sunk. Order a new one: click the boat builder (gold arrow), and on its \"War ships\" tab press the tick beside the frigate."
 msgstr "Eure Fregatte wurde versenkt. Bestellt eine neue: Klickt auf den Bootsbauer (goldener Pfeil) und drückt auf seinem Reiter „Kriegsschiffe“ den Haken neben der Fregatte."
+
+msgid "Click to type the tons; mouse wheel: 1 t more or less"
+msgstr "Klickt, um die Tonnen einzugeben; Mausrad: 1 t mehr oder weniger"

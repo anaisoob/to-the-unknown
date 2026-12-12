@@ -145,6 +145,16 @@ func sink(ship: Dictionary, look: Dictionary, angle: String) -> void:
 	Audio.play_at("ship_sinking.ogg", at)
 
 
+## Seconds until the last ship going under has gone (the scenario's win and the tutorial's
+## closing pages wait for it).
+func sinking_left() -> float:
+	var left := 0.0
+	for e in effects:
+		if float(e[3]) == SINK_DURATION:
+			left = maxf(left, float(e[3]) - float(e[2]))
+	return left
+
+
 func _frame(e: Array) -> void:
 	var anim: Dictionary = e[1]
 	var ms := int(e[2] * 1000)

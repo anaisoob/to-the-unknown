@@ -431,6 +431,9 @@ func _write_logbook(params: Array) -> void:
 ## do_win: paused, the message and the sound; play on or leave.
 func _win() -> void:
 	won = true
+	var left: float = main.combatfx.sinking_left() if main.combatfx != null else 0.0
+	if left > 0.0:  # the ship that won it still goes under: the window after it
+		await main.get_tree().create_timer(left + 0.5).timeout
 	var rate: int = main.tick_rate if main.tick_rate > 0 else 16
 	main.set_speed(0)
 	main.ui.add_message("YOU_HAVE_WON")

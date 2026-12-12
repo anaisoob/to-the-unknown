@@ -4,6 +4,8 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- Trade route window: the tons of a good can be typed (click the number) or set with the mouse wheel over its slot, 1 t a step (5 t with Shift).
+- A won scenario (as the end of Tutorial 2) shows its window and the closing pages once the sunk ship has gone under.
 - A ship's Load/Unload moves 5 t a click at first (was 50 t); 1, 10, 20 and 50 t stay to choose.
 - Tutorial 2's pirate task: a gold arrow shows the warehouse the frigate is to sail to; when the
   frigate is sunk, the card leads to a new one at the boat builder (the settlers bring its

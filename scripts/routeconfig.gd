@@ -281,6 +281,9 @@ func _add_slot(entry: Dictionary, at: Vector2) -> Dictionary:
 	c.add_child(button)
 	var amount := Dialogs.label("", 14)
 	amount.position = Vector2(0, 42)
+	amount.size = Vector2(40, 18)
+	amount.mouse_filter = Control.MOUSE_FILTER_STOP  # a click: type the tons
+	amount.tooltip_text = "Click to type the tons; mouse wheel: 1 t more or less"
 	c.add_child(amount)
 	var bar := TextureRect.new()  # fillbar: how much of it the settlement has
 	bar.texture = _tex("images/tabwidget/green_line.png")
@@ -300,7 +303,16 @@ func _add_slot(entry: Dictionary, at: Vector2) -> Dictionary:
 	_show_action(slot)
 	mode.pressed.connect(func(): _toggle_load_unload(entry, slot))
 	slider.value_changed.connect(func(_v): _slider_adjust(entry, slot))
+	c.gui_input.connect(func(ev: InputEvent): _wheel(slot, ev, c))
+	amount.gui_input.connect(func(ev: InputEvent):
+		if _wheel(slot, ev, amount):
+			return
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT and slot.res != "":
+			_type_amount(slot)
+		)
 	button.gui_input.connect(func(ev: InputEvent):
+		if _wheel(slot, ev, button):
+			return
 		if ev is InputEventMouseButton and ev.pressed:
 			if ev.button_index == MOUSE_BUTTON_LEFT:
 				_show_picker(entry, slot)
@@ -312,6 +324,44 @@ func _add_slot(entry: Dictionary, at: Vector2) -> Dictionary:
 		)
 	_update_bar(entry, slot)
 	return slot
+
+
+## The mouse wheel anywhere on a slot: 1 t more or less (with Shift 5 t), as exact as typing;
+## the slider alone is 55 pixels for 50 t.
+func _wheel(slot: Dictionary, ev: InputEvent, on: Control) -> bool:
+	if not (ev is InputEventMouseButton and ev.pressed) or slot.res == "" \
+			or ev.button_index not in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		return false
+	var step := 5 if ev.shift_pressed else 1
+	slot.slider.value += step if ev.button_index == MOUSE_BUTTON_WHEEL_UP else -step
+	on.accept_event()
+	return true
+
+
+## A click on the tons: a field to type them in (Enter or a click elsewhere takes them).
+func _type_amount(slot: Dictionary) -> void:
+	var edit := LineEdit.new()
+	edit.text = str(int(slot.slider.value))
+	edit.position = slot.amount.position + Vector2(-2, -4)
+	edit.custom_minimum_size = Vector2(44, 0)
+	edit.size = Vector2(44, 24)
+	edit.max_length = 3
+	edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	edit.add_theme_font_size_override("font_size", 14)
+	slot.amount.get_parent().add_child(edit)
+	slot.amount.self_modulate.a = 0.0  # the field in its place
+	edit.grab_focus()
+	edit.select_all()
+	var take := func(_t := ""):
+		if not is_instance_valid(edit) or edit.is_queued_for_deletion():
+			return
+		var t := edit.text.strip_edges()
+		if t.is_valid_int():
+			slot.slider.value = clampi(int(t), int(slot.slider.min_value), int(slot.slider.max_value))
+		slot.amount.self_modulate.a = 1.0
+		edit.queue_free()
+	edit.text_submitted.connect(take)
+	edit.focus_exited.connect(take)
 
 
 func _show_action(slot: Dictionary) -> void:

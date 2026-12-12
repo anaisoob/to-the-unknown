@@ -255,8 +255,12 @@ func _row(label: String, ticked: bool, kind := "", res := "") -> Control:
 
 func _update() -> void:
 	card.visible = on()
-	if _was_on and not card.visible:  # the tutorial is over: its closing pages
-		main.logbook.open("logbook")
+	if _was_on and not card.visible:  # the tutorial is over: its closing pages (after a sinking ship)
+		var left: float = main.combatfx.sinking_left() if main.combatfx != null else 0.0
+		if left > 0.0:
+			main.get_tree().create_timer(left + 0.5).timeout.connect(func(): main.logbook.open("logbook"))
+		else:
+			main.logbook.open("logbook")
 	_was_on = card.visible
 	_make_room()
 	if not card.visible:
