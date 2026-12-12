@@ -27,6 +27,9 @@ Download the newest release for your system from the
   `ToTheUnknown.x86_64`. On a laptop with two graphics cards, start the game with a
   double click on `to-the-unknown.desktop` instead: it asks for the stronger card.
   A Flatpak package will follow if there is interest.
+- **macOS:** no download yet. We are looking for players with a Mac who would try a test build:
+  please say so in the issue "macOS testers wanted" on the
+  [issues page](https://github.com/anaisoob/to-the-unknown/issues).
 
 The game needs a graphics card with Vulkan or OpenGL 3.3. Saved games and
 settings live in `%APPDATA%\to-the-unknown` (Windows) or `~/.local/share/to-the-unknown`
@@ -44,8 +47,8 @@ settings live in `%APPDATA%\to-the-unknown` (Windows) or `~/.local/share/to-the-
 - **Several players (experimental):** games over the local network (or the internet,
   with port 23455/UDP open on the host); everybody plays the same world in step. It
   works in our tests, but has not been played much yet: please report what goes wrong.
-- **Maps:** random islands, the maps of Unknown Horizons, scenarios, two tutorials,
-  and a map editor.
+- **Maps:** random islands, the maps of Unknown Horizons, scenarios, two interactive tutorials
+  (a task card leads you step by step and shows where to click and build), and a map editor.
 - **Look and sound:** high-resolution art throughout: buildings, ships, people of every
   tier and trade, animals that live and breed in the forests, trees that a breeze moves
   now and then; animated sea and coast, seagulls; music and sounds of the original game.

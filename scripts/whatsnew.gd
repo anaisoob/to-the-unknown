@@ -1,0 +1,61 @@
+extends RefCounted
+## "What's new": a few lines for players about each release, shown once in the main menu
+## after an update (the version last run is kept in settings.cfg) and by the menu's
+## "What's new" button. A new install sees nothing: no settings and no saves yet. A player
+## of 0.1, which kept no version, has settings or saves: he sees it.
+
+const Dialogs := preload("res://scripts/dialogs.gd")
+const SaveGame := preload("res://scripts/savegame.gd")
+const SETTINGS := "user://settings.cfg"
+
+## Newest first; the key is the version as shown (major.minor), the lines translated by Lang.
+const NOTES := {
+	"0.2": [
+		"A new tier: the Merchants, with their estates and five new houses, the public bath and the need for hygiene.",
+		"Interactive tutorials: a task card shows each step, rings the button to press and marks where to build.",
+		"New looks: windows on the citizens' houses, a gothic church for the merchants and a red-roofed one for the citizens.",
+		"Sea fights: every cannon of a broadside counts, cannons aim where a ship sails to, a fleeing ship fires back.",
+		"Trade routes: type the tons or set them with the mouse wheel; Load/Unload moves 5 t a click at first.",
+		"Many fixes for saving, trade routes, the AI and the pirate.",
+	],
+}
+
+
+## "0.2.0" -> "0.2"
+static func short(v: String) -> String:
+	var parts := v.split(".")
+	return ".".join(parts.slice(0, 2)) if parts.size() >= 2 else v
+
+
+static func current() -> String:
+	return short(str(ProjectSettings.get_setting("application/config/version", "")))
+
+
+## In the main menu: the window once after an update to a version with notes.
+static func check(parent: Node) -> void:
+	var cfg := ConfigFile.new()
+	var had_settings := cfg.load(SETTINGS) == OK
+	var last := str(cfg.get_value("game", "last_version", ""))
+	var now := current()
+	if last == now:
+		return
+	var played_before := last != "" or had_settings or SaveGame.newest_save() != ""
+	cfg.set_value("game", "last_version", now)
+	cfg.save(SETTINGS)
+	if played_before and NOTES.has(now):
+		open(parent)
+
+
+## The notes of the newest release that has them (the current one, else the latest).
+static func open(parent: Node) -> CanvasLayer:
+	var version := current() if NOTES.has(current()) else str(NOTES.keys()[0])
+	var m := Dialogs.modal(parent, Lang.t("What's new in To The Unknown {version}", {"version": version}), 560)
+	var layer: CanvasLayer = m[0]
+	var box: VBoxContainer = m[1]
+	for line in NOTES[version]:
+		var l := Dialogs.label("•  " + Lang.t(line), 17)
+		l.custom_minimum_size = Vector2(480, 0)
+		box.add_child(l)
+	var row := Dialogs._buttons(box)
+	Dialogs.ok_button(row, "OK", func(): layer.queue_free())
+	return layer

@@ -8,6 +8,7 @@ const SaveGame := preload("res://scripts/savegame.gd")
 const Main := preload("res://scripts/main.gd")
 const NewGame := preload("res://scripts/newgame.gd")
 const Maps := preload("res://scripts/maps.gd")
+const WhatsNew := preload("res://scripts/whatsnew.gd")
 const GAME_SCENE := "res://scenes/main.tscn"
 const SETTINGS := "user://settings.cfg"
 
@@ -27,6 +28,7 @@ var logo: TextureRect
 var entries: Array = []      # [Button, visible]
 var version: Label
 var change: Button
+var news: Button            # "What's new"
 
 
 static var notice := ""  # shown once when the menu comes up (a game was saved on leaving it)
@@ -96,6 +98,10 @@ func _ready() -> void:
 	change.add_theme_stylebox_override("pressed", hover)
 	change.pressed.connect(rotate_background)
 	add_child(change)
+	news = change.duplicate(Node.DUPLICATE_SCRIPTS)  # the same small link (not its signal): the notes of the newest release
+	news.text = "What's new"
+	news.pressed.connect(func(): WhatsNew.open(self))
+	add_child(news)
 	_load_backgrounds()
 	get_viewport().size_changed.connect(_layout)
 	_layout()
@@ -121,8 +127,12 @@ func _ready() -> void:
 			_credits()
 		if a == "--quitdialog":
 			_quit()
+		if a == "--whatsnewdialog":
+			WhatsNew.open(self)
 		if a.begins_with("--menushot="):
 			_shot(a.trim_prefix("--menushot="))
+	if args.is_empty():  # once after an update (not in previews)
+		WhatsNew.check(self)
 	preload("res://scripts/updatecheck.gd").start(self)  # after the previews' dialogs
 	preload("res://scripts/desktopicon.gd").fix()  # Linux: the game's icon in its .desktop file
 
@@ -172,6 +182,7 @@ func _layout() -> void:
 		y += ENTRY_SIZE.y + ENTRY_SPACING
 	version.position = Vector2(LEFT, size.y - version.get_combined_minimum_size().y - 18)
 	change.position = Vector2(LEFT - 6, version.position.y - change.get_combined_minimum_size().y - 4)
+	news.position = Vector2(LEFT - 6, change.position.y - news.get_combined_minimum_size().y - 2)
 
 
 func _continue() -> void:

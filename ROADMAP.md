@@ -18,6 +18,7 @@ order. Bugs and ideas are welcome in the
 - **Varied needs:** higher tiers want more than one kind of food, and moving up a tier means more
   than a bigger house.
 - More looks for the houses and buildings, above all of the pioneers and settlers.
+- **A sharper interface:** icons and buttons drawn again in high resolution, starting with the goods.
 
 ## 0.4: the aristocrats
 
@@ -34,4 +35,4 @@ order. Bugs and ideas are welcome in the
 - More realistic people, each tier with its own clothes.
 - The map editor finished.
 - Trees swaying in the wind.
-- macOS, once it can be signed and tested on a Mac.
+- macOS, once it can be tested on a Mac (testers welcome, see the README).

@@ -4,6 +4,7 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- "What's new": after an update the main menu shows in a few lines what the new version brings; the "What's new" link above "Change Background" shows it again.
 - Tutorial 1: the main square's gold field is put where there is land on most sides for houses (no longer on a spit of land in the sea).
 - A game saved in the seconds while the ship that won a scenario sinks shows the win after loading; a ship waiting at a route stop in a game saved with 0.1 no longer moves its goods twice after loading; the pirate's grudge against a warship that broke off is kept in saves; ships aim at the middle of a building.
 - Sea fights: every cannon of a broadside now counts (its balls fall within 15 degrees; before, the outer balls of 14 cannons fell far off): a frigate with 14 cannons beats the pirate at full health, with 21 it wins quickly; with its first 7 it still loses to him.

@@ -998,3 +998,27 @@ msgstr "Eure Fregatte wurde versenkt. Bestellt eine neue: Klickt auf den Bootsba
 
 msgid "Click to type the tons; mouse wheel: 1 t more or less"
 msgstr "Klickt, um die Tonnen einzugeben; Mausrad: 1 t mehr oder weniger"
+
+msgid "What's new"
+msgstr "Was ist neu"
+
+msgid "What's new in To The Unknown {version}"
+msgstr "Neu in To The Unknown {version}"
+
+msgid "A new tier: the Merchants, with their estates and five new houses, the public bath and the need for hygiene."
+msgstr "Eine neue Stufe: die Kaufleute, mit ihren Gutshäusern und fünf neuen Häusern, dem öffentlichen Bad und dem Bedürfnis nach Hygiene."
+
+msgid "Interactive tutorials: a task card shows each step, rings the button to press and marks where to build."
+msgstr "Interaktive Tutorials: Eine Aufgabenkarte zeigt jeden Schritt, umringt den zu drückenden Knopf und markiert, wo gebaut wird."
+
+msgid "New looks: windows on the citizens' houses, a gothic church for the merchants and a red-roofed one for the citizens."
+msgstr "Neues Aussehen: Fenster an den Bürgerhäusern, eine gotische Kirche für die Kaufleute und eine mit rotem Dach für die Bürger."
+
+msgid "Sea fights: every cannon of a broadside counts, cannons aim where a ship sails to, a fleeing ship fires back."
+msgstr "Seegefechte: Jede Kanone einer Breitseite zählt, Kanonen zielen dorthin, wohin ein Schiff segelt, ein fliehendes Schiff schießt zurück."
+
+msgid "Trade routes: type the tons or set them with the mouse wheel; Load/Unload moves 5 t a click at first."
+msgstr "Handelsrouten: Tonnen eintippen oder mit dem Mausrad einstellen; Laden/Entladen bewegt zunächst 5 t pro Klick."
+
+msgid "Many fixes for saving, trade routes, the AI and the pirate."
+msgstr "Viele Korrekturen beim Speichern, bei Handelsrouten, der KI und dem Piraten."
