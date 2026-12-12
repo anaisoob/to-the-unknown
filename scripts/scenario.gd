@@ -430,7 +430,9 @@ func _sleep(ticks: int) -> void:
 func _write_logbook(params: Array) -> void:
 	# with the tutorial's task card the journal does not open by itself ("More..." on the card)
 	# (the closing pages come after the last task: the card opens the journal when it goes)
-	main.logbook.add_entry(params, main.tutorial == null or not main.tutorial.on())
+	# (nor while the ship that ended the tutorial still goes under: the card opens it after that)
+	var sinking: bool = main.combatfx != null and main.combatfx.sinking_left() > 0.0
+	main.logbook.add_entry(params, main.tutorial == null or (not main.tutorial.on() and not sinking))
 
 
 ## do_win: paused, the message and the sound; play on or leave.
@@ -438,12 +440,24 @@ func _win() -> void:
 	won = true
 	win_shown = false
 	var left: float = main.combatfx.sinking_left() if main.combatfx != null else 0.0
-	if left > 0.0:  # the ship that won it still goes under: the window after it
-		var view := main
-		await view.get_tree().create_timer(left + 0.5).timeout
-		if not is_instance_valid(view) or not view.is_inside_tree() or view.scenario != self or win_shown:
-			return  # left or loaded meanwhile (a save of these seconds shows it after loading)
-	_show_win()
+	var wait := left + 1.0 if left > 0.0 else 0.0  # the ship that won it still goes under: the window after it
+	var view := main
+	if wait > 0.0:
+		await view.get_tree().create_timer(wait).timeout
+	# the last pages first (written a moment after the last task), until the player closes them
+	while _waiting_for(view) and (view.logbook.is_open() or logbook_due()):
+		await view.get_tree().process_frame
+	if _waiting_for(view):  # (else left or loaded meanwhile: a save of these seconds shows it after loading)
+		_show_win()
+
+
+## A page for the logbook is still to come (LOGBOOK_DELAY after its event).
+func logbook_due() -> bool:
+	return pending.any(func(e): return str(e[1]) == "logbook")
+
+
+func _waiting_for(view) -> bool:
+	return is_instance_valid(view) and view.is_inside_tree() and view.scenario == self and not win_shown
 
 
 func _show_win() -> void:

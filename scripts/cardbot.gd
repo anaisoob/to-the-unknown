@@ -119,9 +119,11 @@ func run(minutes: float) -> bool:
 			if _idle_acts > IDLE_ACTS:
 				_fail("%d actions without the card or the town changing (the last: %s)" % [IDLE_ACTS, _log_last])
 		main.tick_rate = 0
+		_watch_fight()
 		helper.run_ticks(8 if acted else 2 * TPS)
 	if main.scenario.won:
 		print("CARDBOT WON after %d min %d s of game time" % [sim.tick / TPS / 60, sim.tick / TPS % 60])
+		await _closing_pages()
 		return true
 	if failed == "":
 		print("CARDBOT NOT WON after %s minutes, task %d" % [minutes, progress()])
@@ -504,3 +506,35 @@ func _words(label: String, kind: String) -> bool:
 	if kind != "" and main.build_type == "":
 		_say("waits: row \"%s\" names a %s, nothing ringed (the card's tips say why)" % [Lang.t(label), kind])
 	return false
+
+
+## After the win: the closing pages open once the last sunk ship has gone under, and the win
+## window only after the player has closed them (not over them).
+func _closing_pages() -> void:
+	var t0 := Time.get_ticks_msec()
+	var sinking: float = main.combatfx.sinking_left()
+	while Time.get_ticks_msec() - t0 < 10000 and not main.logbook.is_open():
+		helper.run_ticks(1)
+		await _frames()
+	var secs := (Time.get_ticks_msec() - t0) / 1000.0
+	print("CARDBOT closing pages after %.1f s (the ship was still sinking %.1f s), win window over them: %s"
+			% [secs, sinking, main.scenario.win_shown])
+	if main.scenario.win_shown or not main.logbook.is_open() or secs < sinking:
+		_fail("closing pages: open %s after %.1f s, sinking %.1f s, win window already %s" % [main.logbook.is_open(), secs, sinking, main.scenario.win_shown])
+		return
+	main.logbook.close()
+	t0 = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 3000 and not main.scenario.win_shown:
+		await _frames()
+	print("CARDBOT win window after the pages: %s" % main.scenario.win_shown)
+
+
+## A player watches the frigate's fight: the pirate sinks in view (its wreck goes under, and
+## the closing pages wait for it).
+func _watch_fight() -> void:
+	if not tut.sea or progress() != 70 or tut._frigate() == null:
+		return
+	for s in sim.ships:
+		if str(s.get("owner", "")) == "pirate":
+			main.camera.position = main.to_screen(main.ships.ship_position(s))
+

@@ -262,7 +262,7 @@ func _update() -> void:
 			main.get_tree().create_timer(left + 0.5).timeout.connect(func():
 				if is_instance_valid(view) and view.is_inside_tree():
 					view.logbook.open("logbook"))
-		else:
+		elif not main.scenario.logbook_due():  # else the page the last task still writes opens it
 			main.logbook.open("logbook")
 	_was_on = card.visible
 	_make_room()
@@ -791,6 +791,9 @@ func _place_spot(kind: String) -> void:
 	spot = [kind, o] if o != null else null
 
 
+var _far_spot = null  # Tutorial 2: the first warehouse's spot when no coast is within 40 tiles of the ship
+
+
 ## What a search for kind depends on: the warehouse's on where the ship is (it sails without
 ## changing the map); the fisherman's only on the island's buildings and paths (path searches
 ## to the fish are dear, and every felled tree would change change_id); the rest on change_id.
@@ -830,7 +833,14 @@ func _find_spot(kind: String):
 				if far == null:  # (a warehouse at the far end of its island)
 					far = _ring_search(kind, wh.origin, 70, 200, func(_o): return true, false, 2)
 				return far
-			return _ring_search(kind, cell, 0, 40, func(_o): return true, false)
+			var o = _ring_search(kind, cell, 0, 40, func(_o): return true, false)
+			if o != null:
+				return o
+			# the ship starts far out at sea: the nearest coast further off, kept while it sails
+			# there (searched again only when it no longer fits)
+			if _far_spot == null or not main.can_build(kind, _far_spot, 45, false, sim.me, null, false):
+				_far_spot = _ring_search(kind, cell, 40, 250, func(_o): return true, false, 2)
+			return _far_spot
 		"lumberjack":  # deep in the forest: the most trees in its small reach no other lumberjack has
 			_tree_sums(wh.origin, 22 + 6, true)
 			return _best(kind, wh.origin, 22, func(o):

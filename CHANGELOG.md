@@ -4,6 +4,8 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- Tutorial 2: when the ship starts far out at sea, the card still shows the gold field on the nearest coast (an arrow at the window's edge and "Show me" lead there).
+- Tutorials: the closing pages open only once the sunk pirate has gone under (no longer a second after his sinking), and the "You have won" window comes after you close them, not over them.
 - The main square of the sailors no longer shimmers while its fire burns (each frame of an animation is cut in the same blocks of the picture).
 - Tutorial 1: the storage tent task says why it goes near the farm (one store for the whole settlement, shorter ways), and the weaver task first asks to connect the storage tent to the farm with a path.
 - "What's new": after an update the main menu shows in a few lines what the new version brings; the "What's new" link above "Change Background" shows it again.
