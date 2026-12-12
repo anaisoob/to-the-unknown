@@ -492,6 +492,10 @@ class Packer:
 		if trim:
 			full = img.size
 			box = img.getchannel('A').getbbox() or (0, 0, 1, 1)
+			# the kept part starts on a multiple of ALIGN of the full image too: each frame of
+			# an animation is then cut in the same blocks (the page's 4x4 compression blocks and
+			# its mipmaps), else a main square's paving shimmered while its fire burnt
+			box = (box[0] // ALIGN * ALIGN, box[1] // ALIGN * ALIGN, box[2], box[3])
 			img = img.crop(box)
 			crop = [box[0], box[1], full[0], full[1]]
 		w, h = img.size

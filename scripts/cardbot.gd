@@ -391,6 +391,11 @@ func _to_connect():
 		for b in _mine(kind):
 			if not stores.is_empty() and not stores.any(func(s): return helper._linked(b, s)):
 				return [b, helper._nearest(b, stores)]
+	var farms := _mine("farm")  # the storage tent near the farm must reach it
+	if not farms.is_empty():
+		for b in _mine("storagetent"):
+			if not farms.any(func(f): return helper._linked(b, f)):
+				return [b, helper._nearest(b, farms)]
 	var squares := _mine("mainsquare")
 	if not squares.is_empty():
 		for kind in ["tent", "pavilion"]:

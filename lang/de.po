@@ -790,17 +790,20 @@ msgstr "Schafe auf einer Weide geben Wolle. Das Feld muss in Reichweite des Baue
 msgid "Build a pasture next to the farm"
 msgstr "Baut eine Weide neben dem Bauernhof"
 
-msgid "A storage tent holds more goods and sends out its own collectors."
-msgstr "Ein Lagerzelt fasst mehr Waren und schickt eigene Sammler aus."
+msgid "Your settlement has one store: a storage tent adds room to it and sends out its own collectors. Near works far from the warehouse, such as the farm, the goods travel a shorter way."
+msgstr "Eure Siedlung hat ein einziges Lager: Ein Lagerzelt vergrößert es und schickt eigene Sammler aus. Nahe bei Betrieben fern vom Kontor, etwa dem Bauernhof, legen die Waren einen kürzeren Weg zurück."
 
-msgid "Build a storage tent"
-msgstr "Baut ein Lagerzelt"
+msgid "Build a storage tent near the farm"
+msgstr "Baut ein Lagerzelt nahe dem Bauernhof"
 
 msgid "Weaver"
 msgstr "Weber"
 
 msgid "The weaver makes cloth from wool for your pioneers."
 msgstr "Der Weber macht aus Wolle Stoff für Eure Pioniere."
+
+msgid "Connect the storage tent to the farm with a path"
+msgstr "Verbindet das Lagerzelt mit einem Weg mit dem Bauernhof"
 
 msgid "Build a weaver's hut near the storage tent"
 msgstr "Baut eine Weberhütte nahe dem Lagerzelt"

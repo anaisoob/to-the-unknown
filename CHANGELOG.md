@@ -4,6 +4,8 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- The main square of the sailors no longer shimmers while its fire burns (each frame of an animation is cut in the same blocks of the picture).
+- Tutorial 1: the storage tent task says why it goes near the farm (one store for the whole settlement, shorter ways), and the weaver task first asks to connect the storage tent to the farm with a path.
 - "What's new": after an update the main menu shows in a few lines what the new version brings; the "What's new" link above "Change Background" shows it again.
 - Tutorial 1: the main square's gold field is put where there is land on most sides for houses (no longer on a spit of land in the sea).
 - A game saved in the seconds while the ship that won a scenario sinks shows the win after loading; a ship waiting at a route stop in a game saved with 0.1 no longer moves its goods twice after loading; the pirate's grudge against a warship that broke off is kept in saves; ships aim at the middle of a building.

@@ -1719,6 +1719,8 @@ func run_cmdline(args: Dictionary) -> void:
 			for n in main.get_children():
 				if n is CanvasLayer and n.layer == 20:
 					n.visible = false
+		if args.has("hold"):  # --hold=SECS: the view stays that long before the shot (to watch it)
+			await main.get_tree().create_timer(float(args.hold)).timeout
 		await main.get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		main.get_viewport().get_texture().get_image().save_png(args.shot)

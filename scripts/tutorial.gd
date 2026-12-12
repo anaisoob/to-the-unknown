@@ -1480,12 +1480,13 @@ func _tasks() -> Dictionary:
 			"rows": [
 				["Build a pasture next to the farm", func(): return not _mine("pasture").is_empty(), "menu:pasture", "pasture"]]},
 		52: {"title": "Storage Tent",
-			"text": "A storage tent holds more goods and sends out its own collectors.",
+			"text": "Your settlement has one store: a storage tent adds room to it and sends out its own collectors. Near works far from the warehouse, such as the farm, the goods travel a shorter way.",
 			"rows": [
-				["Build a storage tent", func(): return not _mine("storagetent").is_empty(), "menu:storagetent", "storagetent"]]},
-		55: {"title": "Weaver", "waits": [2],
+				["Build a storage tent near the farm", func(): return not _mine("storagetent").is_empty(), "menu:storagetent", "storagetent"]]},
+		55: {"title": "Weaver", "waits": [3],
 			"text": "The weaver makes cloth from wool for your pioneers.",
 			"rows": [
+				["Connect the storage tent to the farm with a path", func(): return sc._connected("storagetent", ["farm"]) > 0, "menu:trail"],
 				["Build a weaver's hut near the storage tent", func(): return not _mine("weaver").is_empty(), "menu:weaver", "weaver"],
 				["Connect it to the storage tent or the warehouse with a path", func(): return sc._connected("weaver", ["warehouse", "storagetent"]) > 0, "menu:trail"],
 				["Wait for the first cloth in your storage: {n} t", func():
