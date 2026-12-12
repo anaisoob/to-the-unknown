@@ -4,6 +4,7 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- A damaged or incomplete save (missing parts of the game) is refused with a message instead of closing the game.
 - Tutorial 2: when the ship starts far out at sea, the card still shows the gold field on the nearest coast (an arrow at the window's edge and "Show me" lead there).
 - Tutorials: the closing pages open only once the sunk pirate has gone under (no longer a second after his sinking), and the "You have won" window comes after you close them, not over them.
 - The main square of the sailors no longer shimmers while its fire burns (each frame of an animation is cut in the same blocks of the picture).

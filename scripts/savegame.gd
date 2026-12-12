@@ -279,10 +279,38 @@ static func read(path: String) -> Dictionary:
 		_read = [path, {}]
 		var json := JSON.new()
 		if FileAccess.file_exists(path) and json.parse(FileAccess.get_file_as_string(path)) == OK \
-				and json.data is Dictionary and ["map", "sim", "objects", "view"].all(func(k): return json.data.has(k)) \
+				and json.data is Dictionary and complete(json.data) \
 				and int(json.data.get("version", 0)) <= SAVE_VERSION:
 			_read[1] = json.data
 	return _read[1]
+
+
+## Whether a save holds all load_game reads without a default (a cut-off or hand-made file
+## is refused with the "could not be started" message instead of stopping the game).
+static func complete(d: Dictionary) -> bool:
+	if not (d.get("sim") is Dictionary and d.get("view") is Dictionary and d.get("objects") is Array
+			and d.get("roads") is Array and d.has("map")):
+		return false
+	var sim: Dictionary = d.sim
+	var view: Dictionary = d.view
+	if not ["tick", "gold", "rng", "next_unit", "next_costs"].all(func(k): return sim.has(k)):
+		return false
+	if not (sim.get("settlements") is Array and sim.has("next_settlement")) \
+			and not (sim.has("inventory") and sim.has("tax")):  # (older saves: one storage)
+		return false
+	if sim.has("players") and not sim.players is Array:
+		return false
+	if not ["rot", "zoom", "speed", "next_id", "rng"].all(func(k): return view.has(k)) \
+			or not (view.get("camera") is Array and view.camera.size() == 2):
+		return false
+	for e in d.objects:
+		if not (e is Dictionary and e.has("kind") and e.has("rot") and e.has("id")
+				and e.get("origin") is Array and e.origin.size() == 2):
+			return false
+	for r in d.roads:
+		if not (r is Array and r.size() == 2):
+			return false
+	return true
 
 
 static func forget() -> void:
