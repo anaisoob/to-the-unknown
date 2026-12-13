@@ -8,7 +8,6 @@ What changed for players, newest first. Release notes are taken from here.
 - Tutorial 1: when boards run out the card also offers planting trees: with a lumberjack selected, its trees button is ringed.
 - Tutorial 1: a lumberjack without a path to the warehouse or a storage tent is pointed out (gold arrow), so the second one built for boards is connected too.
 - Tutorial 1: the storage tent's gold field lies a few tiles off the farm, out of the land its fields need, not against its wall.
-- Tutorial 1: the gold field for a new tent lies beside the other tents and away from the shore, not by the warehouse.
 - A selected house that moves up a tier no longer raises an error every moment in its panel (the old tax slider was gone).
 - Tutorial 1, "Next tier": raising the taxes again unticks the tax step, so the card asks to lower them again; if all tents have been left, the card asks to build new ones.
 - Tutorial 1's trade task rings each step on the Buy/Sell tab: an empty slot, then tools, then the slider. The win jingle at the end of a scenario is a little quieter. Tutorial 1 names its authors as the UH team and To The Unknown; the translators' note left the scenario window.
