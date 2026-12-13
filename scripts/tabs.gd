@@ -782,9 +782,11 @@ func tax_slider(level: int, box: Control) -> void:
 		if s0 != null:
 			main.commands.give("tax", [int(s0.id), level, v]))
 	box.add_child(slider)
+	var ref: WeakRef = weakref(slider)  # (replaced when the house moves up a tier: its refresher stays)
 	refreshers.append(func():
-		if not is_equal_approx(slider.value, _tax(level)):
-			slider.set_value_no_signal(_tax(level)))
+		var sl: HSlider = ref.get_ref()
+		if sl != null and not is_equal_approx(sl.value, _tax(level)):
+			sl.set_value_no_signal(_tax(level)))
 
 
 func _settler(o: Dictionary, box: Control) -> void:
