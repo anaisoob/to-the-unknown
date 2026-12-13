@@ -720,6 +720,8 @@ func _target(name: String) -> Control:
 			c = _tab_with(kind)
 	elif name == "speed":
 		c = main.ui.hud.speed_up
+	elif name == "demolish" and main.build_type != "demolish":  # the Destroy button below the minimap
+		c = main.ui.buttons.get("demolish")
 	elif name == "plant":
 		var pb = main.ui.tabs.plant_button
 		c = pb if is_instance_valid(pb) else null
@@ -1832,7 +1834,7 @@ func _trouble(p: int) -> Array:
 			return [TOO_FAR_FROM_STORE, "" if main.build_type == "storagetent" else "menu:storagetent", "storagetent", 0]
 		var to = _nearest_joinable(b, near)
 		if to == null:  # closed in: no path can reach it
-			return [NO_WAY, "", [b.kind, b.origin], 0]
+			return [NO_WAY, "demolish", [b.kind, b.origin], 0]
 		_trouble_way = _way_cells(b, to)
 		return [NOT_CONNECTED, "" if main.build_type == "trail" else "menu:trail", [b.kind, b.origin], cut.size()]
 	_store_for = null
@@ -1924,7 +1926,7 @@ const FOOD_OK := 12
 const FOOD_LOW := "Food is running short and your people begin to leave. Build another fisherman where his boats reach fish no other fisherman takes (gold field) and connect it with a path: more fishermen at the same fish catch no more."
 const FOOD_HUNTER := "Food is running short and the fish near your town are all taken. Build a hunter in a forest with game no other hunter reaches (gold field) and connect it with a path."
 const FOOD_BUY := "Food is running short and no fish or game near your town is left untaken. Buy food from the trader: click the warehouse (gold arrow), and on its Buy/Sell tab put food into an empty slot, leave it on buying and move its slider to 20 or more."
-const NO_WAY := "No path can reach this workplace from the warehouse or a storage tent: buildings close it in. Tear it down (gold arrow: click it, then \"Tear down\" in its panel) and build it again where the card shows."
+const NO_WAY := "No path can reach this workplace from the warehouse or a storage tent: buildings close it in. Tear it down: press the Destroy button below the minimap (ringed), then click the workplace (gold arrow); build it again where the card shows."
 const LOOSE_TENTS := "Tents without a path to the main square: {n}. They get none of its goods and decline: connect them with a path (gold arrow)."
 ## Paths the rows of a task ask for: [kind, what it joins] ("store": a warehouse or storage
 ## tent whose carriers reach it)
