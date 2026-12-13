@@ -103,44 +103,97 @@ func _act(p: int) -> void:
 	if main.scenario.file.contains("at_sea"):
 		_at_sea(p, wh)
 		return
+	_follow_card(p)
+
+
+# --- Tutorial 1: only what the card shows ------------------------------------------------------
+# The bot builds where the card's gold field lies, connects what its gold arrow points at and
+# otherwise does what the row asks (a trade slot, the tax); nothing on its own. A card that
+# leads a player astray leaves the bot stuck (STUCK, or NOT WON).
+
+## Rows that ask for paths without an arrow: [kind, what it joins] (task -> list).
+const CONNECT := {
+	19: [["lumberjack", "store"]],
+	22: [["hunter", "store"], ["fisherman", "store"]],
+	28: [["tent", "square"]],
+	31: [["tent", "square"]],
+	40: [["tent", "pavilion"]],
+	52: [["storagetent", "farm"]],
+	55: [["weaver", "store"]],
+}
+var _said := ""
+
+
+func _follow_card(p: int) -> void:
+	var t = main.tutorial
+	t._update()
+	var trouble: Array = t._trouble(p)
+	var shown := str(trouble[0]) if not trouble.is_empty() else ""
+	if shown != _said:
+		_said = shown
+		if shown != "":
+			print("   card warns: ", shown.left(90))
+	# the gold field: build that there (when it can be paid)
+	if t.spot != null and str(t._spot_kind) != "":
+		var kind: String = t.spot[0]
+		var o: Vector2i = t.spot[1]
+		if sim.can_afford(main.world.buildings[kind].costs, 1, _st()) and main.can_build(kind, o):
+			if main.commands.give("build", [kind, o.x, o.y, 45, ""]):
+				built[kind] = int(built.get(kind, 0)) + 1
+				print("   %s at %s (card's field)" % [kind, o])
+		return
+	# the gold arrow on a building with a path asked for: join it to what it lacks
+	var aim := str(trouble[1]) if not trouble.is_empty() else ""
+	if t.spot != null and aim == "menu:trail":
+		var b = main.occupied.get(t.spot[1])
+		if b != null:
+			var to = _link_for(b)
+			if to != null:
+				_trail(b, to)
+				print("   path from %s at %s (card's arrow)" % [b.kind, b.origin])
+		return
+	if aim == "plant":
+		return
+	if not trouble.is_empty():  # a warning without a field or an arrow to act on: wait
+		return
+	# the row's own action
+	var r: int = t.current
+	var rows: Array = t._tasks()[p].rows if t._tasks().has(p) else []
+	var row_aim := str(rows[r][2]) if r >= 0 and r < rows.size() and rows[r].size() > 2 else ""
+	if row_aim == "menu:trail" and CONNECT.has(p):
+		for pair in CONNECT[p]:
+			for b in _mine(pair[0]):
+				var to = _link_for(b) if pair[1] in ["store", "square"] else _first(pair[1])
+				if to != null and not _linked(b, to):
+					_trail(b, to)
+					print("   path from %s at %s to %s (card's row)" % [b.kind, b.origin, to.kind])
 	match p:
-		19:
-			_have("lumberjack", 1, wh, wh, 3, func(o): return _trees_near(o) >= 6)
-		22:
-			_have("hunter", 1, wh, wh, 3)
-			_have("fisherman", 1, wh, wh, 0, func(o): return cmd.boat_reaches_fish(o))
-		25:
-			_have("mainsquare", 1, wh, wh, 6)
-		28, 31:
-			_tents(5)
-		34:
-			_have("signalfire", 1, wh, null, 0)
-		37:  # buy tools from the trader: slot 0, buy up to 40
+		37:  # buy tools from the trader (the row's Buy/Sell slot)
 			var st = _st()
 			if st.trade.slots[0] == null or str(st.trade.slots[0].get("res", "")) != "6":
 				main.commands.give("trade_slot", [st.id, 0, "6", false, 40])
 				print("   buys tools")
-		40:
-			_have("pavilion", 1, _square(), _square(), 0)
 		43:  # the sailors' tax to the lowest
 			var st = _st()
 			if float(st.tax[0]) > sim.TAX_MIN:
 				main.commands.give("tax", [st.id, 0, sim.TAX_MIN])
 				print("   tax low")
-			_tents(8)
-		46:
-			_have("farm", 1, _square(), wh, 6, func(o): return _free_around(o, 3) >= 30)
-		49:
-			var farm = _first("farm")
-			_have("pasture", 1, farm, null, 0, func(o): return sim.rect_distance2(farm.origin, Vector2i(3, 3), o) <= 16)
-		52:
-			_have("storagetent", 1, _first("farm"), _first("farm"), 2)
-		55:
-			var store = _first("storagetent") if _first("storagetent") != null else wh
-			_have("weaver", 1, store, store, 2)
-		58:  # more people: more tents, and boards for them
-			_have("lumberjack", 3, wh, wh, 3, func(o): return _trees_near(o) >= 6)
-			_tents(24)
+
+
+## What a building's path should join: a tent its main square, a workplace a store whose
+## carriers reach it (the nearest store else).
+func _link_for(b: Dictionary):
+	if b.kind == "tent":
+		return _nearest(b, _mine("mainsquare")) if not _mine("mainsquare").is_empty() else null
+	var t = main.tutorial
+	var near: Array = t._stores_reaching(b)
+	if near.is_empty():
+		near = _mine("warehouse") + _mine("storagetent")
+	return _nearest(b, near) if not near.is_empty() else null
+
+
+func _mine(kind: String) -> Array:
+	return sim.buildings.filter(func(b): return b.kind == kind and sim.building_owner(b) == sim.me)
 
 
 ## The ship sails to the coast nearest to it and founds the settlement there (the warehouse,

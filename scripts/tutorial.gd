@@ -75,6 +75,9 @@ var _ways := {}            # path cells that lead to the main square (_ways_to)
 var _room_key := ""
 var _room_checked := -100.0
 var _room := true
+var _store_for = null              # a workplace beyond the stores' carriers: the storage tent's field by it
+var _counts := {}                  # _just_built: kind -> how many there were
+var _built_at := {}                # kind -> the tick its count last went up
 var _hungry := false               # _food_short
 var _no_room := ""                 # what makes room then (_no_room_aim)
 var _land_key := ""
@@ -956,6 +959,10 @@ func _find_spot(kind: String):
 			_land_sums(wh.origin, 20 + 11)
 			var free_sums := _sums
 			var area := (_size(kind).x + 10) * (_size(kind).y + 10)
+			# away from the workplaces (and the warehouse): their land stays theirs, the
+			# square's for the houses
+			var works: Array = main.sim.buildings.filter(func(b): return b.kind != "tree" \
+					and main.sim.building_owner(b) == main.sim.me)
 			return _best(kind, wh.origin, 20, func(o):
 				if _dist(o, wh.origin) < 6.0:
 					return null
@@ -965,7 +972,13 @@ func _find_spot(kind: String):
 				var free := _free_land(o, kind, 5)
 				if all < area * 0.8:  # (beach and sea do not count: no tents there)
 					return null
-				return -(free + 0.6 * (all - free)) + 2.0 * absf(_dist(o, wh.origin) - 10.0))
+				var near_works := 0.0
+				var probe := {"origin": o, "kind": kind, "rot": 45}
+				for b in works:
+					var d := sqrt(float(main.sim.rects_distance2(probe, b)))
+					if d < SQUARE_CLEAR:
+						near_works += (SQUARE_CLEAR - d) * 8.0
+				return -(free + 0.6 * (all - free)) + 2.0 * absf(_dist(o, wh.origin) - 10.0) + near_works)
 		"tent":
 			return _tent_spot(false)
 		"pavilion":  # among the tents, beside a path; another one: where tents would fit but
@@ -1014,6 +1027,11 @@ func _find_spot(kind: String):
 			return _best(kind, farm.origin, 8, func(o):
 				return null if not _in_range(o, "farm", farm, true) else _dist(o, farm.origin))
 		"storagetent":
+			if _store_for != null:  # by a workplace out of the carriers' reach
+				var b: Dictionary = _store_for
+				var at: Vector2i = b.origin
+				return _best(kind, at, 10, func(o):
+					return _dist(o, at) + (0.0 if _touches_way(o, kind) else 6.0) + _town_cost(o))
 			var farm = _first("farm")
 			var near: Vector2i = farm.origin if farm != null else wh.origin
 			if farm == null:
@@ -1112,6 +1130,47 @@ func _town_cost(o: Vector2i) -> float:
 		var mid: Vector2i = sq.origin + _size("mainsquare") / 2
 		cost += 1.5 * maxf(0.0, TOWN_RADIUS - _dist(o, mid))
 	return cost
+
+
+## The player's workplaces whose goods no store fetches: no store whose carriers reach it
+## (its radius) with a path between them.
+func _uncollected(p: int) -> Array:
+	var out := []
+	for kind in WORKPLACES:
+		if p <= int(WORKPLACES[kind]):
+			continue
+		for b in _mine(kind):
+			if not _stores_reaching(b).any(func(s): return main.scenario._reaches(b, _cells_of(s))):
+				out.append(b)
+	return out
+
+
+## The warehouses and storage tents whose carriers reach b (their radius).
+func _stores_reaching(b: Dictionary) -> Array:
+	var out := []
+	for k in ["warehouse", "storagetent"]:
+		var r := int(main.world.buildings[k].radius)
+		for s in _mine(k):
+			if main.sim.rects_distance2(s, b) <= r * r:
+				out.append(s)
+	return out
+
+
+func _cells_of(b: Dictionary) -> Dictionary:
+	var cells := {}
+	for c in main.sim.cells_of(b):
+		cells[c] = true
+	return cells
+
+
+## A kind was built in the last SETTLE_SECONDS (its count went up): wait before asking again.
+func _just_built(kind: String) -> bool:
+	var n := _mine(kind).size()
+	var now: int = main.sim.tick
+	if n > int(_counts.get(kind, n)):
+		_built_at[kind] = now
+	_counts[kind] = n
+	return now - int(_built_at.get(kind, -1000000)) < SETTLE_SECONDS * 16
 
 
 ## Food runs short (hysteresis: short below FOOD_SHORT, enough again from FOOD_OK).
@@ -1556,8 +1615,19 @@ func _trouble(p: int) -> Array:
 		return lost if not lost.is_empty() else _yard_trouble(p)
 	if p <= 19 or _mine("lumberjack").is_empty():
 		return []
+	var new_lumberjack := _just_built("lumberjack")  # (counted on every look, to see a new one)
+	var new_fisherman := _just_built("fisherman")
 	if p > 28 and _first("mainsquare") != null and _mine("tent").is_empty():  # all left (high taxes, no goods)
 		return [TENTS_GONE, "" if main.build_type == "tent" else "menu:tent", "tent", 0]
+	var cut := _uncollected(p)  # first the goods that do not reach the store, then more workplaces
+	if not cut.is_empty():
+		var b: Dictionary = cut[0]
+		_store_for = null
+		if _stores_reaching(b).is_empty():  # beyond every store's carriers: a storage tent by it
+			_store_for = b
+			return [TOO_FAR_FROM_STORE, "" if main.build_type == "storagetent" else "menu:storagetent", "storagetent", 0]
+		return [NOT_CONNECTED, "" if main.build_type == "trail" else "menu:trail", [b.kind, b.origin], cut.size()]
+	_store_for = null
 	var boards := _stored_any("4")
 	var ship = _my_ship()
 	if ship != null:
@@ -1566,20 +1636,12 @@ func _trouble(p: int) -> Array:
 		var trees := 0
 		for l in _mine("lumberjack"):
 			trees += _trees_in_reach(l.origin, "lumberjack")
-		if trees < 8:
+		if trees < 8 and not new_lumberjack:
 			if main.selected is Dictionary and str(main.selected.get("kind", "")) == "lumberjack":
 				return [BOARDS_LOW, "plant", null, 0]  # (its panel shows: ring the trees button)
 			return [BOARDS_LOW, "menu:lumberjack", "lumberjack", 0]
-	if p > 22 and _first("mainsquare") != null and _food_short():
+	if p > 22 and _first("mainsquare") != null and _food_short() and not new_fisherman:
 		return [FOOD_LOW, "" if main.build_type == "fisherman" else "menu:fisherman", "fisherman", 0]
-	var stores := {}  # (the stores' collectors fetch the boards along paths)
-	for k in ["warehouse", "storagetent"]:
-		for b in _mine(k):
-			for c in main.sim.cells_of(b):
-				stores[c] = true
-	var cut := _mine("lumberjack").filter(func(l): return not main.scenario._reaches(l, stores))
-	if not cut.is_empty():  # (a second one built for the boards: its boards wait there)
-		return [LUMBERJACK_CUT_OFF, "" if main.build_type == "trail" else "menu:trail", ["lumberjack", cut[0].origin], cut.size()]
 	if p > 28 and _first("mainsquare") != null:
 		var loose := _unconnected_tents()
 		if not loose.is_empty():
@@ -1639,12 +1701,17 @@ const EMPTY_ROUTE := "Your route runs but carries nothing: in its window set a g
 const NO_ROOM_PAVILION := "No room for more tents within the reach of your pavilion. Build another pavilion where the gold field shows: tents then fit round it."
 const NO_ROOM_SQUARE := "No room for more tents round your main square. Build a second main square further off (gold field), then a pavilion and tents round it. Pioneers' houses also hold more inhabitants than tents."
 const TOWN_RADIUS := 14.0
+const SQUARE_CLEAR := 9.0  # the main square's field keeps this far from the player's other buildings
 const FOOD_SHORT := 4
 const FOOD_OK := 12
 const FOOD_LOW := "Food is running short and your people begin to leave. Build another fisherman on a coast with fish (gold field) and connect it with a path; a hunter whose forest has run out of animals brings little."
 const SQUARE_OPEN := 8  # tents leave at least these cells along the main square's sides for paths
 const BOARDS_LOW := "Boards are running out and your lumberjacks reach too few trees. Build another lumberjack deep in the forest (gold field; it needs no boards) and connect it with a path, or click a lumberjack and plant trees round it with the button in its panel (ringed; they grow for a few minutes)."
-const LUMBERJACK_CUT_OFF := "A lumberjack without a path to the warehouse or a storage tent: its boards stay there. Connect it with a path (gold arrow)."
+const NOT_CONNECTED := "A workplace without a path to the warehouse or a storage tent near it: its goods stay there. Connect it with a path (gold arrow)."
+const TOO_FAR_FROM_STORE := "A workplace lies beyond the reach of your warehouse's and storage tents' carriers: its goods stay there. Build a storage tent near it (gold field) and connect both with paths."
+# workplaces whose goods the stores' carriers fetch, from the task after the one that built them
+const WORKPLACES := {"lumberjack": 19, "hunter": 22, "fisherman": 22, "farm": 52, "weaver": 55}
+const SETTLE_SECONDS := 180  # after a new lumberjack or fisherman: give it time before asking for another
 const TENTS_GONE := "Your settlers have left and their tents are gone. Build tents round the main square again (gold field) and keep the taxes low, so that they stay."
 const TOO_FAR := "This boat builder is too far from the warehouse: its collector cannot fetch the goods. Build another one on the gold field, nearer the warehouse (you can tear the first one down)."
 const CUT_OFF := "The boat builder's collector reaches no warehouse: build a boat builder near the warehouse (gold field)."

@@ -1074,8 +1074,11 @@ msgstr "{title} (bei Kämpfen)"
 msgid "Your settlers have left and their tents are gone. Build tents round the main square again (gold field) and keep the taxes low, so that they stay."
 msgstr "Eure Siedler sind fortgezogen und ihre Zelte verschwunden. Baut wieder Zelte um den Marktplatz (goldenes Feld) und haltet die Steuern niedrig, damit sie bleiben."
 
-msgid "A lumberjack without a path to the warehouse or a storage tent: its boards stay there. Connect it with a path (gold arrow)."
-msgstr "Ein Holzfäller ohne Weg zum Lagerhaus oder zu einem Lagerzelt: Seine Bretter bleiben dort liegen. Verbindet ihn mit einem Weg (goldener Pfeil)."
+msgid "A workplace without a path to the warehouse or a storage tent near it: its goods stay there. Connect it with a path (gold arrow)."
+msgstr "Ein Betrieb ohne Weg zum Lagerhaus oder zu einem Lagerzelt in seiner Nähe: Seine Waren bleiben dort liegen. Verbindet ihn mit einem Weg (goldener Pfeil)."
+
+msgid "A workplace lies beyond the reach of your warehouse's and storage tents' carriers: its goods stay there. Build a storage tent near it (gold field) and connect both with paths."
+msgstr "Ein Betrieb liegt außerhalb der Reichweite der Träger Eures Lagerhauses und Eurer Lagerzelte: Seine Waren bleiben dort liegen. Baut ein Lagerzelt in seiner Nähe (goldenes Feld) und verbindet beide mit Wegen."
 
 msgid "No room for more tents within the reach of your pavilion. Build another pavilion where the gold field shows: tents then fit round it."
 msgstr "Kein Platz mehr für Zelte in der Reichweite Eures Pavillons. Baut einen weiteren Pavillon, wo das goldene Feld ist: Dann passen Zelte um ihn herum."
