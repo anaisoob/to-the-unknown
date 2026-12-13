@@ -123,6 +123,7 @@ stays black or still for a few seconds), then the game goes on and you can play.
 | `G -- --map=triple` | Another map of the fork (triple, quattro, full-house, rouver, singularity40, fight-for-res). Options: `--density=0.5` (0.5, 0.7, 1, 1.4, 2: clay, stone, mountains, fish), `--notrader`, `--nopirate`, `--nodisasters`, `--seed=N`. |
 | `G -- --map=triple --quickstart --twosettlements=2` | Two settlements: the second warehouse is built from a ship on the next island. Move the mouse over each island: the resource bar and the town name show that settlement; over the sea only the gold. Click a warehouse: its own goods, taxes and trade slots. In a normal game: sail the ship to another island, "Build settlement" in the ship's panel. |
 | `G -- --map=triple --quickstart --twosettlements=2 --selectship` | Trade route: the ship's third button opens the route window. Click both settlements on its map, click an empty good slot and pick a good, set the amount with the slider, the mouse wheel over the slot (1 t, with Shift 5 t) or a click on the tons (type them, Enter), the arrow above switches load/unload; up/delete/down at the right; Wait at load/unload; the round button starts or stops the route, OK closes (a ready route that is not started is reminded with a message). A sail order of yours stops the route. In a normal game: build a second settlement first. |
+| `G -- --scenario=tutorial_en` (or any game), click the warehouse, Buy/Sell tab, pick a good in a slot | The mouse wheel anywhere over the slot moves its amount by 1 t (with Shift 5 t); the slider follows. |
 | `G -- --autotest=1 --select=lumberjack` | The lumberjack's panel: the tree button under the production ("Fill range with N trees"). Mouse over it: the costs in the top bar; a click plants a young tree on every free tile in its range (grey when there is no room or not enough gold). |
 | `G` then Settings | The sound settings: music and effects volume (the music changes while you drag, the ship's bell rings at the new effects volume when you let go, Cancel goes back), enable sound and mute UI sounds (at once too); the Music page with a tick per track. Also in the game: Esc, Settings. M: next track, N: never this track again (menu and game). |
 | `G -- --quickstart --select=claydeposit` (or `mountain`, `stonedeposit`) | The deposit's tab as in the fork: "Resource deposit", what it still holds (also a left click on a deposit). Fields, trees, ruins and rubble are not selectable, as in the fork. |
@@ -142,6 +143,28 @@ prints the stock every minute. Also `--combat=duel:120` (health every 5 s),
 `tools/export.sh` makes `build/linux/ToTheUnknown.x86_64`
 and `build/windows/ToTheUnknown.exe` (each with its `.pck` beside it).
 Try the Windows one on Windows, or with `wine build/windows/ToTheUnknown.exe`.
+
+The Blender resource icon set is standalone art. From the project root, render
+it with the Blender binary in the sibling checkout.
+
+    ../unknown-horizons/external/blender-4.5.16-linux-x64/blender -b --factory-startup --disable-autoexec -t 6 --python-exit-code 1 --python art/resource-icons/render.py
+
+Append `-- --icon 006 --icon 015` to re-render just the tools and potatoes.
+Append `-- --review` to render the eight revision candidates into
+`art/resource-icons/review/`. The comparison is
+`resource-icons-eight-revisions.png` in `dist/merchant-houses/screenshots/`.
+The follow-up four-icon sheet is `resource-icons-material-revisions.png` in
+the same directory. To render just the changed candidates, append
+`-- --review --icon 002 --icon 010 --icon 003 --icon 039 --icon 150`.
+
+With Pillow and CairoSVG installed, regenerate only the revised trade route
+arrows and quantity slider handle.
+
+    python3 art/gui-hd/render_route.py --transfer-only
+
+The full comparison is `resource-icons-blender-catalog.png` in
+`dist/merchant-houses/screenshots/`. The same directory holds the six-icon
+trial and the trade route controls comparison.
 
 ## Look and leaving the game
 

@@ -4,6 +4,7 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- Buy/Sell: the mouse wheel over a slot moves its amount by 1 t (with Shift 5 t), as in the trade route window.
 - Tutorial 1: tents keep off the lumberjacks' trees; the second lumberjack is a suggestion ("Consider building…").
 - Tutorial 1: the gold path tiles run to the nearest path already joined, as dragging between those two tiles draws them. New tents never close the main square's last way out to free land; a square already walled in by houses gets one house pointed out to tear down (the one whose place opens the most land).
 - A trail being drawn shows its tiles in strong blue (red where it cannot go), clear of the whitened land it may be built on.

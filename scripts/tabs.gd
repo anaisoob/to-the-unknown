@@ -1515,6 +1515,17 @@ func _buysell(box: Control) -> void:
 				main.commands.give("trade_slot", [sid, i, s.res, selling, _trade_start(s.res, selling) if untouched.has(i) else int(s.limit)])
 				hint.text = hint_for.call(i)
 				refresh())
+		# the mouse wheel anywhere on the slot: 1 t more or less (with Shift 5 t), as in the route window
+		var wheel := func(ev: InputEvent, on: Control):
+			if not (ev is InputEventMouseButton and ev.pressed) or post.slots[i] == null \
+					or ev.button_index not in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+				return
+			var step := 5 if ev.shift_pressed else 1
+			slider.value += step if ev.button_index == MOUSE_BUTTON_WHEEL_UP else -step
+			on.accept_event()
+		slider.scrollable = false  # (the wheel goes through the handler: one step, not two)
+		for c in [slot, res_button, mode, slider]:
+			c.gui_input.connect(func(ev: InputEvent): wheel.call(ev, c))
 		slider.value_changed.connect(func(v):  # slider_adjust
 			var s = post.slots[i]
 			if s != null:
