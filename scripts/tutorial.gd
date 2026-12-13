@@ -1440,7 +1440,7 @@ func _tent_spot_at(sq: Dictionary, pavs: Array):
 		banned = {"key": str(main.sim.change_id)}
 		_tent_banned[sq.id] = banned
 	var reach := func(o):  # (and the square keeps sides a path can still reach it from)
-		return not banned.has(o) and _in_range(o, kind, sq) and (pavs.is_empty() or pavs.any(func(pv): return _in_range(o, kind, pv))) \
+		return not banned.has(o) and not _in_forest_of_lumberjack(o, kind) and _in_range(o, kind, sq) and (pavs.is_empty() or pavs.any(func(pv): return _in_range(o, kind, pv))) \
 				and _ring_left(open, o, kind) >= SQUARE_OPEN
 	var middle: Vector2i = sq.origin + _size("mainsquare") / 2
 	var land := _path_land(sq)
@@ -1458,6 +1458,17 @@ func _tent_spot_at(sq: Dictionary, pavs: Array):
 			return o
 		banned[o] = true
 	return null
+
+
+## kind at o would stand among a lumberjack's trees (his reach and a tile more): it would fell
+## them or take their land.
+func _in_forest_of_lumberjack(o: Vector2i, kind: String) -> bool:
+	var r := int(main.world.buildings.lumberjack.radius) + 1
+	var probe := {"origin": o, "kind": kind, "rot": 45}
+	for l in _mine("lumberjack"):
+		if main.sim.rects_distance2(probe, l) <= r * r:
+			return true
+	return false
 
 
 ## The square's path land (paths and free land a path from it reaches) stays open with kind
@@ -2099,7 +2110,7 @@ func _tips(t: Dictionary, p: int, lacks: Array) -> Array:
 		else:
 			out.append([Lang.t("The free trader's ship comes by every few minutes; your signal fire calls the ships that sail past."), ""])
 	if not sea and p >= 43 and lacks.any(func(l): return str(l[0]) == "4") and _mine("lumberjack").size() < 2:
-		out.append([Lang.t("A second lumberjack keeps the boards coming."), ""])
+		out.append([Lang.t("Consider building a second lumberjack: it keeps the boards coming."), ""])
 	if main.tick_rate <= main.sim.TICKS_PER_SECOND:
 		out.append([Lang.t("Waiting? Speed the game up with + or the ringed button by the minimap."), "speed"])
 	return out
