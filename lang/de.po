@@ -1040,3 +1040,15 @@ msgstr "Der Sammler des Bootsbauers erreicht kein Kontor: Verbindet ihn mit eine
 
 msgid "Your frigate was sunk and your boat builder is gone. Build a new boat builder on the coast (gold field) and connect it to the warehouse, then order a frigate there."
 msgstr "Eure Fregatte wurde versenkt und Euer Bootsbauer ist fort. Baut einen neuen Bootsbauer an der Küste (goldenes Feld), verbindet ihn mit dem Kontor und bestellt dort eine Fregatte."
+
+msgid "Make sure every house is in range of a main square."
+msgstr "Stellt sicher, dass jedes Haus in Reichweite eines Marktplatzes liegt."
+
+msgid "A main square links your buildings like a road."
+msgstr "Ein Marktplatz verbindet Eure Gebäude genauso wie eine Straße."
+
+msgid "While you place a pavilion, its range is shown: build it where it covers your tents."
+msgstr "Beim Platzieren eines Pavillons wird sein Einzugsbereich angezeigt: Baut ihn dort, wo er Eure Zelte abdeckt."
+
+msgid "You can drag paths by holding the left mouse button."
+msgstr "Ihr könnt Wege ziehen, indem Ihr die linke Maustaste gedrückt haltet."

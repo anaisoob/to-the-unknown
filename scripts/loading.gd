@@ -43,25 +43,23 @@ const FUN_QUOTES := [
 	"Take it easy, the shore is near.",
 	"Come on, let's discover new land.",
 ]
-# GAMEPLAY_TIPS
+# GAMEPLAY_TIPS (the fork's, cleaned: no duplicates, no notes about unfinished tiers, our names)
 const GAMEPLAY_TIPS := [
 	"Press 'ESC' to access Game Menu.",
 	"Use 'SHIFT' to place multiple buildings.",
-	"Currently only the first {tier} tiers are playable.",
 	"You can pause the game with 'P'.",
-	"You can drag roads by holding the left mouse button.",
-	"You can build multiple buildings by holding the 'SHIFT' key.",
+	"You can drag paths by holding the left mouse button.",
 	"You can increase the happiness of your inhabitants by lowering the taxes.",
 	"Build fire stations and doctors to protect your inhabitants from fire and disease.",
 	"Build storage tents to increase your storage capacity.",
-	"Make sure every house is in range of a marketplace.",
+	"Make sure every house is in range of a main square.",
 	"Press 'T' to make trees transparent.",
 	"Build storage tents and lookouts to expand your settlement range.",
-	"To easily see whether the pavilion's range cover all your tents, select it from the build menu and hover it over your existing pavilion. Uncovered tents are shown in yellow. It's a good idea to build a new pavilion in their neighborhood.",
+	"While you place a pavilion, its range is shown: build it where it covers your tents.",
 	"Make singleplayer more fun with additional computer players by increasing 'AI players' when starting a new game.",
 	"First steps are easier by looking at how AI players are setting up their settlement.",
 	"Want funny quotes only? Change the quote types shown here in the settings menu on the game page.",
-	"A marketplace links your buildings like a road.",
+	"A main square links your buildings like a road.",
 ]
 
 var layer: CanvasLayer

@@ -4,6 +4,7 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- Loading screen tips: no repeated tip, no note about unfinished tiers, the main square and paths by their names, a correct pavilion tip.
 - Trees round a selected building become see-through, so a lumberjack's tent in the forest can be seen (T still makes all trees see-through).
 - A path you draw goes round inside your settlement when it can, instead of the shortest way across land where nothing can be built.
 - The "no access to the main square" sign leaves a house as soon as a path joins it to a main square, not only at the next monthly check.
