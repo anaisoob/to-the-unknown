@@ -323,6 +323,8 @@ func _update() -> void:
 	var trouble: Array = _trouble(p)
 	var lacks := _lacking(t) if done.has(false) else []
 	var tips: Array = _tips(t, p, lacks)
+	if not trouble.is_empty():  # (no "speed the game up" while something blocks the task)
+		tips = tips.filter(func(x): return str(x[1]) != "speed")
 	var supplied := int(main.scenario.vars.get(SUPPLIED + str(p), 0))
 	var shown := str([title.text, labels, done, trouble, fold, lacks, supplied, _done_note, tips])
 	if shown != _shown:  # the rows again only when something changed
@@ -1362,8 +1364,9 @@ func _frigate_lost(p: int) -> Array:
 		return ["Your frigate was sunk and your boat builder is gone. Build a new boat builder on the coast (gold field) and connect it to the warehouse, then order a frigate there.",
 			"" if main.build_type == "boatbuilder" else "menu:boatbuilder", "boatbuilder", 0]
 	if not main.scenario.supplied_one(yard):
-		return ["The boat builder's collector reaches no warehouse: connect it with a path to a warehouse within its reach (gold arrow).",
-			"menu:trail", ["boatbuilder", yard.origin], 0]
+		return [CUT_OFF, "" if main.build_type == "boatbuilder" else "menu:boatbuilder", "boatbuilder", 0]
+	if _paused_yard() != null:
+		return [PAUSED, "", ["boatbuilder", _paused_yard().origin], 0]
 	if _ordered("FRIGATE"):
 		return ["Your frigate was sunk. A new one is being built: wait until it is launched.", "speed", null, 0]
 	var text := "Your frigate was sunk. Order a new one: click the boat builder (gold arrow), and on its \"War ships\" tab press the tick beside the frigate."
@@ -1385,10 +1388,25 @@ func _yard_trouble(p: int) -> Array:
 	if yard == null:
 		return ["Your boat builder is gone. Build a new one on the coast (gold field) and connect it to the warehouse with a path.",
 			"" if main.build_type == "boatbuilder" else "menu:boatbuilder", "boatbuilder", 0]
-	if main.scenario._supplied("boatbuilder") == 0:
-		return ["The boat builder's collector reaches no warehouse: connect it with a path to a warehouse within its reach (gold arrow).",
-			"menu:trail", ["boatbuilder", yard.origin], 0]
+	if not main.scenario.supplied_one(yard):
+		return [CUT_OFF, "" if main.build_type == "boatbuilder" else "menu:boatbuilder", "boatbuilder", 0]
+	var paused = _paused_yard()
+	if paused != null:
+		return [PAUSED, "", ["boatbuilder", paused.origin], 0]
 	return []
+
+
+const CUT_OFF := "The boat builder's collector reaches no warehouse: build a boat builder near the warehouse (gold field)."
+const PAUSED := "Building the ship is paused: click the boat builder (gold arrow) and press Resume in its panel."
+
+
+## A boat builder (one that gets goods) whose ship is paused.
+func _paused_yard():
+	for b in _mine("boatbuilder"):
+		var job = b.get("ship_job")
+		if job != null and job.get("paused", false) and main.scenario.supplied_one(b):
+			return b
+	return null
 
 
 ## The player's tents with no path to a main square.

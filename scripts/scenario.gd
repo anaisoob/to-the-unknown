@@ -337,24 +337,43 @@ func _supplied(kind: String) -> int:
 	var n := 0
 	for st in _settlements():
 		for b in _of_kind(st, kind):
-			if supplied_one(b):
+			if _joined_in_reach(b):
 				n += 1
 	return n
 
 
-func supplied_one(b: Dictionary) -> bool:
+## The stores (warehouse, storage tent) of its settlement within the building's radius.
+func _stores_in_reach(b: Dictionary) -> Array:
 	var sim = main.sim
 	var st = sim.settlement_of(b)
 	if st == null:
-		return false
+		return []
 	var r: int = int(main.world.buildings[b.kind].radius)
-	var target := {}
+	var out := []
 	for k in ["warehouse", "storagetent"]:
 		for s in _of_kind(st, k):
 			if sim.rects_distance2(b, s) <= r * r:
-				for c in sim.cells_of(s):
-					target[c] = true
+				out.append(s)
+	return out
+
+
+## The task's rule (the fork's "connected to the warehouse", within reach): a path to a store
+## within its radius.
+func _joined_in_reach(b: Dictionary) -> bool:
+	var target := {}
+	for s in _stores_in_reach(b):
+		for c in main.sim.cells_of(s):
+			target[c] = true
 	return not target.is_empty() and _reaches(b, target)
+
+
+## Whether its collector can fetch goods: a store within its radius that it can walk to (the
+## boat builder's BuildingCollector walks across the land, it needs no path).
+func supplied_one(b: Dictionary) -> bool:
+	for s in _stores_in_reach(b):
+		if not main.sim.find_path({"type": "BuildingCollector"}, b, s).is_empty():
+			return true
+	return false
 
 
 func _reaches(b: Dictionary, target: Dictionary) -> bool:

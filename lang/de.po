@@ -1052,3 +1052,9 @@ msgstr "Beim Platzieren eines Pavillons wird sein Einzugsbereich angezeigt: Baut
 
 msgid "You can drag paths by holding the left mouse button."
 msgstr "Ihr könnt Wege ziehen, indem Ihr die linke Maustaste gedrückt haltet."
+
+msgid "The boat builder's collector reaches no warehouse: build a boat builder near the warehouse (gold field)."
+msgstr "Der Sammler des Bootsbauers erreicht kein Kontor: Baut einen Bootsbauer nahe dem Kontor (goldenes Feld)."
+
+msgid "Building the ship is paused: click the boat builder (gold arrow) and press Resume in its panel."
+msgstr "Der Bau des Schiffs ist pausiert: Klickt auf den Bootsbauer (goldener Pfeil) und drückt in seinem Fenster auf Fortsetzen."
