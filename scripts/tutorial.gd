@@ -1070,7 +1070,10 @@ func _find_spot_for(kind: String):
 			var at = _middle("tent")
 			if at == null:
 				return null
-			return _best(kind, at, 12, func(o): return _dist(o, at) + (0.0 if _touches_way(o, kind) else 8.0))
+			# among the tents: nearness counts most; a tree under it costs a little (it is felled),
+			# so that a wooded town does not push the pavilion out to the open land far off
+			return _best(kind, at, 12, func(o):
+				return 2.0 * _dist(o, at) + 1.0 * _trees_under(o, kind) + (0.0 if _touches_way(o, kind) else 6.0), true)
 		"boatbuilder":  # on the coast near the warehouse, within the reach of its collector
 			var r: int = int(main.world.buildings.boatbuilder.radius)
 			var near := func(o): return main.sim.rects_distance2({"kind": kind, "origin": o, "rot": 45}, wh) <= r * r
@@ -1488,6 +1491,8 @@ func _lookout_spot():
 	return _best("lookout", mid, 26, func(o):
 		if not near_edge.call(o):
 			return null
+		if sq != null and main.sim.rects_distance2({"origin": o, "kind": "lookout", "rot": 45}, sq) < 36:
+			return null  # (not on the square's sides: they are for the tents and their paths)
 		var probe := {"origin": o, "kind": "lookout", "rot": 45}
 		var gain := 0
 		for dx in range(-r, r + 2, 2):  # (every other tile: enough to compare)
