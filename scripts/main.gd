@@ -2733,6 +2733,7 @@ func _process(delta: float) -> void:
 		perflog = preload("res://scripts/perflog.gd").new(self)
 	perflog.frame_started()
 	_run_ticks(delta)
+	_fade_round_selected()
 	animal_ms += delta * 1000.0 * minf(ANIMALS_FASTEST, float(tick_rate) / sim.TICKS_PER_SECOND)
 	if not _turns_to_prepare.is_empty():
 		_prepare_some_turns()
@@ -3263,6 +3264,35 @@ func _see_through_around() -> void:
 					continue
 				near.sprite.modulate.a = hints.SEE_THROUGH
 				_faded.append(near.sprite)
+
+
+var _sel_faded: Array = []  # trees made see-through round the selected building
+var _sel_for = null
+var _sel_change := -1
+
+
+## The trees round the selected building are see-through, so a lumberjack in the forest
+## can be seen (the port's own; T still makes all of them see-through).
+func _fade_round_selected() -> void:
+	if is_same(selected, _sel_for) and sim.change_id == _sel_change:
+		return
+	_sel_for = selected
+	_sel_change = sim.change_id
+	for sprite in _sel_faded:
+		if is_instance_valid(sprite):
+			sprite.modulate.a = plain(sprite).a
+	_sel_faded.clear()
+	var b = selected
+	if not (b is Dictionary and b.has("kind") and b.has("origin")) or str(b.kind) in NATURE:
+		return
+	var size: Vector2i = sim.size_of(b)
+	for x in range(b.origin.x - 4, b.origin.x + size.x + 4):
+		for y in range(b.origin.y - 4, b.origin.y + size.y + 4):
+			var near = occupied.get(Vector2i(x, y))
+			if near is Dictionary and str(near.get("kind", "")) == "tree" and near.has("sprite") \
+					and is_instance_valid(near.sprite) and not _sel_faded.has(near.sprite):
+				near.sprite.modulate.a = hints.SEE_THROUGH
+				_sel_faded.append(near.sprite)
 
 
 func _update_hover() -> void:
