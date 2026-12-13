@@ -4,7 +4,7 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
-- Tutorial 2: a trade route that moves no goods no longer finishes the trade route task; with the frigate sunk and the boat builder torn down, the card asks for a new boat builder first.
+- Tutorials: the trade route task needs a route that loads a good at one warehouse and unloads it at the other; the weaver task needs cloth the weaver made (cloth unloaded from a ship no longer counts); with the frigate sunk and the boat builder torn down, the card asks for a new boat builder first.
 - A tutorial saved just before its win window loads with the closing pages first, then the window.
 - Tutorial 2: the card rings Load/Unload only on the ship the task means and only by a warehouse (a ship that sails off without its boards is asked back; in the pirate task the frigate, not a trade ship); cannons unloaded again in the pirate task bring their steps back.
 - Saves carry a checksum: a save damaged on the disk, cut off or changed outside the game is refused with a message instead of closing the game (saves of 0.1 load as before; damaged ones without the parts the game needs are refused too).

@@ -261,10 +261,23 @@ func _holds(c: Dictionary) -> bool:
 		"player_trade_routes_gt":
 			return _ships_of(sim.me).filter(func(s): return s.has("route") and bool(s.route.get("enabled", false)) \
 				and s.route.get("waypoints", []).size() >= 2 \
-				and s.route.waypoints.any(func(w): return not w.get("res", {}).is_empty())).size() > int(a[0])  # (a route that moves no good does not count)
+				and _moves_goods(s.route)).size() > int(a[0])
 		"pirate_ships_sunk_gt":
 			return int(vars.get(PIRATE_SHIPS_SUNK, 0)) > int(a[0])
 	push_warning("scenario: unknown condition %s" % c.type)
+	return false
+
+
+## A route that carries something: a good loaded at one stop and unloaded at another.
+func _moves_goods(route: Dictionary) -> bool:
+	var wps: Array = route.get("waypoints", [])
+	for i in wps.size():
+		for r in wps[i].get("res", {}):
+			if int(wps[i].res[r]) <= 0:
+				continue
+			for j in wps.size():
+				if j != i and wps[j].get("wh") != wps[i].get("wh") and int(wps[j].get("res", {}).get(r, 0)) < 0:
+					return true
 	return false
 
 

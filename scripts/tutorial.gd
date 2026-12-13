@@ -1516,8 +1516,10 @@ func _tasks() -> Dictionary:
 				["Connect the storage tent to the farm with a path", func(): return sc._connected("storagetent", ["farm"]) > 0, "menu:trail"],
 				["Build a weaver's hut near the storage tent", func(): return not _mine("weaver").is_empty(), "menu:weaver", "weaver"],
 				["Connect it to the storage tent or the warehouse with a path", func(): return sc._connected("weaver", ["warehouse", "storagetent"]) > 0, "menu:trail"],
-				["Wait for the first cloth in your storage: {n} t", func():
-					var n := _stored("3")
+				["Wait for the weaver's first cloth: {n} t", func():  # made by him (cloth unloaded from a ship does not count)
+					var n := 0
+					for st in main.scenario._settlements():
+						n = maxi(n, int(st.get("produced", {}).get("3", 0)))
 					return [n > 0, n]]]},
 		58: {"title": "Your town", "each": true, "live": true,  # both at once; no "waits": tents to build
 			"text": "Grow your town to 50 inhabitants with a positive balance, and the tutorial is done.",

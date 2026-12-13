@@ -638,6 +638,11 @@ def write_scenarios(uh, out, res, unit_ids, building_ids, kind_of):
 		data = yaml.safe_load(f.read_text())
 		data.pop('logbook-data', None)  # its anchors are in the events now
 		data = resolve(data)
+		if f.stem.startswith('tutorial_') and not f.stem.startswith('tutorial_at_sea'):
+			for ev in data.get('events', []):  # the weaver's task: cloth he made, not cloth unloaded from a ship
+				for c in ev.get('conditions', []):
+					if c.get('type') == 'settlement_res_stored_greater' and str(c['arguments'][0]) == str(res.get('TEXTILE')):
+						c['type'] = 'settlement_produced_res_greater'
 		meta = data.get('metadata', {})
 		(sdir / f'{f.stem}.json').write_text(json.dumps(data, ensure_ascii=False))
 		e = index.setdefault(name, {'name': name, 'display': SCENARIO_NAMES.get(name, name.replace('_', ' ')),
