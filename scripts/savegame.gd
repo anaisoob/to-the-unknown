@@ -295,6 +295,10 @@ static func complete(d: Dictionary) -> bool:
 	var view: Dictionary = d.view
 	if not ["tick", "gold", "rng", "next_unit", "next_costs"].all(func(k): return sim.has(k)):
 		return false
+	if sim.get("settlements") is Array:
+		for e in sim.settlements:
+			if not (e is Dictionary and e.get("cell") is Array and e.cell.size() == 2):
+				return false
 	if not (sim.get("settlements") is Array and sim.has("next_settlement")) \
 			and not (sim.has("inventory") and sim.has("tax")):  # (older saves: one storage)
 		return false

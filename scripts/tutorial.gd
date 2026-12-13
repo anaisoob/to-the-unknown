@@ -1586,7 +1586,7 @@ func _sea_tasks() -> Dictionary:
 				["On its \"War ships\" tab (ringed), press the tick beside the frigate", func(): return _ordered("FRIGATE") or _ships("FRIGATE") > 0,
 					"order:FRIGATE@BoatbuilderWar2Tab@boatbuilder"],
 				["Wait until it is launched", func(): return _ships("FRIGATE") > 0]]},
-		70: {"title": "The pirate", "each": true,
+		70: {"title": "The pirate", "each": true, "live": true,  # (cannons unloaded again: their rows again)
 			"text": "The pirate hunts lone trade ships. His ship is stronger than a frigate with its 7 cannons: give yours more. Below half health he flees and fires back. Near your warehouse its cannons help, and damaged ships are mended there.",
 			"rows": [
 				["Select your frigate (gold ring)", func(): return main.selected is Dictionary and is_same(main.selected, _frigate()), "frigate"],
