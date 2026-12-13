@@ -4,6 +4,7 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- Tutorial 1: when food runs short the card says so and shows where another fisherman goes; the storage tent's and the weaver's gold fields keep off the land round the main square, which is for houses.
 - Tutorial 1: the card no longer says there is no room for tents while free land is left round the main square, and its tents always leave sides of the square free for paths.
 - The pirate sails round the players' warehouses and towers on his voyages instead of passing under their guns (when fleeing he still takes the shortest way).
 - The new-version note opens the game's website, whose links lead to the newest build.

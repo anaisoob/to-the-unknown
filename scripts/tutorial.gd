@@ -75,6 +75,7 @@ var _ways := {}            # path cells that lead to the main square (_ways_to)
 var _room_key := ""
 var _room_checked := -100.0
 var _room := true
+var _hungry := false               # _food_short
 var _no_room := ""                 # what makes room then (_no_room_aim)
 var _land_key := ""
 var _land := {}
@@ -1024,11 +1025,11 @@ func _find_spot(kind: String):
 				var d := sqrt(float(main.sim.rects_distance2({"origin": o, "kind": kind, "rot": 45}, farm)))
 				if d <= keep:
 					return null
-				return absf(d - (keep + 2)) + (0.0 if _touches_way(o, kind) else 6.0))
+				return absf(d - (keep + 2)) + (0.0 if _touches_way(o, kind) else 6.0) + _town_cost(o))
 		"weaver":
 			var store = _first("storagetent")
 			var near: Vector2i = store.origin if store != null else wh.origin
-			return _best(kind, near, 14, func(o): return _dist(o, near) + (0.0 if _touches_way(o, kind) else 6.0))
+			return _best(kind, near, 14, func(o): return _dist(o, near) + (0.0 if _touches_way(o, kind) else 6.0) + _town_cost(o))
 	return null
 
 
@@ -1101,6 +1102,26 @@ func _ring_left(ring: Dictionary, o: Vector2i, kind: String) -> int:
 		if c.x >= o.x and c.y >= o.y and c.x < o.x + size.x and c.y < o.y + size.y:
 			n -= 1
 	return n
+
+
+## Workshops keep off the land round the main square (the tents' land): a cost for each
+## tile nearer to its middle than TOWN_RADIUS.
+func _town_cost(o: Vector2i) -> float:
+	var cost := 0.0
+	for sq in _mine("mainsquare"):
+		var mid: Vector2i = sq.origin + _size("mainsquare") / 2
+		cost += 1.5 * maxf(0.0, TOWN_RADIUS - _dist(o, mid))
+	return cost
+
+
+## Food runs short (hysteresis: short below FOOD_SHORT, enough again from FOOD_OK).
+func _food_short() -> bool:
+	var food := _stored_any("5")
+	if food < FOOD_SHORT:
+		_hungry = true
+	elif food >= FOOD_OK:
+		_hungry = false
+	return _hungry
 
 
 ## A pavilion stands near the square (its tents are reached by both).
@@ -1549,6 +1570,8 @@ func _trouble(p: int) -> Array:
 			if main.selected is Dictionary and str(main.selected.get("kind", "")) == "lumberjack":
 				return [BOARDS_LOW, "plant", null, 0]  # (its panel shows: ring the trees button)
 			return [BOARDS_LOW, "menu:lumberjack", "lumberjack", 0]
+	if p > 22 and _first("mainsquare") != null and _food_short():
+		return [FOOD_LOW, "" if main.build_type == "fisherman" else "menu:fisherman", "fisherman", 0]
 	var stores := {}  # (the stores' collectors fetch the boards along paths)
 	for k in ["warehouse", "storagetent"]:
 		for b in _mine(k):
@@ -1615,6 +1638,10 @@ func _yard_trouble(p: int) -> Array:
 const EMPTY_ROUTE := "Your route runs but carries nothing: in its window set a good to load at one warehouse and to unload at the other (it need not be started again)."
 const NO_ROOM_PAVILION := "No room for more tents within the reach of your pavilion. Build another pavilion where the gold field shows: tents then fit round it."
 const NO_ROOM_SQUARE := "No room for more tents round your main square. Build a second main square further off (gold field), then a pavilion and tents round it. Pioneers' houses also hold more inhabitants than tents."
+const TOWN_RADIUS := 14.0
+const FOOD_SHORT := 4
+const FOOD_OK := 12
+const FOOD_LOW := "Food is running short and your people begin to leave. Build another fisherman on a coast with fish (gold field) and connect it with a path; a hunter whose forest has run out of animals brings little."
 const SQUARE_OPEN := 8  # tents leave at least these cells along the main square's sides for paths
 const BOARDS_LOW := "Boards are running out and your lumberjacks reach too few trees. Build another lumberjack deep in the forest (gold field; it needs no boards) and connect it with a path, or click a lumberjack and plant trees round it with the button in its panel (ringed; they grow for a few minutes)."
 const LUMBERJACK_CUT_OFF := "A lumberjack without a path to the warehouse or a storage tent: its boards stay there. Connect it with a path (gold arrow)."

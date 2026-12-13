@@ -1082,3 +1082,6 @@ msgstr "Kein Platz mehr für Zelte in der Reichweite Eures Pavillons. Baut einen
 
 msgid "No room for more tents round your main square. Build a second main square further off (gold field), then a pavilion and tents round it. Pioneers' houses also hold more inhabitants than tents."
 msgstr "Kein Platz mehr für Zelte um Euren Marktplatz. Baut einen zweiten Marktplatz weiter weg (goldenes Feld), dann einen Pavillon und Zelte um ihn herum. Die Häuser der Pioniere fassen auch mehr Einwohner als Zelte."
+
+msgid "Food is running short and your people begin to leave. Build another fisherman on a coast with fish (gold field) and connect it with a path; a hunter whose forest has run out of animals brings little."
+msgstr "Die Nahrung wird knapp und Eure Leute beginnen fortzuziehen. Baut einen weiteren Fischer an einer Küste mit Fischen (goldenes Feld) und verbindet ihn mit einem Weg; ein Jäger, dessen Wald keine Tiere mehr hat, bringt wenig."
