@@ -958,7 +958,15 @@ func _find_spot(kind: String):
 				var open = _tent_spot(true)
 				if open == null:
 					return null
-				return _best(kind, open, 8, func(o): return _dist(o, open) + (0.0 if _touches_way(o, kind) else 8.0))
+				# as near the town as it can stand while its reach still takes in that land
+				var town = _middle("tent")
+				var mid: Vector2i = town if town != null else open
+				var tent_at := {"origin": open, "kind": "tent", "rot": 45}
+				var reach := int(main.world.buildings.tent.radius)
+				return _best(kind, open, 12, func(o):
+					if main.sim.rects_distance2({"origin": o, "kind": kind, "rot": 45}, tent_at) > reach * reach:
+						return null
+					return _dist(o, mid) + (0.0 if _touches_way(o, kind) else 8.0))
 			var at = _middle("tent")
 			if at == null:
 				return null
