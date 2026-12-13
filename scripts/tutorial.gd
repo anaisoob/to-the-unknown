@@ -1246,11 +1246,16 @@ func _cannons(f: Dictionary) -> int:
 	return (f.weapons.size() if f.has("weapons") else 0) + int(f.inv.get("40", 0))
 
 
+## The player's frigate the task is about: the selected one, else the one with the most cannons.
 func _frigate():
+	if main.selected is Dictionary and str(main.selected.get("unit", "")) == "FRIGATE" \
+			and str(main.selected.get("owner", "")) == main.sim.me and not main.selected.get("removed", false):
+		return main.selected
+	var best = null
 	for s in main.scenario._ships_of(main.sim.me):
-		if str(s.get("unit", "")) == "FRIGATE":
-			return s
-	return null
+		if str(s.get("unit", "")) == "FRIGATE" and (best == null or _cannons(s) > _cannons(best)):
+			best = s
+	return best
 
 
 ## The pirate's ship nearest the frigate (his ships are kept in combat.pirates, not sim.ships).
@@ -1505,7 +1510,7 @@ func _tasks() -> Dictionary:
 		49: {"title": "Fields",
 			"text": "Sheep on a pasture give wool. The field has to lie within the farm's reach.",
 			"rows": [
-				["Build a pasture next to the farm", func(): return not _mine("pasture").is_empty(), "menu:pasture", "pasture"]]},
+				["Build a pasture within the farm's reach", func(): return sc._in_range("farm", "pasture"), "menu:pasture", "pasture"]]},
 		52: {"title": "Storage Tent",
 			"text": "Your settlement has one store: a storage tent adds room to it and sends out its own collectors. Near works far from the warehouse, such as the farm, the goods travel a shorter way.",
 			"rows": [

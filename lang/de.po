@@ -787,8 +787,8 @@ msgstr "Baut einen Bauernhof mit freiem Land rundherum"
 msgid "Sheep on a pasture give wool. The field has to lie within the farm's reach."
 msgstr "Schafe auf einer Weide geben Wolle. Das Feld muss in Reichweite des Bauernhofs liegen."
 
-msgid "Build a pasture next to the farm"
-msgstr "Baut eine Weide neben dem Bauernhof"
+msgid "Build a pasture within the farm's reach"
+msgstr "Baut eine Weide in Reichweite des Bauernhofs"
 
 msgid "Your settlement has one store: a storage tent adds room to it and sends out its own collectors. Near works far from the warehouse, such as the farm, the goods travel a shorter way."
 msgstr "Eure Siedlung hat ein einziges Lager: Ein Lagerzelt vergrößert es und schickt eigene Sammler aus. Nahe bei Betrieben fern vom Kontor, etwa dem Bauernhof, legen die Waren einen kürzeren Weg zurück."
