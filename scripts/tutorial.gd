@@ -688,6 +688,9 @@ func _target(name: String) -> Control:
 			c = _tab_with(kind)
 	elif name == "speed":
 		c = main.ui.hud.speed_up
+	elif name == "plant":
+		var pb = main.ui.tabs.plant_button
+		c = pb if is_instance_valid(pb) else null
 	elif name == "found":
 		var b = main.ui.tabs.found_button
 		if b != null and is_instance_valid(b) and not b.disabled:
@@ -1435,8 +1438,9 @@ func _trouble(p: int) -> Array:
 		for l in _mine("lumberjack"):
 			trees += _trees_in_reach(l.origin, "lumberjack")
 		if trees < 8:
-			return ["Boards are running out and your lumberjacks reach too few trees. Build another lumberjack deep in the forest (gold field; it needs no boards) and connect it with a path.",
-				"menu:lumberjack", "lumberjack", 0]
+			if main.selected is Dictionary and str(main.selected.get("kind", "")) == "lumberjack":
+				return [BOARDS_LOW, "plant", null, 0]  # (its panel shows: ring the trees button)
+			return [BOARDS_LOW, "menu:lumberjack", "lumberjack", 0]
 	var stores := {}  # (the stores' collectors fetch the boards along paths)
 	for k in ["warehouse", "storagetent"]:
 		for b in _mine(k):
@@ -1501,6 +1505,7 @@ func _yard_trouble(p: int) -> Array:
 
 
 const EMPTY_ROUTE := "Your route runs but carries nothing: in its window set a good to load at one warehouse and to unload at the other (it need not be started again)."
+const BOARDS_LOW := "Boards are running out and your lumberjacks reach too few trees. Build another lumberjack deep in the forest (gold field; it needs no boards) and connect it with a path, or click a lumberjack and plant trees round it with the button in its panel (ringed; they grow for a few minutes)."
 const LUMBERJACK_CUT_OFF := "A lumberjack without a path to the warehouse or a storage tent: its boards stay there. Connect it with a path (gold arrow)."
 const TENTS_GONE := "Your settlers have left and their tents are gone. Build tents round the main square again (gold field) and keep the taxes low, so that they stay."
 const TOO_FAR := "This boat builder is too far from the warehouse: its collector cannot fetch the goods. Build another one on the gold field, nearer the warehouse (you can tear the first one down)."

@@ -841,8 +841,8 @@ msgstr "Klickt rechts im Schiffsmenü auf den Anker („Siedlung errichten“)"
 msgid "Place the warehouse on the gold field (or anywhere on the coast near the ship) with a left click"
 msgstr "Setzt das Kontor mit einem Linksklick auf das goldene Feld (oder sonst an die Küste nahe dem Schiff)"
 
-msgid "Boards are running out and your lumberjacks reach too few trees. Build another lumberjack deep in the forest (gold field; it needs no boards) and connect it with a path."
-msgstr "Die Bretter gehen aus und Eure Holzfäller erreichen zu wenige Bäume. Baut einen weiteren Holzfäller tief im Wald (goldenes Feld; er braucht keine Bretter) und verbindet ihn mit einem Weg."
+msgid "Boards are running out and your lumberjacks reach too few trees. Build another lumberjack deep in the forest (gold field; it needs no boards) and connect it with a path, or click a lumberjack and plant trees round it with the button in its panel (ringed; they grow for a few minutes)."
+msgstr "Die Bretter gehen aus und Eure Holzfäller erreichen zu wenige Bäume. Baut einen weiteren Holzfäller tief im Wald (goldenes Feld; er braucht keine Bretter) und verbindet ihn mit einem Weg, oder klickt einen Holzfäller an und pflanzt mit dem Knopf in seinem Fenster (umkreist) Bäume um ihn herum (sie wachsen einige Minuten)."
 
 msgid "Done: {task}"
 msgstr "Geschafft: {task}"

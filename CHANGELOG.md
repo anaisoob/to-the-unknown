@@ -4,6 +4,7 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- Tutorial 1: when boards run out the card also offers planting trees: with a lumberjack selected, its trees button is ringed.
 - Tutorial 1: a lumberjack without a path to the warehouse or a storage tent is pointed out (gold arrow), so the second one built for boards is connected too.
 - Tutorial 1: the storage tent's gold field lies a few tiles off the farm, out of the land its fields need, not against its wall.
 - Tutorial 1: the gold field for a new tent lies beside the other tents and away from the shore, not by the warehouse.

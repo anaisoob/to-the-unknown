@@ -60,6 +60,7 @@ var trade_button: TextureButton    # the ship's Load/Unload (the tutorial's ring
 var hold_grid: Control              # a warship's hold on its first tab (the tutorial rings its cannons)
 var route_button: TextureButton    # the ship's "Configure trade route" (the tutorial's ring)
 var order_buttons := {}            # unit -> a boat builder's "Build this ship!" (the tutorial's ring)
+var plant_button: Control = null  # the shown lumberjack's "Fill range with trees" (the tutorial's ring)
 var buysell_ui := {}               # the Buy/Sell tab shown: "slots" [[res button, slider]], "picker", "pick" {res: button} (the tutorial's ring)
 var st = null                      # the settlement of the shown building (instance.settlement)
 
@@ -1949,6 +1950,7 @@ func _tree_area(o: Dictionary, box: Control) -> void:
 	button.size = Vector2(46, 46)
 	button.position = Vector2(20 + 3, 3)
 	holder.add_child(button)
+	plant_button = button
 	var shown := [""]
 	var costs := func() -> Dictionary:  # FieldBuilder.total_cost
 		var n: int = main.tree_area_cells(o).size()
