@@ -387,7 +387,11 @@ func _update() -> void:
 			var right: bool = _ship_selected() and (not (sea and p == SEA_LAST) or is_same(main.selected, _frigate())) \
 					and (aim != "trade" or main.sim.warehouse_near(main.selected) != null) \
 					and (aim != "trade" or not (sea and p == SEA_LAST) or is_same(main.sim.warehouse_near(main.selected), _cannon_warehouse()))
-			if right and b != null and is_instance_valid(b) and b.is_visible_in_tree():
+			var cell = _goods_cell("40" if sea and p == SEA_LAST else "4") if right and aim == "trade" else null
+			if cell != null:  # Load/Unload open: the good to click in the warehouse's row
+				target = cell
+				aim = ""
+			elif right and b != null and is_instance_valid(b) and b.is_visible_in_tree():
 				target = b.get_parent() if aim == "trade" else b
 				aim = ""
 			else:
@@ -709,6 +713,17 @@ func _tab_target(tab: String, kind: String) -> Control:
 	if i < 0 or i == main.ui.tab_index or i >= main.ui.hud.tab_buttons.get_child_count():
 		return null
 	return main.ui.hud.tab_buttons.get_child(i)
+
+
+## The open Load/Unload tab's cell of res in the warehouse's goods (null: not shown).
+func _goods_cell(res: String) -> Control:
+	var grid = main.ui.tabs.trade_goods
+	if grid == null or not is_instance_valid(grid) or not grid.is_visible_in_tree():
+		return null
+	for cell in grid.get_children():
+		if str(cell.get_meta("res", "")) == res:
+			return cell
+	return null
 
 
 ## The open Buy/Sell tab's control for buying res: its slider when a slot buys it, the good in
@@ -1820,7 +1835,7 @@ func _sea_tasks() -> Dictionary:
 			"text": "A new warehouse is built from the ship that founds it: the ship must carry its 12 boards. One settlement per island.",
 			"rows": [
 				["Select a ship next to your warehouse", func(): return _ship_selected() and main.sim.warehouse_near(main.selected) != null, "ship"],
-				["Open its Load/Unload (ringed) and move boards on board: {n}/12", func():
+				["Open its Load/Unload (ringed), then click the boards among the warehouse's goods below (ringed) to load them: {n}/12", func():
 					var ship = _my_ship()
 					var n: int = int(ship.inv.get("4", 0)) if ship != null else 0
 					return [n >= 12, n], "trade"],
@@ -1852,7 +1867,7 @@ func _sea_tasks() -> Dictionary:
 				["Sail the frigate next to your warehouse (gold arrow): right-click on the water beside it", func():
 					var f = _frigate()
 					return f != null and (is_same(sim.warehouse_near(f), _cannon_warehouse()) or _cannons(f) >= 14), "frigate>warehouse"],
-				["Open its Load/Unload (ringed) and move 7 cannons on board: {n}/7", func():
+				["Open its Load/Unload (ringed), then click the cannons among the warehouse's goods below (ringed) to load 7: {n}/7", func():
 					var f = _frigate()
 					var n := clampi(_cannons(f) - 7, 0, 7) if f != null else 0
 					return [n >= 7, n], "trade"],

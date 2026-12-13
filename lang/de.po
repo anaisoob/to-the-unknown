@@ -909,8 +909,8 @@ msgstr "Drückt im Reiter „Handelsschiffe“ (eingekreist) den Haken neben dem
 msgid "On its \"War ships\" tab (ringed), press the tick beside the frigate"
 msgstr "Drückt im Reiter „Kriegsschiffe“ (eingekreist) den Haken neben der Fregatte"
 
-msgid "Open its Load/Unload (ringed) and move boards on board: {n}/12"
-msgstr "Öffnet „Laden/Entladen“ (eingekreist) und bringt Bretter an Bord: {n}/12"
+msgid "Open its Load/Unload (ringed), then click the boards among the warehouse's goods below (ringed) to load them: {n}/12"
+msgstr "Öffnet „Laden/Entladen“ (eingekreist) und klickt unten bei den Waren des Kontors die Bretter an (eingekreist), um sie zu laden: {n}/12"
 
 msgid "Place it on the coast (gold field)"
 msgstr "Setzt ihn an die Küste (goldenes Feld)"
@@ -954,8 +954,8 @@ msgstr "Der Pirat jagt einzelne Handelsschiffe. Sein Schiff ist stärker als ein
 msgid "Sail the frigate next to your warehouse (gold arrow): right-click on the water beside it"
 msgstr "Segelt die Fregatte an Euer Kontor (goldener Pfeil): Rechtsklick auf das Wasser daneben"
 
-msgid "Open its Load/Unload (ringed) and move 7 cannons on board: {n}/7"
-msgstr "Öffnet „Laden/Entladen“ (eingekreist) und bringt 7 Kanonen an Bord: {n}/7"
+msgid "Open its Load/Unload (ringed), then click the cannons among the warehouse's goods below (ringed) to load 7: {n}/7"
+msgstr "Öffnet „Laden/Entladen“ (eingekreist) und klickt unten bei den Waren des Kontors die Kanonen an (eingekreist), um 7 zu laden: {n}/7"
 
 msgid "Back on the frigate's first tab (ringed), click the cannons in its hold to put them on deck: {n}/14"
 msgstr "Klickt auf dem ersten Reiter der Fregatte (eingekreist) die Kanonen im Laderaum an, um sie aufs Deck zu stellen: {n}/14"
