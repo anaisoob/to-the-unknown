@@ -1844,7 +1844,13 @@ func _preferred_turn(previous: Vector2i, current: Vector2i, next: Vector2i) -> b
 
 
 ## UH a_star_find_path for trails: shortest, then fewest turns.
-func road_path_between(a: Vector2i, b: Vector2i) -> Array:
+## own: the player's drawing: tiles outside the settlement (where nothing is built) cost as
+## much as a detour of OUTSIDE_STEPS tiles, so the trail goes round inside when it can
+## (the port's own; the fork drew the shortest way and left gaps outside).
+const OUTSIDE_STEPS := 20
+
+
+func road_path_between(a: Vector2i, b: Vector2i, own := false) -> Array:
 	if not _road_ok(a) or not _road_ok(b):
 		return []
 	if a == b:
@@ -1871,6 +1877,8 @@ func road_path_between(a: Vector2i, b: Vector2i) -> Array:
 				continue
 			var axis := 0 if m.x != 0 else 1
 			var cost: int = item[1] + ROAD_STEP
+			if own and not _road_buildable(cell):
+				cost += OUTSIDE_STEPS * ROAD_STEP
 			if axis != key[1]:
 				var before = best[key][1]
 				if before == null:
@@ -2232,7 +2240,7 @@ func _move_preview() -> void:
 		return
 	if build_type == "trail":
 		if road_start != null:
-			road_path = road_path_between(road_start, _tile_under_mouse())
+			road_path = road_path_between(road_start, _tile_under_mouse(), true)
 		preview.queue_redraw()
 		return
 	if not ghost:

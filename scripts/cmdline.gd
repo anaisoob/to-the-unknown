@@ -1383,7 +1383,7 @@ func run_cmdline(args: Dictionary) -> void:
 	if args.has("roads"):
 		for r in args.roads.split(";"):
 			var ends: PackedStringArray = r.split("-")
-			main.road_path = main.road_path_between(point(ends[0]), point(ends[-1]))
+			main.road_path = main.road_path_between(point(ends[0]), point(ends[-1]), true)  # as drawn
 			main._finish_road()
 	args_pavilion = args.has("pavilion")
 	args_simprof = args.has("simprof")
