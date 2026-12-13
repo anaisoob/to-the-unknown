@@ -249,12 +249,11 @@ func _ready() -> void:
 		if sim.building_owner(b) == sim.me or ships.attacked_by_player(b):
 			b.bar_until = Time.get_ticks_msec() + ships.HEALTH_DISPLAY_MS
 			ships.hit_buildings[int(b.id)] = b)
-	# battle music: the local player's ships fire or are hit, its buildings are hit or fire
+	# battle music: the local player's ships fire or are hit, its buildings are hit (not when
+	# its warehouses and towers fire on their own: pirates passing by, often)
 	sim.combat.fired.connect(func(ship, _dest, _side): if _mine(ship): Audio.battle_heard())
 	sim.combat.impact.connect(func(_p, hit): if hit is Dictionary and _mine(hit): Audio.battle_heard())
 	sim.combat.building_hit.connect(func(b): if sim.building_owner(b) == sim.me: Audio.battle_heard())
-	sim.combat.battery_fired.connect(func(b, _dest): if sim.building_owner(b) == sim.me: Audio.battle_heard())
-	sim.combat.tower_fired.connect(func(b, _dest): if sim.building_owner(b) == sim.me: Audio.battle_heard())
 	sim.combat.battery_fired.connect(func(b, dest): combatfx.battery(b, dest))
 	sim.combat.tower_fired.connect(func(b, dest): combatfx.battery(b, dest))
 	sim.message.connect(ui.add_message)
