@@ -442,11 +442,11 @@ func _update() -> void:
 			var ahead := str(t.rows[i][2]) if t.rows[i].size() > 2 else ""
 			if not (ahead.begins_with("menu:") or ahead in ["found", "ship"]):
 				break
-	for tip in tips:  # waiting: the trader's ship on its way, else the speed button
+	for tip in tips:  # waiting: the trader's ship on its way (gold ring) and the speed button
 		if target == null and not ship_ring and tip[1] is Dictionary:
 			ring_ship = tip[1]
 			ship_ring = true
-		elif target == null and not ship_ring and str(tip[1]) == "speed" and main.ui.hud.speed_up != null \
+		elif target == null and str(tip[1]) == "speed" and main.ui.hud.speed_up != null \
 				and main.ui.hud.speed_up.is_visible_in_tree():
 			target = main.ui.hud.speed_up
 	_place_spot(want_spot)
@@ -915,7 +915,7 @@ func _find_spot(kind: String):
 				var all := _free_land(o, kind, 5)
 				_sums = free_sums
 				var free := _free_land(o, kind, 5)
-				if all < area * 0.7:
+				if all < area * 0.8:  # (beach and sea do not count: no tents there)
 					return null
 				return -(free + 0.6 * (all - free)) + 2.0 * absf(_dist(o, wh.origin) - 10.0))
 		"tent":  # in the main square's (and the pavilion's) reach, on a path that leads to the
@@ -1065,7 +1065,7 @@ func _tree_sums(center: Vector2i, half: int, skip_reached: bool) -> void:
 ## Free land (no tree, building or path) of a settlement round center, summed for _count.
 func _land_sums(center: Vector2i, half: int, trees_ok := false) -> void:
 	_sums = _summed(center, half, func(c):
-		return main.ground.has(c) and (not main.occupied.has(c) or (trees_ok and main.trees_at.has(c))) \
+		return main._land(c) and (not main.occupied.has(c) or (trees_ok and main.trees_at.has(c))) \
 				and not main.roads.has(c) and main.sim.settlement_at(c) != null)
 
 
