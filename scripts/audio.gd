@@ -40,6 +40,7 @@ var mute_ui := false               # MuteUISounds: no hover and click sounds
 var volume_music := DEFAULT_MUSIC  # VolumeMusic (0..0.2, shown as 0..100 %)
 var volume_effects := DEFAULT_EFFECTS  # VolumeEffects (0..0.5, shown as 0..100 %)
 var disabled_music := {}           # DisabledMusic: track names never played
+const DEFAULT_DISABLED_MUSIC := ["seafight.ogg"]  # off until switched on in Settings, Music (the port's own)
 var rng := RandomNumberGenerator.new()
 var music: AudioStreamPlayer
 var music_list: Array = []         # the playlist (paths below gen/audio/music)
@@ -254,7 +255,7 @@ func load_settings() -> void:
 	play_sounds = bool(cfg.get_value("fife", "PlaySounds", true))
 	mute_ui = bool(cfg.get_value("uh", "MuteUISounds", false))
 	disabled_music = {}
-	for t in cfg.get_value("uh", "DisabledMusic", []):
+	for t in cfg.get_value("uh", "DisabledMusic", DEFAULT_DISABLED_MUSIC):
 		disabled_music[str(t)] = true
 
 
