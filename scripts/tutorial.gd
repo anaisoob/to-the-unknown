@@ -1273,7 +1273,8 @@ func _buying(res: String, limit: int) -> bool:
 # --- paths the card asks for: where they can go, and the tiles to show --------------------------
 
 ## The land a path can join to b: every tile reached from beside b across land where a path
-## can be built (or lies), the player's main squares crossed; {cell: [previous, steps]}.
+## can be built (or lies), the player's main squares crossed; {cell: [previous, new tiles]}:
+## the fewest tiles still to build from b to there (paths and squares cost nothing).
 func _flood(b: Dictionary) -> Dictionary:
 	var stamp := "%d %d" % [main.sim.change_id, main.roads.size()]
 	if stamp != _floods_key:
@@ -1283,25 +1284,36 @@ func _flood(b: Dictionary) -> Dictionary:
 	if _floods.has(key):
 		return _floods[key]
 	var seen := {}
-	var queue: Array = []
+	var free := func(c): return main.roads.has(c) or main._square_tile(c)
+	var buckets := [[]]  # by new tiles (0-1 steps: a bucket per count)
 	for c in main.cmd.neighbours(b):
 		if main._road_buildable(c) or main._square_tile(c):
-			seen[c] = [null, 0]
-			queue.append(c)
-	var i := 0
-	while i < queue.size():
-		var c: Vector2i = queue[i]
-		i += 1
-		if absi(c.x - b.origin.x) > 45 or absi(c.y - b.origin.y) > 45:
-			continue
-		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-			var n: Vector2i = c + d
-			if seen.has(n):
+			var cost := 0 if free.call(c) else 1
+			if not seen.has(c) or int(seen[c][1]) > cost:
+				seen[c] = [null, cost]
+				while buckets.size() <= cost:
+					buckets.append([])
+				buckets[cost].append(c)
+	var k := 0
+	while k < buckets.size():
+		var i := 0
+		while i < buckets[k].size():
+			var c: Vector2i = buckets[k][i]
+			i += 1
+			if int(seen[c][1]) != k or absi(c.x - b.origin.x) > 45 or absi(c.y - b.origin.y) > 45:
 				continue
-			if not ((main._road_ok(n) and main._road_buildable(n)) or main._square_tile(n)):
-				continue
-			seen[n] = [c, int(seen[c][1]) + 1]
-			queue.append(n)
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var n: Vector2i = c + d
+				if not ((main._road_ok(n) and main._road_buildable(n)) or main._square_tile(n)):
+					continue
+				var cost: int = k + (0 if free.call(n) else 1)
+				if seen.has(n) and int(seen[n][1]) <= cost:
+					continue
+				seen[n] = [c, cost]
+				while buckets.size() <= cost:
+					buckets.append([])
+				buckets[cost].append(n)
+		k += 1
 	_floods[key] = seen
 	return seen
 
@@ -1343,20 +1355,28 @@ func _nearest_joinable(b: Dictionary, among: Array):
 	return best
 
 
-## The shortest path between b and to, the tiles still without one (and off the main squares).
+## The path still to build between b and to: from beside b to the nearest path already
+## joined to `to` (or to `to` itself), drawn as the player's drag between those two tiles
+## draws it; the tiles still without a path (and off the main squares).
 func _way_cells(b: Dictionary, to: Dictionary) -> Array:
 	var f := _flood(to)
 	var start = null
 	for c in main.cmd.neighbours(b):
 		if f.has(c) and (start == null or int(f[c][1]) < int(f[start][1])):
 			start = c
-	var out := []
+	if start == null:
+		return []
+	var chain := []  # back along the fewest new tiles, to where the joined paths begin
 	var c = start
 	while c != null:
-		if not main.roads.has(c) and not main._square_tile(c):
-			out.append(c)
+		chain.append(c)
+		if int(f[c][1]) == 0:
+			break
 		c = f[c][0]
-	return out
+	var end: Vector2i = chain[-1]
+	var path: Array = main.road_path_between(start, end, true)
+	var cells := chain if path.is_empty() or path.size() > chain.size() + 4 else path
+	return cells.filter(func(x): return not main.roads.has(x) and not main._square_tile(x))
 
 
 ## The path a row asks for: the first building of the task's kinds not yet joined to its goal.
