@@ -354,6 +354,10 @@ func _update() -> void:
 	if fold:
 		_place_spot("")
 		return
+	if _route_left_open(p):  # first shut the route window: it covers the map (and the yard)
+		target = main.ui.route_window.exit_button
+		_place_spot("")
+		return
 	if not trouble.is_empty():  # first out of the dead end: what it says (a lumberjack, a path)
 		target = trouble[1] if trouble[1] is Control else _target(str(trouble[1]))
 		if trouble[2] is Array:  # an arrow over the building it is about
@@ -361,10 +365,6 @@ func _update() -> void:
 			spot = trouble[2]
 		else:
 			_place_spot(str(trouble[2]) if trouble[2] != null else "")
-		return
-	if _route_left_open(p):  # first shut the route window: it covers the map
-		target = main.ui.route_window.exit_button
-		_place_spot("")
 		return
 	if current >= 0:
 		var r: Array = t.rows[current]
@@ -1365,8 +1365,8 @@ func _frigate_lost(p: int) -> Array:
 			"" if main.build_type == "boatbuilder" else "menu:boatbuilder", "boatbuilder", 0]
 	if not main.scenario.supplied_one(yard):
 		return [CUT_OFF, "" if main.build_type == "boatbuilder" else "menu:boatbuilder", "boatbuilder", 0]
-	if _paused_yard() != null:
-		return [PAUSED, "", ["boatbuilder", _paused_yard().origin], 0]
+	if _paused_yard("FRIGATE") != null:
+		return [PAUSED, "", ["boatbuilder", _paused_yard("FRIGATE").origin], 0]
 	if _ordered("FRIGATE"):
 		return ["Your frigate was sunk. A new one is being built: wait until it is launched.", "speed", null, 0]
 	var text := "Your frigate was sunk. Order a new one: click the boat builder (gold arrow), and on its \"War ships\" tab press the tick beside the frigate."
@@ -1390,7 +1390,7 @@ func _yard_trouble(p: int) -> Array:
 			"" if main.build_type == "boatbuilder" else "menu:boatbuilder", "boatbuilder", 0]
 	if not main.scenario.supplied_one(yard):
 		return [CUT_OFF, "" if main.build_type == "boatbuilder" else "menu:boatbuilder", "boatbuilder", 0]
-	var paused = _paused_yard()
+	var paused = _paused_yard("HUKER_SHIP" if p == 30 else "FRIGATE")
 	if paused != null:
 		return [PAUSED, "", ["boatbuilder", paused.origin], 0]
 	return []
@@ -1400,13 +1400,18 @@ const CUT_OFF := "The boat builder's collector reaches no warehouse: build a boa
 const PAUSED := "Building the ship is paused: click the boat builder (gold arrow) and press Resume in its panel."
 
 
-## A boat builder (one that gets goods) whose ship is paused.
-func _paused_yard():
+## A boat builder (one that gets goods) with the task's ship paused, while no other one builds
+## that ship.
+func _paused_yard(unit: String):
+	var found = null
 	for b in _mine("boatbuilder"):
 		var job = b.get("ship_job")
-		if job != null and job.get("paused", false) and main.scenario.supplied_one(b):
-			return b
-	return null
+		if job == null or str(job.unit) != unit or not main.scenario.supplied_one(b):
+			continue
+		if not job.get("paused", false):
+			return null
+		found = b
+	return found
 
 
 ## The player's tents with no path to a main square.
