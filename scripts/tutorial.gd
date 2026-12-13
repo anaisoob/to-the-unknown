@@ -969,6 +969,11 @@ func _find_spot(kind: String):
 			return _tent_spot(false)
 		"pavilion":  # among the tents, beside a path; another one: where tents would fit but
 			# no pavilion reaches (no room left round the square)
+			var lone = _unserved_square()
+			if lone != null and not _mine("pavilion").is_empty():  # beside the second square
+				var mid: Vector2i = lone.origin + _size("mainsquare") / 2
+				return _best(kind, mid, 10, func(o):
+					return _dist(o, mid) + (0.0 if _touches_way(o, kind) else 8.0))
 			if not _mine("pavilion").is_empty():
 				var open = _tent_spot(true)
 				if open == null:
@@ -1061,10 +1066,30 @@ func _no_room_aim() -> String:
 ## any_pavilion: ignore the pavilions' reach (where another pavilion would make room).
 func _tent_spot(any_pavilion: bool):
 	var pavs := [] if any_pavilion else _mine("pavilion")
-	for sq in _mine("mainsquare"):
+	var squares := _mine("mainsquare")
+	for sq in squares:
+		if not any_pavilion and squares.size() > 1 and not _served(sq):
+			continue  # a second square: its pavilion first, then the tents round it
 		var o = _tent_spot_at(sq, pavs)
 		if o != null:
 			return o
+	return null
+
+
+## A pavilion stands near the square (its tents are reached by both).
+func _served(sq: Dictionary) -> bool:
+	var r := int(main.world.buildings.tent.radius) - 4
+	return _mine("pavilion").any(func(pv): return main.sim.rects_distance2(pv, sq) <= r * r)
+
+
+## A main square without a pavilion near it (null: none).
+func _unserved_square():
+	var squares := _mine("mainsquare")
+	if squares.size() < 2:
+		return null
+	for sq in squares:
+		if not _served(sq):
+			return sq
 	return null
 
 
