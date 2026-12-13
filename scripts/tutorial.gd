@@ -25,7 +25,7 @@ const REFILLED := "_tutorial_refilled"
 ## progress -> boards the task's buildings need (hunter 2 + fisherman 3, square 5, a tent 2,
 ## three more tents, signal fire 5, pavilion 5, farm 4, pasture 1 (and one spare), storage
 ## tent 4, weaver 3)
-const SUPPLIES := {22: 5, 25: 5, 28: 2, 31: 6, 34: 5, 35: 2, 40: 5, 46: 4, 49: 2, 52: 4, 55: 3}
+const SUPPLIES := {22: 5, 25: 5, 28: 2, 31: 6, 34: 5, 38: 2, 40: 5, 46: 4, 49: 2, 52: 4, 55: 3}
 ## Tutorial 2: boat builder 4, huker 8, the second warehouse 12 (loaded on a ship), frigate 13
 const SEA_SUPPLIES := {20: 4, 30: 8, 40: 12, 60: 13, 70: {"40": 7}}  # boards, or {good: tons}
 ## The card's looks (--cardstyle=N for previews): bg, border, title, text, done, warn, wait, line
@@ -2294,11 +2294,6 @@ func _tasks() -> Dictionary:
 			"text": "A signal fire on the coast shows the free trader the way to your warehouse.",
 			"rows": [
 				["Build a signal fire on the coast near the warehouse", func(): return sc._in_range("signalfire", "warehouse"), "menu:signalfire", "signalfire"]]},
-		35: {"title": "Your land",
-			"text": "You can build only on your own land: it lights up while you build. Every building claims the land round it; a lookout costs little and claims the most land for its price.",
-			"rows": [
-				["Choose the lookout in the build menu, on the sailors' tab (I)", func(): return _chosen_or_built("lookout"), "menu:lookout"],
-				["Place it at the edge of your land, towards the free land you want for your town (gold field)", func(): return not _mine("lookout").is_empty(), "", "lookout"]]},
 		37: {"title": "Trade", "waits": [2], "trader": true,
 			"text": "Buy what you cannot make yet. The free trader comes by now and then: this can take a while.",
 			"rows": [
@@ -2313,6 +2308,11 @@ func _tasks() -> Dictionary:
 				["Tools in the warehouse: {n}/30", func():
 					var n := _stored("6")
 					return [n > 29, n]]]},
+		38: {"title": "Your land",
+			"text": "You can build only on your own land: it lights up while you build. Every building claims the land round it; a lookout costs little and claims the most land for its price.",
+			"rows": [
+				["Choose the lookout in the build menu, on the sailors' tab (I)", func(): return _chosen_or_built("lookout"), "menu:lookout"],
+				["Place it at the edge of your land, towards the free land you want for your town (gold field)", func(): return not _mine("lookout").is_empty(), "", "lookout"]]},
 		40: {"title": "Pavilion",
 			"text": "Your sailors want a place to pray. Only tents with a path to the pavilion are reached.",
 			"rows": [

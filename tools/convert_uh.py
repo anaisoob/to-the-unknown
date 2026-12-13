@@ -602,7 +602,7 @@ BATTLE_MUSIC = ['seafight.ogg']  # the port's own: only while the local player f
 SCENARIO_NAMES = {'tutorial': 'Tutorial 1: Basics', 'tutorial_at_sea': 'Tutorial 2: At sea'}  # ScenarioMapWidget.display_name
 
 
-LAND_TASK = {  # Tutorial 1: a task of its own for the settlement's land (a lookout), after the signal fire
+LAND_TASK = {  # Tutorial 1: a task of its own for the settlement's land (a lookout), after the trade task
 	'en': ['NEW TASK: YOUR LAND', 'Build a lookout at the edge of your land.',
 		'You can build only on your own land: it lights up while you build.',
 		'Every building claims the land round it. A lookout costs little and claims the most land for its price: build one at the edge of your land, towards the free land you want for your town.'],
@@ -613,24 +613,25 @@ LAND_TASK = {  # Tutorial 1: a task of its own for the settlement's land (a look
 
 
 def add_land_task(data, lang):
-	"""The signal fire's task leads to the land task (progress 35), the lookout to the trade task (37)."""
+	"""The trade task (tools bought) leads to the land task (progress 38), the lookout to the pavilion's (40)."""
 	events = data.get('events', [])
 	if any(any(c.get('type') == 'building_num_of_type_greater' and c['arguments'][0] == 'lookout'
 	           for c in ev.get('conditions', [])) for ev in events):
 		return
 	for i, ev in enumerate(events):
-		if any(c.get('type') == 'building_num_of_type_greater' and c['arguments'][0] == 'signalfire'
+		if any(c.get('type') == 'settlement_res_stored_greater' and str(c['arguments'][0]) == '6'
+		       and any(v.get('type') == 'var_gt' and v['arguments'][1] == 36 for v in ev.get('conditions', []))
 		       for c in ev.get('conditions', [])):
-			trade = ev['actions']
+			after = ev['actions']
 			headline, message, *text = LAND_TASK.get(lang, LAND_TASK['en'])
 			ev['actions'] = [
 				{'type': 'logbook', 'arguments': [['Message', message], ['Headline', headline],
 					['Image', 'content/gui/images/background/hr.png'], *text]},
-				{'type': 'set_var', 'arguments': ['tutorial_progress', 35]}]
+				{'type': 'set_var', 'arguments': ['tutorial_progress', 38]}]
 			land = {'conditions': [{'type': 'building_num_of_type_greater', 'arguments': ['lookout', 0]},
-			                       {'type': 'var_gt', 'arguments': ['tutorial_progress', 34]},
-			                       {'type': 'var_lt', 'arguments': ['tutorial_progress', 37]}],
-			        'actions': trade}
+			                       {'type': 'var_gt', 'arguments': ['tutorial_progress', 37]},
+			                       {'type': 'var_lt', 'arguments': ['tutorial_progress', 40]}],
+			        'actions': after}
 			events.insert(i + 1, land)
 			return
 
