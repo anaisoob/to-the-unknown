@@ -77,6 +77,19 @@ static func find(name_or_file: String) -> String:
 	return name_or_file
 
 
+## The tutorials are played with one seed (the same forest, fish and deposits on their island
+## every time): their task card's places are those the tutorial bot checks.
+const FIXED_SEEDS := {"tutorial": 1, "tutorial_at_sea": 2}
+
+
+## A scenario's fixed seed (-1: a new one each game).
+static func fixed_seed(file: String) -> int:
+	var name := file.get_file().get_basename()
+	if name.rfind("_") > 0:
+		name = name.substr(0, name.rfind("_"))  # (tutorial_en -> tutorial)
+	return int(FIXED_SEEDS.get(name, -1))
+
+
 ## The map a scenario is played on (metadata.mapfile without .sqlite).
 static func map_of(name: String) -> String:
 	var meta: Dictionary = read(name).get("metadata", {})

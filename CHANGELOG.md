@@ -4,6 +4,7 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- Both tutorials are played on the same island every time (a fixed seed: the same forest, fish and deposits), so the task card shows every player the same places.
 - Tutorial 1: the pavilion's field stays among the tents in a wooded town (a tree under it costs little, nearness counts most); the lookout's field keeps off the main square's sides.
 - Tutorial 1: a new task, "Your land" (after buying tools from the trader): every building claims the land round it, and a lookout at the edge of the land (gold field, where it claims the most free land near the town) extends it. When tents no longer fit on the land round the main square, the card offers a lookout first; the storage tent task says it claims land too.
 - Tutorial 1: a tent's gold field only where a path from the main square can reach it; a tent no path can join is pointed out to be torn down.

@@ -205,6 +205,8 @@ func _ready() -> void:
 		args.scenario = scenario.find(str(args.scenario))
 	if args.has("scenario") and not args.has("loadfrom") and not args.has("map"):
 		args.map = scenario.map_of(str(args.scenario))  # Session.load: the scenario's map
+	if args.has("scenario") and not args.has("loadfrom") and not args.has("seed") and scenario.fixed_seed(str(args.scenario)) >= 0:
+		args.seed = str(scenario.fixed_seed(str(args.scenario)))  # (--seed=N still tries another)
 	await _stage("load_objects")
 	_use_map(args)
 	_request_pages()

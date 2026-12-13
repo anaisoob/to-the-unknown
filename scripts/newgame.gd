@@ -237,7 +237,8 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 		layer.queue_free()
 		if mode_scenario.button_pressed:  # StartGameOptions.create_start_scenario: the defaults
 			var file: String = scenario.file.call()
-			on_start.call({"map": Scenario.map_of(file), "scenario": file, "seed": randi() % 1000000000,
+			var fixed := Scenario.fixed_seed(file)  # (the tutorials: always the same island)
+			on_start.call({"map": Scenario.map_of(file), "scenario": file, "seed": fixed if fixed >= 0 else randi() % 1000000000,
 				"player_name": name, "color_id": int(player.color[0]), "density": 1.0, "trader": true,
 				"pirates": true, "disasters": true, "ai_players": 0, "ai_difficulty": "easy"})
 			return
