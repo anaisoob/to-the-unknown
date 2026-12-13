@@ -1076,6 +1076,33 @@ func _tent_spot(any_pavilion: bool):
 	return null
 
 
+## The cells along the main square's sides (not its corners) a path can join it at: paths
+## there or free land.
+func _square_ring(sq: Dictionary) -> Dictionary:
+	var size := _size("mainsquare")
+	var out := {}
+	var o: Vector2i = sq.origin
+	for x in range(o.x, o.x + size.x):
+		for c in [Vector2i(x, o.y - 1), Vector2i(x, o.y + size.y)]:
+			if main.sim.roads.has(c) or main.sim.path_cells.has(c) or main._road_ok(c):
+				out[c] = true
+	for y in range(o.y, o.y + size.y):
+		for c in [Vector2i(o.x - 1, y), Vector2i(o.x + size.x, y)]:
+			if main.sim.roads.has(c) or main.sim.path_cells.has(c) or main._road_ok(c):
+				out[c] = true
+	return out
+
+
+## How many of those cells stay open with kind at o (it covers free land; paths it cannot).
+func _ring_left(ring: Dictionary, o: Vector2i, kind: String) -> int:
+	var size := _size(kind)
+	var n := ring.size()
+	for c in ring:
+		if c.x >= o.x and c.y >= o.y and c.x < o.x + size.x and c.y < o.y + size.y:
+			n -= 1
+	return n
+
+
 ## A pavilion stands near the square (its tents are reached by both).
 func _served(sq: Dictionary) -> bool:
 	var r := int(main.world.buildings.tent.radius) - 4
@@ -1099,8 +1126,10 @@ func _tent_spot_at(sq: Dictionary, pavs: Array):
 	var near = _middle("tent")
 	var centre: Vector2i = near if near != null else sq.origin
 	_tree_sums(sq.origin, 14 + 4, false)
-	var reach := func(o):
-		return _in_range(o, kind, sq) and (pavs.is_empty() or pavs.any(func(pv): return _in_range(o, kind, pv)))
+	var open := _square_ring(sq)
+	var reach := func(o):  # (and the square keeps sides a path can still reach it from)
+		return _in_range(o, kind, sq) and (pavs.is_empty() or pavs.any(func(pv): return _in_range(o, kind, pv))) \
+				and _ring_left(open, o, kind) >= SQUARE_OPEN
 	var middle: Vector2i = sq.origin + _size("mainsquare") / 2
 	var o = _best(kind, sq.origin, 14, func(o):
 		if not reach.call(o) or not _touches(o, kind, ways):
@@ -1113,12 +1142,7 @@ func _tent_spot_at(sq: Dictionary, pavs: Array):
 		if not reach.call(o) or not _touches(o, kind, land):  # (and room left for that path)
 			return null
 		return _dist(o, sq.origin) + (0.0 if _touches_way(o, kind) else 6.0) + 2.0 * _count_reach(o, kind, 1))
-	if o != null:
-		return o
-	return _best(kind, sq.origin, 14, func(o):  # still room in its reach: anywhere there (the card
-		if not reach.call(o):  # then asks for the path to the square, _unconnected_tents)
-			return null
-		return _dist(o, middle) + 2.0 * _count_reach(o, kind, 1))
+	return o
 
 
 ## The best place for kind round near: every spot in the player's settlement is scored by
@@ -1591,6 +1615,7 @@ func _yard_trouble(p: int) -> Array:
 const EMPTY_ROUTE := "Your route runs but carries nothing: in its window set a good to load at one warehouse and to unload at the other (it need not be started again)."
 const NO_ROOM_PAVILION := "No room for more tents within the reach of your pavilion. Build another pavilion where the gold field shows: tents then fit round it."
 const NO_ROOM_SQUARE := "No room for more tents round your main square. Build a second main square further off (gold field), then a pavilion and tents round it. Pioneers' houses also hold more inhabitants than tents."
+const SQUARE_OPEN := 8  # tents leave at least these cells along the main square's sides for paths
 const BOARDS_LOW := "Boards are running out and your lumberjacks reach too few trees. Build another lumberjack deep in the forest (gold field; it needs no boards) and connect it with a path, or click a lumberjack and plant trees round it with the button in its panel (ringed; they grow for a few minutes)."
 const LUMBERJACK_CUT_OFF := "A lumberjack without a path to the warehouse or a storage tent: its boards stay there. Connect it with a path (gold arrow)."
 const TENTS_GONE := "Your settlers have left and their tents are gone. Build tents round the main square again (gold field) and keep the taxes low, so that they stay."
