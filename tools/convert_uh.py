@@ -646,6 +646,8 @@ def write_scenarios(uh, out, res, unit_ids, building_ids, kind_of):
 				conds = ev.get('conditions', [])  # the pasture's task: a pasture the farm reaches
 				if any(c.get('type') == 'building_num_of_type_greater' and c['arguments'][0] == 'pasture' for c in conds):
 					conds.append({'type': 'building_in_range', 'arguments': ['farm', 'pasture']})
+				if any(c.get('type') == 'building_num_of_type_greater' and c['arguments'][0] == 'storagetent' for c in conds):
+					conds.append({'type': 'buildings_connected_to_building_gt', 'arguments': ['storagetent', 'farm', 0]})
 		meta = data.get('metadata', {})
 		(sdir / f'{f.stem}.json').write_text(json.dumps(data, ensure_ascii=False))
 		e = index.setdefault(name, {'name': name, 'display': SCENARIO_NAMES.get(name, name.replace('_', ' ')),

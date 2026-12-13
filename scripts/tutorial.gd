@@ -381,7 +381,8 @@ func _update() -> void:
 			var b = main.ui.tabs.trade_button if aim == "trade" else main.ui.tabs.route_button
 			# the ship the task means (the pirate task: the frigate), by a warehouse for Load/Unload
 			var right: bool = _ship_selected() and (not (sea and p == SEA_LAST) or is_same(main.selected, _frigate())) \
-					and (aim != "trade" or main.sim.warehouse_near(main.selected) != null)
+					and (aim != "trade" or main.sim.warehouse_near(main.selected) != null) \
+					and (aim != "trade" or not (sea and p == SEA_LAST) or is_same(main.sim.warehouse_near(main.selected), _cannon_warehouse()))
 			if right and b != null and is_instance_valid(b) and b.is_visible_in_tree():
 				target = b.get_parent() if aim == "trade" else b
 				aim = ""
@@ -417,6 +418,8 @@ func _update() -> void:
 			target = _target(aim)
 		if aim.begins_with("at:"):  # an arrow over a building of the player
 			var b = _first(aim.trim_prefix("at:"))
+			if sea and p == SEA_LAST and aim == "at:warehouse":  # the one with the cannons
+				b = _cannon_warehouse()
 			_spot_kind = ""
 			spot = [b.kind, b.origin] if b != null else null
 			return
@@ -1246,6 +1249,19 @@ func _cannons(f: Dictionary) -> int:
 	return (f.weapons.size() if f.has("weapons") else 0) + int(f.inv.get("40", 0))
 
 
+## Tutorial 2's pirate task: the warehouse whose settlement holds the most cannons (the
+## settlers' supplies bring them to the first one).
+func _cannon_warehouse():
+	var best = null
+	var most := -1
+	for st in main.scenario._settlements():
+		var wh = main.scenario._warehouse(st)
+		if wh != null and int(st.inventory.get("40", 0)) > most:
+			best = wh
+			most = int(st.inventory.get("40", 0))
+	return best
+
+
 ## The player's frigate the task is about: the selected one, else the one with the most cannons.
 func _frigate():
 	if main.selected is Dictionary and str(main.selected.get("unit", "")) == "FRIGATE" \
@@ -1514,11 +1530,11 @@ func _tasks() -> Dictionary:
 		52: {"title": "Storage Tent",
 			"text": "Your settlement has one store: a storage tent adds room to it and sends out its own collectors. Near works far from the warehouse, such as the farm, the goods travel a shorter way.",
 			"rows": [
-				["Build a storage tent near the farm", func(): return not _mine("storagetent").is_empty(), "menu:storagetent", "storagetent"]]},
-		55: {"title": "Weaver", "waits": [3],
+				["Build a storage tent near the farm", func(): return not _mine("storagetent").is_empty(), "menu:storagetent", "storagetent"],
+				["Connect the storage tent to the farm with a path", func(): return sc._connected("storagetent", ["farm"]) > 0, "menu:trail"]]},
+		55: {"title": "Weaver", "waits": [2],
 			"text": "The weaver makes cloth from wool for your pioneers.",
 			"rows": [
-				["Connect the storage tent to the farm with a path", func(): return sc._connected("storagetent", ["farm"]) > 0, "menu:trail"],
 				["Build a weaver's hut near the storage tent", func(): return not _mine("weaver").is_empty(), "menu:weaver", "weaver"],
 				["Connect it to the storage tent or the warehouse with a path", func(): return sc._connected("weaver", ["warehouse", "storagetent"]) > 0, "menu:trail"],
 				["Wait for the weaver's first cloth: {n} t", func():  # made by him (cloth unloaded from a ship does not count)
@@ -1600,7 +1616,7 @@ func _sea_tasks() -> Dictionary:
 				["Select your frigate (gold ring)", func(): return main.selected is Dictionary and is_same(main.selected, _frigate()), "frigate"],
 				["Sail the frigate next to your warehouse (gold arrow): right-click on the water beside it", func():
 					var f = _frigate()
-					return f != null and (sim.ship_at_warehouse(f) or _cannons(f) >= 14), "frigate>warehouse"],
+					return f != null and (is_same(sim.warehouse_near(f), _cannon_warehouse()) or _cannons(f) >= 14), "frigate>warehouse"],
 				["Open its Load/Unload (ringed) and move 7 cannons on board: {n}/7", func():
 					var f = _frigate()
 					var n := clampi(_cannons(f) - 7, 0, 7) if f != null else 0
