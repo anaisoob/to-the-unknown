@@ -792,7 +792,7 @@ func _place_spot(kind: String) -> void:
 		return
 	var key := _search_key(kind)
 	var lost: bool = kind == _spot_kind and spot != null  # the field kept can no longer be built on
-	if kind == _spot_kind and (_time - _spot_checked < 1.0 or (_spot_key == key and not lost)):
+	if kind == _spot_kind and not lost and (_time - _spot_checked < 1.0 or _spot_key == key):  # (lost: at once)
 		return  # nothing built or felled since: the same answer
 	_spot_kind = kind
 	_spot_checked = _time
@@ -915,9 +915,11 @@ func _find_spot(kind: String):
 			if at == null:
 				return null
 			return _best(kind, at, 12, func(o): return _dist(o, at) + (0.0 if _touches_way(o, kind) else 8.0))
-		"boatbuilder":  # on the coast near the warehouse
-			var o = _ring_search(kind, wh.origin, 0, 16, func(o): return _trees_under(o, kind) == 0)
-			return o if o != null else _ring_search(kind, wh.origin, 0, 16)
+		"boatbuilder":  # on the coast near the warehouse, within the reach of its collector
+			var r: int = int(main.world.buildings.boatbuilder.radius)
+			var near := func(o): return main.sim.rects_distance2({"kind": kind, "origin": o, "rot": 45}, wh) <= r * r
+			var o = _ring_search(kind, wh.origin, 0, 16, func(o): return _trees_under(o, kind) == 0 and near.call(o))
+			return o if o != null else _ring_search(kind, wh.origin, 0, 16, near)
 		"signalfire":
 			var o = _ring_search(kind, wh.origin, 0, 12, func(o): return _trees_under(o, kind) == 0)
 			return o if o != null else _ring_search(kind, wh.origin, 0, 12)
@@ -1381,6 +1383,11 @@ func _frigate_lost(p: int) -> Array:
 ## Tutorial 2's ship tasks (huker, frigate) with the boat builder gone or cut off from the
 ## warehouse: build a new one, or a path to a warehouse its collector reaches.
 func _yard_trouble(p: int) -> Array:
+	if p == 20:  # placed too far: a path does not help, the collector never reaches the warehouse
+		var yards := _mine("boatbuilder")
+		if not yards.is_empty() and not yards.any(func(b): return main.scenario.supplied_one(b)):
+			return [TOO_FAR, "" if main.build_type == "boatbuilder" else "menu:boatbuilder", "boatbuilder", 0]
+		return []
 	if not ((p == 30 and _ships("HUKER_SHIP") <= 1) or (p == 60 and _ships("FRIGATE") == 0) \
 			or (p == SEA_LAST and _frigate() == null)):
 		return []
@@ -1396,6 +1403,7 @@ func _yard_trouble(p: int) -> Array:
 	return []
 
 
+const TOO_FAR := "This boat builder is too far from the warehouse: its collector cannot fetch the goods. Build another one on the gold field, nearer the warehouse (you can tear the first one down)."
 const CUT_OFF := "The boat builder's collector reaches no warehouse: build a boat builder near the warehouse (gold field)."
 const PAUSED := "Building the ship is paused: click the boat builder (gold arrow) and press Resume in its panel."
 
@@ -1446,7 +1454,9 @@ func _tips(t: Dictionary, p: int, lacks: Array) -> Array:
 			out.append([Lang.t("The free trader's ship comes by every few minutes; your signal fire calls the ships that sail past."), ""])
 	if not sea and p >= 43 and lacks.any(func(l): return str(l[0]) == "4") and _mine("lumberjack").size() < 2:
 		out.append([Lang.t("A second lumberjack keeps the boards coming."), ""])
-	if main.tick_rate <= main.sim.TICKS_PER_SECOND:
+	if main.tick_rate == 0:  # paused: + and the speed button do nothing until it runs again
+		out.append([Lang.t("The game is paused: press P to let it run on."), ""])
+	elif main.tick_rate <= main.sim.TICKS_PER_SECOND:
 		out.append([Lang.t("Waiting? Speed the game up with + or the ringed button by the minimap."), "speed"])
 	return out
 
@@ -1658,7 +1668,7 @@ func _sea_tasks() -> Dictionary:
 						return _ship_selected() and ship != null and int(ship.inv.get("4", 0)) >= 12 \
 							and sim.found_settlement_state(ship)[0] and _near_field(ship), "ship", "warehouse"],
 				["Click the anchor (\"Build settlement\") and place the warehouse on the coast", func(): return sc._settlements().size() > 1, "found", "warehouse"]]},
-		50: {"title": "A trade route",
+		50: {"title": "A trade route", "live": true,  # (the window closed too early: open it again)
 			"text": "A trade route lets a ship sail between your warehouses by itself, loading and unloading what you choose.",
 			"rows": [
 				["Select a ship", _ship_selected, "ship"],

@@ -1058,3 +1058,9 @@ msgstr "Der Sammler des Bootsbauers erreicht kein Kontor: Baut einen Bootsbauer 
 
 msgid "Building the ship is paused: click the boat builder (gold arrow) and press Resume in its panel."
 msgstr "Der Bau des Schiffs ist pausiert: Klickt auf den Bootsbauer (goldener Pfeil) und drückt in seinem Fenster auf Fortsetzen."
+
+msgid "This boat builder is too far from the warehouse: its collector cannot fetch the goods. Build another one on the gold field, nearer the warehouse (you can tear the first one down)."
+msgstr "Dieser Bootsbauer steht zu weit vom Kontor entfernt: Sein Sammler kann die Waren nicht holen. Baut einen weiteren auf dem goldenen Feld näher am Kontor (den ersten könnt Ihr abreißen)."
+
+msgid "The game is paused: press P to let it run on."
+msgstr "Das Spiel ist pausiert: Drückt P, damit es weiterläuft."
