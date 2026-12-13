@@ -2292,10 +2292,10 @@ func ship_cell(ship: Dictionary) -> Vector2i:
 
 
 ## A tile another ship lies on is out of reach (force: no matter, for loaded games).
-func move_ship(ship: Dictionary, target: Vector2i, arrived := Callable(), force := false) -> bool:
+func move_ship(ship: Dictionary, target: Vector2i, arrived := Callable(), force := false, avoid := []) -> bool:
 	if not force and traffic.on(target, ship) != null:
 		return false
-	var path := sea_path(ship_cell(ship), target)
+	var path := sea_path(ship_cell(ship), target) if avoid.is_empty() else sea_path_avoiding(ship_cell(ship), target, avoid)
 	if path.is_empty():
 		return false
 	ship.erase("goal")
@@ -2731,6 +2731,47 @@ func set_sea_grid(cells: Dictionary, region: Rect2i) -> void:
 	for c in cells:
 		if region.has_point(c):
 			_sea_mask[(c.y - region.position.y) * region.size.x + c.x - region.position.x] = 1
+
+
+var _avoid_grid: AStarGrid2D = null  # _sea_grid with the guns' waters dear (sea_path_avoiding)
+var _avoid_key := ""
+const AVOID_WEIGHT := 8.0          # a tile under shore guns costs this many plain ones
+const AVOID_MARGIN := 3            # tiles past a gun's reach that are still dear
+
+
+## sea_path round the waters of guns ([[middle, reach]], combat.shore_guns): a longer way
+## when that keeps out of their reach, through them when there is no other (the port's own:
+## the pirate keeps off warehouses and towers on his voyages).
+func sea_path_avoiding(a: Vector2i, b: Vector2i, guns: Array) -> Array:
+	if _sea_grid == null or guns.is_empty():
+		return sea_path(a, b)
+	var key := str(guns)
+	if key != _avoid_key:
+		_avoid_key = key
+		var g := AStarGrid2D.new()
+		g.region = _sea_rect
+		g.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+		g.default_compute_heuristic = AStarGrid2D.HEURISTIC_EUCLIDEAN
+		g.default_estimate_heuristic = AStarGrid2D.HEURISTIC_EUCLIDEAN
+		g.update()
+		g.fill_solid_region(_sea_rect, true)
+		var w := _sea_rect.size.x
+		for i in _sea_mask.size():
+			if _sea_mask[i] == 1:
+				g.set_point_solid(Vector2i(_sea_rect.position.x + i % w, _sea_rect.position.y + i / w), false)
+		for gun in guns:
+			var mid: Vector2 = gun[0]
+			var r := float(gun[1]) + AVOID_MARGIN
+			for x in range(floori(mid.x - r), ceili(mid.x + r) + 1):
+				for y in range(floori(mid.y - r), ceili(mid.y + r) + 1):
+					var c := Vector2i(x, y)
+					if g.is_in_boundsv(c) and not g.is_point_solid(c) and Vector2(c).distance_to(mid) <= r:
+						g.set_point_weight_scale(c, AVOID_WEIGHT)
+		_avoid_grid = g
+	var g2 := _avoid_grid
+	if not sea.call(b) or not g2.is_in_boundsv(a) or g2.is_point_solid(a) or not g2.is_in_boundsv(b):
+		return sea_path(a, b)
+	return Array(g2.get_id_path(a, b))
 
 
 ## 8 directions over the sea, no corner cutting past land.

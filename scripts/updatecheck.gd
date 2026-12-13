@@ -8,6 +8,7 @@ extends RefCounted
 const Dialogs := preload("res://scripts/dialogs.gd")
 const Settings := preload("res://scripts/settings.gd")
 const URL := "https://api.github.com/repos/anaisoob/to-the-unknown/releases/latest"
+const DOWNLOAD_PAGE := "https://anaisoob.github.io/to-the-unknown/"  # the website: its links lead to the newest build
 const TIMEOUT := 5.0  # fork: done before the player can start a game
 
 static var _done := false
@@ -77,7 +78,7 @@ static func _check(menu: Control, args: Array) -> void:
 			return
 		var latest: String = str(data.tag_name).trim_prefix("v")
 		if is_newer(version, latest) and is_instance_valid(menu):
-			_hint(menu, version, latest, str(data.get("html_url", "https://github.com/anaisoob/to-the-unknown/releases/latest"))))
+			_hint(menu, version, latest, DOWNLOAD_PAGE))
 	if http.request(URL, ["Accept: application/vnd.github+json", "User-Agent: ToTheUnknown/" + version]) != OK:
 		http.queue_free()
 

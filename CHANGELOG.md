@@ -4,6 +4,9 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- The pirate sails round the players' warehouses and towers on his voyages instead of passing under their guns (when fleeing he still takes the shortest way).
+- The new-version note opens the game's website, whose links lead to the newest build.
+- Tutorial 1: a second main square gets its pavilion before tents are placed round it.
 - Tutorial 2: with Load/Unload open, the card rings the boards (and in the pirate task the cannons) among the warehouse's goods to click.
 - Tutorial 1's last task: when no tent fits round the main square any more, the card shows where another pavilion (or a second main square) makes room for more tents, instead of only a note.
 - Tutorial 1: when boards run out the card also offers planting trees: with a lumberjack selected, its trees button is ringed.

@@ -365,9 +365,11 @@ func _mission_move(ship: Dictionary, to: Vector2i, state: String, arrived: Calla
 	var m: Dictionary = ship.mission
 	var id := int(m.get("move_id", 0)) + 1
 	m.move_id = id
-	if sim.move_ship(ship, to, func():
-			if ship.get("mission") != null and is_same(ship.mission, m) and int(m.move_id) == id:
-				arrived.call()):
+	var done := func():
+		if ship.get("mission") != null and is_same(ship.mission, m) and int(m.move_id) == id:
+			arrived.call()
+	# round the players' warehouses and towers (the port's own)
+	if sim.move_ship(ship, to, done, false, combat().shore_guns(str(ship.owner))):
 		m.state = state
 	else:
 		_report(ship)
