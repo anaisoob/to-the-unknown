@@ -1025,3 +1025,6 @@ msgstr "Handelsrouten: Tonnen eintippen oder mit dem Mausrad einstellen; Laden/E
 
 msgid "Many fixes for saving, trade routes, the AI and the pirate."
 msgstr "Viele Korrekturen beim Speichern, bei Handelsrouten, der KI und dem Piraten."
+
+msgid "This savegame is damaged or was changed outside the game, so it cannot be loaded."
+msgstr "Dieser Spielstand ist beschädigt oder wurde außerhalb des Spiels verändert und kann nicht geladen werden."

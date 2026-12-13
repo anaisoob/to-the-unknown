@@ -245,7 +245,7 @@ func save_game(path: String, message := "QUICKSAVE") -> bool:
 	var f := FileAccess.open(part, FileAccess.WRITE)
 	if f == null:
 		return false
-	f.store_string(JSON.stringify(data, "", false, true))
+	f.store_string(_with_checksum(JSON.stringify(data, "", false, true)))
 	var ok := f.get_error() == OK
 	f.close()
 	if not ok or DirAccess.rename_absolute(part, path) != OK:
@@ -278,11 +278,30 @@ static func read(path: String) -> Dictionary:
 	if _read[0] != path:
 		_read = [path, {}]
 		var json := JSON.new()
-		if FileAccess.file_exists(path) and json.parse(FileAccess.get_file_as_string(path)) == OK \
+		var text := FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
+		if text != "" and _checksum_ok(text) and json.parse(text) == OK \
 				and json.data is Dictionary and complete(json.data) \
 				and int(json.data.get("version", 0)) <= SAVE_VERSION:
 			_read[1] = json.data
 	return _read[1]
+
+
+## The save's text with the SHA-256 of the rest at its start: a file damaged on the disk, cut
+## off or changed by hand is refused when loaded instead of stopping the game.
+const CHECKSUM_HEAD := "{\"checksum\": \""
+
+
+static func _with_checksum(body: String) -> String:
+	return CHECKSUM_HEAD + body.sha256_text() + "\", " + body.substr(1)
+
+
+## A save without a checksum (0.1) is taken as it is (complete() still looks at it).
+static func _checksum_ok(text: String) -> bool:
+	if not text.begins_with(CHECKSUM_HEAD):
+		return true
+	var start := CHECKSUM_HEAD.length()
+	var body := "{" + text.substr(start + 64 + 3)
+	return text.substr(start, 64) == body.sha256_text() and text.substr(start + 64, 3) == "\", "
 
 
 ## Whether a save holds all load_game reads without a default (a cut-off or hand-made file
@@ -330,6 +349,11 @@ static func can_load(parent: Node, path: String) -> bool:
 	if int(details(path).version) > SAVE_VERSION:
 		preload("res://scripts/dialogs.gd").popup(parent, "Failed to start/load the game",
 				"This game was saved with a newer version of To The Unknown. Update the game to load it.")
+		return false
+	var text := FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
+	if text != "" and not _checksum_ok(text):
+		preload("res://scripts/dialogs.gd").popup(parent, "Failed to start/load the game",
+				"This savegame is damaged or was changed outside the game, so it cannot be loaded.")
 		return false
 	preload("res://scripts/dialogs.gd").popup(parent, "Failed to start/load the game",
 			"The game you selected could not be started. The savegame might be broken or has been saved with an earlier version.")
