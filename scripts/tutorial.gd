@@ -75,6 +75,7 @@ var _ways := {}            # path cells that lead to the main square (_ways_to)
 var _room_key := ""
 var _room_checked := -100.0
 var _room := true
+var _no_room := ""                 # what makes room then (_no_room_aim)
 var _land_key := ""
 var _land := {}
 var _ways_key := ""
@@ -370,8 +371,8 @@ func _update() -> void:
 	if current >= 0:
 		var r: Array = t.rows[current]
 		var aim := str(r[2]) if r.size() > 2 else ""
-		if aim == "menu:tent" and not _tent_room():  # full round the square: boards for the
-			aim = "menu:lumberjack" if _mine("lumberjack").size() < 2 else ""  # tents that grow
+		if aim == "menu:tent" and not _tent_room():  # full round the square: what makes room
+			aim = _no_room_aim()
 		if aim.begins_with("order:"):  # unit@tab@kind: the ship's order button, else its tab, else the yard
 			var parts := aim.trim_prefix("order:").split("@")
 			var b = main.ui.tabs.order_buttons.get(parts[0])
@@ -439,7 +440,7 @@ func _update() -> void:
 			if t.rows[i].size() > 3 and str(t.rows[i][3]) != "":  # (the building, the ship), not
 				want_spot = str(t.rows[i][3])          # across a step of its own (loading boards)
 				if want_spot == "tent" and not _tent_room():
-					want_spot = "lumberjack" if aim == "menu:lumberjack" else ""
+					want_spot = aim.trim_prefix("menu:")
 				break
 			var ahead := str(t.rows[i][2]) if t.rows[i].size() > 2 else ""
 			if not (ahead.begins_with("menu:") or ahead in ["found", "ship"]):
@@ -931,6 +932,9 @@ func _find_spot(kind: String):
 		"mainsquare":  # open land some way from the warehouse, room round it for tents: land on
 			# most sides (not a spit of land in the sea), open land best, forest (cut for the
 			# houses) counts a little less
+			var first = _first("mainsquare")
+			if first != null:  # a second one (no room left round the first): further off
+				return _second_square(first)
 			_land_sums(wh.origin, 20 + 11, true)
 			var land := _sums
 			_land_sums(wh.origin, 20 + 11)
@@ -946,32 +950,15 @@ func _find_spot(kind: String):
 				if all < area * 0.8:  # (beach and sea do not count: no tents there)
 					return null
 				return -(free + 0.6 * (all - free)) + 2.0 * absf(_dist(o, wh.origin) - 10.0))
-		"tent":  # in the main square's (and the pavilion's) reach, on a path that leads to the
-			# square: a tent there gets its goods at once; next to the other tents
-			var sq = _first("mainsquare")
-			if sq == null:
-				return null
-			var pav = _first("pavilion")
-			var ways := _ways_to(sq)
-			var near = _middle("tent")
-			var centre: Vector2i = near if near != null else sq.origin
-			_tree_sums(sq.origin, 14 + 4, false)
-			var reach := func(o):
-				return _in_range(o, kind, sq) and (pav == null or _in_range(o, kind, pav))
-			var middle: Vector2i = sq.origin + _size("mainsquare") / 2
-			var o = _best(kind, sq.origin, 14, func(o):
-				if not reach.call(o) or not _touches(o, kind, ways):
+		"tent":
+			return _tent_spot(false)
+		"pavilion":  # among the tents, beside a path; another one: where tents would fit but
+			# no pavilion reaches (no room left round the square)
+			if not _mine("pavilion").is_empty():
+				var open = _tent_spot(true)
+				if open == null:
 					return null
-				return _dist(o, middle) + 0.5 * _dist(o, centre) + 2.0 * _count_reach(o, kind, 1) \
-						+ 1.5 * _nearest_tent(o) + 2.0 * _coast_near(o, kind, 2))
-			if o != null:
-				return o
-			var land := _path_land(sq)
-			return _best(kind, sq.origin, 14, func(o):  # no such place: beside any path (then a path to it)
-				if not reach.call(o) or not _touches(o, kind, land):  # (and room left for that path)
-					return null
-				return _dist(o, sq.origin) + (0.0 if _touches_way(o, kind) else 6.0) + 2.0 * _count_reach(o, kind, 1))
-		"pavilion":  # among the tents, beside a path
+				return _best(kind, open, 8, func(o): return _dist(o, open) + (0.0 if _touches_way(o, kind) else 8.0))
 			var at = _middle("tent")
 			if at == null:
 				return null
@@ -1015,6 +1002,70 @@ func _find_spot(kind: String):
 			var near: Vector2i = store.origin if store != null else wh.origin
 			return _best(kind, near, 14, func(o): return _dist(o, near) + (0.0 if _touches_way(o, kind) else 6.0))
 	return null
+
+
+## A second main square when the first has no room left for tents: on open land in the
+## settlement, so far from the first that most of its tents' land is new.
+func _second_square(first: Dictionary):
+	var kind := "mainsquare"
+	var centre: Vector2i = first.origin
+	_land_sums(centre, 26 + 11, true)
+	var land := _sums
+	_land_sums(centre, 26 + 11)
+	var free_sums := _sums
+	var area := (_size(kind).x + 10) * (_size(kind).y + 10)
+	return _best(kind, centre, 26, func(o):
+		var d := _dist(o, first.origin)
+		if d < 14.0:
+			return null
+		_sums = land
+		var all := _free_land(o, kind, 5)
+		_sums = free_sums
+		var free := _free_land(o, kind, 5)
+		if all < area * 0.8:
+			return null
+		return -(free + 0.6 * (all - free)) + 1.5 * absf(d - 16.0) + (0.0 if _touches_way(o, kind) else 6.0))
+
+
+## No room for tents: "menu:pavilion" (another pavilion opens land round the square),
+## "menu:mainsquare" (a second square) or "" (neither fits).
+func _no_room_aim() -> String:
+	_tent_room()
+	return _no_room
+
+## A new tent's place: in a main square's (and a pavilion's) reach, on a path that leads to
+## the square: a tent there gets its goods at once; next to the other tents, off the shore.
+## any_pavilion: ignore the pavilions' reach (where another pavilion would make room).
+func _tent_spot(any_pavilion: bool):
+	var pavs := [] if any_pavilion else _mine("pavilion")
+	for sq in _mine("mainsquare"):
+		var o = _tent_spot_at(sq, pavs)
+		if o != null:
+			return o
+	return null
+
+
+func _tent_spot_at(sq: Dictionary, pavs: Array):
+	var kind := "tent"
+	var ways := _ways_to(sq)
+	var near = _middle("tent")
+	var centre: Vector2i = near if near != null else sq.origin
+	_tree_sums(sq.origin, 14 + 4, false)
+	var reach := func(o):
+		return _in_range(o, kind, sq) and (pavs.is_empty() or pavs.any(func(pv): return _in_range(o, kind, pv)))
+	var middle: Vector2i = sq.origin + _size("mainsquare") / 2
+	var o = _best(kind, sq.origin, 14, func(o):
+		if not reach.call(o) or not _touches(o, kind, ways):
+			return null
+		return _dist(o, middle) + 0.5 * _dist(o, centre) + 2.0 * _count_reach(o, kind, 1) \
+				+ 1.5 * _nearest_tent(o) + 2.0 * _coast_near(o, kind, 2))
+	if o != null:
+		return o
+	var land := _path_land(sq)
+	return _best(kind, sq.origin, 14, func(o):  # no such place: beside any path (then a path to it)
+		if not reach.call(o) or not _touches(o, kind, land):  # (and room left for that path)
+			return null
+		return _dist(o, sq.origin) + (0.0 if _touches_way(o, kind) else 6.0) + 2.0 * _count_reach(o, kind, 1))
 
 
 ## The best place for kind round near: every spot in the player's settlement is scored by
@@ -1505,6 +1556,8 @@ func _yard_trouble(p: int) -> Array:
 
 
 const EMPTY_ROUTE := "Your route runs but carries nothing: in its window set a good to load at one warehouse and to unload at the other (it need not be started again)."
+const NO_ROOM_PAVILION := "No room for more tents within the reach of your pavilion. Build another pavilion where the gold field shows: tents then fit round it."
+const NO_ROOM_SQUARE := "No room for more tents round your main square. Build a second main square further off (gold field), then a pavilion and tents round it. Pioneers' houses also hold more inhabitants than tents."
 const BOARDS_LOW := "Boards are running out and your lumberjacks reach too few trees. Build another lumberjack deep in the forest (gold field; it needs no boards) and connect it with a path, or click a lumberjack and plant trees round it with the button in its panel (ringed; they grow for a few minutes)."
 const LUMBERJACK_CUT_OFF := "A lumberjack without a path to the warehouse or a storage tent: its boards stay there. Connect it with a path (gold arrow)."
 const TENTS_GONE := "Your settlers have left and their tents are gone. Build tents round the main square again (gold field) and keep the taxes low, so that they stay."
@@ -1541,7 +1594,13 @@ func _unconnected_tents() -> Array:
 func _tips(t: Dictionary, p: int, lacks: Array) -> Array:
 	var out := []
 	if not sea and p == LAST and not _tent_room():
-		out.append([Lang.t("No room for more tents round the main square and the pavilion. Your tents grow into pioneers' houses with more inhabitants: they need boards (a second lumberjack) and settlers that are content (their goods, low taxes)."), ""])
+		match _no_room_aim():
+			"menu:pavilion":
+				out.append([Lang.t(NO_ROOM_PAVILION), ""])
+			"menu:mainsquare":
+				out.append([Lang.t(NO_ROOM_SQUARE), ""])
+			_:
+				out.append([Lang.t("No room for more tents round the main square and the pavilion. Your tents grow into pioneers' houses with more inhabitants: they need boards (a second lumberjack) and settlers that are content (their goods, low taxes)."), ""])
 	if _route_left_open(p):
 		out.append([Lang.t("The trade route window is still open: close it with its tick (ringed)."), ""])
 	if sea and p == 50 and main.scenario._ships_of(main.sim.me).any(func(sh): return sh.has("route") \
@@ -1587,6 +1646,12 @@ func _tent_room() -> bool:
 		_room_key = key
 		_room_checked = _time
 		_room = _find_spot("tent") != null
+		_no_room = ""
+		if not _room:
+			if _tent_spot(true) != null and _find_spot("pavilion") != null:
+				_no_room = "menu:pavilion"
+			elif _find_spot("mainsquare") != null:
+				_no_room = "menu:mainsquare"
 	return _room
 
 

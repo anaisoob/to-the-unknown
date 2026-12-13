@@ -4,6 +4,7 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- Tutorial 1's last task: when no tent fits round the main square any more, the card shows where another pavilion (or a second main square) makes room for more tents, instead of only a note.
 - Tutorial 1: when boards run out the card also offers planting trees: with a lumberjack selected, its trees button is ringed.
 - Tutorial 1: a lumberjack without a path to the warehouse or a storage tent is pointed out (gold arrow), so the second one built for boards is connected too.
 - Tutorial 1: the storage tent's gold field lies a few tiles off the farm, out of the land its fields need, not against its wall.

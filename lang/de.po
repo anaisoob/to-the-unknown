@@ -1076,3 +1076,9 @@ msgstr "Eure Siedler sind fortgezogen und ihre Zelte verschwunden. Baut wieder Z
 
 msgid "A lumberjack without a path to the warehouse or a storage tent: its boards stay there. Connect it with a path (gold arrow)."
 msgstr "Ein Holzfäller ohne Weg zum Lagerhaus oder zu einem Lagerzelt: Seine Bretter bleiben dort liegen. Verbindet ihn mit einem Weg (goldener Pfeil)."
+
+msgid "No room for more tents within the reach of your pavilion. Build another pavilion where the gold field shows: tents then fit round it."
+msgstr "Kein Platz mehr für Zelte in der Reichweite Eures Pavillons. Baut einen weiteren Pavillon, wo das goldene Feld ist: Dann passen Zelte um ihn herum."
+
+msgid "No room for more tents round your main square. Build a second main square further off (gold field), then a pavilion and tents round it. Pioneers' houses also hold more inhabitants than tents."
+msgstr "Kein Platz mehr für Zelte um Euren Marktplatz. Baut einen zweiten Marktplatz weiter weg (goldenes Feld), dann einen Pavillon und Zelte um ihn herum. Die Häuser der Pioniere fassen auch mehr Einwohner als Zelte."
