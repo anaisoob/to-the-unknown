@@ -4,6 +4,7 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- Tutorial 1: a new task, "Your land" (after the signal fire): every building claims the land round it, and a lookout at the edge of the land (gold field, where it claims the most free land near the town) extends it. When tents no longer fit on the land round the main square, the card offers a lookout first; the storage tent task says it claims land too.
 - Tutorial 1: a tent's gold field only where a path from the main square can reach it; a tent no path can join is pointed out to be torn down.
 - Buy/Sell: the mouse wheel over a slot moves its amount by 1 t (with Shift 5 t), as in the trade route window.
 - Tutorial 1: tents keep off the lumberjacks' trees; the second lumberjack is a suggestion ("Consider building…").

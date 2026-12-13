@@ -602,6 +602,39 @@ BATTLE_MUSIC = ['seafight.ogg']  # the port's own: only while the local player f
 SCENARIO_NAMES = {'tutorial': 'Tutorial 1: Basics', 'tutorial_at_sea': 'Tutorial 2: At sea'}  # ScenarioMapWidget.display_name
 
 
+LAND_TASK = {  # Tutorial 1: a task of its own for the settlement's land (a lookout), after the signal fire
+	'en': ['NEW TASK: YOUR LAND', 'Build a lookout at the edge of your land.',
+		'You can build only on your own land: it lights up while you build.',
+		'Every building claims the land round it. A lookout costs little and claims the most land for its price: build one at the edge of your land, towards the free land you want for your town.'],
+	'de': ['NEUE AUFGABE: EUER LAND', 'Baut ein Krähennest am Rand Eures Landes.',
+		'Ihr könnt nur auf Eurem eigenen Land bauen: Es leuchtet auf, solange Ihr baut.',
+		'Jedes Gebäude beansprucht das Land um sich herum. Ein Krähennest kostet wenig und beansprucht für seinen Preis das meiste Land: Baut eines am Rand Eures Landes, zu dem freien Land hin, das Ihr für Eure Stadt wollt.'],
+}
+
+
+def add_land_task(data, lang):
+	"""The signal fire's task leads to the land task (progress 35), the lookout to the trade task (37)."""
+	events = data.get('events', [])
+	if any(any(c.get('type') == 'building_num_of_type_greater' and c['arguments'][0] == 'lookout'
+	           for c in ev.get('conditions', [])) for ev in events):
+		return
+	for i, ev in enumerate(events):
+		if any(c.get('type') == 'building_num_of_type_greater' and c['arguments'][0] == 'signalfire'
+		       for c in ev.get('conditions', [])):
+			trade = ev['actions']
+			headline, message, *text = LAND_TASK.get(lang, LAND_TASK['en'])
+			ev['actions'] = [
+				{'type': 'logbook', 'arguments': [['Message', message], ['Headline', headline],
+					['Image', 'content/gui/images/background/hr.png'], *text]},
+				{'type': 'set_var', 'arguments': ['tutorial_progress', 35]}]
+			land = {'conditions': [{'type': 'building_num_of_type_greater', 'arguments': ['lookout', 0]},
+			                       {'type': 'var_gt', 'arguments': ['tutorial_progress', 34]},
+			                       {'type': 'var_lt', 'arguments': ['tutorial_progress', 37]}],
+			        'actions': trade}
+			events.insert(i + 1, land)
+			return
+
+
 def write_scenarios(uh, out, res, unit_ids, building_ids, kind_of):
 	"""content/scenarios/<name>_<lang>.yaml -> gen/scenarios/<name>_<lang>.json (anchors resolved,
 	BUILDINGS.X -> the port's kind, RES.X -> the good's id, UNITS.X -> the unit's name, TIER.X ->
@@ -650,6 +683,7 @@ def write_scenarios(uh, out, res, unit_ids, building_ids, kind_of):
 					conds.append({'type': 'building_in_range', 'arguments': ['farm', 'pasture']})
 				if any(c.get('type') == 'building_num_of_type_greater' and c['arguments'][0] == 'storagetent' for c in conds):
 					conds.append({'type': 'buildings_connected_to_building_gt', 'arguments': ['storagetent', 'farm', 0]})
+			add_land_task(data, lang)
 		if f.stem.startswith('tutorial_at_sea'):
 			for ev in data.get('events', []):  # the boat builder's task: a warehouse its collector reaches
 				for c in ev.get('conditions', []):

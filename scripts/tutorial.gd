@@ -25,7 +25,7 @@ const REFILLED := "_tutorial_refilled"
 ## progress -> boards the task's buildings need (hunter 2 + fisherman 3, square 5, a tent 2,
 ## three more tents, signal fire 5, pavilion 5, farm 4, pasture 1 (and one spare), storage
 ## tent 4, weaver 3)
-const SUPPLIES := {22: 5, 25: 5, 28: 2, 31: 6, 34: 5, 40: 5, 46: 4, 49: 2, 52: 4, 55: 3}
+const SUPPLIES := {22: 5, 25: 5, 28: 2, 31: 6, 34: 5, 35: 2, 40: 5, 46: 4, 49: 2, 52: 4, 55: 3}
 ## Tutorial 2: boat builder 4, huker 8, the second warehouse 12 (loaded on a ship), frigate 13
 const SEA_SUPPLIES := {20: 4, 30: 8, 40: 12, 60: 13, 70: {"40": 7}}  # boards, or {good: tons}
 ## The card's looks (--cardstyle=N for previews): bg, border, title, text, done, warn, wait, line
@@ -1043,6 +1043,8 @@ func _find_spot_for(kind: String):
 					if d < SQUARE_CLEAR:
 						near_works += (SQUARE_CLEAR - d) * 8.0
 				return -(free + 0.6 * (all - free)) + 2.0 * absf(_dist(o, wh.origin) - 10.0) + near_works)
+		"lookout":
+			return _lookout_spot()
 		"tent":
 			return _tent_spot(false)
 		"pavilion":  # among the tents, beside a path; another one: where tents would fit but
@@ -1458,6 +1460,63 @@ func _tent_spot_at(sq: Dictionary, pavs: Array):
 			return o  # (a path from the square can reach it, and it leaves the square a way out)
 		banned[o] = true
 	return null
+
+
+## The lookout's field: on the player's land near its edge, where it claims the most free land
+## (land of no settlement on the island), that near the town counting twice.
+func _lookout_spot():
+	var sim = main.sim
+	var wh = sim.warehouse()
+	var sq = _first("mainsquare")
+	var mid: Vector2i = (sq.origin + _size("mainsquare") / 2) if sq != null else wh.origin
+	var island = sim.island_of.get(wh.origin)
+	var free := {}  # unclaimed land of the island round the town
+	for x in range(mid.x - 40, mid.x + 41):
+		for y in range(mid.y - 40, mid.y + 41):
+			var c := Vector2i(x, y)
+			if main._land(c) and sim.island_of.get(c) == island and sim.settlement_at(c) == null:
+				free[c] = 2 if _dist(c, mid) <= TOWN_RADIUS else 1
+	if free.is_empty():
+		return null
+	var r := int(main.world.buildings.lookout.radius)
+	var near_edge := func(o: Vector2i) -> bool:  # unclaimed land within 4 tiles: at the edge
+		for dx in range(-4, 6):
+			for dy in range(-4, 6):
+				if free.has(o + Vector2i(dx, dy)):
+					return true
+		return false
+	return _best("lookout", mid, 26, func(o):
+		if not near_edge.call(o):
+			return null
+		var probe := {"origin": o, "kind": "lookout", "rot": 45}
+		var gain := 0
+		for dx in range(-r, r + 2, 2):  # (every other tile: enough to compare)
+			for dy in range(-r, r + 2, 2):
+				var c: Vector2i = o + Vector2i(dx, dy)
+				if free.has(c) and sim.rects_distance2(probe, {"origin": c, "kind": "tree", "rot": 45}) <= r * r:
+					gain += int(free[c])
+		if gain < 6:
+			return null
+		return -float(gain) + 0.3 * _dist(o, mid))
+
+
+## Unclaimed land a tent there would be in the main square's (and a pavilion's) reach.
+func _unclaimed_by_square() -> int:
+	var sim = main.sim
+	var sq = _first("mainsquare")
+	if sq == null:
+		return 0
+	var pavs := _mine("pavilion")
+	var island = sim.island_of.get(sq.origin)
+	var n := 0
+	for x in range(sq.origin.x - 14, sq.origin.x + 20):
+		for y in range(sq.origin.y - 14, sq.origin.y + 20):
+			var c := Vector2i(x, y)
+			if not main._land(c) or sim.island_of.get(c) != island or sim.settlement_at(c) != null:
+				continue
+			if _in_range(c, "tent", sq) and (pavs.is_empty() or pavs.any(func(pv): return _in_range(c, "tent", pv))):
+				n += 1
+	return n
 
 
 ## kind at o would stand among a lumberjack's trees (his reach and a tile more): it would fell
@@ -2025,6 +2084,7 @@ const NO_ROOM_PAVILION := "No room for more tents within the reach of your pavil
 const NO_ROOM_SQUARE := "No room for more tents round your main square. Build a second main square further off (gold field), then a pavilion and tents round it. Pioneers' houses also hold more inhabitants than tents."
 const WALLED_IN := "Your houses close the main square in: no new path can lead from it to free land, so no more tents get its goods. Tear down this house (gold arrow; the Destroy button below the minimap, ringed) and lead a path out across its place: new tents then fit beyond it."
 const TENT_CUT_OFF := "No path can join this tent to the main square, so it gets none of its goods and declines. Tear it down: press the Destroy button below the minimap (ringed), then click the tent (gold arrow); the card then shows a better place."
+const NO_ROOM_LOOKOUT := "No room for more tents on your land round the main square. Build a lookout at the edge of your land (gold field): the land round it becomes yours, and tents fit there."
 const TOWN_RADIUS := 14.0
 const SQUARE_CLEAR := 9.0  # the main square's field keeps this far from the player's other buildings
 const FOOD_SHORT := 4
@@ -2086,6 +2146,8 @@ func _tips(t: Dictionary, p: int, lacks: Array) -> Array:
 				out.append([Lang.t(NO_ROOM_PAVILION), ""])
 			"menu:mainsquare":
 				out.append([Lang.t(NO_ROOM_SQUARE), ""])
+			"menu:lookout":
+				out.append([Lang.t(NO_ROOM_LOOKOUT), ""])
 			"demolish":
 				out.append([Lang.t(WALLED_IN), ""])
 			_:
@@ -2140,6 +2202,8 @@ func _tent_room() -> bool:
 			_wall_house = null
 			if _tent_spot(true) != null and _find_spot("pavilion") != null:
 				_no_room = "menu:pavilion"
+			elif _unclaimed_by_square() >= 8 and _find_spot("lookout") != null:
+				_no_room = "menu:lookout"
 			elif _find_spot("mainsquare") != null:
 				_no_room = "menu:mainsquare"
 			else:
@@ -2230,6 +2294,11 @@ func _tasks() -> Dictionary:
 			"text": "A signal fire on the coast shows the free trader the way to your warehouse.",
 			"rows": [
 				["Build a signal fire on the coast near the warehouse", func(): return sc._in_range("signalfire", "warehouse"), "menu:signalfire", "signalfire"]]},
+		35: {"title": "Your land",
+			"text": "You can build only on your own land: it lights up while you build. Every building claims the land round it; a lookout costs little and claims the most land for its price.",
+			"rows": [
+				["Choose the lookout in the build menu, on the sailors' tab (I)", func(): return _chosen_or_built("lookout"), "menu:lookout"],
+				["Place it at the edge of your land, towards the free land you want for your town (gold field)", func(): return not _mine("lookout").is_empty(), "", "lookout"]]},
 		37: {"title": "Trade", "waits": [2], "trader": true,
 			"text": "Buy what you cannot make yet. The free trader comes by now and then: this can take a while.",
 			"rows": [
@@ -2270,7 +2339,7 @@ func _tasks() -> Dictionary:
 			"rows": [
 				["Build a pasture within the farm's reach", func(): return sc._in_range("farm", "pasture"), "menu:pasture", "pasture"]]},
 		52: {"title": "Storage Tent",
-			"text": "Your settlement has one store: a storage tent adds room to it and sends out its own collectors. Near works far from the warehouse, such as the farm, the goods travel a shorter way.",
+			"text": "Your settlement has one store: a storage tent adds room to it and sends out its own collectors. Near works far from the warehouse, such as the farm, the goods travel a shorter way. Like a lookout, it also claims much land round it.",
 			"rows": [
 				["Build a storage tent near the farm", func(): return not _mine("storagetent").is_empty(), "menu:storagetent", "storagetent"],
 				["Connect the storage tent to the farm with a path", func(): return sc._connected("storagetent", ["farm"]) > 0, "menu:trail"]]},

@@ -790,8 +790,8 @@ msgstr "Schafe auf einer Weide geben Wolle. Das Feld muss in Reichweite des Baue
 msgid "Build a pasture within the farm's reach"
 msgstr "Baut eine Weide in Reichweite des Bauernhofs"
 
-msgid "Your settlement has one store: a storage tent adds room to it and sends out its own collectors. Near works far from the warehouse, such as the farm, the goods travel a shorter way."
-msgstr "Eure Siedlung hat ein einziges Lager: Ein Lagerzelt vergrößert es und schickt eigene Sammler aus. Nahe bei Betrieben fern vom Kontor, etwa dem Bauernhof, legen die Waren einen kürzeren Weg zurück."
+msgid "Your settlement has one store: a storage tent adds room to it and sends out its own collectors. Near works far from the warehouse, such as the farm, the goods travel a shorter way. Like a lookout, it also claims much land round it."
+msgstr "Eure Siedlung hat ein einziges Lager: Ein Lagerzelt vergrößert es und schickt eigene Sammler aus. Nahe bei Betrieben fern vom Kontor, etwa dem Bauernhof, legen die Waren einen kürzeren Weg zurück. Wie ein Krähennest beansprucht es auch viel Land um sich herum."
 
 msgid "Build a storage tent near the farm"
 msgstr "Baut ein Lagerzelt nahe dem Bauernhof"
@@ -1103,3 +1103,18 @@ msgstr "Eure Häuser schließen den Marktplatz ein: Kein neuer Weg kann von ihm 
 
 msgid "No path can join this tent to the main square, so it gets none of its goods and declines. Tear it down: press the Destroy button below the minimap (ringed), then click the tent (gold arrow); the card then shows a better place."
 msgstr "Kein Weg kann dieses Zelt mit dem Marktplatz verbinden, darum bekommt es keine seiner Waren und verfällt. Reißt es ab: Drückt die Schaltfläche Abreißen unter der Minikarte (umkreist) und klickt dann auf das Zelt (goldener Pfeil); die Karte zeigt danach einen besseren Platz."
+
+msgid "Your land"
+msgstr "Euer Land"
+
+msgid "You can build only on your own land: it lights up while you build. Every building claims the land round it; a lookout costs little and claims the most land for its price."
+msgstr "Ihr könnt nur auf Eurem eigenen Land bauen: Es leuchtet auf, solange Ihr baut. Jedes Gebäude beansprucht das Land um sich herum; ein Krähennest kostet wenig und beansprucht für seinen Preis das meiste Land."
+
+msgid "Choose the lookout in the build menu, on the sailors' tab (I)"
+msgstr "Wählt das Krähennest im Baumenü, auf dem Reiter der Matrosen (I)"
+
+msgid "Place it at the edge of your land, towards the free land you want for your town (gold field)"
+msgstr "Setzt es an den Rand Eures Landes, zu dem freien Land hin, das Ihr für Eure Stadt wollt (goldenes Feld)"
+
+msgid "No room for more tents on your land round the main square. Build a lookout at the edge of your land (gold field): the land round it becomes yours, and tents fit there."
+msgstr "Auf Eurem Land rund um den Marktplatz ist kein Platz mehr für Zelte. Baut ein Krähennest am Rand Eures Landes (goldenes Feld): Das Land um es herum wird Eures, und dort passen Zelte."
