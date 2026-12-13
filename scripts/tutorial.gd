@@ -1249,17 +1249,30 @@ func _cannons(f: Dictionary) -> int:
 	return (f.weapons.size() if f.has("weapons") else 0) + int(f.inv.get("40", 0))
 
 
-## Tutorial 2's pirate task: the warehouse whose settlement holds the most cannons (the
+## Tutorial 2's pirate task: the warehouse the frigate loads its cannons at: the nearest one
+## whose settlement holds the cannons it still lacks, else the one with the most cannons (the
 ## settlers' supplies bring them to the first one).
 func _cannon_warehouse():
+	var f = _frigate()
+	var need := maxi(1, 14 - _cannons(f)) if f != null else 1
+	var at := Vector2(main.sim.ship_cell(f)) if f != null else Vector2.ZERO
 	var best = null
-	var most := -1
+	var best_d := INF
+	var most = null
+	var most_n := -1
 	for st in main.scenario._settlements():
 		var wh = main.scenario._warehouse(st)
-		if wh != null and int(st.inventory.get("40", 0)) > most:
+		if wh == null:
+			continue
+		var n := int(st.inventory.get("40", 0))
+		if n > most_n:
+			most = wh
+			most_n = n
+		var d := at.distance_squared_to(Vector2(wh.origin))
+		if n >= need and d < best_d:
 			best = wh
-			most = int(st.inventory.get("40", 0))
-	return best
+			best_d = d
+	return best if best != null else most
 
 
 ## The player's frigate the task is about: the selected one, else the one with the most cannons.
@@ -1309,7 +1322,8 @@ func _ordered(unit: String) -> bool:
 ## get none of its goods and decline.
 func _trouble(p: int) -> Array:
 	if sea:
-		return _frigate_lost(p)
+		var lost := _frigate_lost(p)
+		return lost if not lost.is_empty() else _yard_trouble(p)
 	if p <= 19 or _mine("lumberjack").is_empty():
 		return []
 	var boards := _stored_any("4")
@@ -1349,6 +1363,22 @@ func _frigate_lost(p: int) -> Array:
 	if b != null and is_instance_valid(b) and b.is_visible_in_tree():
 		return [text, b, null, 0]
 	return [text, _tab_target("BoatbuilderWar2Tab", "boatbuilder"), null, 0]
+
+
+## Tutorial 2's ship tasks (huker, frigate) with the boat builder gone or cut off from the
+## warehouse: build a new one, or a path to a warehouse its collector reaches.
+func _yard_trouble(p: int) -> Array:
+	if not ((p == 30 and _ships("HUKER_SHIP") <= 1) or (p == 60 and _ships("FRIGATE") == 0) \
+			or (p == SEA_LAST and _frigate() == null)):
+		return []
+	var yard = _first("boatbuilder")
+	if yard == null:
+		return ["Your boat builder is gone. Build a new one on the coast (gold field) and connect it to the warehouse with a path.",
+			"" if main.build_type == "boatbuilder" else "menu:boatbuilder", "boatbuilder", 0]
+	if main.scenario._supplied("boatbuilder") == 0:
+		return ["The boat builder's collector reaches no warehouse: connect it with a path to a warehouse within its reach (gold arrow).",
+			"menu:trail", ["boatbuilder", yard.origin], 0]
+	return []
 
 
 ## The player's tents with no path to a main square.
@@ -1573,7 +1603,7 @@ func _sea_tasks() -> Dictionary:
 			"rows": [
 				["Choose the boat builder in the build menu, on the pioneers' tab (II)", func(): return _chosen_or_built("boatbuilder"), "menu:boatbuilder"],
 				["Place it on the coast (gold field)", func(): return not _mine("boatbuilder").is_empty(), "", "boatbuilder"],
-				["Connect it to the warehouse with a path", func(): return sc._connected("boatbuilder", ["warehouse", "storagetent"]) > 0, "menu:trail"]]},
+				["Connect it with a path to the warehouse within its reach", func(): return sc._supplied("boatbuilder") > 0, "menu:trail"]]},
 		30: {"title": "A trade ship", "ship": "HUKER_SHIP", "waits": [2],
 			"text": "The huker carries goods and trades. It has no cannons and cannot defend itself.",
 			"rows": [

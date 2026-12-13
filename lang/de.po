@@ -1029,5 +1029,14 @@ msgstr "Viele Korrekturen beim Speichern, bei Handelsrouten, der KI und dem Pira
 msgid "This savegame is damaged or was changed outside the game, so it cannot be loaded."
 msgstr "Dieser Spielstand ist beschädigt oder wurde außerhalb des Spiels verändert und kann nicht geladen werden."
 
+msgid "Connect it with a path to the warehouse within its reach"
+msgstr "Verbindet es mit einem Weg mit dem Kontor in seiner Reichweite"
+
+msgid "Your boat builder is gone. Build a new one on the coast (gold field) and connect it to the warehouse with a path."
+msgstr "Euer Bootsbauer ist fort. Baut einen neuen an der Küste (goldenes Feld) und verbindet ihn mit einem Weg mit dem Kontor."
+
+msgid "The boat builder's collector reaches no warehouse: connect it with a path to a warehouse within its reach (gold arrow)."
+msgstr "Der Sammler des Bootsbauers erreicht kein Kontor: Verbindet ihn mit einem Weg mit einem Kontor in seiner Reichweite (goldener Pfeil)."
+
 msgid "Your frigate was sunk and your boat builder is gone. Build a new boat builder on the coast (gold field) and connect it to the warehouse, then order a frigate there."
 msgstr "Eure Fregatte wurde versenkt und Euer Bootsbauer ist fort. Baut einen neuen Bootsbauer an der Küste (goldenes Feld), verbindet ihn mit dem Kontor und bestellt dort eine Fregatte."

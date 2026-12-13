@@ -22,6 +22,7 @@ const PERIODIC := ["player_gold_greater", "player_gold_less", "settlement_balanc
 	"player_total_earnings_greater", "settlement_produced_res_greater", "player_produced_res_greater",
 	"buildings_connected_to_warehouse_gt", "buildings_connected_to_warehouse_lt",
 	"buildings_connected_to_building_gt", "buildings_connected_to_building_lt", "building_in_range",
+	"buildings_supplied_gt",
 	"time_passed", "player_number_of_ships_gt", "player_number_of_ships_lt", "player_ships_of_type_gt",
 	"player_trade_routes_gt", "pirate_ships_sunk_gt"]
 
@@ -244,6 +245,8 @@ func _holds(c: Dictionary) -> bool:
 			return _connected(str(a[0]), [str(a[1])]) < int(a[2])
 		"building_in_range":
 			return _in_range(str(a[0]), str(a[1]))
+		"buildings_supplied_gt":  # (ours) a path to a warehouse or storage tent its collector reaches
+			return _supplied(str(a[0])) > int(a[1])
 		"time_passed":
 			return sim.tick >= int(a[0]) * TPS
 		"var_eq":
@@ -325,6 +328,25 @@ func _connected(kind: String, others: Array) -> int:
 	for b in from:
 		if _reaches(b, target):
 			n += 1
+	return n
+
+
+## Buildings of a kind whose collectors can fetch from a store: a warehouse or storage tent of
+## their settlement within their radius, joined by a path (a path alone is not enough).
+func _supplied(kind: String) -> int:
+	var sim = main.sim
+	var r: int = int(main.world.buildings[kind].radius)
+	var n := 0
+	for st in _settlements():
+		for b in _of_kind(st, kind):
+			var target := {}
+			for k in ["warehouse", "storagetent"]:
+				for s in _of_kind(st, k):
+					if sim.rects_distance2(b, s) <= r * r:
+						for c in sim.cells_of(s):
+							target[c] = true
+			if not target.is_empty() and _reaches(b, target):
+				n += 1
 	return n
 
 

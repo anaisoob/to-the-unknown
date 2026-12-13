@@ -326,6 +326,8 @@ static func _call_name(c: Callable) -> String:
 
 func step() -> void:
 	tick += 1
+	if _square_recheck:
+		_recheck_squares()
 	var due: Array = calls.get(tick, [])
 	calls.erase(tick)
 	for c in due:
@@ -1141,6 +1143,19 @@ func _init_settler(b: Dictionary) -> void:
 	b.connected = true  # a month to build a main square in range
 	add_call(_settler_month.bind(b), MONTH)
 	b.month_seq = last_call_seq
+
+
+## Houses without a main square lose the "no access" icon as soon as a path or square joins
+## them (the fork waits for the next monthly check, which puzzled players: the port's own).
+## Only that way round: a house cut off still gets the month to be joined again.
+var _square_recheck := false
+
+
+func _recheck_squares() -> void:
+	_square_recheck = false
+	for b in buildings:
+		if data(b).settler and not b.get("connected", true) and main_square_reachable(b):
+			b.connected = true
 
 
 ## UH Settler._check_main_square_in_range: a main square in range, reachable on trails.
@@ -1973,6 +1988,7 @@ func island_change(island: int) -> int:
 
 func paths_changed(at = null, road := true) -> void:
 	change_id += 1  # the AI's caches of spots and areas start again
+	_square_recheck = true
 	var island := -1 if at == null else int(island_of.get(at, -1))
 	if island >= 0:
 		_island_changes[island] = int(_island_changes.get(island, 0)) + 1

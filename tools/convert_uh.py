@@ -648,6 +648,11 @@ def write_scenarios(uh, out, res, unit_ids, building_ids, kind_of):
 					conds.append({'type': 'building_in_range', 'arguments': ['farm', 'pasture']})
 				if any(c.get('type') == 'building_num_of_type_greater' and c['arguments'][0] == 'storagetent' for c in conds):
 					conds.append({'type': 'buildings_connected_to_building_gt', 'arguments': ['storagetent', 'farm', 0]})
+		if f.stem.startswith('tutorial_at_sea'):
+			for ev in data.get('events', []):  # the boat builder's task: a warehouse its collector reaches
+				for c in ev.get('conditions', []):
+					if c.get('type') == 'buildings_connected_to_warehouse_gt' and c['arguments'][0] == 'boatbuilder':
+						c['type'] = 'buildings_supplied_gt'
 		meta = data.get('metadata', {})
 		(sdir / f'{f.stem}.json').write_text(json.dumps(data, ensure_ascii=False))
 		e = index.setdefault(name, {'name': name, 'display': SCENARIO_NAMES.get(name, name.replace('_', ' ')),
