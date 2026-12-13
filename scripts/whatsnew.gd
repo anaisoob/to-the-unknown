@@ -16,7 +16,7 @@ const NOTES := {
 		"New looks: windows on the citizens' houses, a gothic church for the merchants and a red-roofed one for the citizens.",
 		"Sea fights: every cannon of a broadside counts, cannons aim where a ship sails to, a fleeing ship fires back.",
 		"Trade routes: type the tons or set them with the mouse wheel; Load/Unload moves 5 t a click at first.",
-		"Many fixes for saving, trade routes, the AI and the pirate.",
+		"Battle music in sea fights, two new music tracks, and many fixes for saving, trade routes, the AI and the pirate.",
 	],
 }
 

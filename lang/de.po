@@ -1023,8 +1023,8 @@ msgstr "Seegefechte: Jede Kanone einer Breitseite zählt, Kanonen zielen dorthin
 msgid "Trade routes: type the tons or set them with the mouse wheel; Load/Unload moves 5 t a click at first."
 msgstr "Handelsrouten: Tonnen eintippen oder mit dem Mausrad einstellen; Laden/Entladen bewegt zunächst 5 t pro Klick."
 
-msgid "Many fixes for saving, trade routes, the AI and the pirate."
-msgstr "Viele Korrekturen beim Speichern, bei Handelsrouten, der KI und dem Piraten."
+msgid "Battle music in sea fights, two new music tracks, and many fixes for saving, trade routes, the AI and the pirate."
+msgstr "Kampfmusik in Seegefechten, zwei neue Musikstücke und viele Korrekturen beim Speichern, bei Handelsrouten, der KI und dem Piraten."
 
 msgid "This savegame is damaged or was changed outside the game, so it cannot be loaded."
 msgstr "Dieser Spielstand ist beschädigt oder wurde außerhalb des Spiels verändert und kann nicht geladen werden."

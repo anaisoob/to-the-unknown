@@ -2,7 +2,7 @@
 
 What changed for players, newest first. Release notes are taken from here.
 
-## Unreleased
+## 0.2.0 (2026-12-13)
 
 - Both tutorials are played on the same island every time (a fixed seed: the same forest, fish and deposits), so the task card shows every player the same places.
 - Tutorial 1: the pavilion's field stays among the tents in a wooded town (a tree under it costs little, nearness counts most); the lookout's field keeps off the main square's sides.
