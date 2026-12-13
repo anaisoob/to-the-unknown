@@ -4,6 +4,7 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- Tutorial 1's trade task rings each step on the Buy/Sell tab: an empty slot, then tools, then the slider. The win jingle at the end of a scenario is a little quieter. Tutorial 1 names its authors as the UH team and To The Unknown; the translators' note left the scenario window.
 - Battle music: "Sea Fight" no longer plays among the other tracks; it fades in while your ships or buildings fight and fades out 20 seconds after the last shot (Settings, Music switches it off).
 - Two new tracks: "Medieval Town" by syncopika and "The Old Tower Inn" by RandomMind.
 - Loading screen tips: no repeated tip, no note about unfinished tiers, the main square and paths by their names, a correct pavilion tip.

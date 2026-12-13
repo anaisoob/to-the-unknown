@@ -597,6 +597,7 @@ def still(uh, frames, packer):
 
 # scenarios (horizons/scenario, content/scenarios): the languages the port will have
 SCENARIO_LANGS = ('en', 'de')
+SCENARIO_AUTHORS = {'tutorial': 'The UH team, To The Unknown'}  # the fork's tutorial, much changed here
 BATTLE_MUSIC = ['seafight.ogg']  # the port's own: only while the local player fights
 SCENARIO_NAMES = {'tutorial': 'Tutorial 1: Basics', 'tutorial_at_sea': 'Tutorial 2: At sea'}  # ScenarioMapWidget.display_name
 
@@ -660,9 +661,8 @@ def write_scenarios(uh, out, res, unit_ids, building_ids, kind_of):
 		                            'langs': {}})
 		e['langs'][lang] = {'file': f.stem, 'map': str(meta.get('mapfile', '')).removesuffix('.sqlite'),
 		                    'difficulty': str(meta.get('difficulty', 'unknown')),
-		                    'author': str(meta.get('author', 'unknown')),
-		                    'description': str(meta.get('description', 'unknown')),
-		                    'translation_status': str(meta.get('translation_status', ''))}
+		                    'author': SCENARIO_AUTHORS.get(name, str(meta.get('author', 'unknown'))),
+		                    'description': str(meta.get('description', 'unknown'))}  # (not the translators' note)
 	# tutorials first (prefer_tutorial)
 	ordered = sorted(index.values(), key=lambda e: ('tutorial' not in e['name'], e['name']))
 	(sdir / 'index.json').write_text(json.dumps(ordered, ensure_ascii=False, indent=1))

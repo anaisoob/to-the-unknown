@@ -415,6 +415,8 @@ func _update() -> void:
 		if aim.begins_with("tab:"):  # a tab of the selected building, or that building on the map
 			var parts := aim.trim_prefix("tab:").split("@")
 			target = _tab_target(parts[0], parts[1])
+			if target == null and parts[0] == "BuySellTab":  # the tab is open: its next control
+				target = _buysell_target("6")
 			if target == null and not (main.selected is Dictionary and str(main.selected.get("kind", "")) == parts[1]):
 				aim = "at:" + parts[1]
 		elif aim != "" and not aim.begins_with("at:"):
@@ -703,6 +705,29 @@ func _tab_target(tab: String, kind: String) -> Control:
 	if i < 0 or i == main.ui.tab_index or i >= main.ui.hud.tab_buttons.get_child_count():
 		return null
 	return main.ui.hud.tab_buttons.get_child(i)
+
+
+## The open Buy/Sell tab's control for buying res: its slider when a slot buys it, the good in
+## the open list of goods, else the first empty slot (null: the tab is not shown).
+func _buysell_target(res: String) -> Control:
+	var ui: Dictionary = main.ui.tabs.buysell_ui
+	if ui.is_empty() or not is_instance_valid(ui.picker) or not ui.picker.is_visible_in_tree():
+		if ui.is_empty() or ui.slots.is_empty() or not is_instance_valid(ui.slots[0][0]) \
+				or not ui.slots[0][0].is_visible_in_tree():
+			return null
+	var st = main.sim.settlement_of(main.selected) if main.selected is Dictionary else null
+	if st == null:
+		return null
+	var slots: Array = st.trade.slots
+	for i in mini(slots.size(), ui.slots.size()):
+		if slots[i] != null and str(slots[i].res) == res and not bool(slots[i].selling):
+			return ui.slots[i][1]
+	if ui.picker.visible and ui.pick.has(res) and is_instance_valid(ui.pick[res]):
+		return ui.pick[res]
+	for i in mini(slots.size(), ui.slots.size()):
+		if slots[i] == null:
+			return ui.slots[i][0]
+	return null
 
 
 ## The build menu's tab button that holds kind (null: none shown).

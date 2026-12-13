@@ -60,6 +60,7 @@ var trade_button: TextureButton    # the ship's Load/Unload (the tutorial's ring
 var hold_grid: Control              # a warship's hold on its first tab (the tutorial rings its cannons)
 var route_button: TextureButton    # the ship's "Configure trade route" (the tutorial's ring)
 var order_buttons := {}            # unit -> a boat builder's "Build this ship!" (the tutorial's ring)
+var buysell_ui := {}               # the Buy/Sell tab shown: "slots" [[res button, slider]], "picker", "pick" {res: button} (the tutorial's ring)
 var st = null                      # the settlement of the shown building (instance.settlement)
 
 
@@ -1447,6 +1448,7 @@ func _buysell(box: Control) -> void:
 	picker.columns = 5
 	picker.visible = false
 	box.add_child(picker)
+	buysell_ui = {"slots": [], "picker": picker, "pick": {}}
 	box.add_child(_hr())
 	var hint := Label.new()
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1499,6 +1501,7 @@ func _buysell(box: Control) -> void:
 		slider.step = 1
 		slider.focus_mode = Control.FOCUS_NONE
 		slot.add_child(slider)
+		buysell_ui.slots.append([res_button, slider])
 		mode.pressed.connect(func():  # toggle_buysell
 			var s = post.slots[i]
 			if s != null:
@@ -1522,6 +1525,7 @@ func _buysell(box: Control) -> void:
 		res_button.pressed.connect(func():  # show_resource_menu
 			for c in picker.get_children():
 				c.queue_free()
+			buysell_ui.pick = {}
 			var none := TextureButton.new()
 			none.texture_normal = _tex("icons/resources/none.png")
 			none.tooltip_text = "None"
@@ -1544,6 +1548,7 @@ func _buysell(box: Control) -> void:
 				b.tooltip_text = cell.tooltip_text
 				b.focus_mode = Control.FOCUS_NONE
 				cell.add_child(b)
+				buysell_ui.pick[str(r)] = b
 				b.pressed.connect(func():
 					var old = post.slots[i]
 					if old == null:

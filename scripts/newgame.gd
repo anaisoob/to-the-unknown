@@ -399,8 +399,6 @@ static func _scenario_page(parent: Control) -> Dictionary:
 		info.text = "\n".join([Lang.t("Author: {author}", {"author": m.author}),
 			Lang.t("Difficulty: {difficulty}", {"difficulty": m.difficulty}),
 			Lang.t("Description: {desc}", {"desc": str(m.description).strip_edges()})])
-		if str(m.get("translation_status", "")) != "":
-			info.text += "\n\n" + str(m.translation_status)
 	var show := func(i: int):
 		# the language shown first: the one picked before, else the game's
 		var before: String = codes[langs.selected] if langs.selected >= 0 and langs.selected < codes.size() else Lang.code
