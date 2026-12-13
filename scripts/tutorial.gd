@@ -1439,6 +1439,9 @@ func _tips(t: Dictionary, p: int, lacks: Array) -> Array:
 		out.append([Lang.t("No room for more tents round the main square and the pavilion. Your tents grow into pioneers' houses with more inhabitants: they need boards (a second lumberjack) and settlers that are content (their goods, low taxes)."), ""])
 	if _route_left_open(p):
 		out.append([Lang.t("The trade route window is still open: close it with its tick (ringed)."), ""])
+	if main.tick_rate == 0:  # paused: nothing comes (a building waits for it, the tasks do not go on)
+		out.append([Lang.t("The game is paused: press P to let it run on."), ""])
+		return out
 	var waiting: bool = not lacks.is_empty() or (current >= 0 and current in t.get("waits", []))
 	if not waiting:
 		return out
@@ -1454,9 +1457,7 @@ func _tips(t: Dictionary, p: int, lacks: Array) -> Array:
 			out.append([Lang.t("The free trader's ship comes by every few minutes; your signal fire calls the ships that sail past."), ""])
 	if not sea and p >= 43 and lacks.any(func(l): return str(l[0]) == "4") and _mine("lumberjack").size() < 2:
 		out.append([Lang.t("A second lumberjack keeps the boards coming."), ""])
-	if main.tick_rate == 0:  # paused: + and the speed button do nothing until it runs again
-		out.append([Lang.t("The game is paused: press P to let it run on."), ""])
-	elif main.tick_rate <= main.sim.TICKS_PER_SECOND:
+	if main.tick_rate <= main.sim.TICKS_PER_SECOND:
 		out.append([Lang.t("Waiting? Speed the game up with + or the ringed button by the minimap."), "speed"])
 	return out
 
@@ -1641,7 +1642,7 @@ func _sea_tasks() -> Dictionary:
 					func(): return _ship_selected() and sim.found_settlement_state(_my_ship())[0], "", "warehouse"],
 				["Click the anchor (\"Build settlement\") in the ship's panel on the right", func(): return _chosen_or_built("warehouse"), "found", "warehouse"],
 				["Place the warehouse on the gold field (or anywhere on the coast near the ship) with a left click", func(): return sim.warehouse() != null, "", "warehouse"]]},
-		20: {"title": "Boat Builder",
+		20: {"title": "Boat Builder", "live": true,  # (a boat builder torn down: build one again)
 			"text": "The boat builder builds ships. It stands on the coast; its collector fetches the goods from the warehouse along a path.",
 			"rows": [
 				["Choose the boat builder in the build menu, on the pioneers' tab (II)", func(): return _chosen_or_built("boatbuilder"), "menu:boatbuilder"],
