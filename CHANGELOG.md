@@ -4,6 +4,7 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- Tutorial 1: the storage tent's gold field lies a few tiles off the farm, out of the land its fields need, not against its wall.
 - Tutorial 1: the gold field for a new tent lies beside the other tents and away from the shore, not by the warehouse.
 - A selected house that moves up a tier no longer raises an error every moment in its panel (the old tax slider was gone).
 - Tutorial 1, "Next tier": raising the taxes again unticks the tax step, so the card asks to lower them again; if all tents have been left, the card asks to build new ones.

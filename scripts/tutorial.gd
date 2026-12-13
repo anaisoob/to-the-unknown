@@ -997,7 +997,16 @@ func _find_spot(kind: String):
 		"storagetent":
 			var farm = _first("farm")
 			var near: Vector2i = farm.origin if farm != null else wh.origin
-			return _best(kind, near, 14, func(o): return _dist(o, near) + (0.0 if _touches_way(o, kind) else 6.0))
+			if farm == null:
+				return _best(kind, near, 14, func(o): return _dist(o, near) + (0.0 if _touches_way(o, kind) else 6.0))
+			# a few tiles off the farm, out of the land its fields need (its reach + 1): not
+			# against its wall, which looks as if it had to stand there
+			var keep := int(main.world.buildings.farm.radius) + 1
+			return _best(kind, near, 14, func(o):
+				var d := sqrt(float(main.sim.rects_distance2({"origin": o, "kind": kind, "rot": 45}, farm)))
+				if d <= keep:
+					return null
+				return absf(d - (keep + 2)) + (0.0 if _touches_way(o, kind) else 6.0))
 		"weaver":
 			var store = _first("storagetent")
 			var near: Vector2i = store.origin if store != null else wh.origin
