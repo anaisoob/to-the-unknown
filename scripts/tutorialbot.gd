@@ -101,7 +101,7 @@ func _act(p: int) -> void:
 		_found()
 		return
 	if main.scenario.file.contains("at_sea"):
-		_at_sea(p, wh)
+		_follow_sea_card(p, wh)
 		return
 	_follow_card(p)
 
@@ -178,6 +178,125 @@ func _follow_card(p: int) -> void:
 			if float(st.tax[0]) > sim.TAX_MIN:
 				main.commands.give("tax", [st.id, 0, sim.TAX_MIN])
 				print("   tax low")
+
+
+# --- Tutorial 2: only what the card shows -------------------------------------------------------
+
+const CONNECT_SEA := {20: [["boatbuilder", "store"]]}
+
+
+func _follow_sea_card(p: int, wh: Dictionary) -> void:
+	var t = main.tutorial
+	t._update()
+	var trouble: Array = t._trouble(p)
+	var shown := str(trouble[0]) if not trouble.is_empty() else ""
+	if shown != _said:
+		_said = shown
+		if shown != "":
+			print("   card warns: ", shown.left(90))
+	var aim := str(trouble[1]) if not trouble.is_empty() else ""
+	if t.spot != null and str(t._spot_kind) != "":  # the gold field
+		var kind: String = t.spot[0]
+		var o: Vector2i = t.spot[1]
+		if kind == "warehouse":  # a ship sails there and founds it
+			var ship = t._my_ship()
+			if ship == null:
+				return
+			if main.can_build("warehouse", o, 45, true, sim.me, ship):
+				print("   warehouse at %s (card's field): %s" % [o, main.commands.give("found", [ship.id, "warehouse", o.x, o.y, 45, "", true])])
+				built.warehouse = int(built.get("warehouse", 0)) + 1
+			elif ship.seg == null and ship.get("target") == null:
+				var to: Vector2i = cmd.sea_near(o, 2)
+				main.commands.give("sail", [ship.id, to.x, to.y])
+				print("   ship sails to the card's field near ", o)
+			return
+		if sim.can_afford(main.world.buildings[kind].costs, 1, _st()) and main.can_build(kind, o):
+			if main.commands.give("build", [kind, o.x, o.y, 45, ""]):
+				built[kind] = int(built.get(kind, 0)) + 1
+				print("   %s at %s (card's field)" % [kind, o])
+		return
+	if t.spot != null and aim == "menu:trail":  # the gold arrow: join that building
+		var b = main.occupied.get(t.spot[1])
+		var to = _link_for(b) if b != null else null
+		if to != null:
+			_trail(b, to)
+			print("   path from %s at %s (card's arrow)" % [b.kind, b.origin])
+		return
+	if not trouble.is_empty():
+		if trouble[0] == t.PAUSED and t.spot != null:  # "press Resume" on the arrowed yard
+			var y = main.occupied.get(t.spot[1])
+			if y != null:
+				main.commands.give("yard_pause", [y.id])
+				print("   yard resumed (card's arrow)")
+		return
+	var r: int = t.current
+	var rows: Array = t._sea_tasks()[p].rows if t._sea_tasks().has(p) else []
+	var row_aim := str(rows[r][2]) if r >= 0 and r < rows.size() and rows[r].size() > 2 else ""
+	if row_aim.begins_with("at:") or row_aim in ["frigate"] or (row_aim == "ship" and p != 40):  # a click to select
+		var o = t._frigate() if row_aim == "frigate" else t._my_ship() if row_aim == "ship" \
+				else t._first(row_aim.trim_prefix("at:"))
+		if o != null and not is_same(main.selected, o):
+			main.ui.select(o)
+			print("   selects %s (card's row)" % str(o.get("kind", o.get("unit", ""))))
+	elif row_aim == "menu:trail" and CONNECT_SEA.has(p):
+		for pair in CONNECT_SEA[p]:
+			for b in _mine(pair[0]):
+				var to = _link_for(b)
+				if to != null and not _linked(b, to):
+					_trail(b, to)
+					print("   path from %s at %s to %s (card's row)" % [b.kind, b.origin, to.kind])
+	elif row_aim.begins_with("order:"):  # the tick beside the ship on the yard the card means
+		var unit := row_aim.trim_prefix("order:").split("@")[0]
+		var yard = t._first("boatbuilder")
+		if yard != null and not t._ordered(unit):
+			main.commands.give("yard_order", [yard.id, unit])
+			print("   ordered a %s (card's row)" % unit)
+	elif row_aim == "ship" and p == 40:  # a ship next to the warehouse (to load the boards there)
+		var by = t._ship_by_warehouse()
+		if by != null:
+			if not is_same(main.selected, by):
+				main.ui.select(by)
+				print("   selects the ship by the warehouse (card's row)")
+			return
+		var ship = t._my_ship()
+		if ship != null and ship.seg == null and ship.get("target") == null:
+			var to: Vector2i = cmd.sea_near(wh.origin, 2)
+			main.commands.give("sail", [ship.id, to.x, to.y])
+			print("   ship to the warehouse (card's row)")
+	elif row_aim == "trade":  # Load/Unload: the boards (task 40) or the cannons (the pirate task)
+		var frigate: bool = p == t.SEA_LAST
+		var ship = t._frigate() if frigate else t._my_ship()
+		if ship != null and sim.ship_at_warehouse(ship):
+			main.commands.give("transfer", [ship.id, "40" if frigate else "4", -(7 if frigate else 12)])
+			print("   loads %s (card's row): %s" % ["cannons" if frigate else "boards", ship.inv])
+	elif row_aim == "frigate>warehouse":
+		var f = t._frigate()
+		var to_wh = t._cannon_warehouse()
+		if f != null and to_wh != null and f.seg == null and f.get("target") == null:
+			var to: Vector2i = cmd.sea_near(to_wh.origin, 2)
+			main.commands.give("sail", [f.id, to.x, to.y])
+			print("   frigate to the warehouse with the cannons (card's row)")
+	elif row_aim == "hold":
+		var f = t._frigate()
+		if f != null and int(f.inv.get("40", 0)) > 0:
+			main.commands.give("equip", [f.id])
+			print("   cannons on deck (card's row)")
+	elif row_aim == "pirate":
+		var f = t._frigate()
+		var pir = t._pirate()
+		if f != null and pir != null and sim.tick - _attacked_at > 30 * TPS:
+			_attacked_at = sim.tick
+			main.commands.give("attack", [f.id, "ship", pir.id])
+			print("   frigate (health %s) attacks the pirate (card's row)" % f.get("health"))
+	elif p == 50 and row_aim in ["ship", "route", ""]:  # the route: both warehouses, food from the first to the second
+		var whs: Array = sim.warehouses(sim.me)
+		var ship = t._my_ship()
+		if whs.size() >= 2 and ship != null and not _my_ships().any(func(x): return x.has("route") and bool(x.route.get("enabled", false))):
+			for w in whs:
+				main.commands.give("route", [ship.id, "append", w.id])
+			main.commands.give("route", [ship.id, "set", 0, "5", 5])
+			main.commands.give("route", [ship.id, "set", 1, "5", -5])
+			print("   trade route (card's row): ", main.commands.give("route", [ship.id, "start"]))
 
 
 ## What a building's path should join: a tent its main square, a workplace a store whose
