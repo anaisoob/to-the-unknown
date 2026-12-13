@@ -154,7 +154,7 @@ func _build_card() -> void:
 	sb.content_margin_bottom = 10
 	card.add_theme_stylebox_override("panel", sb)
 	card.position = Vector2(12, 116)
-	card.custom_minimum_size = Vector2(430, 0)
+	card.custom_minimum_size = Vector2(CARD_WIDTH, 0)
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
 	main.ui.hud.root.add_child(card)
 	var box := VBoxContainer.new()
@@ -243,7 +243,7 @@ func _row(label: String, ticked: bool, kind := "", res := "") -> Control:
 	l.fit_content = true
 	l.scroll_active = false
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(370, 0)
+	l.custom_minimum_size = Vector2(card.custom_minimum_size.x - 60.0, 0)  # (430: 370)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.add_theme_font_override("normal_font", main.ui.hud.fonts.LinLibertine)
 	l.add_theme_font_size_override("normal_font_size", 17)
@@ -266,6 +266,7 @@ func _update() -> void:
 			main.logbook.open("logbook")
 	_was_on = card.visible
 	_make_room()
+	_route_window_aside()
 	if not card.visible:
 		target = null
 		spot = null
@@ -636,6 +637,37 @@ func _make_room() -> void:
 		top = maxf(top, card.position.y + card.size.y + 10.0 - middle)
 	if box.offset_top != top:
 		box.offset_top = top
+
+
+## The trade route window stands right of the card, so that the card's steps for it stay
+## readable (centred it covered the card on 1280 x 800); the card gets narrower if need be.
+const CARD_WIDTH := 430.0
+
+
+func _set_card_width(w: float) -> void:
+	if card.custom_minimum_size.x == w:
+		return
+	card.custom_minimum_size.x = w
+	text.custom_minimum_size.x = w - 36.0
+	_shown = ""  # the rows again, at the new width
+	card.size = Vector2.ZERO
+
+
+func _route_window_aside() -> void:
+	var rw = main.ui.route_window
+	var center = null
+	if rw != null and rw.layer != null and is_instance_valid(rw.layer) and rw.layer.get_child_count() > 1:
+		center = rw.layer.get_child(1)
+	if not center is CenterContainer or center.get_child_count() == 0 or not card.visible:
+		_set_card_width(CARD_WIDTH)
+		return
+	var width: float = center.get_viewport_rect().size.x
+	var panel_w: float = (center.get_child(0) as Control).size.x
+	var card_w := clampf(width - panel_w - card.position.x - 20.0, 300.0, CARD_WIDTH)
+	_set_card_width(card_w)
+	var left := minf(card.position.x + card_w + 8.0, maxf(width - panel_w, 0.0))
+	if center.offset_left != left:
+		center.offset_left = left
 
 
 ## The control a row points at: "build" (the build menu button), "menu:<kind>" (that button
@@ -1403,6 +1435,7 @@ func _yard_trouble(p: int) -> Array:
 	return []
 
 
+const EMPTY_ROUTE := "Your route runs but carries nothing: in its window set a good to load at one warehouse and to unload at the other (it need not be started again)."
 const TOO_FAR := "This boat builder is too far from the warehouse: its collector cannot fetch the goods. Build another one on the gold field, nearer the warehouse (you can tear the first one down)."
 const CUT_OFF := "The boat builder's collector reaches no warehouse: build a boat builder near the warehouse (gold field)."
 const PAUSED := "Building the ship is paused: click the boat builder (gold arrow) and press Resume in its panel."
@@ -1439,6 +1472,10 @@ func _tips(t: Dictionary, p: int, lacks: Array) -> Array:
 		out.append([Lang.t("No room for more tents round the main square and the pavilion. Your tents grow into pioneers' houses with more inhabitants: they need boards (a second lumberjack) and settlers that are content (their goods, low taxes)."), ""])
 	if _route_left_open(p):
 		out.append([Lang.t("The trade route window is still open: close it with its tick (ringed)."), ""])
+	if sea and p == 50 and main.scenario._ships_of(main.sim.me).any(func(sh): return sh.has("route") \
+			and bool(sh.route.get("enabled", false)) and sh.route.get("waypoints", []).size() >= 2 \
+			and not main.scenario._moves_goods(sh.route)):
+		out.append([Lang.t(EMPTY_ROUTE), ""])
 	if main.tick_rate == 0:  # paused: nothing comes (a building waits for it, the tasks do not go on)
 		out.append([Lang.t("The game is paused: press P to let it run on."), ""])
 		return out

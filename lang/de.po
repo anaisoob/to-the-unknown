@@ -1064,3 +1064,6 @@ msgstr "Dieser Bootsbauer steht zu weit vom Kontor entfernt: Sein Sammler kann d
 
 msgid "The game is paused: press P to let it run on."
 msgstr "Das Spiel ist pausiert: Drückt P, damit es weiterläuft."
+
+msgid "Your route runs but carries nothing: in its window set a good to load at one warehouse and to unload at the other (it need not be started again)."
+msgstr "Eure Route läuft, befördert aber nichts: Legt in ihrem Fenster eine Ware fest, die an einem Kontor geladen und am anderen entladen wird (sie muss nicht neu gestartet werden)."
