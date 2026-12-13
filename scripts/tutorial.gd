@@ -87,6 +87,8 @@ var _counts := {}                  # _just_built: kind -> how many there were
 var _built_at := {}                # kind -> the tick its count last went up
 var _hungry := false               # _food_short
 var _no_room := ""                 # what makes room then (_no_room_aim)
+var _wall_house = null             # _no_room "demolish": the house whose place opens the walled square
+var _tent_banned := {}             # _tent_spot_at: places that would close the square in
 var _land_key := ""
 var _land := {}
 var _ways_key := ""
@@ -398,6 +400,11 @@ func _update() -> void:
 		var aim := str(r[2]) if r.size() > 2 else ""
 		if aim == "menu:tent" and not _tent_room():  # full round the square: what makes room
 			aim = _no_room_aim()
+			if aim == "demolish" and _wall_house != null and not _wall_house.get("removed", false):
+				target = _target("demolish")
+				_spot_kind = ""
+				spot = [_wall_house.kind, _wall_house.origin]
+				return
 		if aim == "menu:trail":  # the path to draw: gold tiles
 			way = _row_way(p)
 		if aim.begins_with("order:"):  # unit@tab@kind: the ship's order button, else its tab, else the yard
@@ -1428,22 +1435,86 @@ func _tent_spot_at(sq: Dictionary, pavs: Array):
 	var centre: Vector2i = near if near != null else sq.origin
 	_tree_sums(sq.origin, 14 + 4, false)
 	var open := _square_ring(sq)
+	var banned: Dictionary = _tent_banned.get(sq.id, {})
+	if str(banned.get("key", "")) != str(main.sim.change_id):
+		banned = {"key": str(main.sim.change_id)}
+		_tent_banned[sq.id] = banned
 	var reach := func(o):  # (and the square keeps sides a path can still reach it from)
-		return _in_range(o, kind, sq) and (pavs.is_empty() or pavs.any(func(pv): return _in_range(o, kind, pv))) \
+		return not banned.has(o) and _in_range(o, kind, sq) and (pavs.is_empty() or pavs.any(func(pv): return _in_range(o, kind, pv))) \
 				and _ring_left(open, o, kind) >= SQUARE_OPEN
 	var middle: Vector2i = sq.origin + _size("mainsquare") / 2
-	var o = _best(kind, sq.origin, 14, func(o):
-		if not reach.call(o) or not _touches(o, kind, ways):
-			return null
-		return _dist(o, middle) + 0.5 * _dist(o, centre) + 2.0 * _count_reach(o, kind, 1))
-	if o != null:
-		return o
 	var land := _path_land(sq)
-	o = _best(kind, sq.origin, 14, func(o):  # no such place: beside any path (then a path to it)
-		if not reach.call(o) or not _touches(o, kind, land):  # (and room left for that path)
-			return null
-		return _dist(o, sq.origin) + (0.0 if _touches_way(o, kind) else 6.0) + 2.0 * _count_reach(o, kind, 1))
-	return o
+	for tries in 12:  # a place that would wall the square in (no way out to free land left): the next one
+		var o = _best(kind, sq.origin, 14, func(o):
+			if not reach.call(o) or not _touches(o, kind, ways):
+				return null
+			return _dist(o, middle) + 0.5 * _dist(o, centre) + 2.0 * _count_reach(o, kind, 1))
+		if o == null:
+			o = _best(kind, sq.origin, 14, func(o):  # no such place: beside any path (then a path to it)
+				if not reach.call(o) or not _touches(o, kind, land):  # (and room left for that path)
+					return null
+				return _dist(o, sq.origin) + (0.0 if _touches_way(o, kind) else 6.0) + 2.0 * _count_reach(o, kind, 1))
+		if o == null or _keeps_way_out(sq, o, kind, land.size()):
+			return o
+		banned[o] = true
+	return null
+
+
+## The square's path land (paths and free land a path from it reaches) stays open with kind
+## at o: it loses no more than the building's own tiles and a few beside them.
+func _keeps_way_out(sq: Dictionary, o: Vector2i, kind: String, before: int) -> bool:
+	var s := _size(kind)
+	var blocked := {}
+	for x in range(o.x, o.x + s.x):
+		for y in range(o.y, o.y + s.y):
+			blocked[Vector2i(x, y)] = true
+	return _land_from(sq, blocked).size() >= before - s.x * s.y - 10
+
+
+## _path_land with some tiles taken (a building planned there, or freed: a house torn down).
+func _land_from(b: Dictionary, blocked: Dictionary, freed := {}) -> Dictionary:
+	var seen := {}
+	var queue := []
+	for c in main.sim.cells_of(b):
+		seen[c] = true
+		queue.append(c)
+	var i := 0
+	while i < queue.size():
+		var c: Vector2i = queue[i]
+		i += 1
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n: Vector2i = c + d
+			if seen.has(n) or blocked.has(n) or absi(n.x - b.origin.x) + absi(n.y - b.origin.y) > 18:
+				continue
+			if freed.has(n) or main.sim.roads.has(n) or main.sim.path_cells.has(n) or main._road_ok(n):
+				seen[n] = true
+				queue.append(n)
+	return seen
+
+
+## Houses wall the main square in: the house whose place, torn down, opens the most land a
+## path from the square then reaches (null: none opens much).
+func _house_in_the_way():
+	var sq = _first("mainsquare")
+	if sq == null:
+		return null
+	var land := _path_land(sq)
+	var best = null
+	var gain := 40  # (a house's place alone, or a little more: not worth a house)
+	for h in _mine("tent"):
+		var cells := _cells_of(h)
+		var next_to := false
+		for c in cells:
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				if land.has(c + d):
+					next_to = true
+		if not next_to:
+			continue
+		var n := _land_from(sq, {}, cells).size() - land.size()
+		if n > gain:
+			gain = n
+			best = h
+	return best
 
 
 ## The best place for kind round near: every spot in the player's settlement is scored by
@@ -1939,6 +2010,7 @@ func _yard_trouble(p: int) -> Array:
 const EMPTY_ROUTE := "Your route runs but carries nothing: in its window set a good to load at one warehouse and to unload at the other (it need not be started again)."
 const NO_ROOM_PAVILION := "No room for more tents within the reach of your pavilion. Build another pavilion where the gold field shows: tents then fit round it."
 const NO_ROOM_SQUARE := "No room for more tents round your main square. Build a second main square further off (gold field), then a pavilion and tents round it. Pioneers' houses also hold more inhabitants than tents."
+const WALLED_IN := "Your houses close the main square in: no new path can lead from it to free land, so no more tents get its goods. Tear down this house (gold arrow; the Destroy button below the minimap, ringed) and lead a path out across its place: new tents then fit beyond it."
 const TOWN_RADIUS := 14.0
 const SQUARE_CLEAR := 9.0  # the main square's field keeps this far from the player's other buildings
 const FOOD_SHORT := 4
@@ -2000,6 +2072,8 @@ func _tips(t: Dictionary, p: int, lacks: Array) -> Array:
 				out.append([Lang.t(NO_ROOM_PAVILION), ""])
 			"menu:mainsquare":
 				out.append([Lang.t(NO_ROOM_SQUARE), ""])
+			"demolish":
+				out.append([Lang.t(WALLED_IN), ""])
 			_:
 				out.append([Lang.t("No room for more tents round the main square and the pavilion. Your tents grow into pioneers' houses with more inhabitants: they need boards (a second lumberjack) and settlers that are content (their goods, low taxes)."), ""])
 	if _route_left_open(p):
@@ -2049,10 +2123,15 @@ func _tent_room() -> bool:
 		_room = _find_spot("tent") != null
 		_no_room = ""
 		if not _room:
+			_wall_house = null
 			if _tent_spot(true) != null and _find_spot("pavilion") != null:
 				_no_room = "menu:pavilion"
 			elif _find_spot("mainsquare") != null:
 				_no_room = "menu:mainsquare"
+			else:
+				_wall_house = _house_in_the_way()
+				if _wall_house != null:
+					_no_room = "demolish"
 	return _room
 
 

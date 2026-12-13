@@ -4,6 +4,7 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- Tutorial 1: the gold path tiles run to the nearest path already joined, as dragging between those two tiles draws them. New tents never close the main square's last way out to free land; a square already walled in by houses gets one house pointed out to tear down (the one whose place opens the most land).
 - A trail being drawn shows its tiles in strong blue (red where it cannot go), clear of the whitened land it may be built on.
 - Tutorial 1: a path the card asks for is shown as gold tiles; workplace fields go only where a path can reach them, and a workplace closed in by buildings is pointed out to be built again elsewhere. When food runs short the card offers a fisherman only at fish no other fisherman takes, else a hunter at game no other hunter reaches, else buying food from the trader.
 - Tutorial 1: before it asks for more workplaces, the card points out any whose goods never reach a store (no path to it, or beyond its carriers' reach: then a storage tent by it); after a new fisherman or lumberjack it gives it time before asking for another. The main square's gold field keeps off your other buildings.

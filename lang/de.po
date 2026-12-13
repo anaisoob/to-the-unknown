@@ -1097,3 +1097,6 @@ msgstr "Die Nahrung wird knapp und nahe Eurer Stadt gibt es keine Fische und kei
 
 msgid "No path can reach this workplace from the warehouse or a storage tent: buildings close it in. Tear it down: press the Destroy button below the minimap (ringed), then click the workplace (gold arrow); build it again where the card shows."
 msgstr "Kein Weg kann diesen Betrieb vom Lagerhaus oder einem Lagerzelt aus erreichen: Gebäude schließen ihn ein. Reißt ihn ab: Drückt die Schaltfläche Abreißen unter der Minikarte (umkreist) und klickt dann auf den Betrieb (goldener Pfeil); baut ihn dort neu, wo die Karte es zeigt."
+
+msgid "Your houses close the main square in: no new path can lead from it to free land, so no more tents get its goods. Tear down this house (gold arrow; the Destroy button below the minimap, ringed) and lead a path out across its place: new tents then fit beyond it."
+msgstr "Eure Häuser schließen den Marktplatz ein: Kein neuer Weg kann von ihm zu freiem Land führen, darum bekommen keine weiteren Zelte seine Waren. Reißt dieses Haus ab (goldener Pfeil; die Schaltfläche Abreißen unter der Minikarte, umkreist) und führt einen Weg über seinen Platz hinaus: Dahinter passen dann neue Zelte."
