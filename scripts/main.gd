@@ -1861,8 +1861,9 @@ func _square_tile(c: Vector2i) -> bool:
 
 
 func _road_search(a: Vector2i, b: Vector2i, inside: bool) -> Array:
-	if not _road_ok(a) or not _road_ok(b) or (inside and not (_road_buildable(a) and _road_buildable(b))):
-		return []
+	for e in [a, b]:  # (from or to the main square: the trail ends beside it)
+		if not (_road_ok(e) or _square_tile(e)) or (inside and not (_road_buildable(e) or _square_tile(e))):
+			return []
 	if a == b:
 		return [a]
 	var moves := [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(0, 1), Vector2i(1, 0)]

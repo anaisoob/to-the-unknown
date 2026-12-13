@@ -1308,9 +1308,12 @@ func _ships(unit: String) -> int:
 	return main.scenario._ships_of(main.sim.me).filter(func(s): return str(s.get("unit", "")) == unit).size()
 
 
-## The boat builder has the unit ordered (waiting or being built) or launched more than had.
+## A boat builder whose collector reaches a warehouse has the unit ordered (waiting or being
+## built); an order at one cut off from the warehouses is never built, so it does not count.
 func _ordered(unit: String) -> bool:
 	for b in _mine("boatbuilder"):
+		if not main.scenario.supplied_one(b):
+			continue
 		var job = b.get("ship_job")
 		if job != null and str(job.unit) == unit:
 			return true
@@ -1611,7 +1614,7 @@ func _sea_tasks() -> Dictionary:
 				["Choose the boat builder in the build menu, on the pioneers' tab (II)", func(): return _chosen_or_built("boatbuilder"), "menu:boatbuilder"],
 				["Place it on the coast (gold field)", func(): return not _mine("boatbuilder").is_empty(), "", "boatbuilder"],
 				["Connect it with a path to the warehouse within its reach", func(): return sc._supplied("boatbuilder") > 0, "menu:trail"]]},
-		30: {"title": "A trade ship", "ship": "HUKER_SHIP", "waits": [2],
+		30: {"title": "A trade ship", "ship": "HUKER_SHIP", "waits": [2], "live": true,  # (an order cancelled: unticked)
 			"text": "The huker carries goods and trades. It has no cannons and cannot defend itself.",
 			"rows": [
 				["Click the boat builder (gold arrow)", func(): return main.selected is Dictionary and is_same(main.selected, _first("boatbuilder")), "at:boatbuilder"],
@@ -1640,7 +1643,7 @@ func _sea_tasks() -> Dictionary:
 					or sc._holds({"type": "player_trade_routes_gt", "arguments": [0]}), "route"],
 				["Click both warehouses on the map as stops, choose the goods to load and unload at each, then press \"Start route\"",
 					func(): return sc._holds({"type": "player_trade_routes_gt", "arguments": [0]})]]},
-		60: {"title": "A warship", "ship": "FRIGATE", "waits": [2],
+		60: {"title": "A warship", "ship": "FRIGATE", "waits": [2], "live": true,
 			"text": "The frigate carries cannons. The boat builder needs 7 cannons and 13 boards from your stock for it.",
 			"rows": [
 				["Click the boat builder (gold arrow)", func(): return main.selected is Dictionary and is_same(main.selected, _first("boatbuilder")), "at:boatbuilder"],
