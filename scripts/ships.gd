@@ -156,7 +156,7 @@ func _last_ship_gone(ship: Dictionary) -> void:
 		return
 	if main.sim.settlements.any(func(st): return st.owner == me):
 		return
-	Audio.play_ui("lose.ogg", 10.0, "sounds/events/scenario")
+	Audio.play_ui("lose.ogg", 0.7, "sounds/events/scenario")
 	var text := "Your last ship is lost, and you have no settlement: nothing can be built any more."
 	if Net.active():
 		main.ui.add_custom(text)

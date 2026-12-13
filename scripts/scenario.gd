@@ -431,7 +431,7 @@ func _run(action: Dictionary) -> void:
 			pass
 		"lose":
 			main.ui.add_message("YOU_LOST")
-			Audio.play_ui("lose.ogg", 10.0, "sounds/events/scenario")
+			Audio.play_ui("lose.ogg", 0.7, "sounds/events/scenario")
 			_later(sim.tick + 1, "drop", null)
 		"set_var":
 			vars[str(a[0])] = a[1]
@@ -534,7 +534,7 @@ func _show_win() -> void:
 	var rate: int = main.tick_rate if main.tick_rate > 0 else 16
 	main.set_speed(0)
 	main.ui.add_message("YOU_HAVE_WON")
-	Audio.play_ui("win.ogg", 6.0, "sounds/events/scenario")  # (10 as the fork: louder than the music)
+	Audio.play_ui("win.ogg", 0.6, "sounds/events/scenario")  # (the fork: 10, full volume, far above the music)
 	Dialogs.confirm(main, "You have won!", "You have completed this scenario. Do you want to continue playing?",
 		func(): main.set_speed(rate), true,
 		func(): main.get_tree().change_scene_to_file("res://scenes/menu.tscn"))

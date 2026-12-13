@@ -11,7 +11,7 @@ What changed for players, newest first. Release notes are taken from here.
 - Tutorial 1: the storage tent's gold field lies a few tiles off the farm, out of the land its fields need, not against its wall.
 - A selected house that moves up a tier no longer raises an error every moment in its panel (the old tax slider was gone).
 - Tutorial 1, "Next tier": raising the taxes again unticks the tax step, so the card asks to lower them again; if all tents have been left, the card asks to build new ones.
-- Tutorial 1's trade task rings each step on the Buy/Sell tab: an empty slot, then tools, then the slider. The win jingle at the end of a scenario is a little quieter. Tutorial 1 names its authors as the UH team and To The Unknown; the translators' note left the scenario window.
+- Tutorial 1's trade task rings each step on the Buy/Sell tab: an empty slot, then tools, then the slider. The win and lose jingles are quieter (they played at full volume, far above the music). Tutorial 1 names its authors as the UH team and To The Unknown; the translators' note left the scenario window.
 - Battle music: "Sea Fight" no longer plays among the other tracks; it fades in while your ships fight or your buildings are hit (not when your warehouses and towers fire at passing pirates) and fades out 20 seconds after the last shot (Settings, Music switches it off).
 - Two new tracks: "Medieval Town" by syncopika and "The Old Tower Inn" by RandomMind.
 - Loading screen tips: no repeated tip, no note about unfinished tiers, the main square and paths by their names, a correct pavilion tip.
