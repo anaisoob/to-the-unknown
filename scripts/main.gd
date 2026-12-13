@@ -1844,14 +1844,24 @@ func _preferred_turn(previous: Vector2i, current: Vector2i, next: Vector2i) -> b
 
 
 ## UH a_star_find_path for trails: shortest, then fewest turns.
-## own: the player's drawing: tiles outside the settlement (where nothing is built) cost as
-## much as a detour of OUTSIDE_STEPS tiles, so the trail goes round inside when it can
-## (the port's own; the fork drew the shortest way and left gaps outside).
-const OUTSIDE_STEPS := 20
-
-
+## The trail between two tiles. It may lead across a main square of the player (people walk
+## on it like on a trail: those tiles are left out, nothing is built there). own: the player's
+## drawing goes round inside the settlement when it can (the fork drew the shortest way and
+## left gaps where nothing can be built); else the shortest way.
 func road_path_between(a: Vector2i, b: Vector2i, own := false) -> Array:
-	if not _road_ok(a) or not _road_ok(b):
+	var path := _road_search(a, b, true) if own else []
+	if path.is_empty():
+		path = _road_search(a, b, false)
+	return path.filter(func(c): return not _square_tile(c))
+
+
+func _square_tile(c: Vector2i) -> bool:
+	var o = occupied.get(c)
+	return o is Dictionary and str(o.get("kind", "")) == "mainsquare" and sim.building_owner(o) == sim.me
+
+
+func _road_search(a: Vector2i, b: Vector2i, inside: bool) -> Array:
+	if not _road_ok(a) or not _road_ok(b) or (inside and not (_road_buildable(a) and _road_buildable(b))):
 		return []
 	if a == b:
 		return [a]
@@ -1873,12 +1883,14 @@ func road_path_between(a: Vector2i, b: Vector2i, own := false) -> Array:
 			break
 		for m in moves:
 			var cell: Vector2i = key[0] + m
-			if not _road_ok(cell) or absi(cell.x - a.x) + absi(cell.y - a.y) > 200:
+			if absi(cell.x - a.x) + absi(cell.y - a.y) > 200:
+				continue
+			if not _road_ok(cell) and not _square_tile(cell):
+				continue
+			if inside and not _road_buildable(cell) and not _square_tile(cell):
 				continue
 			var axis := 0 if m.x != 0 else 1
 			var cost: int = item[1] + ROAD_STEP
-			if own and not _road_buildable(cell):
-				cost += OUTSIDE_STEPS * ROAD_STEP
 			if axis != key[1]:
 				var before = best[key][1]
 				if before == null:
@@ -3521,6 +3533,7 @@ static func tinted(sprite: CanvasItem, tint: Color) -> Color:
 ## (trees, mountains, mines, ambient) become see-through (TRANSPARENCY_VALUE 180 of 255);
 ## the next T makes them solid again.
 func toggle_translucency() -> void:
+	_sel_change = -1  # the trees round the selected building see-through again
 	if translucent.is_empty():
 		for o in objects:
 			if world.buildings.get(o.kind, {}).get("translucent", false) and o.has("sprite"):

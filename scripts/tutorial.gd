@@ -1219,6 +1219,10 @@ func _mine(kind: String) -> Array:
 
 func _first(kind: String):
 	var l := _mine(kind)
+	if kind == "boatbuilder":  # one whose collector reaches a warehouse first
+		for b in l:
+			if main.scenario.supplied_one(b):
+				return b
 	return l[0] if not l.is_empty() else null
 
 
@@ -1354,6 +1358,9 @@ func _frigate_lost(p: int) -> Array:
 	if yard == null:  # the boat builder torn down too: a new one first
 		return ["Your frigate was sunk and your boat builder is gone. Build a new boat builder on the coast (gold field) and connect it to the warehouse, then order a frigate there.",
 			"" if main.build_type == "boatbuilder" else "menu:boatbuilder", "boatbuilder", 0]
+	if not main.scenario.supplied_one(yard):
+		return ["The boat builder's collector reaches no warehouse: connect it with a path to a warehouse within its reach (gold arrow).",
+			"menu:trail", ["boatbuilder", yard.origin], 0]
 	if _ordered("FRIGATE"):
 		return ["Your frigate was sunk. A new one is being built: wait until it is launched.", "speed", null, 0]
 	var text := "Your frigate was sunk. Order a new one: click the boat builder (gold arrow), and on its \"War ships\" tab press the tick beside the frigate."
@@ -1607,7 +1614,7 @@ func _sea_tasks() -> Dictionary:
 		30: {"title": "A trade ship", "ship": "HUKER_SHIP", "waits": [2],
 			"text": "The huker carries goods and trades. It has no cannons and cannot defend itself.",
 			"rows": [
-				["Click the boat builder (gold arrow)", func(): return main.selected is Dictionary and str(main.selected.get("kind", "")) == "boatbuilder", "at:boatbuilder"],
+				["Click the boat builder (gold arrow)", func(): return main.selected is Dictionary and is_same(main.selected, _first("boatbuilder")), "at:boatbuilder"],
 				["On its \"Trade boats\" tab (ringed), press the tick beside the huker", func(): return _ordered("HUKER_SHIP") or _ships("HUKER_SHIP") > 1,
 					"order:HUKER_SHIP@BoatbuilderTradeTab@boatbuilder"],
 				["Wait until it is launched: the collector brings the goods first", func(): return _ships("HUKER_SHIP") > 1]]},
@@ -1636,7 +1643,7 @@ func _sea_tasks() -> Dictionary:
 		60: {"title": "A warship", "ship": "FRIGATE", "waits": [2],
 			"text": "The frigate carries cannons. The boat builder needs 7 cannons and 13 boards from your stock for it.",
 			"rows": [
-				["Click the boat builder (gold arrow)", func(): return main.selected is Dictionary and str(main.selected.get("kind", "")) == "boatbuilder", "at:boatbuilder"],
+				["Click the boat builder (gold arrow)", func(): return main.selected is Dictionary and is_same(main.selected, _first("boatbuilder")), "at:boatbuilder"],
 				["On its \"War ships\" tab (ringed), press the tick beside the frigate", func(): return _ordered("FRIGATE") or _ships("FRIGATE") > 0,
 					"order:FRIGATE@BoatbuilderWar2Tab@boatbuilder"],
 				["Wait until it is launched", func(): return _ships("FRIGATE") > 0]]},

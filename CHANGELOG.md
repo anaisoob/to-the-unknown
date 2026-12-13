@@ -5,8 +5,8 @@ What changed for players, newest first. Release notes are taken from here.
 ## Unreleased
 
 - Loading screen tips: no repeated tip, no note about unfinished tiers, the main square and paths by their names, a correct pavilion tip.
-- Trees round a selected building become see-through, so a lumberjack's tent in the forest can be seen (T still makes all trees see-through).
-- A path you draw goes round inside your settlement when it can, instead of the shortest way across land where nothing can be built.
+- Trees round a selected building become see-through, so a lumberjack's tent in the forest can be seen (T still makes all trees see-through and keeps them so).
+- A path you draw goes round inside your settlement whenever such a way exists, instead of the shortest way across land where nothing can be built; it may lead across your main square (people walk on it as on a path).
 - The "no access to the main square" sign leaves a house as soon as a path joins it to a main square, not only at the next monthly check.
 - Tutorials: the trade route task needs a route that loads a good at one warehouse and unloads it at the other; the weaver task needs cloth the weaver made (cloth unloaded from a ship no longer counts); the pasture task needs a pasture within the farm's reach; the storage tent task needs a path from the tent to the farm; the boat builder task needs a path to a warehouse within the boat builder's reach; with the boat builder gone or cut off in the ship tasks, the card asks for a new one or a path first; in the pirate task the card follows the frigate you select (else the one with the most cannons) and sends it to the nearest warehouse that holds the cannons it lacks; with the frigate sunk and the boat builder torn down, the card asks for a new boat builder first.
 - A tutorial saved just before its win window loads with the closing pages first, then the window.

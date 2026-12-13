@@ -334,20 +334,27 @@ func _connected(kind: String, others: Array) -> int:
 ## Buildings of a kind whose collectors can fetch from a store: a warehouse or storage tent of
 ## their settlement within their radius, joined by a path (a path alone is not enough).
 func _supplied(kind: String) -> int:
-	var sim = main.sim
-	var r: int = int(main.world.buildings[kind].radius)
 	var n := 0
 	for st in _settlements():
 		for b in _of_kind(st, kind):
-			var target := {}
-			for k in ["warehouse", "storagetent"]:
-				for s in _of_kind(st, k):
-					if sim.rects_distance2(b, s) <= r * r:
-						for c in sim.cells_of(s):
-							target[c] = true
-			if not target.is_empty() and _reaches(b, target):
+			if supplied_one(b):
 				n += 1
 	return n
+
+
+func supplied_one(b: Dictionary) -> bool:
+	var sim = main.sim
+	var st = sim.settlement_of(b)
+	if st == null:
+		return false
+	var r: int = int(main.world.buildings[b.kind].radius)
+	var target := {}
+	for k in ["warehouse", "storagetent"]:
+		for s in _of_kind(st, k):
+			if sim.rects_distance2(b, s) <= r * r:
+				for c in sim.cells_of(s):
+					target[c] = true
+	return not target.is_empty() and _reaches(b, target)
 
 
 func _reaches(b: Dictionary, target: Dictionary) -> bool:
