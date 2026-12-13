@@ -1070,3 +1070,6 @@ msgstr "Eure Route läuft, befördert aber nichts: Legt in ihrem Fenster eine Wa
 
 msgid "{title} (in battles)"
 msgstr "{title} (bei Kämpfen)"
+
+msgid "Your settlers have left and their tents are gone. Build tents round the main square again (gold field) and keep the taxes low, so that they stay."
+msgstr "Eure Siedler sind fortgezogen und ihre Zelte verschwunden. Baut wieder Zelte um den Marktplatz (goldenes Feld) und haltet die Steuern niedrig, damit sie bleiben."

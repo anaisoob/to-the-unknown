@@ -1394,6 +1394,8 @@ func _trouble(p: int) -> Array:
 		return lost if not lost.is_empty() else _yard_trouble(p)
 	if p <= 19 or _mine("lumberjack").is_empty():
 		return []
+	if p > 28 and _first("mainsquare") != null and _mine("tent").is_empty():  # all left (high taxes, no goods)
+		return [TENTS_GONE, "" if main.build_type == "tent" else "menu:tent", "tent", 0]
 	var boards := _stored_any("4")
 	var ship = _my_ship()
 	if ship != null:
@@ -1461,6 +1463,7 @@ func _yard_trouble(p: int) -> Array:
 
 
 const EMPTY_ROUTE := "Your route runs but carries nothing: in its window set a good to load at one warehouse and to unload at the other (it need not be started again)."
+const TENTS_GONE := "Your settlers have left and their tents are gone. Build tents round the main square again (gold field) and keep the taxes low, so that they stay."
 const TOO_FAR := "This boat builder is too far from the warehouse: its collector cannot fetch the goods. Build another one on the gold field, nearer the warehouse (you can tear the first one down)."
 const CUT_OFF := "The boat builder's collector reaches no warehouse: build a boat builder near the warehouse (gold field)."
 const PAUSED := "Building the ship is paused: click the boat builder (gold arrow) and press Resume in its panel."
@@ -1645,7 +1648,7 @@ func _tasks() -> Dictionary:
 				["Tents with a path to the pavilion: {n}/4", func():
 					var n: int = sc._connected("tent", ["pavilion"])
 					return [n > 3, n], "menu:trail"]]},
-		43: {"title": "Next tier", "waits": [2],
+		43: {"title": "Next tier", "waits": [2], "live": true,  # (the tax raised again: lower it again)
 			"text": "With low taxes and their needs met, sailors move up to pioneers. Each upgrade costs boards.",
 			"rows": [
 				["Click the main square (gold arrow)", func(): return main.selected is Dictionary and str(main.selected.get("kind", "")) == "mainsquare", "at:mainsquare"],
