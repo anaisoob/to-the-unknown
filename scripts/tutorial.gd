@@ -1437,6 +1437,14 @@ func _trouble(p: int) -> Array:
 		if trees < 8:
 			return ["Boards are running out and your lumberjacks reach too few trees. Build another lumberjack deep in the forest (gold field; it needs no boards) and connect it with a path.",
 				"menu:lumberjack", "lumberjack", 0]
+	var stores := {}  # (the stores' collectors fetch the boards along paths)
+	for k in ["warehouse", "storagetent"]:
+		for b in _mine(k):
+			for c in main.sim.cells_of(b):
+				stores[c] = true
+	var cut := _mine("lumberjack").filter(func(l): return not main.scenario._reaches(l, stores))
+	if not cut.is_empty():  # (a second one built for the boards: its boards wait there)
+		return [LUMBERJACK_CUT_OFF, "" if main.build_type == "trail" else "menu:trail", ["lumberjack", cut[0].origin], cut.size()]
 	if p > 28 and _first("mainsquare") != null:
 		var loose := _unconnected_tents()
 		if not loose.is_empty():
@@ -1493,6 +1501,7 @@ func _yard_trouble(p: int) -> Array:
 
 
 const EMPTY_ROUTE := "Your route runs but carries nothing: in its window set a good to load at one warehouse and to unload at the other (it need not be started again)."
+const LUMBERJACK_CUT_OFF := "A lumberjack without a path to the warehouse or a storage tent: its boards stay there. Connect it with a path (gold arrow)."
 const TENTS_GONE := "Your settlers have left and their tents are gone. Build tents round the main square again (gold field) and keep the taxes low, so that they stay."
 const TOO_FAR := "This boat builder is too far from the warehouse: its collector cannot fetch the goods. Build another one on the gold field, nearer the warehouse (you can tear the first one down)."
 const CUT_OFF := "The boat builder's collector reaches no warehouse: build a boat builder near the warehouse (gold field)."

@@ -1073,3 +1073,6 @@ msgstr "{title} (bei Kämpfen)"
 
 msgid "Your settlers have left and their tents are gone. Build tents round the main square again (gold field) and keep the taxes low, so that they stay."
 msgstr "Eure Siedler sind fortgezogen und ihre Zelte verschwunden. Baut wieder Zelte um den Marktplatz (goldenes Feld) und haltet die Steuern niedrig, damit sie bleiben."
+
+msgid "A lumberjack without a path to the warehouse or a storage tent: its boards stay there. Connect it with a path (gold arrow)."
+msgstr "Ein Holzfäller ohne Weg zum Lagerhaus oder zu einem Lagerzelt: Seine Bretter bleiben dort liegen. Verbindet ihn mit einem Weg (goldener Pfeil)."
