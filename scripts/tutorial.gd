@@ -1316,8 +1316,9 @@ func _frigate_lost(p: int) -> Array:
 	if p != SEA_LAST or _frigate() != null:
 		return []
 	var yard = _first("boatbuilder")
-	if yard == null:
-		return []
+	if yard == null:  # the boat builder torn down too: a new one first
+		return ["Your frigate was sunk and your boat builder is gone. Build a new boat builder on the coast (gold field) and connect it to the warehouse, then order a frigate there.",
+			"" if main.build_type == "boatbuilder" else "menu:boatbuilder", "boatbuilder", 0]
 	if _ordered("FRIGATE"):
 		return ["Your frigate was sunk. A new one is being built: wait until it is launched.", "speed", null, 0]
 	var text := "Your frigate was sunk. Order a new one: click the boat builder (gold arrow), and on its \"War ships\" tab press the tick beside the frigate."

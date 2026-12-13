@@ -1441,6 +1441,13 @@ func run_cmdline(args: Dictionary) -> void:
 		main.sim.gold = int(args.gold)
 	if args.has("sinkship"):  # --sinkship[=SECS]: the local player's ships go down (game over without a settlement)
 		_sink_my_ships(int(args.sinkship if args.sinkship != "" else "3"))
+	if args.has("frigatelost"):  # --frigatelost (Tutorial 2's pirate task): the frigate sunk, the boat builders torn down
+		main.scenario.vars["tutorial_progress"] = 70
+		for s in main.sim.ships.filter(func(s): return str(s.get("owner", "player")) == main.sim.me and str(s.unit) == "FRIGATE"):
+			s.health = 0.0
+			main.sim.combat.sink(s)
+		for b in main.sim.of_kind("boatbuilder").filter(func(b): return main.sim.building_owner(b) == main.sim.me):
+			main.commands.give("tear", [main.sim.cells_of(b)])
 	if args.has("gulls"):  # --gulls: the first flock of seagulls at once
 		main.seagulls.next_flock = 0.5
 	if args.has("peace"):  # --peace=SECS: the pirate's peace time from now

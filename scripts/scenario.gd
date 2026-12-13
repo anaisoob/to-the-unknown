@@ -260,7 +260,8 @@ func _holds(c: Dictionary) -> bool:
 			return _ships_of(sim.me).filter(func(s): return str(s.get("unit", "")) == str(a[0])).size() > int(a[1])
 		"player_trade_routes_gt":
 			return _ships_of(sim.me).filter(func(s): return s.has("route") and bool(s.route.get("enabled", false)) \
-				and s.route.get("waypoints", []).size() >= 2).size() > int(a[0])
+				and s.route.get("waypoints", []).size() >= 2 \
+				and s.route.waypoints.any(func(w): return not w.get("res", {}).is_empty())).size() > int(a[0])  # (a route that moves no good does not count)
 		"pirate_ships_sunk_gt":
 			return int(vars.get(PIRATE_SHIPS_SUNK, 0)) > int(a[0])
 	push_warning("scenario: unknown condition %s" % c.type)
