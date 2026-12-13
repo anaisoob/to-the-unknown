@@ -597,6 +597,7 @@ def still(uh, frames, packer):
 
 # scenarios (horizons/scenario, content/scenarios): the languages the port will have
 SCENARIO_LANGS = ('en', 'de')
+BATTLE_MUSIC = ['seafight.ogg']  # the port's own: only while the local player fights
 SCENARIO_NAMES = {'tutorial': 'Tutorial 1: Basics', 'tutorial_at_sea': 'Tutorial 2: At sea'}  # ScenarioMapWidget.display_name
 
 
@@ -1096,6 +1097,11 @@ def main():
 		for f in sorted(src.glob('*.ogg')):
 			shutil.copyfile(f, audio / 'voice' / group / f.name)
 	tracks = yaml.safe_load((uh / 'content/audio/music/tracks.yaml').read_text()) or {}
+	# tracks added here (art/music: the fork is frozen), beside the fork's
+	our_music = Path(__file__).resolve().parent.parent / 'art' / 'music'
+	tracks |= yaml.safe_load((our_music / 'tracks.yaml').read_text()) or {}
+	for f in sorted(our_music.glob('*.ogg')):
+		shutil.copyfile(f, audio / 'music' / f.name)
 	game_sql = (uh / 'content/game.sql').read_text()
 	sound_files = {int(i): Path(f).name for i, f in
 	               re.findall(r'^INSERT INTO "sounds" VALUES\(\s*(\d+),\s*\'([^\']+)\'\);', game_sql, re.M)}
@@ -1103,7 +1109,8 @@ def main():
 	                  re.findall(r'INSERT INTO "sounds_special" VALUES\(\'(\w+)\',\s*(\d+)\);', game_sql)}
 	(audio / 'tracks.json').write_text(json.dumps({
 		'specials': sounds_special,  # clicks in the menu too, before the world is loaded
-		'ingame': sorted(f.name for f in (uh / 'content/audio/music').glob('*.ogg')),
+		'ingame': sorted(f.name for f in [*(uh / 'content/audio/music').glob('*.ogg'), *our_music.glob('*.ogg')]),
+		'battle': BATTLE_MUSIC,  # played while the player fights (audio.gd), not among the others
 		'menu': sorted('menu/' + f.name for f in (uh / 'content/audio/music/menu').glob('*.ogg')),
 		'tracks': tracks}, indent=1))
 	balance = sqlite3.connect(':memory:')

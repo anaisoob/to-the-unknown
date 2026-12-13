@@ -249,6 +249,12 @@ func _ready() -> void:
 		if sim.building_owner(b) == sim.me or ships.attacked_by_player(b):
 			b.bar_until = Time.get_ticks_msec() + ships.HEALTH_DISPLAY_MS
 			ships.hit_buildings[int(b.id)] = b)
+	# battle music: the local player's ships fire or are hit, its buildings are hit or fire
+	sim.combat.fired.connect(func(ship, _dest, _side): if _mine(ship): Audio.battle_heard())
+	sim.combat.impact.connect(func(_p, hit): if hit is Dictionary and _mine(hit): Audio.battle_heard())
+	sim.combat.building_hit.connect(func(b): if sim.building_owner(b) == sim.me: Audio.battle_heard())
+	sim.combat.battery_fired.connect(func(b, _dest): if sim.building_owner(b) == sim.me: Audio.battle_heard())
+	sim.combat.tower_fired.connect(func(b, _dest): if sim.building_owner(b) == sim.me: Audio.battle_heard())
 	sim.combat.battery_fired.connect(func(b, dest): combatfx.battery(b, dest))
 	sim.combat.tower_fired.connect(func(b, dest): combatfx.battery(b, dest))
 	sim.message.connect(ui.add_message)
@@ -2945,6 +2951,10 @@ func _update_listener() -> void:
 
 
 ## Weapon._play_shot: one of the cannon sounds, only for shots near the view.
+func _mine(unit: Dictionary) -> bool:
+	return str(unit.get("owner", sim.LOCAL)) == sim.me
+
+
 func _on_shot(at: Vector2) -> void:
 	if combatfx.near_view(at):
 		Audio.play_at("cannon%d.ogg" % randi_range(0, 2), at)

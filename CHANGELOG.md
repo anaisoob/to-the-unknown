@@ -4,7 +4,8 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
-- The track "seafight" is off by default; Settings, Music switches it on.
+- Battle music: "Sea Fight" no longer plays among the other tracks; it fades in while your ships or buildings fight and fades out 20 seconds after the last shot (Settings, Music switches it off).
+- Two new tracks: "Medieval Town" by syncopika and "The Old Tower Inn" by RandomMind.
 - Loading screen tips: no repeated tip, no note about unfinished tiers, the main square and paths by their names, a correct pavilion tip.
 - Trees round a selected building become see-through, so a lumberjack's tent in the forest can be seen (T still makes all trees see-through and keeps them so).
 - A path you draw goes round inside your settlement whenever such a way exists, instead of the shortest way across land where nothing can be built; it may lead across your main square (people walk on it as on a path), and to or from it.

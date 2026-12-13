@@ -1,0 +1,9 @@
+Music added in To The Unknown (art/music/)
+------------------------------------------
+
+art/music/medieval_town.ogg: "medieval town" by syncopika, released under the Creative
+Commons Attribution 3.0 Unported License (CC BY 3.0),
+https://opengameart.org/content/medieval-town , unchanged.
+
+art/music/the_old_tower_inn.ogg: "Medieval: The Old Tower Inn" by RandomMind, released under
+CC0 1.0, https://opengameart.org/content/medieval-the-old-tower-inn , unchanged.

@@ -1,0 +1,9 @@
+# Music made for or added to To The Unknown (the fork's tracks stay in its content/audio/music).
+# loudness: integrated LUFS by ffmpeg ebur128, as ../unknown-horizons/development/measure_music_loudness.py
+# measures it (the game evens every track out to -14 LUFS).
+medieval_town.ogg:
+  title: Medieval Town
+  loudness: -26.4
+the_old_tower_inn.ogg:
+  title: The Old Tower Inn
+  loudness: -17.4

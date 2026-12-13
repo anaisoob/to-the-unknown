@@ -40,7 +40,14 @@ var mute_ui := false               # MuteUISounds: no hover and click sounds
 var volume_music := DEFAULT_MUSIC  # VolumeMusic (0..0.2, shown as 0..100 %)
 var volume_effects := DEFAULT_EFFECTS  # VolumeEffects (0..0.5, shown as 0..100 %)
 var disabled_music := {}           # DisabledMusic: track names never played
-const DEFAULT_DISABLED_MUSIC := ["seafight.ogg"]  # off until switched on in Settings, Music (the port's own)
+# battle music (the port's own): while the local player fights, a battle track (tracks.json
+# "battle", not among the others) fades in; BATTLE_HOLD s after the last shot it fades out
+const BATTLE_HOLD := 20.0
+const MUSIC_FADE := 1.5
+var battle_tracks: Array = []
+var in_battle := false
+var _battle_until := 0.0
+var _fade: Tween
 var rng := RandomNumberGenerator.new()
 var music: AudioStreamPlayer
 var music_list: Array = []         # the playlist (paths below gen/audio/music)
@@ -85,7 +92,8 @@ func _ready() -> void:
 		var d: Dictionary = JSON.parse_string(f.get_as_text())
 		tracks = d.get("tracks", {})
 		specials = d.get("specials", {})
-		var ingame: Array = d.get("ingame", [])
+		battle_tracks = d.get("battle", [])
+		var ingame: Array = d.get("ingame", []).filter(func(t): return not t in battle_tracks)
 		var menu: Array = d.get("menu", [])
 		# few menu tracks: some in-game ones after them, and those count as played
 		var playlist := menu.duplicate()
@@ -161,6 +169,7 @@ func _on_node_added(node: Node) -> void:
 ## The menu: its tracks first (check_music with play_menu_tracks).
 func start_menu_music() -> void:
 	set_game_paused(false)
+	_end_battle_now()
 	if not _on() or music.playing:
 		return
 	music_list = _menu_order.duplicate()
@@ -170,6 +179,7 @@ func start_menu_music() -> void:
 ## A game was started or loaded: after the playing track the in-game tracks follow.
 func start_game_music() -> void:
 	set_game_paused(false)
+	_end_battle_now()
 	if not _on():
 		return
 	music_list = _ingame.duplicate()
@@ -178,6 +188,12 @@ func start_game_music() -> void:
 
 
 func play_next_track() -> void:
+	if in_battle:  # the battle goes on: a battle track again
+		var fight := _battle_choice()
+		if fight != "":
+			_play(fight)
+			return
+		in_battle = false  # (its tracks switched off meanwhile)
 	if not _on() or music_list.is_empty():
 		return
 	# _next_track: an enabled track, not one played very recently
@@ -191,17 +207,63 @@ func play_next_track() -> void:
 	if candidates.is_empty():
 		candidates = enabled
 	var track: String = candidates[rng.randi_range(0, candidates.size() - 1)]
+	if _play(track):
+		last_tracks.append(track)
+		while last_tracks.size() > 3:
+			last_tracks.pop_front()
+
+
+func _play(track: String) -> bool:
 	var stream := _stream("res://gen/audio/music/%s" % track)
 	if stream == null:
-		return
+		return false
 	current_track = track
-	last_tracks.append(track)
-	while last_tracks.size() > 3:
-		last_tracks.pop_front()
 	music.stream = stream
 	_set_music_gain()
 	music.play()
 	_log("music %s %.1f dB" % [track, music.volume_db])
+	return true
+
+
+## An enabled battle track ("": none).
+func _battle_choice() -> String:
+	var enabled := battle_tracks.filter(func(t): return not disabled_music.has(t))
+	return "" if enabled.is_empty() else str(enabled[rng.randi_range(0, enabled.size() - 1)])
+
+
+## The local player fires or is hit: battle music (faded in), held BATTLE_HOLD s.
+func battle_heard() -> void:
+	if not _on():
+		return
+	_battle_until = Time.get_ticks_msec() / 1000.0 + BATTLE_HOLD
+	if in_battle:
+		return
+	var fight := _battle_choice()
+	if fight == "":
+		return
+	in_battle = true
+	_crossfade(func(): _play(fight))
+
+
+func _end_battle_now() -> void:
+	in_battle = false
+	if _fade != null and _fade.is_valid():
+		_fade.kill()
+
+
+## Fades the playing track out, starts the next with start (it sets the gain), fades it in.
+func _crossfade(start: Callable) -> void:
+	if _fade != null and _fade.is_valid():
+		_fade.kill()
+	_fade = create_tween()
+	if music.playing:
+		_fade.tween_property(music, "volume_db", -50.0, MUSIC_FADE)
+	_fade.tween_callback(func():
+		start.call()
+		var target := music.volume_db
+		music.volume_db = -50.0
+		var up := create_tween()
+		up.tween_property(music, "volume_db", target, MUSIC_FADE))
 
 
 ## music_gain: the track evened out to MUSIC_TARGET_LUFS by its measured loudness.
@@ -239,11 +301,14 @@ func track_title(name: String) -> String:
 ## (name, title) of every track: in-game tracks first, each group sorted by title.
 func all_tracks() -> Array:
 	var out := []
-	for group in [_ingame, _menu_order.filter(func(t): return t.begins_with("menu/"))]:
+	for group in [_ingame, _menu_order.filter(func(t): return t.begins_with("menu/")), battle_tracks]:
 		var g: Array = group.duplicate()
 		g.sort_custom(func(a, b): return track_title(a) < track_title(b))
 		for t in g:
-			out.append([t, track_title(t)])
+			var title := track_title(t)
+			if t in battle_tracks:
+				title = Lang.t("{title} (in battles)", {"title": title})
+			out.append([t, title])
 	return out
 
 
@@ -255,7 +320,7 @@ func load_settings() -> void:
 	play_sounds = bool(cfg.get_value("fife", "PlaySounds", true))
 	mute_ui = bool(cfg.get_value("uh", "MuteUISounds", false))
 	disabled_music = {}
-	for t in cfg.get_value("uh", "DisabledMusic", DEFAULT_DISABLED_MUSIC):
+	for t in cfg.get_value("uh", "DisabledMusic", []):
 		disabled_music[str(t)] = true
 
 
@@ -470,6 +535,9 @@ func set_game_paused(paused: bool) -> void:
 
 
 func _process(_delta: float) -> void:
+	if in_battle and Time.get_ticks_msec() / 1000.0 > _battle_until:  # quiet for a while: back
+		in_battle = false
+		_crossfade(play_next_track)
 	for m in map_players:
 		if m[0].playing:
 			_place(m)
