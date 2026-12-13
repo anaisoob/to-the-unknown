@@ -959,7 +959,8 @@ func _find_spot(kind: String):
 			var o = _best(kind, sq.origin, 14, func(o):
 				if not reach.call(o) or not _touches(o, kind, ways):
 					return null
-				return _dist(o, middle) + 0.5 * _dist(o, centre) + 2.0 * _count_reach(o, kind, 1))
+				return _dist(o, middle) + 0.5 * _dist(o, centre) + 2.0 * _count_reach(o, kind, 1) \
+						+ 1.5 * _nearest_tent(o) + 2.0 * _coast_near(o, kind, 2))
 			if o != null:
 				return o
 			var land := _path_land(sq)
@@ -1215,6 +1216,26 @@ func _touches_way(o: Vector2i, kind: String) -> bool:
 
 
 ## The middle of the player's buildings of kind (null: none).
+## Tiles from o to the nearest tent of the player (0: none yet): new tents join the others.
+func _nearest_tent(o: Vector2i) -> float:
+	var best := INF
+	for b in _mine("tent"):
+		best = minf(best, _dist(o, b.origin))
+	return 0.0 if best == INF else maxf(0.0, best - 2.0)
+
+
+## Cells that are no building land (beach, water) within margin of kind at o: away from the
+## shore, so a field there is not taken for "it must stand by the sea".
+func _coast_near(o: Vector2i, kind: String, margin: int) -> int:
+	var size := _size(kind)
+	var n := 0
+	for x in range(o.x - margin, o.x + size.x + margin):
+		for y in range(o.y - margin, o.y + size.y + margin):
+			if not main._land(Vector2i(x, y)):
+				n += 1
+	return n
+
+
 func _middle(kind: String):
 	var l := _mine(kind)
 	if l.is_empty():
