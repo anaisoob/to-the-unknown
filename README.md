@@ -12,6 +12,8 @@ the open-source economy and city building game, rebuilt on the
 
 **Website and downloads:** <https://anaisoob.github.io/to-the-unknown/>
 
+[![Available on itch.io](https://static.itch.io/images/badge-color.svg)](https://anaisoob.itch.io/to-the-unknown)
+
 [![A town of citizens by the sea](docs/img/town-small.jpg)](docs/img/town.jpg)
 
 ## Play
