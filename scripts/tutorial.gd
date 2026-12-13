@@ -76,6 +76,13 @@ var _room_key := ""
 var _room_checked := -100.0
 var _room := true
 var _store_for = null              # a workplace beyond the stores' carriers: the storage tent's field by it
+var way: Array = []                # the gold tiles of the path the card asks for (cells still without one)
+var _trouble_way: Array = []       # _trouble: the path its warning asks for
+var _floods := {}                  # _flood: building key -> {cell: [previous, steps]}
+var _floods_key := ""
+var _need_way: Array = []          # _best/_find_spot: the field needs a path to one of these buildings
+var _food_key := ""                # _food_fix, looked up again when the map changes
+var _food_answer := ""
 var _counts := {}                  # _just_built: kind -> how many there were
 var _built_at := {}                # kind -> the tick its count last went up
 var _hungry := false               # _food_short
@@ -355,6 +362,7 @@ func _update() -> void:
 	current = done.find(false)
 	target = null
 	ship_ring = false
+	way = []
 	ring_ship = null
 	var want_spot := ""
 	if fold:
@@ -365,6 +373,19 @@ func _update() -> void:
 		_place_spot("")
 		return
 	if not trouble.is_empty():  # first out of the dead end: what it says (a lumberjack, a path)
+		way = _trouble_way
+		if str(trouble[1]).begins_with("buy:"):  # the trader: the warehouse, its Buy/Sell tab, its slot
+			var res := str(trouble[1]).trim_prefix("buy:")
+			target = _tab_target("BuySellTab", "warehouse")
+			if target == null and main.selected is Dictionary and str(main.selected.get("kind", "")) == "warehouse":
+				target = _buysell_target(res)
+			if target == null and not (main.selected is Dictionary and str(main.selected.get("kind", "")) == "warehouse"):
+				var wh = main.sim.warehouse()
+				_spot_kind = ""
+				spot = [wh.kind, wh.origin] if wh != null else null
+			else:
+				_place_spot("")
+			return
 		target = trouble[1] if trouble[1] is Control else _target(str(trouble[1]))
 		if trouble[2] is Array:  # an arrow over the building it is about
 			_spot_kind = ""
@@ -377,6 +398,8 @@ func _update() -> void:
 		var aim := str(r[2]) if r.size() > 2 else ""
 		if aim == "menu:tent" and not _tent_room():  # full round the square: what makes room
 			aim = _no_room_aim()
+		if aim == "menu:trail":  # the path to draw: gold tiles
+			way = _row_way(p)
 		if aim.begins_with("order:"):  # unit@tab@kind: the ship's order button, else its tab, else the yard
 			var parts := aim.trim_prefix("order:").split("@")
 			var b = main.ui.tabs.order_buttons.get(parts[0])
@@ -839,6 +862,15 @@ func _draw_marker() -> void:
 				var a := TAU * k / 40.0
 				pts.append(at + Vector2(cos(a) * rx, sin(a) * rx * 0.5))
 			marker.draw_polyline(pts, c, 3.0 - i, true)
+	if not way.is_empty():  # the path to draw: gold tiles, gently pulsing
+		var fill := GOLD
+		fill.a = 0.3 + 0.15 * sin(_time * 4.0)
+		for c in way:
+			var lo := Vector2(c) - Vector2(0.5, 0.5)
+			var d: PackedVector2Array = main.ground_diamond(lo, lo + Vector2(1, 1))
+			marker.draw_colored_polygon(d, fill)
+			d.append(d[0])
+			marker.draw_polyline(d, GOLD, 1.5, true)
 	if spot == null:
 		return
 	var kind: String = spot[0]
@@ -904,6 +936,17 @@ func _search_key(kind: String) -> String:
 
 
 func _find_spot(kind: String):
+	_need_way = []
+	if kind in ["lumberjack", "hunter", "fisherman", "storagetent", "weaver", "mainsquare", "boatbuilder"] \
+			and main.sim.warehouse() != null:
+		# only where a path can join it (to the workplace the storage tent is for; else a store)
+		_need_way = [_store_for] if kind == "storagetent" and _store_for != null else _mine("warehouse") + _mine("storagetent")
+	var o = _find_spot_for(kind)
+	_need_way = []
+	return o
+
+
+func _find_spot_for(kind: String):
 	var sim = main.sim
 	var wh = sim.warehouse()
 	if wh == null and kind != "warehouse":
@@ -938,14 +981,26 @@ func _find_spot(kind: String):
 				return null if n < 10 else -float(n) + 0.6 * _dist(o, wh.origin), true)
 		"hunter":  # at the forest's edge: many trees in reach, none under it
 			_tree_sums(wh.origin, 22 + 13, false)
+			var others := not _mine("hunter").is_empty()
 			return _best(kind, wh.origin, 22, func(o):
 				var n := _count_reach(o, kind)
-				return null if n < 12 else -minf(n, 60) + _dist(o, wh.origin))
+				if n < 12:
+					return null
+				var game := _fresh_game(o) if others else 0  # (another hunter: only game he does not reach)
+				if others and game < 2:
+					return null
+				return -minf(n, 60) - 4.0 * game + _dist(o, wh.origin))
 		"fisherman":  # the nearest coast with fish, no trees cut
 			var fish: Array = sim.buildings.filter(func(f): return f.kind == "fishdeposit" and _dist(f.origin, wh.origin) < 45)
-			var near_fish := func(o):  # a fish ground in the hut's reach (before the dear path search)
+			var taken := {}  # fish grounds another fisherman takes already: no more fish for a new one
+			for m in _mine("fisherman"):
+				for f in fish:
+					if sim.rects_distance2(m, f) <= 256:
+						taken[f.origin] = true
+			var near_fish := func(o):  # two fish grounds of its own in the hut's reach (before the dear path search)
 				var probe := {"kind": "fisherman", "origin": o}
-				return fish.any(func(f): return sim.rects_distance2(probe, f) <= 256)
+				return fish.filter(func(f): return not taken.has(f.origin) and sim.rects_distance2(probe, f) <= 256).size() >= 2 \
+					and (_need_way.is_empty() or _way_possible(o, kind, _need_way))
 			var o = _ring_search(kind, wh.origin, 0, 25, func(o): return _trees_under(o, kind) == 0 and near_fish.call(o) and main.cmd.boat_reaches_fish(o))
 			return o if o != null else _ring_search(kind, wh.origin, 0, 25, func(o): return near_fish.call(o) and main.cmd.boat_reaches_fish(o))
 		"mainsquare":  # open land some way from the warehouse, room round it for tents: land on
@@ -1173,6 +1228,150 @@ func _just_built(kind: String) -> bool:
 	return now - int(_built_at.get(kind, -1000000)) < SETTLE_SECONDS * 16
 
 
+## What helps when food runs short: "fisherman" (fish no other fisherman takes, a path can
+## reach it), "hunter" (game no other hunter reaches), else "buy" (the trader).
+func _food_fix() -> String:
+	var key := "%d %d" % [main.sim.change_id, main.sim.tick / (60 * 16)]  # (game moves: once a minute)
+	if key == _food_key:
+		return _food_answer
+	_food_key = key
+	_food_answer = "buy"
+	if _find_spot("fisherman") != null:
+		_food_answer = "fisherman"
+	elif _find_spot("hunter") != null:
+		_food_answer = "hunter"
+	return _food_answer
+
+
+## Wild animals near a hunter at o that no hunter of the player reaches.
+func _fresh_game(o: Vector2i) -> int:
+	var r := int(main.world.buildings.hunter.radius)
+	var probe := {"kind": "hunter", "origin": o}
+	var hunters := _mine("hunter")
+	var n := 0
+	for a in main.sim.animals.list:
+		var at := {"kind": "tree", "origin": a.cell}
+		if main.sim.rects_distance2(probe, at) > r * r:
+			continue
+		if hunters.any(func(h): return main.sim.rects_distance2(h, at) <= r * r):
+			continue
+		n += 1
+	return n
+
+
+## A buy slot of a settlement buys res up to `limit` or more.
+func _buying(res: String, limit: int) -> bool:
+	for st in main.scenario._settlements():
+		for s in st.trade.slots:
+			if s != null and str(s.res) == res and not bool(s.selling) and int(s.limit) >= limit:
+				return true
+	return false
+
+
+# --- paths the card asks for: where they can go, and the tiles to show --------------------------
+
+## The land a path can join to b: every tile reached from beside b across land where a path
+## can be built (or lies), the player's main squares crossed; {cell: [previous, steps]}.
+func _flood(b: Dictionary) -> Dictionary:
+	var stamp := "%d %d" % [main.sim.change_id, main.roads.size()]
+	if stamp != _floods_key:
+		_floods.clear()
+		_floods_key = stamp
+	var key := "%s %s" % [b.kind, b.origin]
+	if _floods.has(key):
+		return _floods[key]
+	var seen := {}
+	var queue: Array = []
+	for c in main.cmd.neighbours(b):
+		if main._road_buildable(c) or main._square_tile(c):
+			seen[c] = [null, 0]
+			queue.append(c)
+	var i := 0
+	while i < queue.size():
+		var c: Vector2i = queue[i]
+		i += 1
+		if absi(c.x - b.origin.x) > 45 or absi(c.y - b.origin.y) > 45:
+			continue
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n: Vector2i = c + d
+			if seen.has(n):
+				continue
+			if not ((main._road_ok(n) and main._road_buildable(n)) or main._square_tile(n)):
+				continue
+			seen[n] = [c, int(seen[c][1]) + 1]
+			queue.append(n)
+	_floods[key] = seen
+	return seen
+
+
+## The tiles round kind at o (a path beside it joins it).
+func _rim(o: Vector2i, kind: String) -> Array:
+	var s := _size(kind)
+	var out := []
+	for x in range(o.x - 1, o.x + s.x + 1):
+		for y in range(o.y - 1, o.y + s.y + 1):
+			var inside := x >= o.x and x < o.x + s.x and y >= o.y and y < o.y + s.y
+			var corner := (x == o.x - 1 or x == o.x + s.x) and (y == o.y - 1 or y == o.y + s.y)
+			if not inside and not corner:
+				out.append(Vector2i(x, y))
+	return out
+
+
+## A path can join kind at o to one of the buildings.
+func _way_possible(o: Vector2i, kind: String, to: Array) -> bool:
+	var rim := _rim(o, kind)
+	for b in to:
+		var f := _flood(b)
+		for c in rim:
+			if f.has(c):
+				return true
+	return false
+
+
+## Of the buildings, the nearest a path can join b to (null: none).
+func _nearest_joinable(b: Dictionary, among: Array):
+	var best = null
+	var steps := 1 << 30
+	for t in among:
+		var f := _flood(t)
+		for c in main.cmd.neighbours(b):
+			if f.has(c) and int(f[c][1]) < steps:
+				steps = int(f[c][1])
+				best = t
+	return best
+
+
+## The shortest path between b and to, the tiles still without one (and off the main squares).
+func _way_cells(b: Dictionary, to: Dictionary) -> Array:
+	var f := _flood(to)
+	var start = null
+	for c in main.cmd.neighbours(b):
+		if f.has(c) and (start == null or int(f[c][1]) < int(f[start][1])):
+			start = c
+	var out := []
+	var c = start
+	while c != null:
+		if not main.roads.has(c) and not main._square_tile(c):
+			out.append(c)
+		c = f[c][0]
+	return out
+
+
+## The path a row asks for: the first building of the task's kinds not yet joined to its goal.
+func _row_way(p: int) -> Array:
+	var links: Dictionary = SEA_TRAIL_LINKS if sea else TRAIL_LINKS
+	for pair in links.get(p, []):
+		for b in _mine(pair[0]):
+			var goals: Array = (_stores_reaching(b) if not _stores_reaching(b).is_empty() else _mine("warehouse") + _mine("storagetent")) \
+					if pair[1] == "store" else _mine(pair[1])
+			if goals.any(func(g): return main.scenario._reaches(b, _cells_of(g))):
+				continue
+			var to = _nearest_joinable(b, goals)
+			if to != null:
+				return _way_cells(b, to)
+	return []
+
+
 ## Food runs short (hysteresis: short below FOOD_SHORT, enough again from FOOD_OK).
 func _food_short() -> bool:
 	var food := _stored_any("5")
@@ -1244,6 +1443,8 @@ func _best(kind: String, near: Vector2i, max_r: int, score: Callable, trees_ok :
 			if not trees_ok:
 				sc = float(sc) + 4.0 * _trees_under(o, kind)
 			if float(sc) >= best_score:
+				continue
+			if not _need_way.is_empty() and not _way_possible(o, kind, _need_way):
 				continue
 			if main.can_build(kind, o, 45, false):
 				best = o
@@ -1613,19 +1814,26 @@ func _trouble(p: int) -> Array:
 	if sea:
 		var lost := _frigate_lost(p)
 		return lost if not lost.is_empty() else _yard_trouble(p)
+	_trouble_way = []
 	if p <= 19 or _mine("lumberjack").is_empty():
 		return []
 	var new_lumberjack := _just_built("lumberjack")  # (counted on every look, to see a new one)
 	var new_fisherman := _just_built("fisherman")
+	var new_hunter := _just_built("hunter")
 	if p > 28 and _first("mainsquare") != null and _mine("tent").is_empty():  # all left (high taxes, no goods)
 		return [TENTS_GONE, "" if main.build_type == "tent" else "menu:tent", "tent", 0]
 	var cut := _uncollected(p)  # first the goods that do not reach the store, then more workplaces
 	if not cut.is_empty():
 		var b: Dictionary = cut[0]
 		_store_for = null
-		if _stores_reaching(b).is_empty():  # beyond every store's carriers: a storage tent by it
+		var near := _stores_reaching(b)
+		if near.is_empty():  # beyond every store's carriers: a storage tent by it
 			_store_for = b
 			return [TOO_FAR_FROM_STORE, "" if main.build_type == "storagetent" else "menu:storagetent", "storagetent", 0]
+		var to = _nearest_joinable(b, near)
+		if to == null:  # closed in: no path can reach it
+			return [NO_WAY, "", [b.kind, b.origin], 0]
+		_trouble_way = _way_cells(b, to)
 		return [NOT_CONNECTED, "" if main.build_type == "trail" else "menu:trail", [b.kind, b.origin], cut.size()]
 	_store_for = null
 	var boards := _stored_any("4")
@@ -1640,13 +1848,22 @@ func _trouble(p: int) -> Array:
 			if main.selected is Dictionary and str(main.selected.get("kind", "")) == "lumberjack":
 				return [BOARDS_LOW, "plant", null, 0]  # (its panel shows: ring the trees button)
 			return [BOARDS_LOW, "menu:lumberjack", "lumberjack", 0]
-	if p > 22 and _first("mainsquare") != null and _food_short() and not new_fisherman:
-		return [FOOD_LOW, "" if main.build_type == "fisherman" else "menu:fisherman", "fisherman", 0]
+	if p > 22 and _first("mainsquare") != null and _food_short() and not new_fisherman and not new_hunter \
+			and not _buying("5", 20):
+		match _food_fix():
+			"fisherman":
+				return [FOOD_LOW, "" if main.build_type == "fisherman" else "menu:fisherman", "fisherman", 0]
+			"hunter":
+				return [FOOD_HUNTER, "" if main.build_type == "hunter" else "menu:hunter", "hunter", 0]
+			_:
+				return [FOOD_BUY, "buy:5", null, 0]
 	if p > 28 and _first("mainsquare") != null:
 		var loose := _unconnected_tents()
 		if not loose.is_empty():
-			return ["Tents without a path to the main square: {n}. They get none of its goods and decline: connect them with a path (gold arrow).",
-				"menu:trail", ["tent", loose[0].origin], loose.size()]
+			var sq = _nearest_joinable(loose[0], _mine("mainsquare"))
+			if sq != null:
+				_trouble_way = _way_cells(loose[0], sq)
+			return [LOOSE_TENTS, "menu:trail", ["tent", loose[0].origin], loose.size()]
 	return []
 
 
@@ -1704,7 +1921,17 @@ const TOWN_RADIUS := 14.0
 const SQUARE_CLEAR := 9.0  # the main square's field keeps this far from the player's other buildings
 const FOOD_SHORT := 4
 const FOOD_OK := 12
-const FOOD_LOW := "Food is running short and your people begin to leave. Build another fisherman on a coast with fish (gold field) and connect it with a path; a hunter whose forest has run out of animals brings little."
+const FOOD_LOW := "Food is running short and your people begin to leave. Build another fisherman where his boats reach fish no other fisherman takes (gold field) and connect it with a path: more fishermen at the same fish catch no more."
+const FOOD_HUNTER := "Food is running short and the fish near your town are all taken. Build a hunter in a forest with game no other hunter reaches (gold field) and connect it with a path."
+const FOOD_BUY := "Food is running short and no fish or game near your town is left untaken. Buy food from the trader: click the warehouse (gold arrow), and on its Buy/Sell tab put food into an empty slot, leave it on buying and move its slider to 20 or more."
+const NO_WAY := "No path can reach this workplace from the warehouse or a storage tent: buildings close it in. Tear it down (gold arrow: click it, then \"Tear down\" in its panel) and build it again where the card shows."
+const LOOSE_TENTS := "Tents without a path to the main square: {n}. They get none of its goods and decline: connect them with a path (gold arrow)."
+## Paths the rows of a task ask for: [kind, what it joins] ("store": a warehouse or storage
+## tent whose carriers reach it)
+const TRAIL_LINKS := {19: [["lumberjack", "store"]], 22: [["hunter", "store"], ["fisherman", "store"]],
+	28: [["tent", "mainsquare"]], 31: [["tent", "mainsquare"]], 40: [["tent", "pavilion"]],
+	52: [["storagetent", "farm"]], 55: [["weaver", "store"]]}
+const SEA_TRAIL_LINKS := {20: [["boatbuilder", "store"]]}
 const SQUARE_OPEN := 8  # tents leave at least these cells along the main square's sides for paths
 const BOARDS_LOW := "Boards are running out and your lumberjacks reach too few trees. Build another lumberjack deep in the forest (gold field; it needs no boards) and connect it with a path, or click a lumberjack and plant trees round it with the button in its panel (ringed; they grow for a few minutes)."
 const NOT_CONNECTED := "A workplace without a path to the warehouse or a storage tent near it: its goods stay there. Connect it with a path (gold arrow)."

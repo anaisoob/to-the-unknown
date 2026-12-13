@@ -1969,6 +1969,7 @@ func _draw_preview() -> void:
 		var p := _tile_under_mouse()
 		var image := _road_image(road_action(p, _is_road))
 		var ok: bool = _road_ok(p) and _road_buildable(p) and sim.can_afford(world.trail_costs, 1, sim.settlement_at(p))
+		_draw_trail_tile(preview, p, ok)
 		draw_image(preview, image, to_screen(Vector2(p)), OK_TINT if ok else BAD_TINT)
 		return
 	var in_path := {}
@@ -1981,9 +1982,25 @@ func _draw_preview() -> void:
 		if ok and not roads.has(p):
 			budget -= int(world.trail_costs["1"])
 		in_path[p] = ok
+	for p in cells:  # the tiles first, strong and outlined: the trail stands out of the
+		_draw_trail_tile(preview, p, in_path[p])  # whitened land it can be built on
 	for p in cells:
 		var action := road_action(p, func(q): return in_path.has(q) or _is_road(q))
 		draw_image(preview, _road_image(action), to_screen(Vector2(p)), OK_TINT if in_path[p] else BAD_TINT)
+
+
+const TRAIL_OK_FILL := Color(0.1, 0.55, 0.95, 0.5)   # blue: not the white buildable land, not the tutorial's gold
+const TRAIL_BAD_FILL := Color(0.95, 0.15, 0.1, 0.5)
+
+
+## A tile of the trail being drawn: filled and outlined.
+func _draw_trail_tile(ci: CanvasItem, p: Vector2i, ok: bool) -> void:
+	var c := Vector2(p)
+	var pts := PackedVector2Array([to_screen(c + Vector2(-0.5, -0.5)), to_screen(c + Vector2(0.5, -0.5)),
+			to_screen(c + Vector2(0.5, 0.5)), to_screen(c + Vector2(-0.5, 0.5))])
+	ci.draw_colored_polygon(pts, TRAIL_OK_FILL if ok else TRAIL_BAD_FILL)
+	pts.append(pts[0])
+	ci.draw_polyline(pts, Color(1, 1, 1, 0.85) if ok else Color(1, 0.8, 0.8, 0.85), 1.5, true)
 
 
 # --- building tools ------------------------------------------------------------------

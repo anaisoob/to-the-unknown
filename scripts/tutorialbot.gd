@@ -112,15 +112,6 @@ func _act(p: int) -> void:
 # leads a player astray leaves the bot stuck (STUCK, or NOT WON).
 
 ## Rows that ask for paths without an arrow: [kind, what it joins] (task -> list).
-const CONNECT := {
-	19: [["lumberjack", "store"]],
-	22: [["hunter", "store"], ["fisherman", "store"]],
-	28: [["tent", "square"]],
-	31: [["tent", "square"]],
-	40: [["tent", "pavilion"]],
-	52: [["storagetent", "farm"]],
-	55: [["weaver", "store"]],
-}
 var _said := ""
 
 
@@ -144,13 +135,11 @@ func _follow_card(p: int) -> void:
 		return
 	# the gold arrow on a building with a path asked for: join it to what it lacks
 	var aim := str(trouble[1]) if not trouble.is_empty() else ""
-	if t.spot != null and aim == "menu:trail":
-		var b = main.occupied.get(t.spot[1])
-		if b != null:
-			var to = _link_for(b)
-			if to != null:
-				_trail(b, to)
-				print("   path from %s at %s (card's arrow)" % [b.kind, b.origin])
+	if aim == "menu:trail" or (not trouble.is_empty() and main.build_type == "trail"):
+		_lay_way("card's arrow")
+		return
+	if aim.begins_with("buy:"):  # the trader: a Buy/Sell slot for that good
+		_buy(aim.trim_prefix("buy:"), 20)
 		return
 	if aim == "plant":
 		return
@@ -160,13 +149,8 @@ func _follow_card(p: int) -> void:
 	var r: int = t.current
 	var rows: Array = t._tasks()[p].rows if t._tasks().has(p) else []
 	var row_aim := str(rows[r][2]) if r >= 0 and r < rows.size() and rows[r].size() > 2 else ""
-	if row_aim == "menu:trail" and CONNECT.has(p):
-		for pair in CONNECT[p]:
-			for b in _mine(pair[0]):
-				var to = _link_for(b) if pair[1] in ["store", "square"] else _first(pair[1])
-				if to != null and not _linked(b, to):
-					_trail(b, to)
-					print("   path from %s at %s to %s (card's row)" % [b.kind, b.origin, to.kind])
+	if row_aim == "menu:trail":
+		_lay_way("card's row")
 	match p:
 		37:  # buy tools from the trader (the row's Buy/Sell slot)
 			var st = _st()
@@ -181,9 +165,6 @@ func _follow_card(p: int) -> void:
 
 
 # --- Tutorial 2: only what the card shows -------------------------------------------------------
-
-const CONNECT_SEA := {20: [["boatbuilder", "store"]]}
-
 
 func _follow_sea_card(p: int, wh: Dictionary) -> void:
 	var t = main.tutorial
@@ -215,12 +196,8 @@ func _follow_sea_card(p: int, wh: Dictionary) -> void:
 				built[kind] = int(built.get(kind, 0)) + 1
 				print("   %s at %s (card's field)" % [kind, o])
 		return
-	if t.spot != null and aim == "menu:trail":  # the gold arrow: join that building
-		var b = main.occupied.get(t.spot[1])
-		var to = _link_for(b) if b != null else null
-		if to != null:
-			_trail(b, to)
-			print("   path from %s at %s (card's arrow)" % [b.kind, b.origin])
+	if aim == "menu:trail":  # the gold arrow and tiles: that path
+		_lay_way("card's arrow")
 		return
 	if not trouble.is_empty():
 		if trouble[0] == t.PAUSED and t.spot != null:  # "press Resume" on the arrowed yard
@@ -238,13 +215,8 @@ func _follow_sea_card(p: int, wh: Dictionary) -> void:
 		if o != null and not is_same(main.selected, o):
 			main.ui.select(o)
 			print("   selects %s (card's row)" % str(o.get("kind", o.get("unit", ""))))
-	elif row_aim == "menu:trail" and CONNECT_SEA.has(p):
-		for pair in CONNECT_SEA[p]:
-			for b in _mine(pair[0]):
-				var to = _link_for(b)
-				if to != null and not _linked(b, to):
-					_trail(b, to)
-					print("   path from %s at %s to %s (card's row)" % [b.kind, b.origin, to.kind])
+	elif row_aim == "menu:trail":
+		_lay_way("card's row")
 	elif row_aim.begins_with("order:"):  # the tick beside the ship on the yard the card means
 		var unit := row_aim.trim_prefix("order:").split("@")[0]
 		var yard = t._first("boatbuilder")
@@ -297,6 +269,29 @@ func _follow_sea_card(p: int, wh: Dictionary) -> void:
 			main.commands.give("route", [ship.id, "set", 0, "5", 5])
 			main.commands.give("route", [ship.id, "set", 1, "5", -5])
 			print("   trade route (card's row): ", main.commands.give("route", [ship.id, "start"]))
+
+
+## The path on the card's gold tiles (only those: a card without tiles leaves the bot stuck).
+func _lay_way(why: String) -> void:
+	var cells: Array = main.tutorial.way
+	if cells.is_empty():
+		return
+	var n = main.commands.give("trails", [cells.map(func(c): return [c.x, c.y])])
+	print("   path of %d tiles on the gold tiles (%s): %s" % [cells.size(), why, n])
+
+
+## A buy slot for res up to limit (the first free slot), as the card asks.
+func _buy(res: String, limit: int) -> void:
+	var st = _st()
+	for i in st.trade.slots.size():
+		var s = st.trade.slots[i]
+		if s != null and str(s.res) == res:
+			return
+	for i in st.trade.slots.size():
+		if st.trade.slots[i] == null:
+			main.commands.give("trade_slot", [st.id, i, res, false, limit])
+			print("   buys %s up to %d (card)" % [res, limit])
+			return
 
 
 ## What a building's path should join: a tent its main square, a workplace a store whose
