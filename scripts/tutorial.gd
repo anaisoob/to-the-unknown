@@ -1109,10 +1109,16 @@ func _tent_spot_at(sq: Dictionary, pavs: Array):
 	if o != null:
 		return o
 	var land := _path_land(sq)
-	return _best(kind, sq.origin, 14, func(o):  # no such place: beside any path (then a path to it)
+	o = _best(kind, sq.origin, 14, func(o):  # no such place: beside any path (then a path to it)
 		if not reach.call(o) or not _touches(o, kind, land):  # (and room left for that path)
 			return null
 		return _dist(o, sq.origin) + (0.0 if _touches_way(o, kind) else 6.0) + 2.0 * _count_reach(o, kind, 1))
+	if o != null:
+		return o
+	return _best(kind, sq.origin, 14, func(o):  # still room in its reach: anywhere there (the card
+		if not reach.call(o):  # then asks for the path to the square, _unconnected_tents)
+			return null
+		return _dist(o, middle) + 2.0 * _count_reach(o, kind, 1))
 
 
 ## The best place for kind round near: every spot in the player's settlement is scored by

@@ -4,6 +4,7 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- Tutorial 1: the card no longer says there is no room for tents while free land is left in the main square's reach (its gold field then goes there, and a path to the square is asked for after).
 - The pirate sails round the players' warehouses and towers on his voyages instead of passing under their guns (when fleeing he still takes the shortest way).
 - The new-version note opens the game's website, whose links lead to the newest build.
 - Tutorial 1: a second main square gets its pavilion before tents are placed round it.
