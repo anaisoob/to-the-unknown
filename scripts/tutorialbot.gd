@@ -145,13 +145,13 @@ func _follow_card(p: int) -> void:
 		return
 	if aim == "plant":
 		return
-	if not trouble.is_empty():  # a warning without a field or an arrow to act on: wait
-		return
-	if t.spot != null and str(t._spot_kind) == "" and t.target != null and t.target == main.ui.buttons.get("demolish"):
+	if t.spot != null and str(t._spot_kind) == "" and (aim == "demolish" or (t.target != null and t.target == main.ui.buttons.get("demolish"))):
 		var h = main.occupied.get(t.spot[1])  # the Destroy button ringed and a gold arrow: tear that down
 		if h != null:
 			main.commands.give("tear_range", [h.id])
 			print("   tears down the %s at %s (card's arrow)" % [h.kind, h.origin])
+		return
+	if not trouble.is_empty():  # a warning without a field or an arrow to act on: wait
 		return
 	# the row's own action
 	var r: int = t.current

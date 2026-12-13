@@ -1454,8 +1454,8 @@ func _tent_spot_at(sq: Dictionary, pavs: Array):
 				if not reach.call(o) or not _touches(o, kind, land):  # (and room left for that path)
 					return null
 				return _dist(o, sq.origin) + (0.0 if _touches_way(o, kind) else 6.0) + 2.0 * _count_reach(o, kind, 1))
-		if o == null or _keeps_way_out(sq, o, kind, land.size()):
-			return o
+		if o == null or (_way_possible(o, kind, [sq]) and _keeps_way_out(sq, o, kind, land.size())):
+			return o  # (a path from the square can reach it, and it leaves the square a way out)
 		banned[o] = true
 	return null
 
@@ -1964,9 +1964,11 @@ func _trouble(p: int) -> Array:
 	if p > 28 and _first("mainsquare") != null:
 		var loose := _unconnected_tents()
 		if not loose.is_empty():
+			var cut_off := loose.filter(func(b): return _nearest_joinable(b, _mine("mainsquare")) == null)
+			if not cut_off.is_empty():  # no path can ever join it: away with it, its land for one that can
+				return [TENT_CUT_OFF, "demolish", ["tent", cut_off[0].origin], cut_off.size()]
 			var sq = _nearest_joinable(loose[0], _mine("mainsquare"))
-			if sq != null:
-				_trouble_way = _way_cells(loose[0], sq)
+			_trouble_way = _way_cells(loose[0], sq)
 			return [LOOSE_TENTS, "menu:trail", ["tent", loose[0].origin], loose.size()]
 	return []
 
@@ -2022,6 +2024,7 @@ const EMPTY_ROUTE := "Your route runs but carries nothing: in its window set a g
 const NO_ROOM_PAVILION := "No room for more tents within the reach of your pavilion. Build another pavilion where the gold field shows: tents then fit round it."
 const NO_ROOM_SQUARE := "No room for more tents round your main square. Build a second main square further off (gold field), then a pavilion and tents round it. Pioneers' houses also hold more inhabitants than tents."
 const WALLED_IN := "Your houses close the main square in: no new path can lead from it to free land, so no more tents get its goods. Tear down this house (gold arrow; the Destroy button below the minimap, ringed) and lead a path out across its place: new tents then fit beyond it."
+const TENT_CUT_OFF := "No path can join this tent to the main square, so it gets none of its goods and declines. Tear it down: press the Destroy button below the minimap (ringed), then click the tent (gold arrow); the card then shows a better place."
 const TOWN_RADIUS := 14.0
 const SQUARE_CLEAR := 9.0  # the main square's field keeps this far from the player's other buildings
 const FOOD_SHORT := 4

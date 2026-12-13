@@ -1100,3 +1100,6 @@ msgstr "Kein Weg kann diesen Betrieb vom Lagerhaus oder einem Lagerzelt aus erre
 
 msgid "Your houses close the main square in: no new path can lead from it to free land, so no more tents get its goods. Tear down this house (gold arrow; the Destroy button below the minimap, ringed) and lead a path out across its place: new tents then fit beyond it."
 msgstr "Eure Häuser schließen den Marktplatz ein: Kein neuer Weg kann von ihm zu freiem Land führen, darum bekommen keine weiteren Zelte seine Waren. Reißt dieses Haus ab (goldener Pfeil; die Schaltfläche Abreißen unter der Minikarte, umkreist) und führt einen Weg über seinen Platz hinaus: Dahinter passen dann neue Zelte."
+
+msgid "No path can join this tent to the main square, so it gets none of its goods and declines. Tear it down: press the Destroy button below the minimap (ringed), then click the tent (gold arrow); the card then shows a better place."
+msgstr "Kein Weg kann dieses Zelt mit dem Marktplatz verbinden, darum bekommt es keine seiner Waren und verfällt. Reißt es ab: Drückt die Schaltfläche Abreißen unter der Minikarte (umkreist) und klickt dann auf das Zelt (goldener Pfeil); die Karte zeigt danach einen besseren Platz."
