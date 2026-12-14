@@ -1424,6 +1424,8 @@ func run_cmdline(args: Dictionary) -> void:
 		main.get_tree().quit(0 if card_won else 1)
 	if args.has("tutorialstep"):  # previews: --scenario=tutorial_en --settled --tutorialstep=19 (that task's card; after --tutorialbot=M: in its town)
 		main.scenario.vars["tutorial_progress"] = int(args.tutorialstep)
+	if args.has("hudtips"):  # the mouse on each control with a tooltip in turn, then quits
+		Tooltips.cycle.call_deferred()
 	if args.has("waycheck"):  # --loadfrom=TUTORIAL_SAVE --waycheck (headless): the gold tiles vs the drag both ways
 		await main.get_tree().create_timer(1.0).timeout
 		var way: Array = main.tutorial.way if main.tutorial != null else []

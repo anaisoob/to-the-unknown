@@ -11,7 +11,7 @@ const Maps := preload("res://scripts/maps.gd")
 const WhatsNew := preload("res://scripts/whatsnew.gd")
 ## Options that open a window over the main menu (else any option after -- starts a game).
 const MENU_PREVIEWS := ["--newgame", "--savednotice", "--loaddialog", "--editordialog", "--settingsdialog",
-	"--helpdialog", "--creditsdialog", "--quitdialog", "--whatsnewdialog", "--updatedialog"]
+	"--helpdialog", "--creditsdialog", "--quitdialog", "--whatsnewdialog", "--updatedialog", "--tooltipcycle"]
 const GAME_SCENE := "res://scenes/main.tscn"
 const SETTINGS := "user://settings.cfg"
 
@@ -138,6 +138,8 @@ func _ready() -> void:
 			preload("res://scripts/updatecheck.gd")._hint(self, ProjectSettings.get_setting("application/config/version"), "9.9.9", "")
 		if a.begins_with("--menushot="):
 			_shot(a.trim_prefix("--menushot="))
+		if a == "--tooltipcycle":  # (with a window open, e.g. --newgame) the mouse rests on each control with a tooltip, then quits
+			Tooltips.cycle.call_deferred()
 	previews_done = true
 	if args.is_empty():  # once after an update (not in previews)
 		WhatsNew.check(self)
