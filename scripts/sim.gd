@@ -1272,7 +1272,7 @@ func can_level_up(b: Dictionary) -> bool:
 ## them live at the tier below or higher (index: the tier moved up to). So a town grows at a
 ## tier before it rises further, instead of one house racing ahead.
 const TIER_HOUSES := [0, 0, 10, 25, 30]
-var tier_houses: Array = TIER_HOUSES  # (tests of one quarter: none)
+var tier_houses: Array = TIER_HOUSES.duplicate()  # a copy (the const is read-only); tests of one quarter: none
 var _houses_count := {}  # owner -> [tick, houses per tier]
 
 func tier_open(b: Dictionary) -> bool:
