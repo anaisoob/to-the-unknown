@@ -1424,6 +1424,25 @@ func run_cmdline(args: Dictionary) -> void:
 		main.get_tree().quit(0 if card_won else 1)
 	if args.has("tutorialstep"):  # previews: --scenario=tutorial_en --settled --tutorialstep=19 (that task's card; after --tutorialbot=M: in its town)
 		main.scenario.vars["tutorial_progress"] = int(args.tutorialstep)
+	if args.has("waycheck"):  # --loadfrom=TUTORIAL_SAVE --waycheck (headless): the gold tiles vs the drag both ways
+		await main.get_tree().create_timer(1.0).timeout
+		var way: Array = main.tutorial.way if main.tutorial != null else []
+		var same := not way.is_empty()
+		for rot in [45, 135, 225, 315]:
+			main.trail_rot = rot
+			main.tutorial._update()
+			way = main.tutorial.way
+			if way.is_empty():
+				same = false
+				continue
+			var ends: Array = [way[0], way[-1]]
+			var there := main.road_path_between(ends[0], ends[1], true)
+			var back := main.road_path_between(ends[1], ends[0], true)
+			back.reverse()
+			var ok: bool = there == way and back == way
+			same = same and ok
+			print("waycheck rot %d: gold %s, drag there %s, back %s: %s" % [rot, way, there, back, "SAME" if ok else "DIFFERENT"])
+		main.get_tree().quit(0 if same else 1)
 	if args.has("shiptest"):
 		ship_test()
 	if args.has("combat"):  # --combat=duel|hunt|cross[:seconds]

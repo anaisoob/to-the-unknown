@@ -63,6 +63,7 @@ var ghost: Sprite2D
 var build_type := ""
 var _single_trails: Array = []  # times of single-tile trails (DRAG_ROADS_HINT)
 var build_rot := 45      # rotation of the building being placed
+var trail_rot := 45      # which way a drawn trail bends (R while dragging flips it)
 var road_start = null   # Vector2i while dragging a trail
 var road_path: Array = []
 var dragging := false
@@ -1839,15 +1840,15 @@ func _walkable(p: Vector2i) -> bool:
 
 const ROAD_STEP := 100000  # shortest first, then the fewest turns, then those the rotation prefers
 const ROAD_TURN := 300
-const COUNTERCLOCKWISE_TURNS := [[Vector2i(0, 0), Vector2i(0, 1)], [Vector2i(0, 1), Vector2i(1, 1)],
-	[Vector2i(1, 0), Vector2i(0, 0)], [Vector2i(1, 1), Vector2i(1, 0)]]
 
 
 ## is_preferred_turn: which way a trail bends is turned with the rotation keys.
+## The bend a trail prefers. It goes by the corner's open side, which is the same whichever
+## end the drag starts from (the tutorial's gold tiles show the path either drag draws), and
+## by trail_rot, not the rotation of the last building placed.
 func _preferred_turn(previous: Vector2i, current: Vector2i, next: Vector2i) -> bool:
-	var low := previous.min(current).min(next)
-	var counter := [previous - low, current - low] in COUNTERCLOCKWISE_TURNS
-	return counter != (build_rot in [45, 225])
+	var open := (previous - current) + (next - current)
+	return (open.x > 0) != (trail_rot in [45, 225])
 
 
 ## UH a_star_find_path for trails: shortest, then fewest turns.
@@ -2009,7 +2010,10 @@ func _draw_trail_tile(ci: CanvasItem, p: Vector2i, ok: bool) -> void:
 
 ## IngameGui.rotate: while placing, the building turns, otherwise the view.
 func _rotate(clockwise: bool) -> void:
-	if ghost or (build_type == "trail" and road_start != null):  # a trail: bends the other way
+	if build_type == "trail" and road_start != null:  # a trail: bends the other way
+		trail_rot = (trail_rot + (270 if clockwise else 90)) % 360
+		_move_preview()
+	elif ghost:
 		_rotate_building(270 if clockwise else 90)
 	else:
 		rotate_view(-1 if clockwise else 1)
