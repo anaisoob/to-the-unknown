@@ -1,0 +1,2 @@
+The meat and bread resource icons in To The Unknown (art/food-icons/render.py) are made for
+the game, no outside models or textures. Creative Commons Attribution ShareAlike 3.0 Unported.

@@ -62,6 +62,8 @@ const GAMEPLAY_TIPS := [
 	"A main square links your buildings like a road.",
 	"A house moves up a tier only while its residents get every good their tier needs.",
 	"Citizens want beer: hop fields round a farm and a brewery make it.",
+	"Settlers want meat beside their food: a pigsty or cattle run by a farm and a butchery make it.",
+	"Citizens want bread too: corn fields round a farm, a windmill and a bakery make it.",
 	"A new tier opens only once enough of your houses live at the tier below.",
 ]
 

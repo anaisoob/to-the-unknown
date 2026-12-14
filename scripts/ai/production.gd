@@ -26,9 +26,12 @@ const BEER := "91"
 const BOAT_BUILDER_GOAL := ["BoatBuilderGoal", 600, 16, 1]
 const BB_ALIGNMENT_IMPORTANCE := 0.02        # BoatBuilderEvaluator
 const TOOLS_GOAL := ["ToolsGoal", 150, 0, 2]
-# the port's (Standard and Hard): a rich AI that needs more food takes it from pigs or
-# cattle through the butchery first (just above FoodGoal 800), up to chain.MEAT_SHARE
-const MEAT_GOAL := ["MeatGoal", 801, 20, 2]
+# the port's: the settlers' meat (pigsty or cattle run, farm, butchery) and the citizens'
+# bread (corn field, farm, windmill, bakery), as the beer
+const MEAT_GOAL := ["MeatGoal", 505, 0, 2]
+const MEAT := "151"
+const BREAD_GOAL := ["BreadGoal", 495, 13, 3]
+const BREAD := "152"
 const TOOLS := "6"
 const DUMMY_TOOLS_REQUIREMENT := 0.001
 const CANNON_GOAL := ["CannonGoal", 540, 0, 3]  # alarm_priority 990 (NavyPlanner)
@@ -78,9 +81,9 @@ const FARM_IMMEDIATE_CONNECTION_IMPORTANCE := 0.005
 const FARM_IMMEDIATE_CONNECTION_ROAD := 3
 const FARM_IMMEDIATE_CONNECTION_FREE := 1
 const ADD_FIELD_VALUE := {"potatofield": 1.5, "pasture": 2.5, "sugarfield": 3.5, "tobaccofield": 3.5, "hopfield": 3.5,
-	"pigsty": 2.5, "cattlerun": 2.5, "chickenrun": 1.5}  # ModifiedFieldEvaluator (pigsty, cattle run: the port's, as the pasture)
+	"pigsty": 2.5, "cattlerun": 2.5, "chickenrun": 1.5, "cornfield": 3.5}  # ModifiedFieldEvaluator (pigsty, cattle run: the port's, as the pasture)
 const REMOVE_UNUSED_FIELD_PENALTY := {"potatofield": 0.0, "pasture": 1.0, "sugarfield": 1.5, "tobaccofield": 1.5, "hopfield": 1.5,
-	"pigsty": 1.0, "cattlerun": 1.0, "chickenrun": 0.0}
+	"pigsty": 1.0, "cattlerun": 1.0, "chickenrun": 0.0, "cornfield": 1.5}
 const WV_ALIGNMENT_IMPORTANCE := 0.02        # WeaverEvaluator
 const WV_FARM_DISTANCE_IMPORTANCE := 0.3
 const WV_DISTANCE_PENALTY := 2
@@ -218,7 +221,7 @@ func _requirement(res: String) -> float:
 
 
 # the goods the settlement manager keeps a production chain for (get_resource_production)
-const CHAIN_RESOURCES := ["4", "5", "3", "27", "7", "6", "32", "29", "40", "91"]
+const CHAIN_RESOURCES := ["4", "5", "3", "27", "7", "6", "32", "29", "40", "91", "151", "152"]
 const LIQUOR := "22"
 # feeder islands (goal/feederchaingoal.py): their chains produce for the player's other
 # settlements; priority = the personality's (FoodGoal, TextileGoal, LiquorGoal,
@@ -230,6 +233,8 @@ const FEEDER_LIQUOR_GOAL := ["FeederLiquorGoal", 250, 0, 2, "22"]
 const FEEDER_SALT_GOAL := ["FeederSaltGoal", 230, 0, 2, "29"]
 const FEEDER_TOBACCO_PRODUCTS_GOAL := ["FeederTobaccoProductsGoal", 220, 0, 2, "32"]
 const FEEDER_BEER_GOAL := ["FeederBeerGoal", 500, 0, 3, "91"]  # the port's: beer for a full village
+const FEEDER_MEAT_GOAL := ["FeederMeatGoal", 505, 0, 2, "151"]  # and meat and bread
+const FEEDER_BREAD_GOAL := ["FeederBreadGoal", 495, 0, 3, "152"]
 # StorageSpaceGoal (an ImproveCollectorCoverageGoal): more storage tents on a feeder
 # island while its storage is nearly full of food, textile or liquor
 const STORAGE_SPACE_GOAL := ["StorageSpaceGoal", 825, 0, 0]
@@ -317,19 +322,17 @@ func _storage_space_update() -> bool:
 
 const GOALS := [BOARDS_GOAL, SIGNAL_FIRE_GOAL, COASTAL_TOWER_GOAL, ENLARGE_GOAL, IMPROVE_GOAL, BRICKS_GOAL, CLAY_DEPOSIT_COVERAGE_GOAL,
 	STONE_DEPOSIT_COVERAGE_GOAL, MOUNTAIN_COVERAGE_GOAL, FOOD_GOAL, TEXTILE_GOAL, GET_TOGETHER_GOAL, SALT_GOAL,
-	TOBACCO_PRODUCTS_GOAL, BEER_GOAL, TOOLS_GOAL, CANNON_GOAL, BOAT_BUILDER_GOAL]
+	TOBACCO_PRODUCTS_GOAL, BEER_GOAL, MEAT_GOAL, BREAD_GOAL, TOOLS_GOAL, CANNON_GOAL, BOAT_BUILDER_GOAL]
 # SettlementManager.__init_goals on a feeder island (MedicalProducts left out: nothing
 # but the doctor uses medical herbs, so its ideal level is always 0)
 const FEEDER_GOALS := [BOARDS_GOAL, SIGNAL_FIRE_GOAL, COASTAL_TOWER_GOAL, ENLARGE_GOAL, IMPROVE_GOAL, BRICKS_GOAL, STORAGE_SPACE_GOAL,
-	FEEDER_FOOD_GOAL, FEEDER_TEXTILE_GOAL, FEEDER_LIQUOR_GOAL, FEEDER_SALT_GOAL, FEEDER_TOBACCO_PRODUCTS_GOAL, FEEDER_BEER_GOAL]
+	FEEDER_FOOD_GOAL, FEEDER_TEXTILE_GOAL, FEEDER_LIQUOR_GOAL, FEEDER_SALT_GOAL, FEEDER_TOBACCO_PRODUCTS_GOAL, FEEDER_BEER_GOAL,
+	FEEDER_MEAT_GOAL, FEEDER_BREAD_GOAL]
 
 
 func add_goals(goals: Array, tents: int) -> void:
 	_problems = []
-	var food_needed := false
 	var list: Array = FEEDER_GOALS if sm.land_manager.feeder_island else GOALS
-	if chains.meat() and not sm.land_manager.feeder_island:
-		list = list + [MEAT_GOAL]
 	for g in list:
 		if int(sm.ai.player.settler_level) < int(g[3]) or int(g[2]) > tents:
 			continue
@@ -337,7 +340,7 @@ func add_goals(goals: Array, tents: int) -> void:
 		var active := false
 		var priority := int(g[1])
 		match g[0]:
-			"FeederFoodGoal", "FeederTextileGoal", "FeederSaltGoal", "FeederBeerGoal":
+			"FeederFoodGoal", "FeederTextileGoal", "FeederSaltGoal", "FeederBeerGoal", "FeederMeatGoal", "FeederBreadGoal":
 				priority += FEEDER_EXTRA_PRIORITY
 				active = _feeder_goal_update(str(g[4]))
 			"FeederLiquorGoal", "FeederTobaccoProductsGoal":  # can_be_activated: also bricks are made
@@ -349,11 +352,10 @@ func add_goals(goals: Array, tents: int) -> void:
 				active = _chain_goal_update(BOARDS)
 			"FoodGoal":
 				active = _chain_goal_update(FOOD)
-				food_needed = active
-			"MeatGoal":  # not before it can pay the butchery (else pigsties wait for it)
-				active = food_needed and int(sm.ai.player.gold) >= MEAT_GOLD and sm.ai.difficulty.ai_balance() >= MEAT_BALANCE \
-					and chains.meat_level() + 1e-7 <= _meat_target() and sm.have_resources("butchery") \
-					and _butcheries_busy()
+			"MeatGoal":
+				active = _chain_goal_update(MEAT)
+			"BreadGoal":
+				active = _chain_goal_update(BREAD)
 			"TextileGoal":
 				active = _chain_goal_update(TEXTILE)
 			"GetTogetherGoal":  # can_be_activated: also bricks are made
@@ -405,8 +407,9 @@ func execute(name: String) -> String:
 		"FoodGoal":
 			return _chain_result(chains.build(FOOD, requirement(FOOD) * PRODUCTION_LEVEL_MULTIPLIER))
 		"MeatGoal":
-			var r: String = _chain_result(chains.build_meat(_meat_target()))
-			return "skip" if r == "need_resources" else r  # never holds the other goals up
+			return _chain_result(chains.build(MEAT, requirement(MEAT) * PRODUCTION_LEVEL_MULTIPLIER))
+		"BreadGoal":
+			return _chain_result(chains.build(BREAD, requirement(BREAD) * PRODUCTION_LEVEL_MULTIPLIER))
 		"TextileGoal":
 			return _chain_result(chains.build(TEXTILE, requirement(TEXTILE) * PRODUCTION_LEVEL_MULTIPLIER))
 		"GetTogetherGoal":
@@ -451,13 +454,15 @@ func execute(name: String) -> String:
 			return _feeder_goal_execute(TOBACCO_PRODUCTS)
 		"FeederBeerGoal":
 			return _feeder_goal_execute(BEER)
+		"FeederMeatGoal":
+			return _feeder_goal_execute(MEAT)
+		"FeederBreadGoal":
+			return _feeder_goal_execute(BREAD)
 		"StorageSpaceGoal":
 			return _extra_storage(_storage_problems)
 	return "skip"
 
 
-const MEAT_GOLD := 5000    # only a rich AI: it costs gold and is not needed to live
-const MEAT_BALANCE := 100
 const MEAT_GRACE := 5 * 60 * TPS
 
 
@@ -539,19 +544,6 @@ func _pen_spots(spots: Array, kind: String) -> Array:
 	var farms: Array = own_buildings("farm").filter(_meat_farm)
 	return spots.filter(func(c): return farms.any(func(f): return Geom.distance_rect_rect(Rect2i(c, size_of(kind)), \
 			Rect2i(f.origin, sm.ai.sim.size_of(f))) <= radius))
-
-
-## No more butcheries or pens while one gets no animals or its food is not fetched.
-func _butcheries_busy() -> bool:
-	for b in own_buildings("butchery"):
-		if b.lines.any(func(p): return p.state == "full") or \
-				sm.ai.sim.condition_of(b) in ["low_productivity", "decommissioned"]:
-			return false
-	return true
-
-
-func _meat_target() -> float:
-	return requirement(FOOD) * PRODUCTION_LEVEL_MULTIPLIER * chains.MEAT_SHARE
 
 
 # --- the bricks chain: brickyard <- clay pit <- clay deposit ------------------------------
@@ -887,12 +879,18 @@ func build_kind(kind: String, res: String) -> String:
 			return build_best("weaver", func(): return _weaver_options())
 		"distillery":
 			return build_best("distillery", func(): return _distillery_options())
-		"butchery":  # the port's meat chain (chain.MEAT_KINDS)
+		"butchery":  # the port's meat chain
 			return build_best("butchery", func(): return _butchery_options())
 		"tobacconist":
 			return build_best("tobacconist", func(): return _tobacconist_options())
 		"brewery":
 			return build_best("brewery", func(): return _brewery_options())
+		"windmill":  # the port's bread: windmill and bakery by the farms with corn fields
+			return build_best("windmill", func(): return _farm_goods_options("windmill", "cornfield",
+					TC_FARM_DISTANCE_IMPORTANCE, TC_DISTANCE_PENALTY, TC_ALIGNMENT_IMPORTANCE))
+		"bakery":
+			return build_best("bakery", func(): return _farm_goods_options("bakery", "cornfield",
+					TC_FARM_DISTANCE_IMPORTANCE, TC_DISTANCE_PENALTY, TC_ALIGNMENT_IMPORTANCE))
 		"mine":
 			return build_best("mine", func(): return _pit_options("mine", RAW_IRON))
 		"stonepit":
@@ -913,7 +911,7 @@ func build_kind(kind: String, res: String) -> String:
 			return sm.village_builder.build_village_building("tavern")
 		"farm":
 			return build_farm(FIELD_FOR.get(res, ""))
-		"potatofield", "pasture", "sugarfield", "tobaccofield", "hopfield", "pigsty", "cattlerun", "chickenrun":
+		"potatofield", "pasture", "sugarfield", "tobaccofield", "hopfield", "pigsty", "cattlerun", "chickenrun", "cornfield":
 			return build_field(kind)
 	return "impossible"
 
@@ -1285,7 +1283,7 @@ func _signal_fire_options() -> Array:
 # --- farms and fields (building/farm.py, building/field.py) ------------------------------
 
 const FIELD_FOR := {"5": "potatofield", "10": "pasture", "18": "sugarfield", "31": "tobaccofield", "90": "hopfield",
-	"36": "pigsty", "35": "cattlerun"}  # AbstractFarm.get_purpose
+	"36": "pigsty", "35": "cattlerun", "43": "cornfield"}  # AbstractFarm.get_purpose
 const FIELD_POS := [Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2), Vector2i(1, 0), Vector2i(1, 1),
 	Vector2i(1, 2), Vector2i(2, 0), Vector2i(2, 1), Vector2i(2, 2)]
 const FIELD_OFFSETS := [Vector2i(-3, -3), Vector2i(-3, 0), Vector2i(-3, 3), Vector2i(0, -3), Vector2i(0, 3),
@@ -1465,7 +1463,8 @@ func build_farm(field_kind: String) -> String:
 
 
 const PENS := ["pigsty", "cattlerun"]
-const FIELDS_KINDS := ["potatofield", "pasture", "sugarfield", "tobaccofield", "hopfield", "pigsty", "cattlerun", "chickenrun"]
+const FIELDS_KINDS := ["potatofield", "pasture", "sugarfield", "tobaccofield", "hopfield", "pigsty", "cattlerun", "chickenrun",
+	"cornfield"]
 
 
 func _positive_alignment() -> Dictionary:
@@ -1744,7 +1743,8 @@ func production_buildings() -> Array:
 # ProductionBuilder.production_building_classes (not the village buildings, the stone pit nor
 # the stonemason), and the port's butchery
 const PRODUCTION_KINDS := ["fisherman", "lumberjack", "farm", "claypit", "brickyard", "weaver", "distillery",
-	"mine", "smeltery", "toolmaker", "charcoalburner", "tobacconist", "saltponds", "cannonfoundry", "butchery", "brewery"]
+	"mine", "smeltery", "toolmaker", "charcoalburner", "tobacconist", "saltponds", "cannonfoundry", "butchery", "brewery",
+	"windmill", "bakery"]
 
 
 func _production_buildings() -> Array:

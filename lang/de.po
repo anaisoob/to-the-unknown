@@ -626,6 +626,18 @@ msgstr "Hält Hühner, die Eier legen. Benötigt einen Bauernhof."
 msgid "eggs"
 msgstr "Eier"
 
+msgid "meat"
+msgstr "Fleisch"
+
+msgid "bread"
+msgstr "Brot"
+
+msgid "Needs pigs or cattle. Produces meat."
+msgstr "Benötigt Schweine oder Rinder. Stellt Fleisch her."
+
+msgid "Consumes flour. Produces bread."
+msgstr "Verbraucht Mehl. Stellt Brot her."
+
 msgid "Defense Tower"
 msgstr "Wehrturm"
 
@@ -1133,6 +1145,12 @@ msgstr "Ein Haus steigt nur auf, solange seine Bewohner jede Ware bekommen, die 
 
 msgid "Citizens want beer: hop fields round a farm and a brewery make it."
 msgstr "Bürger wollen Bier: Hopfenfelder um einen Bauernhof und eine Brauerei stellen es her."
+
+msgid "Settlers want meat beside their food: a pigsty or cattle run by a farm and a butchery make it."
+msgstr "Siedler wollen neben ihren Nahrungsmitteln Fleisch: eine Schweinezucht oder Rinderweide an einem Bauernhof und ein Metzger stellen es her."
+
+msgid "Citizens want bread too: corn fields round a farm, a windmill and a bakery make it."
+msgstr "Bürger wollen auch Brot: Getreidefelder um einen Bauernhof, eine Windmühle und eine Bäckerei stellen es her."
 
 msgid "The next tier opens once {n} more of your houses lives at this tier or higher."
 msgid_plural "The next tier opens once {n} more of your houses live at this tier or higher."

@@ -6,7 +6,7 @@ extends RefCounted
 ## the chains take what they need, at the end the rest is given back and a ship is sent
 ## to fetch what the sources have put aside (DomesticTrade).
 
-const LEGAL_RESOURCES := ["5", "3", "22", "7", "32", "29", "38", "91"]  # food, textile, liquor, bricks, tobaccos, salt, medical herbs, beer
+const LEGAL_RESOURCES := ["5", "3", "22", "7", "32", "29", "38", "91", "151", "152"]  # food, textile, liquor, bricks, tobaccos, salt, medical herbs, beer, meat, bread
 const EPSILON := 1e-7
 const SHIP_CAPACITY := 120  # STORAGE.SHIP_TOTAL_STORAGE
 const SHIP_SLOTS := 4       # STORAGE.SHIP_TOTAL_SLOTS_NUMBER

@@ -11,19 +11,17 @@ extends RefCounted
 const KNOWN := ["brickyard", "cannonfoundry", "charcoalburner", "claydeposit", "claypit", "distillery", "farm",
 	"potatofield", "pasture", "sugarfield", "tobaccofield", "fishdeposit", "fisherman", "mountain", "mine",
 	"lumberjack", "saltponds", "smeltery", "stonedeposit", "stonemason", "stonepit", "tobacconist", "toolmaker",
-	"tree", "tavern", "weaver", "brewery", "hopfield"]  # (the last two: the port's beer)
+	"tree", "tavern", "weaver", "brewery", "hopfield",  # the port's: beer,
+	"butchery", "pigsty", "cattlerun", "windmill", "bakery", "cornfield"]  # meat and bread
 # not built directly: by their children (farm), by the lumberjacks (trees), or never
 const NOT_DIRECTLY_BUILDABLE := ["farm", "tree", "fishdeposit", "claydeposit", "mountain", "stonedeposit"]
 # their capacity does not limit the chain (ignore_production)
 const IGNORE_PRODUCTION := ["tree", "fishdeposit", "claydeposit", "mountain", "stonedeposit"]
 const FIELDS := {"potatofield": "15", "pasture": "2", "sugarfield": "17", "tobaccofield": "30", "hopfield": "89",
-	"pigsty": "34", "cattlerun": "33", "chickenrun": "150"}  # field kind -> its good
-# the port's own (Standard and Hard, not the fork's AI): food from pigs and cattle through
-# the butchery (farm + pigsty / cattle run + butchery, settlers), so not only fish and
-# potatoes: only for production.gd MeatGoal, which wants MEAT_SHARE of the food from them
-const BEER := "91"
-const MEAT_KINDS := ["butchery", "pigsty", "cattlerun"]
-const MEAT_SHARE := 0.25
+	"pigsty": "34", "cattlerun": "33", "chickenrun": "150", "cornfield": "42"}  # field kind -> its good
+# the port's: when no farm with more fields fits, these are still built for the hops, animals
+# or corn there are (else the chain waits for the fields for ever)
+const MAKERS_FOR_WHAT_THERE_IS := ["brewery", "butchery", "windmill", "bakery"]
 # the port's own too (Standard and Hard): chickens, a field of the farm; of the two sorts of
 # farm food the one with fewer fields looks cheaper, so that it builds both
 const CHICKEN_KINDS := ["chickenrun"]
@@ -42,7 +40,7 @@ const TPS := 16
 
 var production  # production.gd of the settlement
 var _chains := {}
-var _known = null  # KNOWN, with MEAT_KINDS above Easy
+var _known = null  # KNOWN, with CHICKEN_KINDS above Easy
 
 
 func _init(p) -> void:
@@ -59,10 +57,11 @@ func tier_of(kind: String) -> int:
 
 func known() -> Array:
 	if _known == null:
-		_known = KNOWN + (MEAT_KINDS + CHICKEN_KINDS if meat() else [])
+		_known = KNOWN + (CHICKEN_KINDS if meat() else [])
 	return _known
 
 
+## Standard and Hard: chickens too (the name is from when the butchery made food).
 func meat() -> bool:
 	return production.sm.ai.difficulty.level != "easy"
 
@@ -157,8 +156,6 @@ func reserve(res: String, amount: float, may_import: bool) -> float:
 func choice_reserve(ch: Dictionary, amount: float, may_import: bool) -> float:
 	var total := 0.0
 	var opts: Array = ch.options.filter(available)
-	if ch.res == FOOD and meat():  # the meat first: what the butcheries make is reserved for them
-		opts = opts.filter(func(o): return o.kind == "butchery") + opts.filter(func(o): return o.kind != "butchery")
 	for o in opts:
 		total += subtree_reserve(o, maxf(0.0, amount - total), may_import)
 	if may_import:
@@ -311,8 +308,6 @@ func choice_build(ch: Dictionary, amount: float) -> String:
 	if amount < current + 1e-7 and not ch.res in COVERAGE_RESOURCES:
 		return "all_built"
 	var opts: Array = ch.options.filter(available)
-	if ch.res == FOOD:  # butcheries only for the MeatGoal
-		opts = opts.filter(func(o): return o.kind != "butchery")
 	if opts.is_empty():
 		return "impossible"
 	if opts.size() == 1:
@@ -342,38 +337,6 @@ func _variety(sub: Dictionary) -> float:
 	return FEWER_FIELDS if fewer else 1.0
 
 
-## MeatGoal (the port's): the food the butcheries' chains make.
-func meat_level() -> float:
-	var total := 0.0
-	var ch = chain(FOOD)
-	if ch != null:
-		for o in ch.options:
-			if o.kind == "butchery":
-				total += subtree_final(o)
-	return total
-
-
-## MeatGoal: build towards amount of food from the butcheries, the cheapest way (pigs or
-## cattle) first, one butchery's worth at a time (so not all pens before the first one).
-func build_meat(amount: float) -> String:
-	var ch = chain(FOOD)
-	if ch == null:
-		return "impossible"
-	var costs := []
-	var opts: Array = ch.options.filter(func(o): return o.kind == "butchery" and available(o))
-	for i in opts.size():
-		var c = subtree_cost(opts[i], amount)
-		if c != null:
-			costs.append([float(c), i, opts[i]])
-	costs.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
-	for e in costs:
-		var step := minf(amount - meat_level(), expected_level("butchery", FOOD))
-		var r := subtree_build(e[2], subtree_final(e[2]) + step)
-		if r != "impossible":
-			return r
-	return "impossible"
-
-
 func subtree_build(sub: Dictionary, amount: float) -> String:
 	var result := ""
 	for child in sub.children:
@@ -382,9 +345,9 @@ func subtree_build(sub: Dictionary, amount: float) -> String:
 			continue
 		if result == "need_parent_first":
 			break
-		if result == "impossible" and sub.res == BEER and sub.kind == "brewery" \
+		if result == "impossible" and sub.kind in MAKERS_FOR_WHAT_THERE_IS \
 				and choice_final(child) > root_level(sub) + 1e-7:
-			result = ""  # no room for more hops: breweries for the hops there are (one hop a beer)
+			result = ""  # no room for more fields: makers for what the fields there give
 			break
 		return result
 	if result == "need_parent_first" or _need_more_buildings(sub, amount):

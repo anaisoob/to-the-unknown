@@ -465,9 +465,11 @@ func merchants_test(seconds: int) -> bool:
 	main.sim.tier_houses = []  # one quarter: the merchants open without a town of citizens
 	main.ui.update_toolbar()
 	main.sim.gold += 50000
-	# food, textile, boards, tools, bricks, liquor, salt, tobacco products, beer
+	# food, textile, boards, tools, bricks, liquor, salt, tobacco products, meat, beer, bread (--nobeer,
+	# --nobread: without, so that no house rises)
 	var stock := func():
-		for r in ["5", "3", "4", "6", "7", "22", "%d" % SALT, "%d" % TOBACCO_PRODUCTS] + ([] if "--nobeer" in OS.get_cmdline_user_args() else ["91"]):
+		for r in ["5", "3", "4", "6", "7", "22", "%d" % SALT, "%d" % TOBACCO_PRODUCTS, "151"] + ([] if "--nobeer" in OS.get_cmdline_user_args() else ["91"]) \
+				+ ([] if "--nobread" in OS.get_cmdline_user_args() else ["152"]):
 			main.sim.inventory[r] = maxi(int(main.sim.inventory.get(r, 0)), 40)
 	stock.call()
 	var sq = nearest_spot("mainsquare", wh.origin, 5)
@@ -515,7 +517,7 @@ func merchants_test(seconds: int) -> bool:
 
 ## The citizens' farm chains: fields around a farm, then what makes the end product.
 const CHAINS := {
-	"bread": {"fields": ["cornfield", "cornfield"], "makers": ["windmill", "bakery"], "goods": ["44", "5"]},
+	"bread": {"fields": ["cornfield", "cornfield"], "makers": ["windmill", "bakery"], "goods": ["44", "152"]},
 	"wine": {"fields": ["vineyard", "vineyard"], "makers": ["winery"], "goods": ["58", "22"]},
 	"pastry": {"fields": ["cocoafield", "alvearies"], "makers": ["pastryshop"], "goods": ["54", "18", "55", "56"]},
 	"beer": {"fields": ["hopfield"], "makers": ["brewery"], "goods": ["90", "91"]},
@@ -1570,13 +1572,13 @@ func run_cmdline(args: Dictionary) -> void:
 					var per_tier := []
 					for t in main.world.tier_names.size():
 						per_tier.append(houses.filter(func(b): return int(b.level) == t).size())
-					print("tiertimes: minute %d %s tier %s, %d inhabitants, houses per tier %s, settlements %d, breweries %d, hop fields %d, baths %d, beer stored %d, unmet needs %s" % [
+					print("tiertimes: minute %d %s tier %s, %d inhabitants, houses per tier %s, settlements %d, breweries %d, hop fields %d, butcheries %d, bakeries %d, baths %d, stored beer %d meat %d bread %d, unmet needs %s" % [
 						i / main.sim.TICKS_PER_SECOND / 60, p.id, main.world.tier_names[int(p.settler_level)], _inhabitants_of(str(p.id)),
 						per_tier, main.sim.settlements.filter(func(st): return is_same(main.sim.owner_of(st), p)).size(),
 						mine.filter(func(b): return b.kind == "brewery").size(), mine.filter(func(b): return b.kind == "hopfield").size(),
+						mine.filter(func(b): return b.kind == "butchery").size(), mine.filter(func(b): return b.kind == "bakery").size(),
 						mine.filter(func(b): return b.kind == "publicbath").size(),
-						main.sim.settlements.filter(func(st): return is_same(main.sim.owner_of(st), p)).reduce(
-							func(n, st): return n + int(st.inventory.get("91", 0)), 0),
+						_stored(p, "91"), _stored(p, "151"), _stored(p, "152"),
 						_unmet(houses)])
 		if args.has("tiertimes") and DisplayServer.get_name() == "headless":
 			main.get_tree().quit()
@@ -1997,6 +1999,11 @@ func _route_watch(ship: Dictionary) -> void:
 
 
 ## All inhabitants of a player's settlements.
+func _stored(p, res: String) -> int:
+	return main.sim.settlements.filter(func(st): return is_same(main.sim.owner_of(st), p)).reduce(
+			func(n, st): return n + int(st.inventory.get(res, 0)), 0)
+
+
 func _inhabitants_of(pid: String) -> int:
 	var n := 0
 	for b in main.sim.buildings:

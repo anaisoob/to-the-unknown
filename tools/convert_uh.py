@@ -103,10 +103,15 @@ TIER_FIX = {'brewery': 'TIER.CITIZENS'}
 # --- the port's own additions (tools/extras; not in the fork) ---
 EXTRAS = Path(__file__).resolve().parent / 'extras'
 BUILDINGS['chickenrun'] = str(EXTRAS / 'chickenrun.yaml')  # an absolute path stays one when joined
-EXTRA_RES = {'EGGS': 150}                   # beside the RES constants and game.sql's resources
-EXTRA_RESOURCES = {'150': {'name': 'eggs', 'tradeable': False, 'value': 2.0, 'inventory': True}}
+EXTRA_RES = {'EGGS': 150, 'MEAT': 151, 'BREAD': 152}  # beside the RES constants and game.sql's resources
+EXTRA_RESOURCES = {'150': {'name': 'eggs', 'tradeable': False, 'value': 2.0, 'inventory': True},
+                   # the settlers' and citizens' own food (art/food-icons): worth more than food
+                   '151': {'name': 'meat', 'tradeable': True, 'value': 5.0, 'inventory': True},
+                   '152': {'name': 'bread', 'tradeable': True, 'value': 5.0, 'inventory': True}}
 EXTRA_BUILDING_IDS = {'CHICKEN_RUN': 150}
 EXTRA_ICONS = {'resources/32/150.png': 'eggs.png', 'resources/32/greyscale/150.png': 'eggs_grey.png',
+               'resources/32/151.png': 'meat.png', 'resources/32/greyscale/151.png': 'meat_grey.png',
+               'resources/32/152.png': 'bread.png', 'resources/32/greyscale/152.png': 'bread_grey.png',
                '150.png': 'chickenrun.png', '150_h.png': 'chickenrun_h.png',
                'greyscale/150.png': 'chickenrun_grey.png'}
 # a_<angle>_<frame>.png, 12 a second, HD (art/chickenrun: rendered by its render_chickens.py)
@@ -143,6 +148,14 @@ EXTRA_FARM_LINE = {'levels': None, 'time': 1, 'consumes': {'150': 2}, 'produces'
 # the farm and the brewery, which nobody used; as the settlers' salt (90 s, happiness 4)
 EXTRA_TENT_LINE = {'levels': [3, 4], 'time': 90, 'consumes': {'91': 1}, 'produces': {'14': 4}}
 EXTRA_FARM_STORAGE = {'150': 6}
+# more than one food: the settlers want meat (butchery: pigs or cattle) beside their food, the
+# citizens bread too (corn field, windmill, bakery); before, the butchery and the bakery made
+# food like the fisher, so nobody needed them. One a house every two minutes, happiness 4.
+MEAT, BREAD = '151', '152'
+EXTRA_TENT_FOOD = [{'levels': [2, 3, 4], 'time': 120, 'consumes': {MEAT: 1}, 'produces': {'14': 4}},
+                   {'levels': [3, 4], 'time': 120, 'consumes': {BREAD: 1}, 'produces': {'14': 4}}]
+FOOD_MAKERS = {'butchery': (MEAT, 2, 'Needs pigs or cattle. Produces meat.'),  # kind: good, a batch, tooltip
+               'bakery': (BREAD, 2, 'Consumes flour. Produces bread.')}
 
 UNITS = ('collectors/storagecollector.yaml', 'collectors/lumberjackcollector.yaml',
          'collectors/buildingcollector.yaml',
@@ -1078,6 +1091,15 @@ def main():
 	buildings['farm']['productions'].append(EXTRA_FARM_LINE)
 	buildings['tent']['productions'].append(EXTRA_TENT_LINE)
 	buildings['tent']['storage']['91'] = 1
+	buildings['tent']['productions'] += EXTRA_TENT_FOOD
+	buildings['tent']['storage'].update({MEAT: 1, BREAD: 1})
+	for kind, (good, n, tooltip) in FOOD_MAKERS.items():
+		b = buildings[kind]
+		for p in b['productions']:
+			if '5' in p['produces']:
+				p['produces'] = {good: n}
+		b['storage'][good] = b['storage'].pop('5')
+		b['tooltip'] = tooltip
 	buildings['farm']['storage'].update(EXTRA_FARM_STORAGE)
 	# the farm keeps the lines of the fields ported so far (pasture: lamb wool -> wool)
 	from_fields = {r for b in buildings.values() if b['field'] for p in b['productions'] for r in p['produces']}
