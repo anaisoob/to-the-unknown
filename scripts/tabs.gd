@@ -860,6 +860,17 @@ func _settler(o: Dictionary, box: Control) -> void:
 	closed.custom_minimum_size = Vector2(200, 0)
 	closed.theme_type_variation = "Small"
 	box.add_child(closed)
+	var far := Label.new()  # too far from a main square for the next tier
+	far.autowrap_mode = TextServer.AUTOWRAP_WORD
+	far.custom_minimum_size = Vector2(200, 0)
+	far.theme_type_variation = "Small"
+	box.add_child(far)
+	var falling := Label.new()  # a good of the tier below lacking: it moves down soon
+	falling.autowrap_mode = TextServer.AUTOWRAP_WORD
+	falling.custom_minimum_size = Vector2(200, 0)
+	falling.theme_type_variation = "Small"
+	falling.add_theme_color_override("font_color", Color(0.6, 0.1, 0.05))
+	box.add_child(falling)
 	var shown := [-1, ""]
 	refreshers.append(func():
 		h.text = _st_name()
@@ -900,6 +911,20 @@ func _settler(o: Dictionary, box: Control) -> void:
 		if closed.visible:
 			closed.text = Lang.tn("The next tier opens once {n} more of your houses lives at this tier or higher.",
 					"The next tier opens once {n} more of your houses live at this tier or higher.", missing, {"n": missing})
+		far.visible = o.level < main.sim.level_max and not main.sim.in_reach_for_next(o)
+		if far.visible:
+			var reach: int = main.sim.next_tier_reach(o)
+			far.text = Lang.tn("The next tier lives only within {n} tile of a main square: this house stands further away.",
+					"The next tier lives only within {n} tiles of a main square: this house stands further away.", reach, {"n": reach})
+		var left: int = main.sim.decline_months_left(o)
+		var lacking: Array = main.sim.tier_lacking(o) if left > 0 else []
+		falling.visible = not lacking.is_empty()
+		if falling.visible:
+			falling.text = Lang.tn("Without the goods of the tier below these residents move down a tier in {n} month.",
+					"Without the goods of the tier below these residents move down a tier in {n} months.", left, {"n": left})
+			for r in lacking:
+				if not r in wants:
+					wants.append(r)
 		for r in main.sim.needs_missing(o):  # (a need not met lately, its good there again)
 			if waits.visible and not r in wants:
 				wants.append(r)

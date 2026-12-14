@@ -20,8 +20,8 @@ const IGNORE_PRODUCTION := ["tree", "fishdeposit", "claydeposit", "mountain", "s
 const FIELDS := {"potatofield": "15", "pasture": "2", "sugarfield": "17", "tobaccofield": "30", "hopfield": "89",
 	"pigsty": "34", "cattlerun": "33", "chickenrun": "150", "cornfield": "42"}  # field kind -> its good
 # the port's: when no farm with more fields fits, these are still built for the hops, animals
-# or corn there are (else the chain waits for the fields for ever)
-const MAKERS_FOR_WHAT_THERE_IS := ["brewery", "butchery", "windmill", "bakery"]
+# corn or tobacco there are (else the chain waits for the fields for ever)
+const MAKERS_FOR_WHAT_THERE_IS := ["brewery", "butchery", "windmill", "bakery", "tobacconist"]
 # the port's own too (Standard and Hard): chickens, a field of the farm; of the two sorts of
 # farm food the one with fewer fields looks cheaper, so that it builds both
 const CHICKEN_KINDS := ["chickenrun"]

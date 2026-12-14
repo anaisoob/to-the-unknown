@@ -330,9 +330,27 @@ const FEEDER_GOALS := [BOARDS_GOAL, SIGNAL_FIRE_GOAL, COASTAL_TOWER_GOAL, ENLARG
 	FEEDER_MEAT_GOAL, FEEDER_BREAD_GOAL]
 
 
+# the port's: a chain whose good the houses lack (they move down a tier without it, sim
+# DECLINE_MONTHS) comes before nearly everything else
+const LACKING_PRIORITY := 400
+const GOAL_GOOD := {"FoodGoal": "5", "TextileGoal": "3", "GetTogetherGoal": "27", "SaltGoal": "29",
+	"TobaccoProductsGoal": "32", "BeerGoal": "91", "MeatGoal": "151", "BreadGoal": "152"}
+
+
+## The goods the settlement's houses lack, so that they will move down a tier.
+func _lacking_goods() -> Dictionary:
+	var out := {}
+	for tent in own_buildings("tent"):
+		if int(tent.get("lacking_months", 0)) > 0:
+			for r in sm.ai.sim.tier_lacking(tent):
+				out[r] = true
+	return out
+
+
 func add_goals(goals: Array, tents: int) -> void:
 	_problems = []
 	var list: Array = FEEDER_GOALS if sm.land_manager.feeder_island else GOALS
+	var lacking := _lacking_goods()
 	for g in list:
 		if int(sm.ai.player.settler_level) < int(g[3]) or int(g[2]) > tents:
 			continue
@@ -396,6 +414,8 @@ func add_goals(goals: Array, tents: int) -> void:
 					_problems = problematic_buildings()
 					active = not _problems.is_empty()
 		sm.ai._measure("update " + str(g[0]), t0)
+		if active and lacking.has(GOAL_GOOD.get(str(g[0]), "")):
+			priority += LACKING_PRIORITY
 		if active:
 			goals.append([priority, goals.size(), sm, str(g[0])])
 

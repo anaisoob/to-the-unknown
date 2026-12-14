@@ -1265,13 +1265,13 @@ func inhabitants_min(b: Dictionary) -> int:
 
 func can_level_up(b: Dictionary) -> bool:
 	return happiness(b) > _balance("happiness_level_up_requirement") and b.inhabitants >= inhabitants_min(b) \
-			and not disasters.burning(b) and needs_met(b) and tier_open(b)
+			and not disasters.burning(b) and needs_met(b) and tier_open(b) and in_reach_for_next(b)
 
 
 ## The port's rule (not the fork's): a tier opens to a player's houses only once that many of
 ## them live at the tier below or higher (index: the tier moved up to). So a town grows at a
 ## tier before it rises further, instead of one house racing ahead.
-const TIER_HOUSES := [0, 0, 10, 25, 30]
+const TIER_HOUSES := [0, 0, 10, 25, 25]
 var tier_houses: Array = TIER_HOUSES.duplicate()  # a copy (the const is read-only); tests of one quarter: none
 var _houses_count := {}  # owner -> [tick, houses per tier]
 
@@ -1296,6 +1296,69 @@ func houses_from(owner: String, level: int) -> int:
 	for t in range(level, c[1].size()):
 		n += int(c[1][t])
 	return n
+
+
+## The port's rule: the higher tiers live only near a main square, so the town's centre rises
+## higher than its edge. The most a house may stand from its settlement's nearest main square
+## (tiles between them, as the houses' own reach) to move up to that tier.
+const TIER_REACH := [12, 12, 12, 10, 8]
+var tier_reach: Array = TIER_REACH.duplicate()  # tests of one quarter: none
+
+
+func in_reach_for_next(b: Dictionary) -> bool:
+	var to := int(b.level) + 1
+	if to >= tier_reach.size():
+		return true
+	var r := int(tier_reach[to])
+	return of_kind("mainsquare").any(func(sq): return is_same(settlement_of(sq), settlement_of(b)) \
+			and rects_distance2(b, sq) <= r * r)
+
+
+## The reach the next tier asks (0: none further than the houses' own).
+func next_tier_reach(b: Dictionary) -> int:
+	var to := int(b.level) + 1
+	return int(tier_reach[to]) if to < tier_reach.size() else 0
+
+
+## The port's rule: a house whose residents lack a good of the tier below (what they needed
+## to move up) for DECLINE_MONTHS months in a row moves down a tier; its panel warns before.
+const DECLINE_MONTHS := 6
+var _last_decline_note := -MONTH
+var declines := {}  # owner -> {good: houses moved down lacking it} (--tiertimes)
+
+
+func keeps_tier(b: Dictionary) -> bool:
+	return tier_lacking(b).is_empty()
+
+
+## The goods of the tier below that the house lacks (what it needed to move up; needs_met's
+## test). A line of the new tier gets NEED_WINDOW to begin (its good may still be on its way).
+func tier_lacking(b: Dictionary) -> Array:
+	var out := []
+	var below := int(b.level) - 1
+	if below < 0:
+		return out
+	var goods := {}
+	for line in data(b).productions:
+		if line.levels == null or below in line.levels.map(func(l): return int(l)):
+			for r in line.consumes:
+				goods[r] = true
+	for p in b.lines:
+		if not p.line.consumes.keys().any(func(r): return goods.has(r)):
+			continue
+		if tick - int(p.get("created", 0)) < NEED_WINDOW or _need_met(b, p):
+			continue
+		for r in p.line.consumes:
+			if not r in out:
+				out.append(r)
+	return out
+
+
+## Months left before the house moves down (-1: it is not lacking anything).
+func decline_months_left(b: Dictionary) -> int:
+	if int(b.get("lacking_months", 0)) == 0:
+		return -1
+	return maxi(1, DECLINE_MONTHS - int(b.lacking_months))
 
 
 ## The houses still missing before this house's next tier opens (0: open).
@@ -1477,6 +1540,21 @@ func _inhabitant_check(b: Dictionary) -> void:
 ## UH level_check: happy settlers collect upgrade material (the next tier's slots),
 ## unhappy ones (or too few) move down a tier; sailors move out and leave a ruin.
 func _level_check(b: Dictionary) -> void:
+	if int(b.level) > 0 and not keeps_tier(b):
+		b.lacking_months = int(b.get("lacking_months", 0)) + 1
+		if int(b.lacking_months) >= DECLINE_MONTHS:
+			b.erase("lacking_months")
+			if building_owner(b) == me and tick - _last_decline_note >= MONTH:
+				_last_decline_note = tick  # one message for a street that lacks the same good
+				notify("SETTLERS_MOVED_DOWN", b.origin, {})
+			var why: Dictionary = declines.get(building_owner(b), {})
+			for r in tier_lacking(b):
+				why[r] = int(why.get(r, 0)) + 1
+			declines[building_owner(b)] = why
+			_set_level(b, b.level - 1)
+			return
+	else:
+		b.erase("lacking_months")
 	if can_level_up(b):
 		if b.level >= level_max:
 			var p := owner_of(settlement_of(b))
@@ -3053,7 +3131,7 @@ static func _p(a: Array) -> Vector2i:
 
 const BUILDING_FIELDS := ["health", "health_max", "weapons", "inv", "level", "inhabitants", "last_tax", "extra", "upgrading",
 	"upgrade_at", "next_month", "connected", "queue", "ship_job", "next_job", "st_id",
-	"last_usage_tick", "manual_upgrade", "month_seq", "upgrade_seq"]
+	"last_usage_tick", "manual_upgrade", "month_seq", "upgrade_seq", "lacking_months"]
 
 
 ## The simulation part of a building (the view saves kind, set, origin, rotation).

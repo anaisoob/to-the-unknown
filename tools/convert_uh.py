@@ -1374,6 +1374,9 @@ def main():
 		if mid in MESSAGES:
 			messages[mid] = {'text': texts[mid], 'visible': float(visible),
 			                 'icon': packer.add(uh / f'content/gui/{icons[int(icon)]}.png')}
+	# the port's (sim._level_check): houses that lacked a good of the tier below too long
+	messages['SETTLERS_MOVED_DOWN'] = dict(messages['SETTLERS_MOVED_OUT'],
+	                                       text='Some of your inhabitants moved down a tier: they lacked goods.')
 
 	# everything is packed now: write the pages (nothing may be added after this)
 	for i, page in enumerate(packer.pages):

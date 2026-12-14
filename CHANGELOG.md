@@ -6,8 +6,10 @@ What changed for players, newest first. Release notes are taken from here.
 
 - The public bath works: its residents carry hygiene home (they never fetched it before, so the merchants missed it).
 - A house moves up a tier only while its residents get every good their tier needs; its panel says so and shows what is missing. Before, enough happiness from some of the goods was enough.
-- A new tier opens only once enough of your houses live at the tier below: 10 for the settlers, 25 for the citizens, 30 for the merchants. A house's panel says how many are still missing.
+- A new tier opens only once enough of your houses live at the tier below: 10 for the settlers, 25 for the citizens, 25 for the merchants. A house's panel says how many are still missing.
 - Citizens want beer: hop fields round a farm and a brewery make it (the chain was there, but nobody used beer). The computer players build it too.
+- Houses can move down: a house that lacks a good of the tier below (what it needed to move up) for six months in a row moves down a tier. Its panel warns in red and counts the months; a message tells when it happens.
+- The town's centre rises higher than its edge: a house moves up to the citizens only within 10 tiles of a main square, to the merchants within 8 (the panel says when a house stands too far). Another main square makes a second centre. The merchants now open with 25 citizens' houses (was 30).
 - More than one food: settlers want meat beside their food (a pigsty or cattle run by a farm, and a butchery), citizens bread too (corn fields round a farm, a windmill and a bakery). The butchery and the bakery now make meat and bread instead of plain food. Meat and bread can be bought and sold; the computer players build both chains.
 - A drawn path bends the same way whichever end the drag starts from, and opening the path tool no longer changes it: the tutorial's gold path tiles are the path the drag draws.
 - Tutorial 2, "A trade route": a row for each step (both warehouses, a good to carry, Start route), so a route started before its goods are set points at choosing them.
