@@ -9,6 +9,9 @@ const Main := preload("res://scripts/main.gd")
 const NewGame := preload("res://scripts/newgame.gd")
 const Maps := preload("res://scripts/maps.gd")
 const WhatsNew := preload("res://scripts/whatsnew.gd")
+## Options that open a window over the main menu (else any option after -- starts a game).
+const MENU_PREVIEWS := ["--newgame", "--savednotice", "--loaddialog", "--editordialog", "--settingsdialog",
+	"--helpdialog", "--creditsdialog", "--quitdialog", "--whatsnewdialog", "--updatedialog"]
 const GAME_SCENE := "res://scenes/main.tscn"
 const SETTINGS := "user://settings.cfg"
 
@@ -41,7 +44,8 @@ func _ready() -> void:
 	Audio.start_menu_music()
 	# the headless tests and previews go straight into the game with their options
 	var args := Array(OS.get_cmdline_user_args())
-	if not args.is_empty() and not args.any(func(a): return a.begins_with("--menushot")) and not Net.waiting():
+	if not args.is_empty() and not args.any(func(a): return a.begins_with("--menushot") or a.get_slice("=", 0) in MENU_PREVIEWS) \
+			and not Net.waiting():
 		get_tree().change_scene_to_file.call_deferred(GAME_SCENE)
 		return
 	set_anchors_preset(Control.PRESET_FULL_RECT)
