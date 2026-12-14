@@ -60,6 +60,9 @@ const GAMEPLAY_TIPS := [
 	"First steps are easier by looking at how AI players are setting up their settlement.",
 	"Want funny quotes only? Change the quote types shown here in the settings menu on the game page.",
 	"A main square links your buildings like a road.",
+	"A house moves up a tier only while its residents get every good their tier needs.",
+	"Citizens want beer: hop fields round a farm and a brewery make it.",
+	"A new tier opens only once enough of your houses live at the tier below.",
 ]
 
 var layer: CanvasLayer

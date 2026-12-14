@@ -12,7 +12,7 @@ extends RefCounted
 ## BRICKS_FIRST_TENTS tents and no brickyard (the fork's food at 800 kept it from its
 ## bricks at 350, so no school and no upgrades), and the school first once it makes
 ## bricks; the same for the next tier's goods
-## (textile, get-together, salt, tobacco products, tools) once the village has NEXT_TIER_TENTS
+## (textile, get-together, salt, tobacco products, beer, tools) once the village has NEXT_TIER_TENTS
 ## tents (development map: 100 tents of settlers fed by ever more food, nothing for the
 ## citizens), once there is a school; and a budget: with less than
 ## BUDGET_RESERVE gold and a negative balance it builds only what brings money or is
@@ -38,7 +38,7 @@ const BEHIND_RATIO := 0.9      # behind: below the player's x this
 const BRICKS_FIRST_TENTS := 20
 const BRICKS_PRIORITY := 810   # above FoodGoal (800)
 const NEXT_TIER_TENTS := 40     # a village this big: the next tier's goods before more food
-const NEXT_TIER_GOALS := ["TextileGoal", "GetTogetherGoal", "SaltGoal", "TobaccoProductsGoal", "ToolsGoal"]
+const NEXT_TIER_GOALS := ["TextileGoal", "GetTogetherGoal", "SaltGoal", "TobaccoProductsGoal", "BeerGoal", "ToolsGoal"]
 const BUDGET_RESERVE := 1500
 const BUDGET_GOALS := ["TentGoal", "CommunityGoal", "BricksGoal", "ClayDepositCoverageGoal",
 	"BoardsGoal", "TradingShipGoal", "FoundFeederIslandGoal"]
@@ -47,7 +47,7 @@ const MATERIALS_GOLD := 2000   # Hard buys boards and tools with this much gold
 const MATERIALS_STOCK := 20
 const STOCK_FULL := 0.6        # a share of the settlement's storage limit
 const STOCK_GOALS := {"BoardsGoal": "4", "FoodGoal": "5", "TextileGoal": "3", "BricksGoal": "7",
-	"SaltGoal": "29", "TobaccoProductsGoal": "32"}
+	"SaltGoal": "29", "TobaccoProductsGoal": "32", "BeerGoal": "91"}
 
 var ai
 var level := "easy"

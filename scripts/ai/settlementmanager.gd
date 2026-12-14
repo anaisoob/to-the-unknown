@@ -319,7 +319,7 @@ func execute_goal(name: String) -> String:
 		"FoundFeederIslandGoal":  # the founder looks for a feeder island, the village waits
 			ai.found_feeder_island()
 			result = "need_resources"
-		"BoardsGoal", "FoodGoal", "MeatGoal", "SignalFireGoal", "BricksGoal", "ClayDepositCoverageGoal", "TextileGoal", "GetTogetherGoal", "SaltGoal", "TobaccoProductsGoal",\
+		"BoardsGoal", "FoodGoal", "MeatGoal", "SignalFireGoal", "BricksGoal", "ClayDepositCoverageGoal", "TextileGoal", "GetTogetherGoal", "SaltGoal", "TobaccoProductsGoal", "BeerGoal",\
 				"ToolsGoal", "CannonGoal", "CoastalTowerGoal", "MountainCoverageGoal", "StoneDepositCoverageGoal", "BoatBuilderGoal",\
 				"EnlargeCollectorAreaGoal", "ImproveCollectorCoverageGoal", "StorageSpaceGoal", "FeederFoodGoal",\
 				"FeederTextileGoal", "FeederLiquorGoal", "FeederSaltGoal", "FeederTobaccoProductsGoal":

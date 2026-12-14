@@ -849,6 +849,17 @@ func _settler(o: Dictionary, box: Control) -> void:
 	box.add_child(needed_label)
 	var needed := HBoxContainer.new()
 	box.add_child(needed)
+	var waits := Label.new()  # happy enough, but a need of the tier unmet: it does not move up
+	waits.text = "These residents move up a tier only once they get every good they need."
+	waits.autowrap_mode = TextServer.AUTOWRAP_WORD
+	waits.custom_minimum_size = Vector2(200, 0)
+	waits.theme_type_variation = "Small"
+	box.add_child(waits)
+	var closed := Label.new()  # the next tier waits for more houses of the player at this tier
+	closed.autowrap_mode = TextServer.AUTOWRAP_WORD
+	closed.custom_minimum_size = Vector2(200, 0)
+	closed.theme_type_variation = "Small"
+	box.add_child(closed)
 	var shown := [-1, ""]
 	refreshers.append(func():
 		h.text = _st_name()
@@ -882,6 +893,16 @@ func _settler(o: Dictionary, box: Control) -> void:
 				if not r in wants:
 					wants.append(r)
 		wants = wants.filter(func(r): return not r in used)
+		waits.visible = o.level < main.sim.level_max and not main.sim.needs_met(o) \
+				and main.sim.happiness(o) > float(main.world.balance.happiness_level_up_requirement)
+		var missing: int = main.sim.tier_houses_missing(o)
+		closed.visible = o.level < main.sim.level_max and missing > 0
+		if closed.visible:
+			closed.text = Lang.tn("The next tier opens once {n} more of your houses lives at this tier or higher.",
+					"The next tier opens once {n} more of your houses live at this tier or higher.", missing, {"n": missing})
+		for r in main.sim.needs_missing(o):  # (a need not met lately, its good there again)
+			if waits.visible and not r in wants:
+				wants.append(r)
 		if str(wants) != shown[1]:
 			shown[1] = str(wants)
 			for c in needed.get_children():

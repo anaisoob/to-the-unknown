@@ -357,6 +357,7 @@ func autotest_iron(wh: Dictionary) -> void:
 ## on it and a stonemason next to it.
 func autotest_stone(wh: Dictionary) -> void:
 	main.sim.settler_level = 3  # as if the citizens were there
+	main.sim.tier_houses = []  # one quarter: the merchants open without a town of citizens
 	main.ui.update_toolbar()
 	main.sim.gold += 20000
 	for r in ["4", "6", "7"]:
@@ -464,9 +465,9 @@ func merchants_test(seconds: int) -> bool:
 	main.sim.settler_level = 3  # as if the citizens were there
 	main.ui.update_toolbar()
 	main.sim.gold += 50000
-	# food, textile, boards, tools, bricks, liquor, salt, tobacco products
+	# food, textile, boards, tools, bricks, liquor, salt, tobacco products, beer
 	var stock := func():
-		for r in ["5", "3", "4", "6", "7", "22", "%d" % SALT, "%d" % TOBACCO_PRODUCTS]:
+		for r in ["5", "3", "4", "6", "7", "22", "%d" % SALT, "%d" % TOBACCO_PRODUCTS] + ([] if "--nobeer" in OS.get_cmdline_user_args() else ["91"]):
 			main.sim.inventory[r] = maxi(int(main.sim.inventory.get(r, 0)), 40)
 	stock.call()
 	var sq = nearest_spot("mainsquare", wh.origin, 5)
@@ -1555,9 +1556,28 @@ func run_cmdline(args: Dictionary) -> void:
 	if args.has("logbook"):  # --logbook=logbook|statistics|chat[:players|ships|settlements]
 		var lb: PackedStringArray = str(args.logbook).split(":")
 		main.logbook.open(lb[0], lb[1] if lb.size() > 1 else "")
+	if args.has("tiertimes"):  # --tiertimes (with --run): the game minute each player reaches each tier
+		main.sim.tier_reached.connect(func(pid: String, level: int):
+			print("tiertimes: minute %.1f %s reached %s with %d inhabitants" % [main.sim.tick / float(main.sim.TICKS_PER_SECOND) / 60.0,
+				pid, main.world.tier_names[level], _inhabitants_of(pid)]))
 	if args.has("run"):  # --run=SECS: the game runs on that long first (e.g. before --saveto)
 		for i in int(args.run) * main.sim.TICKS_PER_SECOND:
 			main.sim.step()
+			if args.has("tiertimes") and i % (600 * main.sim.TICKS_PER_SECOND) == 0 and i > 0:
+				for p in main.sim.players:
+					var mine: Array = main.sim.buildings.filter(func(b): return main.sim.building_owner(b) == str(p.id))
+					var houses: Array = mine.filter(func(b): return main.sim.data(b).settler)
+					var per_tier := []
+					for t in main.world.tier_names.size():
+						per_tier.append(houses.filter(func(b): return int(b.level) == t).size())
+					print("tiertimes: minute %d %s tier %s, %d inhabitants, houses per tier %s, breweries %d, hop fields %d, beer stored %d, unmet needs %s" % [
+						i / main.sim.TICKS_PER_SECOND / 60, p.id, main.world.tier_names[int(p.settler_level)], _inhabitants_of(str(p.id)),
+						per_tier, mine.filter(func(b): return b.kind == "brewery").size(), mine.filter(func(b): return b.kind == "hopfield").size(),
+						main.sim.settlements.filter(func(st): return is_same(main.sim.owner_of(st), p)).reduce(
+							func(n, st): return n + int(st.inventory.get("91", 0)), 0),
+						_unmet(houses)])
+		if args.has("tiertimes") and DisplayServer.get_name() == "headless":
+			main.get_tree().quit()
 	if args.has("diplomacy"):  # --diplomacy[=ally|enemy] (with --ai=N): the diplomacy menu open
 		if args.diplomacy in ["ally", "enemy", "neutral"] and not main.ais.is_empty():
 			main.sim.set_diplomacy(main.ais[0].player.id, main.sim.LOCAL, args.diplomacy)
@@ -1972,3 +1992,22 @@ func _route_watch(ship: Dictionary) -> void:
 		print("ROUTE ", "none" if r == null else "%s enabled %s wait %s/%s at %s %s ship %s" % [
 			r.waypoints, r.enabled, r.wait_load, r.wait_unload, main.sim.ship_cell(ship),
 			main.sim.routes.status_text(ship), ship.inv])
+
+
+## All inhabitants of a player's settlements.
+func _inhabitants_of(pid: String) -> int:
+	var n := 0
+	for b in main.sim.buildings:
+		if main.sim.data(b).settler and main.sim.building_owner(b) == pid:
+			n += int(b.inhabitants)
+	return n
+
+
+## How many houses lack each good (needs_missing), for --tiertimes.
+func _unmet(houses: Array) -> Dictionary:
+	var out := {}
+	for b in houses:
+		for r in main.sim.needs_missing(b):
+			var n: String = main.world.resources[r].name
+			out[n] = int(out.get(n, 0)) + 1
+	return out

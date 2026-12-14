@@ -1124,3 +1124,21 @@ msgstr "Setzt es an den Rand Eures Landes, zu dem freien Land hin, das Ihr für 
 
 msgid "No room for more tents on your land round the main square. Build a lookout at the edge of your land (gold field): the land round it becomes yours, and tents fit there."
 msgstr "Auf Eurem Land rund um den Marktplatz ist kein Platz mehr für Zelte. Baut ein Krähennest am Rand Eures Landes (goldenes Feld): Das Land um es herum wird Eures, und dort passen Zelte."
+
+msgid "These residents move up a tier only once they get every good they need."
+msgstr "Diese Bewohner steigen erst auf, wenn sie jede Ware bekommen, die sie brauchen."
+
+msgid "A house moves up a tier only while its residents get every good their tier needs."
+msgstr "Ein Haus steigt nur auf, solange seine Bewohner jede Ware bekommen, die ihre Stufe braucht."
+
+msgid "Citizens want beer: hop fields round a farm and a brewery make it."
+msgstr "Bürger wollen Bier: Hopfenfelder um einen Bauernhof und eine Brauerei stellen es her."
+
+msgid "The next tier opens once {n} more of your houses lives at this tier or higher."
+msgid_plural "The next tier opens once {n} more of your houses live at this tier or higher."
+msgstr[0] "Die nächste Stufe öffnet sich, sobald noch {n} eurer Häuser auf dieser Stufe oder höher ist."
+msgstr[1] "Die nächste Stufe öffnet sich, sobald noch {n} eurer Häuser auf dieser Stufe oder höher sind."
+
+msgid "A new tier opens only once enough of your houses live at the tier below."
+msgstr "Eine neue Stufe öffnet sich erst, wenn genug eurer Häuser auf der Stufe darunter sind."
+

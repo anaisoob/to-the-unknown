@@ -139,6 +139,9 @@ WEIGHT_FIX = {('tent', 'TIER.CITIZENS', 'as_stonehouse3'): 5}
 ART_CREDITS = sorted((Path(__file__).resolve().parent.parent / 'art').glob('*/CREDITS.txt'))
 # the farm: two eggs are one ton of food (as two potatoes)
 EXTRA_FARM_LINE = {'levels': None, 'time': 1, 'consumes': {'150': 2}, 'produces': {'5': 1}}
+# the citizens' own need (the fork gave them none: settlers' goods only): beer, from hop fields,
+# the farm and the brewery, which nobody used; as the settlers' salt (90 s, happiness 4)
+EXTRA_TENT_LINE = {'levels': [3, 4], 'time': 90, 'consumes': {'91': 1}, 'produces': {'14': 4}}
 EXTRA_FARM_STORAGE = {'150': 6}
 
 UNITS = ('collectors/storagecollector.yaml', 'collectors/lumberjackcollector.yaml',
@@ -1071,6 +1074,8 @@ def main():
 			           for r, steps in overlays[set_name].get('idle', {}).items()}
 			for set_name in overlays if set_name in all_sets}
 	buildings['farm']['productions'].append(EXTRA_FARM_LINE)
+	buildings['tent']['productions'].append(EXTRA_TENT_LINE)
+	buildings['tent']['storage']['91'] = 1
 	buildings['farm']['storage'].update(EXTRA_FARM_STORAGE)
 	# the farm keeps the lines of the fields ported so far (pasture: lamb wool -> wool)
 	from_fields = {r for b in buildings.values() if b['field'] for p in b['productions'] for r in p['produces']}

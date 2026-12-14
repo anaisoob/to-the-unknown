@@ -1265,7 +1265,80 @@ func inhabitants_min(b: Dictionary) -> int:
 
 func can_level_up(b: Dictionary) -> bool:
 	return happiness(b) > _balance("happiness_level_up_requirement") and b.inhabitants >= inhabitants_min(b) \
-			and not disasters.burning(b)
+			and not disasters.burning(b) and needs_met(b) and tier_open(b)
+
+
+## The port's rule (not the fork's): a tier opens to a player's houses only once that many of
+## them live at the tier below or higher (index: the tier moved up to). So a town grows at a
+## tier before it rises further, instead of one house racing ahead.
+const TIER_HOUSES := [0, 0, 10, 25, 30]
+var tier_houses: Array = TIER_HOUSES  # (tests of one quarter: none)
+var _houses_count := {}  # owner -> [tick, houses per tier]
+
+func tier_open(b: Dictionary) -> bool:
+	var to := int(b.level) + 1
+	return to >= tier_houses.size() or houses_from(building_owner(b), int(b.level)) >= int(tier_houses[to])
+
+
+## A player's houses at this tier or higher (counted once a tick).
+func houses_from(owner: String, level: int) -> int:
+	var c = _houses_count.get(owner)
+	if c == null or int(c[0]) != tick:
+		var per := []
+		per.resize(world.tier_names.size())
+		per.fill(0)
+		for h in by_kind.get("tent", []):
+			if building_owner(h) == owner and not h.get("removed", false):
+				per[clampi(int(h.level), 0, per.size() - 1)] += 1
+		c = [tick, per]
+		_houses_count[owner] = c
+	var n := 0
+	for t in range(level, c[1].size()):
+		n += int(c[1][t])
+	return n
+
+
+## The houses still missing before this house's next tier opens (0: open).
+func tier_houses_missing(b: Dictionary) -> int:
+	var to := int(b.level) + 1
+	if to >= tier_houses.size():
+		return 0
+	return maxi(0, int(tier_houses[to]) - houses_from(building_owner(b), int(b.level)))
+
+
+## The port's rule (not the fork's): a house moves up only while every need of its tier is
+## met, each good used within NEED_WINDOW (else happiness from the other goods sufficed, and
+## a tier's new needs did not hold anybody up).
+const NEED_WINDOW := 2 * MONTH
+
+func needs_met(b: Dictionary) -> bool:
+	for p in b.lines:
+		if not _need_met(b, p):
+			return false
+	return true
+
+
+## The goods a house lacks to move up (those of needs_met).
+func needs_missing(b: Dictionary) -> Array:
+	var out := []
+	for p in b.lines:
+		if not _need_met(b, p):
+			for r in p.line.consumes:
+				if not r in out:
+					out.append(r)
+	return out
+
+
+func _need_met(b: Dictionary, p: Dictionary) -> bool:
+	if p.state == "full":  # so happy that it waits: met while the good is there
+		return p.line.consumes.keys().all(func(r): return amount(b, r) >= int(p.line.consumes[r]))
+	var history: Array = p.history  # ("full" there says nothing: it may have lacked the good)
+	for i in range(history.size() - 1, -1, -1):
+		if history[i][1] == "producing":  # now, or until the next entry began
+			return i + 1 == history.size() or tick - int(history[i + 1][0]) <= NEED_WINDOW
+		if tick - int(history[i][0]) > NEED_WINDOW:
+			return false
+	return false
 
 
 ## Upgrade material is only collected while the residents are happy enough (upstream #997).

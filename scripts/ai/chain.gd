@@ -11,12 +11,12 @@ extends RefCounted
 const KNOWN := ["brickyard", "cannonfoundry", "charcoalburner", "claydeposit", "claypit", "distillery", "farm",
 	"potatofield", "pasture", "sugarfield", "tobaccofield", "fishdeposit", "fisherman", "mountain", "mine",
 	"lumberjack", "saltponds", "smeltery", "stonedeposit", "stonemason", "stonepit", "tobacconist", "toolmaker",
-	"tree", "tavern", "weaver"]
+	"tree", "tavern", "weaver", "brewery", "hopfield"]  # (the last two: the port's beer)
 # not built directly: by their children (farm), by the lumberjacks (trees), or never
 const NOT_DIRECTLY_BUILDABLE := ["farm", "tree", "fishdeposit", "claydeposit", "mountain", "stonedeposit"]
 # their capacity does not limit the chain (ignore_production)
 const IGNORE_PRODUCTION := ["tree", "fishdeposit", "claydeposit", "mountain", "stonedeposit"]
-const FIELDS := {"potatofield": "15", "pasture": "2", "sugarfield": "17", "tobaccofield": "30",
+const FIELDS := {"potatofield": "15", "pasture": "2", "sugarfield": "17", "tobaccofield": "30", "hopfield": "89",
 	"pigsty": "34", "cattlerun": "33", "chickenrun": "150"}  # field kind -> its good
 # the port's own (Standard and Hard, not the fork's AI): food from pigs and cattle through
 # the butchery (farm + pigsty / cattle run + butchery, settlers), so not only fish and

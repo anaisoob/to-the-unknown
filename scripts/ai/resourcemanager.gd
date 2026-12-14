@@ -6,7 +6,7 @@ extends RefCounted
 ## stock decides its warehouse's trade slots - buy below two thirds of it, sell above
 ## four thirds; the most important wishes take the slots.
 
-const MANAGED := ["6", "4", "7", "5", "3", "22", "32", "29", "40", "38"]  # tools, boards, bricks, food, textile, liquor, tobaccos, salt, cannon, medical herbs
+const MANAGED := ["6", "4", "7", "5", "3", "22", "32", "29", "40", "38", "91"]  # tools, boards, bricks, food, textile, liquor, tobaccos, salt, cannon, medical herbs, beer
 # personality/default.py ResourceManager
 const DEFAULT_RESOURCE_REQUIREMENT := 30
 const DEFAULT_FOOD_REQUIREMENT := 30

@@ -20,6 +20,9 @@ const SALT_GOAL := ["SaltGoal", 230, 10, 2]
 const SALT := "29"
 const TOBACCO_PRODUCTS_GOAL := ["TobaccoProductsGoal", 220, 13, 2]
 const TOBACCO_PRODUCTS := "32"
+# the port's: the citizens' beer (hop field, farm, brewery), as the tobacco products
+const BEER_GOAL := ["BeerGoal", 210, 13, 3]
+const BEER := "91"
 const BOAT_BUILDER_GOAL := ["BoatBuilderGoal", 600, 16, 1]
 const BB_ALIGNMENT_IMPORTANCE := 0.02        # BoatBuilderEvaluator
 const TOOLS_GOAL := ["ToolsGoal", 150, 0, 2]
@@ -74,9 +77,9 @@ const FARM_WASTED_SPACE_PENALTY := 0.02
 const FARM_IMMEDIATE_CONNECTION_IMPORTANCE := 0.005
 const FARM_IMMEDIATE_CONNECTION_ROAD := 3
 const FARM_IMMEDIATE_CONNECTION_FREE := 1
-const ADD_FIELD_VALUE := {"potatofield": 1.5, "pasture": 2.5, "sugarfield": 3.5, "tobaccofield": 3.5,
+const ADD_FIELD_VALUE := {"potatofield": 1.5, "pasture": 2.5, "sugarfield": 3.5, "tobaccofield": 3.5, "hopfield": 3.5,
 	"pigsty": 2.5, "cattlerun": 2.5, "chickenrun": 1.5}  # ModifiedFieldEvaluator (pigsty, cattle run: the port's, as the pasture)
-const REMOVE_UNUSED_FIELD_PENALTY := {"potatofield": 0.0, "pasture": 1.0, "sugarfield": 1.5, "tobaccofield": 1.5,
+const REMOVE_UNUSED_FIELD_PENALTY := {"potatofield": 0.0, "pasture": 1.0, "sugarfield": 1.5, "tobaccofield": 1.5, "hopfield": 1.5,
 	"pigsty": 1.0, "cattlerun": 1.0, "chickenrun": 0.0}
 const WV_ALIGNMENT_IMPORTANCE := 0.02        # WeaverEvaluator
 const WV_FARM_DISTANCE_IMPORTANCE := 0.3
@@ -215,7 +218,7 @@ func _requirement(res: String) -> float:
 
 
 # the goods the settlement manager keeps a production chain for (get_resource_production)
-const CHAIN_RESOURCES := ["4", "5", "3", "27", "7", "6", "32", "29", "40"]
+const CHAIN_RESOURCES := ["4", "5", "3", "27", "7", "6", "32", "29", "40", "91"]
 const LIQUOR := "22"
 # feeder islands (goal/feederchaingoal.py): their chains produce for the player's other
 # settlements; priority = the personality's (FoodGoal, TextileGoal, LiquorGoal,
@@ -313,7 +316,7 @@ func _storage_space_update() -> bool:
 
 const GOALS := [BOARDS_GOAL, SIGNAL_FIRE_GOAL, COASTAL_TOWER_GOAL, ENLARGE_GOAL, IMPROVE_GOAL, BRICKS_GOAL, CLAY_DEPOSIT_COVERAGE_GOAL,
 	STONE_DEPOSIT_COVERAGE_GOAL, MOUNTAIN_COVERAGE_GOAL, FOOD_GOAL, TEXTILE_GOAL, GET_TOGETHER_GOAL, SALT_GOAL,
-	TOBACCO_PRODUCTS_GOAL, TOOLS_GOAL, CANNON_GOAL, BOAT_BUILDER_GOAL]
+	TOBACCO_PRODUCTS_GOAL, BEER_GOAL, TOOLS_GOAL, CANNON_GOAL, BOAT_BUILDER_GOAL]
 # SettlementManager.__init_goals on a feeder island (MedicalProducts left out: nothing
 # but the doctor uses medical herbs, so its ideal level is always 0)
 const FEEDER_GOALS := [BOARDS_GOAL, SIGNAL_FIRE_GOAL, COASTAL_TOWER_GOAL, ENLARGE_GOAL, IMPROVE_GOAL, BRICKS_GOAL, STORAGE_SPACE_GOAL,
@@ -358,6 +361,8 @@ func add_goals(goals: Array, tents: int) -> void:
 				active = _chain_goal_update(SALT)
 			"TobaccoProductsGoal":
 				active = _chain_goal_update(TOBACCO_PRODUCTS)
+			"BeerGoal":
+				active = _chain_goal_update(BEER)
 			"SignalFireGoal":
 				active = own_buildings("signalfire").is_empty()
 			"BricksGoal":
@@ -409,6 +414,8 @@ func execute(name: String) -> String:
 			return _chain_result(chains.build(SALT, requirement(SALT) * PRODUCTION_LEVEL_MULTIPLIER))
 		"TobaccoProductsGoal":
 			return _chain_result(chains.build(TOBACCO_PRODUCTS, requirement(TOBACCO_PRODUCTS) * PRODUCTION_LEVEL_MULTIPLIER))
+		"BeerGoal":
+			return _chain_result(chains.build(BEER, requirement(BEER) * PRODUCTION_LEVEL_MULTIPLIER))
 		"SignalFireGoal":
 			return build_best("signalfire", func(): return _signal_fire_options())
 		"BricksGoal":
@@ -881,6 +888,8 @@ func build_kind(kind: String, res: String) -> String:
 			return build_best("butchery", func(): return _butchery_options())
 		"tobacconist":
 			return build_best("tobacconist", func(): return _tobacconist_options())
+		"brewery":
+			return build_best("brewery", func(): return _brewery_options())
 		"mine":
 			return build_best("mine", func(): return _pit_options("mine", RAW_IRON))
 		"stonepit":
@@ -901,7 +910,7 @@ func build_kind(kind: String, res: String) -> String:
 			return sm.village_builder.build_village_building("tavern")
 		"farm":
 			return build_farm(FIELD_FOR.get(res, ""))
-		"potatofield", "pasture", "sugarfield", "tobaccofield", "pigsty", "cattlerun", "chickenrun":
+		"potatofield", "pasture", "sugarfield", "tobaccofield", "hopfield", "pigsty", "cattlerun", "chickenrun":
 			return build_field(kind)
 	return "impossible"
 
@@ -1272,7 +1281,7 @@ func _signal_fire_options() -> Array:
 
 # --- farms and fields (building/farm.py, building/field.py) ------------------------------
 
-const FIELD_FOR := {"5": "potatofield", "10": "pasture", "18": "sugarfield", "31": "tobaccofield",
+const FIELD_FOR := {"5": "potatofield", "10": "pasture", "18": "sugarfield", "31": "tobaccofield", "90": "hopfield",
 	"36": "pigsty", "35": "cattlerun"}  # AbstractFarm.get_purpose
 const FIELD_POS := [Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2), Vector2i(1, 0), Vector2i(1, 1),
 	Vector2i(1, 2), Vector2i(2, 0), Vector2i(2, 1), Vector2i(2, 2)]
@@ -1453,7 +1462,7 @@ func build_farm(field_kind: String) -> String:
 
 
 const PENS := ["pigsty", "cattlerun"]
-const FIELDS_KINDS := ["potatofield", "pasture", "sugarfield", "tobaccofield", "pigsty", "cattlerun", "chickenrun"]
+const FIELDS_KINDS := ["potatofield", "pasture", "sugarfield", "tobaccofield", "hopfield", "pigsty", "cattlerun", "chickenrun"]
 
 
 func _positive_alignment() -> Dictionary:
@@ -1617,6 +1626,12 @@ func _tobacconist_options() -> Array:
 			TC_ALIGNMENT_IMPORTANCE)
 
 
+## The brewery (the port's): as the tobacconist, by the farms with hop fields.
+func _brewery_options() -> Array:
+	return _farm_goods_options("brewery", "hopfield", TC_FARM_DISTANCE_IMPORTANCE, TC_DISTANCE_PENALTY,
+			TC_ALIGNMENT_IMPORTANCE)
+
+
 ## SaltPondsEvaluator: every coast spot in a collector's reach, valued by its alignment.
 func _salt_ponds_options() -> Array:
 	var options := []
@@ -1726,7 +1741,7 @@ func production_buildings() -> Array:
 # ProductionBuilder.production_building_classes (not the village buildings, the stone pit nor
 # the stonemason), and the port's butchery
 const PRODUCTION_KINDS := ["fisherman", "lumberjack", "farm", "claypit", "brickyard", "weaver", "distillery",
-	"mine", "smeltery", "toolmaker", "charcoalburner", "tobacconist", "saltponds", "cannonfoundry", "butchery"]
+	"mine", "smeltery", "toolmaker", "charcoalburner", "tobacconist", "saltponds", "cannonfoundry", "butchery", "brewery"]
 
 
 func _production_buildings() -> Array:
