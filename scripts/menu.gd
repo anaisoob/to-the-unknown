@@ -34,6 +34,7 @@ var change: Button
 var news: Button            # "What's new"
 
 
+static var previews_done := false  # the preview options' windows only when the menu first comes up
 static var notice := ""  # shown once when the menu comes up (a game was saved on leaving it)
 
 
@@ -112,7 +113,7 @@ func _ready() -> void:
 	if notice != "":
 		_show_notice(notice)
 		notice = ""
-	for a in args:
+	for a in ([] if previews_done else args):
 		if a.begins_with("--theme="):  # previews: the menu theme for this run
 			preload("res://scripts/menutheme.gd").preview(a.trim_prefix("--theme="))
 		if a == "--newgame":  # previews: the new game window open
@@ -137,6 +138,7 @@ func _ready() -> void:
 			preload("res://scripts/updatecheck.gd")._hint(self, ProjectSettings.get_setting("application/config/version"), "9.9.9", "")
 		if a.begins_with("--menushot="):
 			_shot(a.trim_prefix("--menushot="))
+	previews_done = true
 	if args.is_empty():  # once after an update (not in previews)
 		WhatsNew.check(self)
 	preload("res://scripts/updatecheck.gd").start(self)  # after the previews' dialogs
