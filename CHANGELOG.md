@@ -2,6 +2,12 @@
 
 What changed for players, newest first. Release notes are taken from here.
 
+## Unreleased
+
+- A drawn path bends the same way whichever end the drag starts from, and opening the path tool no longer changes it: the tutorial's gold path tiles are the path the drag draws.
+- Tutorial 2, "A trade route": a row for each step (both warehouses, a good to carry, Start route), so a route started before its goods are set points at choosing them.
+- "What's new" and the new-version note: larger text in wider windows.
+
 ## 0.2.0 (2026-12-13)
 
 - Both tutorials are played on the same island every time (a fixed seed: the same forest, fish and deposits), so the task card shows every player the same places.
