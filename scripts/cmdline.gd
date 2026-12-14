@@ -357,7 +357,6 @@ func autotest_iron(wh: Dictionary) -> void:
 ## on it and a stonemason next to it.
 func autotest_stone(wh: Dictionary) -> void:
 	main.sim.settler_level = 3  # as if the citizens were there
-	main.sim.tier_houses = []  # one quarter: the merchants open without a town of citizens
 	main.ui.update_toolbar()
 	main.sim.gold += 20000
 	for r in ["4", "6", "7"]:
@@ -463,6 +462,7 @@ func merchants_test(seconds: int) -> bool:
 		return false
 	var wh: Dictionary = warehouses[0]
 	main.sim.settler_level = 3  # as if the citizens were there
+	main.sim.tier_houses = []  # one quarter: the merchants open without a town of citizens
 	main.ui.update_toolbar()
 	main.sim.gold += 50000
 	# food, textile, boards, tools, bricks, liquor, salt, tobacco products, beer
@@ -1570,9 +1570,11 @@ func run_cmdline(args: Dictionary) -> void:
 					var per_tier := []
 					for t in main.world.tier_names.size():
 						per_tier.append(houses.filter(func(b): return int(b.level) == t).size())
-					print("tiertimes: minute %d %s tier %s, %d inhabitants, houses per tier %s, breweries %d, hop fields %d, beer stored %d, unmet needs %s" % [
+					print("tiertimes: minute %d %s tier %s, %d inhabitants, houses per tier %s, settlements %d, breweries %d, hop fields %d, baths %d, beer stored %d, unmet needs %s" % [
 						i / main.sim.TICKS_PER_SECOND / 60, p.id, main.world.tier_names[int(p.settler_level)], _inhabitants_of(str(p.id)),
-						per_tier, mine.filter(func(b): return b.kind == "brewery").size(), mine.filter(func(b): return b.kind == "hopfield").size(),
+						per_tier, main.sim.settlements.filter(func(st): return is_same(main.sim.owner_of(st), p)).size(),
+						mine.filter(func(b): return b.kind == "brewery").size(), mine.filter(func(b): return b.kind == "hopfield").size(),
+						mine.filter(func(b): return b.kind == "publicbath").size(),
 						main.sim.settlements.filter(func(st): return is_same(main.sim.owner_of(st), p)).reduce(
 							func(n, st): return n + int(st.inventory.get("91", 0)), 0),
 						_unmet(houses)])

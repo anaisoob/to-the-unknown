@@ -21,7 +21,7 @@ const SALT := "29"
 const TOBACCO_PRODUCTS_GOAL := ["TobaccoProductsGoal", 220, 13, 2]
 const TOBACCO_PRODUCTS := "32"
 # the port's: the citizens' beer (hop field, farm, brewery), as the tobacco products
-const BEER_GOAL := ["BeerGoal", 210, 13, 3]
+const BEER_GOAL := ["BeerGoal", 500, 13, 3]  # as the textile, above more houses: without it no merchants, and later no room
 const BEER := "91"
 const BOAT_BUILDER_GOAL := ["BoatBuilderGoal", 600, 16, 1]
 const BB_ALIGNMENT_IMPORTANCE := 0.02        # BoatBuilderEvaluator
@@ -229,6 +229,7 @@ const FEEDER_TEXTILE_GOAL := ["FeederTextileGoal", 520, 0, 1, "3"]
 const FEEDER_LIQUOR_GOAL := ["FeederLiquorGoal", 250, 0, 2, "22"]
 const FEEDER_SALT_GOAL := ["FeederSaltGoal", 230, 0, 2, "29"]
 const FEEDER_TOBACCO_PRODUCTS_GOAL := ["FeederTobaccoProductsGoal", 220, 0, 2, "32"]
+const FEEDER_BEER_GOAL := ["FeederBeerGoal", 500, 0, 3, "91"]  # the port's: beer for a full village
 # StorageSpaceGoal (an ImproveCollectorCoverageGoal): more storage tents on a feeder
 # island while its storage is nearly full of food, textile or liquor
 const STORAGE_SPACE_GOAL := ["StorageSpaceGoal", 825, 0, 0]
@@ -320,7 +321,7 @@ const GOALS := [BOARDS_GOAL, SIGNAL_FIRE_GOAL, COASTAL_TOWER_GOAL, ENLARGE_GOAL,
 # SettlementManager.__init_goals on a feeder island (MedicalProducts left out: nothing
 # but the doctor uses medical herbs, so its ideal level is always 0)
 const FEEDER_GOALS := [BOARDS_GOAL, SIGNAL_FIRE_GOAL, COASTAL_TOWER_GOAL, ENLARGE_GOAL, IMPROVE_GOAL, BRICKS_GOAL, STORAGE_SPACE_GOAL,
-	FEEDER_FOOD_GOAL, FEEDER_TEXTILE_GOAL, FEEDER_LIQUOR_GOAL, FEEDER_SALT_GOAL, FEEDER_TOBACCO_PRODUCTS_GOAL]
+	FEEDER_FOOD_GOAL, FEEDER_TEXTILE_GOAL, FEEDER_LIQUOR_GOAL, FEEDER_SALT_GOAL, FEEDER_TOBACCO_PRODUCTS_GOAL, FEEDER_BEER_GOAL]
 
 
 func add_goals(goals: Array, tents: int) -> void:
@@ -336,7 +337,7 @@ func add_goals(goals: Array, tents: int) -> void:
 		var active := false
 		var priority := int(g[1])
 		match g[0]:
-			"FeederFoodGoal", "FeederTextileGoal", "FeederSaltGoal":
+			"FeederFoodGoal", "FeederTextileGoal", "FeederSaltGoal", "FeederBeerGoal":
 				priority += FEEDER_EXTRA_PRIORITY
 				active = _feeder_goal_update(str(g[4]))
 			"FeederLiquorGoal", "FeederTobaccoProductsGoal":  # can_be_activated: also bricks are made
@@ -448,6 +449,8 @@ func execute(name: String) -> String:
 			return _feeder_goal_execute(SALT)
 		"FeederTobaccoProductsGoal":
 			return _feeder_goal_execute(TOBACCO_PRODUCTS)
+		"FeederBeerGoal":
+			return _feeder_goal_execute(BEER)
 		"StorageSpaceGoal":
 			return _extra_storage(_storage_problems)
 	return "skip"

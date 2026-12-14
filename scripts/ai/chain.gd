@@ -21,6 +21,7 @@ const FIELDS := {"potatofield": "15", "pasture": "2", "sugarfield": "17", "tobac
 # the port's own (Standard and Hard, not the fork's AI): food from pigs and cattle through
 # the butchery (farm + pigsty / cattle run + butchery, settlers), so not only fish and
 # potatoes: only for production.gd MeatGoal, which wants MEAT_SHARE of the food from them
+const BEER := "91"
 const MEAT_KINDS := ["butchery", "pigsty", "cattlerun"]
 const MEAT_SHARE := 0.25
 # the port's own too (Standard and Hard): chickens, a field of the farm; of the two sorts of
@@ -380,6 +381,10 @@ func subtree_build(sub: Dictionary, amount: float) -> String:
 		if result == "all_built":
 			continue
 		if result == "need_parent_first":
+			break
+		if result == "impossible" and sub.res == BEER and sub.kind == "brewery" \
+				and choice_final(child) > root_level(sub) + 1e-7:
+			result = ""  # no room for more hops: breweries for the hops there are (one hop a beer)
 			break
 		return result
 	if result == "need_parent_first" or _need_more_buildings(sub, amount):

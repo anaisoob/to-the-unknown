@@ -853,6 +853,8 @@ def main():
 			'sounds': [Path(f).name for f in ((components(data).get('AmbientSoundComponent') or {}).get('soundfiles') or [])],
 			'velocity': data.get('velocity'),
 		}
+		if base == 'SettlerCollector':  # the merchants' hygiene: the fork's list predates the public bath
+			units[name]['allowed'] = units[name]['allowed'] + ['BUILDINGS.PUBLIC_BATH']
 		if base == 'WildAnimal':  # a species: its food, meat, speed and lifespan
 			producer = components(data).get('ProducerComponent', {})
 			line = next(iter(producer.get('productionlines', {}).values()))
