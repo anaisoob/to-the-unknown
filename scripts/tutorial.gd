@@ -2224,6 +2224,20 @@ func _route_left_open(p: int) -> bool:
 	return rw != null and rw.layer != null and is_instance_valid(rw.exit_button) and not (sea and p == 50)
 
 
+## The routes of the player's ships (Tutorial 2's trade route task).
+func _route_ships() -> Array:
+	return main.sim.ships.filter(func(s): return str(s.get("owner", "")) == main.sim.me and not s.get("removed", false) \
+			and s.has("route")).map(func(s): return s.route)
+
+
+## The different warehouses among a route's stops.
+func _route_stops(route: Dictionary) -> int:
+	var seen := {}
+	for wp in route.get("waypoints", []):
+		seen[str(wp.get("wh"))] = true
+	return seen.size()
+
+
 ## Tutorial 2's second island: the player's ship by a warehouse, the selected one first.
 func _ship_by_warehouse():
 	var sim = main.sim
@@ -2417,8 +2431,9 @@ func _sea_tasks() -> Dictionary:
 				["Select a ship", _ship_selected, "ship"],
 				["Press \"Configure trade route\" in its panel (ringed)", func(): return (main.ui.route_window != null and is_instance_valid(main.ui.route_window)) \
 					or sc._holds({"type": "player_trade_routes_gt", "arguments": [0]}), "route"],
-				["Click both warehouses on the map as stops, choose the goods to load and unload at each, then press \"Start route\"",
-					func(): return sc._holds({"type": "player_trade_routes_gt", "arguments": [0]})]]},
+				["Click both warehouses on the map as stops", func(): return _route_ships().any(func(r): return _route_stops(r) >= 2)],
+				["Choose a good to load at one stop and unload it at the other", func(): return _route_ships().any(func(r): return sc._moves_goods(r))],
+				["Press \"Start route\" (the round button)", func(): return sc._holds({"type": "player_trade_routes_gt", "arguments": [0]})]]},
 		60: {"title": "A warship", "ship": "FRIGATE", "waits": [2], "live": true,
 			"text": "The frigate carries cannons. The boat builder needs 7 cannons and 13 boards from your stock for it.",
 			"rows": [

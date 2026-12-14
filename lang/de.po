@@ -894,8 +894,14 @@ msgstr "Kauft es beim freien Händler."
 msgid "Choose the boat builder in the build menu, on the pioneers' tab (II)"
 msgstr "Wählt im Baumenü den Bootsbauer, im Reiter der Pioniere (II)"
 
-msgid "Click both warehouses on the map as stops, choose the goods to load and unload at each, then press \"Start route\""
-msgstr "Klickt beide Kontore auf der Karte als Halte an, wählt für jeden die Waren zum Laden und Entladen, dann „Handelsroute starten“"
+msgid "Click both warehouses on the map as stops"
+msgstr "Klickt beide Kontore auf der Karte als Halte an"
+
+msgid "Choose a good to load at one stop and unload it at the other"
+msgstr "Wählt eine Ware, die an einem Halt geladen und am anderen entladen wird"
+
+msgid "Press \"Start route\" (the round button)"
+msgstr "Drückt „Handelsroute starten“ (den runden Knopf)"
 
 msgid "Click the anchor (\"Build settlement\") and place the warehouse on the coast"
 msgstr "Klickt auf den Anker („Siedlung errichten“) und setzt das Kontor an die Küste"
