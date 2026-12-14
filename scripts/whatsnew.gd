@@ -49,12 +49,14 @@ static func check(parent: Node) -> void:
 ## The notes of the newest release that has them (the current one, else the latest).
 static func open(parent: Node) -> CanvasLayer:
 	var version := current() if NOTES.has(current()) else str(NOTES.keys()[0])
-	var m := Dialogs.modal(parent, Lang.t("What's new in To The Unknown {version}", {"version": version}), 560)
+	var m := Dialogs.modal(parent, Lang.t("What's new in To The Unknown {version}", {"version": version}), 800)
 	var layer: CanvasLayer = m[0]
 	var box: VBoxContainer = m[1]
+	box.add_theme_constant_override("separation", 12)
 	for line in NOTES[version]:
-		var l := Dialogs.label("•  " + Lang.t(line), 17)
-		l.custom_minimum_size = Vector2(480, 0)
+		var l := Dialogs.label("•  " + Lang.t(line))
+		l.add_theme_font_size_override("font_size", 21)
+		l.custom_minimum_size = Vector2(720, 0)
 		box.add_child(l)
 	var row := Dialogs._buttons(box)
 	Dialogs.ok_button(row, "OK", func(): layer.queue_free())

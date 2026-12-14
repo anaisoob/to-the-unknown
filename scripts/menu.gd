@@ -129,6 +129,8 @@ func _ready() -> void:
 			_quit()
 		if a == "--whatsnewdialog":
 			WhatsNew.open(self)
+		if a == "--updatedialog":  # the hint of a newer release (as if 9.9.9 were out)
+			preload("res://scripts/updatecheck.gd")._hint(self, ProjectSettings.get_setting("application/config/version"), "9.9.9", "")
 		if a.begins_with("--menushot="):
 			_shot(a.trim_prefix("--menushot="))
 	if args.is_empty():  # once after an update (not in previews)

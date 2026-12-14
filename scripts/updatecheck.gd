@@ -85,13 +85,14 @@ static func _check(menu: Control, args: Array) -> void:
 
 ## VersionHint: the text and "Click to download" (opens the release page in the browser).
 static func _hint(menu: Control, version: String, latest: String, url: String) -> void:
-	var m := Dialogs.modal(menu, "New version of To The Unknown", 472, "290")
+	var m := Dialogs.modal(menu, "New version of To The Unknown", 640)
 	var box: VBoxContainer = m[1]
 	var t := Dialogs.label(Lang.t("There is a more recent release of To The Unknown ({new_version}) than the one you are currently using ({old_version}).",
 			{"new_version": latest, "old_version": version}))
-	t.custom_minimum_size = Vector2(400, 60)
+	t.add_theme_font_size_override("font_size", 21)
+	t.custom_minimum_size = Vector2(560, 80)
 	box.add_child(t)
-	var dl := Dialogs.entry("Click to download", 18)
+	var dl := Dialogs.entry("Click to download", 22)
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		dl.add_theme_color_override(state, Color8(120, 60, 10))  # the card is light: a link's brown
 	dl.pressed.connect(func():
