@@ -38,6 +38,7 @@ const FOUND_FEEDER_ISLAND_GOAL := ["FoundFeederIslandGoal", 650, 16, 0]
 # the settlement, and a feeder island with fewer is no longer of use
 const FEEDER_ISLAND_REQUIREMENT_CUTOFF := 30
 const USABLE_FEEDER_ISLAND_CUTOFF := 30
+const NO_FARM_ROOM_TICKS := 10 * 60 * 16  # how long a farm without room keeps asking for a feeder island
 const PRODUCTION_LEVEL_MULTIPLIER := 1.1
 const NEW_SETTLEMENT_SETTLER_RATIO := 0.5
 # AbstractFireStation / AbstractDoctor: build one once this share of its tents is built
@@ -53,6 +54,7 @@ var production  # the production goals (production.gd)
 var resource_manager
 var trade_manager
 var need_materials := false
+var no_farm_room_tick := -1000000  # production.build_farm found no room for a farm (the port's)
 
 
 func _init(owner_ai, lm, create := true) -> void:
@@ -237,6 +239,12 @@ func ideal_production_level(res: String) -> float:
 ## FoundFeederIslandGoal: the settlement runs out of room, no feeder island with room
 ## yet, and an island for one exists.
 func _need_feeder_island() -> bool:
+	if ai.sim.tick - no_farm_room_tick < NO_FARM_ROOM_TICKS:  # the port's: free squares, but none fits a farm
+		return true
+	return _no_squares_left()
+
+
+func _no_squares_left() -> bool:
 	return int(production.count_available_squares(3, FEEDER_ISLAND_REQUIREMENT_CUTOFF)[1]) < FEEDER_ISLAND_REQUIREMENT_CUTOFF
 
 
@@ -318,13 +326,16 @@ func execute_goal(name: String) -> String:
 			result = "ok"
 		"FoundFeederIslandGoal":  # the founder looks for a feeder island, the village waits
 			ai.found_feeder_island()
-			result = "need_resources"
+			# the port's: asked only because no farm fits, the village goes on growing meanwhile
+			result = "need_resources" if _no_squares_left() else "skip"
 		"BoardsGoal", "FoodGoal", "MeatGoal", "SignalFireGoal", "BricksGoal", "ClayDepositCoverageGoal", "TextileGoal", "GetTogetherGoal", "SaltGoal", "TobaccoProductsGoal", "BeerGoal",\
 				"ToolsGoal", "CannonGoal", "CoastalTowerGoal", "MountainCoverageGoal", "StoneDepositCoverageGoal", "BoatBuilderGoal",\
 				"EnlargeCollectorAreaGoal", "ImproveCollectorCoverageGoal", "StorageSpaceGoal", "FeederFoodGoal",\
 				"FeederTextileGoal", "FeederLiquorGoal", "FeederSaltGoal", "FeederTobaccoProductsGoal", "FeederBeerGoal",\
 				"BreadGoal", "FeederMeatGoal", "FeederBreadGoal":
 			result = production.execute(name)
+	if ai.goal_trace.has(name):
+		print("goaltrace min %.1f %s sm%d %s -> %s" % [ai.sim.tick / 960.0, ai.player.id, ai.settlement_managers.find(self), name, result])
 	match result:  # Goal._translate_build_result
 		"ok":
 			return "block_all"
@@ -420,7 +431,7 @@ func settlement_storage() -> Dictionary:
 func save_state() -> Dictionary:
 	return {"island": land_manager.island, "village": village_builder.save_state(),
 		"production": production_builder.save_state(), "resources": resource_manager.save_state(),
-		"trade": trade_manager.save_state()}
+		"trade": trade_manager.save_state(), "no_farm_room": no_farm_room_tick}
 
 
 func load_state(d: Dictionary) -> void:
@@ -428,3 +439,4 @@ func load_state(d: Dictionary) -> void:
 	production_builder.load_state(d.get("production", {}))
 	resource_manager.load_state(d.get("resources", {}))
 	trade_manager.load_state(d.get("trade", {}))
+	no_farm_room_tick = int(d.get("no_farm_room", -1000000))

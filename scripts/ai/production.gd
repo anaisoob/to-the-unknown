@@ -337,6 +337,21 @@ const GOAL_GOOD := {"FoodGoal": "5", "TextileGoal": "3", "GetTogetherGoal": "27"
 	"TobaccoProductsGoal": "32", "BeerGoal": "91", "MeatGoal": "151", "BreadGoal": "152"}
 
 
+# the port's: with this much of one of these goods in the player's warehouses no more of its
+# makers are built (an idle butchery looked like missing capacity: dozens were built)
+const PLENTY := 60
+const PLENTY_GOODS := ["3", "29", "32", "91", "151", "152"]
+
+
+func plenty(res: String) -> bool:
+	if not res in PLENTY_GOODS:
+		return false
+	var total := 0
+	for o in sm.ai.settlement_managers:
+		total += int(o.settlement.inventory.get(res, 0))
+	return total >= PLENTY
+
+
 ## The goods the settlement's houses lack, so that they will move down a tier.
 func _lacking_goods() -> Dictionary:
 	var out := {}
@@ -362,8 +377,9 @@ func add_goals(goals: Array, tents: int) -> void:
 				priority += FEEDER_EXTRA_PRIORITY
 				active = _feeder_goal_update(str(g[4]))
 			"FeederLiquorGoal", "FeederTobaccoProductsGoal":  # can_be_activated: also bricks are made
-				priority += FEEDER_EXTRA_PRIORITY
-				active = production(BRICKS) > 0.0 and _feeder_goal_update(str(g[4]))
+				priority += FEEDER_EXTRA_PRIORITY  # (the port's: in any settlement of the player, as for beer)
+				active = sm.ai.settlement_managers.any(func(o): return o.production.production(BRICKS) > 0.0) \
+					and _feeder_goal_update(str(g[4]))
 			"StorageSpaceGoal":
 				active = _storage_space_update()
 			"BoardsGoal":
@@ -414,6 +430,8 @@ func add_goals(goals: Array, tents: int) -> void:
 					_problems = problematic_buildings()
 					active = not _problems.is_empty()
 		sm.ai._measure("update " + str(g[0]), t0)
+		if active and plenty(str(g[4]) if g.size() > 4 else str(GOAL_GOOD.get(str(g[0]), ""))):
+			active = false
 		if active and lacking.has(GOAL_GOOD.get(str(g[0]), "")):
 			priority += LACKING_PRIORITY
 		if active:
@@ -484,6 +502,24 @@ func execute(name: String) -> String:
 
 
 const MEAT_GRACE := 5 * 60 * TPS
+const STARVED_SHARE := 0.5
+
+
+## The port's: one of the settlement's makers of that kind (brewery, butchery, ...) has worked
+## less than half its time since its grace ended, for want of its raw goods (not for a full
+## storage): another one would only share the same fields. Without this, butcheries short of
+## animals counted as little capacity and the AI built dozens of them instead of pens.
+func starved_maker(kind: String) -> bool:
+	var sim = sm.ai.sim
+	for b in own_buildings(kind):
+		if sim.tick - int(b.get("built_at", 0)) < MEAT_GRACE or b.lines.any(func(p): return p.state == "full"):
+			continue
+		var total := 0.0
+		for line in b.lines:
+			total += sim.producing_share(line)
+		if total < STARVED_SHARE:
+			return true
+	return false
 
 
 ## What a butchery really makes of its capacity (the rest are the fork's full ones): all
@@ -1475,6 +1511,8 @@ func build_farm(field_kind: String) -> String:
 		for c in (_pen_spots(unused_fields(kind), field_kind) if field_kind in PENS else unused_fields(kind)):
 			options.append([ADD_FIELD_VALUE[field_kind] - REMOVE_UNUSED_FIELD_PENALTY.get(kind, 0.0), "modify", c])
 	options.sort_custom(func(a, b): return a[0] > b[0])
+	if options.is_empty():  # no room for a farm with fields, no field to change: a feeder island
+		sm.no_farm_room_tick = sm.ai.sim.tick
 	for e in options:
 		var r := _execute_farm_option(e, field_kind)
 		if r != "impossible":

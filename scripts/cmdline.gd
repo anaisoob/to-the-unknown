@@ -1558,6 +1558,9 @@ func run_cmdline(args: Dictionary) -> void:
 	if args.has("logbook"):  # --logbook=logbook|statistics|chat[:players|ships|settlements]
 		var lb: PackedStringArray = str(args.logbook).split(":")
 		main.logbook.open(lb[0], lb[1] if lb.size() > 1 else "")
+	if args.has("goaltrace"):  # --goaltrace=BeerGoal,BreadGoal: each run of those AI goals and its result
+		for g in str(args.goaltrace).split(","):
+			preload("res://scripts/ai/aiplayer.gd").goal_trace[g] = true
 	if args.has("tiertimes"):  # --tiertimes (with --run): the game minute each player reaches each tier
 		main.sim.tier_reached.connect(func(pid: String, level: int):
 			print("tiertimes: minute %.1f %s reached %s with %d inhabitants" % [main.sim.tick / float(main.sim.TICKS_PER_SECOND) / 60.0,

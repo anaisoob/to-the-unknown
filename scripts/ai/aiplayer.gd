@@ -85,6 +85,7 @@ var idle_rng := RandomNumberGenerator.new()
 const PERSONALITIES := ["default", "other"]
 const RANDOM_PERSONALITY := false  # true as in the fork: off until decided; --aipers sets one
 var personality := "default"
+static var goal_trace := {}  # --goaltrace=Goal,Goal: those goals' raw results are printed (AI tests)
 
 
 func _init(view, p: Dictionary, seed: int, level := "easy", wanted := "") -> void:
@@ -483,6 +484,9 @@ func _reached_warehouse(m: Dictionary) -> void:
 		var most := {BOARDS: MAX_NEW_ISLAND_BOARDS, FOOD: MAX_NEW_ISLAND_FOOD, TOOLS: MAX_NEW_ISLAND_TOOLS}
 		if m.get("feeder", false):
 			most = {BOARDS: MAX_NEW_FEEDER_ISLAND_BOARDS, TOOLS: MAX_NEW_FEEDER_ISLAND_TOOLS}
+		for r in ship.inv.keys():  # the port's: what is left of a trade first goes ashore, else
+			if not most.has(r):  # its slots keep the boards and tools out for ever
+				sim.transfer_with(ship, st, r, int(ship.inv[r]))
 		for r in most:
 			var n: int = int(ship.inv.get(r, 0)) - int(most[r])
 			if n != 0:
