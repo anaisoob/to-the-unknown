@@ -17,6 +17,7 @@ const MAX_UPGRADED_HOUSES := 10
 const BUY_THRESHOLD := 0.66666
 const SELL_THRESHOLD := 1.33333
 const LOW_REQUIREMENT_THRESHOLD := 5
+const LACKING_BUY := 20  # the port's: at least this much of a good the houses lack is bought
 
 # SingleResourceManager
 const EPSILON := 1e-7
@@ -336,6 +337,7 @@ func manager_buysell() -> void:
 	var expansion: Dictionary = sm.ai.difficulty.expansion_materials(sm)  # Hard (port)
 	for res in expansion:
 		tower_materials[res] = maxi(int(tower_materials.get(res, 0)), int(expansion[res]))
+	var lacking: Dictionary = sm.production.player_lacking()
 	for res in MANAGED:
 		if not sm.ai.main.world.resources.has(res):
 			continue
@@ -351,6 +353,11 @@ func manager_buysell() -> void:
 		if res == CANNON_RESERVE_RES:  # never sells the cannons of its war towers (port)
 			min_sell = maxi(min_sell, cannon_reserve())
 		var have := int(inv.get(res, 0))
+		if lacking.has(res):  # the port's: houses move down without it: bought first, never sold
+			max_buy = maxi(max_buy, LACKING_BUY)
+			if have < max_buy:
+				wishes.append([-0.5 + have / float(max_buy + 1), res, max_buy, false])
+			continue
 		if have < max_buy:
 			wishes.append([have / float(need + 1) - log(max_buy + 10.0) / 100.0, res, max_buy, false])
 		elif have > min_sell:

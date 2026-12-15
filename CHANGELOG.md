@@ -14,7 +14,7 @@ What changed for players, newest first. Release notes are taken from here.
 - A drawn path bends the same way whichever end the drag starts from, and opening the path tool no longer changes it: the tutorial's gold path tiles are the path the drag draws.
 - Tutorial 2, "A trade route": a row for each step (both warehouses, a good to carry, Start route), so a route started before its goods are set points at choosing them.
 - "What's new" and the new-version note: larger text in wider windows.
-- Computer players keep their towns in beer, bread and tobacco: when no farm fits on their island they settle a second island for the fields, and they no longer build idle butcheries by the dozen.
+- Computer players keep their towns in beer, bread and tobacco: when no farm fits on their island they settle a second island for the fields, and they no longer build idle butcheries by the dozen. A town whose island has no room for those fields gets them from the computer player's other towns, and goods its houses lack are bought first and never sold.
 
 ## 0.2.0 (2026-12-13)
 

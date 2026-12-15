@@ -67,6 +67,8 @@ func spare(sm, b: Dictionary) -> bool:
 						production.MEAT, production.BREAD,
 						production.TOOLS, production.BRICKS, production.CANNON]:
 					need += production.requirement(root) * production.chains.get_ratio(res, production.chains.chain(root))
+					need += production.for_others(root) / production.PRODUCTION_LEVEL_MULTIPLIER \
+						* production.chains.get_ratio(res, production.chains.chain(root))
 			need *= production.PRODUCTION_LEVEL_MULTIPLIER
 			var d = sm.resource_manager.data.get("%s|%s" % [res, b.kind])
 			if d != null:

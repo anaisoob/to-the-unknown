@@ -270,7 +270,7 @@ func raw_production(res: String) -> float:
 ## ProductionChainGoal.update: reserve what the settlement needs (with imports), then
 ## whether more buildings are needed for it.
 func _chain_goal_update(res: String) -> bool:
-	var needed := requirement(res) * PRODUCTION_LEVEL_MULTIPLIER
+	var needed := goal_amount(res)
 	chains.reserve(res, needed, true)
 	return chains.need_to_build_more(res, needed)
 
@@ -337,6 +337,43 @@ const GOAL_GOOD := {"FoodGoal": "5", "TextileGoal": "3", "GetTogetherGoal": "27"
 	"TobaccoProductsGoal": "32", "BeerGoal": "91", "MeatGoal": "151", "BreadGoal": "152"}
 
 
+# the port's: goods a village makes also for the player's other villages where no farm fits
+# (no feeder island left or not yet founded); they fetch it by domestic trade
+const FOR_OTHERS_GOODS := ["3", "29", "32", "91", "151", "152"]
+
+
+## What a chain goal builds for: the settlement's own need and what the others lack.
+func goal_amount(res: String) -> float:
+	return requirement(res) * PRODUCTION_LEVEL_MULTIPLIER + for_others(res)
+
+
+func for_others(res: String) -> float:
+	if not res in FOR_OTHERS_GOODS or sm.land_manager.feeder_island:
+		return 0.0
+	return _per_tick("others " + res, func(): return _for_others(res))
+
+
+func _for_others(res: String) -> float:
+	var total := 0.0
+	for o in sm.ai.settlement_managers:
+		if is_same(o, sm) or o.land_manager.feeder_island or not o.short_of_farm_room():
+			continue
+		var ch = o.production.chains.chain(res)
+		if ch == null:
+			continue
+		var own: float = o.production.chains.choice_final(ch) - o.production.chains.import_level(ch)
+		total += maxf(0.0, o.production.requirement(res) * PRODUCTION_LEVEL_MULTIPLIER - own)
+	return total
+
+
+## The goods the houses of all the player's settlements lack (buy them first, never sell them).
+func player_lacking() -> Dictionary:
+	var out := {}
+	for o in sm.ai.settlement_managers:
+		out.merge(o.production.lacking_goods())
+	return out
+
+
 # the port's: with this much of one of these goods in the player's warehouses no more of its
 # makers are built (an idle butchery looked like missing capacity: dozens were built)
 const PLENTY := 60
@@ -353,6 +390,10 @@ func plenty(res: String) -> bool:
 
 
 ## The goods the settlement's houses lack, so that they will move down a tier.
+func lacking_goods() -> Dictionary:
+	return _per_tick("lacking", _lacking_goods)
+
+
 func _lacking_goods() -> Dictionary:
 	var out := {}
 	for tent in own_buildings("tent"):
@@ -365,7 +406,10 @@ func _lacking_goods() -> Dictionary:
 func add_goals(goals: Array, tents: int) -> void:
 	_problems = []
 	var list: Array = FEEDER_GOALS if sm.land_manager.feeder_island else GOALS
-	var lacking := _lacking_goods()
+	var lacking := lacking_goods()
+	for r in player_lacking():  # what the others lack and this one makes for them
+		if for_others(str(r)) > 0.0:
+			lacking[r] = true
 	for g in list:
 		if int(sm.ai.player.settler_level) < int(g[3]) or int(g[2]) > tents:
 			continue
@@ -445,19 +489,19 @@ func execute(name: String) -> String:
 		"FoodGoal":
 			return _chain_result(chains.build(FOOD, requirement(FOOD) * PRODUCTION_LEVEL_MULTIPLIER))
 		"MeatGoal":
-			return _chain_result(chains.build(MEAT, requirement(MEAT) * PRODUCTION_LEVEL_MULTIPLIER))
+			return _chain_result(chains.build(MEAT, goal_amount(MEAT)))
 		"BreadGoal":
-			return _chain_result(chains.build(BREAD, requirement(BREAD) * PRODUCTION_LEVEL_MULTIPLIER))
+			return _chain_result(chains.build(BREAD, goal_amount(BREAD)))
 		"TextileGoal":
-			return _chain_result(chains.build(TEXTILE, requirement(TEXTILE) * PRODUCTION_LEVEL_MULTIPLIER))
+			return _chain_result(chains.build(TEXTILE, goal_amount(TEXTILE)))
 		"GetTogetherGoal":
 			return _chain_result(chains.build(GET_TOGETHER, requirement(GET_TOGETHER) * PRODUCTION_LEVEL_MULTIPLIER))
 		"SaltGoal":
-			return _chain_result(chains.build(SALT, requirement(SALT) * PRODUCTION_LEVEL_MULTIPLIER))
+			return _chain_result(chains.build(SALT, goal_amount(SALT)))
 		"TobaccoProductsGoal":
-			return _chain_result(chains.build(TOBACCO_PRODUCTS, requirement(TOBACCO_PRODUCTS) * PRODUCTION_LEVEL_MULTIPLIER))
+			return _chain_result(chains.build(TOBACCO_PRODUCTS, goal_amount(TOBACCO_PRODUCTS)))
 		"BeerGoal":
-			return _chain_result(chains.build(BEER, requirement(BEER) * PRODUCTION_LEVEL_MULTIPLIER))
+			return _chain_result(chains.build(BEER, goal_amount(BEER)))
 		"SignalFireGoal":
 			return build_best("signalfire", func(): return _signal_fire_options())
 		"BricksGoal":

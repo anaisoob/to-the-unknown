@@ -239,9 +239,14 @@ func ideal_production_level(res: String) -> float:
 ## FoundFeederIslandGoal: the settlement runs out of room, no feeder island with room
 ## yet, and an island for one exists.
 func _need_feeder_island() -> bool:
-	if ai.sim.tick - no_farm_room_tick < NO_FARM_ROOM_TICKS:  # the port's: free squares, but none fits a farm
+	if short_of_farm_room():  # the port's: free squares, but none fits a farm
 		return true
 	return _no_squares_left()
+
+
+## Lately no farm fitted (production.build_farm).
+func short_of_farm_room() -> bool:
+	return ai.sim.tick - no_farm_room_tick < NO_FARM_ROOM_TICKS
 
 
 func _no_squares_left() -> bool:
