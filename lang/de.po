@@ -1163,18 +1163,16 @@ msgstr "Eine neue Stufe öffnet sich erst, wenn genug eurer Häuser auf der Stuf
 msgid "Some of your inhabitants moved down a tier: they lacked goods."
 msgstr "Einige Eurer Siedler sind eine Stufe abgestiegen: Ihnen fehlten Waren."
 
-msgid "The next tier lives only within {n} tile of a main square: this house stands further away."
-msgid_plural "The next tier lives only within {n} tiles of a main square: this house stands further away."
-msgstr[0] "Die nächste Stufe wohnt nur bis {n} Feld von einem Marktplatz entfernt: dieses Haus steht weiter weg."
-msgstr[1] "Die nächste Stufe wohnt nur bis {n} Felder von einem Marktplatz entfernt: dieses Haus steht weiter weg."
+msgid "Missing within this house's reach: {names}."
+msgstr "Fehlt in Reichweite dieses Hauses: {names}."
 
 msgid "Without the goods of the tier below these residents move down a tier in {n} month."
 msgid_plural "Without the goods of the tier below these residents move down a tier in {n} months."
 msgstr[0] "Ohne die Waren der Stufe darunter steigen diese Bewohner in {n} Monat eine Stufe ab."
 msgstr[1] "Ohne die Waren der Stufe darunter steigen diese Bewohner in {n} Monaten eine Stufe ab."
 
-msgid "Houses far from a main square do not rise as high as those round it: build another main square for a second centre."
-msgstr "Häuser fern von einem Marktplatz steigen nicht so hoch auf wie die um ihn herum: ein weiterer Marktplatz schafft ein zweites Zentrum."
+msgid "Houses on the edge of town rise only once the public buildings they need stand within their reach: a house's panel names those missing."
+msgstr "Häuser am Stadtrand steigen erst auf, wenn die öffentlichen Gebäude, die sie brauchen, in ihrer Reichweite stehen: das Hausmenü nennt die fehlenden."
 
 msgid "A house that lacks the goods of the tier below for six months moves down a tier."
 msgstr "Ein Haus, dem sechs Monate lang die Waren der Stufe darunter fehlen, steigt eine Stufe ab."

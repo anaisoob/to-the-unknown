@@ -1265,7 +1265,7 @@ func inhabitants_min(b: Dictionary) -> int:
 
 func can_level_up(b: Dictionary) -> bool:
 	return happiness(b) > _balance("happiness_level_up_requirement") and b.inhabitants >= inhabitants_min(b) \
-			and not disasters.burning(b) and needs_met(b) and tier_open(b) and in_reach_for_next(b)
+			and not disasters.burning(b) and needs_met(b) and tier_open(b)
 
 
 ## The port's rule (not the fork's): a tier opens to a player's houses only once that many of
@@ -1298,26 +1298,44 @@ func houses_from(owner: String, level: int) -> int:
 	return n
 
 
-## The port's rule: the higher tiers live only near a main square, so the town's centre rises
-## higher than its edge. The most a house may stand from its settlement's nearest main square
-## (tiles between them, as the houses' own reach) to move up to that tier.
-const TIER_REACH := [12, 12, 12, 10, 8]
-var tier_reach: Array = TIER_REACH.duplicate()  # tests of one quarter: none
+## The public buildings a house's residents cannot reach: for each good of its lines that only
+## a building gives (faith, education, ...), that building's kind when none of the settlement's
+## stands within the house's reach (shown on its panel).
+func providers_out_of_reach(b: Dictionary) -> Array:
+	var out := []
+	var r := int(data(b).radius)
+	for p in b.lines:
+		for res in p.line.consumes:
+			if world.resources[res].tradeable:
+				continue
+			var kinds := _provider_kinds(res)
+			if kinds.is_empty() or kinds[0] in out:
+				continue
+			var near := kinds.any(func(k): return of_kind(k).any(func(x): return not x.get("removed", false) \
+					and is_same(settlement_of(x), settlement_of(b)) and rects_distance2(b, x) <= r * r))
+			if not near:
+				out.append(kinds[0])
+	return out
 
 
-func in_reach_for_next(b: Dictionary) -> bool:
-	var to := int(b.level) + 1
-	if to >= tier_reach.size():
-		return true
-	var r := int(tier_reach[to])
-	return of_kind("mainsquare").any(func(sq): return is_same(settlement_of(sq), settlement_of(b)) \
-			and rects_distance2(b, sq) <= r * r)
+var _provider_kinds_cache := {}
 
 
-## The reach the next tier asks (0: none further than the houses' own).
-func next_tier_reach(b: Dictionary) -> int:
-	var to := int(b.level) + 1
-	return int(tier_reach[to]) if to < tier_reach.size() else 0
+## The kinds that give a good that is not traded: those producing it, or (community) the main
+## square, which hands out the settlement's.
+func _provider_kinds(res: String) -> Array:
+	if not _provider_kinds_cache.has(res):
+		var kinds := []
+		for k in world.buildings:
+			var d: Dictionary = world.buildings[k]
+			if d.settler or (d.storage is String and d.storage == "settlement"):
+				continue
+			if d.productions.any(func(p): return p.produces.has(res)):
+				kinds.append(k)
+		if kinds.is_empty() and world.buildings.has("mainsquare"):
+			kinds.append("mainsquare")
+		_provider_kinds_cache[res] = kinds
+	return _provider_kinds_cache[res]
 
 
 ## The port's rule: a house whose residents lack a good of the tier below (what they needed

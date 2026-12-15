@@ -64,7 +64,7 @@ const GAMEPLAY_TIPS := [
 	"Citizens want beer: hop fields round a farm and a brewery make it.",
 	"Settlers want meat beside their food: a pigsty or cattle run by a farm and a butchery make it.",
 	"Citizens want bread too: corn fields round a farm, a windmill and a bakery make it.",
-	"Houses far from a main square do not rise as high as those round it: build another main square for a second centre.",
+	"Houses on the edge of town rise only once the public buildings they need stand within their reach: a house's panel names those missing.",
 	"A house that lacks the goods of the tier below for six months moves down a tier.",
 	"A new tier opens only once enough of your houses live at the tier below.",
 ]

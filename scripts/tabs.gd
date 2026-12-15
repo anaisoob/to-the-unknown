@@ -860,7 +860,7 @@ func _settler(o: Dictionary, box: Control) -> void:
 	closed.custom_minimum_size = Vector2(200, 0)
 	closed.theme_type_variation = "Small"
 	box.add_child(closed)
-	var far := Label.new()  # too far from a main square for the next tier
+	var far := Label.new()  # public buildings out of the house's reach
 	far.autowrap_mode = TextServer.AUTOWRAP_WORD
 	far.custom_minimum_size = Vector2(200, 0)
 	far.theme_type_variation = "Small"
@@ -911,11 +911,11 @@ func _settler(o: Dictionary, box: Control) -> void:
 		if closed.visible:
 			closed.text = Lang.tn("The next tier opens once {n} more of your houses lives at this tier or higher.",
 					"The next tier opens once {n} more of your houses live at this tier or higher.", missing, {"n": missing})
-		far.visible = o.level < main.sim.level_max and not main.sim.in_reach_for_next(o)
+		var unreached: Array = main.sim.providers_out_of_reach(o)
+		far.visible = not unreached.is_empty()
 		if far.visible:
-			var reach: int = main.sim.next_tier_reach(o)
-			far.text = Lang.tn("The next tier lives only within {n} tile of a main square: this house stands further away.",
-					"The next tier lives only within {n} tiles of a main square: this house stands further away.", reach, {"n": reach})
+			far.text = Lang.t("Missing within this house's reach: {names}.",
+					{"names": ", ".join(unreached.map(func(k): return str(main.world.buildings[k].name)))})
 		var left: int = main.sim.decline_months_left(o)
 		var lacking: Array = main.sim.tier_lacking(o) if left > 0 else []
 		falling.visible = not lacking.is_empty()

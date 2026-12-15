@@ -463,7 +463,6 @@ func merchants_test(seconds: int) -> bool:
 	var wh: Dictionary = warehouses[0]
 	main.sim.settler_level = 3  # as if the citizens were there
 	main.sim.tier_houses = []  # one quarter: the merchants open without a town of citizens
-	main.sim.tier_reach = []
 	main.ui.update_toolbar()
 	main.sim.gold += 50000
 	# food, textile, boards, tools, bricks, liquor, salt, tobacco products, meat, beer, bread (--nobeer,
@@ -1573,13 +1572,13 @@ func run_cmdline(args: Dictionary) -> void:
 					var per_tier := []
 					for t in main.world.tier_names.size():
 						per_tier.append(houses.filter(func(b): return int(b.level) == t).size())
-					print("tiertimes: minute %d %s tier %s, %d inhabitants, houses per tier %s, settlements %d, breweries %d, hop fields %d, butcheries %d, bakeries %d, baths %d, stored beer %d meat %d bread %d, moved down for %s, out of reach per tier %s, unmet needs %s" % [
+					print("tiertimes: minute %d %s tier %s, %d inhabitants, houses per tier %s, settlements %d, breweries %d, hop fields %d, butcheries %d, bakeries %d, baths %d, stored beer %d meat %d bread %d, moved down for %s, public buildings out of reach %s, unmet needs %s" % [
 						i / main.sim.TICKS_PER_SECOND / 60, p.id, main.world.tier_names[int(p.settler_level)], _inhabitants_of(str(p.id)),
 						per_tier, main.sim.settlements.filter(func(st): return is_same(main.sim.owner_of(st), p)).size(),
 						mine.filter(func(b): return b.kind == "brewery").size(), mine.filter(func(b): return b.kind == "hopfield").size(),
 						mine.filter(func(b): return b.kind == "butchery").size(), mine.filter(func(b): return b.kind == "bakery").size(),
 						mine.filter(func(b): return b.kind == "publicbath").size(),
-						_stored(p, "91"), _stored(p, "151"), _stored(p, "152"), _names(main.sim.declines.get(str(p.id), {})), _far(houses),
+						_stored(p, "91"), _stored(p, "151"), _stored(p, "152"), _names(main.sim.declines.get(str(p.id), {})), _unreached(houses),
 						_unmet(houses)])
 		if args.has("tiertimes") and DisplayServer.get_name() == "headless":
 			main.get_tree().quit()
@@ -2000,10 +1999,11 @@ func _route_watch(ship: Dictionary) -> void:
 
 
 ## All inhabitants of a player's settlements.
-func _far(houses: Array) -> Array:
-	var out := []
-	for t in main.world.tier_names.size():
-		out.append(houses.filter(func(b): return int(b.level) == t and not main.sim.in_reach_for_next(b)).size())
+func _unreached(houses: Array) -> Dictionary:
+	var out := {}  # building kind -> houses without one in reach
+	for b in houses:
+		for k in main.sim.providers_out_of_reach(b):
+			out[k] = int(out.get(k, 0)) + 1
 	return out
 
 
