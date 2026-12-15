@@ -54,6 +54,7 @@ var production  # the production goals (production.gd)
 var resource_manager
 var trade_manager
 var need_materials := false
+var field_replaced_tick := -1000000  # production._replace_surplus_field (the port's)
 var no_farm_room_tick := -1000000  # production.build_farm found no room for a farm (the port's)
 
 
@@ -436,7 +437,8 @@ func settlement_storage() -> Dictionary:
 func save_state() -> Dictionary:
 	return {"island": land_manager.island, "village": village_builder.save_state(),
 		"production": production_builder.save_state(), "resources": resource_manager.save_state(),
-		"trade": trade_manager.save_state(), "no_farm_room": no_farm_room_tick}
+		"trade": trade_manager.save_state(), "no_farm_room": no_farm_room_tick,
+		"field_replaced": field_replaced_tick}
 
 
 func load_state(d: Dictionary) -> void:
@@ -445,3 +447,4 @@ func load_state(d: Dictionary) -> void:
 	resource_manager.load_state(d.get("resources", {}))
 	trade_manager.load_state(d.get("trade", {}))
 	no_farm_room_tick = int(d.get("no_farm_room", -1000000))
+	field_replaced_tick = int(d.get("field_replaced", -1000000))

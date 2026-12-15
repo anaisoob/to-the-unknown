@@ -196,6 +196,22 @@ func _own_buildings(kind: String) -> Array:
 	return sm.ai.sim.of_kind(kind).filter(func(b): return is_same(sm.ai.sim.settlement_of(b), sm.settlement))
 
 
+# the port's: from the settlers on bricks run short (windmills, breweries and the houses'
+# upgrades all want them; one brickyard kept the bakeries waiting for half an hour): while
+# fewer than BRICKS_LOW are in store and the gold is there, one brickyard more, up to MAX_BRICKYARDS
+const BRICKS_LOW := 20
+const MAX_BRICKYARDS := 3
+const BRICKS_GOLD := 2000
+
+
+func _bricks_wanted() -> float:
+	if int(sm.ai.player.settler_level) < 2 or int(sm.settlement.inventory.get(BRICKS, 0)) >= BRICKS_LOW \
+			or int(sm.ai.player.gold) < BRICKS_GOLD:
+		return 0.0
+	var yards := mini(own_buildings("brickyard").size() + 1, MAX_BRICKYARDS)
+	return yards * expected_production("brickyard", BRICKS)
+
+
 ## get_resource_production_requirement: boards a dummy amount, food what the tents eat.
 func requirement(res: String) -> float:
 	return _per_tick("req " + res, func(): return _requirement(res))
@@ -205,7 +221,9 @@ func _requirement(res: String) -> float:
 	if res == BOARDS:
 		return DUMMY_BOARDS_REQUIREMENT
 	if res == BRICKS:  # a dummy amount once there are pioneers
-		return DUMMY_BRICKS_REQUIREMENT if int(sm.ai.player.settler_level) > 0 else 0.0
+		if int(sm.ai.player.settler_level) <= 0:
+			return 0.0
+		return maxf(DUMMY_BRICKS_REQUIREMENT, _bricks_wanted())
 	if res == TOOLS:  # a dummy amount once there are settlers
 		return DUMMY_TOOLS_REQUIREMENT if int(sm.ai.player.settler_level) > 1 else 0.0
 	if res == CANNON:  # a dummy amount while the navy planner wants warships
@@ -344,7 +362,16 @@ const FOR_OTHERS_GOODS := ["3", "29", "32", "91", "151", "152"]
 
 ## What a chain goal builds for: the settlement's own need and what the others lack.
 func goal_amount(res: String) -> float:
-	return requirement(res) * PRODUCTION_LEVEL_MULTIPLIER + for_others(res)
+	var own := requirement(res) * PRODUCTION_LEVEL_MULTIPLIER
+	# the port's: houses lack it and the store is empty: the chain makes less than reckoned
+	# (fields far from their farm, carriers on the way), so it builds for more
+	if lacking_goods().has(res) and int(sm.settlement.inventory.get(res, 0)) < LACKING_EMPTY:
+		own *= LACKING_MULTIPLIER
+	return own + for_others(res)
+
+
+const LACKING_MULTIPLIER := 1.4
+const LACKING_EMPTY := 10
 
 
 func for_others(res: String) -> float:
@@ -1557,10 +1584,52 @@ func build_farm(field_kind: String) -> String:
 	options.sort_custom(func(a, b): return a[0] > b[0])
 	if options.is_empty():  # no room for a farm with fields, no field to change: a feeder island
 		sm.no_farm_room_tick = sm.ai.sim.tick
+		return _replace_surplus_field(field_kind)
 	for e in options:
 		var r := _execute_farm_option(e, field_kind)
 		if r != "impossible":
 			return r
+	return "impossible"
+
+
+# the port's: the good each field ends up as, and how much of it in store counts as a surplus
+const REPLACE_FIELD_TICKS := 3 * 60 * TPS
+const FIELD_FINAL := {"potatofield": ["5", 150], "chickenrun": ["5", 150], "pasture": ["3", 60],
+	"sugarfield": ["22", 60], "tobaccofield": ["32", 60], "hopfield": ["91", 60], "cornfield": ["152", 60]}
+
+
+## The port's: no room for another farm. A field whose good the player has plenty of gives
+## its place to the wanted one (hops, corn, tobacco), so a full island still makes what its
+## houses need. "impossible" when there is none.
+func _replace_surplus_field(field_kind: String) -> String:
+	if not FIELD_FINAL.has(field_kind):
+		return "impossible"
+	if not sm.have_resources(field_kind):
+		return "need_resources"
+	if sm.ai.sim.tick - sm.field_replaced_tick < REPLACE_FIELD_TICKS:  # one at a time: the stock must follow
+		return "impossible"
+	var wanted: String = FIELD_FINAL[field_kind][0]
+	var stock := {}
+	for o in sm.ai.settlement_managers:
+		for r in o.settlement.inventory:
+			stock[r] = int(stock.get(r, 0)) + int(o.settlement.inventory[r])
+	var kinds: Array = FIELD_FINAL.keys()
+	kinds.sort()
+	for kind in kinds:
+		var e: Array = FIELD_FINAL[kind]
+		if kind == field_kind or e[0] == wanted or int(stock.get(e[0], 0)) < int(e[1]):
+			continue
+		var fields: Array = own_buildings(kind)
+		if fields.is_empty():
+			continue
+		var f: Dictionary = fields[0]
+		var c: Vector2i = f.origin
+		sm.ai.tear(f)
+		if not sm.build(field_kind, c):
+			return "unknown_error"
+		sm.production_builder.register([c], field_kind)
+		sm.field_replaced_tick = sm.ai.sim.tick
+		return "ok"
 	return "impossible"
 
 

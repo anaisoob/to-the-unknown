@@ -353,8 +353,9 @@ func subtree_build(sub: Dictionary, amount: float) -> String:
 	if result == "need_parent_first" or _need_more_buildings(sub, amount):
 		if sub.kind == "farm" and sub.line.consumes.has(EGGS):
 			return production.build_farm("chickenrun")
-		if sub.kind in MAKERS_FOR_WHAT_THERE_IS and production.starved_maker(sub.kind):
-			return "all_built"  # the fields are short, not the makers
+		if sub.kind == "butchery" and production.starved_maker(sub.kind):
+			return "all_built"  # the pens are short, not the butcheries (a starved brewery or
+			# bakery may only stand too far from its farm: another one near it helps)
 		var r: String = production.build_kind(sub.kind, sub.res)
 		if production.sm.ai.goal_trace.has("chain"):  # --goaltrace=chain: every building a chain tries
 			print("chaintrace %s %s for %s -> %s" % [production.sm.ai.player.id, sub.kind, sub.res, r])
