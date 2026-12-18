@@ -1124,3 +1124,18 @@ msgstr "Setzt es an den Rand Eures Landes, zu dem freien Land hin, das Ihr für 
 
 msgid "No room for more tents on your land round the main square. Build a lookout at the edge of your land (gold field): the land round it becomes yours, and tents fit there."
 msgstr "Auf Eurem Land rund um den Marktplatz ist kein Platz mehr für Zelte. Baut ein Krähennest am Rand Eures Landes (goldenes Feld): Das Land um es herum wird Eures, und dort passen Zelte."
+
+msgid "Opponents"
+msgstr "Gegner"
+
+msgid "World"
+msgstr "Welt"
+
+msgid "You"
+msgstr "Ihr"
+
+msgid "A scenario brings its own opponents and world."
+msgstr "Ein Szenario bringt seine eigenen Gegner und seine eigene Welt mit."
+
+msgid "Choose your color"
+msgstr "Wählt Eure Farbe"

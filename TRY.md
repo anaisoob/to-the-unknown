@@ -272,3 +272,16 @@ trial and the trade route controls comparison.
 | Trailer clips (Godot's movie maker, 30 fps PNG frames + f.wav; the settings file needs `ScreenResolution="1920x1080"` and `--resolution 1920x1080`) | `G --resolution 1920x1080 --write-movie /tmp/c/f.png --fixed-fps 30 -- --map=random:6:150:50:70:70:30 --seed=6 --ai=1 --aidiff=hard --nopirate --noui --zoom=1.25 --speed=32 --follow=ai1 --film=14` (the AI's ship sails to its island and founds the settlement); `--run=4500 "--campath=104,40@0.8;118,24@1.2" --film=10` glides over its city. The first two frames have no ground yet: cut them. The movie maker records at 1280x800 even with `--resolution` (crop to 1280x720 for 16:9). |
 | `G -- --scenario=tutorial_en` (or `--tutorialbot`) | Task 9/16 "Your land" after the trade task (30 tools): choose the lookout (ringed on tab I), the gold field lies at the edge of the lit land towards free land; building it claims the land round it and the pavilion task follows. |
 | New game, Scenario, Tutorial 1 or 2 (or `G -- --scenario=tutorial_en`) | Always the same island: the same forest, fish and stones every time (seed 1, Tutorial 2 seed 2); `--seed=N` on the command line still tries another. |
+
+## New game window (branch newgame-dialog, build in ../to-the-unknown-newgame)
+
+Build: `../to-the-unknown-newgame/build-newgame-dialog/linux/ToTheUnknown.x86_64` (Windows: `build-newgame-dialog/windows/ToTheUnknown.exe`). Exported 2026-12-18 12:51.
+
+| Try | What it shows |
+| --- | --- |
+| Main menu, Singleplayer | Tabs Scenario / Random map / Free play over a larger map; right of a faint upright line: You (name, colour swatch), Opponents, World. The window keeps its size whichever tab you open. |
+| Click the colour swatch | The 14 colours open under it; a click picks one and closes them. |
+| Scenario tab | Instead of the settings: "A scenario brings its own opponents and world." |
+| Settings, Language Deutsch, then Singleplayer | Ihr / Gegner / Welt, all texts German. |
+| Multiplayer, Host a new game | The same window without the Scenario tab. |
+| `G -- --newgame --menushot=/tmp/ng.png` | The window as a picture (the tab last used). |

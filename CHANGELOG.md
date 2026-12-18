@@ -4,6 +4,7 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- The new game window is laid out anew: the kind of game (scenario, random map, free play) as tabs over a larger map, and beside it your name and colour (one swatch that opens the colours) and the settings in two groups, opponents and world. The window keeps its size whichever tab is open.
 - A drawn path bends the same way whichever end the drag starts from, and opening the path tool no longer changes it: the tutorial's gold path tiles are the path the drag draws.
 - Tutorial 2, "A trade route": a row for each step (both warehouses, a good to carry, Start route), so a route started before its goods are set points at choosing them.
 - "What's new" and the new-version note: larger text in wider windows.

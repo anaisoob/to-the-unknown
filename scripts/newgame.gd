@@ -3,7 +3,9 @@ extends RefCounted
 ## free play page (FreeMapsWidget, sp_free_maps.xml): the maps (the development ones
 ## hidden), the recommended number of players, a preview of the map and the game settings
 ## (GameSettingsWidget, game_settings.xml), which are saved as soon as they change.
-## Above them the player's name and colour (PlayerDataSelection, playerdataselection.xml).
+## Laid out anew (the fork's window was crowded): the kinds of game as tabs over the map,
+## and beside it, past a rule, the player's name and colour (PlayerDataSelection,
+## playerdataselection.xml) and the settings in two groups, the opponents and the world.
 ## The number of AI players (AIDataSelection, setting AIPlayers). The scenario page is
 ## ScenarioMapWidget (_scenario_page).
 
@@ -62,87 +64,91 @@ static func max_players(map: Dictionary) -> int:
 	return int(str(map.players).get_slice("-", str(map.players).get_slice_count("-") - 1))
 
 
+const PAGE_HEIGHT := 340   # the map page: the same for the three kinds of game (no jumping)
+const BIG_PREVIEW := Vector2i(264, 264)   # about as large as the list of maps beside it
+
+
 ## on_start gets the choices: {map, seed, density, trader, pirates, disasters}.
 static func open(parent: Node, on_start: Callable, title := "New game - Singleplayer") -> void:
-	var m := Dialogs.modal(parent, title, 760, "book")
+	var m := Dialogs.modal(parent, title, 1080, "book")
 	var layer: CanvasLayer = m[0]
 	var box: VBoxContainer = m[1]
 	var maps := playable_maps()
 	var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://gen/world.json"))
-	var player := _player_data(box, world.get("player_colors", []))
-	# the game types: Scenario, Random map, Free play
-	var modes := HBoxContainer.new()
-	modes.add_theme_constant_override("separation", 30)
-	box.add_child(modes)
+	var single := not title.contains("Multiplayer")  # scenarios are games of one player
+	# two columns: left the kind of game and its map, right the players (you, the opponents)
+	# and the world, a rule between them
+	var columns := HBoxContainer.new()
+	columns.add_theme_constant_override("separation", 22)
+	box.add_child(columns)
+	var left := VBoxContainer.new()
+	left.add_theme_constant_override("separation", 12)
+	columns.add_child(left)
+	columns.add_child(_column_rule())
+	var side := VBoxContainer.new()
+	side.add_theme_constant_override("separation", 14)
+	side.custom_minimum_size = Vector2(330, 0)
+	columns.add_child(side)
+	side.add_child(_group_head("You"))
+	var player_box := VBoxContainer.new()
+	player_box.add_theme_constant_override("separation", 10)
+	side.add_child(player_box)
+	var player := _player_line(player_box, world.get("player_colors", []))
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 6)
+	left.add_child(tabs)
 	var group := ButtonGroup.new()
-	var mode_scenario := _radio(modes, "Scenario", group)
-	var mode_random := _radio(modes, "Random map", group)
-	var mode_free := _radio(modes, "Free play", group)
-	mode_scenario.visible = not title.contains("Multiplayer")  # scenarios are games of one player
+	var mode_scenario := _tab(tabs, "Scenario", group)
+	var mode_random := _tab(tabs, "Random map", group)
+	var mode_free := _tab(tabs, "Free play", group)
+	mode_scenario.visible = single
 	var pages := Control.new()
-	pages.custom_minimum_size = Vector2(600, 250)
-	box.add_child(pages)
-	var free_box := VBoxContainer.new()
+	pages.custom_minimum_size = Vector2(610, PAGE_HEIGHT)
+	left.add_child(pages)
+	var free_box := HBoxContainer.new()
+	free_box.add_theme_constant_override("separation", 24)
 	free_box.set_anchors_preset(Control.PRESET_FULL_RECT)
 	pages.add_child(free_box)
 	var random := _random_page(pages, world.get("ground_sets", {}))
 	random.box.visible = false
 	var scenario := _scenario_page(pages)
 	scenario.box.visible = false
-	free_box.add_child(Dialogs.label("Choose a map to play:", 20))
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 24)
-	free_box.add_child(row)
 	var list := ItemList.new()
-	list.custom_minimum_size = Vector2(300, 190)
+	list.custom_minimum_size = Vector2(300, PAGE_HEIGHT)
 	list.focus_mode = Control.FOCUS_NONE
 	for e in maps:
 		list.add_item(Maps.title(str(e.name)))
-	row.add_child(list)
+	free_box.add_child(list)
 	var right := VBoxContainer.new()
 	right.add_theme_constant_override("separation", 10)
-	row.add_child(right)
+	free_box.add_child(right)
 	var preview := TextureRect.new()
-	preview.custom_minimum_size = Vector2(PREVIEW_SIZE)
+	preview.custom_minimum_size = Vector2(BIG_PREVIEW)
 	preview.stretch_mode = TextureRect.STRETCH_KEEP
 	right.add_child(preview)
-	var players := Dialogs.label("", 18)
-	players.custom_minimum_size = Vector2(260, 0)
+	var players := Dialogs.label("", 16)
+	players.custom_minimum_size = Vector2(240, 0)
 	right.add_child(players)
 	# util.too_many_players_text: more players than the map is made for
 	var too_many := Dialogs.label("", 15)
-	too_many.custom_minimum_size = Vector2(260, 0)
+	too_many.custom_minimum_size = Vector2(240, 0)
 	right.add_child(too_many)
 	var show_map := func(i: int):
 		players.text = Lang.t("Recommended number of players: {number}", {"number": maps[i].players})
-		preview.texture = ImageTexture.create_from_image(preview_image(str(maps[i].name)))
+		preview.texture = ImageTexture.create_from_image(preview_image(str(maps[i].name), BIG_PREVIEW))
 	list.item_selected.connect(show_map)
 	if not maps.is_empty():  # select the first entry
 		list.select(0)
 		show_map.call(0)
 
-	# Game settings (not for a scenario: it has its own)
-	var settings := VBoxContainer.new()
-	box.add_child(settings)
-	settings.add_child(Dialogs.label("Game settings:", 20))
-	var density := float(setting("MapResourceDensity"))
-	var step := DENSITY_STEPS.find(density)
-	if step < 0:
-		step = DENSITY_STEPS.size() - 1
-	var slider := Settings._steps(settings, "Resource density:", 0, DENSITY_STEPS.size() - 1, 1, step,
-			func(v: float): return "%sx" % _density_text(DENSITY_STEPS[int(v)]))
-	slider.value_changed.connect(func(v: float):
-		save_setting("MapResourceDensity", DENSITY_STEPS[int(v)]))
-	# AIDataSelection: "AI players:" 0 .. MAX_PLAYER_COUNT - 1
-	var ai_row := HBoxContainer.new()
-	var ai_label := Dialogs.label("AI players:", 18)
-	ai_label.custom_minimum_size = Vector2(256, 0)
-	ai_row.add_child(ai_label)
+	# Game settings (not for a scenario: it has its own): the opponents and the world
+	var opponents := _group("Opponents")
 	var ai_count := OptionButton.new()
 	for n in MAX_PLAYER_COUNT:
 		ai_count.add_item(str(n))
 	ai_count.focus_mode = Control.FOCUS_NONE
 	ai_count.select(clampi(int(setting("AIPlayers")), 0, MAX_PLAYER_COUNT - 1))
+	_row(opponents, "AI players:", ai_count)
 	var warn := func():
 		var picked := list.get_selected_items()
 		var n: int = ai_count.selected + 1
@@ -152,13 +158,7 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 	ai_count.item_selected.connect(func(i):
 		save_setting("AIPlayers", i)
 		warn.call())
-	ai_row.add_child(ai_count)
-	settings.add_child(ai_row)
 	# the port's own: how strong the AI players are (scripts/ai/difficulty.gd)
-	var diff_row := HBoxContainer.new()
-	var diff_label := Dialogs.label("AI difficulty:", 18)
-	diff_label.custom_minimum_size = Vector2(256, 0)
-	diff_row.add_child(diff_label)
 	var ai_diff := OptionButton.new()
 	for t in ["Easy", "Standard", "Hard"]:
 		ai_diff.add_item(t)
@@ -166,8 +166,7 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 	ai_diff.select(clampi(int(setting("AIDifficulty")), 0, 2))
 	ai_diff.item_selected.connect(func(i): save_setting("AIDifficulty", i))
 	ai_diff.tooltip_text = "Easy: the AI as in the original game. Standard: it keeps pace with you. Hard: it plays as well as it can."
-	diff_row.add_child(ai_diff)
-	settings.add_child(diff_row)
+	_row(opponents, "AI difficulty:", ai_diff)
 	# SingleplayerMenu._update_map_infos: a map sets the AI players to its players - 1
 	var by_map := func(i: int):
 		if max_players(maps[i]) > 0:
@@ -178,20 +177,65 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 	list.item_selected.connect(by_map)
 	if not maps.is_empty() and not list.get_selected_items().is_empty():  # the map selected at the start
 		by_map.call(list.get_selected_items()[0])
+	var world_box := _group("World")
+	var density := float(setting("MapResourceDensity"))
+	var step := DENSITY_STEPS.find(density)
+	if step < 0:
+		step = DENSITY_STEPS.size() - 1
+	var slider_row := HBoxContainer.new()
+	slider_row.add_theme_constant_override("separation", 10)
+	var slider := HSlider.new()
+	slider.min_value = 0
+	slider.max_value = DENSITY_STEPS.size() - 1
+	slider.step = 1
+	slider.value = step
+	slider.custom_minimum_size = Vector2(110, 20)
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	slider.focus_mode = Control.FOCUS_NONE
+	slider_row.add_child(slider)
+	var density_text := Dialogs.label("", 16)
+	density_text.autowrap_mode = TextServer.AUTOWRAP_OFF
+	slider_row.add_child(density_text)
+	var show_density := func(v: float): density_text.text = "%sx" % _density_text(DENSITY_STEPS[int(v)])
+	show_density.call(slider.value)
+	slider.value_changed.connect(show_density)
+	slider.value_changed.connect(func(v: float):
+		save_setting("MapResourceDensity", DENSITY_STEPS[int(v)]))
+	_row(world_box, "Resource density:", slider_row)
 	var checks := {}
-	for e in [["trader", "Free Trader", "MapSettingsFreeTraderEnabled"],
-			["pirates", "Pirates", "MapSettingsPirateEnabled"],
-			["disasters", "Disasters", "MapSettingsDisastersEnabled"]]:
-		var c := Settings._check(settings, e[1], bool(setting(e[2])), "")
+	for e in [["pirates", "Pirates", "MapSettingsPirateEnabled", opponents],
+			["trader", "Free Trader", "MapSettingsFreeTraderEnabled", world_box],
+			["disasters", "Disasters", "MapSettingsDisastersEnabled", world_box]]:
+		var c := CheckBox.new()
+		c.button_pressed = bool(setting(e[2]))
+		c.focus_mode = Control.FOCUS_NONE
+		Settings.style_check(c)
+		_row(e[3], e[1], c)
 		var name: String = e[2]
 		c.toggled.connect(func(on: bool): save_setting(name, on))
 		checks[e[0]] = c
+	var settings := VBoxContainer.new()
+	settings.add_theme_constant_override("separation", 18)
+	settings.add_child(opponents)
+	settings.add_child(world_box)
+	# a scenario brings its own settings: a line in their place, the window keeps its size
+	var settings_place := Control.new()
+	settings_place.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	settings_place.add_child(settings)
+	var scenario_note := Dialogs.label("A scenario brings its own opponents and world.", 16)
+	scenario_note.theme_type_variation = "Small"
+	scenario_note.custom_minimum_size = Vector2(300, 0)
+	settings_place.add_child(scenario_note)
+	side.add_child(settings_place)
+	settings_place.custom_minimum_size = settings.get_combined_minimum_size()
+
 
 	var show_mode := func():
 		random.box.visible = mode_random.button_pressed
 		free_box.visible = mode_free.button_pressed
 		scenario.box.visible = mode_scenario.button_pressed
 		settings.visible = not mode_scenario.button_pressed
+		scenario_note.visible = mode_scenario.button_pressed
 		if mode_random.button_pressed:
 			random.update.call()
 	for b in [mode_scenario, mode_random, mode_free]:
@@ -199,7 +243,6 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 	# The page shown first: the one the player chose last time. On the very first game that is
 	# the scenarios with Tutorial 1 picked (tutorials first), so a new player starts there.
 	# (The fork always opens on the scenarios.) Multiplayer has no scenarios: free play.
-	var single := mode_scenario.visible
 	var mode_buttons := {"scenario": mode_scenario, "random": mode_random, "free": mode_free}
 	var first: String = setting("NewGameMode") if single else "free"
 	(mode_buttons.get(first, mode_free) as Button).button_pressed = true
@@ -253,6 +296,152 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 	list.item_activated.connect(func(_i): start.call())
 
 
+## The line between the two columns: the dialogs' rule (hr.png, fading at both ends) upright,
+## from the middle almost to the top and bottom.
+static func _column_rule() -> Control:
+	var img: Image = (load("res://gen/gui/hr.png") as Texture2D).get_image()
+	img.rotate_90(CLOCKWISE)
+	var rule := TextureRect.new()
+	rule.texture = ImageTexture.create_from_image(img)
+	rule.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rule.stretch_mode = TextureRect.STRETCH_SCALE
+	rule.custom_minimum_size = Vector2(img.get_width(), 0)
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_top", 24)
+	margin.add_theme_constant_override("margin_bottom", 24)
+	margin.add_child(rule)
+	return margin
+
+
+## A kind of game as a tab: a flat button that stays marked while chosen.
+static func _tab(parent: Control, text: String, group: ButtonGroup) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.toggle_mode = true
+	b.button_group = group
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_size_override("font_size", 21)
+	b.custom_minimum_size = Vector2(150, 40)
+	parent.add_child(b)
+	return b
+
+
+## A group of settings: its headline, then rows of a label and its control.
+static func _group(text: String) -> VBoxContainer:
+	var g := VBoxContainer.new()
+	g.add_theme_constant_override("separation", 6)
+	g.add_child(_group_head(text))
+	var grid := GridContainer.new()
+	grid.name = "Rows"
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 16)
+	grid.add_theme_constant_override("v_separation", 8)
+	g.add_child(grid)
+	return g
+
+
+static func _group_head(text: String) -> Label:
+	var h := Dialogs.label(text, 20)
+	h.autowrap_mode = TextServer.AUTOWRAP_OFF
+	return h
+
+
+static func _row(group: VBoxContainer, text: String, control: Control) -> void:
+	var grid: GridContainer = group.get_node("Rows")
+	var l := Dialogs.label(text, 17)
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	l.custom_minimum_size = Vector2(150, 0)
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	grid.add_child(l)
+	control.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	grid.add_child(control)
+
+
+## The player's name and colour in one line: the colour is one swatch that opens the
+## 14 colours (the lobby keeps _player_data). Returns {"name_field", "color": [id]}.
+static func _player_line(row: VBoxContainer, colors: Array) -> Dictionary:
+	var name_row := HBoxContainer.new()
+	name_row.add_theme_constant_override("separation", 10)
+	row.add_child(name_row)
+	var nl := Dialogs.label("Player name:", 17)
+	nl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	nl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	name_row.add_child(nl)
+	var field := LineEdit.new()
+	field.text = str(setting("Nickname"))
+	field.custom_minimum_size = Vector2(200, 0)
+	field.max_length = 40
+	field.gui_input.connect(func(ev: InputEvent):  # a click clears the default name
+		if ev is InputEventMouseButton and ev.pressed and field.text == DEFAULT_NAME:
+			field.text = "")
+	name_row.add_child(field)
+	var colour_row := HBoxContainer.new()
+	colour_row.add_theme_constant_override("separation", 10)
+	row.add_child(colour_row)
+	var cl := Dialogs.label("Color:", 17)
+	cl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	cl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	colour_row.add_child(cl)
+	var swatch := Button.new()
+	swatch.custom_minimum_size = Vector2(44, 30)
+	swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	swatch.focus_mode = Control.FOCUS_NONE
+	swatch.tooltip_text = "Choose your color"
+	colour_row.add_child(swatch)
+	var popup := PopupPanel.new()
+	var pst := StyleBoxFlat.new()
+	pst.bg_color = Color8(30, 37, 42) if MenuTheme.dark() else Color8(240, 234, 220)
+	pst.border_color = MenuTheme.colour()
+	pst.set_border_width_all(1)
+	pst.set_content_margin_all(8)
+	popup.add_theme_stylebox_override("panel", pst)
+	swatch.add_child(popup)
+	var grid := GridContainer.new()
+	grid.columns = 5
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	popup.add_child(grid)
+	var picked := [int(setting("ColorID"))]
+	var show := func(id: int):  # set_color (an unknown id becomes 1)
+		var c = null
+		for e in colors:
+			if int(e.id) == id:
+				c = e
+		if c == null:
+			c = colors[0] if not colors.is_empty() else {"id": 1, "rgb": [1.0, 0.04, 0.04]}
+		picked[0] = int(c.id)
+		var st := StyleBoxFlat.new()
+		st.bg_color = Color(c.rgb[0], c.rgb[1], c.rgb[2])
+		st.set_border_width_all(2)
+		st.border_color = MenuTheme.colour()
+		for state in ["normal", "hover", "pressed", "focus"]:
+			swatch.add_theme_stylebox_override(state, st)
+	for e in colors:
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(28, 28)
+		b.focus_mode = Control.FOCUS_NONE
+		b.tooltip_text = str(e.name)
+		var st := StyleBoxFlat.new()
+		st.bg_color = Color(e.rgb[0], e.rgb[1], e.rgb[2])
+		var hover := st.duplicate()
+		hover.set_border_width_all(2)
+		hover.border_color = MenuTheme.colour()
+		for state in ["normal", "pressed", "focus"]:
+			b.add_theme_stylebox_override(state, st)
+		b.add_theme_stylebox_override("hover", hover)
+		var id: int = int(e.id)
+		b.pressed.connect(func():
+			show.call(id)
+			popup.hide())
+		grid.add_child(b)
+	swatch.pressed.connect(func():
+		var r := swatch.get_global_rect()
+		popup.popup(Rect2i(Vector2i(r.position + Vector2(0, r.size.y + 4)), Vector2i.ZERO)))
+	show.call(picked[0])
+	return {"name_field": field, "color": picked, "swatch": swatch}
+
+
 ## 0.5 -> "0.5", 1.0 -> "1", as Python prints the step values.
 static func _density_text(d: float) -> String:
 	return str(int(d)) if d == floorf(d) else str(d)
@@ -260,17 +449,17 @@ static func _density_text(d: float) -> String:
 
 ## The map preview (Minimap with preview=True, use_rotation=False): every pixel of the
 ## square takes the colour of the map cell under it, island or water.
-static func preview_image(map_name: String) -> Image:
+static func preview_image(map_name: String, size := PREVIEW_SIZE) -> Image:
 	var d := Maps.read(map_name, {}) if not map_name.begins_with("random:") else {}
 	if d.is_empty():
-		var img := Image.create(PREVIEW_SIZE.x, PREVIEW_SIZE.y, false, Image.FORMAT_RGBA8)
+		var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
 		img.fill(WATER)
 		return img
-	return preview_of(d)
+	return preview_of(d, size)
 
 
-static func preview_of(d: Dictionary) -> Image:
-	var img := Image.create(PREVIEW_SIZE.x, PREVIEW_SIZE.y, false, Image.FORMAT_RGBA8)
+static func preview_of(d: Dictionary, size := PREVIEW_SIZE) -> Image:
+	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
 	var land := {}
 	for g in d.ground:
 		if int(g[2]) > 0:  # tile.id <= 0 is water
@@ -278,10 +467,10 @@ static func preview_of(d: Dictionary) -> Image:
 	var b: Array = d.bounds
 	var dims := Vector2(float(b[2]) - float(b[0]), float(b[3]) - float(b[1]))
 	var center := Vector2(float(b[0]), float(b[1])) + dims / 2
-	var ratio := Vector2(PREVIEW_SIZE) / dims
-	for x in PREVIEW_SIZE.x:
-		for y in PREVIEW_SIZE.y:
-			var c := (Vector2(x, y) - Vector2(PREVIEW_SIZE) / 2) / ratio + center
+	var ratio := Vector2(size) / dims
+	for x in size.x:
+		for y in size.y:
+			var c := (Vector2(x, y) - Vector2(size) / 2) / ratio + center
 			var p := Vector2i(int(c.x), int(c.y))  # python int(): towards zero
 			img.set_pixel(x, y, ISLAND if land.has(p) else WATER)
 	return img
@@ -361,13 +550,12 @@ static func _scenario_page(parent: Control) -> Dictionary:
 	var box := VBoxContainer.new()
 	box.set_anchors_preset(Control.PRESET_FULL_RECT)
 	parent.add_child(box)
-	box.add_child(Dialogs.label("Choose a map to play:", 20))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
 	box.add_child(row)
 	var all := Scenario.index()
 	var list := ItemList.new()
-	list.custom_minimum_size = Vector2(300, 190)
+	list.custom_minimum_size = Vector2(300, PAGE_HEIGHT)
 	list.focus_mode = Control.FOCUS_NONE
 	for e in all:
 		list.add_item(str(e.display))
@@ -441,13 +629,13 @@ static func _random_page(parent: Control, sets: Dictionary) -> Dictionary:
 	box.set_anchors_preset(Control.PRESET_FULL_RECT)
 	parent.add_child(box)
 	var left := VBoxContainer.new()
-	left.custom_minimum_size = Vector2(360, 0)
+	left.custom_minimum_size = Vector2(320, 0)
 	box.add_child(left)
 	left.add_child(Dialogs.label("Map settings:", 20))
 	var seed_row := HBoxContainer.new()
 	left.add_child(seed_row)
 	var sl := Dialogs.label("Seed:", 18)
-	sl.custom_minimum_size = Vector2(150, 0)
+	sl.custom_minimum_size = Vector2(80, 0)
 	sl.tooltip_text = SEED_TIP
 	sl.mouse_filter = Control.MOUSE_FILTER_PASS
 	seed_row.add_child(sl)
@@ -470,7 +658,7 @@ static func _random_page(parent: Control, sets: Dictionary) -> Dictionary:
 		var row := HBoxContainer.new()
 		left.add_child(row)
 		var l := Dialogs.label("", 18)
-		l.custom_minimum_size = Vector2(240, 0)
+		l.custom_minimum_size = Vector2(200, 0)
 		l.autowrap_mode = TextServer.AUTOWRAP_OFF
 		row.add_child(l)
 		var s := HSlider.new()
@@ -478,7 +666,7 @@ static func _random_page(parent: Control, sets: Dictionary) -> Dictionary:
 		s.max_value = steps.size() - 1
 		s.step = 1
 		s.value = index
-		s.custom_minimum_size = Vector2(160, 20)
+		s.custom_minimum_size = Vector2(120, 20)
 		s.focus_mode = Control.FOCUS_NONE
 		row.add_child(s)
 		var text: String = e[1]
@@ -493,7 +681,7 @@ static func _random_page(parent: Control, sets: Dictionary) -> Dictionary:
 	var right := VBoxContainer.new()
 	box.add_child(right)
 	var preview := TextureRect.new()
-	preview.custom_minimum_size = Vector2(PREVIEW_SIZE)
+	preview.custom_minimum_size = Vector2(BIG_PREVIEW)
 	preview.stretch_mode = TextureRect.STRETCH_KEEP
 	preview.tooltip_text = "Click to generate a different random map"
 	right.add_child(preview)
@@ -506,7 +694,7 @@ static func _random_page(parent: Control, sets: Dictionary) -> Dictionary:
 		if id == shown[0] or not box.is_visible_in_tree():
 			return
 		shown[0] = id
-		preview.texture = ImageTexture.create_from_image(preview_of(RandomMap.make(id, sets)))
+		preview.texture = ImageTexture.create_from_image(preview_of(RandomMap.make(id, sets), BIG_PREVIEW))
 	seed_field.text_changed.connect(func(_t): update.call())
 	for e in sliders:
 		e[1].value_changed.connect(func(_v): update.call())
