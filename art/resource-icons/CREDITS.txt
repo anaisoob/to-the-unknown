@@ -1,0 +1,65 @@
+Resource icons — eight-candidate Blender review
+
+All source models listed below are CC0 1.0 Universal.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+002 Raw fleece
+Sheep (sheep.glb) by Quaternius — CC0 1.0
+https://poly.pizza/m/C39AUXUUes
+Cropped the fleece from the sheep mesh. Layered raised curls taken from the
+same geometry and applied a cream-white wool material.
+
+003 Folded textile
+Bedroll (bedroll.glb) by Kenney — CC0 1.0
+https://poly.pizza/m/12PaVpBY04
+Recolored and rescaled the cloth mesh into three visible blue linen layers.
+
+008 Timber
+Wood Log (log.glb) by Quaternius — CC0 1.0
+https://poly.pizza/m/L4E32Wee6C
+Stacked three thicker copies with bark and growth-ring materials.
+
+010 Yarn ball
+Cable (cable.glb) by Quaternius — CC0 1.0
+https://poly.pizza/m/aoNcGMnNiG
+Egg (egg.glb) by Quaternius — CC0 1.0
+https://poly.pizza/m/ngjyRi84lk
+Curled the cable mesh into crossing cream and light beige wraps with a loose
+end. The deformed egg mesh fills the small gaps between wraps.
+
+023 Charcoal
+Rock (rock.glb) by Quaternius — CC0 1.0
+https://poly.pizza/m/RtLRqYjfMs
+Separated and rematerialed the main rock mesh, then arranged the chunks.
+
+039 Acorns
+Egg (egg.glb) by Quaternius — CC0 1.0
+https://poly.pizza/m/ngjyRi84lk
+Mushroom (mushroom.glb) by Quaternius — CC0 1.0
+https://poly.pizza/m/db1tjMhmiA
+Small Plant (plant.glb) by Quaternius — CC0 1.0
+https://poly.pizza/m/MZdeiQApSb
+Oak Leaf 01 (oak-leaf.png) by Dorian Zgraggen / cgbookcase — CC0 1.0
+https://www.cgbookcase.com/textures/oak-leaf-01
+https://www.dorianzgraggen.com/projects/cgbookcase/
+Deformed the egg meshes into light brown nuts and cropped the mushroom cap for
+the darker cups. The oak leaf uses one blade from the Small Plant mesh and
+the cropped, combined front colour and opacity maps from Oak Leaf 01.
+
+070 Coffee plant
+Small Plant (plant.glb) by Quaternius — CC0 1.0
+https://poly.pizza/m/MZdeiQApSb
+Bush with Berries (berry-bush.glb) by Quaternius — CC0 1.0
+https://poly.pizza/m/TSbIxkDtxF
+Arranged the existing foliage meshes and isolated one berry mesh to make
+the coffee cherries.
+
+150 Eggs
+Egg (egg.glb) by Quaternius — CC0 1.0
+https://poly.pizza/m/ngjyRi84lk
+Bucket (bucket.glb) by Quaternius — CC0 1.0
+https://poly.pizza/m/83obI9bNun
+Painted four eggs in pale brown and shortened the bucket body to form a
+light straw-coloured basket.
+
+The public source pages showed no NoAI mark on 2026-12-12.

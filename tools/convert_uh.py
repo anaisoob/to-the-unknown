@@ -140,6 +140,9 @@ EXTRA_VARIANTS = {
 }
 # weights changed from the fork's yaml: (building, tier, set) -> weight; fewer blue roofs
 WEIGHT_FIX = {('tent', 'TIER.CITIZENS', 'as_stonehouse3'): 5}
+# the goods' icons drawn anew (art/resource-icon-reconstructions: 64 px, selected/NNN@2x.png), shown
+# in place of the fork's 32 px ones; a good without one keeps the fork's
+HD_RESOURCE_ICONS = Path(__file__).resolve().parent.parent / 'art/resource-icon-reconstructions/selected'
 # credits of the art made here, added to the fork's doc/LICENSE in gen/LICENSE.txt
 ART_CREDITS = sorted((Path(__file__).resolve().parent.parent / 'art').glob('*/CREDITS.txt'))
 # the farm: two eggs are one ton of food (as two potatoes)
@@ -732,6 +735,30 @@ def write_scenarios(uh, out, res, unit_ids, building_ids, kind_of):
 			shutil.copyfile(uh / pic, dest)
 
 
+def resource_icons(out: Path, uh: Path) -> dict:
+	"""The new goods' icons at the size of the fork's (32 x 32; the plague's 26 x 32), and their
+	greyscale (as the fork's: the same picture without colour), in gen/resource-icons (not
+	imported by Godot): {id: (colour path, greyscale path)}."""
+	folder = out / 'resource-icons'
+	(folder / 'greyscale').mkdir(parents=True, exist_ok=True)
+	(folder / '.gdignore').write_text('')
+	icons = {}
+	for src in sorted(HD_RESOURCE_ICONS.glob('*@2x.png')):
+		r = src.name.split('@')[0]
+		old = uh / f'content/gui/icons/resources/32/{r}.png'
+		size = Image.open(old).size if old.exists() else (32, 32)
+		img = Image.open(src).convert('RGBA')
+		scale = min(size[0] / img.width, size[1] / img.height)
+		small = img.resize((round(img.width * scale), round(img.height * scale)), Image.LANCZOS)
+		icon = Image.new('RGBA', size, (0, 0, 0, 0))
+		icon.paste(small, ((size[0] - small.width) // 2, (size[1] - small.height) // 2))
+		icon.save(folder / f'{r}.png')
+		grey = Image.merge('LA', (icon.convert('L'), icon.getchannel('A')))
+		grey.save(folder / 'greyscale' / f'{r}.png')
+		icons[str(int(r))] = (folder / f'{r}.png', folder / 'greyscale' / f'{r}.png')
+	return icons
+
+
 def main():
 	uh = Path(sys.argv[1]).resolve()
 	map_name = sys.argv[2] if len(sys.argv) > 2 else 'development'
@@ -1140,6 +1167,7 @@ def main():
 		                   'inventory': m[5] == '1'}  # shown_in_inventory
 	resources.update(EXTRA_RESOURCES)
 	gui_icons = {name: packer.add(uh / path) for name, path in GUI_ICONS.items()}
+	new_icons = resource_icons(out, uh)
 	# the top bar's icons and those of every good the ported production lines use (panel)
 	used = {int(r) for b in buildings.values() for p in b['productions']
 	        for r in list(p['consumes']) + list(p['produces'])}
@@ -1148,6 +1176,8 @@ def main():
 		path = uh / f'content/gui/icons/resources/32/{r:03d}.png'
 		if str(r) in EXTRA_RESOURCES:
 			path = EXTRAS / EXTRA_ICONS[f'resources/32/{r:03d}.png']
+		if str(r) in new_icons:
+			path = new_icons[str(r)][0]
 		if path.exists():
 			resources[str(r)]['icon'] = packer.add(path)
 	# sound (horizons/engine/sound.py, ambientsoundcomponent.py): the effects, the music with
@@ -1306,6 +1336,9 @@ def main():
 			shutil.copytree(uh / 'content/gui' / sub, gui / sub, dirs_exist_ok=True)
 	for name, src in EXTRA_ICONS.items():
 		shutil.copyfile(EXTRAS / src, gui / ('icons/' + name if name.startswith('resources/') else name))
+	for r, (colour, grey) in new_icons.items():
+		shutil.copyfile(colour, gui / f'icons/resources/32/{int(r):03d}.png')
+		shutil.copyfile(grey, gui / f'icons/resources/32/greyscale/{int(r):03d}.png')
 	for src in ('icons/resources/running_costs.png', 'icons/resources/cap_util.png',
 	            'images/tabwidget/green_line.png', 'images/buttons/msg_button.png',
 	            'images/background/widgets/progressbar_fill.png', 'images/background/inv_bg.png',

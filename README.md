@@ -69,6 +69,19 @@ settings live in `%APPDATA%\to-the-unknown` (Windows) or `~/.local/share/to-the-
 | **Merchants** | |
 | [![Merchants: stucco estates with red roofs, gothic churches, public baths and salt ponds](docs/img/merchants-small.jpg)](docs/img/merchants.jpg) | |
 
+## Help wanted: art and music
+
+The look and sound of the game are made by people, from the Unknown Horizons artists and
+composers to the authors of the free models and music it uses, and that is what we want to
+keep. If you draw (icons for the goods, buildings, people, ships) or compose music, and would
+like to give the game something of yours, please open an issue on the
+[issues page](https://github.com/anaisoob/to-the-unknown/issues). Some of the new icons for
+the goods are stand-ins, made in Blender with AI assistance after the old ones; we would
+gladly replace them with yours. [CONTRIBUTING-ART.md](CONTRIBUTING-ART.md) lists what is
+original, what is taken from others and what is a stand-in, what is wanted next (more looks for
+the first tiers, people in clothes of the time, the aristocrats, soldiers), the style of the
+time the game is set in, and where the sources are.
+
 ## Build it yourself
 
 The game is built on Linux (x86-64) and exported from there for Linux, Windows and macOS. You need:

@@ -21,10 +21,9 @@ HERE = Path(__file__).resolve().parent
 # the townhouses' folder first: its render.py is the one imported here, not this file
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "citizen-townhouses"))
-import windows  # noqa: E402
-
 import house2 as h2  # noqa: E402
 import render as townhouse  # noqa: E402  (the townhouses' ground)
+import windows  # noqa: E402
 
 # the townhouses' camera frames the field as +-0.93; this house's camera is 3.55 wide, not sqrt(8)/1.075
 HALF = 0.93 * 3.55 / (sqrt(8) / 1.075)

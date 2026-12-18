@@ -1,0 +1,29 @@
+Goods icons (art/resource-icon-reconstructions/selected)
+
+The goods' icons were drawn again in Blender for To The Unknown, with AI assistance, after the
+Unknown Horizons icons (by the Unknown Horizons project). Both sets of images are under
+Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0).
+https://creativecommons.org/licenses/by-sa/3.0/
+
+Models they are made from:
+
+013 Deer
+Stag by Quaternius (Poly Pizza) - CC0 1.0
+https://poly.pizza/m/tQdzbZ1Cmw
+
+028 Fish
+Rainbow Trout by WeaponGuy (OpenGameArt) - CC BY 3.0
+https://opengameart.org/content/rainbow-trout
+
+033, 035 Cattle
+Cow by Quaternius (Poly Pizza) - CC0 1.0
+https://poly.pizza/m/26zM1outCr
+
+034, 036 Pigs
+The pig of the Unknown Horizons pigsty (pigsty.blend, CC BY-SA 3.0); its pig model is by an
+anonymous author on Blend Swap - CC BY 3.0
+http://www.blendswap.com/blends/view/2122
+
+098 Plague
+skull003 by Jake K-H (Poly Pizza) - CC BY 3.0
+https://poly.pizza/m/bjf0z6Qb9Tv

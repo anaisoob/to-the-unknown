@@ -1,0 +1,132 @@
+# Art and music: what is there, and where you can help
+
+To The Unknown wants to look and sound as if people made it, as Unknown Horizons did. Most of
+what you see and hear is the work of the Unknown Horizons artists and composers. The rest
+falls into the groups below. The last group, work made with AI assistance and no human
+original, is where help is most welcome: anything there can be replaced by your work.
+
+To offer something, open an issue on the
+[issues page](https://github.com/anaisoob/to-the-unknown/issues) with a picture or a sound
+sample. We can take work under CC0, CC BY or CC BY-SA. Name every author and the licence: the
+game credits all of them, CC0 work too.
+
+## In the spirit of the time
+
+The game is set in the age of sail, when Europeans sailed out to settle new islands, roughly
+1600 to 1730. Everything should look and sound as if it belonged there: timber, stone and
+brick, sailing ships, clothes, tools and weapons of that time, music played on instruments
+of that time or close to it. Nothing modern, and no fantasy. The tiers show the growth of a
+town: the pioneers live and work plainly, the merchants and aristocrats richly. When in
+doubt, look at pictures and buildings of the 17th and early 18th century.
+
+## The groups
+
+| Group | What it means |
+| --- | --- |
+| **Original** | Made by people for Unknown Horizons, used as it is or rendered again from the artist's own Blender scene |
+| **Free work by others** | A model, texture or track that someone published under a free licence (OpenGameArt, Poly Pizza, Sketchfab, Poly Haven), used or adapted here |
+| **Reconstruction** | Rebuilt with AI assistance after an original by a person whose source is lost or did not fit the game (the shape follows the original) |
+| **New, AI-assisted** | Modelled with AI assistance, with no human original behind it. **Most wanted** |
+
+## Goods icons
+
+The new high-resolution icons for the goods (64 × 64, `art/resource-icon-reconstructions/selected/`)
+were all made in Blender with AI assistance, after the small icons the Unknown Horizons artists
+drew. They are stand-ins until people draw better ones.
+
+- **Built on a model by a person:** deer (013), fish (028), cattle (033, 035), pigs (034, 036),
+  plague (098). The models and their authors are listed in
+  `art/resource-icon-reconstructions/README.md`.
+- **New, AI-assisted, after the old icon:** all the others: gold (001), raw wool (002), textile
+  (003), boards (004), meat (005), tools (006), bricks (007), timber (008), grass (009), wool yarn
+  (010), faith (011), forage (012), happiness (014), potatoes (015), education (016), sugarcane
+  (017), sugar (018), community (019), clay deposit (020), clay (021), liquor (022), charcoal
+  (023), iron deposit (024), iron ore (025), iron ingots (026), social life (027), salt (029),
+  tobacco plant (030), tobacco leaves (031), tobacco products (032), herbs (037), medicine (038),
+  acorns (039), cannons (040), wheat (042), corn (043), flour (044), chili plant (045), spices
+  (046), condiments (047), stone deposit (051), stone blocks (052), cocoa beans (053), cocoa (054),
+  confectionery (055), candles (056), vines (057), grapes (058), beehives (059), honeycomb (060),
+  hop plant (089), hops (090), beer (091), soap (096), fire (099), eggs (150).
+
+What an icon needs: a transparent PNG of 64 × 64 pixels that still reads at 32 × 32, lit from
+the upper left like the others. The old small icons are in the Unknown Horizons sources
+(`content/gui/icons/resources/32/`); they show what each icon has to say.
+
+## Buildings, people and animals
+
+| Group | What |
+| --- | --- |
+| Original | Nearly all buildings and ships: the Unknown Horizons artists' Blender scenes (see below), rendered again in high resolution. The public bath (AndyMender, Janexx) is drawn again with new ground (`art/publicbath`). The Main Square depth maps come from its original scenes (`art/mainsquare-depth`) |
+| Free work by others | The people on the roads and at work, from Quaternius's CC0 figures. The wild animals (deer by Quaternius and CDmir, rabbits by Sherkiz, free models from Poly Pizza). The farm's chicken run: chickens by Maf'j Alvarez and a coop by wolfgar74, CC BY 4.0 (`art/chickenrun`) |
+| Reconstruction | The Citizens' houses after Viktoria S's house (`art/citizen-house2`, `art/citizen-house3`, `art/citizen-townhouses`). The Merchants' houses after Jana Weigel's (Janexx) houses (`art/merchant-estate0`, `art/merchant-estates`) |
+| New, AI-assisted | The Citizens' church (`art/citizens-church`), the Merchants' church (`art/merchants-church`), five more Merchants' houses (`art/merchant-houses`, textures from Poly Haven), the other roofs and walls of the Citizens' townhouses (`art/citizen-townhouses/variants.py`) |
+
+## Wanted next
+
+Nothing below is drawn yet, or only a little, and the designs are not final. This is the best
+place to start if you want to make something new rather than replace something.
+
+### More of the first tiers
+
+Every game starts with the pioneers and settlers, so their town is the one seen most, and it
+has the fewest looks: more looks for their houses, and for their first workshops and farms.
+They are Unknown Horizons buildings, so new looks should fit beside the originals.
+
+### People
+
+The people on the roads and at work (carriers, farmers, fishermen, lumberjacks, the
+inhabitants of every tier) are made from Quaternius's free CC0 figures. They are simple,
+stylized figures, and their clothes are not of the time. They need reworking (clothes of the
+17th century, different for each tier: plain for the pioneers, fine for the merchants) or new,
+more realistic figures. Each walks, works and carries in eight directions.
+
+### The aristocrats (0.4)
+
+A sixth tier. It will need:
+
+- their houses (several looks, like the Merchants' houses);
+- a few buildings of their own, for example a workshop for a refined good, a mine on a small
+  island, and a large public building such as a theatre or a cathedral;
+- icons for their new goods;
+- music for a grown, rich town.
+
+### Soldiers and land battles (1.0)
+
+Unknown Horizons had planned an army but never finished it: there is one kind of soldier
+(standing, walking and fighting in eight directions) and a first drawing of the barracks and the
+weaponsmith. It will need:
+
+- a few kinds of soldiers, each walking, fighting and falling in eight directions;
+- the barracks and the weaponsmith, and perhaps walls and a fort;
+- icons for weapons and for the soldiers in the menus;
+- battle music for land (the game has some for the sea).
+
+## Music
+
+| Group | Tracks |
+| --- | --- |
+| Original | The Unknown Horizons tracks (Main Theme, Gameplay 2-4, Golden Valley, New Frontier, Night Dream, Ireland's Coast, Beware the Ships, Battle, Sea Fight, Waves and more), and Grieg's "Morning Mood" from Musopen. Authors in `LICENSE.txt` |
+| Free work by others | "Medieval Town" by syncopika (CC BY 3.0) and "The Old Tower Inn" by RandomMind (CC0), both from OpenGameArt (`art/music/CREDITS.txt`) |
+| New, AI-assisted | None. No music in the game is made with AI, and we want to keep it that way |
+
+There are few tracks for a game that lasts hours. Wanted are calm tracks for building a town,
+tracks for the later tiers and the aristocrats, and battle music for land. Please send Ogg Vorbis
+(`.ogg`), stereo. The game evens out the loudness of all tracks, so you need not match it.
+
+## Where the sources are
+
+- **The new and reconstructed buildings and icons** are built from Python scripts for Blender
+  4.5. The script is the whole source: it models, textures and renders. Each `art/<name>/` folder
+  holds its script and a README with the command that runs it. The goods icons are in
+  `art/resource-icon-reconstructions/render.py` and `render_extra.py`. The models of other people
+  they use are in `art/resource-icons/models/`.
+- **The original Unknown Horizons Blender scenes** (buildings, people, ships, animals, and the
+  pigsty whose pig the icons use) are in the Unknown Horizons gfx repository,
+  <https://github.com/unknown-horizons/gfx>, under CC BY-SA 3.0, with their authors per folder.
+- **The free models of others** (the plague skull, the cow, the deer and others) come from the
+  pages named in the credits; take them from there.
+- **The game's own art pipeline** (how the renders become the game's images) is in
+  `tools/convert_uh.py`.
+
+All the art of To The Unknown is under CC BY-SA 3.0, as the Unknown Horizons art is. Work of
+others under CC0 or CC BY keeps its own licence and credit.

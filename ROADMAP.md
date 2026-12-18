@@ -2,7 +2,8 @@
 
 What is planned for To The Unknown. Nothing here has a date; reports from players can change the
 order. Bugs and ideas are welcome in the
-[issues](https://github.com/anaisoob/to-the-unknown/issues).
+[issues](https://github.com/anaisoob/to-the-unknown/issues). Artists and musicians who would like
+to help are very welcome: see "Help wanted" in the README.
 
 ## 0.2: merchants and a tutorial
 
