@@ -114,6 +114,7 @@ var grid_layer: Node2D
 var islands: Array = []    # island index -> its tiles (sim.island_of the other way)
 var ais: Array = []        # the AI players (scripts/ai/aiplayer.gd)
 var translucent: Array = []  # TRANSLUCENCY: the buildings made translucent (T again undoes it)
+var translucency_on := false  # T is on: trees, mountains and mines built or grown later are see-through too
 var _status_timer := 0.0
 const HUD_SECONDS := 0.1  # the top bar at most this often (at 20x something changes every frame)
 var _hud_timer := HUD_SECONDS
@@ -1467,6 +1468,8 @@ func _add_object(kind: String, set: String, origin: Vector2i, rot: int, id := -1
 		o.sprite.set_meta(&"bands", [])  # see _bands_of
 		o.sprite.y_sort_enabled = true
 	_set_sprite_image(o.sprite, _image(o))
+	if translucency_on:
+		_make_translucent(o)
 	o.sprite.position = to_screen(_middle(kind, origin, rot)) - Vector2(0, lift)
 	(fish_layer if kind == "fishdeposit" else objects_layer).add_child(o.sprite)
 	if kind != "tree" and world.buildings.has(kind):
@@ -1496,6 +1499,8 @@ func _remove_object(o: Dictionary) -> void:
 	sim.erase_same(hover, o)
 	multi.removed(o)
 	o.sprite.queue_free()
+	if translucency_on:
+		sim.erase_same(translucent, o)
 	sim.erase_same(objects, o)
 	for cell in _footprint(o.kind, o.origin, o.rot):
 		occupied.erase(cell)
@@ -2887,7 +2892,8 @@ func _add_ai_players(count: int, seed: int, level := "easy", personality := "") 
 		var p: Dictionary = sim.add_player("ai%d" % (i + 1), name, color, true)
 		p.gold = int(world.start.gold)
 		sim.add_ship(ships.ship_start(seed * 31 + i + 7), world.start.ship, -1, {}, "HUKER_SHIP", "", p.id)
-		var ai = preload("res://scripts/ai/aiplayer.gd").new(self, p, seed * 97 + i, level, personality)
+		var levels := level.split(",")  # --aidiff=easy,standard,hard: one level each, in turn (tests)
+		var ai = preload("res://scripts/ai/aiplayer.gd").new(self, p, seed * 97 + i, levels[i % levels.size()], personality)
 		ais.append(ai)
 	for i in ais.size():
 		ais[i].start(i, ais.size())
@@ -3567,18 +3573,25 @@ static func tinted(sprite: CanvasItem, tint: Color) -> Color:
 ## the next T makes them solid again.
 func toggle_translucency() -> void:
 	_sel_change = -1  # the trees round the selected building see-through again
-	if translucent.is_empty():
+	translucency_on = not translucency_on
+	if translucency_on:
 		for o in objects:
-			if world.buildings.get(o.kind, {}).get("translucent", false) and o.has("sprite"):
-				o.sprite.modulate.a = TRANSLUCENT
-				o.sprite.set_meta("see_through", true)
-				translucent.append(o)
+			_make_translucent(o)
 		return
 	for o in translucent:
 		if o.has("sprite") and is_instance_valid(o.sprite):
 			o.sprite.modulate.a = 1.0
 			o.sprite.remove_meta("see_through")
 	translucent.clear()
+
+
+## The port's: a tree planted or grown while T is on is see-through at once (the fork only
+## changed the trees there were when T was pressed).
+func _make_translucent(o: Dictionary) -> void:
+	if world.buildings.get(o.kind, {}).get("translucent", false) and o.has("sprite"):
+		o.sprite.modulate.a = TRANSLUCENT
+		o.sprite.set_meta("see_through", true)
+		translucent.append(o)
 
 
 ## GridRenderer: the outline of every tile on the screen.

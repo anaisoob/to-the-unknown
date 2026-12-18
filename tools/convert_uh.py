@@ -154,6 +154,10 @@ EXTRA_FARM_STORAGE = {'150': 6}
 MEAT, BREAD = '151', '152'
 EXTRA_TENT_FOOD = [{'levels': [2, 3, 4], 'time': 120, 'consumes': {MEAT: 1}, 'produces': {'14': 4}},
                    {'levels': [3, 4], 'time': 120, 'consumes': {BREAD: 1}, 'produces': {'14': 4}}]
+# the tobacconist makes one tobacco of one leaf (the fork: of two): a tobacco field then keeps
+# six houses in tobacco instead of three, about as a hop field keeps them in beer and a corn
+# field in bread; with two, the tobacco alone took more land than the village
+TOBACCONIST_LINE = {'consumes': {'31': 1}}
 FOOD_MAKERS = {'butchery': (MEAT, 2, 'Needs pigs or cattle. Produces meat.'),  # kind: good, a batch, tooltip
                'bakery': (BREAD, 2, 'Consumes flour. Produces bread.')}
 
@@ -1089,6 +1093,7 @@ def main():
 			           for r, steps in overlays[set_name].get('idle', {}).items()}
 			for set_name in overlays if set_name in all_sets}
 	buildings['farm']['productions'].append(EXTRA_FARM_LINE)
+	buildings['tobacconist']['productions'][0].update(TOBACCONIST_LINE)
 	buildings['tent']['productions'].append(EXTRA_TENT_LINE)
 	buildings['tent']['storage']['91'] = 1
 	buildings['tent']['productions'] += EXTRA_TENT_FOOD

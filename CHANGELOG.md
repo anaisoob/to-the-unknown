@@ -4,6 +4,11 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- A new AI difficulty, Very easy, and the default for a first game: it follows you and stays a little behind (never more houses than you, never a higher tier, and it stops growing while it is ahead). Easy is the AI as before.
+- Hard computer players play better: they pick the best island, grow their towns in stages so new houses have goods and building materials, keep tools and bricks coming, and save gold for their next island.
+- Computer players no longer stay poor and stuck: a tier whose houses are far from moving up pays lower taxes, and they buy tools from the trader first when tools run short.
+- A tobacconist makes one tobacco from one leaf (it took two), so a tobacco field keeps about as many houses as a hop or corn field.
+- With trees see-through (T), trees planted or grown afterwards are see-through too.
 - The public bath works: its residents carry hygiene home (they never fetched it before, so the merchants missed it).
 - A house moves up a tier only while its residents get every good their tier needs; its panel says so and shows what is missing. Before, enough happiness from some of the goods was enough.
 - A new tier opens only once enough of your houses live at the tier below: 10 for the settlers, 25 for the citizens, 25 for the merchants. A house's panel says how many are still missing.

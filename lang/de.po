@@ -420,6 +420,9 @@ msgstr "Im Spiel und im Menü spielt {next_key} das nächste Stück, und {mute_k
 msgid "AI difficulty:"
 msgstr "KI-Schwierigkeit:"
 
+msgid "Very easy"
+msgstr "Sehr leicht"
+
 msgid "Easy"
 msgstr "Leicht"
 
@@ -429,8 +432,8 @@ msgstr "Normal"
 msgid "Hard"
 msgstr "Schwer"
 
-msgid "Easy: the AI as in the original game. Standard: it keeps pace with you. Hard: it plays as well as it can."
-msgstr "Leicht: die KI wie im ursprünglichen Spiel. Normal: sie hält mit Euch Schritt. Schwer: sie spielt so gut sie kann."
+msgid "Very easy: it stays a little behind you. Easy: the AI as in the original game. Standard: it keeps pace with you. Hard: it plays as well as it can."
+msgstr "Sehr leicht: sie bleibt ein wenig hinter Euch. Leicht: die KI wie im ursprünglichen Spiel. Normal: sie hält mit Euch Schritt. Schwer: sie spielt so gut sie kann."
 
 msgid "String to initialize random number generator with"
 msgstr "Zeichenkette, mit der der Zufallsgenerator beginnt"

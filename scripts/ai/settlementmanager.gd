@@ -132,7 +132,38 @@ func refresh_taxes_and_upgrade_permissions() -> void:
 			_manual_upgrade(0, free_boards)
 		_set_taxes_and_permissions_prefix("no_school")
 	elif count_buildings("villageschool") > 0:
-		_set_taxes_and_permissions_prefix("school" if need_materials else "final")
+		if need_materials:
+			_set_taxes_and_permissions_prefix("school")
+		else:
+			_set_taxes_and_permissions(_eased_taxes(TAX_PREFIXES["final"][0]), TAX_PREFIXES["final"][1])
+
+
+# the port's: at the fork's full tax a settler house gains about as much happiness from its
+# goods as the tax takes (its lines slow down as it fills), so it hardly ever passes the
+# level-up mark (seed 9: 19 settler houses stuck at 45-65 for 40 minutes, all needs met, the
+# citizens waiting for 25 houses at their tier). While most houses of a tier that may rise
+# lack only happiness, that tier pays EASED_TAX.
+const EASED_TAX := 0.6
+const EASE_SHARE := 0.5
+
+
+func _eased_taxes(taxes: Array) -> Array:
+	var out := taxes.duplicate()
+	var sim = ai.sim
+	var count := {}
+	var unhappy := {}
+	var mark: float = sim._balance("happiness_level_up_requirement")
+	for b in sim.of_kind("tent"):
+		if not is_same(sim.settlement_of(b), settlement) or int(b.level) >= sim.level_max \
+				or not bool(settlement.perms[b.level]):
+			continue
+		count[b.level] = int(count.get(b.level, 0)) + 1
+		if sim.happiness(b) <= mark and sim.needs_met(b) and b.inhabitants >= sim.inhabitants_min(b):
+			unhappy[b.level] = int(unhappy.get(b.level, 0)) + 1
+	for level in count:
+		if level < out.size() and int(unhappy.get(level, 0)) >= EASE_SHARE * int(count[level]):
+			out[level] = minf(float(out[level]), EASED_TAX)
+	return out
 
 
 ## _manual_upgrade: let houses of the tier that want to upgrade (their material wanted:
@@ -333,7 +364,7 @@ func execute_goal(name: String) -> String:
 		"FoundFeederIslandGoal":  # the founder looks for a feeder island, the village waits
 			ai.found_feeder_island()
 			# the port's: asked only because no farm fits, the village goes on growing meanwhile
-			result = "need_resources" if _no_squares_left() else "skip"
+			result = "need_resources" if ai.difficulty.level != "hard" and _no_squares_left() else "skip"
 		"BoardsGoal", "FoodGoal", "MeatGoal", "SignalFireGoal", "BricksGoal", "ClayDepositCoverageGoal", "TextileGoal", "GetTogetherGoal", "SaltGoal", "TobaccoProductsGoal", "BeerGoal",\
 				"ToolsGoal", "CannonGoal", "CoastalTowerGoal", "MountainCoverageGoal", "StoneDepositCoverageGoal", "BoatBuilderGoal",\
 				"EnlargeCollectorAreaGoal", "ImproveCollectorCoverageGoal", "StorageSpaceGoal", "FeederFoodGoal",\

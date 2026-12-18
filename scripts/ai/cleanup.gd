@@ -1,9 +1,8 @@
 extends RefCounted
 ## Tearing buildings that are not needed any more (the port's own, Standard and Hard; the
-## fork's AI never does). Only while the AI is broke, one building every INTERVAL, and only
-## a workshop that has made nothing for IDLE, that is not the settlement's last of its kind
-## and without which the rest still make all the people need: so it is not built again at
-## once.
+## fork's AI never does). One building every INTERVAL while broke, or on Hard when its
+## goods are in surplus. A workshop must have made nothing for IDLE, have another of its
+## kind in the settlement, and the remaining production must suffice for all demand.
 
 const KINDS := ["weaver", "distillery", "tobacconist", "saltponds", "brickyard", "charcoalburner", "smeltery",
 	"toolmaker", "butchery", "brewery", "windmill", "bakery"]
@@ -20,12 +19,13 @@ func _init(owner) -> void:
 
 
 func tick() -> void:
-	if ai.difficulty.level == "easy":
+	if ai.difficulty.easy():
 		return
 	var now: int = ai.sim.tick
 	var idle := {}
 	var best = null  # [running cost, idle ticks, id, building]
-	var may: bool = now - last >= INTERVAL and ai.difficulty.broke()
+	var may: bool = now - last >= INTERVAL
+	var broke: bool = ai.difficulty.broke()
 	for sm in ai.settlement_managers:
 		if sm.land_manager.feeder_island:
 			continue  # its quotas only hold during its own tick
@@ -36,7 +36,11 @@ func tick() -> void:
 					continue
 				var id := int(b.id)
 				idle[id] = int(idle_since.get(id, now))
-				if not may or own.size() < 2 or ai.sim.running_cost(b) == 0 or now - int(idle[id]) < IDLE or not spare(sm, b):
+				if not may or own.size() < 2 or ai.sim.running_cost(b) == 0 or now - int(idle[id]) < IDLE:
+					continue
+				if not broke and (ai.difficulty.level != "hard" or not surplus(sm, b)):
+					continue
+				if not spare(sm, b):
 					continue
 				var e := [ai.sim.running_cost(b), now - int(idle[id]), id, b]
 				if best == null or e[0] > best[0] or (e[0] == best[0] and (e[1] > best[1] or (e[1] == best[1] and id > best[2]))):
@@ -46,6 +50,16 @@ func tick() -> void:
 		last = now
 		idle_since.erase(best[2])
 		ai.tear(best[3])
+
+
+## Hard can free land and running costs even while solvent when the unused goods fill storage.
+func surplus(sm, b: Dictionary) -> bool:
+	for line in ai.sim.data(b).productions:
+		for res in line.produces:
+			if int(sm.settlement.inventory.get(res, 0)) < maxi(30, int(sm.settlement.limit) / 2) \
+					or sm.production.player_lacking().has(res):
+				return false
+	return true
 
 
 ## Whether the others make all the settlement needs (and its other settlements asked for).

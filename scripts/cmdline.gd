@@ -26,6 +26,7 @@ var args_salt := false
 var args_fire = null  # --fire[=ruin|spread]: "" puts the fire out with a fire station
 var fire_seen := ""
 var args_meat := false  # --meat: lookout, cattle run, pigsty, butchery, spice field, blender
+var args_translucency := false  # --translucency: T on, a tree planted afterwards must be see-through
 var args_plague = null  # --plague[=nodoctor|herbs]: black death; a doctor with herbs by default
 const SALT := 29  # RES.SALT
 const CONDIMENTS := 47  # RES.CONDIMENTS
@@ -112,6 +113,8 @@ func autotest(seconds: int) -> void:
 		autotest_plague(wh)
 	if args_meat:
 		autotest_meat(wh)
+	if args_translucency:
+		autotest_translucency(wh)
 	if args_trade:  # sell boards above 10, buy tools below 40 and food below 30
 		var t = main.sim.trader
 		t.set_slot(main.sim.settlements[0].trade, 0, "4", true, 10)
@@ -617,6 +620,21 @@ func autotest_fire(wh: Dictionary) -> void:
 
 ## Black death in the tent next to the main square, all houses full; a doctor by the square
 ## with 8 medical herbs (not with =nodoctor; =herbs: a farm and two herbaries instead).
+## T on, then a tree planted near the warehouse: see-through at once; T off: every tree solid.
+func autotest_translucency(wh: Dictionary) -> void:
+	main.toggle_translucency()
+	var old_trees: Array = main.objects.filter(func(o): return o.kind == "tree")
+	main.sim.gold += 1000
+	main._plant_trees(wh.origin + Vector2i(-8, -8), wh.origin + Vector2i(8, 8))
+	var new_trees: Array = main.objects.filter(func(o): return o.kind == "tree" and not old_trees.has(o))
+	var clear: bool = not new_trees.is_empty() and new_trees.all(func(o): return o.sprite.modulate.a < 1.0)
+	print("translucency: %d old trees, %d planted, all planted see-through %s (%s)" % [old_trees.size(),
+		new_trees.size(), clear, "OK" if clear else "FAIL"])
+	main.toggle_translucency()
+	var solid: bool = main.objects.all(func(o): return o.kind != "tree" or o.sprite.modulate.a == 1.0)
+	print("translucency off: all trees solid %s (%s)" % [solid, "OK" if solid else "FAIL"])
+
+
 func autotest_plague(wh: Dictionary) -> void:
 	main.sim.settler_level = maxi(main.sim.settler_level, 2)
 	main.ui.update_toolbar()
@@ -898,11 +916,33 @@ func ai_trace(ai) -> String:
 			inv = st.inventory
 			limit = int(st.limit)
 			break
-	var free: Array = ai.settlement_managers.map(func(sm): return int(sm.production.count_available_squares(3, 30)[1]))
-	return "aitrace %s (%s) min %3d gold %6d balance %5d mode %s people %s buildings %d limit %d food %s textile %s tools %s boards %s bricks %s settlements %d free %s feeder %s missions %s" % [
+	var free: Array = ai.settlement_managers.map(func(sm): return "%d%s" % [int(sm.production.count_available_squares(3, 30)[1]),
+			"F" if sm.land_manager.feeder_island else ""])  # F: a feeder island
+	# upgrades: the first settlement's permissions per tier, and why its houses below the top do not rise
+	var why := {}
+	var perms := []
+	if not ai.settlement_managers.is_empty():
+		var st0: Dictionary = ai.settlement_managers[0].settlement
+		perms = st0.perms.map(func(p): return 1 if p else 0)
+		for b in main.sim.of_kind("tent"):
+			if not is_same(main.sim.settlement_of(b), st0) or int(b.level) >= main.sim.level_max:
+				continue
+			var k := "ok"
+			if not (st0.perms[b.level] or b.get("manual_upgrade", false)):
+				k = "perm"
+			elif main.sim.happiness(b) <= main.sim._balance("happiness_level_up_requirement"):
+				k = "happy"
+			elif b.inhabitants < main.sim.inhabitants_min(b):
+				k = "inhab"
+			elif not main.sim.needs_met(b):
+				k = "needs"
+			elif not main.sim.tier_open(b):
+				k = "tier"
+			why[k] = int(why.get(k, 0)) + 1
+	return "aitrace %s (%s) min %3d gold %6d balance %5d mode %s people %s buildings %d limit %d food %s textile %s tools %s boards %s bricks %s settlements %d free %s feeder %s missions %s upgrades %s %s" % [
 		ai.player.id, ai.personality, main.sim.tick / 960, int(ai.player.gold), ai.difficulty.ai_balance(), ai.difficulty.mode,
 		people, n, limit, inv.get("5", 0), inv.get("3", 0), inv.get("6", 0), inv.get("4", 0), inv.get("7", 0),
-		ai.settlement_managers.size(), free, ai.need_feeder_island, ai.missions.map(func(m): return m.type)]
+		ai.settlement_managers.size(), free, ai.need_feeder_island, ai.missions.map(func(m): return m.type), perms, why]
 
 
 func _kind_counts(st: Dictionary) -> Dictionary:
@@ -1408,6 +1448,7 @@ func run_cmdline(args: Dictionary) -> void:
 	args_fire = args.get("fire")
 	args_plague = args.get("plague")
 	args_meat = args.has("meat")
+	args_translucency = args.has("translucency")
 	args_clay_left = int(args.get("clay-left", "-1"))
 	if args.has("autosave-every"):  # seconds, for testing the autosave
 		main.saves.autosave_seconds = float(args["autosave-every"])
@@ -1558,6 +1599,8 @@ func run_cmdline(args: Dictionary) -> void:
 	if args.has("logbook"):  # --logbook=logbook|statistics|chat[:players|ships|settlements]
 		var lb: PackedStringArray = str(args.logbook).split(":")
 		main.logbook.open(lb[0], lb[1] if lb.size() > 1 else "")
+	if args.has("follow"):  # --follow=ai2: Standard and Very easy follow that AI player instead of the human (tests)
+		preload("res://scripts/ai/difficulty.gd").follow = str(args.follow)
 	if args.has("goaltrace"):  # --goaltrace=BeerGoal,BreadGoal: each run of those AI goals and its result
 		for g in str(args.goaltrace).split(","):
 			preload("res://scripts/ai/aiplayer.gd").goal_trace[g] = true
@@ -1568,6 +1611,13 @@ func run_cmdline(args: Dictionary) -> void:
 	if args.has("run"):  # --run=SECS: the game runs on that long first (e.g. before --saveto)
 		for i in int(args.run) * main.sim.TICKS_PER_SECOND:
 			main.sim.step()
+			var trace_every := int(args.get("aitrace", "0"))  # --aitrace=SECS with --run too: each AI and its settlements
+			if trace_every > 0 and i % (trace_every * main.sim.TICKS_PER_SECOND) == 0 and i > 0:
+				for ai in main.ais:
+					print(ai_trace(ai))
+					for sm in ai.settlement_managers:
+						print("  island %d%s: %s" % [sm.land_manager.island, " (feeder)" if sm.land_manager.feeder_island else "",
+							_kind_counts(sm.settlement)])
 			if args.has("tiertimes") and i % (600 * main.sim.TICKS_PER_SECOND) == 0 and i > 0:
 				for p in main.sim.players:
 					var mine: Array = main.sim.buildings.filter(func(b): return main.sim.building_owner(b) == str(p.id))
@@ -1575,14 +1625,14 @@ func run_cmdline(args: Dictionary) -> void:
 					var per_tier := []
 					for t in main.world.tier_names.size():
 						per_tier.append(houses.filter(func(b): return int(b.level) == t).size())
-					print("tiertimes: minute %d %s tier %s, %d inhabitants, houses per tier %s, settlements %d, breweries %d, hop fields %d, butcheries %d, bakeries %d, baths %d, stored beer %d meat %d bread %d, moved down for %s, public buildings out of reach %s, unmet needs %s" % [
+					print("tiertimes: minute %d %s tier %s, %d inhabitants, houses per tier %s, settlements %d, breweries %d, hop fields %d, butcheries %d, bakeries %d, baths %d, stored beer %d meat %d bread %d, moved down for %s, public buildings out of reach %s, unmet needs %s, %s" % [
 						i / main.sim.TICKS_PER_SECOND / 60, p.id, main.world.tier_names[int(p.settler_level)], _inhabitants_of(str(p.id)),
 						per_tier, main.sim.settlements.filter(func(st): return is_same(main.sim.owner_of(st), p)).size(),
 						mine.filter(func(b): return b.kind == "brewery").size(), mine.filter(func(b): return b.kind == "hopfield").size(),
 						mine.filter(func(b): return b.kind == "butchery").size(), mine.filter(func(b): return b.kind == "bakery").size(),
 						mine.filter(func(b): return b.kind == "publicbath").size(),
 						_stored(p, "91"), _stored(p, "151"), _stored(p, "152"), _names(main.sim.declines.get(str(p.id), {})), _unreached(houses),
-						_unmet(houses)])
+						_unmet(houses), _decline_cost(str(p.id), houses)])
 		if args.has("tiertimes") and DisplayServer.get_name() == "headless":
 			main.get_tree().quit()
 	if args.has("diplomacy"):  # --diplomacy[=ally|enemy] (with --ai=N): the diplomacy menu open
@@ -2031,6 +2081,26 @@ func _inhabitants_of(pid: String) -> int:
 
 
 ## How many houses lack each good (needs_missing), for --tiertimes.
+
+## --tiertimes: what the declines cost a player: distinct houses that ever moved down, the houses
+## below their best tier now and by how many tiers, the score (people x (1 + tier)) that is
+## missing against every house at its best, and the house-hours spent below the best.
+func _decline_cost(owner: String, houses: Array) -> String:
+	var sim = main.sim
+	var below := 0
+	var steps := 0
+	var have := 0
+	var lost := 0
+	for b in houses:
+		var best := int(sim.best_level.get(int(b.id), int(b.level)))
+		have += int(b.inhabitants) * (1 + int(b.level))
+		if best > int(b.level):
+			below += 1
+			steps += best - int(b.level)
+			lost += int(b.inhabitants) * (best - int(b.level))
+	return "decline cost: %d houses ever moved down, %d below their best now (%d tiers), score %d of %d at best (%.0f%% lost), %.1f house-hours below best" % [
+		sim.declined_houses.get(owner, {}).size(), below, steps, have, have + lost,
+		100.0 * lost / maxf(1.0, have + lost), int(sim.below_best_months.get(owner, 0)) * sim.MONTH / float(sim.TICKS_PER_SECOND) / 3600.0]
 func _unmet(houses: Array) -> Dictionary:
 	var out := {}
 	for b in houses:

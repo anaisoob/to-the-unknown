@@ -20,8 +20,9 @@ const IGNORE_PRODUCTION := ["tree", "fishdeposit", "claydeposit", "mountain", "s
 const FIELDS := {"potatofield": "15", "pasture": "2", "sugarfield": "17", "tobaccofield": "30", "hopfield": "89",
 	"pigsty": "34", "cattlerun": "33", "chickenrun": "150", "cornfield": "42"}  # field kind -> its good
 # the port's: when no farm with more fields fits, these are still built for the hops, animals
-# corn or tobacco there are (else the chain waits for the fields for ever)
-const MAKERS_FOR_WHAT_THERE_IS := ["brewery", "butchery", "windmill", "bakery", "tobacconist"]
+# corn, tobacco or sugar there are (else the chain waits for the fields for ever: seed 12
+# had 5 sugar cane fields, 64 sugar in store and no distillery, so no tavern, for 80 minutes)
+const MAKERS_FOR_WHAT_THERE_IS := ["brewery", "butchery", "windmill", "bakery", "tobacconist", "distillery"]
 # the port's own too (Standard and Hard): chickens, a field of the farm; of the two sorts of
 # farm food the one with fewer fields looks cheaper, so that it builds both
 const CHICKEN_KINDS := ["chickenrun"]
@@ -63,7 +64,7 @@ func known() -> Array:
 
 ## Standard and Hard: chickens too (the name is from when the butchery made food).
 func meat() -> bool:
-	return production.sm.ai.difficulty.level != "easy"
+	return not production.sm.ai.difficulty.easy()
 
 
 ## The tree for a good (made once).
@@ -80,7 +81,8 @@ func chain(res: String):
 func _assign_choice(ch: Dictionary, prefix: String) -> void:
 	ch.identifier = prefix + ("/choice" if ch.options.size() > 1 else "")
 	for o in ch.options:
-		# two ways through the same farm (potatoes, eggs) hold their quotas apart
+		# two ways through the same farm (potatoes, eggs) hold their quotas apart (the butchery's
+		# two lines still share one: kept apart, the AI built fewer pens and grew less, 2026-12-17)
 		o.identifier = "%s/%s,%s%s" % [ch.identifier, o.res, o.kind, ",eggs" if o.line.consumes.has(EGGS) else ""]
 		for c in o.children:
 			_assign_choice(c, o.identifier)
@@ -349,6 +351,10 @@ func subtree_build(sub: Dictionary, amount: float) -> String:
 				and choice_final(child) > root_level(sub) + 1e-7:
 			result = ""  # no room for more fields: makers for what the fields there give
 			break
+		if result in ["impossible", "need_resources"] and sub.kind in COVERAGE_BUILDINGS \
+				and choice_final(child) > 1e-7 and production.sm.village_builder.village_building_missing(sub.kind):
+			result = ""  # the port's: some liquor is made, the tavern first (seed 12: 2 distilleries,
+			break  # the third waited for tools, the tavern behind it, 32 houses without get-together)
 		return result
 	if result == "need_parent_first" or _need_more_buildings(sub, amount):
 		if sub.kind == "farm" and sub.line.consumes.has(EGGS):

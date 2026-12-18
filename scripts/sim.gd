@@ -1343,6 +1343,11 @@ func _provider_kinds(res: String) -> Array:
 const DECLINE_MONTHS := 6
 var _last_decline_note := -MONTH
 var declines := {}  # owner -> {good: houses moved down lacking it} (--tiertimes)
+# --tiertimes, how much a decline costs: the houses that ever moved down, each house's best tier,
+# and per owner the house-months spent below that best (not saved: test runs only)
+var declined_houses := {}  # owner -> {building id: true}
+var best_level := {}       # building id -> highest tier it reached
+var below_best_months := {}  # owner -> house-months below the house's best tier
 
 
 func keeps_tier(b: Dictionary) -> bool:
@@ -1463,6 +1468,7 @@ func _check_upgrade(b: Dictionary) -> void:
 
 
 func _set_level(b: Dictionary, level: int) -> void:
+	best_level[int(b.id)] = maxi(int(best_level.get(int(b.id), 0)), level)
 	b.level = level
 	refresh_health(b)
 	b.erase("extra")
@@ -1558,6 +1564,8 @@ func _inhabitant_check(b: Dictionary) -> void:
 ## UH level_check: happy settlers collect upgrade material (the next tier's slots),
 ## unhappy ones (or too few) move down a tier; sailors move out and leave a ruin.
 func _level_check(b: Dictionary) -> void:
+	if int(best_level.get(int(b.id), 0)) > int(b.level):
+		below_best_months[building_owner(b)] = int(below_best_months.get(building_owner(b), 0)) + 1
 	if int(b.level) > 0 and not keeps_tier(b):
 		b.lacking_months = int(b.get("lacking_months", 0)) + 1
 		if int(b.lacking_months) >= DECLINE_MONTHS:
@@ -1569,6 +1577,9 @@ func _level_check(b: Dictionary) -> void:
 			for r in tier_lacking(b):
 				why[r] = int(why.get(r, 0)) + 1
 			declines[building_owner(b)] = why
+			if not declined_houses.has(building_owner(b)):
+				declined_houses[building_owner(b)] = {}
+			declined_houses[building_owner(b)][int(b.id)] = true
 			_set_level(b, b.level - 1)
 			return
 	else:

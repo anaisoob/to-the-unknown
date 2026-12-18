@@ -1,20 +1,26 @@
 extends RefCounted
 ## The AI's difficulty level (the port's own):
 ##
+## - very_easy: Easy that follows the local player and stays a little behind: never more
+##   houses than the player (VERY_EASY_MIN_HOUSES at least), its houses never above the
+##   player's tier, and once it has more people or a higher score it builds only every
+##   SLOW_EVERY-th tick and its houses do not move up. Never the fixes. For a first game. (The score weights the tiers:
+##   by the score alone it built three times the player's houses below the player's tier.)
 ## - easy: the fork's AI as it is (1:1).
 ## - standard: mirrors the local player. Every AI tick it compares its score (people
 ##   weighted by their tier, settlements) with the player's: while it is well ahead it
 ##   builds only every SLOW_EVERY-th tick and does not raise taxes or allow upgrades; while
 ##   it is behind it gets the fixes below; in between it plays as the fork's.
-## - hard: the fixes always, never slowed down.
+## - hard: the fixes always, never slowed down. It additionally grows towns in stages,
+##   prioritizes material chains, uses actual house consumption, saves for expansion,
+##   chooses the best available island and allows recovery goals when construction is blocked.
 ##
 ## The fixes (weaknesses of the fork's AI): bricks before more food once the village has
 ## BRICKS_FIRST_TENTS tents and no brickyard (the fork's food at 800 kept it from its
 ## bricks at 350, so no school and no upgrades), and the school first once it makes
 ## bricks; the same for the next tier's goods
-## (textile, get-together, salt, tobacco products, beer, tools) once the village has NEXT_TIER_TENTS
-## tents (development map: 100 tents of settlers fed by ever more food, nothing for the
-## citizens), once there is a school; and a budget: with less than
+## (textile, get-together, salt, tobacco products, beer, tools) once there is a school
+## (on Standard, also NEXT_TIER_TENTS tents); and a budget: with less than
 ## BUDGET_RESERVE gold and a negative balance it builds only what brings money or is
 ## needed to rise (tents, main square, bricks, clay, boards), not more food, services or
 ## other chains, which only add running costs, and warships, cannons and towers only when
@@ -28,7 +34,9 @@ extends RefCounted
 ## (expansion_materials). Also: a goal it cannot pay while short of gold does
 ## not stop the upgrades (lacks_materials).
 
-const LEVELS := ["easy", "standard", "hard"]
+const LEVELS := ["very_easy", "easy", "standard", "hard"]
+const VERY_EASY_MARGIN := 20   # very easy: slows down once its score passes the player's + this
+const VERY_EASY_MIN_HOUSES := 12
 const SLOW_EVERY := 3          # standard, well ahead: goals only every 3rd AI tick
 const SLOW_HOUSES := 1.5       # standard, well ahead: houses per house of the player
 const SLOW_MIN_HOUSES := 20
@@ -44,6 +52,15 @@ const BUDGET_RESERVE := 1500
 const BUDGET_GOALS := ["TentGoal", "CommunityGoal", "BricksGoal", "ClayDepositCoverageGoal",
 	"BoardsGoal", "TradingShipGoal", "FoundFeederIslandGoal"]
 const WAR_GOALS := ["CombatShipGoal", "CannonGoal", "CoastalTowerGoal"]  # broke: only when alarmed
+const HARD_RECOVERY_GOALS := ["BoardsGoal", "BricksGoal", "ClayDepositCoverageGoal", "MountainCoverageGoal",
+	"ToolsGoal", "CommunityGoal", "EducationGoal", "TentGoal", "FaithGoal", "FoodGoal", "FoundFeederIslandGoal",
+	"TradingShipGoal", "BoatBuilderGoal", "EnlargeCollectorAreaGoal", "ImproveCollectorCoverageGoal"] + NEXT_TIER_GOALS
+const EXPANSION_GOALS := ["BoardsGoal", "BricksGoal", "ClayDepositCoverageGoal", "MountainCoverageGoal", "ToolsGoal",
+	"FoundFeederIslandGoal", "TradingShipGoal", "BoatBuilderGoal"]
+const TOOLS_LOW := 8
+const HARD_HOUSE_LIMITS := [24, 24, 36, 44]
+const TOOL_RECOVERY_GOALS := ["BoardsGoal", "BricksGoal", "ClayDepositCoverageGoal", "MountainCoverageGoal",
+	"CommunityGoal", "EducationGoal", "TentGoal", "FoundFeederIslandGoal", "TradingShipGoal"]
 const MATERIALS_GOLD := 2000   # Hard buys boards and tools with this much gold
 const MATERIALS_STOCK := 20
 const STOCK_FULL := 0.6        # a share of the settlement's storage limit
@@ -55,11 +72,22 @@ var ai
 var level := "easy"
 var mode := "normal"  # standard: "slow" (ahead), "normal", "fixes" (behind)
 var _ticks := 0
+var _leader := "player"  # leader() of this tick (standard)
+static var follow := ""  # tests (--follow=ai2): an AI player stands in for the human Standard and Very easy follow
 
 
 func _init(owner, difficulty := "easy") -> void:
 	ai = owner
 	level = difficulty if difficulty in LEVELS else "easy"
+
+
+## A player's inhabitants.
+static func people(sim, owner: String) -> int:
+	var n := 0
+	for b in sim.of_kind("tent"):
+		if sim.building_owner(b) == owner:
+			n += int(b.get("inhabitants", 0))
+	return n
 
 
 ## A player's score: every tent's people weighted by the tier (1 + level), and 50 a settlement.
@@ -74,14 +102,44 @@ static func score(sim, owner: String) -> int:
 	return s
 
 
+## The human player Standard measures itself by: the one with the highest score (in a game of
+## several people the strongest, not only the one who made the game; the same on every
+## computer: it depends on the simulation only). Ties: the first in the player list.
+func leader() -> String:
+	if follow != "":
+		return follow
+	var best: String = ai.sim.LOCAL
+	var best_score := -1
+	for p in ai.sim.players:
+		if p.get("ai", false):
+			continue
+		var sc := score(ai.sim, str(p.id))
+		if sc > best_score:
+			best = str(p.id)
+			best_score = sc
+	return best
+
+
+## Easy and Very easy play as the fork (no fixes, none of the port's extras for Standard and Hard).
+func easy() -> bool:
+	return level == "easy" or level == "very_easy"
+
+
 ## Called at the start of every AI tick: what this tick is.
 func update() -> void:
 	_ticks += 1
+	if level == "very_easy":
+		_leader = leader()
+		var ahead: bool = score(ai.sim, str(ai.player.id)) > score(ai.sim, _leader) + VERY_EASY_MARGIN \
+				or people(ai.sim, str(ai.player.id)) > people(ai.sim, _leader)
+		mode = "slow" if ahead else "normal"
+		return
 	if level != "standard":
 		mode = "fixes" if level == "hard" else "normal"
 		return
 	var mine := score(ai.sim, str(ai.player.id))
-	var theirs := score(ai.sim, ai.sim.LOCAL)
+	_leader = leader()
+	var theirs := score(ai.sim, _leader)
 	if mine > theirs * AHEAD_RATIO + AHEAD_MARGIN:
 		mode = "slow"
 	elif mine < theirs * BEHIND_RATIO:
@@ -97,12 +155,14 @@ func builds_now() -> bool:
 
 ## May houses of this tier upgrade: slowed down it stays at most one tier above the player.
 func may_upgrade(tier: int) -> bool:
-	return mode != "slow" or tier <= int(ai.sim.player_by_id(ai.sim.LOCAL).settler_level)  # the first human (not `me`: a rule)
+	if level == "very_easy":  # never above the player's tier, and no upgrades while ahead
+		return mode != "slow" and tier < int(ai.sim.player_by_id(_leader).settler_level)
+	return mode != "slow" or tier <= int(ai.sim.player_by_id(_leader).settler_level)
 
 
 ## Slowed down it builds houses only up to SLOW_HOUSES x the player's, at least SLOW_MIN_HOUSES.
 func may_build_houses() -> bool:
-	if mode != "slow":
+	if mode != "slow" and level != "very_easy":
 		return true
 	var mine := 0
 	var theirs := 0
@@ -110,8 +170,10 @@ func may_build_houses() -> bool:
 		var owner: String = ai.sim.building_owner(b)
 		if owner == str(ai.player.id):
 			mine += 1
-		elif owner == ai.sim.LOCAL:
+		elif owner == _leader:
 			theirs += 1
+	if level == "very_easy":
+		return mine < maxi(VERY_EASY_MIN_HOUSES, theirs)
 	return mine < maxi(SLOW_MIN_HOUSES, ceili(theirs * SLOW_HOUSES)) or broke()  # taxes pay for the higher tiers
 
 
@@ -122,6 +184,7 @@ func adjust_goals(goals: Array) -> Array:
 	if mode != "fixes":
 		return goals
 	var is_broke := broke()
+	var saving := level == "hard" and saving_for_expansion()
 	var out := []
 	for g in goals:
 		var sm = g[2]
@@ -133,16 +196,71 @@ func adjust_goals(goals: Array) -> Array:
 				and sm.count_buildings("brickyard") > 0:
 			g = g.duplicate()
 			g[0] = maxi(int(g[0]), BRICKS_PRIORITY + 10)
-		elif g[3] in NEXT_TIER_GOALS and sm.count_buildings("tent") >= NEXT_TIER_TENTS \
+		elif g[3] in NEXT_TIER_GOALS and (level == "hard" or sm.count_buildings("tent") >= NEXT_TIER_TENTS) \
 				and sm.count_buildings("villageschool") > 0:
-			g = g.duplicate()  # in the list's order: textile first, tools last
+			g = g.duplicate()
 			g[0] = maxi(int(g[0]), BRICKS_PRIORITY + NEXT_TIER_GOALS.size() - NEXT_TIER_GOALS.find(g[3]))
+		if level == "hard":
+			g = g.duplicate()
+			var name: String = g[3]
+			var tools: int = int(sm.settlement.inventory.get(ai.TOOLS, 0))
+			if name == "TentGoal" and not hard_may_build_houses(sm):
+				continue
+			if name in ["ToolsGoal", "MountainCoverageGoal"] and tools < TOOLS_LOW:
+				g[0] = maxi(int(g[0]), 940)
+			elif name == "BricksGoal" and int(sm.settlement.inventory.get("7", 0)) < 10:
+				g[0] = maxi(int(g[0]), 860)
+			elif name == "FoundFeederIslandGoal":
+				g[0] = maxi(int(g[0]), 840)
+			elif name in WAR_GOALS and not ai.navy_planner.at_war():
+				g[0] = mini(int(g[0]), 140)
+			if saving and not name in EXPANSION_GOALS and not (name in WAR_GOALS and ai.navy_planner.alarmed()):
+				# Keep the settlement functioning while saving for the next island.
+				var good: String = STOCK_GOALS.get(name, "")
+				var urgent: bool = name in ["CommunityGoal", "EducationGoal", "FaithGoal", "TentGoal"] \
+					or sm.production.lacking_goods().has(good) or name == "GetTogetherGoal" and sm.production.lacking_goods().has("27") \
+					or name == "FoodGoal" and int(sm.settlement.inventory.get(ai.FOOD, 0)) < 10
+				if not urgent:
+					continue
 		if is_broke and not g[3] in BUDGET_GOALS and not (g[3] in WAR_GOALS and ai.navy_planner.alarmed()):
-			continue
+			if level != "hard" or not g[3] in ["ToolsGoal", "MountainCoverageGoal", "EducationGoal", "FoodGoal"]:
+				continue
 		if stock_full(sm.settlement, STOCK_GOALS.get(g[3], "")):
 			continue
 		out.append(g)
 	return out
+
+
+## Grow the town in stages so each new wave of houses has goods and building materials.
+func hard_may_build_houses(sm) -> bool:
+	var houses: Array = sm.production.own_buildings("tent")
+	if houses.size() < HARD_HOUSE_LIMITS[0] or sm.count_buildings("pavilion") == 0:
+		return true  # a village plan may hold its first pavilion only in the next section (seed 15)
+	var tier := 0
+	for b in houses:
+		tier = maxi(tier, int(b.level))
+	if tier < HARD_HOUSE_LIMITS.size() and houses.size() >= HARD_HOUSE_LIMITS[tier]:
+		return false
+	return int(sm.settlement.inventory.get(ai.BOARDS, 0)) >= 8
+
+
+## A blocked goal may wait while a lower-priority goal restores supply or income. While a
+## tool chain is incomplete, protect the last tools from non-essential construction.
+func may_run_after_block(name: String, blocked_name: String, sm) -> bool:
+	if level != "hard":
+		return false
+	if blocked_name == "ToolsGoal" and int(sm.settlement.inventory.get(ai.TOOLS, 0)) < TOOLS_LOW \
+			and sm.count_buildings("toolmaker") == 0:
+		return name in TOOL_RECOVERY_GOALS or name == "FoodGoal" and int(sm.settlement.inventory.get(ai.FOOD, 0)) < 10
+	return name in HARD_RECOVERY_GOALS or name.begins_with("Feeder")
+
+
+## Save part of a positive income once another island can solve a space shortage or house more people.
+func saving_for_expansion() -> bool:
+	if ai.settlement_managers.is_empty() or not (ai.need_feeder_island or ai.want_another_village()):
+		return false
+	var target: int = ai.MIN_NEW_FEEDER_ISLAND_GOLD if ai.need_feeder_island else ai.MIN_NEW_ISLAND_GOLD
+	return int(ai.player.gold) < target + 1000 and ai.can_found_feeder_island() and ai_balance() > 100
 
 
 ## Hard: the goods a new settlement takes, to buy from the trader (resourcemanager, as a
@@ -175,7 +293,12 @@ func expansion_materials(sm) -> Dictionary:
 ## upgrades while it lacks materials). With the fixes not when the gold is under
 ## BUDGET_RESERVE: then gold is what it lacks, and upgrades cost no gold but bring taxes
 ## (development map: food it could not pay kept the settlers from upgrading for 40 min).
-func lacks_materials() -> bool:
+func lacks_materials(sm) -> bool:
+	if level == "hard":
+		# Tools and unavailable land are not used in house upgrades. Keep boards and bricks
+		# for construction when these are actually scarce.
+		return int(ai.player.gold) >= BUDGET_RESERVE and (int(sm.settlement.inventory.get(ai.BOARDS, 0)) < 5 \
+			or int(sm.settlement.inventory.get("7", 0)) < 4)
 	return mode != "fixes" or int(ai.player.gold) >= BUDGET_RESERVE
 
 

@@ -774,7 +774,7 @@ func build_tent(coords = null) -> String:
 	if coords == null:
 		coords = tent_queue[0]
 		can_trigger_next_section = true
-		if int(plan[coords][1]) > current_section and sm.ai.difficulty.level != "easy":
+		if int(plan[coords][1]) > current_section and not sm.ai.difficulty.easy():
 			var first := _start_section(int(plan[coords][1]))
 			if first != "ok":
 				return first

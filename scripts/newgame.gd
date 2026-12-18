@@ -16,7 +16,7 @@ const WATER := Color8(198, 188, 165)
 # settings-template.xml
 const DEFAULTS := {"MapResourceDensity": 2.0, "MapSettingsFreeTraderEnabled": true,
 	"MapSettingsPirateEnabled": true, "MapSettingsDisastersEnabled": true,
-	"Nickname": "Unnamed Traveler", "ColorID": 1, "AIPlayers": 1, "AIDifficulty": 1,
+	"Nickname": "Unnamed Traveler", "ColorID": 1, "AIPlayers": 1, "AIDifficulty": 3,
 	"NewGameMode": "scenario"}
 const MAX_PLAYER_COUNT := 8  # MULTIPLAYER.MAX_PLAYER_COUNT
 const DEFAULT_NAME := "Unnamed Traveler"
@@ -160,12 +160,13 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 	diff_label.custom_minimum_size = Vector2(256, 0)
 	diff_row.add_child(diff_label)
 	var ai_diff := OptionButton.new()
-	for t in ["Easy", "Standard", "Hard"]:
-		ai_diff.add_item(t)
+	# the ids are the saved setting (0-2 from before Very easy), the order is the list's
+	for t in [["Very easy", 3], ["Easy", 0], ["Standard", 1], ["Hard", 2]]:
+		ai_diff.add_item(t[0], t[1])
 	ai_diff.focus_mode = Control.FOCUS_NONE
-	ai_diff.select(clampi(int(setting("AIDifficulty")), 0, 2))
-	ai_diff.item_selected.connect(func(i): save_setting("AIDifficulty", i))
-	ai_diff.tooltip_text = "Easy: the AI as in the original game. Standard: it keeps pace with you. Hard: it plays as well as it can."
+	ai_diff.select(maxi(0, ai_diff.get_item_index(clampi(int(setting("AIDifficulty")), 0, 3))))
+	ai_diff.item_selected.connect(func(i): save_setting("AIDifficulty", ai_diff.get_item_id(i)))
+	ai_diff.tooltip_text = "Very easy: it stays a little behind you. Easy: the AI as in the original game. Standard: it keeps pace with you. Hard: it plays as well as it can."
 	diff_row.add_child(ai_diff)
 	settings.add_child(diff_row)
 	# SingleplayerMenu._update_map_infos: a map sets the AI players to its players - 1
@@ -247,7 +248,7 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 			"player_name": name, "color_id": int(player.color[0]),
 			"density": DENSITY_STEPS[int(slider.value)], "trader": checks.trader.button_pressed,
 			"pirates": checks.pirates.button_pressed, "disasters": checks.disasters.button_pressed,
-			"ai_players": ai_count.selected, "ai_difficulty": ["easy", "standard", "hard"][ai_diff.selected]})
+			"ai_players": ai_count.selected, "ai_difficulty": ["easy", "standard", "hard", "very_easy"][ai_diff.get_selected_id()]})
 	Dialogs.ok_button(buttons, "Start game", start)
 	player.name_field.text_submitted.connect(func(_t): start.call())
 	list.item_activated.connect(func(_i): start.call())

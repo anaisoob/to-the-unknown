@@ -211,7 +211,7 @@ func handle_settlements() -> void:
 	var blocked := {}
 	for g in goals:
 		var sm = g[2]
-		if blocked.has(sm):
+		if blocked.has(sm) and not difficulty.may_run_after_block(str(g[3]), str(blocked[sm]), sm):
 			continue
 		var tg := Time.get_ticks_usec()
 		var result: String = sm.execute_goal(g[3])
@@ -219,8 +219,9 @@ func handle_settlements() -> void:
 		if result == "skip":
 			continue
 		if result == "block_settlement":
-			blocked[sm] = true
-			if difficulty.lacks_materials():
+			if not blocked.has(sm):
+				blocked[sm] = g[3]
+			if difficulty.lacks_materials(sm):
 				sm.need_materials = true
 			continue
 		break
@@ -340,6 +341,11 @@ func choose_island(min_land: int, only_free := false):
 	for o in options:
 		total += int(o[0])
 	var choice := rng.randi_range(0, total - 1)
+	if difficulty.level == "hard":
+		# Pick the best island by land, deposits, neighbours and distance; break ties by seed.
+		var value: int = options.map(func(o): return o[0]).max()
+		var best: Array = options.filter(func(o): return o[0] == value)
+		return best[choice % best.size()][1]
 	for o in options:
 		if choice <= int(o[0]):
 			return o[1]
@@ -402,9 +408,14 @@ func settlement_founder_tick() -> void:
 	if ship == null and not ship_states.is_empty():
 		return  # all ships are in use
 	var island = null
+	if difficulty.level == "hard" and need_feeder_island and not can_found_feeder_island():
+		if missions.any(func(m): return m.type in ["found_settlement", "prepare_foundation_ship"]):
+			return  # a ship may already be on its way to the last suitable island
+		need_feeder_island = false  # the intended island may have been taken in the meantime
 	# Standard and Hard: an island where somebody lives only when no free one is as big
-	var ways := [false] if difficulty.level == "easy" else [true, false]
-	for min_size in ISLAND_SIZE_SEQUENCE:
+	var ways := [false] if difficulty.easy() else [true, false]
+	var sizes: Array = [MIN_FEEDER_ISLAND_AREA] if difficulty.level == "hard" and need_feeder_island else ISLAND_SIZE_SEQUENCE
+	for min_size in sizes:
 		for only_free in ways:
 			if island == null:
 				island = choose_island(min_size, only_free)

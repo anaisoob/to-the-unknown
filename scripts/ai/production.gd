@@ -219,6 +219,14 @@ func requirement(res: String) -> float:
 
 func _requirement(res: String) -> float:
 	if res == BOARDS:
+		if sm.ai.difficulty.level == "hard":
+			# Industry consumes boards as well as construction. Keep the basic construction
+			# capacity in addition to what its existing workshops will use.
+			var need := DUMMY_BOARDS_REQUIREMENT
+			for kind in ["charcoalburner", "toolmaker", "cannonfoundry"]:
+				for line in data(kind).productions:
+					need += own_buildings(kind).size() * float(line.consumes.get(BOARDS, 0)) / float(line.time) / TPS
+			return need
 		return DUMMY_BOARDS_REQUIREMENT
 	if res == BRICKS:  # a dummy amount once there are pioneers
 		if int(sm.ai.player.settler_level) <= 0:
@@ -234,7 +242,12 @@ func _requirement(res: String) -> float:
 	for tent in own_buildings("tent"):
 		for p in tent.get("lines", []):
 			if p.line.consumes.has(res):
-				total += float(p.line.consumes[res]) / float(p.line.time) / TPS
+				# Hard plans from actual consumption. Reserve more capacity for bread, whose
+				# fields, farm, mill and bakery lose throughput to collection and transport.
+				var interval: float = float(p.line.time)
+				if sm.ai.difficulty.level == "hard" and res != BREAD:
+					interval *= float(p.get("time_factor", 1.0))
+				total += float(p.line.consumes[res]) / interval / TPS
 	return total
 
 
@@ -1547,7 +1560,7 @@ func _farm_raw_options(farm_spots: Dictionary, field_spots: Dictionary, road_spo
 ## AbstractFarm.get_evaluators + build: the best farm plans (most fields) and changing an
 ## unused field's kind; the first that is not impossible is built.
 func build_farm(field_kind: String) -> String:
-	if field_kind == "" or not sm.have_resources("farm"):
+	if field_kind == "":
 		return "need_resources"
 	var cache := _farm_cache()
 	var buckets := []
@@ -1585,17 +1598,24 @@ func build_farm(field_kind: String) -> String:
 	if options.is_empty():  # no room for a farm with fields, no field to change: a feeder island
 		sm.no_farm_room_tick = sm.ai.sim.tick
 		return _replace_surplus_field(field_kind)
+	# the port's: room first, then the goods; "need_resources" for a farm that has no room made the
+	# whole settlement wait (seed 2 Easy: full island, textile and meat waited, no tavern for 80 min)
+	if not sm.have_resources("farm"):
+		# lately every plan failed at building (the plans' cache is coarser): no waiting for goods
+		return "impossible" if sm.short_of_farm_room() else "need_resources"
 	for e in options:
 		var r := _execute_farm_option(e, field_kind)
 		if r != "impossible":
 			return r
-	return "impossible"
+	sm.no_farm_room_tick = sm.ai.sim.tick  # every plan failed: as full as no plan at all
+	return _replace_surplus_field(field_kind)
 
 
 # the port's: the good each field ends up as, and how much of it in store counts as a surplus
 const REPLACE_FIELD_TICKS := 3 * 60 * TPS
 const FIELD_FINAL := {"potatofield": ["5", 150], "chickenrun": ["5", 150], "pasture": ["3", 60],
-	"sugarfield": ["22", 60], "tobaccofield": ["32", 60], "hopfield": ["91", 60], "cornfield": ["152", 60]}
+	"sugarfield": ["22", 60], "tobaccofield": ["32", 60], "hopfield": ["91", 60], "cornfield": ["152", 60],
+	"pigsty": ["151", 60], "cattlerun": ["151", 60]}  # pens too: seed 8 sat on 295 meat without room for corn
 
 
 ## The port's: no room for another farm. A field whose good the player has plenty of gives
@@ -1622,15 +1642,36 @@ func _replace_surplus_field(field_kind: String) -> String:
 		var fields: Array = own_buildings(kind)
 		if fields.is_empty():
 			continue
-		var f: Dictionary = fields[0]
-		var c: Vector2i = f.origin
-		sm.ai.tear(f)
-		if not sm.build(field_kind, c):
-			return "unknown_error"
-		sm.production_builder.register([c], field_kind)
-		sm.field_replaced_tick = sm.ai.sim.tick
-		return "ok"
-	return "impossible"
+		return _swap_field(fields[0], field_kind)
+	if not own_buildings(field_kind).is_empty():
+		return "impossible"
+	# none of the wanted field at all (seed 10: no corn, so no mill, no bakery, no merchants):
+	# the kind with the most fields gives up one, as long as it keeps one and its own good
+	# is not short too
+	var best: Array = []
+	for kind in kinds:
+		var e: Array = FIELD_FINAL[kind]
+		if kind == field_kind or e[0] == wanted or int(stock.get(e[0], 0)) < SWAP_KEEP_STOCK:
+			continue
+		var fields: Array = own_buildings(kind)
+		if fields.size() >= 2 and (best.is_empty() or fields.size() > best.size()):
+			best = fields
+	if best.is_empty():
+		return "impossible"
+	return _swap_field(best[0], field_kind)
+
+
+const SWAP_KEEP_STOCK := 20  # the good of a field given up without a surplus: at least this in store
+
+
+func _swap_field(f: Dictionary, field_kind: String) -> String:
+	var c: Vector2i = f.origin
+	sm.ai.tear(f)
+	if not sm.build(field_kind, c):
+		return "unknown_error"
+	sm.production_builder.register([c], field_kind)
+	sm.field_replaced_tick = sm.ai.sim.tick
+	return "ok"
 
 
 const PENS := ["pigsty", "cattlerun"]
@@ -1900,7 +1941,7 @@ func best_fisher_extra_level() -> float:
 		return 0.0
 	options.sort_custom(func(a, b): return a[0] > b[0])
 	# Easy as the fork, whose AIPlayer.fishers is always empty (its mistake)
-	var existing: Array = [] if sm.ai.difficulty.level == "easy" else own_buildings("fisherman").map(func(b): return b.origin)
+	var existing: Array = [] if sm.ai.difficulty.easy() else own_buildings("fisherman").map(func(b): return b.origin)
 	return _simulate_fishers(existing + [options[0][1]]) - _simulate_fishers(existing)
 
 
@@ -2175,6 +2216,11 @@ func problematic_buildings() -> Array:
 			if _stopped_share(p) < MIN_BAD_COLLECTOR_COVERAGE:
 				continue
 			for r in p.line.produces:
+				# the port's: only goods the storages' collectors fetch (tradeable ones); a farm full
+				# of cattle for slaughter waits for the butcheries, and storage tents for it were
+				# built every four minutes in vain (seed 10: 19 storage tents for 32 houses)
+				if not sim._tradeable().has(r):
+					continue
 				if sim.free_space(sm.settlement_storage(), r) > MIN_FREE_SPACE and not out.has(b):
 					out.append(b)
 	return out

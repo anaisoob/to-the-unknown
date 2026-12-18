@@ -17,6 +17,8 @@ const MAX_UPGRADED_HOUSES := 10
 const BUY_THRESHOLD := 0.66666
 const SELL_THRESHOLD := 1.33333
 const LOW_REQUIREMENT_THRESHOLD := 5
+const TOOLS := "6"
+const TOOLS_LOW := 10  # the port's: below this many tools the AI buys them before anything else
 const LACKING_BUY := 20  # the port's: at least this much of a good the houses lack is bought
 
 # SingleResourceManager
@@ -353,6 +355,10 @@ func manager_buysell() -> void:
 		if res == CANNON_RESERVE_RES:  # never sells the cannons of its war towers (port)
 			min_sell = maxi(min_sell, cannon_reserve())
 		var have := int(inv.get(res, 0))
+		if res == TOOLS and have < TOOLS_LOW:  # the port's: nothing is built without tools (seed 12:
+			# tools 0-1 for 20 minutes, the lacking goods took the trade slots): bought before all
+			wishes.append([-0.6 + have / float(TOOLS_LOW + 1), res, maxi(max_buy, TOOLS_LOW * 2), false])
+			continue
 		if lacking.has(res):  # the port's: houses move down without it: bought first, never sold
 			max_buy = maxi(max_buy, LACKING_BUY)
 			if have < max_buy:
