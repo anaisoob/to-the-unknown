@@ -4,6 +4,7 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- The new game window is laid out anew: the kind of game (scenario, random map, free play) as tabs over a larger map, and beside it your name and colour (one swatch that opens the colours) and the settings in two groups, opponents and world. The window keeps its size whichever tab is open.
 - A new AI difficulty, Very easy, and the default for a first game: it follows you and stays a little behind (never more houses than you, never a higher tier, and it stops growing while it is ahead). Easy is the AI as before.
 - Hard computer players play better: they pick the best island, grow their towns in stages so new houses have goods and building materials, keep tools and bricks coming, and save gold for their next island.
 - Computer players no longer stay poor and stuck: a tier whose houses are far from moving up pays lower taxes, and they buy tools from the trader first when tools run short.

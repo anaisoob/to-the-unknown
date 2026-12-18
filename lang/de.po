@@ -1179,3 +1179,18 @@ msgstr "Häuser am Stadtrand steigen erst auf, wenn die öffentlichen Gebäude, 
 
 msgid "A house that lacks the goods of the tier below for six months moves down a tier."
 msgstr "Ein Haus, dem sechs Monate lang die Waren der Stufe darunter fehlen, steigt eine Stufe ab."
+
+msgid "Opponents"
+msgstr "Gegner"
+
+msgid "World"
+msgstr "Welt"
+
+msgid "You"
+msgstr "Ihr"
+
+msgid "A scenario brings its own opponents and world."
+msgstr "Ein Szenario bringt seine eigenen Gegner und seine eigene Welt mit."
+
+msgid "Choose your color"
+msgstr "Wählt Eure Farbe"
