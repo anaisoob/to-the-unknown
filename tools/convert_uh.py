@@ -143,6 +143,9 @@ WEIGHT_FIX = {('tent', 'TIER.CITIZENS', 'as_stonehouse3'): 5}
 # the goods' icons drawn anew (art/resource-icon-reconstructions: 64 px, selected/NNN@2x.png), shown
 # in place of the fork's 32 px ones; a good without one keeps the fork's
 HD_RESOURCE_ICONS = Path(__file__).resolve().parent.parent / 'art/resource-icon-reconstructions/selected'
+# the trade route window's controls drawn anew (art/route-controls, 2x: <path>@2x.png), shown at the
+# size of the fork's picture of the same path in content/gui
+HD_GUI = Path(__file__).resolve().parent.parent / 'art/route-controls'
 # credits of the art made here, added to the fork's doc/LICENSE in gen/LICENSE.txt
 ART_CREDITS = sorted((Path(__file__).resolve().parent.parent / 'art').glob('*/CREDITS.txt'))
 # the farm: two eggs are one ton of food (as two potatoes)
@@ -759,6 +762,25 @@ def resource_icons(out: Path, uh: Path) -> dict:
 	return icons
 
 
+def gui_pictures(out: Path, uh: Path) -> dict:
+	"""The GUI pictures drawn anew (HD_GUI) at the size of the fork's, in gen/gui-pictures (not
+	imported by Godot): {path under content/gui: path of the picture}."""
+	folder = out / 'gui-pictures'
+	folder.mkdir(parents=True, exist_ok=True)
+	(folder / '.gdignore').write_text('')
+	pictures = {}
+	for src in sorted(HD_GUI.rglob('*@2x.png')):
+		if 'unused' in src.parts:
+			continue
+		rel = str(src.relative_to(HD_GUI)).replace('@2x', '')
+		size = Image.open(uh / 'content/gui' / rel).size
+		dest = folder / rel
+		dest.parent.mkdir(parents=True, exist_ok=True)
+		Image.open(src).convert('RGBA').resize(size, Image.LANCZOS).save(dest)
+		pictures[rel] = dest
+	return pictures
+
+
 def main():
 	uh = Path(sys.argv[1]).resolve()
 	map_name = sys.argv[2] if len(sys.argv) > 2 else 'development'
@@ -1166,7 +1188,9 @@ def main():
 		resources[m[1]] = {'name': m[2], 'tradeable': m[4] == '1', 'value': value,
 		                   'inventory': m[5] == '1'}  # shown_in_inventory
 	resources.update(EXTRA_RESOURCES)
-	gui_icons = {name: packer.add(uh / path) for name, path in GUI_ICONS.items()}
+	new_pictures = gui_pictures(out, uh)
+	gui_icons = {name: packer.add(new_pictures.get(path.removeprefix('content/gui/'), uh / path))
+	             for name, path in GUI_ICONS.items()}
 	new_icons = resource_icons(out, uh)
 	# the top bar's icons and those of every good the ported production lines use (panel)
 	used = {int(r) for b in buildings.values() for p in b['productions']
@@ -1336,6 +1360,9 @@ def main():
 			shutil.copytree(uh / 'content/gui' / sub, gui / sub, dirs_exist_ok=True)
 	for name, src in EXTRA_ICONS.items():
 		shutil.copyfile(EXTRAS / src, gui / ('icons/' + name if name.startswith('resources/') else name))
+	for rel, picture in new_pictures.items():
+		if (gui / rel).exists():
+			shutil.copyfile(picture, gui / rel)
 	for r, (colour, grey) in new_icons.items():
 		shutil.copyfile(colour, gui / f'icons/resources/32/{int(r):03d}.png')
 		shutil.copyfile(grey, gui / f'icons/resources/32/greyscale/{int(r):03d}.png')

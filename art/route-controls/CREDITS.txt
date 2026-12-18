@@ -1,0 +1,8 @@
+Trade route window controls (art/route-controls)
+
+Drawn again for To The Unknown, with AI assistance, after the Unknown Horizons controls (by the
+Unknown Horizons project). Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0).
+https://creativecommons.org/licenses/by-sa/3.0/
+
+The route's start button shows the game's huker: the sloop model by Dauerflucher (Unknown
+Horizons, CC BY-SA 3.0) with textures from Poly Haven (CC0 1.0).

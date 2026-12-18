@@ -4,6 +4,7 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- The trade route window's controls are drawn anew, sharper: the start button with the ship, the buttons to move or delete a stop, the load and unload arrows.
 - New goods icons: the goods are drawn again in Blender after the old icons, sharper and in the same spirit (stand-ins until artists give theirs: see "Help wanted" in the README).
 - The new game window is laid out anew: the kind of game (scenario, random map, free play) as tabs over a larger map, and beside it your name and colour (one swatch that opens the colours) and the settings in two groups, opponents and world. The window keeps its size whichever tab is open.
 - A new AI difficulty, Very easy, and the default for a first game: it follows you and stays a little behind (never more houses than you, never a higher tier, and it stops growing while it is ahead). Easy is the AI as before.

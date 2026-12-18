@@ -1439,6 +1439,7 @@ func run_cmdline(args: Dictionary) -> void:
 	args_stone = args.has("stone")
 	args_cannons = args.has("cannons")
 	args_amountback = args.has("amountback")
+	args_routeshow = args.has("routeshow")
 	if args.has("chains"):
 		args_chains = Array(args.chains.split(","))
 	args_trade = args.has("trade")
@@ -1951,6 +1952,7 @@ func two_settlements(seconds: int) -> void:
 ## A trade route between two settlements: load tools at the first, unload them at the
 ## second (--wait: wait at load until all 20 t are on board).
 var args_scare := false
+var args_routeshow := false  # --routeshow: see route_test
 var args_amountback := false  # --amountback: see route_test
 
 
@@ -1989,6 +1991,10 @@ func route_test(seconds: int, wait: bool, reach := false, restart := false, addg
 		routes.add_to_resource_list(ship, 0, "4", -20)
 		st1.inventory["4"] = 0  # room for them
 	print("route enabled: ", routes.enable(ship), " st1 tools ", st1.inventory.get("6"), " st2 tools ", st2.inventory.get("6"))
+	if args_routeshow:  # previews (with --shot): the route set, its window open, the game paused
+		main.camera.position = main.to_screen(Vector2(whs[0].origin))
+		preload("res://scripts/routeconfig.gd").open(main, ship)
+		return
 	if window:
 		var before: int = main.commands.given
 		var waypoints := str(ship.route.waypoints)
