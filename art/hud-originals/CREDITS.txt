@@ -1,0 +1,9 @@
+Minimap button pictures (art/hud-originals)
+
+The pictures of the minimap's buttons (build, captain's log, game menu, rotate, game speed,
+zoom) are rendered again for To The Unknown, with AI assistance, from their Unknown Horizons
+sources by Andreas Lis (dauerflucher): dauerflucher/gui/tools-BLENDER_v246.blend,
+magnifier-BLENDER_v248.blend and diplomacy-BLENDER_v246.blend in
+https://github.com/unknown-horizons/gfx , rendered with their own materials. Like the Unknown Horizons
+pictures, they are under Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0).
+https://creativecommons.org/licenses/by-sa/3.0/

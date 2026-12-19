@@ -14,6 +14,7 @@ Usage: uv run --no-project --with pillow --with pyyaml python tools/convert_uh.p
 
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -145,8 +146,13 @@ WEIGHT_FIX = {('tent', 'TIER.CITIZENS', 'as_stonehouse3'): 5}
 HD_RESOURCE_ICONS = Path(__file__).resolve().parent.parent / 'art/resource-icon-reconstructions/selected'
 # GUI pictures drawn anew at 2x (<path under content/gui>@2x.png), shown at the size of the fork's
 # picture of the same path: the trade route window's controls, the HUD (top bar, minimap and its
-# buttons) and the dialogs' buttons
-HD_GUI = [Path(__file__).resolve().parent.parent / 'art' / name for name in ('route-controls', 'hud-hd')]
+# buttons) and the dialogs' buttons; a later folder replaces an earlier one's picture (hud-originals:
+# the minimap buttons' pictures rendered again from their Unknown Horizons models)
+HD_GUI = [Path(__file__).resolve().parent.parent / 'art' / name
+          for name in ('route-controls', 'hud-hd', 'hud-originals')]
+# the build menu's icons drawn anew (art/buildmenu-icons: 92 px, icons/buildmenu/NNN@2x.png), shown
+# in place of the fork's 46 px ones with the hover and greyscale versions made from them
+HD_BUILDMENU_ICONS = Path(__file__).resolve().parent.parent / 'art/buildmenu-icons/icons/buildmenu'
 # credits of the art made here, added to the fork's doc/LICENSE in gen/LICENSE.txt
 ART_CREDITS = sorted((Path(__file__).resolve().parent.parent / 'art').glob('*/CREDITS.txt'))
 # the farm: two eggs are one ton of food (as two potatoes)
@@ -765,6 +771,59 @@ def resource_icons(out: Path, uh: Path) -> dict:
 	return icons
 
 
+def buildmenu_hover(icon: Image.Image) -> Image.Image:
+	"""The fork's hover version of a build menu icon (NNN_h.png): the same picture over a soft round
+	white glow in the middle (fitted to the fork's: sigma 12 px and 210 / 255 at its 46 px)."""
+	sigma = 12 * icon.width / 46
+	c = (icon.width - 1) / 2
+	glow = Image.new('L', icon.size)
+	glow.putdata([round(210 * math.exp(-((x - c) ** 2 + (y - c) ** 2) / (2 * sigma * sigma)))
+	              for y in range(icon.height) for x in range(icon.width)])
+	out = Image.new('RGBA', icon.size, (245, 244, 242, 0))
+	out.putalpha(glow)
+	out.alpha_composite(icon)
+	return out
+
+
+def buildmenu_greyscale(icon: Image.Image) -> Image.Image:
+	"""The fork's greyscale version of a build menu icon (greyscale/NNN.png, a building not yet
+	available): its brightness a little raised, a quarter as opaque."""
+	grey = icon.convert('L').point(lambda v: max(0, min(255, round(v * 1.2 - 5))))
+	alpha = icon.getchannel('A').point(lambda a: round(a * 0.27))
+	return Image.merge('LA', (grey, alpha)).convert('RGBA')
+
+
+def _buildmenu_icon(uh: Path, gui: Path, new: dict, bid: int, sub: str, name: str) -> None:
+	"""One build menu icon into gen/gui: the one drawn anew (with its @2x) or the fork's."""
+	if bid in new:
+		shutil.copyfile(new[bid] / sub / name, gui / sub / name)
+		shutil.copyfile(new[bid] / sub / name.replace('.png', '@2x.png'), gui / sub / name.replace('.png', '@2x.png'))
+		return
+	src = uh / 'content/gui/icons/buildmenu' / sub / name
+	if src.exists():
+		shutil.copyfile(src, gui / sub / name)
+
+
+def buildmenu_icons(out: Path) -> dict:
+	"""The build menu's icons drawn anew (HD_BUILDMENU_ICONS) at the fork's 46 px and at twice that
+	(@2x), each with its hover and greyscale version, in gen/buildmenu-icons (not imported by
+	Godot): {building id: folder}."""
+	folder = out / 'buildmenu-icons'
+	(folder / 'greyscale').mkdir(parents=True, exist_ok=True)
+	(folder / '.gdignore').write_text('')
+	ids = {}
+	for src in sorted(HD_BUILDMENU_ICONS.glob('[0-9][0-9][0-9]@2x.png')):
+		bid = int(src.name[:3])
+		img = Image.open(src).convert('RGBA')
+		for suffix, size in (('', 46), ('@2x', 92)):
+			icon = img.resize((size, size), Image.LANCZOS)
+			icon.save(folder / f'{bid:03d}{suffix}.png')
+			buildmenu_hover(icon).save(folder / f'{bid:03d}_h{suffix}.png')
+			buildmenu_greyscale(icon).save(folder / 'greyscale' / f'{bid:03d}{suffix}.png')
+		ids[bid] = folder
+	return ids
+
+
 def gui_pictures(out: Path, uh: Path) -> dict:
 	"""The GUI pictures drawn anew (HD_GUI) at the size of the fork's, in gen/gui-pictures (not
 	imported by Godot), and at twice that size (<path>@2x.png, for a larger interface):
@@ -773,10 +832,11 @@ def gui_pictures(out: Path, uh: Path) -> dict:
 	folder.mkdir(parents=True, exist_ok=True)
 	(folder / '.gdignore').write_text('')
 	pictures = {}
-	for src in sorted(p for folder in HD_GUI for p in folder.rglob('*@2x.png')):
+	# a later folder's picture replaces an earlier one's (hud-originals' renders over hud-hd's)
+	for src, base in ((p, f) for f in HD_GUI for p in sorted(f.rglob('*@2x.png'))):
 		if 'unused' in src.parts:
 			continue
-		rel = str(src.relative_to(next(f for f in HD_GUI if f in src.parents))).replace('@2x', '')
+		rel = str(src.relative_to(base)).replace('@2x', '')
 		size = Image.open(uh / 'content/gui' / rel).size
 		dest = folder / rel
 		dest.parent.mkdir(parents=True, exist_ok=True)
@@ -1195,6 +1255,7 @@ def main():
 		                   'inventory': m[5] == '1'}  # shown_in_inventory
 	resources.update(EXTRA_RESOURCES)
 	new_pictures = gui_pictures(out, uh)
+	new_buildmenu = buildmenu_icons(out)
 	gui_icons = {name: packer.add(new_pictures.get(path.removeprefix('content/gui/'), uh / path))
 	             for name, path in GUI_ICONS.items()}
 	new_icons = resource_icons(out, uh)
@@ -1315,9 +1376,7 @@ def main():
 							row['kinds'].append(kind_of[bid])
 							for sub, name in (('', f'{bid:03d}.png'), ('', f'{bid:03d}_h.png'),
 							                  ('greyscale/', f'{bid:03d}.png')):
-								src = uh / 'content/gui/icons/buildmenu' / sub / name
-								if src.exists():
-									shutil.copyfile(src, gui / sub / name)
+								_buildmenu_icon(uh, gui, new_buildmenu, bid, sub, name)
 							row.setdefault('ids', []).append(bid)
 					elif isinstance(e, str):
 						row['label'] = display_name(e)
@@ -1330,9 +1389,7 @@ def main():
 	build_menu[1]['rows'].append({'label': 'Animals', 'kinds': ['chickenrun'], 'ids': [150]})
 	for b in buildings.values():  # the related buildings' buttons use the build menu icons too
 		for sub, name in (('', f'{b["bid"]:03d}.png'), ('', f'{b["bid"]:03d}_h.png')):
-			src = uh / 'content/gui/icons/buildmenu' / sub / name
-			if src.exists():
-				shutil.copyfile(src, gui / sub / name)
+			_buildmenu_icon(uh, gui, new_buildmenu, b['bid'], sub, name)
 	for src in ('images/buttons/buildmenu_button_bg.png', 'images/buttons/buildmenu_button_bg_bw.png',
 	            'icons/widgets/minimap/build.png', 'icons/widgets/minimap/build_h.png',
 	            'icons/widgets/minimap/tear.png', 'icons/widgets/minimap/tear_h.png',
@@ -1365,6 +1422,11 @@ def main():
 		if (uh / 'content/gui' / sub).is_dir():
 			shutil.copytree(uh / 'content/gui' / sub, gui / sub, dirs_exist_ok=True)
 	for name, src in EXTRA_ICONS.items():
+		if not name.startswith('resources/') and int(name.split('/')[-1][:3]) in new_buildmenu:
+			bid = int(name.split('/')[-1][:3])  # the chicken run's build menu icon drawn anew
+			_buildmenu_icon(uh, gui, new_buildmenu, bid, name.rpartition('/')[0] + '/' if '/' in name else '',
+			                name.split('/')[-1])
+			continue
 		shutil.copyfile(EXTRAS / src, gui / ('icons/' + name if name.startswith('resources/') else name))
 	for r, (colour, grey) in new_icons.items():
 		for suffix in ('', '@2x'):
