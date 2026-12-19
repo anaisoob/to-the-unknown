@@ -7,3 +7,21 @@ magnifier-BLENDER_v248.blend and diplomacy-BLENDER_v246.blend in
 https://github.com/unknown-horizons/gfx , rendered with their own materials. Like the Unknown Horizons
 pictures, they are under Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0).
 https://creativecommons.org/licenses/by-sa/3.0/
+
+The tear pickaxe and the diplomacy dove, which Unknown Horizons has only as flat GIMP pictures
+(eoc/gui/icons/minimap in the same repository), are modelled anew for To The Unknown, with AI
+assistance. The pickaxe (models.py) uses the wood and steel materials of tools-BLENDER_v246.blend
+(Andreas Lis). The dove (dove.py) is made of:
+- "White Dove", https://mint.gg/free-3d-models/white-dove , CC0 (a model mint.gg made with AI),
+  models/white-dove.glb: its body and head, pitched for flight, feet tucked by
+  cropping the foot geometry, and tail feathers widened;
+- "bird" by Kelli Ray, https://poly.pizza/m/1TjSVf4Yl79 , CC BY 3.0
+  (https://creativecommons.org/licenses/by/3.0/), models/flying-bird.glb: its complete feathered wing meshes, reshaped from
+  the original bird, attached at the source wing roots to the dove's shoulders,
+  spread and twisted into a raised V, recoloured ivory white;
+- an olive sprig modelled for it.
+The original reference for the dove is eoc's Unknown Horizons GIMP picture
+eoc/gui/icons/minimap/diplomacy_minimap.xcf (CC BY-SA 3.0):
+https://github.com/unknown-horizons/gfx/blob/master/eoc/gui/icons/minimap/diplomacy_minimap.xcf
+The gfx diplomacy-BLENDER_v246.blend contains the document motif; no original
+3D dove model was found. The pictures are CC BY-SA 3.0 like the others.

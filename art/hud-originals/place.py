@@ -12,10 +12,10 @@ import argparse
 from pathlib import Path
 
 import numpy
-from PIL import Image, ImageFilter
+from PIL import Image, ImageEnhance, ImageFilter
 
 MINIMAP = 'content/gui/icons/widgets/minimap'
-# picture -> its parts (render_originals.PARTS) with the share of the fork's picture each
+# picture -> its parts (render_originals.PARTS, models.py) with the share of the fork's picture each
 # covers: all of it, its red (the plus and minus signs) or the rest
 ICONS = {
     'build': [('tools', 'all')],
@@ -27,7 +27,19 @@ ICONS = {
     'speed_down': [('hourglass', 'rest'), ('minus', 'red')],
     'zoom_in': [('magnifier', 'rest'), ('plus', 'red')],
     'zoom_out': [('magnifier', 'rest'), ('minus', 'red')],
+    # modelled anew (models.py): Unknown Horizons has them only as flat GIMP pictures
+    'tear': [('pickaxe', 'all')],
+    'diplomacy': [('dove', 'all')],
 }
+# parts not to be mirrored (the dove flies to the right, as in the old picture)
+UNMIRRORED = {'dove'}
+# parts whose outline is not the old picture's (a new model): one view (models.py's name for it),
+# fitted into the old picture's bounds instead of onto its outline
+BOXED = {'dove': 'side'}
+# pictures too light for the minimap's light ring (the white dove, the logbook's paper): made a
+# little darker and of more contrast, with a dark brown outline as the old pictures had
+OUTLINED = {'captainslog': (70, 55, 40), 'diplomacy': (70, 55, 40)}
+DARKER, CONTRAST = .9, 1.4
 
 
 def alpha(img):
@@ -72,6 +84,16 @@ def fit(render, target):
     return best
 
 
+def box(render, target):
+    """(1, (scale, x, y)): the render as large as fits in the coverage target's bounds, centred."""
+    rb = render.getchannel('A').getbbox()
+    ob = Image.fromarray((target * 255).astype('uint8')).getbbox()
+    k = min((ob[2] - ob[0]) / (rb[2] - rb[0]), (ob[3] - ob[1]) / (rb[3] - rb[1]))
+    x = round((ob[0] + ob[2]) / 2 - (rb[0] + rb[2]) / 2 * k)
+    y = round((ob[1] + ob[3]) / 2 - (rb[1] + rb[3]) / 2 * k)
+    return 1, (k, x, y)
+
+
 def place(render, original, scale, x, y, times):
     w, h = original.width * times, original.height * times
     small = render.resize((round(render.width * scale * times), round(render.height * scale * times)),
@@ -113,16 +135,25 @@ def main():
         for part, which in sorted(ICONS[name], key=lambda p: p[1] == 'red'):
             target = share(original, which)
             best = (-1, None, None)
-            for path in sorted(args.renders.glob(f'{part}~*.png')):
+            views = sorted(args.renders.glob(f'{part}~{BOXED.get(part, "*")}.png'))
+            for path in views:
                 render = Image.open(path).convert('RGBA')
-                for mirrored in (False, True):
+                for mirrored in (False,) if part in UNMIRRORED else (False, True):
                     candidate = render.transpose(Image.FLIP_LEFT_RIGHT) if mirrored else render
-                    score, where = fit(candidate, target)
+                    score, where = (box if part in BOXED else fit)(candidate, target)
                     if score > best[0]:
                         best = (score, candidate, where)
             score, render, (scale, x, y) = best
-            print(f'{name}: {part} overlap {score:.2f}')
+            print(f'{name}: {part}', 'in the bounds' if part in BOXED else f'overlap {score:.2f}')
             picture.alpha_composite(place(render, original, scale, x, y, 2))
+        if name in OUTLINED:
+            shape = picture.getchannel('A')
+            picture = ImageEnhance.Contrast(ImageEnhance.Brightness(picture.convert('RGB')).enhance(DARKER))
+            picture = picture.enhance(CONTRAST).convert('RGBA')
+            picture.putalpha(shape)
+            ring = Image.new('RGBA', picture.size, OUTLINED[name] + (0,))
+            ring.putalpha(picture.getchannel('A').filter(ImageFilter.MaxFilter(3)).point(lambda v: v * 3 // 4))
+            picture = Image.alpha_composite(ring, picture)
         picture.save(folder / f'{name}@2x.png')
         if (args.uh / MINIMAP / f'{name}_h.png').exists():
             hover(picture).save(folder / f'{name}_h@2x.png')

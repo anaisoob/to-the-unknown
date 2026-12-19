@@ -27,3 +27,24 @@ files) in GUI:
 
 The converter (`tools/convert_uh.py`, `HD_GUI`) takes these over `art/hud-hd`'s pictures of
 the same name.
+
+## The pickaxe and the dove
+
+The tear pickaxe and the diplomacy dove were never 3D models in Unknown Horizons, only GIMP
+pixel art (`eoc/gui/icons/minimap/*.xcf`, 26 and 32 px).
+
+- `models.py` (Blender 2.79) models the pickaxe after its picture from simple shapes, with
+  tools.blend's wood and steel in the picture's colours; `place.py` fits it onto the old outline.
+- `dove.py` (Blender 4.5) makes the dove anew as a dove sent with an olive sprig: the body and head
+  of a CC0 white dove (`models/white-dove.glb`), the raised wings of a flying bird
+  (`models/flying-bird.glb`), the sprig modelled there. The complete wing meshes are tapered to
+  a dove's proportions and attached by their inner roots at the shoulders, forming a raised V.
+  `place.py` fits the model into the old picture's bounds and derives the hover state.
+
+    blender-2.79 -b --factory-startup --python art/hud-originals/models.py -- --gfx GUI --out /tmp/renders
+    blender-4.5 -b --factory-startup --python art/hud-originals/dove.py -- art/hud-originals/models/white-dove.glb art/hud-originals/models/flying-bird.glb /tmp/renders/dove
+    python3 art/hud-originals/place.py --renders /tmp/renders --uh ../unknown-horizons --out art/hud-originals --icon tear --icon diplomacy
+
+The logbook's paper and the white dove are too light for the minimap's light ring: `place.py`
+(`OUTLINED`) makes them a little darker and of more contrast, with a dark brown outline as the old
+pictures had.
