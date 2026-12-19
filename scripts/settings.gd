@@ -677,6 +677,9 @@ static func _rescale() -> void:
 	var old := root.content_scale_factor
 	_scaling = true
 	root.content_scale_factor = f
+	# text at a size between whole ones (125 %, 150 %): its letters drawn at the next whole size
+	# and made smaller; drawn at 1.25 the engine cut off the bottom of some (Hotkeys, Music)
+	root.oversampling_override = 0.0 if is_equal_approx(f, roundf(f)) else ceilf(f)
 	_scaling = false
 	root.get_tree().call_group("ui_scale", "ui_scale_changed", old, f)
 	preload("res://scripts/cursors.gd").rescale()
