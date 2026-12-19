@@ -1,0 +1,49 @@
+HUD and dialog controls for To The Unknown (art/hud-hd)
+
+New vector redraws for To The Unknown, licensed under Creative Commons
+Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0).
+https://creativecommons.org/licenses/by-sa/3.0/
+
+Original GUI: Unknown Horizons project contributors, CC BY-SA 3.0, from the
+To The Unknown fork of Unknown Horizons. The originals guide the silhouettes,
+placements, colour palettes and motifs. The new shapes, gradients and symbols
+were redrawn with a reproducible script; alpha coverage is retained for the
+plates and frames. No third-party artwork was added.
+https://github.com/unknown-horizons/unknown-horizons
+https://github.com/anaisoob/to-the-unknown
+Original license: Unknown Horizons doc/LICENSE (own audiovisual media content).
+Original collective artist credits: Unknown Horizons doc/AUTHORS.md.
+
+The source repository's path histories identify the following contributors.
+Historical commit attribution records the contributor who introduced or edited
+the file; individual original illustrator attribution is not available for all
+of these GUI files.
+
+- Resource, currency and cost plates and balance icon: totycro
+  (Bernhard Mallinger), Unknown Horizons.
+  content/gui/images/background/widgets/res_bg.png, res_mon_bg.png,
+  resbar_stats_bottom.png, res_extra_bg.png;
+  content/gui/images/resbar_stats/scales_icon.png.
+- Settlement name bar: Chris Oelmueller (Christopher Oelmueller), Unknown
+  Horizons. content/gui/images/background/widgets/cityinfo_{fill,left,right}.png.
+  Inhabitant icon: Christopher Oelmueller and totycro;
+  content/gui/icons/widgets/cityinfo/inhabitants.png.
+- Minimap frame: Christopher Oelmueller, totycro and Troido (J.M. de Jong).
+  Glass buttons: totycro. content/gui/images/background/widgets/map_bg.png,
+  content/gui/images/buttons/glass_{big,small}.png.
+- Minimap controls: totycro and Christopher Oelmueller, Unknown Horizons;
+  content/gui/icons/widgets/minimap/ (build, tear, captainslog, diplomacy,
+  gamemenu, rotate_left, rotate_right, zoom_in, zoom_out, speed_up, speed_down
+  and existing hover and greyscale variants).
+- Light and dark action buttons: tomsh and anaisoob, To The Unknown fork;
+  content/gui/images/buttons/actions/{light,dark}/ (ok, close, reset, delete
+  and all states). Dark original copies supplied from the game's gen/gui.
+- Page arrows, message and build menu plates: totycro and Chris Oelmueller,
+  Unknown Horizons; content/gui/images/buttons/parrow_{left,right}*.png,
+  msg_button*.png, buildmenu_button_bg*.png.
+- Inhabitant upgrade controls: Christopher Oelmueller, Unknown Horizons;
+  content/gui/images/buttons/upgrade/*.png.
+
+All the PNGs in this directory are CC BY-SA 3.0. The existing game's separate
+resource icons, settlement emblem and font are used only in the comparison
+sheets and retain their existing attributions and licenses.

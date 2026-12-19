@@ -294,3 +294,10 @@ Build: `../to-the-unknown-newgame/build-newgame-dialog/linux/ToTheUnknown.x86_64
 | Settings, Language Deutsch, then Singleplayer | Ihr / Gegner / Welt, all texts German. |
 | Multiplayer, Host a new game | The same window without the Scenario tab. |
 | `G -- --newgame --menushot=/tmp/ng.png` | The window as a picture (the tab last used). |
+
+## HD HUD artwork (branch gui-hd-hud)
+
+| Try | What it shows |
+| --- | --- |
+| `python3 art/hud-hd/render_hud.py` (Pillow and CairoSVG) | Regenerates all 89 `@2x.png` images with exactly twice the original canvas dimensions. `--part top`, `dialogs`, `minimap` or `extra` renders one group. |
+| `python3 art/hud-hd/compare_hud.py --part top --out dist/gui-hd-hud/screenshots` (also `dialogs`, `minimap`, `extra`) | Original and redrawn controls at 1x and 2x, including the composed top bar and minimap. The viewer can inspect the artwork before integration into the game's converter. |
