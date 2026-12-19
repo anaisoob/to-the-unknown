@@ -146,10 +146,11 @@ WEIGHT_FIX = {('tent', 'TIER.CITIZENS', 'as_stonehouse3'): 5}
 HD_RESOURCE_ICONS = Path(__file__).resolve().parent.parent / 'art/resource-icon-reconstructions/selected'
 # GUI pictures drawn anew at 2x (<path under content/gui>@2x.png), shown at the size of the fork's
 # picture of the same path: the trade route window's controls, the HUD (top bar, minimap and its
-# buttons) and the dialogs' buttons; a later folder replaces an earlier one's picture (hud-originals:
-# the minimap buttons' pictures rendered again from their Unknown Horizons models)
+# buttons) and the dialogs' buttons; a later folder replaces an earlier one's picture (hud-kaschte:
+# buttons and top bar exported again from kaschte's vector originals; hud-originals: the minimap
+# buttons' pictures rendered again from their Unknown Horizons models)
 HD_GUI = [Path(__file__).resolve().parent.parent / 'art' / name
-          for name in ('route-controls', 'hud-hd', 'hud-originals')]
+          for name in ('route-controls', 'hud-hd', 'hud-kaschte', 'hud-originals')]
 # the build menu's icons drawn anew (art/buildmenu-icons: 92 px, icons/buildmenu/NNN@2x.png), shown
 # in place of the fork's 46 px ones with the hover and greyscale versions made from them
 HD_BUILDMENU_ICONS = Path(__file__).resolve().parent.parent / 'art/buildmenu-icons/icons/buildmenu'

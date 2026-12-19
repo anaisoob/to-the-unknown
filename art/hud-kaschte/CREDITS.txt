@@ -1,0 +1,9 @@
+Top bar and button pictures (art/hud-kaschte)
+
+The round message and glass buttons, the build menu's button frame, the resource bar's slots and
+the city name bar are exported again at twice the size, for To The Unknown with AI assistance,
+from their Unknown Horizons originals: kaschte's vector drawings of the interface,
+kaschte/icons/gui-1.svg and gui-2.svg (2009) in https://github.com/unknown-horizons/gfx .
+Their hover, pressed and unavailable states keep the change the Unknown Horizons pictures make.
+Like the Unknown Horizons pictures, they are under Creative Commons Attribution-ShareAlike 3.0
+Unported (CC BY-SA 3.0). https://creativecommons.org/licenses/by-sa/3.0/
