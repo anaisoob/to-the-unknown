@@ -13,9 +13,10 @@ const OLD_QUICKSAVE := "user://quicksave.json"  # the one quicksave there was be
 const QUICKSAVE_DIR := "user://quicksave"
 const SCREEN_WIDTH := 290             # savegame_screenshot_width
 const HEAD_BYTES := 400000            # what is read of a game for its details
-## 2: the merchants tier (0.2). A game saved by a newer version is not loaded: what it holds
-## (tiers, buildings) the older program does not know, and 0.1.1 crashed on such a game.
-const SAVE_VERSION := 2
+## 2: the merchants tier (0.2). 3: meat and bread, the tiers' new needs (0.3). A game saved by
+## a newer version is not loaded: what it holds (tiers, buildings, goods) the older program does
+## not know, and 0.1.1 crashed on such a game.
+const SAVE_VERSION := 3
 const AUTOSAVE_DIR := "user://autosave"
 const SAVE_DIR := "user://saves"      # games saved with a name (pause menu)
 

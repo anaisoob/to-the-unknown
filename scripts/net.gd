@@ -18,7 +18,7 @@ const GAME_SCENE := "res://scenes/main.tscn"
 const PORT := 23455
 const DELAY := 8           # ticks an order waits (half a second at normal speed)
 const CHECK_EVERY := 160   # ticks between two checkups (10 s at normal speed)
-const VERSION := 3         # computers of one game must have the same version (3: the merchants tier)
+const VERSION := 4         # computers of one game must have the same version (3: the merchants tier, 4: meat and bread, 0.3)
 const HOST_SAVE := "user://net/host.json"
 const CLIENT_SAVE := "user://net/game.json"
 
