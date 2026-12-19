@@ -301,3 +301,12 @@ Build: `../to-the-unknown-newgame/build-newgame-dialog/linux/ToTheUnknown.x86_64
 | --- | --- |
 | `python3 art/hud-hd/render_hud.py` (Pillow and CairoSVG) | Regenerates all 89 `@2x.png` images with exactly twice the original canvas dimensions. `--part top`, `dialogs`, `minimap` or `extra` renders one group. |
 | `python3 art/hud-hd/compare_hud.py --part top --out dist/gui-hd-hud/screenshots` (also `dialogs`, `minimap`, `extra`) | Original and redrawn controls at 1x and 2x, including the composed top bar and minimap. The viewer can inspect the artwork before integration into the game's converter. |
+
+## Build-menu source artwork
+
+`python3 art/buildmenu-icons/render.py --icon 002 --icon 004` renders the original
+Blender 2.49 storage and market scenes at 92px with the preserved Blender 2.79
+materials. Run without the icon selection to render all available originals.
+`python3 art/buildmenu-icons/compare.py --reference ../unknown-horizons/content/gui/icons/buildmenu --out /tmp/buildmenu-comparison`
+produces the old/new 1x and 2x contact sheets. See the art directory's README for
+source paths and the references awaiting their original source.
