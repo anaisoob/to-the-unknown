@@ -482,20 +482,54 @@ def round_button(width, height, cy, radius, state):
     return marks
 
 
-def page_arrow(right=False, muted=False):
+def flintlock(right=False, muted=False):
     transform = 'transform="translate(34 0) scale(-1 1)"' if right else ""
-    edge, brown, shine = (
-        ("#776e5f", "#999184", "#b0a99b")
+    outline = "#655f55" if muted else "#49372b"
+    stock_top, stock_mid, stock_bottom = (
+        ("#aeaaa0", "#8e887d", "#706b61")
         if muted
-        else ("#5a4939", "#876a50", "#bcab8c")
+        else ("#a77b54", "#795037", "#493226")
     )
+    metal_light, metal_mid, metal_dark = (
+        ("#bfbdb4", "#96958c", "#67675e")
+        if muted
+        else ("#dad4bf", "#83847c", "#44463e")
+    )
+    brass = "#aaa699" if muted else "#b59a6a"
     return f'''
-    <g {transform} stroke-linecap="round" stroke-linejoin="round">
-     <path d="M8.2 17.1h12.5q4.7-.5 5.3 5.1" fill="none" stroke="{edge}" stroke-width="3.35"/>
-     <path d="M8.7 16.6h12.2q3.5-.2 4.3 4.9" fill="none" stroke="{brown}" stroke-width="1.8"/>
-     <path d="M8.8 16.1h11.4q2.4-.2 3.7 1.8" fill="none" stroke="{shine}" stroke-width=".7"/>
-     <path d="M7.5 17 10.1 15.1v3.8Z" fill="{shine}" stroke="{edge}" stroke-width=".6"/>
+    <defs>
+      <linearGradient id="pistolWood" x2=".25" y2="1"><stop stop-color="{stock_top}"/><stop offset=".5" stop-color="{stock_mid}"/><stop offset="1" stop-color="{stock_bottom}"/></linearGradient>
+      <linearGradient id="pistolSteel" x2="0" y2="1"><stop stop-color="{metal_light}"/><stop offset=".4" stop-color="{metal_mid}"/><stop offset="1" stop-color="{metal_dark}"/></linearGradient>
+    </defs>
+    <g {transform} stroke-linejoin="round" stroke-linecap="round">
+      <!-- Walnut fore-end and the curved pistol grip. -->
+      <path d="M8.6 16.2 17.6 16.1Q19.3 14.8 21.3 14.8Q24.3 15.2 25.4 17.8L26.8 20.9Q26.2 22 24.6 21.6L23.1 19Q22.2 17.4 20.6 17.7L17.1 18 8.6 17.65Z" fill="url(#pistolWood)" stroke="{outline}" stroke-width=".65"/>
+      <path d="M9.3 17.05 17.2 17.05Q20 16.4 21.2 16.1Q23.7 16.65 25 20.45" fill="none" stroke="{stock_top}" stroke-width=".55"/>
+      <!-- Long tapered steel barrel, muzzle ring and ramrod. -->
+      <path d="M8.15 14.85 20.3 14.6 21.4 15.65 20.3 16.8 8.15 16.55Z" fill="url(#pistolSteel)" stroke="{metal_dark}" stroke-width=".48"/>
+      <path d="M8.6 15.15h10.75" stroke="{metal_light}" stroke-width=".42"/>
+      <path d="M8.3 14.8v1.85l.85.15V14.7Z" fill="{metal_dark}" stroke="{outline}" stroke-width=".22"/>
+      <path d="M9.15 17.55 17.55 17.5" stroke="{brass}" stroke-width=".38"/>
+      <!-- Lock plate and the flint held by the raised cock, opposite the frizzen. -->
+      <path d="M17.5 16.2 21.7 15.65 22.5 17.05 20.3 17.7 17.7 17.45Z" fill="url(#pistolSteel)" stroke="{metal_dark}" stroke-width=".42"/>
+      <circle cx="21.15" cy="16.9" r=".33" fill="{metal_dark}"/>
+      <path d="M20.75 16.55Q21.7 15.5 21.2 14.3L20.45 13.75 19.7 14.3 20.35 14.9 20.1 15.7Z" fill="url(#pistolSteel)" stroke="{outline}" stroke-width=".4"/>
+      <path d="m19.65 13.95 1.05-.2.5.6-1.6.4Z" fill="{metal_light}" stroke="{metal_dark}" stroke-width=".32"/>
+      <path d="M18.5 15.9 18.05 14.55 18.8 14.15 19.5 15.25 19.25 15.9" fill="url(#pistolSteel)" stroke="{metal_dark}" stroke-width=".38"/>
+      <!-- Trigger and its brass guard. -->
+      <path d="M18.25 17.75q.65 1.9 2.15 1.5 1-.2 1.6-1.55" fill="none" stroke="{outline}" stroke-width=".58"/>
+      <path d="M18.5 17.85q.7 1.6 1.8 1.15 .85-.1 1.45-1.3" fill="none" stroke="{brass}" stroke-width=".34"/>
+      <path d="M20 17.55q.08.8-.45 1.1" fill="none" stroke="{metal_dark}" stroke-width=".46"/>
+      <path d="M24.6 21.35q1.15.48 2-.4" fill="none" stroke="{brass}" stroke-width=".46"/>
     </g>'''
+
+
+def flintlock_buttons(renderer):
+    for suffix in ("", "_h", "_d", "_bw"):
+        for name in ("parrow_left", "parrow_right"):
+            marks = round_button(34, 40, 17.1, 16.75, suffix)
+            marks += flintlock(name.endswith("right"), suffix == "_bw")
+            renderer.draw(f"images/buttons/{name}{suffix}", marks, coverage=True)
 
 
 def upgrade_symbol(arrow_opacity=1, cross_opacity=0):
@@ -515,10 +549,7 @@ def extra_buttons(renderer):
     for suffix in ("", "_h", "_d", "_bw"):
         path = f"images/buttons/msg_button{suffix}"
         renderer.draw(path, round_button(52, 52, 25.9, 23.5, suffix), coverage=True)
-        for name in ("parrow_left", "parrow_right"):
-            marks = round_button(34, 40, 17.1, 16.75, suffix)
-            marks += page_arrow(name.endswith("right"), suffix == "_bw")
-            renderer.draw(f"images/buttons/{name}{suffix}", marks, coverage=True)
+    flintlock_buttons(renderer)
     renderer.draw(
         "images/buttons/msg_button_small",
         round_button(44, 44, 21.5, 19.65, ""),
