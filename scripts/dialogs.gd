@@ -85,18 +85,34 @@ static func modal(parent: Node, title: String, width := 460, card := "") -> Arra
 	block.mouse_filter = Control.MOUSE_FILTER_STOP
 	layer.add_child(block)
 	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	layer.add_child(center)
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(width, 0)
 	MenuTheme.apply(panel, card)
 	center.add_child(panel)
+	# a window too small for the card (1024x768, or a large interface size): it shrinks to fit
+	var fit := func(): _fit(center, panel)
+	center.ready.connect(func():
+		center.get_viewport().size_changed.connect(fit)
+		center.tree_exiting.connect(func(): center.get_viewport().size_changed.disconnect(fit))
+		panel.minimum_size_changed.connect(fit)
+		fit.call())
+	layer.add_child(center)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	panel.add_child(box)
 	if title != "":
 		headline(title, box)
 	return [layer, box]
+
+
+## The card in the middle of the window, made smaller if the window has no room for it.
+static func _fit(center: CenterContainer, panel: Control) -> void:
+	var view := center.get_viewport_rect().size
+	var need := panel.get_combined_minimum_size() + Vector2(16, 16)
+	var s := minf(1.0, minf(view.x / need.x, view.y / need.y))
+	center.position = Vector2.ZERO
+	center.scale = Vector2.ONE * s
+	center.size = view / s
 
 
 ## The row of action buttons at the bottom; the first child (a spacer) pushes the

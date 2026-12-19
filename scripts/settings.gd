@@ -163,6 +163,7 @@ static func open(parent: Node, first_page := 0) -> void:
 	var key_rows := VBoxContainer.new()
 	key_rows.add_theme_constant_override("separation", 6)
 	key_scroll.add_child(key_rows)
+	_whole_rows(key_scroll, key_rows, 400.0)
 	var waiting := []  # [action, column] while a key is awaited
 	var catcher := Control.new()  # takes the key that is pressed after a click
 	catcher.focus_mode = Control.FOCUS_ALL
@@ -305,6 +306,7 @@ static func open(parent: Node, first_page := 0) -> void:
 	left.add_child(scroll)
 	var list := VBoxContainer.new()
 	scroll.add_child(list)
+	_whole_rows(scroll, list, 340.0)
 	var boxes := []  # [track name, CheckBox]
 	for t in Audio.all_tracks():
 		var c := CheckBox.new()
@@ -579,6 +581,22 @@ static func save_fullscreen(on: bool) -> void:
 ## FrameLimit (not for the headless tests).
 static func apply_frame_limit(limit := int(option("FrameLimit"))) -> void:
 	Engine.max_fps = 0 if DisplayServer.get_name() == "headless" else limit
+
+
+## A scrolled list as high as a whole number of its rows, at most height (no row cut in half
+## at the bottom).
+static func _whole_rows(scroll: ScrollContainer, rows: VBoxContainer, height: float) -> void:
+	var snap := func():
+		if not rows.is_inside_tree() or rows.get_child_count() == 0:
+			return
+		var row := (rows.get_child(0) as Control).get_combined_minimum_size().y
+		var gap := float(rows.get_theme_constant("separation"))
+		if row <= 0.0:
+			return
+		var n := maxi(1, floori((height + gap) / (row + gap)))
+		scroll.custom_minimum_size.y = n * (row + gap) - gap
+	rows.resized.connect(snap)
+	snap.call_deferred()
 
 
 ## At the start (menu, or a game started with options): the saved window mode and frame limit.
