@@ -235,7 +235,7 @@ func save_game(path: String, message := "QUICKSAVE") -> bool:
 		"ai": main.ais.map(func(ai): return ai.save_state()),
 		"roads": main.roads.keys().map(func(p): return [p.x, p.y]),
 		"view": {"rot": main.view_rot, "camera": [main.to_tile(main.camera.position).x, main.to_tile(main.camera.position).y],
-			"zoom": main.camera.zoom.x, "speed": main.speed_to_save(), "next_id": main.next_id,
+			"zoom": main.view_zoom(), "speed": main.speed_to_save(), "next_id": main.next_id,
 			"rng": str(main.view_rng.state), "settlement": int(main.last_settlement.id) if main.last_settlement != null else -1, "groups": main.multi.save_state(), "selected": main.multi.save_selected(), "tab": main.ui.tab_index, "resbar": main.ui.hud.save_resbar()},
 	}
 	if Maps.is_user_map(str(main.world.map)):  # last: the details are read from the beginning
@@ -416,7 +416,7 @@ func load_game(path: String) -> void:
 	main.next_id = int(d.view.next_id)
 	main.view_rng.state = int(d.view.rng)
 	main.tick_rate = int(d.view.speed)
-	main.camera.zoom = Vector2.ONE * float(d.view.zoom)
+	main.set_view_zoom(float(d.view.zoom))
 	main.camera.position = main.to_screen(Vector2(float(d.view.camera[0]), float(d.view.camera[1])))
 	main.ui.add_toolbar()
 	# LastActivePlayerSettlementManager.load (older saves: the first one)

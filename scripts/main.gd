@@ -339,6 +339,8 @@ func _ready() -> void:
 
 	camera = Camera2D.new()
 	add_child(camera)
+	set_view_zoom(1.0)
+	add_to_group("ui_scale")
 	if args.has("loadfrom"):
 		if SaveGame.read(args.loadfrom).is_empty():  # broken, or saved by a newer version
 			if not load_in_game:  # --loadfrom: the test fails
@@ -2435,12 +2437,31 @@ func _wheel_step() -> float:
 	return pow(1.25, float(Settings.option("ZoomSpeed")) / 100.0)
 
 
+## The zoom the player sees (ZOOM_MIN..ZOOM_MAX, saved): the camera's times the interface
+## size, which enlarges the world with the menus (settings.gd apply_ui_scale); the camera
+## takes that back, so the world looks the same at every interface size.
+func view_zoom() -> float:
+	return camera.zoom.x * get_tree().root.content_scale_factor
+
+
+func set_view_zoom(z: float) -> void:
+	camera.zoom = Vector2.ONE * z / get_tree().root.content_scale_factor
+
+
+## The interface size changed (settings.gd): the world keeps its zoom.
+func ui_scale_changed(old: float, new: float) -> void:
+	camera.zoom = camera.zoom * old / new
+	if ui != null and ui.hud != null:
+		ui.hud.update_ends()
+		ui.hud.ui_scale_changed()
+
+
 ## around: the screen point that stays where it is (the cursor for the wheel, the middle
 ## of the screen for the zoom buttons, as UH zoom_in/zoom_out without track_cursor).
 func _set_zoom(z: float, around: Vector2) -> void:
 	var offset := around - get_viewport_rect().size / 2
 	var before := camera.position + offset / camera.zoom
-	camera.zoom = Vector2.ONE * clampf(z, ZOOM_MIN, ZOOM_MAX)
+	set_view_zoom(clampf(z, ZOOM_MIN, ZOOM_MAX))
 	if ui.hud != null:
 		ui.hud.update_ends()
 	camera.position += before - (camera.position + offset / camera.zoom)
@@ -2538,9 +2559,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed:
 			match event.button_index:  # what the editor leaves: zooming
 				MOUSE_BUTTON_WHEEL_UP:
-					_set_zoom(camera.zoom.x * _wheel_step(), _zoom_point(event.position))
+					_set_zoom(view_zoom() * _wheel_step(), _zoom_point(event.position))
 				MOUSE_BUTTON_WHEEL_DOWN:
-					_set_zoom(camera.zoom.x / _wheel_step(), _zoom_point(event.position))
+					_set_zoom(view_zoom() / _wheel_step(), _zoom_point(event.position))
 			return
 		if not event is InputEventKey:
 			return
@@ -2563,9 +2584,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			ui.hud.close_resbar()
 			match event.button_index:
 				MOUSE_BUTTON_WHEEL_UP:
-					_set_zoom(camera.zoom.x * _wheel_step(), _zoom_point(event.position))
+					_set_zoom(view_zoom() * _wheel_step(), _zoom_point(event.position))
 				MOUSE_BUTTON_WHEEL_DOWN:
-					_set_zoom(camera.zoom.x / _wheel_step(), _zoom_point(event.position))
+					_set_zoom(view_zoom() / _wheel_step(), _zoom_point(event.position))
 				MOUSE_BUTTON_LEFT:
 					if build_type == "demolish":
 						drag_start = _tile_under_mouse()
@@ -2717,9 +2738,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			"ROTATE_RIGHT":
 				_rotate(true)
 			"ZOOM_IN":
-				_set_zoom(camera.zoom.x * 1.25, get_viewport_rect().size / 2)
+				_set_zoom(view_zoom() * 1.25, get_viewport_rect().size / 2)
 			"ZOOM_OUT":
-				_set_zoom(camera.zoom.x / 1.25, get_viewport_rect().size / 2)
+				_set_zoom(view_zoom() / 1.25, get_viewport_rect().size / 2)
 			"TRANSLUCENCY":
 				toggle_translucency()
 			"GRID":
@@ -2802,7 +2823,7 @@ func _process(delta: float) -> void:
 	dir += _edge_scroll()
 	if dir != Vector2.ZERO:
 		var speed: float = SCROLL_SPEED * float(Settings.option("MapScrollSpeed")) / 100.0
-		camera.position += dir.limit_length(1.0) * speed * delta / camera.zoom.x
+		camera.position += dir.limit_length(1.0) * speed * delta / view_zoom()
 		_keep_on_map()
 		_update_ghost()
 	perflog.process_done()
@@ -3636,10 +3657,10 @@ func _on_resource_produced(b: Dictionary, produced: Dictionary) -> void:
 			continue
 		var node := Node2D.new()
 		var bg := Sprite2D.new()
-		bg.texture = load("res://gen/gui/images/background/produced_notification.png")
+		bg.texture = preload("res://scripts/guitex.gd").load_gui("images/background/produced_notification.png")
 		node.add_child(bg)
 		var ic := Sprite2D.new()
-		ic.texture = load("res://gen/gui/icons/resources/32/%03d.png" % int(r))
+		ic.texture = preload("res://scripts/guitex.gd").load_gui("icons/resources/32/%03d.png" % int(r))
 		ic.scale = Vector2.ONE * 24.0 / 32.0
 		ic.position = Vector2(-14, 0)
 		node.add_child(ic)
@@ -3717,6 +3738,6 @@ func _update_status_icon(b: Dictionary, now: int, seen: Dictionary) -> void:
 	var size := Vector2(_size(b.kind, b.rot))
 	# the same size on screen when zoomed out (UH); zoomed in it grows with the buildings,
 	# so that at 2x it is not half their size (the HD frames are sharp up to 2x)
-	var grow := maxf(1.0, camera.zoom.x)
+	var grow := maxf(1.0, view_zoom())
 	sprite.position = to_screen(Vector2(b.origin) + size / 4.0) + Vector2(0, -30) * grow / camera.zoom
 	sprite.scale = Vector2.ONE * float(e[5]) * grow / camera.zoom

@@ -24,6 +24,7 @@ var resbar: Control
 var gold_label: Label
 var balance_label: Label
 var gold_cost: Label
+var gold_icon: TextureRect      # the gold's icon in the bar (its picture follows the interface size)
 var entries := {}              # res -> [Control, amount label, cost label, cost background]
 var shown_resources: Array = []
 var city: Control
@@ -53,7 +54,7 @@ func _init(view: Main) -> void:
 
 
 static func tex(name: String) -> Texture2D:
-	return load("res://gen/gui/%s" % name)
+	return preload("res://scripts/guitex.gd").load_gui(name)
 
 
 ## libertine.xml fonts and the tooltip box (horizons/gui/widgets/textbox.py).
@@ -187,7 +188,8 @@ func _build_resbar() -> void:
 	image("scales_icon.png", Vector2(9, 74), gold)
 	image("res_mon_bg.png", Vector2.ZERO, gold)
 	var icon := TextureRect.new()
-	icon.texture = main.ui.atlas_icon(main.world.resources["1"].icon)
+	gold_icon = icon
+	icon.texture = main.ui.res_icon("1")
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.size = Vector2(32, 32)
 	icon.position = Vector2(27, 12)
@@ -251,7 +253,7 @@ func _rebuild_entries(list: Array) -> void:
 			entries[r] = [e, plus, plus, plus]
 			continue
 		var icon := TextureRect.new()
-		icon.texture = main.ui.atlas_icon(main.world.resources[r].icon)
+		icon.texture = main.ui.res_icon(r)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.size = Vector2(24, 24)
 		icon.position = Vector2(12, 12)
@@ -270,6 +272,13 @@ func _rebuild_entries(list: Array) -> void:
 		e.add_child(cost)
 		entries[r] = [e, amount, cost, cost_bg]
 	shown_resources = list
+
+
+## The interface size changed: the goods' icons again (sharp ones at a larger size).
+func ui_scale_changed() -> void:
+	gold_icon.texture = main.ui.res_icon("1")
+	shown_resources = []  # rebuilt at the next update
+	update()
 
 
 ## The amounts (from the ship while the warehouse is built from it), costs while placing.
@@ -519,8 +528,8 @@ func update_ends() -> void:
 	var rates: Array = main.sim.TICK_RATES
 	speed_up.disabled = main.tick_rate == 0 or main.tick_rate >= int(rates[-1])
 	speed_down.disabled = main.tick_rate == 0 or main.tick_rate <= int(rates[0])
-	zoom_in.disabled = main.camera.zoom.x >= main.ZOOM_MAX - 0.001
-	zoom_out.disabled = main.camera.zoom.x <= main.ZOOM_MIN + 0.001
+	zoom_in.disabled = main.view_zoom() >= main.ZOOM_MAX - 0.001
+	zoom_out.disabled = main.view_zoom() <= main.ZOOM_MIN + 0.001
 
 
 ## _replace_hotkeys_in_widgets: the key as it is set.
@@ -697,7 +706,7 @@ func _build_mainhud() -> void:
 
 ## The zoom buttons: one step around the middle of the screen.
 func _zoom(factor: float) -> void:
-	main._set_zoom(main.camera.zoom.x * factor, main.get_viewport_rect().size / 2)
+	main._set_zoom(main.view_zoom() * factor, main.get_viewport_rect().size / 2)
 
 
 # --- the tab panel (TabWidget with TabBG) -----------------------------------------------------

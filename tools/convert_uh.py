@@ -741,7 +741,8 @@ def write_scenarios(uh, out, res, unit_ids, building_ids, kind_of):
 def resource_icons(out: Path, uh: Path) -> dict:
 	"""The new goods' icons at the size of the fork's (32 x 32; the plague's 26 x 32), and their
 	greyscale (as the fork's: the same picture without colour), in gen/resource-icons (not
-	imported by Godot): {id: (colour path, greyscale path)}."""
+	imported by Godot), each also at twice that size (<id>@2x.png, for a larger interface):
+	{id: (colour path, greyscale path)}."""
 	folder = out / 'resource-icons'
 	(folder / 'greyscale').mkdir(parents=True, exist_ok=True)
 	(folder / '.gdignore').write_text('')
@@ -751,20 +752,22 @@ def resource_icons(out: Path, uh: Path) -> dict:
 		old = uh / f'content/gui/icons/resources/32/{r}.png'
 		size = Image.open(old).size if old.exists() else (32, 32)
 		img = Image.open(src).convert('RGBA')
-		scale = min(size[0] / img.width, size[1] / img.height)
-		small = img.resize((round(img.width * scale), round(img.height * scale)), Image.LANCZOS)
-		icon = Image.new('RGBA', size, (0, 0, 0, 0))
-		icon.paste(small, ((size[0] - small.width) // 2, (size[1] - small.height) // 2))
-		icon.save(folder / f'{r}.png')
-		grey = Image.merge('LA', (icon.convert('L'), icon.getchannel('A')))
-		grey.save(folder / 'greyscale' / f'{r}.png')
+		for name, box in ((r, size), (r + '@2x', (size[0] * 2, size[1] * 2))):
+			scale = min(box[0] / img.width, box[1] / img.height)
+			small = img.resize((round(img.width * scale), round(img.height * scale)), Image.LANCZOS)
+			icon = Image.new('RGBA', box, (0, 0, 0, 0))
+			icon.paste(small, ((box[0] - small.width) // 2, (box[1] - small.height) // 2))
+			icon.save(folder / f'{name}.png')
+			grey = Image.merge('LA', (icon.convert('L'), icon.getchannel('A')))
+			grey.save(folder / 'greyscale' / f'{name}.png')
 		icons[str(int(r))] = (folder / f'{r}.png', folder / 'greyscale' / f'{r}.png')
 	return icons
 
 
 def gui_pictures(out: Path, uh: Path) -> dict:
 	"""The GUI pictures drawn anew (HD_GUI) at the size of the fork's, in gen/gui-pictures (not
-	imported by Godot): {path under content/gui: path of the picture}."""
+	imported by Godot), and at twice that size (<path>@2x.png, for a larger interface):
+	{path under content/gui: path of the picture}."""
 	folder = out / 'gui-pictures'
 	folder.mkdir(parents=True, exist_ok=True)
 	(folder / '.gdignore').write_text('')
@@ -776,7 +779,9 @@ def gui_pictures(out: Path, uh: Path) -> dict:
 		size = Image.open(uh / 'content/gui' / rel).size
 		dest = folder / rel
 		dest.parent.mkdir(parents=True, exist_ok=True)
-		Image.open(src).convert('RGBA').resize(size, Image.LANCZOS).save(dest)
+		img = Image.open(src).convert('RGBA')
+		img.resize(size, Image.LANCZOS).save(dest)
+		img.resize((size[0] * 2, size[1] * 2), Image.LANCZOS).save(dest.with_name(dest.stem + '@2x.png'))
 		pictures[rel] = dest
 	return pictures
 
@@ -1360,12 +1365,17 @@ def main():
 			shutil.copytree(uh / 'content/gui' / sub, gui / sub, dirs_exist_ok=True)
 	for name, src in EXTRA_ICONS.items():
 		shutil.copyfile(EXTRAS / src, gui / ('icons/' + name if name.startswith('resources/') else name))
+	# each with its @2x.png beside it (guitex.gd: shown when the interface is larger)
 	for rel, picture in new_pictures.items():
 		if (gui / rel).exists():
 			shutil.copyfile(picture, gui / rel)
+			shutil.copyfile(picture.with_name(picture.stem + '@2x.png'), gui / (rel[:-4] + '@2x.png'))
 	for r, (colour, grey) in new_icons.items():
-		shutil.copyfile(colour, gui / f'icons/resources/32/{int(r):03d}.png')
-		shutil.copyfile(grey, gui / f'icons/resources/32/greyscale/{int(r):03d}.png')
+		for suffix in ('', '@2x'):
+			shutil.copyfile(colour.with_name(colour.stem + suffix + '.png'),
+			                gui / f'icons/resources/32/{int(r):03d}{suffix}.png')
+			shutil.copyfile(grey.with_name(grey.stem + suffix + '.png'),
+			                gui / f'icons/resources/32/greyscale/{int(r):03d}{suffix}.png')
 	for src in ('icons/resources/running_costs.png', 'icons/resources/cap_util.png',
 	            'images/tabwidget/green_line.png', 'images/buttons/msg_button.png',
 	            'images/background/widgets/progressbar_fill.png', 'images/background/inv_bg.png',

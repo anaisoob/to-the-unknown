@@ -13,6 +13,8 @@ const FILES := {
 }
 
 static var _textures := {}
+static var _scaled := {}  # which -> the image at the interface size (settings.gd apply_ui_scale)
+static var _scale := 1.0  # the interface size _scaled was made for
 static var _shown := ""
 
 
@@ -23,16 +25,47 @@ static func _texture(which: String) -> Texture2D:
 	return _textures.get(which)
 
 
+## The cursor at the interface size: the system shows a cursor's image at its own size, so a
+## larger interface (menus, text) gets a larger cursor too.
+static func _sized(which: String) -> Texture2D:
+	var tex := _texture(which)
+	var f := (Engine.get_main_loop() as SceneTree).root.content_scale_factor
+	if tex == null or f < 1.01:
+		return tex
+	if not is_equal_approx(f, _scale):
+		_scaled.clear()
+		_scale = f
+	if not _scaled.has(which):
+		var image := tex.get_image()
+		if image.is_compressed():
+			image.decompress()
+		var size := (Vector2(image.get_size()) * f).round()
+		size = size.min(Vector2(256, 256))  # the most a system cursor may be
+		image.resize(int(size.x), int(size.y), Image.INTERPOLATE_NEAREST if is_equal_approx(f, roundf(f)) else Image.INTERPOLATE_BILINEAR)
+		_scaled[which] = ImageTexture.create_from_image(image)
+	return _scaled[which]
+
+
+## The interface size changed: the cursors again at the new size.
+static func rescale() -> void:
+	if _shown == "":
+		return
+	var was := _shown
+	install()
+	show(was)
+
+
 ## A cursor of the game's own (the map editor's ground), shown by its name.
 static func add(which: String, tex: Texture2D) -> void:
 	_textures[which] = tex
+	_scaled.erase(which)
 
 
 ## The normal cursor and the text cursor (call once per scene).
 static func install() -> void:
 	_shown = ""
 	show("default")
-	var text := _texture("text")
+	var text := _sized("text")
 	if text != null:
 		Input.set_custom_mouse_cursor(text, Input.CURSOR_IBEAM, text.get_size() / 2)
 
@@ -41,7 +74,7 @@ static func install() -> void:
 static func show(which: String) -> void:
 	if which == _shown:
 		return
-	var tex := _texture(which)
+	var tex := _sized(which)
 	if tex == null:
 		return
 	_shown = which
@@ -55,4 +88,5 @@ static func release() -> void:
 	Input.set_custom_mouse_cursor(null, Input.CURSOR_ARROW)
 	Input.set_custom_mouse_cursor(null, Input.CURSOR_IBEAM)
 	_textures.clear()
+	_scaled.clear()
 	_shown = ""

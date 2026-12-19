@@ -4,9 +4,10 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- Interface size (Settings, Graphics): menus, panels and text larger for big or sharp screens, chosen by the window's size or by hand (100 to 200 %); the world keeps its zoom. The new goods icons and trade route controls stay sharp.
+- Games saved by this version are not opened by 0.2 and older (they hold goods and needs 0.2 does not know), and this version and 0.2 no longer join the same network game, where they drifted apart. Games saved by 0.2 still load.
 - A window too small for a dialog (1024x768) shows the dialog smaller instead of cutting off its buttons.
 - The lists of keys and music tracks in the settings show whole rows, none cut in half at the bottom.
-- Games saved by this version are not opened by 0.2 and older (they hold goods and needs 0.2 does not know), and this version and 0.2 no longer join the same network game, where they drifted apart. Games saved by 0.2 still load.
 - The trade route window's controls are drawn anew, sharper: the start button with the ship, the buttons to move or delete a stop, the load and unload arrows.
 - New goods icons: the goods are drawn again in Blender after the old icons, sharper and in the same spirit (stand-ins until artists give theirs: see "Help wanted" in the README).
 - The new game window is laid out anew: the kind of game (scenario, random map, free play) as tabs over a larger map, and beside it your name and colour (one swatch that opens the colours) and the settings in two groups, opponents and world. The window keeps its size whichever tab is open.

@@ -112,8 +112,8 @@ func _init(parent: Node, tiers: int) -> void:
 	bar.position = Vector2(25, 110)
 	bar.size = Vector2(200, 12)
 	bar.nine_patch_stretch = true
-	bar.texture_under = load("res://gen/gui/images/background/bar_bg.png")
-	bar.texture_progress = load("res://gen/gui/images/background/widgets/progressbar_fill.png")
+	bar.texture_under = preload("res://scripts/guitex.gd").load_gui("images/background/bar_bg.png")
+	bar.texture_progress = preload("res://scripts/guitex.gd").load_gui("images/background/widgets/progressbar_fill.png")
 	bar.max_value = 100
 	box.add_child(bar)
 	# quote_area: at the bottom over the whole width

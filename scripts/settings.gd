@@ -103,6 +103,25 @@ static func open(parent: Node, first_page := 0) -> void:
 	limits.select(maxi(0, FRAME_LIMITS.find(int(option("FrameLimit")))))
 	limits.item_selected.connect(func(i): apply_frame_limit(FRAME_LIMITS[i]))
 	limit_row.add_child(limits)
+	# the port's own: the size of the interface (menus, panels, text), shown at once; hidden
+	# until more of the interface is drawn at 2x (UI_SCALE_SHOWN)
+	var scale_row := HBoxContainer.new()
+	scale_row.visible = UI_SCALE_SHOWN
+	var scale_label := Dialogs.label("Interface size:")
+	scale_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scale_row.add_child(scale_label)
+	graphics.add_child(scale_row)
+	var scales := OptionButton.new()
+	scales.focus_mode = Control.FOCUS_NONE
+	scales.tooltip_text = "Larger menus, panels and text for big or sharp screens"
+	var window := Vector2i(parent.get_tree().root.size)
+	for n in UI_SCALES:
+		scales.add_item(Lang.t("Automatic ({percent} %)", {"percent": roundi(auto_ui_scale(window) * 100)}) if n == 0 else "%d %%" % n)
+		scales.set_item_disabled(scales.item_count - 1, n > 0 and n / 100.0 > largest_ui_scale(window))
+	var old_scale := int(option("UIScale"))
+	scales.select(maxi(0, UI_SCALES.find(old_scale)))
+	scales.item_selected.connect(func(i): apply_ui_scale(UI_SCALES[i]))
+	scale_row.add_child(scales)
 	Dialogs.headline("Appearance", graphics)
 	graphics.add_child(Dialogs.label("Menu theme:"))
 	var themes := ItemList.new()
@@ -364,6 +383,7 @@ static func open(parent: Node, first_page := 0) -> void:
 		MenuTheme.preview("")  # the theme that was saved
 		_options = {}  # the switches as saved (Show FPS was shown at once)
 		apply_frame_limit()
+		apply_ui_scale()
 		layer.queue_free())
 	Dialogs.ok_button(row, "OK", func():
 		MenuTheme.save("dark" if themes.is_selected(1) else "light")
@@ -391,6 +411,7 @@ static func open(parent: Node, first_page := 0) -> void:
 			c2.set_value("uh", "UpdateCheck", 1 if updates.button_pressed else 0)
 		c2.set_value("uh", "ShowFPS", fps.button_pressed)
 		c2.set_value("uh", "FrameLimit", FRAME_LIMITS[limits.selected])
+		c2.set_value("uh", "UIScale", UI_SCALES[scales.selected])
 		c2.save(Audio.SETTINGS)
 		_options = {}
 		Hotkeys.save(keys)
@@ -439,7 +460,7 @@ const FRAME_LIMITS := [0, 30, 45, 60, 90, 120, 144, 165, 240]  # 0: the screen's
 const MAX_SCROLL := 400.0  # percent
 const OPTION_DEFAULTS := {"EdgeScrolling": true, "CursorCenteredZoom": true, "MiddleMousePan": true,
 	"UninterruptedBuilding": false, "AutoUnload": true, "MapScrollSpeed": 100.0, "ZoomSpeed": 100.0, "ShowResourceIcons": true,
-	"ShowFPS": false, "FrameLimit": 0, "UpdateCheck": -1, "Buildstyle": 0, "ResourceOverviewBarConfiguration": []}
+	"ShowFPS": false, "FrameLimit": 0, "UIScale": 0, "UpdateCheck": -1, "Buildstyle": 0, "ResourceOverviewBarConfiguration": []}
 static var _options := {}
 
 
@@ -583,6 +604,20 @@ static func apply_frame_limit(limit := int(option("FrameLimit"))) -> void:
 	Engine.max_fps = 0 if DisplayServer.get_name() == "headless" else limit
 
 
+# --- the interface size (UIScale, the port's own) ------------------------------------------
+
+const UI_SCALES := [0, 100, 125, 150, 200]  # percent; 0: automatic, from the window's size
+const UI_STEPS := [1.0, 1.25, 1.5, 2.0]
+const UI_FULL := Vector2(1600, 1080)  # automatic: the largest size that leaves this much room
+const UI_LEAST := Vector2(1280, 720)  # a chosen size never leaves less (the dialogs need it)
+## The size is not offered yet: too few of the interface's pictures are drawn at 2x, the rest
+## look blurred when enlarged. Until then the interface stays at 100 % (--uiscale tries it).
+const UI_SCALE_SHOWN := true
+static var _scale_hooked := false
+static var _scale_choice := 0  # the size in use (a dialog's choice before it is saved)
+static var _scaling := false  # setting the factor resizes the window's content: not again
+
+
 ## A scrolled list as high as a whole number of its rows, at most height (no row cut in half
 ## at the bottom).
 static func _whole_rows(scroll: ScrollContainer, rows: VBoxContainer, height: float) -> void:
@@ -599,9 +634,58 @@ static func _whole_rows(scroll: ScrollContainer, rows: VBoxContainer, height: fl
 	snap.call_deferred()
 
 
+static func _largest(window: Vector2i, room: Vector2) -> float:
+	var best := 1.0
+	for f in UI_STEPS:
+		if window.x / f >= room.x and window.y / f >= room.y:
+			best = f
+	return best
+
+
+## Automatic: 100 % up to Full HD, 125 % at 2560x1440, 150 % at 2880x1800, 200 % at 4K.
+static func auto_ui_scale(window: Vector2i) -> float:
+	return _largest(window, UI_FULL)
+
+
+## The largest size the window has room for (a 1920x1080 window: 150 %).
+static func largest_ui_scale(window: Vector2i) -> float:
+	return _largest(window, UI_LEAST)
+
+
+## The window's content scale: menus, panels, text and the world grow by it; the camera
+## takes the world back (main.gd view_zoom). Again whenever the window changes its size.
+static func apply_ui_scale(choice := -1) -> void:
+	if choice < 0:  # the saved size
+		choice = int(option("UIScale")) if UI_SCALE_SHOWN else 100
+	_scale_choice = choice
+	var root := (Engine.get_main_loop() as SceneTree).root
+	if not _scale_hooked:
+		_scale_hooked = true
+		root.size_changed.connect(func(): _rescale())
+	_rescale()
+
+
+static func _rescale() -> void:
+	if _scaling:
+		return
+	var root := (Engine.get_main_loop() as SceneTree).root
+	var window := Vector2i(root.size)
+	var f := auto_ui_scale(window) if _scale_choice <= 0 else minf(_scale_choice / 100.0, largest_ui_scale(window))
+	if is_equal_approx(f, root.content_scale_factor):
+		return
+	var old := root.content_scale_factor
+	_scaling = true
+	root.content_scale_factor = f
+	_scaling = false
+	root.get_tree().call_group("ui_scale", "ui_scale_changed", old, f)
+	preload("res://scripts/cursors.gd").rescale()
+	MenuTheme.refresh()  # the theme's pictures at the new size
+
+
 ## At the start (menu, or a game started with options): the saved window mode and frame limit.
 static func apply_display() -> void:
 	apply_frame_limit()
+	apply_ui_scale()
 	var cfg := ConfigFile.new()
 	cfg.load(Audio.SETTINGS)
 	set_window_size(resolution())

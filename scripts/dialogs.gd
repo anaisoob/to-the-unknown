@@ -64,7 +64,7 @@ static func headline(text: String, parent: Control) -> Label:
 
 static func hr(parent: Control) -> void:
 	var t := TextureRect.new()
-	t.texture = load("res://gen/gui/hr.png")
+	t.texture = preload("res://scripts/guitex.gd").load_gui("hr.png")
 	t.stretch_mode = TextureRect.STRETCH_KEEP
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(t)

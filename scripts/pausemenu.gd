@@ -115,8 +115,8 @@ func _row(icon: String, text: String, action: Callable) -> Button:
 	b.custom_minimum_size = Vector2(316, 50)
 	b.add_theme_font_size_override("font_size", 22)
 	b.add_theme_constant_override("icon_max_width", 32)
-	var bw: Texture2D = load("res://gen/gui/icons/mainmenu/%s_bw.png" % icon)
-	var colour: Texture2D = load("res://gen/gui/icons/mainmenu/%s.png" % icon)
+	var bw: Texture2D = preload("res://scripts/guitex.gd").load_gui("icons/mainmenu/%s_bw.png" % icon)
+	var colour: Texture2D = preload("res://scripts/guitex.gd").load_gui("icons/mainmenu/%s.png" % icon)
 	b.icon = bw
 	var hover := func():
 		var st := StyleBoxFlat.new()

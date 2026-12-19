@@ -74,8 +74,7 @@ func _init(view: Main) -> void:
 
 
 static func _tex(path: String) -> Texture2D:
-	var p := "res://gen/gui/%s" % path
-	return load(p) if ResourceLoader.exists(p) else null
+	return preload("res://scripts/guitex.gd").load_gui(path)
 
 
 func hud():

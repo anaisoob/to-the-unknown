@@ -54,6 +54,16 @@ func atlas_icon(e: Array) -> AtlasTexture:
 	return tex
 
 
+## A good's icon: with a larger interface its picture drawn at twice the size (guitex.gd),
+## else the one in the atlas.
+func res_icon(r: String) -> Texture2D:
+	if main.get_tree().root.content_scale_factor > 1.01:
+		var path := "icons/resources/32/%03d.png" % int(r)
+		if ResourceLoader.exists("res://gen/gui/" + path.trim_suffix(".png") + "@2x.png"):
+			return preload("res://scripts/guitex.gd").load_gui(path)
+	return atlas_icon(main.world.resources[r].icon)
+
+
 func add_toolbar() -> void:
 	var layer := CanvasLayer.new()
 	main.add_child(layer)
@@ -228,7 +238,7 @@ func add_trade_box(box: VBoxContainer) -> void:
 		for r in goods:
 			var res: Dictionary = main.world.resources[r]
 			if res.has("icon"):
-				pick.add_icon_item(atlas_icon(res.icon), res.name.capitalize())
+				pick.add_icon_item(res_icon(r), res.name.capitalize())
 			else:
 				pick.add_item(res.name.capitalize())
 			pick.set_item_metadata(pick.item_count - 1, r)
@@ -606,7 +616,7 @@ func _res_icon(row: HBoxContainer, r: String, amount: int) -> void:
 	var res: Dictionary = main.world.resources[r]
 	if res.has("icon"):
 		var icon := TextureRect.new()
-		icon.texture = atlas_icon(res.icon)
+		icon.texture = res_icon(r)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.custom_minimum_size = Vector2(24, 24)

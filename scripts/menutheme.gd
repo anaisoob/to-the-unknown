@@ -175,18 +175,25 @@ static func _dice(frame: Texture2D) -> ImageTexture:
 
 
 static func _set_action(b: TextureButton, action: String) -> void:
-	var base := GUI + "images/buttons/actions/%s/%s" % [current(), action]
-	b.texture_normal = load(base + ".png")
-	b.texture_hover = load(base + "_h.png")
-	b.texture_pressed = load(base + "_d.png")
-	b.texture_disabled = load(base + "_bw.png")
+	var GuiTex := preload("res://scripts/guitex.gd")  # (drawn at 2x for a larger interface)
+	var base := "images/buttons/actions/%s/%s" % [current(), action]
+	b.texture_normal = GuiTex.load_gui(base + ".png")
+	b.texture_hover = GuiTex.load_gui(base + "_h.png")
+	b.texture_pressed = GuiTex.load_gui(base + "_d.png")
+	b.texture_disabled = GuiTex.load_gui(base + "_bw.png")
 
 
 static func theme() -> Theme:
-	var key := current()
+	var key := current() + ("@2x" if _sharp() == 2 else "")
 	if not _themes.has(key):
-		_themes[key] = _build(key == "dark")
+		_themes[key] = _build(current() == "dark")
 	return _themes[key]
+
+
+## 2 with a larger interface (settings.gd apply_ui_scale): the pictures drawn here are drawn
+## at twice the size then, shown at the same size, so they stay sharp.
+static func _sharp() -> int:
+	return 2 if (Engine.get_main_loop() as SceneTree).root.content_scale_factor > 1.01 else 1
 
 
 static func _flat(c: Color, margin := 4.0) -> StyleBoxFlat:
@@ -305,6 +312,8 @@ static func _marker(c: Color) -> ImageTexture:
 
 ## [unchecked, checked, radio off, radio on]: a box (or a dot ring) and a tick.
 static func _ticks(c: Color, surface: Color) -> Array:
+	if _sharp() == 2:
+		return _ticks_2x(c, surface)
 	var out := []
 	for kind in 4:
 		var img := Image.create(18, 18, false, Image.FORMAT_RGBA8)
@@ -331,6 +340,43 @@ static func _ticks(c: Color, surface: Color) -> Array:
 				_dot(img, 7 + i, 12 - i, c)
 		out.append(ImageTexture.create_from_image(img))
 	return out
+
+
+## _ticks drawn at twice the size (36 x 36 shown as 18 x 18): the same shapes, measured in the
+## 18 x 18 grid at each pixel's middle, so the ring and the tick come out smooth.
+static func _ticks_2x(c: Color, surface: Color) -> Array:
+	var out := []
+	for kind in 4:
+		var img := Image.create(36, 36, false, Image.FORMAT_RGBA8)
+		var radio := kind >= 2
+		for x in 36:
+			for y in 36:
+				var p := Vector2(x + 0.5, y + 0.5) / 2.0
+				if radio:
+					var d := p.distance_to(Vector2(9, 9))
+					if d <= 7.5:
+						img.set_pixel(x, y, surface)
+					if d > 6.5 and d <= 7.5:
+						img.set_pixel(x, y, Color(c, 0.6))
+					if kind == 3 and d <= 3.5:
+						img.set_pixel(x, y, c)
+				elif p.x >= 1 and p.y >= 1 and p.x < 17 and p.y < 17:
+					img.set_pixel(x, y, surface)
+					if p.x < 2 or p.y < 2 or p.x >= 16 or p.y >= 16:
+						img.set_pixel(x, y, Color(c, 0.6))
+				if kind == 1:  # the tick: the two strokes of _ticks' dots
+					var near := minf(_to_segment(p, Vector2(4, 9), Vector2(8, 13)),
+							_to_segment(p, Vector2(8, 13), Vector2(16, 5)))
+					if near <= 1.05:
+						img.set_pixel(x, y, c)
+		var t := ImageTexture.create_from_image(img)
+		t.set_size_override(Vector2i(18, 18))
+		out.append(t)
+	return out
+
+
+static func _to_segment(p: Vector2, a: Vector2, b: Vector2) -> float:
+	return p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b))
 
 
 static func _dot(img: Image, x: int, y: int, c: Color) -> void:

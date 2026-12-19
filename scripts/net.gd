@@ -727,7 +727,7 @@ func _own_view() -> void:
 	main.last_settlement = main.sim.first_settlement()
 	main.multi.choose([])
 	if not _my_view.is_empty():
-		main.camera.zoom = Vector2.ONE * float(_my_view.zoom)
+		main.set_view_zoom(float(_my_view.zoom))
 		main.camera.position = main.to_screen(Vector2(_my_view.camera))
 		main.multi.groups = main.multi.groups.map(func(_g): return [])
 		main.multi.load_state(_my_view.groups)
@@ -764,7 +764,7 @@ func _load_game(m: Dictionary) -> void:
 	_carry = m.orders
 	_epoch = int(m.get("epoch", 0))
 	if is_instance_valid(main) and main.sim != null:  # a reload: the view stays this player's
-		_my_view = {"camera": main.to_tile(main.camera.position), "zoom": main.camera.zoom.x,
+		_my_view = {"camera": main.to_tile(main.camera.position), "zoom": main.view_zoom(),
 			"groups": main.multi.save_state(), "selected": main.multi.save_selected(), "tab": main.ui.tab_index}
 	status = "loading"
 	Main.pending_load = CLIENT_SAVE

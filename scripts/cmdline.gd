@@ -1383,7 +1383,7 @@ func run_cmdline(args: Dictionary) -> void:
 	if args.has("speed"):  # --speed=320: ticks per second (16 normal, 320 = 20x)
 		main.set_speed(int(args.speed))
 	if args.has("zoom"):
-		main.camera.zoom = Vector2.ONE * float(args.zoom)
+		main.set_view_zoom(float(args.zoom))
 	if args.has("at"):
 		main.camera.position = main.to_screen(Vector2(point(args.at)))
 	if args.has("tents"):
@@ -1765,13 +1765,18 @@ func run_cmdline(args: Dictionary) -> void:
 			await main.get_tree().process_frame
 		if args.has("wait"):  # --wait=SECS: the game runs on (real time) before the shot
 			await main.get_tree().create_timer(float(args.wait)).timeout
+		if args.has("uiscale"):  # --uiscale=150: the interface size changed in the game (not saved)
+			main.Settings.apply_ui_scale(int(args.uiscale))
+			for i in 10:
+				await main.get_tree().process_frame
+			print("ui scale ", main.get_tree().root.content_scale_factor, " view zoom ", main.view_zoom())
 		if args.has("gulls"):  # where the seagulls are on the screen
 			var xf: Transform2D = main.get_viewport().get_canvas_transform()
 			for f in main.seagulls.flocks:
 				print("gulls on screen ", f.gulls.map(func(g): return xf * g.sprite.position))
 		main._update_status_icons()
 		if args.has("zoom"):  # again: a loaded game brings its own
-			main.camera.zoom = Vector2.ONE * float(args.zoom)
+			main.set_view_zoom(float(args.zoom))
 		if args.has("at"):
 			main.camera.position = main.to_screen(Vector2(point(args.at)))
 			main._update_status_icons()
@@ -1854,7 +1859,7 @@ func film(args: Dictionary) -> void:
 	var keys: Array = []
 	for k in str(args.get("campath", "")).split(";", false):
 		var p: PackedStringArray = k.split("@")
-		keys.append([Vector2(point(p[0])), float(p[1]) if p.size() > 1 else main.camera.zoom.x])
+		keys.append([Vector2(point(p[0])), float(p[1]) if p.size() > 1 else main.view_zoom()])
 	var secs := float(args.film)
 	for s in main.sim.ships:  # where the ships are (to plan a clip)
 		print("film ship ", s.get("owner", "player"), " ", s.cell)
@@ -1864,13 +1869,13 @@ func film(args: Dictionary) -> void:
 	while t < secs:
 		if keys.size() == 1:
 			main.camera.position = main.to_screen(keys[0][0])
-			main.camera.zoom = Vector2.ONE * float(keys[0][1])
+			main.set_view_zoom(float(keys[0][1]))
 		elif keys.size() > 1:
 			var f := t / secs * (keys.size() - 1)
 			var i := mini(int(f), keys.size() - 2)
 			var u := smoothstep(0.0, 1.0, f - i)
 			main.camera.position = main.to_screen(keys[i][0].lerp(keys[i + 1][0], u))
-			main.camera.zoom = Vector2.ONE * float(keys[i][1]) * pow(float(keys[i + 1][1]) / float(keys[i][1]), u)
+			main.set_view_zoom(float(keys[i][1]) * pow(float(keys[i + 1][1]) / float(keys[i][1]), u))
 		if args.has("follow"):
 			for s in main.sim.ships:
 				if str(s.get("owner", "player")) == args.follow:

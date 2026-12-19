@@ -385,6 +385,15 @@ msgstr "Weniger Bilder pro Sekunde halten den Rechner kühler und leiser und sch
 msgid "Screen refresh rate"
 msgstr "Bildwiederholrate des Bildschirms"
 
+msgid "Interface size:"
+msgstr "Größe der Oberfläche:"
+
+msgid "Automatic ({percent} %)"
+msgstr "Automatisch ({percent} %)"
+
+msgid "Larger menus, panels and text for big or sharp screens"
+msgstr "Größere Menüs, Leisten und Schrift für große oder hochauflösende Bildschirme"
+
 msgid "The look of the menus and dialogs"
 msgstr "Das Aussehen der Menüs und Dialoge"
 
