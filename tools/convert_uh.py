@@ -143,9 +143,10 @@ WEIGHT_FIX = {('tent', 'TIER.CITIZENS', 'as_stonehouse3'): 5}
 # the goods' icons drawn anew (art/resource-icon-reconstructions: 64 px, selected/NNN@2x.png), shown
 # in place of the fork's 32 px ones; a good without one keeps the fork's
 HD_RESOURCE_ICONS = Path(__file__).resolve().parent.parent / 'art/resource-icon-reconstructions/selected'
-# the trade route window's controls drawn anew (art/route-controls, 2x: <path>@2x.png), shown at the
-# size of the fork's picture of the same path in content/gui
-HD_GUI = Path(__file__).resolve().parent.parent / 'art/route-controls'
+# GUI pictures drawn anew at 2x (<path under content/gui>@2x.png), shown at the size of the fork's
+# picture of the same path: the trade route window's controls, the HUD (top bar, minimap and its
+# buttons) and the dialogs' buttons
+HD_GUI = [Path(__file__).resolve().parent.parent / 'art' / name for name in ('route-controls', 'hud-hd')]
 # credits of the art made here, added to the fork's doc/LICENSE in gen/LICENSE.txt
 ART_CREDITS = sorted((Path(__file__).resolve().parent.parent / 'art').glob('*/CREDITS.txt'))
 # the farm: two eggs are one ton of food (as two potatoes)
@@ -772,10 +773,10 @@ def gui_pictures(out: Path, uh: Path) -> dict:
 	folder.mkdir(parents=True, exist_ok=True)
 	(folder / '.gdignore').write_text('')
 	pictures = {}
-	for src in sorted(HD_GUI.rglob('*@2x.png')):
+	for src in sorted(p for folder in HD_GUI for p in folder.rglob('*@2x.png')):
 		if 'unused' in src.parts:
 			continue
-		rel = str(src.relative_to(HD_GUI)).replace('@2x', '')
+		rel = str(src.relative_to(next(f for f in HD_GUI if f in src.parents))).replace('@2x', '')
 		size = Image.open(uh / 'content/gui' / rel).size
 		dest = folder / rel
 		dest.parent.mkdir(parents=True, exist_ok=True)
@@ -1365,11 +1366,6 @@ def main():
 			shutil.copytree(uh / 'content/gui' / sub, gui / sub, dirs_exist_ok=True)
 	for name, src in EXTRA_ICONS.items():
 		shutil.copyfile(EXTRAS / src, gui / ('icons/' + name if name.startswith('resources/') else name))
-	# each with its @2x.png beside it (guitex.gd: shown when the interface is larger)
-	for rel, picture in new_pictures.items():
-		if (gui / rel).exists():
-			shutil.copyfile(picture, gui / rel)
-			shutil.copyfile(picture.with_name(picture.stem + '@2x.png'), gui / (rel[:-4] + '@2x.png'))
 	for r, (colour, grey) in new_icons.items():
 		for suffix in ('', '@2x'):
 			shutil.copyfile(colour.with_name(colour.stem + suffix + '.png'),
@@ -1407,6 +1403,15 @@ def main():
 	# (OkButton, CancelButton, DeleteButton, reset) per theme, the pause menu's icons
 	for sub in ('images/background/cards', 'images/buttons/actions', 'icons/mainmenu'):
 		shutil.copytree(uh / 'content/gui' / sub, gui / sub, dirs_exist_ok=True)
+	# the pictures drawn anew in place of the fork's (after all the copying above), each with its
+	# @2x.png beside it (guitex.gd: shown when the interface is larger); also where the HUD keeps a
+	# copy under the file name alone (gen/gui/res_bg.png)
+	for rel, picture in new_pictures.items():
+		original = (uh / 'content/gui' / rel).read_bytes()
+		for dest in (gui / rel, gui / rel.rsplit('/', 1)[-1]):
+			if dest.exists() and (dest == gui / rel or dest.read_bytes() == original):
+				shutil.copyfile(picture, dest)
+				shutil.copyfile(picture.with_name(picture.stem + '@2x.png'), dest.with_name(dest.stem + '@2x.png'))
 	# the game's icon (window and Windows program): the fork's ttu_32.png and
 	# to-the-unknown.ico stop at 48 px and look blurred when a file manager shows them big,
 	# so cut the medallion from the logo instead (development/make_logo.py at half size:

@@ -4,6 +4,7 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- The top bar, the minimap with its round buttons, the dialogs' buttons (OK, close, delete, reset, light and dark) and the logbook's pistols are drawn anew: sharp at every interface size.
 - Interface size (Settings, Graphics): menus, panels and text larger for big or sharp screens, chosen by the window's size or by hand (100 to 200 %); the world keeps its zoom. The new goods icons and trade route controls stay sharp.
 - Games saved by this version are not opened by 0.2 and older (they hold goods and needs 0.2 does not know), and this version and 0.2 no longer join the same network game, where they drifted apart. Games saved by 0.2 still load.
 - A window too small for a dialog (1024x768) shows the dialog smaller instead of cutting off its buttons.
