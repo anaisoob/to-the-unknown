@@ -103,3 +103,87 @@ The original rig is posed and recoloured, then rendered on a feathered meadow
 patch for To The Unknown, after tools/extras/chickenrun.png.
 
 CC0 license: https://creativecommons.org/publicdomain/zero/1.0/
+
+Additional original building/resource scene derivatives (all CC BY-SA 3.0
+unless separately stated; original geometry is isolated, posed, reframed and
+material colours adjusted to match the shipped menu images):
+
+001
+Andreas Lis (Dauerflucher), original warehouse model and textures; Jana Weigel
+(Janexx), pioneer warehouse adaptation. Fabian Riedel (Kaschte), original wood
+texture Unbenannt-1.jpg.
+janexx/buildings/warehouse/pioneers/warehouse-pioneers_BLENDER_v276.blend
+
+006, 021
+Andreas Lis (Dauerflucher), original signal fire and logbook, including stone
+and planks maps for 006, CC BY-SA 3.0 project audiovisual media license.
+dauerflucher/buildings/signalfire/signalfire-II-BLENDER_v248.blend
+dauerflucher/gui/logbook-BLENDER_v245.blend
+
+015, 043
+Daniel Stephens (UnknownScribe), original dirt and gravel road models and
+textures/stencils, CC BY-SA 3.0 project audiovisual media license.
+unknownscribe/buildings/road/dirt_road-BLENDER_v263a.blend
+unknownscribe/buildings/road/gravel_road-BLENDER_v263a.blend
+The original gravel3.png substitutes the historical gravel3.psd texture path.
+
+015, 018, 038, 043
+Andreas Lis (Dauerflucher), original grass_4.png from dauerflucher/buildings/farm,
+CC BY-SA 3.0. Jana Weigel (Janexx), original grass resource ground Tex.png
+alpha texture for the animal icons, CC BY-SA 3.0.
+janexx/gui/ressources/grass/textures/ground Tex.png
+The road and cattle-run compositions use the original shipped icon alpha.
+
+018, 038
+Jana Weigel (Janexx), original pasture and cattle-run scenes, CC BY-SA 3.0.
+P0ss, original sheep and cow models, CC BY-SA 3.0.
+janexx/agriculture/new sheeps/newsheeps-BLENDER-v277.blend
+janexx/agriculture/cattlerun/cattlerun-BLENDER-v276.blend
+The source scene licenses also credit arikel (CC0 dirt), TinyWorlds (CC0
+Mayflower), Kaschte (CC BY 3.0 fabric), Lamoot (CC BY 3.0 dirt in pasture)
+and qubodup (CC BY 3.0 grass in cattle run).
+
+024, 025
+Terwarf (Alexander Breidenbroich), original brickyard and clay-pit models and
+textures; Jana Weigel (Janexx), brickyard overlays adaptation; Fabian Riedel
+(Kaschte), Unbenannt-1.jpg wood texture, CC BY-SA 3.0.
+janexx/buildings/brickyard_overlays/uh_brickyard_overlays-BLENDER_v278.blend
+terwarf/buildings/uh_pioneers_clay_pit-BLENDER_v249.blend
+
+044, 047
+Matt Egeler (Wentam), original wooden tower and windmill models; Jana Weigel
+(Janexx), windmill sails adaptation, CC BY-SA 3.0.
+wentam/buildings/tower-BLENDER-v258.blend
+janexx/buildings/windmill_sails/windmill-BLENDER-v277.blend
+
+046, 069
+Jana Weigel (Janexx), original grain resource and hop field, including
+hopleaf_janexx.png, CC BY-SA 3.0.
+janexx/gui/ressources/grain/grain_res-BLENDER-v276.blend
+janexx/agriculture/hopfield/hop_field-BLENDER-v276.blend
+
+053
+Daniel Stephens (UnknownScribe), original barracks, CC BY-SA 3.0.
+unknownscribe/buildings/barracks/barracks.blend
+P0ss, training targets and wooden training weapons, CC BY-SA 3.0.
+The original scene also credits Clement Wu and Botanic (CC BY 3.0 or
+CC BY-SA 3.0) and Clint Bellanger (Kingdom Weapon Set, CC BY-SA 3.0).
+
+066
+Daniel Stephens (UnknownScribe), original weaponsmith, CC BY-SA 3.0.
+unknownscribe/buildings/weaponsmith/blacksmith.blend
+Riidom, Medieval Forge, CC BY 3.0; source credits Dim (CC BY 3.0 textures)
+and Bart from OpenGameArt. Clint Bellanger, Kingdom Weapon Set, CC BY-SA 3.0.
+https://opengameart.org/content/medieval-forge
+https://opengameart.org/content/kingdom-weapon-set
+
+067
+Jana Weigel (Janexx), original cannon foundry, CC BY-SA 3.0.
+janexx/buildings/cannonfoundry/cannonfoundry_BLENDER-v276.blend
+Original scene credits Crack.com (CC0 stone brick), West (CC0 wooden floor
+and stone pavement), Luke.RUSTLTD (CC0 wood), and UnknownScribe (CC BY-SA 3.0 dirt).
+
+087
+Andrzej Bylicki (AndyMender), original public bath; Jana Weigel (Janexx),
+entrance/window modifications, CC BY-SA 3.0. West, CC0 stone pavement texture.
+andymender/buildings/publicbath_BLENDER_278.blend

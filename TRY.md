@@ -309,4 +309,6 @@ Blender 2.49 storage and market scenes at 92px with the preserved Blender 2.79
 materials. Run without the icon selection to render all available originals.
 `python3 art/buildmenu-icons/compare.py --reference ../unknown-horizons/content/gui/icons/buildmenu --out /tmp/buildmenu-comparison`
 produces the old/new 1x and 2x contact sheets. See the art directory's README for
-source paths and the references awaiting their original source.
+source paths and SD references without a matching source.
+`python3 art/buildmenu-icons/render.py --icon 001 --icon 006` demonstrates
+regeneration from the original warehouse and signal-fire building models.

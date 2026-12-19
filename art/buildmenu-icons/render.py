@@ -58,6 +58,30 @@ SOURCES = {
 }
 
 
+# Original building and resource scenes used when no dedicated icon scene survives.
+MODEL_SOURCES = {
+    "001": "../pioneer-static/warehouse-pioneers.blend",
+    "006": "../signalfire-ground/signalfire-II-BLENDER_v248.blend",
+    "015": "unknownscribe/buildings/road/dirt_road-BLENDER_v263a.blend",
+    "018": "../pioneer-static/pasture.blend",
+    "021": "../dauerflucher/gui/logbook-BLENDER_v245.blend",
+    "024": "../pioneer-static/brickyard.blend",
+    "025": "../pioneer-static/clay-pit.blend",
+    "038": "../pioneer-static/cattlerun.blend",
+    "043": "unknownscribe/buildings/road/gravel_road-BLENDER_v263a.blend",
+    "044": "../pioneer-static/woodentower.blend",
+    "046": "janexx/gui/ressources/grain/grain_res-BLENDER-v276.blend",
+    "047": "../pioneer-static/windmill.blend",
+    "053": "../pioneer-static/barracks.blend",
+    "066": "../pioneer-static/weaponsmith.blend",
+    "067": "../cannon-foundry/cannonfoundry_BLENDER-v276.blend",
+    "069": "../pioneer-static/hopfield.blend",
+    "087": "../pioneer-static/publicbath.blend",
+}
+SOURCES.update({icon: (source, {"model": True, "icon": icon})
+                for icon, source in MODEL_SOURCES.items()})
+
+
 def run(*args):
     subprocess.run([str(arg) for arg in args], check=True)
 
@@ -68,6 +92,19 @@ def texture_paths(icon, root):
     market = root / "egore"
     stone = external / "deposits/stone/textures"
     repairs = {
+        "001": {name: external / "pioneer-static/warehouse-pioneers-resources" / name
+                for name in ("Unbenannt-1.jpg", "dirt.png")},
+        "006": {name: external / "signalfire/resources" / name
+                for name in ("stones.png", "stones_bump.png", "planks_a.png")},
+        "024": {"Unbenannt-1.jpg": external / "lumberjack/Unbenannt-1.jpg"},
+        "025": {"Unbenannt-1.jpg": external / "lumberjack/Unbenannt-1.jpg"},
+        "043": {"gravel3.psd": root / "unknownscribe/buildings/road/textures/gravel3.png"},
+        "047": {name: external / "pioneer-static/windmill-resources" / name
+                for name in ("sails.png", "sails_N.png")},
+        "066": {name: external / "pioneer-static/weaponsmith-resources" / name
+                for name in ("base_texture.png", "normalmap.png", "specularmap.png")},
+        "069": {"hopleaf_janexx.png": external / "pioneer-static/hopfield-resources/hopleaf_janexx.png"},
+        "087": {"paving.png": external / "pioneer-static/publicbath-resources/paving.png"},
         "017": {"dirt_texture3.png": external / "trees/dirt_texture3.png"},
         "004": {
             "marktstand_Cube.tga": market / "marktstand_Cube.tga",
@@ -127,6 +164,46 @@ def xcf(icon, source, image):
                 "+repage", "-background", "none", "-gravity", "center", "-extent", "92x92", image)
 
 
+
+def model_composite(icon, root, reference, raw, temp):
+    """Restore the original meadow texture and the shipped edge feathering."""
+    if icon not in {"015", "018", "038", "043", "087"}:
+        return raw
+    mask = temp / "reference-alpha.png"
+    run("convert", reference / f"{icon}.png", "-alpha", "extract",
+        "-filter", "Lanczos", "-resize", "92x92!", mask)
+    if icon != "087":
+        grass = root.parent / "pioneer-static/grass_4.png"
+        patch = temp / "grass.png"
+        if icon in {"015", "043"}:
+            ground_alpha = mask
+            run("convert", grass, "-resize", "92x92!", "-modulate", "95,76,100", patch)
+        else:
+            ground_alpha = temp / "ground-alpha.png"
+            source = root / "janexx/gui/ressources/grass/textures/ground Tex.png"
+            height = 66 if icon == "018" else 48
+            run("convert", source, "-alpha", "extract", "-resize", f"82x{height}!",
+                "-background", "black", "-gravity", "south", "-extent", "92x88",
+                "-gravity", "north", "-extent", "92x92", ground_alpha)
+            run("convert", grass, "-resize", "92x92!", "-modulate", "83,75,100", patch)
+        run("convert", patch, "-alpha", "off", ground_alpha,
+            "-compose", "CopyOpacity", "-composite", patch)
+        foreground = temp / "foreground.png"
+        if icon == "018":
+            run("convert", raw, "-flop", foreground)
+        else:
+            foreground = raw
+        composite = temp / "composite.png"
+        run("convert", patch, foreground, "-compose", "Over", "-composite", composite)
+        raw = composite
+    if icon in {"038", "087"}:
+        faded = temp / "faded.png"
+        run("convert", mask, "-alpha", "copy", mask)
+        run("convert", raw, mask, "-compose", "DstIn", "-composite", faded)
+        raw = faded
+    return raw
+
+
 def render(icon, root, blender, reference, output):
     name, options = SOURCES[icon]
     source = (root / name).resolve()
@@ -143,8 +220,9 @@ def render(icon, root, blender, reference, output):
                 "--python-exit-code", "1", "--python", HERE / "render_chicken.py", "--", source, raw)
         else:
             config = dict(options, output=str(raw), textures=texture_paths(icon, root))
+            script = "render_model.py" if options.get("model") else "render_scene.py"
             run(blender, "-b", "-noaudio", "--disable-autoexec", "-t", "6", source,
-                "--python-exit-code", "1", "--python", HERE / "render_scene.py",
+                "--python-exit-code", "1", "--python", HERE / script,
                 "--", json.dumps(config))
         if icon == "026":
             straight = temp / "straight.png"
@@ -170,6 +248,8 @@ def render(icon, root, blender, reference, output):
             run("convert", raw, "-flop", "-alpha", "off", mask,
                 "-compose", "CopyOpacity", "-composite", flipped)
             raw = flipped
+        if options.get("model"):
+            raw = model_composite(icon, root, reference, raw, temp)
         margin(raw, output / f"{icon}@2x.png")
 
 

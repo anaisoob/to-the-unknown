@@ -2,9 +2,9 @@
 
 Transparent 92 × 92 RGBA icons in `icons/buildmenu/`, derived from the Unknown
 Horizons artwork. The 46 × 46 images in the fork's
-`content/gui/icons/buildmenu/` are the visual references. This first set uses
-the original scenes, preserving their geometry, camera orientation, lighting and
-materials. The render output has at least four fully transparent pixels at each
+`content/gui/icons/buildmenu/` are the visual references. The first set uses the original icon scenes and the second set isolates
+original building and resource models, matching the reference composition,
+view and material colours as closely as the surviving geometry allows. The render output has at least four fully transparent pixels at each
 edge. Where the source covers an edge, its whole native 92px render is reduced
 slightly and centred in a 92px canvas.
 
@@ -21,8 +21,9 @@ The project uses the existing Blender installations from the sibling Unknown
 Horizons checkout. The source archive is in
 `unknown-horizons/external/uh-gfx/buildmenu-originals/`, retaining the directory
 structure of [unknown-horizons/gfx](https://github.com/unknown-horizons/gfx).
-The local original stone mason, wall, spruce and chicken models are in the same
-external art collection. `food_pack_0.blend` is from Clint Bellanger's
+The local original building, road, resource, spruce and chicken models are in
+the same external art collection. The second set reuses the already preserved
+HD building source archives, listed in `MODEL_SOURCES` in `render.py`. `food_pack_0.blend` is from Clint Bellanger's
 [Food Pack](https://opengameart.org/content/food-pack).
 
 From the project directory:
@@ -37,12 +38,14 @@ Set `UH` to the absolute Unknown Horizons checkout when running from a
 separate worktree. The renderer also accepts `--sources`, `--blender`,
 `--reference` and `--out`. ImageMagick composites the original XCF layers and
 adjusts the output framing. `render_scene.py` runs inside Blender 2.79.
+`render_model.py` runs inside Blender 2.79 and isolates original building and
+resource meshes, poses them, restores materials and frames them for the menu.
 `render_chicken.py` runs inside Blender 4.5 using the port's original hen model.
 
 ## Source catalog
 
 The source paths and original layer selections are recorded in the
-`SOURCES` table in `render.py`. The catalog currently contains 35 icons,
+`SOURCES` table in `render.py`. The catalog currently contains 52 icons,
 including three identical storage placeholders and the port's own chicken run.
 
 | IDs | Original source or source-model adaptation |
@@ -69,19 +72,45 @@ framing, composition or material adaptations to match the build-menu references.
 The other Blender images use their dedicated source scene or layer. The 032
 and 045 icons are re-exports of the original XCF artwork.
 
-## Remaining references
+## Additional icons from original building and resource models
 
-For the following 26 numbered icons, a matching dedicated icon source has not
-been confirmed. The existing game images are retained until their source or
-the direction for rebuilding them is agreed.
+| ID | Source and adaptation |
+| --- | --- |
+| 001 | Pioneer warehouse: original dock, landing, barrels and crates isolated and arranged like the reference |
+| 006 | Original ground signal fire, logs and stone surround |
+| 015 | Original dirt road AC segment and A branch with their stencils, composited over original farm grass |
+| 018 | Original posed sheep with wool material, mirrored over original grass |
+| 021 | Original logbook binding and pages, thickened and tinted |
+| 024 | Original brickyard kiln masonry and fuel; the surviving kiln has a round plan |
+| 025 | Original clay-pit wheelbarrow and shovel, repositioned and tinted |
+| 038 | Original cattle-run cow head, cropped and feathered over grass |
+| 043 | Original gravel road AC segment and stencil, composited over original grass |
+| 044 | Original wooden tower, close-up of eaves |
+| 046 | Original grain resource ear, repeated three times and coloured gold |
+| 047 | Original windmill, front view with red sails |
+| 053 | Original barracks training dummy and targets, repositioned |
+| 066 | Original weaponsmith anvil, support, sword and hammer, repositioned |
+| 067 | Original cannon foundry mould and cannon, with the original mould interior coloured as molten metal |
+| 069 | Original hop field poles, fruit and leaves, isolated and framed |
+| 087 | Original public bath pool and stone coping, close-up with blue water and feathered edges |
 
-001, 006, 009, 015, 018, 019, 020, 021, 022, 024, 025, 037, 038, 040,
-042, 043, 044, 046, 047, 053, 062, 063, 066, 067, 069, 087.
+## SD icons (no source)
 
-Some have related original building/character models, including the warehouse,
-pasture, cattle run, barracks, windmill, hop field, weaponsmith, cannon foundry,
-tower and public bath. Those models may provide useful source geometry after
-reviewing the matching camera and composition.
+The following nine original 46 × 46 icons are retained. The source archive was
+searched for the depicted objects and related buildings. No matching original
+3D geometry for the depicted motif was found, so no `@2x` file is provided.
+
+| ID | Status | Source search result |
+| --- | --- | --- |
+| 009 | no source | The hunter animation has a deer mesh without the antlers depicted in the reference |
+| 019 | no source | The original potato field has leaf planes; the potato tuber is absent |
+| 020 | no source | The depicted hoe is absent from the original farm scenes; related tools depict different implements |
+| 022 | no source | The field source has sugar beet plants; the reference depicts cane |
+| 037 | no source | No cigar mesh found in the original tobacconist scene |
+| 040 | no source | Herbary contains plants; no original matching medicine tin and red cross model found |
+| 042 | no source | No staff with snake model found in the original doctor scene |
+| 062 | no source | Original alveary contains hives; the depicted honeycomb cells are absent |
+| 063 | no source | No matching cake model found in the original pastry shop scene |
 
 The rendered derivatives are licensed under CC BY-SA 3.0. See
 [CREDITS.txt](CREDITS.txt) for the contributors and included source licenses.
