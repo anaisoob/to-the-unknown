@@ -375,6 +375,7 @@ func save_dialog(on_saved := Callable()) -> void:
 	box.add_child(Dialogs.label("Your maps:", 20))
 	var list := ItemList.new()
 	list.custom_minimum_size = Vector2(320, 200)
+	Dialogs.whole_rows(list, 200.0)
 	list.focus_mode = Control.FOCUS_NONE
 	for n in names:
 		list.add_item(n)

@@ -309,6 +309,7 @@ func _chat() -> void:
 		_headline(side, col)
 		var list := ItemList.new()
 		list.custom_minimum_size = Vector2(420, 360)
+		Dialogs.whole_rows(list, 360.0)
 		list.add_theme_font_size_override("font_size", 15)
 		list.focus_mode = Control.FOCUS_NONE
 		col.add_child(list)

@@ -75,6 +75,7 @@ static func open(parent: Node, first_page := 0) -> void:
 	for s in sizes:
 		resolutions.add_item("%dx%d" % [s.x, s.y])
 	resolutions.custom_minimum_size = Vector2(COLUMN, 110)
+	Dialogs.whole_rows(resolutions, 110.0)
 	resolutions.focus_mode = Control.FOCUS_NONE
 	resolutions.select(maxi(0, sizes.find(old_size)))
 	resolutions.ensure_current_is_visible()

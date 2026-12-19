@@ -105,6 +105,25 @@ static func modal(parent: Node, title: String, width := 460, card := "") -> Arra
 	return [layer, box]
 
 
+## An item list as high as a whole number of its rows, at most height (no row cut in half
+## at the bottom); the rows are measured once the list has drawn them.
+static func whole_rows(list: ItemList, height: float) -> void:
+	list.draw.connect(func():
+		if list.item_count < 2:
+			return
+		var first := list.get_item_rect(0)
+		var pitch := list.get_item_rect(1).position.y - first.position.y
+		if pitch <= 0.0:
+			return
+		var panel := list.get_theme_stylebox("panel")
+		var pad := panel.get_margin(SIDE_TOP) + panel.get_margin(SIDE_BOTTOM) if panel != null else 0.0
+		var gap := pitch - first.size.y
+		var n := maxi(1, floori((height - pad + gap) / pitch))
+		var h := n * pitch - gap + pad
+		if absf(list.custom_minimum_size.y - h) > 0.5:
+			list.custom_minimum_size.y = h)
+
+
 ## The card in the middle of the window, made smaller if the window has no room for it.
 static func _fit(center: CenterContainer, panel: Control) -> void:
 	var view := center.get_viewport_rect().size
@@ -201,6 +220,7 @@ static func _save_list(box: Control, saves: Array) -> ItemList:
 	box.add_child(label("Your saved games:", 20))
 	var list := ItemList.new()
 	list.custom_minimum_size = Vector2(320, 300)
+	whole_rows(list, 300.0)
 	list.focus_mode = Control.FOCUS_NONE
 	for s in saves:
 		list.add_item(str(s.name))

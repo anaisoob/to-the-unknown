@@ -115,6 +115,7 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 	scenario.box.visible = false
 	var list := ItemList.new()
 	list.custom_minimum_size = Vector2(300, PAGE_HEIGHT)
+	Dialogs.whole_rows(list, PAGE_HEIGHT)
 	list.focus_mode = Control.FOCUS_NONE
 	for e in maps:
 		list.add_item(Maps.title(str(e.name)))
@@ -557,6 +558,7 @@ static func _scenario_page(parent: Control) -> Dictionary:
 	var all := Scenario.index()
 	var list := ItemList.new()
 	list.custom_minimum_size = Vector2(300, PAGE_HEIGHT)
+	Dialogs.whole_rows(list, PAGE_HEIGHT)
 	list.focus_mode = Control.FOCUS_NONE
 	for e in all:
 		list.add_item(str(e.display))
