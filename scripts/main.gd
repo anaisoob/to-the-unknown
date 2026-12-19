@@ -2416,6 +2416,47 @@ func _finish_road() -> void:
 	preview.queue_redraw()
 
 
+## The building whose picture is under the mouse (selectable, or what accept takes), the
+## front one where pictures overlap (FIFE getInstancesAt: a tower is picked by its roof too,
+## not only by its ground); else the one standing on the tile under the mouse.
+func building_under_mouse(accept := Callable()):
+	return building_at(get_global_mouse_position(), accept)
+
+
+func building_at(at: Vector2, accept := Callable()):
+	if not accept.is_valid():
+		accept = selectable
+	var best = null
+	var best_y := -INF
+	for o in objects:
+		if not o.has("sprite") or not world.buildings.has(o.kind) or not is_instance_valid(o.sprite) \
+				or not accept.call(o):
+			continue
+		var s: Sprite2D = o.sprite
+		if not s.is_visible_in_tree() or s.global_position.y <= best_y:
+			continue
+		var local := s.to_local(at)
+		if s.get_rect().has_point(local) and s.is_pixel_opaque(local) and _above_ground(o, at):
+			best = o
+			best_y = s.global_position.y
+	if best == null:
+		var t := to_tile(at)
+		best = occupied.get(Vector2i(roundi(t.x), roundi(t.y)))
+	return best if best != null and accept.call(best) else null
+
+
+## Whether a point of a building's picture is the building: on or above its ground (the
+## column over its tiles), not its shadow beside it, under which another may stand.
+func _above_ground(o: Dictionary, at: Vector2) -> bool:
+	var a := Vector2(o.origin) - Vector2(0.5, 0.5)
+	var b := a + Vector2(sim.size_of(o))
+	var ground := [to_screen(a), to_screen(Vector2(b.x, a.y)), to_screen(b), to_screen(Vector2(a.x, b.y))]
+	var column := PackedVector2Array(ground)
+	for p in ground:
+		column.append(p + Vector2(0, -4000))  # higher than any building
+	return Geometry2D.is_point_in_polygon(at, Geometry2D.convex_hull(column))
+
+
 ## SelectableComponent: only what has tabs in the fork (not fields, trees, ruins, rubble).
 func selectable(o) -> bool:
 	return o != null and not world.buildings.get(o.kind, {}).get("tabs", []).is_empty()
@@ -2600,9 +2641,7 @@ func _unhandled_input(event: InputEvent) -> void:
 							return
 						var o = ships.ship_under_mouse()
 						if o == null:
-							o = occupied.get(_tile_under_mouse())
-							if not selectable(o):
-								o = null
+							o = building_under_mouse()
 						multi.press(event.position, o, event.ctrl_pressed)
 
 					elif build_type == "trail":
@@ -3043,8 +3082,8 @@ func attackable_under_mouse():
 	var enemy = ships.ship_under_mouse()
 	if enemy == null or not enemy.has("health"):
 		# a building of another player that takes cannon fire (not a field, road or square)
-		enemy = occupied.get(_tile_under_mouse())
-		if enemy == null or not sim.combat.takes_cannon_fire(enemy):
+		enemy = building_under_mouse(sim.combat.takes_cannon_fire)
+		if enemy == null:
 			return null
 	var owner: String = str(enemy.get("owner", "")) if enemy.has("ticks") else sim.building_owner(enemy)
 	if owner == "" or owner == sim.me:

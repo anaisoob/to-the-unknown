@@ -1765,6 +1765,33 @@ func run_cmdline(args: Dictionary) -> void:
 			await main.get_tree().process_frame
 		if args.has("wait"):  # --wait=SECS: the game runs on (real time) before the shot
 			await main.get_tree().create_timer(float(args.wait)).timeout
+		if args.has("pickroof"):  # --pickroof=KIND: a click on the upper part of its picture (another tile there)
+			var found: Array = main.objects.filter(func(o): return o.kind == args.pickroof)
+			if not found.is_empty():
+				var s: Sprite2D = found[0].sprite
+				var r := s.get_rect()
+				var top := r.position + Vector2(r.size.x / 2, 0)  # the picture's top in the middle, then 40 px down
+				while top.y < r.end.y and not s.is_pixel_opaque(top):
+					top.y += 1
+				var at := s.to_global(top + Vector2(0, 40))
+				var picked = main.building_at(at)
+				var t := main.to_tile(at)
+				var tile = main.occupied.get(Vector2i(roundi(t.x), roundi(t.y)))
+				if picked != null:  # selected as by the click (its outline in the shot)
+					main.multi.choose([picked])
+					main.show_range(picked)
+				print("pickroof %s: picked %s, the tile there holds %s" % [args.pickroof,
+						picked.kind if picked != null else "nothing", tile.kind if tile != null else "nothing"])
+				# and a point of its picture beside its ground (its shadow): not the building
+				var shade = null
+				for y in range(int(r.end.y) - 1, int(r.position.y), -8):
+					for x in range(int(r.position.x), int(r.end.x), 8):
+						var g := s.to_global(Vector2(x, y))
+						if shade == null and s.is_pixel_opaque(Vector2(x, y)) and not main._above_ground(found[0], g):
+							shade = g
+				if shade != null:
+					var there = main.building_at(shade)
+					print("pickshadow %s: picked %s" % [args.pickroof, there.kind if there != null else "nothing"])
 		if args.has("uiscale"):  # --uiscale=150: the interface size changed in the game (not saved)
 			main.Settings.apply_ui_scale(int(args.uiscale))
 			for i in 10:
