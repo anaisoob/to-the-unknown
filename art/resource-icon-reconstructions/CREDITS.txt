@@ -27,3 +27,63 @@ http://www.blendswap.com/blends/view/2122
 098 Plague
 skull003 by Jake K-H (Poly Pizza) - CC BY 3.0
 https://poly.pizza/m/bjf0z6Qb9Tv
+
+Selected original model renders (original-renders/ and selected/; CC BY-SA 3.0)
+
+The 29 selected source-model icons are rendered from the original Unknown Horizons gfx
+archive, https://github.com/unknown-horizons/gfx , using Blender 2.79 and the
+original scene materials and lighting. The camera framing is matched to the
+shipped 32px reference. The following paths are relative to that repository.
+The 29 source renders have been copied to selected/; the other reconstructions
+retain their existing attributions and licenses.
+
+Andreas Lis (Dauerflucher), original project audiovisual CC BY-SA 3.0:
+001 dauerflucher/gui/moneysack-BLENDER_v248.blend (original coin meshes isolated
+    and arranged into two stacks and loose coins, without the money sack)
+003 dauerflucher/gui/cloth-BLENDER_v247.blend
+004 dauerflucher/gui/boards-BLENDER_v246.blend
+006 dauerflucher/gui/tools-BLENDER_v246.blend
+008 dauerflucher/gui/wood-BLENDER_v247.blend
+010 dauerflucher/gui/resource_icons-BLENDER_v246.blend
+
+Jana Weigel (Janexx), original models and materials under janexx/LICENSE.txt
+and the individual source folder licences, CC BY-SA 3.0:
+009 janexx/gui/ressources/grass/gras-BLENDER-v276.blend
+012 janexx/gui/ressources/wild_animals_food/wild_animal_food-BLENDER-v276.blend
+014 janexx/gui/ressources/happiness/hapiness-BLENDER-v276.blend (happy layer, mask material light grey)
+039 janexx/gui/ressources/acorn/acorn-BLENDER-v276.blend
+042 janexx/gui/ressources/grain/grain_res-BLENDER-v276.blend
+045 janexx/gui/ressources/spice plants/spice_plants_BLENDER-v272.blend
+046 janexx/gui/ressources/spices/spices_BLENDER-v272.blend
+047 janexx/gui/ressources/condiments/condiments-BLENDER-v272.blend
+051 janexx/gui/ressources/stone deposit/stonedeposit_resicon-BLENDER-v277_cycles.blend
+053 janexx/gui/ressources/cacao/cacao-BLENDER-v276.blend
+057, 058 janexx/gui/ressources/vine/vines_grapes_BLENDER-276.blend
+089 janexx/gui/ressources/hopfield/hopfield_res_icon-BLENDER-v276.blend
+090 janexx/gui/ressources/hopfield/hops_res_icon-BLENDER-v276.blend
+Original grape bunch isolated for 058; original source layers and poses are
+selected for the other images. Historical texture paths are restored.
+The stone deposit's original texture pack is by Yughues, CC0 1.0:
+https://opengameart.org/content/tilling-texture-pack-13
+Original shared wood/dirt textures by Fabian Riedel (Kaschte), CC BY-SA 3.0.
+
+Orakeldel, Unknown Horizons project audiovisual CC BY-SA 3.0:
+029 orakeldel/ressource_icons/salt/salt_icon-BLENDER-v259.blend
+031 orakeldel/ressource_icons/tobacco/tobacco_leaves-BLENDER-v259.blend
+Original dried-leaf layer (third layer, zero-based index 2) used for 031.
+
+Alexander Breidenbroich (Terwarf), original project audiovisual CC BY-SA 3.0:
+020 terwarf/resources/clay/uh_clay_res-BLENDER_v249.blend (higher camera view
+    to match the compact shipped reference)
+021 terwarf/buildings/uh_pioneers_clay_pit-BLENDER_v249.blend (original cart,
+    shovel and clay surface isolated and arranged, with the original shovel enlarged,
+    oriented and its blade brightened; the dedicated clay resource
+    scene contains the deposit only)
+
+Matthias Dittrich (Manthus), original project audiovisual CC BY-SA 3.0:
+022 manthus/destillery/GUI-BLENDER_v256.blend
+023 manthus/charcoal-pile/gui-BLENDER_v256.blend (original sack and charcoal layer)
+024, 025 manthus/mountain-mine/GUI-BLENDER_v256.blend
+026 manthus/smeltery/resource1-BLENDER_v256.blend
+The original grey/iron oxide rocks and single pickaxe are isolated and arranged
+for 024, the ore/hammer layer for 025, and the original ingots for 026, with their iron material a medium grey.
