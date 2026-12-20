@@ -109,7 +109,7 @@ The port's original rig is posed and turned to a right-facing three-quarter
 view, the existing comb and beak are slightly enlarged for readability, and
 feather/grass colours and meadow framing are matched to tools/extras/chickenrun.png.
 
-CC0 license: https://creativecommons.org/publicdomain/zero/1.0/
+CC0 licence of the CC0 textures named below: https://creativecommons.org/publicdomain/zero/1.0/
 
 Additional original building/resource scene derivatives (all CC BY-SA 3.0
 unless separately stated; original geometry is isolated, posed, reframed and
@@ -148,10 +148,9 @@ janexx/agriculture/new sheeps/newsheeps-BLENDER-v277.blend
 janexx/agriculture/cattlerun/cattlerun-BLENDER-v276.blend
 The source scene licenses also credit arikel (CC0 dirt), TinyWorlds (CC0
 Mayflower), Kaschte (CC BY 3.0 fabric), Lamoot (CC BY 3.0 dirt in pasture)
-and qubodup (CC BY 3.0 grass in cattle run). The sheep (pioneer-static/pasture.blend)
-has its whole fleece made woolly and stands on the pasture's grass; the cow
-(pioneer-static/cattlerun.blend) is cropped to its head over the cattle run's grass
-(render_posed.py).
+and qubodup (CC BY 3.0 grass in cattle run). The sheep has its whole fleece
+made woolly and stands on the pasture's grass; the cow is cropped to its head
+over the cattle run's grass (render_posed.py).
 
 024
 Terwarf (Alexander Breidenbroich), original brickyard model and
@@ -176,8 +175,8 @@ janexx/agriculture/hopfield/hop_field-BLENDER-v276.blend
 053
 Daniel Stephens (UnknownScribe), original barracks, CC BY-SA 3.0.
 unknownscribe/buildings/barracks/barracks.blend
-The training dummy and archery targets of the original barracks
-(pioneer-static/barracks.blend); its licence credits Clement Wu and
+The training dummy and archery targets of the original barracks; its licence
+credits Clement Wu and
 Botanic (training map, CC BY 3.0 or CC BY-SA 3.0), P0ss (training target and
 wooden weapon training set, CC BY-SA 3.0) and Clint Bellanger (Kingdom Weapon Set,
 CC BY-SA 3.0). The dummy is moved behind the row of targets (render_posed.py).
@@ -191,7 +190,7 @@ https://opengameart.org/content/medieval-forge
 https://opengameart.org/content/kingdom-weapon-set
 The original anvil on its block with its hammer, turned side on, and one
 sword (its display mirror removed) leaning in front, as in the old icon
-(render_posed.py, pioneer-static/weaponsmith.blend).
+(render_posed.py).
 
 067
 Jana Weigel (Janexx), original cannon foundry, CC BY-SA 3.0.
