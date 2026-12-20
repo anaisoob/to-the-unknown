@@ -1780,6 +1780,11 @@ func run_cmdline(args: Dictionary) -> void:
 				if picked != null:  # selected as by the click (its outline in the shot)
 					main.multi.choose([picked])
 					main.show_range(picked)
+				var t0 := Time.get_ticks_usec()
+				for i in 100:  # what one frame's hover test costs (a warship selected)
+					main._building_at(at, main.sim.combat.takes_cannon_fire)  # (uncached)
+				print("pickroof cost %.3f ms per test over %d objects" % [(Time.get_ticks_usec() - t0) / 100000.0,
+						main.objects.size()])
 				print("pickroof %s: picked %s, the tile there holds %s" % [args.pickroof,
 						picked.kind if picked != null else "nothing", tile.kind if tile != null else "nothing"])
 				# and a point of its picture beside its ground (its shadow): not the building

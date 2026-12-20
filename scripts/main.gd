@@ -2423,24 +2423,48 @@ func building_under_mouse(accept := Callable()):
 	return building_at(get_global_mouse_position(), accept)
 
 
+const PICK_REACH := 8  # tiles: no building's picture reaches farther from its ground
+var _pick_cache := []  # [point, accept, msec, result]: the hover test, every frame with a warship selected
+
+
 func building_at(at: Vector2, accept := Callable()):
 	if not accept.is_valid():
 		accept = selectable
+	var now := Time.get_ticks_msec()
+	if not _pick_cache.is_empty() and _pick_cache[0] == at and _pick_cache[1] == accept \
+			and now - int(_pick_cache[2]) < 100:  # the mouse has not moved: the same answer
+		var was = _pick_cache[3]
+		if was == null or (was.has("sprite") and is_instance_valid(was.sprite) and accept.call(was)):
+			return was
+	var found = _building_at(at, accept)
+	_pick_cache = [at, accept, now, found]
+	return found
+
+
+func _building_at(at: Vector2, accept: Callable):
 	var best = null
 	var best_y := -INF
-	for o in objects:
-		if not o.has("sprite") or not world.buildings.has(o.kind) or not is_instance_valid(o.sprite) \
-				or not accept.call(o):
-			continue
-		var s: Sprite2D = o.sprite
-		if not s.is_visible_in_tree() or s.global_position.y <= best_y:
-			continue
-		var local := s.to_local(at)
-		if s.get_rect().has_point(local) and s.is_pixel_opaque(local) and _above_ground(o, at):
-			best = o
-			best_y = s.global_position.y
+	var t := to_tile(at)
+	var c := Vector2i(roundi(t.x), roundi(t.y))
+	var seen := {}
+	# a picture reaches up from its ground, never far: only what stands on the tiles near the point
+	for dx in range(-PICK_REACH, PICK_REACH + 1):
+		for dy in range(-PICK_REACH, PICK_REACH + 1):
+			var o = occupied.get(c + Vector2i(dx, dy))
+			if o == null or seen.has(o.get("id", -1)) or not o.has("sprite") or not is_instance_valid(o.sprite):
+				continue
+			seen[o.get("id", -1)] = true
+			var s: Sprite2D = o.sprite
+			if s.global_position.y <= best_y:
+				continue
+			var local := s.to_local(at)
+			if not s.get_rect().has_point(local) or not world.buildings.has(o.kind) or not s.is_visible_in_tree() \
+					or not accept.call(o):
+				continue
+			if s.is_pixel_opaque(local) and _above_ground(o, at):
+				best = o
+				best_y = s.global_position.y
 	if best == null:
-		var t := to_tile(at)
 		best = occupied.get(Vector2i(roundi(t.x), roundi(t.y)))
 	return best if best != null and accept.call(best) else null
 

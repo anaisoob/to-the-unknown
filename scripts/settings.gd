@@ -611,8 +611,8 @@ const UI_SCALES := [0, 100, 125, 150, 200]  # percent; 0: automatic, from the wi
 const UI_STEPS := [1.0, 1.25, 1.5, 2.0]
 const UI_FULL := Vector2(1600, 1080)  # automatic: the largest size that leaves this much room
 const UI_LEAST := Vector2(1280, 720)  # a chosen size never leaves less (the dialogs need it)
-## The size is not offered yet: too few of the interface's pictures are drawn at 2x, the rest
-## look blurred when enlarged. Until then the interface stays at 100 % (--uiscale tries it).
+## Whether the size is offered in the settings (false: the interface stays at 100 %, --uiscale
+## still tries it), for a time when too few of its pictures are drawn at 2x.
 const UI_SCALE_SHOWN := true
 static var _scale_hooked := false
 static var _scale_choice := 0  # the size in use (a dialog's choice before it is saved)
