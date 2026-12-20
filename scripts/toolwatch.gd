@@ -12,6 +12,7 @@ const BOARDS := "4"
 const CHARCOAL := "23"
 const ORE := "25"
 const INGOTS := "26"
+const ENDLESS := 1 << 24  # a good a working producer keeps making
 const CHAIN := ["mine", "charcoalburner", "smeltery", "toolmaker"]
 const BRICK_MAKERS := ["claypit", "brickyard"]
 const SPARE := 4          # warn when no more than this many tools are left above the chain's need
@@ -112,13 +113,29 @@ func tools_to_come() -> int:
 			for r in goods:
 				goods[r] += int(u.inv.get(r, 0))
 	var tools: int = goods[TOOLS] - _owned(TOOLS)
+	# what a working producer keeps bringing: ore from a mine whose deposit is not used up,
+	# boards from a lumberjack (the trees grow again)
+	if _works("mine"):
+		goods[ORE] = ENDLESS
+	if _owns("lumberjack"):
+		goods[BOARDS] = ENDLESS
 	if _owns("charcoalburner"):
 		goods[CHARCOAL] += 2 * (goods[BOARDS] / 3)
 	if _owns("smeltery"):
 		goods[INGOTS] += 3 * mini(goods[ORE] / 2, goods[CHARCOAL])
 	if _owns("toolmaker"):
 		tools += 2 * mini(goods[BOARDS], mini(goods[CHARCOAL], goods[INGOTS]))
-	return tools
+	return mini(tools, ENDLESS)
+
+
+## The player has a building of kind that has not switched itself off (a mine at an empty deposit).
+func _works(kind: String) -> bool:
+	var sim = main.sim
+	for b in sim.by_kind.get(kind, []):
+		if not b.get("removed", false) and sim.building_owner(b) == sim.me \
+				and b.get("lines", []).any(func(p): return not p.get("paused", false)):
+			return true
+	return false
 
 
 ## Another player (AI or human) with a settlement: tools may be bought at his warehouse.
