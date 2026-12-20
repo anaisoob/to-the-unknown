@@ -8,6 +8,10 @@ extends RefCounted
 
 const TOOLS := "6"
 const BRICKS := "7"
+const BOARDS := "4"
+const CHARCOAL := "23"
+const ORE := "25"
+const INGOTS := "26"
 const CHAIN := ["mine", "charcoalburner", "smeltery", "toolmaker"]
 const BRICK_MAKERS := ["claypit", "brickyard"]
 const SPARE := 4          # warn when no more than this many tools are left above the chain's need
@@ -35,6 +39,8 @@ func tick() -> void:
 		return
 	var have := tools_owned()
 	if have < need:
+		if have + tools_to_come() >= need:
+			return  # a toolmaker still has the goods to make them: wait for his tools
 		if others_to_trade():
 			if not _warned:
 				_warned = true
@@ -80,6 +86,39 @@ func chain_need() -> int:
 
 func tools_owned() -> int:
 	return _owned(TOOLS)
+
+
+## The tools still on their way or to be made from the goods the player has: in his
+## buildings' and carriers' stock, in production now, and (rather too many than too few:
+## a wrong "Game over" is worse than a late one) what the chain buildings he owns can make
+## of the boards, charcoal, iron ore and ingots he has anywhere.
+func tools_to_come() -> int:
+	var sim = main.sim
+	var goods := {}
+	for r in [TOOLS, BOARDS, CHARCOAL, ORE, INGOTS]:
+		goods[r] = _owned(r)
+	for b in sim.buildings:
+		if b.get("removed", false) or sim.is_storage(b) or sim.building_owner(b) != sim.me:
+			continue
+		for r in goods:
+			goods[r] += int(b.inv.get(r, 0))
+		for p in b.get("lines", []):
+			if p.state == "producing":
+				for r in goods:
+					goods[r] += int(p.line.produces.get(r, 0))
+	for u in sim.units:
+		var home = u.get("home")
+		if home != null and sim.building_owner(home) == sim.me:
+			for r in goods:
+				goods[r] += int(u.inv.get(r, 0))
+	var tools: int = goods[TOOLS] - _owned(TOOLS)
+	if _owns("charcoalburner"):
+		goods[CHARCOAL] += 2 * (goods[BOARDS] / 3)
+	if _owns("smeltery"):
+		goods[INGOTS] += 3 * mini(goods[ORE] / 2, goods[CHARCOAL])
+	if _owns("toolmaker"):
+		tools += 2 * mini(goods[BOARDS], mini(goods[CHARCOAL], goods[INGOTS]))
+	return tools
 
 
 ## Another player (AI or human) with a settlement: tools may be bought at his warehouse.
