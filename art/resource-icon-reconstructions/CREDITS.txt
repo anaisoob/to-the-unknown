@@ -85,6 +85,12 @@ The stone deposit's original texture pack is by Yughues, CC0 1.0:
 https://opengameart.org/content/tilling-texture-pack-13
 Original shared wood/dirt textures by Fabian Riedel (Kaschte), CC BY-SA 3.0.
 
+091 the brewery build-menu scene janexx/gui/buildmenu_icons/Brewery/brewery_buildmenuIcon.blend
+    (its light and camera, the barrel hidden) with a new pewter stein turned from the
+    outline of eoc's mug (eoc/gui/icons/buildmenu/mug.xcf, Unknown Horizons project,
+    CC BY-SA 3.0); the stein and its foam are modelled by a script written with AI
+    assistance (beer_stein.py); the old icon's own scene (Jana Weigel, 2016) is lost
+
 052 janexx/buildings/stone mason/stone_mason-BLENDER-v277.blend: the old icon's own
     source (Jana Weigel, 2016) is not in the archive; the cut stone blocks of the stone
     mason's build-menu layer

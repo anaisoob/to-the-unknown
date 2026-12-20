@@ -19,6 +19,10 @@ buildings (Blender 2.79, which still reads their materials).
   eoc's 400 px mug.xcf (coloured as the build menu's tavern icon 032), the goblets rendered from
   the distillery icon scene without its bottle.
 
+- 091 beer: the old icon (Jana Weigel's 2016 stein) has no surviving scene and the game has no
+  3D mug. A pewter stein is turned from the outline of eoc's mug.xcf, with a head of foam, and
+  rendered in Jana Weigel's brewery build-menu scene in place of its barrel (beer_stein.py).
+
     python3 art/resource-icon-reconstructions/compose_from_game.py [--icon 021]
 
 Writes the goods icon (original-renders/ and selected/<id>@2x.png, 64 px) and, for 021, the
@@ -244,8 +248,23 @@ def social_life(output):
                         '-strip', 'PNG32:' + str(output)], check=True)
 
 
-# goods icons put together in 2D from original pictures and renders
-LAID_OUT = {'027': social_life}
+def beer(output):
+    """091: a stein turned from eoc's mug drawing, in Jana Weigel's brewery icon scene."""
+    scene = UH / 'external/uh-gfx/buildmenu-originals/janexx/gui/buildmenu_icons/Brewery/brewery_buildmenuIcon.blend'
+    with tempfile.TemporaryDirectory() as tmp:
+        raw = Path(tmp) / 'stein.png'
+        subprocess.run([str(BLENDER), '-b', '-noaudio', '--disable-autoexec', str(scene),
+                        '--python', str(HERE / 'beer_stein.py'), '--python', str(HERE / 'render_original_scene.py'),
+                        '--', json.dumps({'frame_visible': True, 'output': str(raw)})],
+                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        # wider than the old stein: fitted to the picture instead of the old one's outline
+        subprocess.run(['magick', str(raw), '-trim', '+repage', '-filter', 'Lanczos', '-resize', '60x60',
+                        '-background', 'none', '-gravity', 'center', '-extent', '64x64', '-strip',
+                        'PNG32:' + str(output)], check=True)
+
+
+# goods icons put together from original pictures and renders
+LAID_OUT = {'027': social_life, '091': beer}
 
 
 def main():

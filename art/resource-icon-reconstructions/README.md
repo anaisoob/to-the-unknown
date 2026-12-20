@@ -8,8 +8,8 @@ references are Unknown Horizons' `content/gui/icons/resources/32/`. How each ico
 | Kind | IDs | Script |
 | --- | --- | --- |
 | Original: re-rendered from the icon's own Unknown Horizons scene | 001, 002, 003, 004, 006, 007, 008, 009, 010, 011, 012, 014, 019, 020, 022, 023, 024, 025, 026, 029, 030, 031, 039, 042, 045, 046, 047, 051, 053, 054, 057, 058, 089, 090; 099 (a frame of the original on-fire animation, kept as it is) | `render_originals.py` |
-| Composed from other models of the game, the original scene being lost | 016 (the logbook, as the build menu's school), 021 (clay pit), 027 (eoc's mug and the distillery's goblets, as the old icon), 034, 036 (the pigsty's pig), 040 (Hoehrer's cannon from the oldest sources), 052 (the stone mason's cut blocks) | `compose_from_game.py`, `render_originals.py`, `render_extra.py` |
-| New, made after the old icon with AI assistance | 005, 013, 015, 017, 018, 028, 032, 033, 035, 037, 038, 043, 044, 055, 056, 059, 060, 091, 096, 098, 150 | `render.py`, `render_extra.py` |
+| Composed from other models of the game, the original scene being lost | 016 (the logbook, as the build menu's school), 021 (clay pit), 027 (eoc's mug and the distillery's goblets, as the old icon), 034, 036 (the pigsty's pig), 040 (Hoehrer's cannon from the oldest sources), 052 (the stone mason's cut blocks), 091 (a stein turned from eoc's mug drawing, modelled with AI assistance, in Jana Weigel's brewery scene) | `compose_from_game.py`, `beer_stein.py`, `render_originals.py`, `render_extra.py` |
+| New, made after the old icon with AI assistance | 005, 013, 015, 017, 018, 028, 032, 033, 035, 037, 038, 043, 044, 055, 056, 059, 060, 096, 098, 150 | `render.py`, `render_extra.py` |
 
 Some new icons use free models by others: deer (013, Quaternius's Stag), fish (028,
 WeaponGuy's Rainbow Trout), cattle (033, 035, Quaternius's Cow), plague (098, Jake K-H's skull,
