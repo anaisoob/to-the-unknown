@@ -33,6 +33,7 @@ SOURCES = {
     '025': 'buildmenu-originals/manthus/mountain-mine/GUI-BLENDER_v256.blend',
     '026': 'buildmenu-originals/manthus/smeltery/resource1-BLENDER_v256.blend',
     '029': 'buildmenu-originals/orakeldel/ressource_icons/salt/salt_icon-BLENDER-v259.blend',
+    '030': 'buildmenu-originals/orakeldel/ressource_icons/tobacco/tobacco_leaves-BLENDER-v259.blend',
     '031': 'buildmenu-originals/orakeldel/ressource_icons/tobacco/tobacco_leaves-BLENDER-v259.blend',
     '039': 'janexx/gui/ressources/acorn/acorn-BLENDER-v276.blend',
     '042': 'buildmenu-originals/janexx/gui/ressources/grain/grain_res-BLENDER-v276.blend',
@@ -63,6 +64,7 @@ OPTIONS = {
     "024": {"layers": [0, 2], "iron_deposit": True},
     "025": {"layers": [0, 1]},
     "026": {"hide": ["furnace"], "frame_visible": True, "light_ingots": True},
+    "030": {"layers": [0, 1]},  # the green leaves (its render was saved as tobacco_plant.png)
     "031": {"layers": [0, 2]},
     "057": {"layers": [0]},
     "058": {"grapes": True},

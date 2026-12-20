@@ -32,7 +32,7 @@ https://poly.pizza/m/bjf0z6Qb9Tv
 
 Selected original model renders (original-renders/ and selected/; CC BY-SA 3.0)
 
-The 32 selected source-model icons, 016, 021 and 099 are rendered from the original Unknown Horizons gfx
+The 33 selected source-model icons, 016, 021 and 099 are rendered from the original Unknown Horizons gfx
 archive, https://github.com/unknown-horizons/gfx , using Blender 2.79 and the
 original scene materials and lighting. The camera framing is matched to the
 shipped 32px reference. The following paths are relative to that repository.
@@ -87,6 +87,7 @@ Original shared wood/dirt textures by Fabian Riedel (Kaschte), CC BY-SA 3.0.
 Orakeldel, Unknown Horizons project audiovisual CC BY-SA 3.0:
 029 orakeldel/ressource_icons/salt/salt_icon-BLENDER-v259.blend
 031 orakeldel/ressource_icons/tobacco/tobacco_leaves-BLENDER-v259.blend
+030 orakeldel/ressource_icons/tobacco/tobacco_leaves-BLENDER-v259.blend (green leaves, second layer)
 Original dried-leaf layer (third layer, zero-based index 2) used for 031.
 
 Alexander Breidenbroich (Terwarf), original project audiovisual CC BY-SA 3.0:

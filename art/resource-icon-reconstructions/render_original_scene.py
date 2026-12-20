@@ -271,7 +271,7 @@ if options.get("light_ingots"):
             slot.diffuse_color_factor = .50
 
 if options.get("frame_visible"):
-    frame_objects(visible_meshes())
+    frame_objects(visible_meshes(), options.get("view"))  # view: towards the camera
 
 if options.get("direct"):
     scene.use_nodes = False
