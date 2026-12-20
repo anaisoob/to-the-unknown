@@ -187,7 +187,7 @@ func _slot(kind: String, id: int) -> Control:
 	var b := TextureButton.new()
 	b.toggle_mode = true
 	b.focus_mode = Control.FOCUS_NONE
-	b.position = Vector2(3, 3)
+	b.position = Vector2(2, 2)  # in the middle of the 50 px frame (buildmenu_button_bg)
 	b.custom_minimum_size = Vector2(46, 46)
 	b.ignore_texture_size = true
 	b.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED

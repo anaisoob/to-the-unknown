@@ -1726,7 +1726,7 @@ func _related(o: Dictionary, box: Control) -> void:
 		b.texture_hover = _tex("%03d_h.png" % int(d.bid))
 		b.ignore_texture_size = true
 		b.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-		b.position = Vector2(3, 3)
+		b.position = Vector2(2, 2)  # in the middle of the frame
 		b.size = Vector2(46, 46)
 		b.focus_mode = Control.FOCUS_NONE
 		b.tooltip_text = main.ui.tooltip(str(d.name), str(d.tooltip), main.ui.cost_text(d.costs))

@@ -50,6 +50,22 @@ def render(svg, zoom):
     return Image.open(BytesIO(bytes(resvg_py.svg_to_bytes(svg_string=text, zoom=zoom)))).convert('RGBA')
 
 
+# drawn a little smaller in the SVG than in the old picture and 1.5 px up and left of it: the
+# drawing itself, scaled onto the old picture's outline (else the build menu's icons sit
+# off the middle of their frames)
+FIT = {'images/buttons/buildmenu_button_bg.png'}
+
+
+def fit(sheet, x, y, old, near=6):
+    w, h = old.size
+    area = sheet.crop((2 * (x - near), 2 * (y - near), 2 * (x + w + near), 2 * (y + h + near)))
+    drawing = area.crop(area.getchannel('A').getbbox())
+    left, top, right, bottom = old.getchannel('A').getbbox()
+    out = Image.new('RGBA', (2 * w, 2 * h))
+    out.paste(drawing.resize((2 * (right - left), 2 * (bottom - top)), Image.LANCZOS), (2 * left, 2 * top))
+    return out
+
+
 def pixels(img):
     return numpy.asarray(img, dtype=float)
 
@@ -66,6 +82,8 @@ def main():
         old = Image.open(gui / rel).convert('RGBA')
         w, h = old.size
         new = sheets[sheet].crop((2 * x, 2 * y, 2 * (x + w), 2 * (y + h)))
+        if rel in FIT:
+            new = fit(sheets[sheet], x, y, old)
         # only within the old picture's outline: neighbours in the drawing (a shadow above
         # res_extra_bg) stay out
         shape = numpy.asarray(old.getchannel('A').resize((2 * w, 2 * h), Image.BILINEAR), dtype=float)
