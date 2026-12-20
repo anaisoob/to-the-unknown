@@ -61,6 +61,14 @@ const TOOLS_LOW := 8
 const HARD_HOUSE_LIMITS := [24, 24, 36, 44]
 const TOOL_RECOVERY_GOALS := ["BoardsGoal", "BricksGoal", "ClayDepositCoverageGoal", "MountainCoverageGoal",
 	"CommunityGoal", "EducationGoal", "TentGoal", "FoundFeederIslandGoal", "TradingShipGoal"]
+# Without the Free Trader the first settlement must make its own tools from the
+# 30 tools on its founding ship. Grow a small village until that chain is built.
+const TOOL_BOOTSTRAP_HOUSES := 16
+const TOOL_BOOTSTRAP_BUILDINGS := ["lumberjack", "fisherman", "pavilion", "claypit", "brickyard",
+	"farm", "weaver", "mine", "charcoalburner", "smeltery", "toolmaker"]
+const TOOL_BOOTSTRAP_GOALS := ["BoardsGoal", "FoodGoal", "CommunityGoal", "TentGoal", "FaithGoal",
+	"ClayDepositCoverageGoal", "BricksGoal", "EducationGoal", "TextileGoal", "MountainCoverageGoal",
+	"ToolsGoal", "EnlargeCollectorAreaGoal", "ImproveCollectorCoverageGoal"]
 const MATERIALS_GOLD := 2000   # Hard buys boards and tools with this much gold
 const MATERIALS_STOCK := 20
 const STOCK_FULL := 0.6        # a share of the settlement's storage limit
@@ -177,6 +185,109 @@ func may_build_houses() -> bool:
 	return mine < maxi(SLOW_MIN_HOUSES, ceili(theirs * SLOW_HOUSES)) or broke()  # taxes pay for the higher tiers
 
 
+## Look for a self-sufficient first settlement when tools cannot be bought.
+func prefers_initial_deposits() -> bool:
+	return level == "hard" and ai.sim.trader.ships.is_empty() and ai.settlement_managers.is_empty()
+
+
+func _has_local_iron(sm) -> bool:
+	if sm.count_buildings("mine") > 0:
+		return true
+	for d in ai.sim.of_kind("mountain"):
+		if int(ai.sim.island_of.get(d.origin, -1)) == sm.land_manager.island and int(d.get("inv", {}).get(ai.RAW_IRON, 0)) > 0:
+			var st = ai.sim.settlement_at(d.origin)
+			if st == null or is_same(st, sm.settlement):
+				return true
+	return false
+
+
+func _without_iron() -> bool:
+	return level == "hard" and ai.sim.trader.ships.is_empty() and not ai.settlement_managers.is_empty() \
+		and not ai.settlement_managers.any(func(sm): return _has_local_iron(sm))
+
+
+func _iron_island_available() -> bool:
+	for i in ai.main.islands.size():
+		if not ai.islands.has(i):
+			var e: Array = ai.evaluate_island(i)
+			if int(e[0]) >= int(ai.ISLAND_SIZE_SEQUENCE.back()) and bool(e[3]):
+				return true
+	return false
+
+
+## Without local iron, found another settlement before the tool supply runs out.
+func needs_iron_settlement() -> bool:
+	return _without_iron() and (int(ai.player.settler_level) >= 2 or ai.want_another_village()) \
+		and _iron_island_available()
+
+
+func tools_need_imports() -> bool:
+	return int(ai.player.settler_level) >= 2 and _without_iron()
+
+
+func _tool_chain_complete(sm) -> bool:
+	return sm.count_buildings("toolmaker") > 0 and sm.count_buildings("charcoalburner") > 0 \
+		and sm.count_buildings("smeltery") > 0 and sm.count_buildings("mine") > 0
+
+
+## The first ore settlement must complete the chain even if another village was
+## founded before the Settlers unlocked the mine.
+func industrial_bootstrap(sm) -> bool:
+	return level == "hard" and ai.sim.trader.ships.is_empty() and ai.settlement_managers.size() > 1 \
+		and int(ai.player.settler_level) >= 2 and _has_local_iron(sm) \
+		and not ai.settlement_managers.any(func(other): return _tool_chain_complete(other))
+
+
+## While the first settlement cannot buy tools, give the essential chain precedence.
+func bootstrapping_tools(sm) -> bool:
+	if industrial_bootstrap(sm):
+		return true
+	return level == "hard" and ai.sim.trader.ships.is_empty() and not sm.land_manager.feeder_island \
+		and not tools_need_imports() and not _tool_chain_complete(sm) \
+		and (ai.settlement_managers.size() == 1 or (int(ai.player.settler_level) < 2 and _has_local_iron(sm)))
+
+
+## Reserve the tools for the essential producers, including a future ore settlement
+## when the first island cannot supply them locally.
+func can_spend_tools(sm, kind: String, cost: int) -> bool:
+	if cost == 0:
+		return true
+	if tools_need_imports():
+		var cargo: int = ai.MIN_IRON_ISLAND_TOOLS if _iron_island_available() else ai.MIN_NEW_ISLAND_TOOLS
+		return int(sm.settlement.inventory.get(ai.TOOLS, 0)) >= cost + cargo
+	if not bootstrapping_tools(sm):
+		return true
+	var required_buildings := ["lumberjack", "mine", "charcoalburner", "smeltery", "toolmaker"] if industrial_bootstrap(sm) else TOOL_BOOTSTRAP_BUILDINGS
+	var reserve := 0
+	for required in required_buildings:
+		var missing := maxi(0, 1 - sm.count_buildings(required) - int(required == kind))
+		reserve += missing * int(ai.sim.world.buildings[required].costs.get(ai.TOOLS, 0))
+	if _without_iron() and _iron_island_available():
+		reserve += ai.MIN_IRON_ISLAND_TOOLS - 9  # the nine tools already reserved for the iron chain
+	return int(sm.settlement.inventory.get(ai.TOOLS, 0)) >= cost + reserve
+
+
+func bootstrap_goal(sm, name: String) -> bool:
+	if not name in TOOL_BOOTSTRAP_GOALS:
+		return false
+	if industrial_bootstrap(sm):
+		if name == "TentGoal":
+			return false
+		if sm.count_buildings("tent") == 0 and name in ["FoodGoal", "FaithGoal", "EducationGoal", "TextileGoal", "CommunityGoal"]:
+			return false
+	match name:
+		"TentGoal":
+			return sm.count_buildings("tent") < TOOL_BOOTSTRAP_HOUSES or (sm.count_buildings("pavilion") == 0 \
+				and not sm.village_builder.village_building_missing("pavilion"))
+		"FaithGoal":
+			return sm.count_buildings("pavilion") < 2 and int(ai.player.settler_level) < 2
+		"BoardsGoal":
+			return sm.count_buildings("lumberjack") < 2 and int(sm.settlement.inventory.get(ai.BOARDS, 0)) < 15
+		"FoodGoal":
+			return int(sm.settlement.inventory.get(ai.FOOD, 0)) < 15
+	return true
+
+
 ## The goals of this tick with the fixes: [priority, seq, sm, name, ...] lists.
 func adjust_goals(goals: Array) -> Array:
 	if not may_build_houses():
@@ -204,6 +315,19 @@ func adjust_goals(goals: Array) -> Array:
 			g = g.duplicate()
 			var name: String = g[3]
 			var tools: int = int(sm.settlement.inventory.get(ai.TOOLS, 0))
+			if bootstrapping_tools(sm):
+				if not bootstrap_goal(sm, name):
+					continue
+				if name in ["MountainCoverageGoal", "ToolsGoal"]:
+					g[0] = maxi(int(g[0]), 1000)
+				elif name in ["BricksGoal", "ClayDepositCoverageGoal"]:
+					g[0] = maxi(int(g[0]), 920)
+				elif name in ["EducationGoal", "TextileGoal"]:
+					g[0] = maxi(int(g[0]), 880)
+				elif name == "FaithGoal" and sm.count_buildings("pavilion") == 0:
+					g[0] = maxi(int(g[0]), 930)
+				elif name == "EnlargeCollectorAreaGoal":
+					g[0] = 650  # use storage extensions for actual plans first
 			if name == "TentGoal" and not hard_may_build_houses(sm):
 				continue
 			if name in ["ToolsGoal", "MountainCoverageGoal"] and tools < TOOLS_LOW:
@@ -249,6 +373,8 @@ func hard_may_build_houses(sm) -> bool:
 func may_run_after_block(name: String, blocked_name: String, sm) -> bool:
 	if level != "hard":
 		return false
+	if bootstrapping_tools(sm):
+		return bootstrap_goal(sm, name)
 	if blocked_name == "ToolsGoal" and int(sm.settlement.inventory.get(ai.TOOLS, 0)) < TOOLS_LOW \
 			and sm.count_buildings("toolmaker") == 0:
 		return name in TOOL_RECOVERY_GOALS or name == "FoodGoal" and int(sm.settlement.inventory.get(ai.FOOD, 0)) < 10
@@ -257,9 +383,9 @@ func may_run_after_block(name: String, blocked_name: String, sm) -> bool:
 
 ## Save part of a positive income once another island can solve a space shortage or house more people.
 func saving_for_expansion() -> bool:
-	if ai.settlement_managers.is_empty() or not (ai.need_feeder_island or ai.want_another_village()):
+	if ai.settlement_managers.is_empty() or not (ai.need_feeder_island or ai.want_another_village() or needs_iron_settlement()):
 		return false
-	var target: int = ai.MIN_NEW_FEEDER_ISLAND_GOLD if ai.need_feeder_island else ai.MIN_NEW_ISLAND_GOLD
+	var target: int = ai.MIN_NEW_FEEDER_ISLAND_GOLD if ai.need_feeder_island and not needs_iron_settlement() else ai.MIN_NEW_ISLAND_GOLD
 	return int(ai.player.gold) < target + 1000 and ai.can_found_feeder_island() and ai_balance() > 100
 
 
@@ -277,8 +403,8 @@ func expansion_materials(sm) -> Dictionary:
 	var out := {}
 	if int(ai.player.gold) >= MATERIALS_GOLD:
 		out = {ai.BOARDS: MATERIALS_STOCK, ai.TOOLS: MATERIALS_STOCK}
-	var feeder: bool = ai.need_feeder_island
-	if (feeder or (ai.want_another_village() and sm.can_provide_resources())) \
+	var feeder: bool = ai.need_feeder_island and not needs_iron_settlement()
+	if (feeder or needs_iron_settlement() or (ai.want_another_village() and sm.can_provide_resources())) \
 			and int(ai.player.gold) >= (ai.MIN_NEW_FEEDER_ISLAND_GOLD if feeder else ai.MIN_NEW_ISLAND_GOLD):
 		out = {ai.BOARDS: ai.MAX_NEW_ISLAND_BOARDS, ai.TOOLS: ai.MAX_NEW_ISLAND_TOOLS}
 		if not feeder:

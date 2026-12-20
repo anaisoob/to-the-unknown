@@ -197,6 +197,12 @@ func can_provide_resources() -> bool:
 	if not village_builder.tent_queue.is_empty():
 		return false
 	var tents: Array = production.own_buildings("tent")
+	var next_tier := int(ai.player.settler_level) + 1
+	# A finished village cannot reach a tier requiring more houses than the whole
+	# player has room for. The founder must add another village, even at early tiers.
+	if next_tier < ai.sim.tier_houses.size() \
+			and ai.sim.houses_from(str(ai.player.id), 0) < int(ai.sim.tier_houses[next_tier]):
+		return true
 	var settlers := tents.filter(func(b): return int(b.level) >= 2).size()
 	return settlers > tents.size() * NEW_SETTLEMENT_SETTLER_RATIO
 
@@ -208,7 +214,8 @@ func count_buildings(kind: String) -> int:
 ## Entities.buildings[...].have_resources: the settlement's goods and the owner's gold.
 func have_resources(kind: String) -> bool:
 	var costs: Dictionary = ai.main.world.trail_costs if kind == "trail" else ai.main.world.buildings[kind].costs
-	return ai.sim.can_afford(costs, 1, settlement)
+	return ai.difficulty.can_spend_tools(self, kind, int(costs.get(ai.TOOLS, 0))) \
+		and ai.sim.can_afford(costs, 1, settlement)
 
 
 ## Mine.get_loading_area: three tiles of one side, by its rotation; else the rectangle.
@@ -302,7 +309,8 @@ func add_goals(goals: Array) -> void:
 		TRADING_SHIP_GOAL, COMBAT_SHIP_GOAL, FOUND_FEEDER_ISLAND_GOAL, FIRE_STATION_GOAL, DOCTOR_GOAL,
 		HYGIENE_GOAL]
 	for g in village:
-		if int(ai.player.settler_level) < int(g[3]) or int(g[2]) > tents:
+		var min_tents := 1 if g[0] == "FaithGoal" and ai.difficulty.bootstrapping_tools(self) else int(g[2])
+		if int(ai.player.settler_level) < int(g[3]) or min_tents > tents:
 			continue  # Goal.can_be_activated
 		if g[0] == "CommunityGoal" and not village_builder.village_building_missing("main_square"):
 			continue

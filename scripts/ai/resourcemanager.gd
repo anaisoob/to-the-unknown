@@ -289,6 +289,8 @@ func _default_requirement(res: String) -> int:
 		return DEFAULT_RESOURCE_REQUIREMENT
 	if res == CANNON_RESERVE_RES and sm.ai.need_more_combat_ships and not sm.production.own_buildings("boatbuilder").is_empty():
 		return DEFAULT_CANNON_REQUIREMENT
+	if res == "7" and sm.ai.difficulty.industrial_bootstrap(sm):
+		return 12  # bricks for smeltery, toolmaker and charcoal burner imported from the first village
 	if res == "7" and sm.land_manager.feeder_island:  # default_feeder_island_brick_requirement
 		return DEFAULT_FEEDER_ISLAND_BRICK_REQUIREMENT if int(sm.ai.player.settler_level) > 0 else 0
 	if res == "5" and not sm.land_manager.feeder_island:

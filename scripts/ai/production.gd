@@ -451,11 +451,31 @@ func add_goals(goals: Array, tents: int) -> void:
 		if for_others(str(r)) > 0.0:
 			lacking[r] = true
 	for g in list:
-		if int(sm.ai.player.settler_level) < int(g[3]) or int(g[2]) > tents:
+		var min_tier := 0 if sm.ai.difficulty.bootstrapping_tools(sm) and g[0] in ["ClayDepositCoverageGoal", "MountainCoverageGoal"] else int(g[3])
+		var min_tents := int(g[2])
+		var priority := int(g[1])
+		# A small island village must be able to replace its last ship before it
+		# can found another settlement and reach the next housing threshold.
+		# Build where the replacement can be supplied without another ship.
+		if g[0] == "BoatBuilderGoal" and min_tents > tents and sm.ai.difficulty.level == "hard" \
+				and sm.ai.need_more_ships and sm.ai.ship_states.is_empty():
+			if own_buildings("weaver").is_empty() and sm.ai.settlement_managers.any(func(other):
+				return other.count_buildings("weaver") > 0 and not other.production._boat_builder_options().is_empty()):
+				continue  # wait for the village that can supply sails for further ships
+			var yard_costs: Dictionary = data("boatbuilder").costs.duplicate()
+			for line in data("boatbuilder").ship_lines:
+				if line.unit == "HUKER_SHIP":
+					for r in line.consumes:
+						yard_costs[r] = int(yard_costs.get(r, 0)) + int(line.consumes[r])
+					break
+			if sm.ai.sim.can_afford(yard_costs, 1, sm.settlement):
+				min_tents = 0
+				if not own_buildings("weaver").is_empty():
+					priority += 1  # prefer an island that can keep making sails
+		if int(sm.ai.player.settler_level) < min_tier or min_tents > tents:
 			continue
 		var t0 := Time.get_ticks_usec()
 		var active := false
-		var priority := int(g[1])
 		match g[0]:
 			"FeederFoodGoal", "FeederTextileGoal", "FeederSaltGoal", "FeederBeerGoal", "FeederMeatGoal", "FeederBreadGoal":
 				priority += FEEDER_EXTRA_PRIORITY
@@ -485,7 +505,7 @@ func add_goals(goals: Array, tents: int) -> void:
 			"BeerGoal":
 				active = _chain_goal_update(BEER)
 			"SignalFireGoal":
-				active = own_buildings("signalfire").is_empty()
+				active = not sm.ai.sim.trader.ships.is_empty() and own_buildings("signalfire").is_empty()
 			"BricksGoal":
 				active = _chain_goal_update(BRICKS)
 			"ClayDepositCoverageGoal":  # DepositCoverageGoal
@@ -497,7 +517,8 @@ func add_goals(goals: Array, tents: int) -> void:
 			"BoatBuilderGoal":  # one for the whole player
 				active = sm.ai.boat_builders().is_empty()
 			"ToolsGoal":  # can_be_activated: a raw iron deposit and bricks
-				active = have_deposit(RAW_IRON) and production(BRICKS) > 0.0 and _chain_goal_update(TOOLS)
+				active = have_deposit(RAW_IRON) and (production(BRICKS) > 0.0 or sm.ai.difficulty.industrial_bootstrap(sm)) \
+					and _chain_goal_update(TOOLS)
 			"CoastalTowerGoal":  # at war: only with the tower's cannons in stock
 				active = wants_tower() and int(sm.settlement.inventory.get(CANNON, 0)) >= int(data("woodentower").costs.get(CANNON, 0))
 				if sm.ai.navy_planner.alarmed():
@@ -527,6 +548,10 @@ func execute(name: String) -> String:
 		"BoardsGoal":
 			return _chain_result(chains.build(BOARDS, requirement(BOARDS) * PRODUCTION_LEVEL_MULTIPLIER))
 		"FoodGoal":
+			if sm.ai.difficulty.bootstrapping_tools(sm) and not own_buildings("pasture").is_empty():
+				var result := _bootstrap_food_field()
+				if result != "skip":
+					return result
 			return _chain_result(chains.build(FOOD, requirement(FOOD) * PRODUCTION_LEVEL_MULTIPLIER))
 		"MeatGoal":
 			return _chain_result(chains.build(MEAT, goal_amount(MEAT)))
@@ -553,6 +578,11 @@ func execute(name: String) -> String:
 		"MountainCoverageGoal":
 			return _improve_deposit_coverage(RAW_IRON)
 		"ToolsGoal":
+			if sm.ai.difficulty.bootstrapping_tools(sm):
+				# Complete one working chain before spending tools on extra upstream capacity.
+				for kind in ["mine", "smeltery", "toolmaker", "charcoalburner"]:
+					if own_buildings(kind).is_empty():
+						return build_kind(kind, TOOLS)
 			return _chain_result(chains.build(TOOLS, requirement(TOOLS) * PRODUCTION_LEVEL_MULTIPLIER))
 		"CoastalTowerGoal":
 			return build_best("woodentower", func(): return _tower_options())
@@ -1792,6 +1822,21 @@ func _execute_farm_option(e: Array, field_kind: String) -> String:
 		return "unknown_error"
 	pb.version += 1  # the road strip is not kept free: the fork's execute leaves it out
 	return "ok"
+
+
+## Use an existing farm's empty field plots to produce food without spending tools
+## on a new farm or fisherman during the first settlement's tool bootstrap.
+func _bootstrap_food_field() -> String:
+	var result := build_field("potatofield")
+	if result != "need_parent_first":
+		return result
+	for kind in FIELDS_KINDS:
+		if kind == "potatofield":
+			continue
+		var spots := unused_fields(kind)
+		if not spots.is_empty():
+			return _execute_farm_option([0.0, "modify", spots[0]], "potatofield")
+	return "skip"
 
 
 ## AbstractField.build: the first unused spot of its kind, else the farm must come first.

@@ -316,3 +316,40 @@ regeneration from the original warehouse and signal-fire building models.
 `python3 art/buildmenu-icons/render.py --icon 001 --icon 015 --icon 018 --icon 024 --icon 038 --icon 043 --icon 053 --icon 066 --icon 067` regenerates the revised second-batch icons for visual review.
 `python3 art/buildmenu-icons/render.py --icon 018 --icon 038 --icon 053 --icon 066 --icon 067` regenerates the third review batch.
 `python3 art/buildmenu-icons/render.py --icon 018 --icon 038 --icon 053 --icon 066` regenerates the approved posed source compositions through `render_posed.py` (Pillow and NumPy).
+
+
+## Hard AI tools and interrupted voyages
+
+| Command | Expected result |
+| --- | --- |
+| `G -- --map=random:6:150:50:70:70:30 --seed=6 --ai=2 --aidiff=hard,hard --nopirate --notrader --run=7200 --tiertimes --aitrace=300` | The Hard players conserve the founding ship's tools for the first brick and iron chains, claim deposits early and build a small village until their toolmakers are ready. Repeat with each of `--nopirate` and `--notrader` omitted, then with both omitted. |
+| `G -- --map=random:6:150:50:70:70:30 --seed=6 --ai=2 --aidiff=hard,hard --run=7200 --tiertimes --aitrace=300 --goaltrace=mission_recovery --saveto=/tmp/ai-voyages.json` | During the war, `mission recovery` lines show civilian missions whose ship stopped or changed course in combat. The original mission resumes as soon as the attack or flight ends. |
+
+
+## Domestic trade after ship losses
+
+| Command | Expected result |
+| --- | --- |
+| `G -- --map=random:6:150:50:70:70:30 --seed=3 --ai=2 --aidiff=hard,hard --nopirate --notrader --run=7200 --tiertimes --aitrace=300 --saveto=/tmp/ai-food-delivery.json` | Both players import food from their feeder settlements. Lost and cancelled voyages no longer count as incoming ships, and deliveries prioritize depleted household goods over bricks. The previously declining first AI keeps its merchant houses and recovers after shortages. |
+| `G -- --loadfrom=dist/ai-trade-recovery/test-results/s3-p0-t0.json --run=1800 --tiertimes --aitrace=300 --saveto=/tmp/ai-food-reload.json` | A genuine earlier game with two phantom incoming ships loads; the new live mission count allows fresh transport missions. |
+
+## Small villages and iron settlements
+
+Run two Hard opponents on the same random map and game seed, with an idle human.
+For the paired comparison use seeds 11, 23, 3 and 6. Run each once with the pirate
+and Free Trader, once with `--nopirate --notrader`. Seed 11 with the pirate and no
+Free Trader is the original small-village reproduction.
+
+```sh
+nice -n 19 G --headless -- --map=random:11:150:50:70:70:30 --seed=11 --ai=2 --aidiff=hard,hard --notrader --run=7200 --tiertimes --aitrace=600 --saveto=/tmp/small-village.json
+```
+
+Replace `G` with the actual Godot executable and `--path .` as above, or use the
+Linux release executable. A completed village with fewer houses than the next
+empire-wide tier threshold can supply another settlement. If the empire cannot
+make tools from local deposits, it reserves cargo for an ore settlement and
+prioritizes the tool chain when Settlers unlock it. If a Hard player loses its
+last ship, a smaller village with the materials for a boat builder and a new
+ship can build the replacement even below the usual 16-house limit. Seed 3
+reproduces this with both the pirate and Free Trader enabled. The traces show
+the founding and later population, tier and production changes.
