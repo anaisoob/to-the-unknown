@@ -103,5 +103,8 @@ Matthias Dittrich (Manthus), original project audiovisual CC BY-SA 3.0:
 023 manthus/charcoal-pile/gui-BLENDER_v256.blend (original sack and charcoal layer)
 024, 025 manthus/mountain-mine/GUI-BLENDER_v256.blend
 026 manthus/smeltery/resource1-BLENDER_v256.blend
+027 the three goblets of manthus/destillery/GUI-BLENDER_v256.blend (without the bottle),
+    with eoc's mug (eoc/gui/icons/buildmenu/mug.xcf, Unknown Horizons project, CC BY-SA
+    3.0), laid out as eoc's old placeholder icon (compose_from_game.py)
 The original grey/iron oxide rocks and single pickaxe are isolated and arranged
 for 024, the ore/hammer layer for 025, and the original ingots for 026, with their iron material a medium grey.

@@ -14,6 +14,11 @@ buildings (Blender 2.79, which still reads their materials).
   source; it reuses the build-menu school icon (021), composed from Andreas Lis's logbook model
   (art/buildmenu-icons, render_model.py), framed as the old goods icon.
 
+- 027 social life: the old icon (eoc's 2011 placeholder) puts his pewter mug next to Matthias
+  Dittrich's three blue goblets. It is put together again from both originals: the mug from
+  eoc's 400 px mug.xcf (coloured as the build menu's tavern icon 032), the goblets rendered from
+  the distillery icon scene without its bottle.
+
     python3 art/resource-icon-reconstructions/compose_from_game.py [--icon 021]
 
 Writes the goods icon (original-renders/ and selected/<id>@2x.png, 64 px) and, for 021, the
@@ -211,13 +216,51 @@ def frame(raw, reference, output):
                         'PNG32:' + str(output)], check=True)
 
 
+def social_life(output):
+    """027: eoc's mug in front of Matthias Dittrich's goblets, laid out as the old icon."""
+    gfx = UH / 'external/uh-gfx/buildmenu-originals'
+    mug_xcf = str(gfx / 'eoc/gui/icons/buildmenu/mug.xcf')
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        subprocess.run([str(BLENDER), '-b', '-noaudio', '--disable-autoexec',
+                        str(gfx / 'manthus/destillery/GUI-BLENDER_v256.blend'), '--python',
+                        str(HERE / 'render_original_scene.py'), '--',
+                        json.dumps({'hide': ['Bottle'], 'frame_visible': True, 'output': str(tmp / 'goblets.png')})],
+                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        # the mug's body and drink layers, tinted as build-menu icon 032
+        subprocess.run(['magick', mug_xcf + '[3]', '-colorspace', 'sRGB', '-fill', '#79694a', '-colorize', '32%',
+                        str(tmp / 'body.png')], check=True)
+        subprocess.run(['magick', mug_xcf + '[0]', '-colorspace', 'sRGB',
+                        '-channel', 'R', '-evaluate', 'multiply', '1.85', '+channel',
+                        '-channel', 'G', '-evaluate', 'multiply', '1.48', '+channel',
+                        '-channel', 'B', '-evaluate', 'multiply', '.65', '+channel',
+                        '-fill', '#d0b886', '-colorize', '28%', str(tmp / 'drink.png')], check=True)
+        subprocess.run(['magick', '-background', 'none', str(tmp / 'body.png'), str(tmp / 'drink.png'),
+                        '-flatten', '-trim', '+repage', '-filter', 'Lanczos', '-resize', 'x46', str(tmp / 'mug.png')],
+                       check=True)
+        subprocess.run(['magick', '-size', '64x64', 'xc:none',
+                        '(', str(tmp / 'goblets.png'), '-trim', '+repage', '-filter', 'Lanczos', '-resize', '42x48', ')',
+                        '-geometry', '+22+10', '-composite', str(tmp / 'mug.png'), '-geometry', '+2+14', '-composite',
+                        '-strip', 'PNG32:' + str(output)], check=True)
+
+
+# goods icons put together in 2D from original pictures and renders
+LAID_OUT = {'027': social_life}
+
+
 def main():
     import argparse
     sys.path.insert(0, str(HERE))
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--icon', action='append', choices=sorted(set(ICONS) | set(REFRAMED)))
+    parser.add_argument('--icon', action='append', choices=sorted(set(ICONS) | set(REFRAMED) | set(LAID_OUT)))
     args = parser.parse_args()
-    for icon in args.icon or sorted(set(ICONS) | set(REFRAMED)):
+    for icon in args.icon or sorted(set(ICONS) | set(REFRAMED) | set(LAID_OUT)):
+        if icon in LAID_OUT:
+            out = HERE / 'original-renders' / (icon + '@2x.png')
+            LAID_OUT[icon](out)
+            shutil.copy(out, HERE / 'selected' / out.name)
+            print(out)
+            continue
         if icon in REFRAMED:
             source, outputs = REFRAMED[icon]
             frame(source, UH / 'content/gui/icons/resources/32' / (icon + '.png'), outputs[0])
