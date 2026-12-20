@@ -169,7 +169,7 @@ func _owned(res: String) -> int:
 func _game_over(have: int, need: int) -> void:
 	_over = true
 	Audio.play_ui("lose.ogg", 0.7, "sounds/events/scenario")
-	var text := Lang.t("You have {have} tools and no toolmaker. Without the free trader only a toolmaker makes tools, and his buildings (mine, charcoal burner, smeltery, toolmaker) need {need} tools to build. No other player can sell you any.",
+	var text := Lang.t("You have {have} tools and no way to make more. Without the free trader only a toolmaker makes tools; the buildings his chain still lacks (mine, charcoal burner, smeltery or toolmaker) need {need} tools to build. No other player can sell you any.",
 			{"have": have, "need": need})
 	if Net.active():
 		main.ui.add_custom(text, null, 60.0)
