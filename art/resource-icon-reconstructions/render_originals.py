@@ -42,6 +42,7 @@ SOURCES = {
     '046': 'buildmenu-originals/janexx/gui/ressources/spices/spices_BLENDER-v272.blend',
     '047': 'buildmenu-originals/janexx/gui/ressources/condiments/condiments-BLENDER-v272.blend',
     '051': 'buildmenu-originals/janexx/gui/ressources/stone deposit/stonedeposit_resicon-BLENDER-v277_cycles.blend',
+    '052': 'pioneer-static/stonemason.blend',  # gfx janexx/buildings/stone mason/stone_mason-BLENDER-v277.blend
     '053': 'buildmenu-originals/janexx/gui/ressources/cacao/cacao-BLENDER-v276.blend',
     '057': 'buildmenu-originals/janexx/gui/ressources/vine/vines_grapes_BLENDER-276.blend',
     '058': 'buildmenu-originals/janexx/gui/ressources/vine/vines_grapes_BLENDER-276.blend',
@@ -72,6 +73,8 @@ OPTIONS = {
             "stretch": [[["Cube"], [0, -3.3, 1.6], [1, 1.15, 1]]],  # a longer barrel, as the old icon
             "rotate": [[["Cube", "Cube.001", "Cube.004"], [0, -3.3, 1.6], [12, 0, 0]]],  # barrel raised
             "recolour": {name: [[.66, .47, .33], [.9, .7, .52]] for name in ("Wood", "Wood.001")}},
+    "052": {"layers": [1], "frame_visible": True,  # the cut blocks of the stone mason's build-menu layer
+            "hide": ["Ground.001", "stone_big_buildmenu", "rockd02_buildmenu"]},
     "057": {"layers": [0]},
     "058": {"grapes": True},
 }
