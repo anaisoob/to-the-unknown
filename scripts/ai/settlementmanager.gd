@@ -197,6 +197,12 @@ func can_provide_resources() -> bool:
 	if not village_builder.tent_queue.is_empty():
 		return false
 	var tents: Array = production.own_buildings("tent")
+	var next_tier := int(ai.player.settler_level) + 1
+	# A finished village cannot reach a tier requiring more houses than the whole
+	# player has room for. The founder must add another village, even at early tiers.
+	if next_tier < ai.sim.tier_houses.size() \
+			and ai.sim.houses_from(str(ai.player.id), 0) < int(ai.sim.tier_houses[next_tier]):
+		return true
 	var settlers := tents.filter(func(b): return int(b.level) >= 2).size()
 	return settlers > tents.size() * NEW_SETTLEMENT_SETTLER_RATIO
 

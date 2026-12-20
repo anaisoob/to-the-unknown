@@ -8,6 +8,7 @@ extends RefCounted
 const Geom := preload("res://scripts/ai/geom.gd")
 const LandManager := preload("res://scripts/ai/landmanager.gd")
 const SettlementManager := preload("res://scripts/ai/settlementmanager.gd")
+const VillageBuilder := preload("res://scripts/ai/villagebuilder.gd")
 const TICK_INTERVAL := 32        # AIPlayer.tick_interval
 const TICK_LONG_INTERVAL := 128  # AIPlayer.tick_long_interval
 const BUILD_DISTANCE := 5        # BUILDINGS.BUILD.MAX_BUILDING_SHIP_DISTANCE
@@ -29,6 +30,7 @@ const RAW_IRON_IMPORTANCE := 0.05
 const NO_RAW_IRON_PENALTY := 30
 const MIN_NEW_ISLAND_GOLD := 8000
 const MIN_NEW_ISLAND_TOOLS := 5
+const MIN_IRON_ISLAND_TOOLS := 12  # mine, smeltery, toolmaker, charcoal burner, lumberjack and storage
 const MIN_NEW_ISLAND_BOARDS := 17
 const MIN_NEW_ISLAND_FOOD := 10
 # the most loaded on a ship for a new settlement (PrepareFoundationShip)
@@ -259,7 +261,7 @@ var _deposits = null
 var _island_values := {}  # island -> [sim.change_id, value] (__island_value_cache)
 
 
-## _evaluate_island: [flat land not settled, utility value, both deposits available].
+## _evaluate_island: [flat land not settled, utility value, clay available, iron available].
 func evaluate_island(i: int) -> Array:
 	# the value changes with the settlements and their land (island.last_change_id)
 	var land := 0
@@ -316,7 +318,7 @@ func _evaluate_island(i: int) -> Array:
 				value += COMPACT_EMPIRE_IMPORTANCE / (rect_distance(box, Rect2i(w.origin, sim.size_of(w))) + EXTRA_WAREHOUSE_DISTANCE)
 		else:
 			value -= NEARBY_ENEMY_PENALTY / (rect_distance(box, island_bounds(int(st.island))) + EXTRA_ENEMY_ISLAND_DISTANCE)
-	return [flat, maxi(2, int(value)), clay >= MIN_RAW_CLAY and iron >= MIN_RAW_IRON]
+	return [flat, maxi(2, int(value)), clay >= MIN_RAW_CLAY, iron >= MIN_RAW_IRON]
 
 
 func _warehouse_of(st: Dictionary):
@@ -326,18 +328,51 @@ func _warehouse_of(st: Dictionary):
 	return null
 
 
+## Run the normal village planner on a private land manager, before a warehouse
+## is placed. Its estimate counts actual planned residences after service buildings.
+class VillagePreview:
+	var ai
+	var land_manager
+
+	func warehouse():
+		return null
+
+
+func _estimated_village_houses(i: int, evaluation: Array) -> int:
+	if evaluation.size() > 4:
+		return int(evaluation[4])
+	var preview := VillagePreview.new()
+	preview.ai = self
+	preview.land_manager = LandManager.new(self, i)
+	var state := rng.state
+	var village := VillageBuilder.new(preview)
+	rng.state = state  # a preview must not consume the actual village's random stream
+	var houses := village.tent_queue.size()
+	evaluation.append(houses)
+	return houses
+
+
 ## _choose_island: a random big enough island, chance by its value (only_free: where
 ## nobody has a settlement).
-func choose_island(min_land: int, only_free := false, require_deposits := false):
+func choose_island(min_land: int, only_free := false, require_clay := false, require_iron := false, min_houses := 0):
 	var options := []
 	for i in main.islands.size():
 		if islands.has(i) or only_free and sim.settlements.any(func(st): return int(st.island) == i):
 			continue
 		var e := evaluate_island(i)
-		if int(e[0]) >= min_land and (not require_deposits or bool(e[2])):
-			options.append([int(e[1]), i])
+		if int(e[0]) < min_land or (require_clay and not bool(e[2])) or (require_iron and not bool(e[3])):
+			continue
+		var houses := 0
+		if require_clay or require_iron or min_houses > 0:
+			houses = _estimated_village_houses(i, e)
+		if houses >= min_houses:
+			options.append([int(e[1]), i, mini(houses, int(sim.tier_houses.max()))])
 	if options.is_empty():
 		return null
+	if require_clay or require_iron or min_houses > 0:
+		# Above the tier thresholds, the original island score decides.
+		var capacity: int = options.map(func(o): return o[2]).max()
+		options = options.filter(func(o): return o[2] == capacity)
 	var total := 0
 	for o in options:
 		total += int(o[0])
@@ -361,7 +396,8 @@ func choose_island(min_land: int, only_free := false, require_deposits := false)
 func have_starting_resources(ship, st = null, feeder := false) -> bool:
 	if int(player.gold) < (MIN_NEW_FEEDER_ISLAND_GOLD if feeder else MIN_NEW_ISLAND_GOLD):
 		return false
-	var need := {BOARDS: MIN_NEW_ISLAND_BOARDS, FOOD: MIN_NEW_ISLAND_FOOD, TOOLS: MIN_NEW_ISLAND_TOOLS}
+	var tools := MIN_IRON_ISLAND_TOOLS if not feeder and difficulty.needs_iron_settlement() else MIN_NEW_ISLAND_TOOLS
+	var need := {BOARDS: MIN_NEW_ISLAND_BOARDS, FOOD: MIN_NEW_ISLAND_FOOD, TOOLS: tools}
 	if feeder:
 		need.erase(FOOD)
 	for r in need:
@@ -417,10 +453,32 @@ func settlement_founder_tick() -> void:
 	var ways := [false] if difficulty.easy() else [true, false]
 	var sizes: Array = [MIN_FEEDER_ISLAND_AREA] if difficulty.level == "hard" and need_feeder_island else ISLAND_SIZE_SEQUENCE
 	if difficulty.prefers_initial_deposits():
-		# An island with another settlement can still have free deposits of both kinds.
-		# Prefer that to an empty island where the first town cannot make tools.
+		# Prefer a village that can reach Settlers with both deposits; a clay island
+		# with room for houses can instead found an iron settlement later.
+		var min_houses := int(sim.tier_houses[2])
 		for only_free in ways:
-			island = choose_island(ISLAND_SIZE_SEQUENCE.back(), only_free, true)
+			island = choose_island(ISLAND_SIZE_SEQUENCE.back(), only_free, true, true, min_houses)
+			if island != null:
+				break
+		if island == null:
+			for only_free in ways:
+				island = choose_island(ISLAND_SIZE_SEQUENCE.back(), only_free, true, false, min_houses)
+				if island != null:
+					break
+		if island == null:
+			for only_free in ways:
+				island = choose_island(ISLAND_SIZE_SEQUENCE.back(), only_free, true, true)
+				if island != null:
+					break
+	if difficulty.needs_iron_settlement() and _try_iron_expansion(ship, ways):
+		return
+	var next_tier := int(player.settler_level) + 1
+	if island == null and not need_feeder_island and difficulty.level == "hard" and sim.trader.ships.is_empty() \
+			and next_tier < sim.tier_houses.size() and sim.houses_from(str(player.id), 0) < int(sim.tier_houses[next_tier]):
+		# When housing is the limit, prefer a village with actual residence slots
+		# instead of simply another island with a lot of flat terrain.
+		for only_free in ways:
+			island = choose_island(ISLAND_SIZE_SEQUENCE.back(), only_free, false, false, 1)
 			if island != null:
 				break
 	for min_size in sizes:
@@ -461,6 +519,39 @@ func settlement_founder_tick() -> void:
 			else:
 				start_prepare_foundation_ship(sm, ship)
 			return
+
+
+## An empire without iron can found an ore settlement once it needs another
+## village or reaches the Settlers, before waiting for higher tiers.
+func _try_iron_expansion(ship, ways: Array) -> bool:
+	if missions.any(func(m): return m.type in ["found_settlement", "prepare_foundation_ship"]):
+		return true
+	var island = null
+	for only_free in ways:
+		island = choose_island(ISLAND_SIZE_SEQUENCE.back(), only_free, true, true)
+		if island != null:
+			break
+	if island == null:
+		for only_free in ways:
+			island = choose_island(ISLAND_SIZE_SEQUENCE.back(), only_free, false, true)
+			if island != null:
+				break
+	if island == null:
+		return false
+	if have_starting_resources(ship):
+		if ship == null:
+			request_ship()
+		else:
+			_found_settlement(int(island), ship, false)
+		return true
+	for sm in settlement_managers:
+		if have_starting_resources(ship, sm.settlement):
+			if ship == null:
+				request_ship()
+			else:
+				start_prepare_foundation_ship(sm, ship, false)
+			break
+	return true
 
 
 func _found_settlement(island: int, ship: Dictionary, feeder: bool) -> void:
