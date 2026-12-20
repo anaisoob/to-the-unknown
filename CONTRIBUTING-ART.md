@@ -40,9 +40,9 @@ come from four sources:
   condiments (047), stone deposit (051), cocoa beans (053), vines (057), grapes (058), hop plant
   (089), hops (090). Sources and authors in `art/resource-icon-reconstructions/CREDITS.txt`.
 - **Composed from other models of the game**, where the icon's own scene is lost: clay (021, the
-  clay pit's wheelbarrow, clay and shovel), pigs (034, 036, the pigsty's pig), plague (098, the
-  plague skull).
-- **Built on a free model by a person:** deer (013), fish (028), cattle (033, 035). The models and
+  clay pit's wheelbarrow, clay and shovel), pigs (034, 036, the pigsty's pig).
+- **Built on a free model by a person:** deer (013), fish (028), cattle (033, 035), plague
+  (098). The models and
   their authors are listed in `art/resource-icon-reconstructions/CREDITS.txt`.
 - **New, AI-assisted, after the old icon:** all the others: raw wool (002), meat (005), bricks
   (007), faith (011), potatoes (015), education (016), sugarcane (017), sugar (018), community

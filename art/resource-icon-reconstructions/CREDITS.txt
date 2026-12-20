@@ -1,7 +1,9 @@
 Goods icons (art/resource-icon-reconstructions/selected)
 
-The goods' icons were drawn again in Blender for To The Unknown, with AI assistance, after the
-Unknown Horizons icons (by the Unknown Horizons project). Both sets of images are under
+The goods' icons were made again in Blender for To The Unknown: some rendered from the Unknown
+Horizons artists' own scenes or composed from the game's models (listed below with their
+authors), the others made with AI assistance after the Unknown Horizons icons (by the Unknown
+Horizons project). All of them are under
 Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0).
 https://creativecommons.org/licenses/by-sa/3.0/
 
