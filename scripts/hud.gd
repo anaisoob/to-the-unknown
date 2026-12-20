@@ -763,6 +763,7 @@ func _tab_bg() -> StyleBoxTexture:
 ## Shows a content control in the panel with these tabs ([icon base, tooltip, active]).
 func show_panel(content: Control, tabs: Array, on_tab: Callable) -> void:
 	close_resbar()  # ResourceOverviewBar._on_tab_widget_changed
+	panel.grow_horizontal = Control.GROW_DIRECTION_END  # (the build menu's scroll bar: buildmenu.gd fit)
 	for c in panel.get_children():
 		panel.remove_child(c)
 	panel.add_child(content)

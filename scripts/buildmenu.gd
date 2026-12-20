@@ -11,7 +11,9 @@ const SLOT := Vector2(52, 52)   # buildtab.xml: 52 px icons, 44-46 px buttons on
 const TAB := Vector2(50, 50)
 
 var main: Main
-var content: VBoxContainer       # shown in the HUD's parchment panel (hud.gd)
+var content: VBoxContainer       # the rows, in scroll
+var scroll: ScrollContainer      # shown in the HUD's parchment panel (hud.gd); scrolls only
+                                 # when a tab is taller than the window (a large interface)
 var current := 0                 # BuildTab.last_active_build_tab
 var tab_buttons: Array = []
 var shown_key := ""              # rebuild only when the tabs change
@@ -36,10 +38,15 @@ func build() -> void:
 	content = VBoxContainer.new()
 	content.add_theme_constant_override("separation", 2)
 	content.custom_minimum_size = Vector2(211, 0)
+	scroll = ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.add_child(content)
+	_thin_bar(scroll.get_v_scroll_bar())
+	main.get_tree().root.size_changed.connect(fit)
 
 
 func is_open() -> bool:
-	return content.get_parent() != null
+	return scroll.get_parent() != null
 
 
 ## IngameGui.show_build_menu: a toggle.
@@ -53,12 +60,12 @@ func toggle() -> void:
 func open() -> void:
 	main.stop_building()
 	main.ui.select(null)  # deselect_all
-	main.ui.hud.show_panel(content, [], _show_tab)
+	main.ui.hud.show_panel(scroll, [], _show_tab)
 	refresh(true)
 
 
 func close() -> void:
-	main.ui.hud.hide_panel(content)
+	main.ui.hud.hide_panel(scroll)
 
 
 ## A building the player may build now: its tab is reached and a settlement exists.
@@ -91,10 +98,12 @@ func refresh(force := false) -> void:
 		shown_key = key
 		_rebuild(settled)
 	_update_affordable()
+	fit()
 
 
 func _rebuild(settled: bool) -> void:
 	for c in content.get_children():
+		content.remove_child(c)  # out of the height at once (fit)
 		c.queue_free()
 	tab_buttons.clear()
 	for k in slots:
@@ -110,7 +119,7 @@ func _rebuild(settled: bool) -> void:
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			l.custom_minimum_size = Vector2(211, 0)
 			content.add_child(l)
-		main.ui.hud.show_panel(content, [], _show_tab)
+		main.ui.hud.show_panel(scroll, [], _show_tab)
 		return
 	current = mini(current, _tab_count() - 1)
 	var tabs := []
@@ -119,7 +128,7 @@ func _rebuild(settled: bool) -> void:
 			tabs.append([_menu()[i].icon, _menu()[i].help, i == current])
 		else:
 			tabs.append([main.world.build_menu[i].icon, main.world.tier_names[i], i == current])
-	main.ui.hud.show_panel(content, tabs, _show_tab)
+	main.ui.hud.show_panel(scroll, tabs, _show_tab)
 	tab_buttons.clear()
 	tab_buttons.resize(tabs.size())
 	_headline(_menu()[current].headline if per_class() else main.world.tier_names[current])
@@ -237,3 +246,34 @@ func _update_affordable() -> void:
 			b.texture_hover = null
 			b.modulate = Color.WHITE if ok else Color(0.5, 0.5, 0.5)
 		(s[1] as TextureRect).texture = tex("buildmenu_button_bg.png" if ok else "buildmenu_button_bg_bw.png")
+
+
+## As tall as the rows, but no taller than the window has room for below the panel's top:
+## then the rows scroll (the mouse wheel over them).
+func fit() -> void:
+	if scroll == null or not is_open():
+		return
+	var panel: Control = main.ui.hud.panel
+	var room: float = main.get_viewport().get_visible_rect().size.y - panel.get_global_rect().position.y \
+			- panel.get_theme_stylebox("panel").get_minimum_size().y - 8
+	var need: float = content.get_combined_minimum_size().y
+	scroll.custom_minimum_size = Vector2(0, minf(need, maxf(room, 150.0)))
+	# the scroll bar's width to the left, so the panel keeps its right edge on the screen
+	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN if need > room else Control.GROW_DIRECTION_END
+
+
+## A thin brown bar on the parchment, in place of the engine's grey one.
+static func _thin_bar(bar: VScrollBar) -> void:
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color(0.45, 0.33, 0.2, 0.25)
+	track.content_margin_left = 3
+	track.content_margin_right = 3
+	track.set_corner_radius_all(3)
+	var grab := track.duplicate()
+	grab.bg_color = Color(0.45, 0.33, 0.2, 0.8)
+	var hot := track.duplicate()
+	hot.bg_color = Color(0.36, 0.25, 0.14, 0.95)
+	bar.add_theme_stylebox_override("scroll", track)
+	bar.add_theme_stylebox_override("grabber", grab)
+	bar.add_theme_stylebox_override("grabber_highlight", hot)
+	bar.add_theme_stylebox_override("grabber_pressed", hot)

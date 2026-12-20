@@ -2520,6 +2520,16 @@ func ui_scale_changed(old: float, new: float) -> void:
 	if ui != null and ui.hud != null:
 		ui.hud.update_ends()
 		ui.hud.ui_scale_changed()
+		# the interface's pictures in the version for the new size: the layers on screen
+		# and the panels kept outside the tree while hidden
+		var guitex := preload("res://scripts/guitex.gd")
+		for c in get_children():
+			if c is CanvasLayer:
+				guitex.refresh(c)
+		for c in [ui.info_panel, ui.buildmenu.scroll, ui.diplomacy.content]:
+			if is_instance_valid(c) and c.get_parent() == null:
+				guitex.refresh(c)
+		ui.buildmenu.fit()
 
 
 ## around: the screen point that stays where it is (the cursor for the wheel, the middle
