@@ -1,0 +1,202 @@
+Build-menu icons for To The Unknown
+
+These images are derived from Unknown Horizons artwork and released under
+Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0).
+https://creativecommons.org/licenses/by-sa/3.0/
+
+Original Unknown Horizons artwork and historical GUI contributions
+https://github.com/unknown-horizons/unknown-horizons
+https://github.com/unknown-horizons/gfx
+The original Unknown Horizons doc/LICENSE grants CC BY-SA 3.0 for the
+project's own audiovisual media. Original collective credits are in doc/AUTHORS.md.
+The source file paths below are relative to the gfx repository unless noted.
+
+002, 003, 004, 007, 008, 011, 012, 013, 051, 052, 064
+Andreas Lis (dauerflucher): dauerflucher/gui/buildmenu_icons/
+buildmenu_icons-BLENDER_v249.blend, CC BY-SA 3.0.
+The scene includes Fabian Riedel (Kaschte)'s original wood texture
+Unbenannt-1.jpg and Christoph Brill (Egore)'s market textures
+marktstand_Cube.tga and marktstand_Plane.tga, CC BY-SA 3.0.
+https://github.com/unknown-horizons/gfx/tree/master/dauerflucher/gui/buildmenu_icons
+https://github.com/unknown-horizons/gfx/tree/master/egore
+Original geometry, lighting, camera and Blender Internal materials rendered
+at double resolution, with original texture paths restored and margin added.
+
+005, 030
+Andreas Lis (dauerflucher): dauerflucher/gui/religion_need-BLENDER_v247.blend
+and dauerflucher/gui/tools-BLENDER_v246.blend, CC BY-SA 3.0.
+The original cross is isolated from its plinth. The existing bevel is widened,
+the upright and short crossbar are thickened, the corners are softened and
+slightly weathered, the camera-relative orientation and framing are matched to
+the SD icon, and procedural aged wood grain replaces the original metal
+material. The author and source are Andreas Lis (dauerflucher),
+https://github.com/unknown-horizons/gfx/blob/master/dauerflucher/gui/religion_need-BLENDER_v247.blend
+(CC BY-SA 3.0). Original tools rendered from their source.
+
+017
+Fabian Riedel (Kaschte): kaschte/trees/trees.zip, oa_tree_spruce_1.blend,
+CC BY-SA 3.0 audiovisual media license.
+The mature spruce and original terrain card are rendered with the meadow
+material and framing of the build-menu motif.
+
+026, 028, 029, 031
+Matthias Dittrich (manthus), Unknown Horizons, CC BY-SA 3.0.
+manthus/destillery/GUI-BLENDER_v256.blend
+manthus/mountain-mine/GUI-BLENDER_v256.blend
+manthus/smeltery/resource1-BLENDER_v256.blend
+manthus/charcoal-pile/gui-BLENDER_v256.blend
+Original geometry, lights, material slots and selected source layers.
+
+032, 045
+eoc, Unknown Horizons, CC BY-SA 3.0.
+eoc/gui/icons/buildmenu/mug.xcf and fire.xcf.
+Original XCF layer compositions, re-exported at double resolution.
+The mug's body and drink are tinted to match the shipped icon.
+
+035, 036, 041
+orakeldel, Unknown Horizons, CC BY-SA 3.0.
+orakeldel/ressource_icons/salt_pondds/icon_salt_ponds-BLENDER-v259.blend
+orakeldel/ressource_icons/tobacco/tobacco_leaves-BLENDER-v259.blend
+orakeldel/ressource_icons/butchery/icon_butchery-BLENDER-v259.blend
+
+039
+Jana Weigel (janexx), CC BY-SA 3.0.
+janexx/gui/buildmenu_icons/pigsty/pigsty_buildmenuicon-BLENDER-v277.blend
+and the shipped 039 icon's alpha mask. The source model is the anonymous
+BlendSwap pig (CC BY 3.0), http://www.blendswap.com/blends/view/2122 .
+The pigsty source credits Duion for CC0 synthetic dirt and Lamoot for
+CC BY 3.0 grass. Original mesh and materials, mirrored and feathered
+following the author's original XCF composition.
+https://github.com/unknown-horizons/gfx/tree/master/janexx/gui/buildmenu_icons/pigsty
+
+048
+Clint Bellanger, Food Pack (Split Top Bread), CC BY 3.0.
+https://opengameart.org/content/food-pack
+https://creativecommons.org/licenses/by/3.0/
+The original food_pack_0.blend model and packed texture were isolated and
+rendered with the source camera, with the crust tint matched to the reference.
+
+049, 050, 054, 055, 060, 061, 065, 068, 071
+Jana Weigel (janexx), CC BY-SA 3.0 under janexx/LICENSE.txt and the individual
+source folder licenses. Original scene paths:
+janexx/gui/buildmenu_icons/spice_field/spice_field_buildmenu_BLENDER-v272.blend
+janexx/gui/buildmenu_icons/Blender/condiments-BLENDER-v272.blend
+janexx/gui/buildmenu_icons/stone pit/stonepit_buildmenu-BLENDER-v277_cycles.blend
+janexx/buildings/stone mason/stone_mason-BLENDER-v277.blend
+janexx/gui/buildmenu_icons/cocoa_field/cacao_field_buildmenu_icon-BLENDER-v276.blend
+janexx/gui/ressources/vine/vines_grapes_BLENDER-276.blend
+janexx/gui/buildmenu_icons/winery/winery_buildmenuIcon.blend
+janexx/gui/buildmenu_icons/Brewery/brewery_buildmenuIcon.blend
+janexx/buildings/wall/wall_wooden/wall_wooden_276-BLENDER-v276.blend
+The quarry and stone mason use Fabian Riedel (Kaschte)'s dirt textures,
+CC BY-SA 3.0, and Yughues's stone texture pack, CC0 1.0.
+https://github.com/unknown-horizons/gfx/tree/master/kaschte/textures
+https://opengameart.org/content/tilling-texture-pack-13
+The quarry pickaxe is by p0ss, CC BY 3.0 (also published under CC BY-SA 3.0).
+https://opengameart.org/content/low-poly-pick-axe
+Winery and brewery include Yughues's CC0 wooden barrel models/textures.
+https://opengameart.org/content/wood-barrels-pack
+The original grape bunch and leaves are isolated from the vine and reframed.
+
+150
+The port's own chicken-run icon, based on the original hen model used by the
+game, "Chicken - rigged" by Maf'j Alvarez (CC BY 4.0).
+https://sketchfab.com/3d-models/chicken-rigged-6e3b93c078114c52bfe4cfa08b9843eb
+https://sketchfab.com/blujay
+https://creativecommons.org/licenses/by/4.0/
+No original chicken model was found in the Unknown Horizons gfx archive.
+The port's original rig is posed and turned to a right-facing three-quarter
+view, the existing comb and beak are slightly enlarged for readability, and
+feather/grass colours and meadow framing are matched to tools/extras/chickenrun.png.
+
+CC0 licence of the CC0 textures named below: https://creativecommons.org/publicdomain/zero/1.0/
+
+Additional original building/resource scene derivatives (all CC BY-SA 3.0
+unless separately stated; original geometry is isolated, posed, reframed and
+material colours adjusted to match the shipped menu images):
+
+001
+Andreas Lis (Dauerflucher), original warehouse model and textures; Jana Weigel
+(Janexx), pioneer warehouse adaptation. Fabian Riedel (Kaschte), original wood
+texture Unbenannt-1.jpg.
+janexx/buildings/warehouse/pioneers/warehouse-pioneers_BLENDER_v276.blend
+The original barrels are placed on the preserved dock deck.
+
+006, 021
+Andreas Lis (Dauerflucher), original signal fire and logbook, including stone
+and planks maps for 006, CC BY-SA 3.0 project audiovisual media license.
+dauerflucher/buildings/signalfire/signalfire-II-BLENDER_v248.blend
+dauerflucher/gui/logbook-BLENDER_v245.blend
+
+015, 043
+Daniel Stephens (UnknownScribe), original dirt and gravel road models and
+textures/stencils, CC BY-SA 3.0 project audiovisual media license.
+unknownscribe/buildings/road/dirt_road-BLENDER_v263a.blend
+unknownscribe/buildings/road/gravel_road-BLENDER_v263a.blend
+The original gravel3.png substitutes the historical gravel3.psd texture path.
+Both roads use the original straight segment and branch stencils; the dirt
+road material is lightened and the gravel road is arranged as a T junction.
+
+015, 043
+Andreas Lis (Dauerflucher), original grass_4.png from dauerflucher/buildings/farm,
+CC BY-SA 3.0. The road compositions use the original shipped icon alpha.
+
+018, 038
+Jana Weigel (Janexx), original pasture and cattle-run scenes, CC BY-SA 3.0.
+P0ss, original sheep and cow models, CC BY-SA 3.0.
+janexx/agriculture/new sheeps/newsheeps-BLENDER-v277.blend
+janexx/agriculture/cattlerun/cattlerun-BLENDER-v276.blend
+The source scene licenses also credit arikel (CC0 dirt), TinyWorlds (CC0
+Mayflower), Kaschte (CC BY 3.0 fabric), Lamoot (CC BY 3.0 dirt in pasture)
+and qubodup (CC BY 3.0 grass in cattle run). The sheep has its whole fleece
+made woolly and stands on the pasture's grass; the cow is cropped to its head
+over the cattle run's grass (render_posed.py).
+
+024
+Terwarf (Alexander Breidenbroich), original brickyard model and
+textures; Jana Weigel (Janexx), brickyard overlays adaptation; Fabian Riedel
+(Kaschte), Unbenannt-1.jpg wood texture, CC BY-SA 3.0.
+janexx/buildings/brickyard_overlays/uh_brickyard_overlays-BLENDER_v278.blend
+The kiln and original stacked bricks from the inventory layer are arranged
+with the source fuel stack.
+
+044, 047
+Matt Egeler (Wentam), original wooden tower and windmill models; Jana Weigel
+(Janexx), windmill sails adaptation, CC BY-SA 3.0.
+wentam/buildings/tower-BLENDER-v258.blend
+janexx/buildings/windmill_sails/windmill-BLENDER-v277.blend
+
+046, 069
+Jana Weigel (Janexx), original grain resource and hop field, including
+hopleaf_janexx.png, CC BY-SA 3.0.
+janexx/gui/ressources/grain/grain_res-BLENDER-v276.blend
+janexx/agriculture/hopfield/hop_field-BLENDER-v276.blend
+
+053
+Daniel Stephens (UnknownScribe), original barracks, CC BY-SA 3.0.
+unknownscribe/buildings/barracks/barracks.blend
+The training dummy and archery targets of the original barracks; its licence
+credits Clement Wu and
+Botanic (training map, CC BY 3.0 or CC BY-SA 3.0), P0ss (training target and
+wooden weapon training set, CC BY-SA 3.0) and Clint Bellanger (Kingdom Weapon Set,
+CC BY-SA 3.0). The dummy is moved behind the row of targets (render_posed.py).
+
+066
+Daniel Stephens (UnknownScribe), original weaponsmith, CC BY-SA 3.0.
+unknownscribe/buildings/weaponsmith/blacksmith.blend
+Riidom, Medieval Forge, CC BY 3.0; source credits Dim (CC BY 3.0 textures)
+and Bart from OpenGameArt. Clint Bellanger, Kingdom Weapon Set, CC BY-SA 3.0.
+https://opengameart.org/content/medieval-forge
+https://opengameart.org/content/kingdom-weapon-set
+The original anvil on its block with its hammer, turned side on, and one
+sword (its display mirror removed) leaning in front, as in the old icon
+(render_posed.py).
+
+067
+Jana Weigel (Janexx), original cannon foundry, CC BY-SA 3.0.
+janexx/buildings/cannonfoundry/cannonfoundry_BLENDER-v276.blend
+Original scene credits Crack.com (CC0 stone brick), West (CC0 wooden floor
+and stone pavement), Luke.RUSTLTD (CC0 wood), and UnknownScribe (CC BY-SA 3.0 dirt).
+The original mould cover is aligned to the top of the mould and opened at
+its rear edge; the cannon is tilted away from the trough and the interior
+material is tinted molten orange.
