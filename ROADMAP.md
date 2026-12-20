@@ -28,12 +28,12 @@ to help are very welcome: see "Help wanted" in the README.
 ## 1.0
 
 - Soldiers and land battles.
+- **An unexplored map** by default: only the sea around your ship is known at the start, and your
+  ships discover the islands as they sail. The known map stays a choice for a new game.
 - Internet play tested between two computers (multiplayer is experimental for now).
 
 ## Later
 
-- **An unexplored map** as a choice for a new game: only the sea around your ship is known at the
-  start, and your ships discover the islands as they sail.
 - Computer players: better trade and war on the higher difficulties, and personalities.
 - More realistic people, each tier with its own clothes.
 - The map editor finished.
