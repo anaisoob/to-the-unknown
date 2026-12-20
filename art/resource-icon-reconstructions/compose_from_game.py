@@ -40,7 +40,7 @@ TARGETS = {'021': [('content/gui/icons/resources/32/021.png', [HERE / 'original-
 CART = ['wheelbarrow'] + ['wheelbarrow.%03d' % i for i in range(1, 7)]
 SHOVEL = ['spade_03', 'spade_01.006', 'spade_01.007']  # blade, shaft, grip
 HEAP = 'Clay heap'
-HANDLES, SHAFT, SHIFT = 1.3, 1.35, (-.06, .09, -.05)  # 021: handle and shaft stretch, shovel offset
+HANDLES, SHAFT, SHIFT = 1.3, 1.35, (-.08, .1, .25)  # 021: handle and shaft stretch, shovel offset
 
 
 def clay(scene):
