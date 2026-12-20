@@ -66,6 +66,21 @@ def fit(sheet, x, y, old, near=6):
     return out
 
 
+def soft_gloss(img, top=8, end=24):
+    """The frame's glass shine (rows top..end at 2x) fades out downwards instead of ending in
+    a hard line a quarter down, which looked like a fault: the gradient below it continued
+    upwards, the shine laid over it fading from full at the top to nothing at its end."""
+    a = pixels(img)
+    out = a.copy()
+    step = (a[end] - a[end + 6]) / 6.0
+    for y in range(top, end):
+        solid = (a[y, :, 3] == 255) & (a[end, :, 3] == 255) & (a[end + 6, :, 3] == 255)
+        below = a[end, :, :3] + step[:, :3] * (end - y)
+        fade = 1 - (y - top) / (end - top)
+        out[y, solid, :3] = below[solid] + (a[y, solid, :3] - below[solid]) * fade
+    return Image.fromarray(numpy.clip(out, 0, 255).astype('uint8'), 'RGBA')
+
+
 def pixels(img):
     return numpy.asarray(img, dtype=float)
 
@@ -83,7 +98,7 @@ def main():
         w, h = old.size
         new = sheets[sheet].crop((2 * x, 2 * y, 2 * (x + w), 2 * (y + h)))
         if rel in FIT:
-            new = fit(sheets[sheet], x, y, old)
+            new = soft_gloss(fit(sheets[sheet], x, y, old))
         # only within the old picture's outline: neighbours in the drawing (a shadow above
         # res_extra_bg) stay out
         shape = numpy.asarray(old.getchannel('A').resize((2 * w, 2 * h), Image.BILINEAR), dtype=float)

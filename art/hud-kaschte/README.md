@@ -14,3 +14,5 @@ upgrade buttons) stay as `art/hud-hd` draws them.
 The build menu button frame (buildmenu_button_bg) is drawn a little smaller in the SVG than
 in the old picture; export.py scales the drawing itself onto the old outline (FIT), so the
 icons sit in the middle of their frames.
+Its glass shine ended in a hard line a quarter down, which looked like a fault: soft_gloss()
+lets it fade out downwards (the user chose this of four variants, 2026-12-20).
