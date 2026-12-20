@@ -61,12 +61,9 @@ func applies() -> bool:
 	return sim.settlements.any(func(st): return st.owner == sim.me)
 
 
-## The tools still needed to build the missing buildings of the tool chain; 0 when the player
-## has a toolmaker already.
+## The tools still needed to build the missing buildings of the tool chain; 0 once the player
+## has all of them (a toolmaker alone makes nothing without the mine, burner and smeltery).
 func chain_need() -> int:
-	var sim = main.sim
-	if _owns("toolmaker"):
-		return 0
 	var tools := 0
 	var bricks := 0
 	for kind in CHAIN:
