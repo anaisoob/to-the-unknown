@@ -713,6 +713,8 @@ const DUPLICATE_TICKS := 10 * 16  # MessageWidget._DUPLICATE_TIME_THRESHOLD
 const CHECK_DUPLICATE := ["SETTLERS_MOVED_OUT", "SETTLERS_MOVED_DOWN", "NO_MAIN_SQUARE_IN_RANGE", "FIELD_NEEDS_FARM"]
 const DUPLICATE_DISTANCE := 8 # _DUPLICATE_SPACE_THRESHOLD
 const MAX_MESSAGES := 5
+# a click on these also opens the building the message is about (the house that moved down)
+const SELECT_ON_CLICK := ["SETTLERS_MOVED_DOWN"]
 
 
 ## A message with its icon; clicking it shows the place it is about. Some are not repeated
@@ -735,7 +737,15 @@ func add_message(id: String, point = null, values := {}, speech := true) -> void
 	var text: String = m.text
 	for k in values:
 		text = text.replace("{%s}" % k, str(values[k]))
-	_show_message(text, id, m.icon, float(m.visible), point, now)
+	var on_click := Callable()
+	if point != null and id in SELECT_ON_CLICK:
+		on_click = func():
+			main.camera.position = main.to_screen(Vector2(point))
+			minimap.highlight(Vector2(point))
+			var o = main.occupied.get(Vector2i(point))
+			if main.selectable(o) and not o.get("removed", false):
+				select(o)
+	_show_message(text, id, m.icon, float(m.visible), point, now, on_click)
 
 
 ## MessageWidget.add_custom: a text of its own with the letter icon, 40 s.
@@ -766,6 +776,8 @@ func _show_message(text: String, id: String, icon_frame, visible: float, point, 
 	icon.focus_mode = Control.FOCUS_NONE
 	if on_click.is_valid():
 		icon.pressed.connect(on_click)
+		if point != null:
+			minimap.highlight(Vector2(point))
 	elif point != null:
 		icon.pressed.connect(func():
 			main.camera.position = main.to_screen(Vector2(point))
@@ -776,6 +788,12 @@ func _show_message(text: String, id: String, icon_frame, visible: float, point, 
 	box.add_theme_stylebox_override("panel", hud.textbox_style())
 	box.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if on_click.is_valid():  # the text too, while it shows
+		box.mouse_filter = Control.MOUSE_FILTER_STOP
+		box.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		box.gui_input.connect(func(e):
+			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+				on_click.call())
 	var label: Label = hud.label(text, "LinLibertine", 17, hud.TOOLTIP_BROWN)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if text.length() > 45:

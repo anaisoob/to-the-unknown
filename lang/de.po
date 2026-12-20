@@ -1172,8 +1172,8 @@ msgstr[1] "Die nächste Stufe öffnet sich, sobald noch {n} eurer Häuser auf di
 msgid "A new tier opens only once enough of your houses live at the tier below."
 msgstr "Eine neue Stufe öffnet sich erst, wenn genug eurer Häuser auf der Stufe darunter sind."
 
-msgid "Some of your inhabitants moved down a tier: they lacked goods."
-msgstr "Einige Eurer Siedler sind eine Stufe abgestiegen: Ihnen fehlten Waren."
+msgid "Some of your inhabitants moved down a tier: they lacked {goods}."
+msgstr "Einige Eurer Siedler sind eine Stufe abgestiegen. Ihnen fehlte: {goods}."
 
 msgid "Missing within this house's reach: {names}."
 msgstr "Fehlt in Reichweite dieses Hauses: {names}."

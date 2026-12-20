@@ -126,6 +126,10 @@ REDRAWN = {'as_stonehouse1': 'citizen-townhouses', 'as_stonehouse4': 'citizen-to
            # the citizens' houses whose windows read as holes: light windows, ground instead of paving
            'as_stonehouse2': 'citizen-house2', 'as_stonehouse5': 'citizen-house2',
            'as_stonehouse3': 'citizen-house3'}
+# image sets rendered again here with their animation (art/<folder>/<set>/idle/<rotation>/
+# NNNN@2x.png, HD, a loop as long as the folder's tm_<ms>): the sailors' tents whose campfire
+# burns in its pit in every view (art/sailor-tents, render_tents.py)
+REDRAWN_ANIMATED = {'as_tent1': 'sailor-tents', 'as_tent4': 'sailor-tents', 'as_tent5': 'sailor-tents'}
 # new image sets beside the fork's, drawn here likewise: set -> (building, tier, art folder, the
 # fork's set whose timing it takes, its weight at that tier: DEFAULT_WEIGHT is as likely as a
 # set the fork's yaml gives no weight)
@@ -878,6 +882,13 @@ def main():
 			old = actionsets[set_id]['idle'][r]
 			times = next(iter(old.values()))
 			actionsets[set_id]['idle'][r] = {os.path.relpath(art / r / f'0{HD_MARK}.png', uh): times}
+	for set_id, folder in REDRAWN_ANIMATED.items():
+		art = Path(__file__).resolve().parent.parent / 'art' / folder / set_id / 'idle'
+		time = int(next(art.glob('tm_*')).name.split('_')[1])
+		for r in ROTATIONS:
+			found = sorted((art / r).glob(f'*{HD_MARK}.png'))
+			actionsets[set_id]['idle'][r] = {os.path.relpath(f, uh): [i * time / 1000 / len(found)]
+			                                 for i, f in enumerate(found, 1)}
 	for set_id, (_, _, folder, like, _) in EXTRA_VARIANTS.items():
 		art = Path(__file__).resolve().parent.parent / 'art' / folder / set_id / 'idle'
 		actionsets[set_id] = {'idle': {}}
@@ -1519,7 +1530,7 @@ def main():
 			                 'icon': packer.add(uh / f'content/gui/{icons[int(icon)]}.png')}
 	# the port's (sim._level_check): houses that lacked a good of the tier below too long
 	messages['SETTLERS_MOVED_DOWN'] = dict(messages['SETTLERS_MOVED_OUT'],
-	                                       text='Some of your inhabitants moved down a tier: they lacked goods.')
+	                                       text='Some of your inhabitants moved down a tier: they lacked {goods}.')
 
 	# everything is packed now: write the pages (nothing may be added after this)
 	for i, page in enumerate(packer.pages):

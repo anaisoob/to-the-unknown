@@ -77,7 +77,7 @@ interface is made larger.
 
 | Group | What |
 | --- | --- |
-| Original | Nearly all buildings and ships: the Unknown Horizons artists' Blender scenes (see below), rendered again in high resolution. The public bath (AndyMender, Janexx) is drawn again with new ground (`art/publicbath`). The Main Square depth maps come from its original scenes (`art/mainsquare-depth`) |
+| Original | Nearly all buildings and ships: the Unknown Horizons artists' Blender scenes (see below), rendered again in high resolution. The public bath (AndyMender, Janexx) is drawn again with new ground (`art/publicbath`). The Main Square depth maps come from its original scenes (`art/mainsquare-depth`). The sailors' tents with a campfire are rendered again with the fire in its pit in every view (`art/sailor-tents`) |
 | Free work by others | The people on the roads and at work, from Quaternius's CC0 figures. The wild animals (deer by Quaternius and CDmir, rabbits by Sherkiz, free models from Poly Pizza). The farm's chicken run: chickens by Maf'j Alvarez and a coop by wolfgar74, CC BY 4.0 (`art/chickenrun`) |
 | Reconstruction | The Citizens' houses after Viktoria S's house (`art/citizen-house2`, `art/citizen-house3`, `art/citizen-townhouses`). The Merchants' houses after Jana Weigel's (Janexx) houses (`art/merchant-estate0`, `art/merchant-estates`) |
 | New, AI-assisted | The Citizens' church (`art/citizens-church`), the Merchants' church (`art/merchants-church`), five more Merchants' houses (`art/merchant-houses`, textures from Poly Haven), the other roofs and walls of the Citizens' townhouses (`art/citizen-townhouses/variants.py`) |

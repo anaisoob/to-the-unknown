@@ -1,0 +1,8 @@
+The sailors' residential tents as_tent1, as_tent4 and as_tent5 with their burning campfire are
+rendered again for To The Unknown from the original Unknown Horizons scenes:
+uh_sailor_tent_02-BLENDER-v257.blend by Fabian Riedel (Kaschte),
+https://github.com/unknown-horizons/gfx/tree/master/kaschte/buildings , and
+uh_sailor_tent_02_A.blend and uh_sailor_tent_02_B.blend by riidom,
+http://opengameart.org/content/tents-and-a-house-unknown-horizons , with their own materials
+and particle fire. Creative Commons Attribution ShareAlike 3.0 Unported.
+Render: art/sailor-tents/render_tents.py of To The Unknown.

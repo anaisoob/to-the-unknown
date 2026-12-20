@@ -4,6 +4,8 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- The campfire of the sailors' tents burns in its pit in every view of the map (it burned on a tent or a crate once the map was turned). Three of the six kinds of tent have a fire pit, and now all three have their fire.
+- The message that some inhabitants moved down a tier names the goods they lacked; a click on it (icon or text) goes to the house and opens it.
 - A tall building such as a defense tower is selected by a click anywhere on it, not only at its foot; a click on its shadow selects what stands there instead. Its yellow outline no longer runs round its shadow. Warships attack a building clicked the same way.
 - The build menu's icons are rendered again from the Unknown Horizons scenes they came from, sharp at every interface size (a few that have no source keep their old picture).
 - The top bar, the minimap with its round buttons, the dialogs' buttons (OK, close, delete, reset, light and dark) and the logbook's pistols are sharp at every interface size. The round buttons, the build menu's button frames, the goods slots of the top bar and the town name bar are taken again from Unknown Horizons' own drawings; the minimap buttons' pictures (build, logbook, game menu, rotate, speed, zoom) are rendered again from its models, the pickaxe and the dove are new in 3D; the rest is drawn anew.
