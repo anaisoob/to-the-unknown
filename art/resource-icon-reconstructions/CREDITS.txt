@@ -32,7 +32,7 @@ https://poly.pizza/m/bjf0z6Qb9Tv
 
 Selected original model renders (original-renders/ and selected/; CC BY-SA 3.0)
 
-The 34 selected source-model icons, 016, 021, 040, 052 and 099 are rendered from the original Unknown Horizons gfx
+The 34 selected source-model icons, 016, 021, 040, 052, 059 and 099 are rendered from the original Unknown Horizons gfx
 archive, https://github.com/unknown-horizons/gfx , using Blender 2.79 and the
 original scene materials and lighting. The camera framing is matched to the
 shipped 32px reference. The following paths are relative to that repository.
@@ -114,6 +114,11 @@ Werner Hoehrer (hoehrer), original project audiovisual CC BY-SA 3.0:
 040 old_source/hoehrer/cannon/cannon_10-BLENDER_v237.blend: the old icon's own source
     (Foaly, 2012) is lost; Hoehrer's cannon without its cannonballs, the barrel 15%
     longer and raised, the carriage lightened, turned a little towards the viewer
+
+Fabian Riedel (Kaschte), original project audiovisual CC BY-SA 3.0:
+059 kaschte/buildings/fields/alvearies.blend: two of the straw skeps of its hidden hive
+    layer (layer 12), without their table and bees, lit by the scene's own lamps; the old
+    icon's own scene (Jana Weigel, 2016) is not in the archive
 
 Matthias Dittrich (Manthus), original project audiovisual CC BY-SA 3.0:
 022 manthus/destillery/GUI-BLENDER_v256.blend

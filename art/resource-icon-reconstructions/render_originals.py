@@ -45,6 +45,7 @@ SOURCES = {
     '052': 'pioneer-static/stonemason.blend',  # gfx janexx/buildings/stone mason/stone_mason-BLENDER-v277.blend
     '053': 'buildmenu-originals/janexx/gui/ressources/cacao/cacao-BLENDER-v276.blend',
     '054': 'buildmenu-originals/janexx/gui/ressources/cacao/cacao-BLENDER-v276.blend',
+    '059': 'alvearies/alvearies.blend',  # gfx kaschte/buildings/fields/alvearies.blend
     '057': 'buildmenu-originals/janexx/gui/ressources/vine/vines_grapes_BLENDER-276.blend',
     '058': 'buildmenu-originals/janexx/gui/ressources/vine/vines_grapes_BLENDER-276.blend',
     '089': 'buildmenu-originals/janexx/gui/ressources/hopfield/hopfield_res_icon-BLENDER-v276.blend',
@@ -77,6 +78,14 @@ OPTIONS = {
     "052": {"layers": [1], "frame_visible": True,  # the cut blocks of the stone mason's build-menu layer
             "hide": ["Ground.001", "stone_big_buildmenu", "rockd02_buildmenu"]},
     "054": {"layers": [0]},  # the cocoa powder, its crumbs and the open pod
+    "059": {"layers": [0, 11], "frame_visible": True,  # the hidden layer of straw skeps; lamps on layer 0
+            "hide": ["Sphere.002", "Sphere.003", "Sphere.004", "Sphere.005", "Sphere.007",
+                     "Sphere.008", "Sphere.009", "Icosphere", "Icosphere.001",
+                     "Icosphere.002", "Icosphere.003", "Icosphere.004", "Icosphere.005",
+                     "Icosphere.006", "Icosphere.007", "Icosphere.008", "BezierCircle",
+                     "BezierCircle.001", "BezierCircle.002", "table", "table.001",
+                     "table.002", "Cube.000", "Cube.001", "Cube.002", "maddow_addgras",
+                     "path"]},  # two skeps without their table and bees
     "057": {"layers": [0]},
     "058": {"grapes": True},
 }

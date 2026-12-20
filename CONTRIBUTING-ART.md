@@ -46,7 +46,8 @@ come from four sources:
   and Matthias Dittrich's goblets), pigs (034, 036, the pigsty's pig), cannons (040, Hoehrer's
   cannon from the oldest Unknown Horizons sources), stone blocks (052, the stone
   mason's cut blocks), beer (091, a stein turned from eoc's mug drawing in Jana Weigel's
-  brewery scene; the stein itself is modelled with AI assistance).
+  brewery scene; the stein itself is modelled with AI assistance), beehives (059, straw skeps of
+  Fabian Riedel's apiary).
 - **Built on a free model by a person:** deer (013), fish (028), cattle (033, 035), plague
   (098). The models and their authors are listed in
   `art/resource-icon-reconstructions/CREDITS.txt`.
@@ -54,7 +55,7 @@ come from four sources:
   potatoes (015), sugarcane (017), sugar (018),
   tobacco products (032), herbs (037), medicine (038), corn
   (043), flour (044), confectionery (055), candles (056),
-  beehives (059), honeycomb (060), soap (096), eggs (150). They are
+  honeycomb (060), soap (096), eggs (150). They are
   stand-ins until people draw better ones. **Wanted**
 
 What an icon needs: a transparent PNG of 64 × 64 pixels that still reads at 32 × 32, lit from
