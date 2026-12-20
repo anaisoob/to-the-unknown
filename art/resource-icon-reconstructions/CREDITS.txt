@@ -32,7 +32,7 @@ https://poly.pizza/m/bjf0z6Qb9Tv
 
 Selected original model renders (original-renders/ and selected/; CC BY-SA 3.0)
 
-The 31 selected source-model icons, 016, 021 and 099 are rendered from the original Unknown Horizons gfx
+The 32 selected source-model icons, 016, 021 and 099 are rendered from the original Unknown Horizons gfx
 archive, https://github.com/unknown-horizons/gfx , using Blender 2.79 and the
 original scene materials and lighting. The camera framing is matched to the
 shipped 32px reference. The following paths are relative to that repository.
@@ -42,6 +42,8 @@ retain their existing attributions and licenses.
 Andreas Lis (Dauerflucher), original project audiovisual CC BY-SA 3.0:
 001 dauerflucher/gui/moneysack-BLENDER_v248.blend (original coin meshes isolated
     and arranged into two stacks and loose coins, without the money sack)
+002 dauerflucher/gui/buildmenu_icons/buildmenu_icons-BLENDER_v249.blend (the wool bale
+    of the storage layer)
 003 dauerflucher/gui/cloth-BLENDER_v247.blend
 004 dauerflucher/gui/boards-BLENDER_v246.blend
 006 dauerflucher/gui/tools-BLENDER_v246.blend

@@ -14,6 +14,7 @@ UH = Path(os.environ.get("UH", HERE.parents[2] / "unknown-horizons"))
 # Paths relative to the recovered original source archive at external/uh-gfx.
 SOURCES = {
     '001': 'dauerflucher/gui/moneysack-BLENDER_v248.blend',
+    '002': 'buildmenu-originals/dauerflucher/gui/buildmenu_icons/buildmenu_icons-BLENDER_v249.blend',
     '003': 'dauerflucher/gui/cloth-BLENDER_v247.blend',
     '004': 'buildmenu-originals/dauerflucher/gui/boards-BLENDER_v246.blend',
     '006': 'dauerflucher/gui/tools-BLENDER_v246.blend',
@@ -50,6 +51,9 @@ SOURCES = {
 # selection and camera. Explicit selections isolate the original icon variants.
 OPTIONS = {
     "001": {"coins": True},
+    "002": {"layers": [0, 2], "frame_visible": True,  # the wool bale of the storage icon scene
+            "hide": ["Cylinder.042", "Cylinder.041", "Cube.556", "Cube.031", "Cube.030", "Cube.029",
+                     "Cylinder.030", "Cylinder.025"]},
     "007": {"frame_visible": True},
     "011": {"layers": [0, 3]},  # the wooden cross on its round footing
     "014": {"layers": [0], "white_mask": True},
