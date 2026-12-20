@@ -21,6 +21,7 @@ SOURCES = {
     '008': 'dauerflucher/gui/wood-BLENDER_v247.blend',
     '009': 'buildmenu-originals/janexx/gui/ressources/grass/gras-BLENDER-v276.blend',
     '010': 'buildmenu-originals/dauerflucher/gui/resource_icons-BLENDER_v246.blend',
+    '011': 'buildmenu-originals/dauerflucher/gui/religion_need-BLENDER_v247.blend',
     '012': 'buildmenu-originals/janexx/gui/ressources/wild_animals_food/wild_animal_food-BLENDER-v276.blend',
     '014': 'janexx/gui/ressources/happiness/hapiness-BLENDER-v276.blend',
     '019': 'buildmenu-originals/dauerflucher/gui/buildmenu_icons/buildmenu_icons-BLENDER_v249.blend',
@@ -50,6 +51,7 @@ SOURCES = {
 OPTIONS = {
     "001": {"coins": True},
     "007": {"frame_visible": True},
+    "011": {"layers": [0, 3]},  # the wooden cross on its round footing
     "014": {"layers": [0], "white_mask": True},
     "019": {"layers": [0, 1]},  # the market stall of the build-menu icon scene
     "020": {"layers": [0, 1, 2, 3], "clay_deposit": True},

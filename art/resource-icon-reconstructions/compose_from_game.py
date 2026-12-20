@@ -10,6 +10,10 @@ buildings (Blender 2.79, which still reads their materials).
   from above, so the clay in the cart shows; the handles and the shovel's
   shaft are lengthened, as in the old icon.
 
+- 016 education: the old icon (eoc's 2010 school build-menu icon, scaled down) has no surviving
+  source; it reuses the build-menu school icon (021), composed from Andreas Lis's logbook model
+  (art/buildmenu-icons, render_model.py), framed as the old goods icon.
+
     python3 art/resource-icon-reconstructions/compose_from_game.py [--icon 021]
 
 Writes the goods icon (original-renders/ and selected/<id>@2x.png, 64 px) and, for 021, the
@@ -37,6 +41,9 @@ ICONS = {'021': 'clay-pit'}
 TARGETS = {'021': [('content/gui/icons/resources/32/021.png', [HERE / 'original-renders/021@2x.png',
                                                                HERE / 'selected/021@2x.png']),
                    ('content/gui/icons/buildmenu/025.png', [HERE.parent / 'buildmenu-icons/icons/buildmenu/025@2x.png'])]}
+# goods icons that reuse a finished build-menu icon of the same picture
+REFRAMED = {'016': (HERE.parent / 'buildmenu-icons/icons/buildmenu/021@2x.png',
+                    [HERE / 'original-renders/016@2x.png', HERE / 'selected/016@2x.png'])}
 CART = ['wheelbarrow'] + ['wheelbarrow.%03d' % i for i in range(1, 7)]
 SHOVEL = ['spade_03', 'spade_01.006', 'spade_01.007']  # blade, shaft, grip
 HEAP = 'Clay heap'
@@ -208,9 +215,16 @@ def main():
     import argparse
     sys.path.insert(0, str(HERE))
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--icon', action='append', choices=sorted(ICONS))
+    parser.add_argument('--icon', action='append', choices=sorted(set(ICONS) | set(REFRAMED)))
     args = parser.parse_args()
-    for icon in args.icon or sorted(ICONS):
+    for icon in args.icon or sorted(set(ICONS) | set(REFRAMED)):
+        if icon in REFRAMED:
+            source, outputs = REFRAMED[icon]
+            frame(source, UH / 'content/gui/icons/resources/32' / (icon + '.png'), outputs[0])
+            for copy in outputs[1:]:
+                shutil.copy(outputs[0], copy)
+            print(outputs[0])
+            continue
         with tempfile.TemporaryDirectory() as tmp:
             raw = Path(tmp) / 'raw.png'
             subprocess.run([str(BLENDER), '-b', str(STATIC / (ICONS[icon] + '.blend')), '--disable-autoexec',
