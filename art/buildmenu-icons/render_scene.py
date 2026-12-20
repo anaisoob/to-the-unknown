@@ -2,6 +2,7 @@
 """Render an original build-menu scene in Blender 2.79, preserving the legacy renderer."""
 
 import json
+import math
 import os
 import sys
 
@@ -56,32 +57,70 @@ for image in bpy.data.images:
         image.reload()
 
 if options.get("cross"):
-    # The simple pavilion cross uses the original wooden cross geometry without
-    # the separate stone pedestal of the religion icon.
+    # Adapt the original bevelled cross from the religion-need scene. Widen
+    # the upright and thicken the short arms, then soften the existing bevel.
     scene.objects["Cube.001"].hide_render = True
     cross = scene.objects["Cube"]
-    # The build-menu cross is wider than the matching need icon. Keep its
-    # original cross mesh and orientation, adapting its proportions.
-    cross.scale.x *= 1.70
+    for vertex in cross.data.vertices:
+        x, y, z = vertex.co
+        for index, value in enumerate((x, y, z)):
+            nearest = round(value)
+            delta = value - nearest
+            if .15 < abs(delta) < .18:
+                vertex.co[index] = nearest + delta * 2.1
+        vertex.co.x *= 1.32
+        vertex.co.y *= 1.18
+        # Slight uneven wear on the original timber outline.
+        vertex.co.x += .055 * math.sin(y * 4.1 + z * 2.7)
+        vertex.co.y += .045 * math.sin(x * 3.2 + z * 2.1)
+        if 3.6 < z < 6.4:
+            vertex.co.z = 5 + (vertex.co.z - 5) * 1.27
+    cross.rotation_euler.z = .39
+    bevel = cross.modifiers.new("Soft worn wood edges", "BEVEL")
+    bevel.width = .14
+    bevel.segments = 3
+    bevel.limit_method = "ANGLE"
+    bevel.angle_limit = .35
     mat = cross.data.materials[0]
-    mat.diffuse_color = (.25, .22, .15)
-    mat.diffuse_intensity = .85
-    mat.specular_intensity = .08
+    mat.diffuse_color = (.36, .315, .21)
+    mat.diffuse_intensity = .82
+    mat.specular_intensity = .035
     for slot in mat.texture_slots:
         if slot and slot.texture:
             slot.use = False
-    noise = bpy.data.textures.new("Weathered wood grain", type="CLOUDS")
-    noise.noise_scale = .11
+    grain = bpy.data.textures.new("Long weathered wood grain", type="CLOUDS")
+    grain.noise_scale = .21
+    grain.noise_depth = 2
     slot = mat.texture_slots.add()
-    slot.texture = noise
+    slot.texture = grain
     slot.texture_coords = "ORCO"
-    slot.color = (.13, .11, .073)
-    slot.diffuse_color_factor = .22
+    slot.scale = (1.45, 1.45, .45)
+    slot.color = (.095, .080, .050)
+    slot.diffuse_color_factor = .72
     slot.use_map_normal = True
-    slot.normal_factor = .10
-    # Keep the camera angle and lights. Recenter the orthographic frame on the
-    # cross after omitting the pedestal, matching the original icon's framing.
+    slot.normal_factor = .35
+    wear = bpy.data.textures.new("Uneven worn timber", type="CLOUDS")
+    wear.noise_scale = .34
+    weathering = mat.texture_slots.add()
+    weathering.texture = wear
+    weathering.texture_coords = "ORCO"
+    weathering.color = (.13, .115, .085)
+    weathering.diffuse_color_factor = .29
+    weathering.use_map_normal = True
+    weathering.normal_factor = .12
+    arms = mat.copy()
+    arms.name = "Grain along the crossbar"
+    for arm_slot in arms.texture_slots:
+        if arm_slot and arm_slot.texture == grain:
+            arm_slot.scale = (.45, 1.45, 1.45)
+    cross.data.materials.append(arms)
+    for face in cross.data.polygons:
+        if abs(face.center.x) > 1.35:
+            face.material_index = 1
     frame_objects([cross], .89)
+    camera = scene.camera
+    up = camera.matrix_world.to_quaternion() * Vector((0, 1, 0))
+    camera.location += up * camera.data.ortho_scale * 4 / 92
 
 if options.get("spruce"):
     # The original mature spruce has an existing feathered terrain card.

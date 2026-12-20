@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Compose build-menu images from preserved meshes in original Blender scenes.
 
-Runs in Blender 2.79. All geometry is extracted or copied from the sources;
-the functions below only select, crop, transform, recolour and render it.
+Runs in Blender 2.79. The model geometry is extracted or copied from the
+sources; the functions below select, crop, transform, recolour and render it.
 """
 
 import json
@@ -75,17 +75,6 @@ def bake(obj):
     SCENE.objects.link(copy)
     obj.hide_render = True
     return copy
-
-
-def crop(obj, keep):
-    """Keep the original vertices of the required component."""
-    mesh = obj.data
-    bm = bmesh.new()
-    bm.from_mesh(mesh)
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not keep(v.co)], context=1)
-    bm.to_mesh(mesh)
-    bm.free()
-    mesh.update()
 
 
 def crop_components(obj, keep, enlarge=1):
@@ -240,47 +229,6 @@ def books():
     frame(selected, .83, (.3, 1, 1.3))
 
 
-def wheelbarrow():
-    source_cart = matching(r"^wheelbarrow(?:\.|$)")
-    source_spade = objects("spade_01", "spade_01.005", "spade_01.004")
-    isolate(source_cart + source_spade, 1)
-    selected = [bake(obj) for obj in source_cart]
-    spade = [bake(obj) for obj in source_spade]
-    # Each source shovel piece has its own object origin. Assemble the
-    # original blade, shaft and cross handle along the same leaning axis.
-    blade, shaft, handle = spade
-    place(blade, (-.055, -.91, .073), 1.22, Matrix.Rotation(.56, 4, "Y"))
-    place(shaft, (.005, -.90, .179), 1.23, Matrix.Rotation(.56, 4, "Y"))
-    place(handle, (.066, -.90, .284), 1.22, Matrix.Rotation(.56, 4, "Y"))
-    # Broaden the original barrow a little to match the button's composition.
-    stretch = Matrix.Identity(4)
-    stretch[0][0] = .86
-    stretch[1][1] = 1.18
-    centre = Vector((.15, -.77, .10))
-    for obj in selected:
-        obj.matrix_world = (Matrix.Translation(centre) * stretch *
-                            Matrix.Translation(-centre) * obj.matrix_world)
-    steel = bpy.data.materials["dirty steel"]
-    recolour(steel, (.36, .34, .29), .85, .18, True)
-    clay = bpy.data.materials["Clay"].copy()
-    clay.name = "Clay inside original barrow"
-    recolour(clay, (.42, .45, .25), .78, .06)
-    for slot in clay.texture_slots:
-        if slot and slot.texture:
-            slot.color = (.23, .27, .12)
-            slot.diffuse_color_factor = .78
-    bowl = next(obj for obj in selected if obj.name.startswith("wheelbarrow source"))
-    bowl.data.materials.append(clay)
-    for face in bowl.data.polygons:
-        if face.normal.z > .25:
-            face.material_index = len(bowl.data.materials)-1
-    blade = next(obj for obj in spade if obj.name.startswith("spade_01 source"))
-    blade.data.materials[0] = steel.copy()
-    recolour(blade.data.materials[0], (.64, .66, .68), .82, .35, True)
-    isolate(selected + spade)
-    frame(selected + spade, .85, (1.0, -.85, 1.0))
-
-
 def windmill():
     selected = objects("sails", "roof", "woodenparts2", "wheel", "millground",
                        "woodenparts1", "stones_ground", "stonebuilding")
@@ -333,37 +281,6 @@ def wheat():
     frame(groups, .88, (.03, -1, .10), centre=(0, 0, .53), span=2.40)
 
 
-def sheep():
-    source, = objects("sheep 1")
-    isolate([source], 50)
-    model = bake(source)
-    for mat in model.data.materials:
-        recolour(mat, (.83, .83, .80), .92, .025)
-        for slot in mat.texture_slots:
-            if slot and slot.texture:
-                slot.use_map_normal = True
-                slot.normal_factor = .025
-                slot.use_map_color_diffuse = True
-                slot.color = (.69, .69, .66)
-                slot.diffuse_color_factor = .16
-    isolate([model])
-    frame([model], .74, (-.75, -1, 1.15), offset=(0, .02))
-
-
-def cow():
-    source, = objects("cow1_female")
-    isolate([source], 16)
-    model = bake(source)
-    # The original animal's head is at the negative X end of the posed mesh.
-    crop(model, lambda v: v.x < .486 and v.z > .065)
-    pts = points_for([model])
-    pivot = sum(pts, Vector()) / len(pts)
-    model.matrix_world = (Matrix.Translation(pivot) * Matrix.Rotation(-.23, 4, "Y") *
-                          Matrix.Translation(-pivot) * model.matrix_world)
-    isolate([model])
-    frame([model], .78, (-.35, -1, .52), offset=(.07, .04))
-
-
 def warehouse():
     original = objects("bridge1", "bridge2", "mainbase", "barrels", "boxes")
     isolate(original, 4)
@@ -374,8 +291,18 @@ def warehouse():
     second = copy_region(barrels, lambda v: abs(v.x+.195)<.11 and abs(v.y-.263)<.07)
     cargo = copy_region(crates, lambda v: abs(v.x-.462)<.12 and abs(v.y-.328)<.12)
     box = copy_region(crates, lambda v: abs(v.x+.608)<.12 and abs(v.y-.389)<.12)
-    place(first, (-.22, .30, .28), 1.17)
-    place(second, (-.18, -.35, .28), 1.19)
+    for barrel, location, scale in ((first, (-.29, .26), 1.17),
+                                    (second, (-.32, -.28), 1.19)):
+        x, y = location
+        # Ray cast onto the original dock deck and rest the barrel on it.
+        heights = []
+        for plank in dock:
+            hit, point, _, _ = plank.ray_cast(Vector((x, y, 2)), Vector((0, 0, -1)))
+            if hit:
+                heights.append(point.z)
+        place(barrel, (x, y, .28), scale)
+        lowest = min(point.z for point in points_for([barrel]))
+        barrel.location.z += max(heights) + .002 - lowest
     place(cargo, (-.46, .25, .31), .80)
     place(box, (-.51, -.18, .24), .85)
     selected = dock + [first, second, cargo, box]
@@ -385,7 +312,7 @@ def warehouse():
 
 def bricks():
     centre = Vector((.44, 1.465, .3))
-    selected = []
+    kiln = []
     for obj in SCENE.objects:
         if obj.type != "MESH" or obj.hide_render:
             continue
@@ -394,82 +321,34 @@ def bricks():
         pts = [obj.matrix_world * Vector(v) for v in obj.bound_box]
         mid = sum(pts, Vector()) / len(pts)
         if abs(mid.x-centre.x)<.58 and abs(mid.y-centre.y)<.58 and min(p.z for p in pts) > -.10:
-            selected.append(obj)
-    inner, = objects("Cylinder")
-    selected.append(inner)
+            kiln.append(obj)
+    kiln.extend(objects("Cylinder"))
+    # The source brickyard includes an actual stock of rectangular baked
+    # bricks on its inventory layer. Show that pile prominently by the kiln.
+    stock = matching(r"^Bricks_staple_01(?:\.|$)")
     wood = objects("Wood_staple", "Wood_staple.001", "Wood_staple.002")
-    isolate(selected + wood, 1)
+    isolate(kiln + stock + wood, 1)
+    kiln = [bake(obj) for obj in kiln]
+    stock = [bake(obj) for obj in stock]
     wood = [bake(obj) for obj in wood]
-    place_group(wood, (.26, 1.02, .10), .55)
-    for obj in selected:
+    place_group(kiln, (-.22, .19, .29), .86)
+    place_group(stock, (.27, -.16, .12), 1.15)
+    place_group(wood, (-.44, -.28, .10), .55)
+    for name in ("Brick_01", "Brick_02", "Brick_03"):
+        mat = bpy.data.materials[name]
+        recolour(mat, {"Brick_01": (.48,.30,.18), "Brick_02": (.39,.24,.14), "Brick_03": (.56,.38,.24)}[name], .91, .03, True)
+    for obj in kiln:
         for mat in obj.data.materials:
-            if not mat:
-                continue
-            if mat.name.startswith("stone_"):
-                if "light" in mat.name:
-                    mat.diffuse_color = (.56, .53, .43)
-                elif "medium" in mat.name:
-                    mat.diffuse_color = (.44, .41, .34)
-                else:
-                    mat.diffuse_color = (.34, .31, .25)
-                mat.diffuse_intensity = .91
+            if mat and mat.name.startswith("stone_"):
+                mat.diffuse_color = (.53, .49, .40)
+                mat.diffuse_intensity = .93
                 mat.specular_intensity = .03
                 for slot in mat.texture_slots:
                     if slot and slot.texture:
-                        slot.diffuse_color_factor *= .48
-            elif mat.name == "Black":
-                recolour(mat, (.09, .08, .07), .8, .03, True)
-    isolate(selected + wood)
-    frame(selected + wood, .86, (1, -1, .67))
-
-
-def barracks():
-    source = objects("dummy", "Cylinder.002", "Cylinder.001", "Cylinder")
-    isolate(source, 1)
-    dummy, main_target, small_target, target = [bake(obj) for obj in source]
-    selected = [dummy, main_target, small_target, target]
-    # The original training dummy already includes a raised wooden sword.
-    place(dummy, (0, .03, .24), 1.45)
-    front = Matrix.Rotation(math.pi/2, 4, "Z")
-    place(main_target, (.10, -.18, .135), 1.02, front)
-    place(small_target, (.31, -.19, .080), .94, front)
-    place(target, (-.21, -.18, .106), .99, front)
-    target_material = bpy.data.materials.get("Archery target")
-    if target_material:
-        target_material.diffuse_intensity = .70
-        target_material.ambient = .8
-        for slot in target_material.texture_slots:
-            if slot and slot.texture:
-                slot.diffuse_color_factor = .63
-        target_material.specular_intensity = .045
+                        slot.diffuse_color_factor *= .54
+    selected = kiln + stock + wood
     isolate(selected)
-    frame(selected, .86, (.10, -1, .25))
-
-
-def weaponsmith():
-    source = objects("Cube.003", "barrel2.002", "KingdomLongsword.005", "hammer.001")
-    isolate(source, 19)
-    anvil, support, sword, hammer = [bake(obj) for obj in source]
-    selected = [anvil, support, sword, hammer]
-    place(support, (-.11, 0, .08), .98)
-    stretch = Matrix.Identity(4)
-    stretch[2][2] = .71
-    stretch[0][0] = 1.10
-    stretch[1][1] = 1.10
-    pivot = Vector((-.11, 0, 0))
-    support.matrix_world = Matrix.Translation(pivot) * stretch * Matrix.Translation(-pivot) * support.matrix_world
-    place(anvil, (-.11, 0, .19), 1.0, Matrix.Rotation(math.pi/2, 4, "Z"))
-    place(hammer, (-.13, -.02, .33), .58)
-    place(sword, (.035, -.13, .23), .95, Matrix.Rotation(-.32, 4, "Y"))
-    for mat in sword.data.materials:
-        if mat and "Silver" in mat.name:
-            recolour(mat, (.77, .77, .74), .87, .36, True)
-            mat.emit = .22
-    for mat in support.data.materials:
-        if mat and mat.name not in ("steel",):
-            recolour(mat, (.16, .13, .085), .72, .07, True)
-    isolate(selected)
-    frame(selected, .85, (.15, -1, .35))
+    frame(selected, .89, (1, -1.15, .95))
 
 
 def foundry():
@@ -477,6 +356,16 @@ def foundry():
     isolate(source, 1)
     outside, inside, lid, cannon = [bake(obj) for obj in source]
     selected = [outside, inside, lid, cannon]
+    # Align the real cover to the top of the original mould before opening
+    # around its rear edge. This keeps the lid on its hinge instead of
+    # leaving a gap above the casting trough.
+    lid_points = points_for([lid])
+    mould_points = points_for([outside])
+    lid_mid = Vector([(min(v[i] for v in lid_points)+max(v[i] for v in lid_points))/2 for i in range(3)])
+    mould_mid = Vector([(min(v[i] for v in mould_points)+max(v[i] for v in mould_points))/2 for i in range(3)])
+    lid.location += Vector((mould_mid.x-lid_mid.x, mould_mid.y-lid_mid.y,
+                            max(v.z for v in mould_points)-min(v.z for v in lid_points)))
+    SCENE.update()
     lid_points = points_for([lid])
     centre = sum(lid_points, Vector()) / len(lid_points)
     xx = sum((v.x-centre.x)**2 for v in lid_points)
@@ -494,17 +383,19 @@ def foundry():
     if (rotation * (centre-pivot)).z < 0:
         rotation = Matrix.Rotation(-1.15, 4, hinge)
     lid.matrix_world = Matrix.Translation(pivot) * rotation * Matrix.Translation(-pivot) * lid.matrix_world
-    place(cannon, (.27, .02, .06), .95)
+
+    lid.location -= hinge * .035 + Vector((0, 0, .020))
+    place(cannon, (.25, .025, .045), 1.10, Matrix.Rotation(-.58, 4, "Z"))
     molten = bpy.data.materials["foundrymold"].copy()
     molten.name = "Hot bronze in the original casting trough"
-    recolour(molten, (.85, .30, .045), .90, .14, True)
-    molten.emit = .35
+    recolour(molten, (.78, .23, .035), .90, .14, True)
+    molten.emit = .27
     inside.data.materials.append(molten)
     for face in inside.data.polygons:
         if face.normal.z > .40:
             face.material_index = len(inside.data.materials)-1
     isolate(selected)
-    frame(selected, .87, (.65, -1, .42))
+    frame(selected, .89, (.33, -1, .50))
 
 
 def hops():
@@ -534,39 +425,8 @@ def hops():
     frame(selected, .88, (.15, -1, .16))
 
 
-def bath():
-    water, stone = objects("waterplane", "Grid.007")
-    isolate([water, stone], 1)
-    mat = water.data.materials[0]
-    if mat.use_nodes:
-        nodes = mat.node_tree.nodes
-        links = mat.node_tree.links
-        diffuse = nodes.new("ShaderNodeBsdfDiffuse")
-        diffuse.inputs["Color"].default_value = (.085, .15, .20, 1)
-        mix = next(n for n in nodes if n.type == "MIX_SHADER")
-        mix.inputs[0].default_value = .30
-        links.new(diffuse.outputs[0], mix.inputs[1])
-        for node in nodes:
-            if node.type == "BSDF_GLOSSY":
-                node.inputs["Color"].default_value = (.085, .17, .24, 1)
-                node.inputs["Roughness"].default_value = .38
-            elif node.type == "BSDF_GLASS":
-                node.inputs["Color"].default_value = (.075, .15, .20, 1)
-                node.inputs["Roughness"].default_value = .22
-        wave = next(n for n in nodes if n.type == "TEX_WAVE")
-        output = next(n for n in nodes if n.type == "OUTPUT_MATERIAL")
-        scale = nodes.new("ShaderNodeMath")
-        scale.operation = "MULTIPLY"
-        scale.inputs[1].default_value = .20
-        links.new(wave.outputs["Fac"], scale.inputs[0])
-        links.new(scale.outputs[0], output.inputs["Displacement"])
-    # Retain just the original paving and the pool; the camera crops the
-    # nearest corner so the blue water and coping fill the button.
-    frame([water, stone], direction=(.85, -1, .67), centre=(.24, -.09, .08), span=.83)
-
-
 def road():
-    selected = objects("ACGround", "AGround") if ICON == "015" else objects("ACGround")
+    selected = objects("ACGround", "AGround")
     isolate(selected, 0)
     for obj in selected:
         mesh = obj.data
@@ -583,23 +443,23 @@ def road():
         stencil.texture.use_alpha = False
         stencil.use_stencil = False
         stencil.scale = (1, 1, 1)
-        material.diffuse_color = (.63, .49, .28) if ICON == "015" else (.32, .25, .16)
-        material.texture_slots[1].diffuse_color_factor = .40
+        material.diffuse_color = (.77, .62, .39) if ICON == "015" else (.46, .35, .21)
+        material.texture_slots[1].diffuse_color_factor = .14 if ICON == "015" else .29
+        material.emit = .16 if ICON == "015" else .04
         material.use_shadows = False
         material.use_cast_shadows = False
         obj.scale.x *= .55
-    if ICON == "015":
-        branch = selected[1]
-        branch.rotation_euler.z -= math.pi / 2
-        branch.location.z += .001
+    branch = selected[1]
+    branch.rotation_euler.z -= math.pi / 2
+    branch.location.z += .001
     SCENE.update()
     frame(selected, .99, (1, -1, 1.05))
 
 
 BUILDERS = {"001": warehouse, "006": fire, "015": road,
-            "018": sheep, "021": books, "024": bricks, "025": wheelbarrow,
-            "038": cow, "043": road, "044": tower, "046": wheat, "047": windmill,
-            "053": barracks, "066": weaponsmith, "067": foundry, "069": hops, "087": bath}
+            "021": books, "024": bricks,
+            "043": road, "044": tower, "046": wheat, "047": windmill,
+            "067": foundry, "069": hops}
 
 restore_images()
 BUILDERS[ICON]()

@@ -59,7 +59,7 @@ def turf(radius=1.5, shade="3e6527", pale="7f9d42"):
     return obj
 
 
-def chicken(source):
+def chicken(source, yaw):
     bpy.ops.import_scene.gltf(filepath=str(source))
     rig = bpy.data.objects["Object_5"]
     rig.animation_data_create()
@@ -74,11 +74,11 @@ def chicken(source):
     parts = []
     imported = list(bpy.context.scene.objects)
     palette = {
-        "white": material("White hen feathers", "dedbd1", .88, "f8f6ed", 19),
-        "pale_grey": material("Grey wing feathers", "86847c", .92, "b8b6aa", 18),
-        "mid_grey": material("Shadowed feathers", "5e5c54", .94, "8f8b80", 18),
-        "pale_red": material("Red comb", "ad2d23", .69, "dd584a", 16),
-        "gold": material("Yellow beak", "c58d32", .68),
+        "white": material("White hen feathers", "c8c6ba", .88, "e6e3d8", 19),
+        "pale_grey": material("Grey wing feathers", "77766b", .92, "a8a699", 18),
+        "mid_grey": material("Shadowed feathers", "4c4a43", .94, "77756a", 18),
+        "pale_red": material("Red comb", "b7251e", .69, "e34e3b", 16),
+        "gold": material("Yellow beak", "dba63e", .68),
         "black": material("Dark eye and feather markings", "262521", .76),
         "buttermilk": material("Yellow chicken legs", "ac8038", .85),
     }
@@ -93,29 +93,36 @@ def chicken(source):
         original = obj.data.materials[0].name.replace(" ", "_")
         mesh.materials.clear()
         mesh.materials.append(palette[original])
+        if original in {"pale_red", "gold"}:
+            centre = sum((vertex.co for vertex in mesh.vertices), Vector()) / len(mesh.vertices)
+            for vertex in mesh.vertices:
+                vertex.co = centre + (vertex.co - centre) * 1.18
         for face in mesh.polygons:
             face.use_smooth = True
         parts.append(hen)
     for obj in imported:
         bpy.data.objects.remove(obj, do_unlink=True)
     for obj in parts:
-        obj.rotation_euler.z = radians(-45)
-    normalize(parts, 2.40, .05)
-    turf(1.54, "345521", "779b40")
+        obj.rotation_euler.z = radians(yaw)
+    normalize(parts, 2.65, .05)
+    meadow = turf(1.54, "405e21", "81993c")
+    meadow.scale.y = 1.13
 
 
 def main():
-    source, output = map(Path, sys.argv[sys.argv.index("--") + 1:])
+    args = sys.argv[sys.argv.index("--") + 1:]
+    source, output = map(Path, args[:2])
+    yaw = float(args[2]) if len(args) > 2 else 258
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
-    chicken(source)
-    rc.camera_for(scene, Vector((.25, -1, 1.25)).normalized(), 82 / 92, 0)
-    rc.light(scene, "Warm daylight from upper left", (-3.4, -4.5, 6.2), 720, 3.0)
+    chicken(source, yaw)
+    rc.camera_for(scene, Vector((.25, -1, .95)).normalized(), 82 / 92, 0)
+    rc.light(scene, "Warm daylight from upper left", (-3.4, -4.5, 6.2), 565, 3.0)
     scene.world = bpy.data.worlds.new("Soft ambient daylight")
     scene.world.use_nodes = True
     background = scene.world.node_tree.nodes["Background"]
     background.inputs["Color"].default_value = (.78, .78, .78, 1)
-    background.inputs["Strength"].default_value = .23
+    background.inputs["Strength"].default_value = .18
     scene.view_settings.view_transform = "Standard"
     scene.render.engine = "CYCLES"
     scene.cycles.samples = 96

@@ -312,3 +312,7 @@ produces the old/new 1x and 2x contact sheets. See the art directory's README fo
 source paths and SD references without a matching source.
 `python3 art/buildmenu-icons/render.py --icon 001 --icon 006` demonstrates
 regeneration from the original warehouse and signal-fire building models.
+`python3 art/buildmenu-icons/render.py --icon 005 --icon 150` regenerates the weathered cross and right-facing hen.
+`python3 art/buildmenu-icons/render.py --icon 001 --icon 015 --icon 018 --icon 024 --icon 038 --icon 043 --icon 053 --icon 066 --icon 067` regenerates the revised second-batch icons for visual review.
+`python3 art/buildmenu-icons/render.py --icon 018 --icon 038 --icon 053 --icon 066 --icon 067` regenerates the third review batch.
+`python3 art/buildmenu-icons/render.py --icon 018 --icon 038 --icon 053 --icon 066` regenerates the approved posed source compositions through `render_posed.py` (Pillow and NumPy).
