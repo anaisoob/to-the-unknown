@@ -51,12 +51,31 @@ func producers(r: String) -> Array:
 ## The goods a building makes r from.
 func inputs(kind: String, r: String) -> Array:
 	var out := []
-	for line in main.world.buildings[kind].productions:
-		if line.produces.has(r):
-			for c in line.consumes:
-				if not c in out:
-					out.append(c)
+	for recipe in recipes(kind, r):
+		for c in recipe:
+			if not c in out:
+				out.append(c)
 	return out
+
+
+## The goods each production line of kind making r takes, a list per line: all goods of
+## one line are needed together, the lines are alternatives (a farm's food from potatoes
+## or from cattle).
+func recipes(kind: String, r: String) -> Array:
+	var out := []
+	for line in main.world.buildings[kind].productions:
+		if line.produces.has(r) and not line.consumes.is_empty():
+			var goods: Array = line.consumes.keys()
+			if not goods in out:
+				out.append(goods)
+	return out
+
+
+## "a", "a and b", "a, b and c".
+func _together(names: Array) -> String:
+	if names.size() == 1:
+		return str(names[0])
+	return "%s %s %s" % [", ".join(names.slice(0, -1)), Lang.t("and"), names[-1]]
 
 
 ## The tiers whose houses consume r.
@@ -123,10 +142,10 @@ func _chain(tree: VBoxContainer, r: String, depth: int, seen: Dictionary) -> voi
 		line.add_child(pad)
 		line.add_child(_building_button(kind))
 		var text := str(main.world.buildings[kind].name)
-		var from := inputs(kind, r).map(func(c): return _name(c))
+		var from := recipes(kind, r).map(func(goods): return _together(goods.map(func(c): return _name(c))))
 		if not from.is_empty():
 			text = Lang.t("{building}: {inputs} → {good}", {"building": text, "good": _name(r),
-					"inputs": (" %s " % Lang.t("or")).join(from) if from.size() > 1 else str(from[0])})
+					"inputs": (" %s " % Lang.t("or")).join(from)})
 		var tier: int = int(_menu[kind][0])
 		if tier > int(main.sim.settler_level):
 			text += " " + Lang.t("(from the {tier})", {"tier": str(main.world.tier_names[tier])})

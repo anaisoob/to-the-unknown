@@ -1233,3 +1233,6 @@ msgstr "Ohne den freien Händler stellt nur die Werkzeugschmiede Werkzeuge her. 
 
 msgid "You have {have} tools and no toolmaker. Without the free trader only a toolmaker makes tools, and his buildings (mine, charcoal burner, smeltery, toolmaker) need {need} tools to build. No other player can sell you any."
 msgstr "Ihr habt {have} Werkzeuge und keine Werkzeugschmiede. Ohne den freien Händler stellt nur die Werkzeugschmiede Werkzeuge her, und ihre Gebäude (Bergwerk, Kohlemeiler, Schmelzhütte, Werkzeugschmiede) brauchen {need} Werkzeuge. Kein anderer Spieler kann Euch welche verkaufen."
+
+msgid "and"
+msgstr "und"
