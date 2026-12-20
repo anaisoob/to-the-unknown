@@ -170,6 +170,7 @@ func tick() -> void:
 	sim.add_call(tick, TICK_INTERVAL)
 	var t0 := Time.get_ticks_usec()
 	refresh_ships()
+	_resume_interrupted_missions()
 	var tf := Time.get_ticks_usec()
 	settlement_founder_tick()
 	handle_enemy_expansions()
@@ -258,7 +259,7 @@ var _deposits = null
 var _island_values := {}  # island -> [sim.change_id, value] (__island_value_cache)
 
 
-## _evaluate_island: [flat land not settled, utility value]; kept while nothing changes.
+## _evaluate_island: [flat land not settled, utility value, both deposits available].
 func evaluate_island(i: int) -> Array:
 	# the value changes with the settlements and their land (island.last_change_id)
 	var land := 0
@@ -315,7 +316,7 @@ func _evaluate_island(i: int) -> Array:
 				value += COMPACT_EMPIRE_IMPORTANCE / (rect_distance(box, Rect2i(w.origin, sim.size_of(w))) + EXTRA_WAREHOUSE_DISTANCE)
 		else:
 			value -= NEARBY_ENEMY_PENALTY / (rect_distance(box, island_bounds(int(st.island))) + EXTRA_ENEMY_ISLAND_DISTANCE)
-	return [flat, maxi(2, int(value))]
+	return [flat, maxi(2, int(value)), clay >= MIN_RAW_CLAY and iron >= MIN_RAW_IRON]
 
 
 func _warehouse_of(st: Dictionary):
@@ -327,13 +328,13 @@ func _warehouse_of(st: Dictionary):
 
 ## _choose_island: a random big enough island, chance by its value (only_free: where
 ## nobody has a settlement).
-func choose_island(min_land: int, only_free := false):
+func choose_island(min_land: int, only_free := false, require_deposits := false):
 	var options := []
 	for i in main.islands.size():
 		if islands.has(i) or only_free and sim.settlements.any(func(st): return int(st.island) == i):
 			continue
 		var e := evaluate_island(i)
-		if int(e[0]) >= min_land:
+		if int(e[0]) >= min_land and (not require_deposits or bool(e[2])):
 			options.append([int(e[1]), i])
 	if options.is_empty():
 		return null
@@ -415,6 +416,13 @@ func settlement_founder_tick() -> void:
 	# Standard and Hard: an island where somebody lives only when no free one is as big
 	var ways := [false] if difficulty.easy() else [true, false]
 	var sizes: Array = [MIN_FEEDER_ISLAND_AREA] if difficulty.level == "hard" and need_feeder_island else ISLAND_SIZE_SEQUENCE
+	if difficulty.prefers_initial_deposits():
+		# An island with another settlement can still have free deposits of both kinds.
+		# Prefer that to an empty island where the first town cannot make tools.
+		for only_free in ways:
+			island = choose_island(ISLAND_SIZE_SEQUENCE.back(), only_free, true)
+			if island != null:
+				break
 	for min_size in sizes:
 		for only_free in ways:
 			if island == null:
@@ -481,7 +489,7 @@ func _sail_to_prepare(m: Dictionary) -> void:
 		_prepare_done(m, false)
 		return
 	var path := _approach(ship, m.coords)
-	if path.is_empty() or not sim.move_ship_path(ship, path, func(): _reached_warehouse(m)):
+	if not _move_mission(m, ship, path):
 		_prepare_done(m, false)  # 'Move not possible'
 
 
@@ -669,7 +677,7 @@ func _sail_to_warehouse_area(m: Dictionary) -> void:
 		_mission_failed(m)
 		return
 	var path := _approach(ship, m.coords, Vector2i.ZERO)  # the fork's sails to the corner tile
-	if path.is_empty() or not sim.move_ship_path(ship, path, func(): _reached_destination_area(m)):
+	if not _move_mission(m, ship, path):
 		_mission_failed(m)
 
 
@@ -778,7 +786,7 @@ func _sail_domestic(m: Dictionary) -> void:
 		_trade_done(m)
 		return
 	var path := _approach(ship, w.origin)
-	if path.is_empty() or not sim.move_ship_path(ship, path, func(): _reached_domestic(m)):
+	if not _move_mission(m, ship, path):
 		_trade_done(m)  # 'First/Second move not possible'
 
 
@@ -1058,7 +1066,7 @@ func _sail_international(m: Dictionary) -> void:
 		_trade_done(m)  # 'Unable to move to ...'
 		return
 	var path := _approach(ship, w.origin)
-	if path.is_empty() or not sim.move_ship_path(ship, path, func(): _reached_international(m)):
+	if not _move_mission(m, ship, path):
 		_trade_done(m)
 
 
@@ -1217,6 +1225,31 @@ func save_state() -> Dictionary:
 		"expansions": settlement_expansions.map(func(e): return [e[0].x, e[0].y, e[1]])}
 
 
+## Remember which movement belongs to the mission. Combat replaces the ship's
+## walk ID even if the ship is still sailing when its attack ends.
+func _move_mission(m: Dictionary, ship: Dictionary, path: Array) -> bool:
+	if path.is_empty() or not sim.move_ship_path(ship, path, _arrival(m)):
+		return false
+	m.walk_id = int(ship.walk_id)
+	return true
+
+
+func _has_mission_voyage(m: Dictionary, ship: Dictionary) -> bool:
+	return ship.has("target") and int(m.get("walk_id", -1)) == int(ship.get("walk_id", -2))
+
+
+## Casual combat can replace a civilian voyage. After the attack or flight has
+## ended, reissue an interrupted mission instead of leaving its ship busy forever.
+func _resume_interrupted_missions() -> void:
+	for m in missions.duplicate():
+		var ship = sim_ship(m.ship)
+		if ship == null or _has_mission_voyage(m, ship) or ship.get("flight") != null or sim.combat.is_attacking(ship):
+			continue
+		if goal_trace.has("mission_recovery"):
+			print("mission recovery min %.1f %s ship %s %s" % [sim.tick / 960.0, player.id, ship.id, m.type])
+		_sail(m)
+
+
 ## A mission and the voyage under way (the ship sails on exactly after loading).
 func _save_mission(m: Dictionary) -> Dictionary:
 	var e := {"type": m.type, "ship": m.ship}
@@ -1230,7 +1263,7 @@ func _save_mission(m: Dictionary) -> Dictionary:
 		if m.get("feeder", false):
 			e.feeder = true
 	var ship = sim_ship(m.ship)
-	if ship != null and ship.get("flight") == null:
+	if ship != null and _has_mission_voyage(m, ship):
 		e.voyage = sim.save_voyage(ship)
 	return e
 
@@ -1250,11 +1283,12 @@ func _arrival(m: Dictionary) -> Callable:
 ## After loading: the saved voyage goes on; without one (older saves) the ship sails anew.
 func _resume_mission(m: Dictionary, voyage) -> void:
 	var ship = sim_ship(m.ship)
+	if ship != null and (ship.get("flight") != null or sim.combat.is_attacking(ship)):
+		return  # resume after the flight or attack
 	if ship != null and voyage is Dictionary:
 		sim.load_voyage(ship, voyage, _arrival(m))
+		m.walk_id = int(ship.walk_id)
 		return
-	if ship != null and ship.get("flight") != null:
-		return  # _on_flight_over
 	_sail(m)
 
 

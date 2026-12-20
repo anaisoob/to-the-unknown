@@ -316,3 +316,11 @@ regeneration from the original warehouse and signal-fire building models.
 `python3 art/buildmenu-icons/render.py --icon 001 --icon 015 --icon 018 --icon 024 --icon 038 --icon 043 --icon 053 --icon 066 --icon 067` regenerates the revised second-batch icons for visual review.
 `python3 art/buildmenu-icons/render.py --icon 018 --icon 038 --icon 053 --icon 066 --icon 067` regenerates the third review batch.
 `python3 art/buildmenu-icons/render.py --icon 018 --icon 038 --icon 053 --icon 066` regenerates the approved posed source compositions through `render_posed.py` (Pillow and NumPy).
+
+
+## Hard AI tools and interrupted voyages
+
+| Command | Expected result |
+| --- | --- |
+| `G -- --map=random:6:150:50:70:70:30 --seed=6 --ai=2 --aidiff=hard,hard --nopirate --notrader --run=7200 --tiertimes --aitrace=300` | The Hard players conserve the founding ship's tools for the first brick and iron chains, claim deposits early and build a small village until their toolmakers are ready. Repeat with each of `--nopirate` and `--notrader` omitted, then with both omitted. |
+| `G -- --map=random:6:150:50:70:70:30 --seed=6 --ai=2 --aidiff=hard,hard --run=7200 --tiertimes --aitrace=300 --goaltrace=mission_recovery --saveto=/tmp/ai-voyages.json` | During the war, `mission recovery` lines show civilian missions whose ship stopped or changed course in combat. The original mission resumes as soon as the attack or flight ends. |
