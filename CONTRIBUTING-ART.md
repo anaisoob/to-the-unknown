@@ -34,22 +34,24 @@ The new high-resolution icons for the goods (64 × 64, `art/resource-icon-recons
 come from four sources:
 
 - **Original:** rendered again from the Unknown Horizons artists' own Blender scenes, the ones
-  the old small icons came from: gold (001), textile (003), boards (004), tools (006), timber
-  (008), grass (009), wool yarn (010), forage (012), happiness (014), clay deposit (020), liquor (022), charcoal (023), iron deposit (024), iron ore (025), iron ingots (026), salt
-  (029), tobacco leaves (031), acorns (039), wheat (042), chili plant (045), spices (046),
-  condiments (047), stone deposit (051), cocoa beans (053), vines (057), grapes (058), hop plant
-  (089), hops (090). Sources and authors in `art/resource-icon-reconstructions/CREDITS.txt`.
+  the old small icons came from: gold (001), textile (003), boards (004), tools (006), bricks
+  (007), timber (008), grass (009), wool yarn (010), forage (012), happiness (014), community
+  (019), clay deposit (020), liquor (022), charcoal (023), iron deposit (024), iron ore (025),
+  iron ingots (026), salt (029), tobacco leaves (031), acorns (039), wheat (042), chili plant
+  (045), spices (046), condiments (047), stone deposit (051), cocoa beans (053), vines (057),
+  grapes (058), hop plant (089), hops (090). Sources and authors in
+  `art/resource-icon-reconstructions/CREDITS.txt`.
 - **Composed from other models of the game**, where the icon's own scene is lost: clay (021, the
   clay pit's wheelbarrow, clay and shovel), pigs (034, 036, the pigsty's pig).
 - **Built on a free model by a person:** deer (013), fish (028), cattle (033, 035), plague
-  (098). The models and
-  their authors are listed in `art/resource-icon-reconstructions/CREDITS.txt`.
-- **New, AI-assisted, after the old icon:** all the others: raw wool (002), meat (005), bricks
-  (007), faith (011), potatoes (015), education (016), sugarcane (017), sugar (018), community
-  (019), social life (027), tobacco plant (030), tobacco products (032), herbs (037), medicine
-  (038), cannons (040), corn (043), flour (044), stone blocks (052), cocoa (054), confectionery
-  (055), candles (056), beehives (059), honeycomb (060), beer (091), soap (096), fire (099), eggs
-  (150). They are stand-ins until people draw better ones. **Wanted**
+  (098). The models and their authors are listed in
+  `art/resource-icon-reconstructions/CREDITS.txt`.
+- **New, AI-assisted, after the old icon:** all the others: raw wool (002), meat (005), faith
+  (011), potatoes (015), education (016), sugarcane (017), sugar (018), social life (027),
+  tobacco plant (030), tobacco products (032), herbs (037), medicine (038), cannons (040), corn
+  (043), flour (044), stone blocks (052), cocoa (054), confectionery (055), candles (056),
+  beehives (059), honeycomb (060), beer (091), soap (096), fire (099), eggs (150). They are
+  stand-ins until people draw better ones. **Wanted**
 
 What an icon needs: a transparent PNG of 64 × 64 pixels that still reads at 32 × 32, lit from
 the upper left like the others. The old small icons are in the Unknown Horizons sources

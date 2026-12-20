@@ -17,11 +17,13 @@ SOURCES = {
     '003': 'dauerflucher/gui/cloth-BLENDER_v247.blend',
     '004': 'buildmenu-originals/dauerflucher/gui/boards-BLENDER_v246.blend',
     '006': 'dauerflucher/gui/tools-BLENDER_v246.blend',
+    '007': 'greyghost/bricks-BLENDER_v246.blend',
     '008': 'dauerflucher/gui/wood-BLENDER_v247.blend',
     '009': 'buildmenu-originals/janexx/gui/ressources/grass/gras-BLENDER-v276.blend',
     '010': 'buildmenu-originals/dauerflucher/gui/resource_icons-BLENDER_v246.blend',
     '012': 'buildmenu-originals/janexx/gui/ressources/wild_animals_food/wild_animal_food-BLENDER-v276.blend',
     '014': 'janexx/gui/ressources/happiness/hapiness-BLENDER-v276.blend',
+    '019': 'buildmenu-originals/dauerflucher/gui/buildmenu_icons/buildmenu_icons-BLENDER_v249.blend',
     '020': 'buildmenu-originals/terwarf/resources/clay/uh_clay_res-BLENDER_v249.blend',
     '022': 'buildmenu-originals/manthus/destillery/GUI-BLENDER_v256.blend',
     '023': 'buildmenu-originals/manthus/charcoal-pile/gui-BLENDER_v256.blend',
@@ -47,7 +49,9 @@ SOURCES = {
 # selection and camera. Explicit selections isolate the original icon variants.
 OPTIONS = {
     "001": {"coins": True},
+    "007": {"frame_visible": True},
     "014": {"layers": [0], "white_mask": True},
+    "019": {"layers": [0, 1]},  # the market stall of the build-menu icon scene
     "020": {"layers": [0, 1, 2, 3], "clay_deposit": True},
     "023": {"layers": [0]},
     "024": {"layers": [0, 2], "iron_deposit": True},

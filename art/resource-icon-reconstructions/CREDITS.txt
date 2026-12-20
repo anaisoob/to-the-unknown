@@ -32,7 +32,7 @@ https://poly.pizza/m/bjf0z6Qb9Tv
 
 Selected original model renders (original-renders/ and selected/; CC BY-SA 3.0)
 
-The 28 selected source-model icons and 021 are rendered from the original Unknown Horizons gfx
+The 30 selected source-model icons and 021 are rendered from the original Unknown Horizons gfx
 archive, https://github.com/unknown-horizons/gfx , using Blender 2.79 and the
 original scene materials and lighting. The camera framing is matched to the
 shipped 32px reference. The following paths are relative to that repository.
@@ -47,6 +47,11 @@ Andreas Lis (Dauerflucher), original project audiovisual CC BY-SA 3.0:
 006 dauerflucher/gui/tools-BLENDER_v246.blend
 008 dauerflucher/gui/wood-BLENDER_v247.blend
 010 dauerflucher/gui/resource_icons-BLENDER_v246.blend
+019 dauerflucher/gui/buildmenu_icons/buildmenu_icons-BLENDER_v249.blend (the market
+    stall layer, as in the build menu's marketplace icon)
+
+Tushar Sawant (GreyGhost), original project audiovisual CC BY-SA 3.0:
+007 greyghost/bricks-BLENDER_v246.blend
 
 Jana Weigel (Janexx), original models and materials under janexx/LICENSE.txt
 and the individual source folder licences, CC BY-SA 3.0:

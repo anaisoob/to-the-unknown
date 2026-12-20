@@ -7,14 +7,14 @@ references are Unknown Horizons' `content/gui/icons/resources/32/`. How each ico
 
 | Kind | IDs | Script |
 | --- | --- | --- |
-| Original: re-rendered from the icon's own Unknown Horizons scene | 001, 003, 004, 006, 008, 009, 010, 012, 014, 020, 022, 023, 024, 025, 026, 029, 031, 039, 042, 045, 046, 047, 051, 053, 057, 058, 089, 090 | `render_originals.py` |
+| Original: re-rendered from the icon's own Unknown Horizons scene | 001, 003, 004, 006, 007, 008, 009, 010, 012, 014, 019, 020, 022, 023, 024, 025, 026, 029, 031, 039, 042, 045, 046, 047, 051, 053, 057, 058, 089, 090 | `render_originals.py` |
 | Composed from other models of the game, the original scene being lost | 021 (clay pit), 034, 036 (the pigsty's pig) | `compose_from_game.py`, `render_extra.py` |
-| New, made after the old icon with AI assistance | 002, 005, 007, 011, 013, 015, 016, 017, 018, 019, 027, 028, 030, 032, 033, 035, 037, 038, 040, 043, 044, 052, 054, 055, 056, 059, 060, 091, 096, 098, 099, 150 | `render.py`, `render_extra.py` |
+| New, made after the old icon with AI assistance | 002, 005, 011, 013, 015, 016, 017, 018, 027, 028, 030, 032, 033, 035, 037, 038, 040, 043, 044, 052, 054, 055, 056, 059, 060, 091, 096, 098, 099, 150 | `render.py`, `render_extra.py` |
 
 Some new icons use free models by others: deer (013, Quaternius's Stag), fish (028,
 WeaponGuy's Rainbow Trout), cattle (033, 035, Quaternius's Cow), plague (098, Jake K-H's skull,
 the same model as the port's plague status icon); see CREDITS.txt.
-007 and 028 are earlier renders kept from `art/resource-icons/`.
+028 is an earlier render kept from `art/resource-icons/`.
 
 ## Render
 
