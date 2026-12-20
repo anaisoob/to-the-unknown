@@ -36,6 +36,7 @@ SOURCES = {
     '030': 'buildmenu-originals/orakeldel/ressource_icons/tobacco/tobacco_leaves-BLENDER-v259.blend',
     '031': 'buildmenu-originals/orakeldel/ressource_icons/tobacco/tobacco_leaves-BLENDER-v259.blend',
     '039': 'janexx/gui/ressources/acorn/acorn-BLENDER-v276.blend',
+    '040': 'hoehrer-cannon/cannon_10-BLENDER_v237.blend',  # gfx old_source/hoehrer/cannon
     '042': 'buildmenu-originals/janexx/gui/ressources/grain/grain_res-BLENDER-v276.blend',
     '045': 'buildmenu-originals/janexx/gui/ressources/spice plants/spice_plants_BLENDER-v272.blend',
     '046': 'buildmenu-originals/janexx/gui/ressources/spices/spices_BLENDER-v272.blend',
@@ -66,6 +67,11 @@ OPTIONS = {
     "026": {"hide": ["furnace"], "frame_visible": True, "light_ingots": True},
     "030": {"layers": [0, 1]},  # the green leaves (its render was saved as tobacco_plant.png)
     "031": {"layers": [0, 2]},
+    "040": {"frame_visible": True, "view": [-0.52, 0.8, 0.34],  # turned a little towards the viewer
+            "hide": ["Sphere", "Sphere.001", "Cube.003"],  # the cannonballs and their board
+            "stretch": [[["Cube"], [0, -3.3, 1.6], [1, 1.15, 1]]],  # a longer barrel, as the old icon
+            "rotate": [[["Cube", "Cube.001", "Cube.004"], [0, -3.3, 1.6], [12, 0, 0]]],  # barrel raised
+            "recolour": {name: [[.66, .47, .33], [.9, .7, .52]] for name in ("Wood", "Wood.001")}},
     "057": {"layers": [0]},
     "058": {"grapes": True},
 }

@@ -8,7 +8,7 @@ import sys
 
 import bmesh
 import bpy
-from mathutils import Matrix, Vector
+from mathutils import Euler, Matrix, Vector
 
 options = json.loads(sys.argv[sys.argv.index("--") + 1])
 scene = bpy.context.scene
@@ -270,6 +270,24 @@ if options.get("light_ingots"):
             slot.color = (.56, .58, .63)
             slot.diffuse_color_factor = .50
 
+for names, pivot, factors in options.get("stretch", []):  # objects, pivot, scale along x, y, z
+    scale = Matrix.Identity(4)
+    for axis, factor in enumerate(factors):
+        scale[axis][axis] = factor
+    for name in names:
+        scene.objects[name].matrix_world = (Matrix.Translation(pivot) * scale * Matrix.Translation([-c for c in pivot])
+                                            * scene.objects[name].matrix_world)
+for names, pivot, degrees in options.get("rotate", []):  # objects, pivot, Euler degrees
+    turn = (Matrix.Translation(pivot) * Euler([math.radians(d) for d in degrees]).to_matrix().to_4x4()
+            * Matrix.Translation([-c for c in pivot]))
+    for name in names:
+        scene.objects[name].matrix_world = turn * scene.objects[name].matrix_world
+for name, (colour, grain) in options.get("recolour", {}).items():  # material: base colour, grain colour
+    mat = bpy.data.materials[name]
+    mat.diffuse_color = colour
+    for slot in mat.texture_slots:  # procedural textures blend in their own colour
+        if slot and slot.use_map_color_diffuse:
+            slot.color = grain
 if options.get("frame_visible"):
     frame_objects(visible_meshes(), options.get("view"))  # view: towards the camera
 
