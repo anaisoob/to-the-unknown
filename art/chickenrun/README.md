@@ -8,3 +8,6 @@ Alvarez (https://sketchfab.com/blujay) and "Chicken Coop (Free)" by wolfgar74
 (https://sketchfab.com/wolfgar74), both CC BY 4.0, with Poly Haven's CC0 textures. The models
 live in the fork's `external/uh-gfx/chicken` (not in git). Authors, changes and licences: the
 chicken run entry of the fork's `doc/LICENSE` (shipped as `LICENSE.txt`).
+
+The hens are 0.22 tiles tall (`HEN_HEIGHT`; 0.30 before, when they came half way up the fence
+and were nearly as large as the cows of the cattle run).

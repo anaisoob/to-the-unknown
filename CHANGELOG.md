@@ -4,6 +4,8 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- The cattle run's cows are larger, with legs you can see over the lower grass, and the chicken run's hens smaller: before, a cow was hardly larger than a hen.
+- The build menu shows the fields with animals (pasture, chicken run, cattle run, pigsty) in a row "Animals" of their own; like the other fields they need a farm.
 - Food has a new icon, a clay bowl of stew: the old raw steak was easily taken for meat.
 - A right click on a good a house needs (in its panel, or in the message that houses moved down) opens the good's card: which tiers need it and which buildings make it, down to the fields and pens; a click on a building there starts building it once your tier allows. The message that houses moved down shows the goods' icons.
 - The campfire of the sailors' tents burns in its pit in every view of the map (it burned on a tent or a crate once the map was turned). Three of the six kinds of tent have a fire pit, and now all three have their fire.

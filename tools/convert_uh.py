@@ -130,6 +130,9 @@ REDRAWN = {'as_stonehouse1': 'citizen-townhouses', 'as_stonehouse4': 'citizen-to
 # NNNN@2x.png, HD, a loop as long as the folder's tm_<ms>): the sailors' tents whose campfire
 # burns in its pit in every view (art/sailor-tents, render_tents.py)
 REDRAWN_ANIMATED = {'as_tent1': 'sailor-tents', 'as_tent4': 'sailor-tents', 'as_tent5': 'sailor-tents'}
+# action sets rendered again here with the fork's frame names and times (art/<folder>/<set>/<action>/<angle>/):
+# the cattle run, cows larger with longer legs and the grass lower (art/cattle-run)
+RERENDERED = {'as_cattlerun0': 'cattle-run'}
 # new image sets beside the fork's, drawn here likewise: set -> (building, tier, art folder, the
 # fork's set whose timing it takes, its weight at that tier: DEFAULT_WEIGHT is as likely as a
 # set the fork's yaml gives no weight)
@@ -305,7 +308,33 @@ def menu_per_class(objects, building_ids, kind_of):
 			tabs.append(entry)
 	fields = next(t for t in tabs if t['icon'].endswith('fields'))
 	fields['rows'].append({'label': 'Animals', 'kinds': ['chickenrun'], 'ids': [150]})
+	for t in tabs:
+		animals_row(t)
 	return tabs
+
+
+# the fields with animals (the fork has them among the "Fields"): a row "Animals" of their own
+# in each tab that holds one, after its fields; their tooltips say they need a farm
+ANIMAL_FIELDS = ('pasture', 'chickenrun', 'cattlerun', 'pigsty')
+
+
+def animals_row(tab):
+	kinds, ids, emptied = [], [], []
+	for row in tab['rows']:
+		if row['kinds'] and all(k in ANIMAL_FIELDS for k in row['kinds']):
+			emptied.append(row)
+		keep = [i for i, k in enumerate(row['kinds']) if k not in ANIMAL_FIELDS]
+		for i, k in enumerate(row['kinds']):
+			if k in ANIMAL_FIELDS and k not in kinds:
+				kinds.append(k)
+				ids.append(row['ids'][i])
+		row['ids'] = [row['ids'][i] for i in keep]
+		row['kinds'] = [row['kinds'][i] for i in keep]
+	tab['rows'] = [row for row in tab['rows'] if not any(row is e for e in emptied)]  # (empty ones stay)
+	if kinds:  # after the last row of fields (else last)
+		fields = [i for i, row in enumerate(tab['rows']) if row.get('label') == 'Fields']
+		at = fields[-1] + 1 if fields else len(tab['rows'])
+		tab['rows'].insert(at, {'label': 'Animals', 'kinds': kinds, 'ids': ids})
 
 
 def display_name(name, tier=0):
@@ -889,6 +918,12 @@ def main():
 			found = sorted((art / r).glob(f'*{HD_MARK}.png'))
 			actionsets[set_id]['idle'][r] = {os.path.relpath(f, uh): [i * time / 1000 / len(found)]
 			                                 for i, f in enumerate(found, 1)}
+	for set_id, folder in RERENDERED.items():
+		art = Path(__file__).resolve().parent.parent / 'art' / folder / set_id
+		for action, by_angle in actionsets[set_id].items():
+			for r, frames in by_angle.items():
+				by_angle[r] = {os.path.relpath(art / action / r / Path(f).name, uh): t for f, t in frames.items()}
+				assert all(hd_path(uh / f).is_file() for f in by_angle[r]), (set_id, action, r)
 	for set_id, (_, _, folder, like, _) in EXTRA_VARIANTS.items():
 		art = Path(__file__).resolve().parent.parent / 'art' / folder / set_id / 'idle'
 		actionsets[set_id] = {'idle': {}}
@@ -1399,6 +1434,8 @@ def main():
 			                gui / f'{entry["icon"]}_{state}.png')
 	# the chicken run: the pioneers' services have no room in "Fields" (four a row), so a row of its own
 	build_menu[1]['rows'].append({'label': 'Animals', 'kinds': ['chickenrun'], 'ids': [150]})
+	for entry in build_menu:
+		animals_row(entry)
 	for b in buildings.values():  # the related buildings' buttons use the build menu icons too
 		for sub, name in (('', f'{b["bid"]:03d}.png'), ('', f'{b["bid"]:03d}_h.png')):
 			_buildmenu_icon(uh, gui, new_buildmenu, b['bid'], sub, name)

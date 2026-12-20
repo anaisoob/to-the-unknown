@@ -1,0 +1,8 @@
+The cattle run (art/cattle-run)
+
+Rendered again from Jana Weigel / Janexx's janexx/agriculture/cattlerun/cattlerun-BLENDER-v276.blend
+in https://github.com/unknown-horizons/gfx (CC BY-SA 3.0, Janexx's folder licence), with the
+cows larger, their legs longer and the grass lower. Its resources: P0ss (CC BY-SA 3.0, the
+animal source), qubodup (CC BY 3.0, grass texture), arikel (CC0, dirt), TinyWorlds / Yughues
+(CC0, Mayflower, https://opengameart.org/content/mayflower), Kaschte (CC BY 3.0, tent fabric).
+The new frames are under CC BY-SA 3.0. https://creativecommons.org/licenses/by-sa/3.0/

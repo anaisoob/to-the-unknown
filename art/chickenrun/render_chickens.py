@@ -23,7 +23,7 @@ if '--angles' in args:
 frames = [int(x) for x in args[2:]] or [1]
 out.mkdir(parents=True, exist_ok=True)
 ROOT = Path(os.environ.get('UH', Path(__file__).resolve().parents[3] / 'unknown-horizons'))  # the fork, with external/
-HEN_HEIGHT = .30     # tile units
+HEN_HEIGHT = float(os.environ.get('HEN_HEIGHT', .22))  # tile units (.30 before: hens half as tall as the fence, nearly cows)
 LOOP = 96            # frames, 8 s at 12 per second
 FPS = 12
 rnd = random.Random({'a': 5, 'b': 8, 'c': 11}[variant])
