@@ -32,6 +32,8 @@ to help are very welcome: see "Help wanted" in the README.
 
 ## Later
 
+- **An unexplored map** as a choice for a new game: only the sea around your ship is known at the
+  start, and your ships discover the islands as they sail.
 - Computer players: better trade and war on the higher difficulties, and personalities.
 - More realistic people, each tier with its own clothes.
 - The map editor finished.
