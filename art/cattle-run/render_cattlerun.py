@@ -91,7 +91,7 @@ def main():
     parser.add_argument('--angles', type=int, nargs='+', default=[45, 135, 225, 315])
     parser.add_argument('--threads', type=int, default=4)
     parser.add_argument('--cow-scale', type=float, default=1.3)
-    parser.add_argument('--grass-height', type=float, default=.4)
+    parser.add_argument('--grass-height', type=float, default=.25)
     parser.add_argument('--leg-length', type=float, default=1.5)
     parser.add_argument('--frames', type=int, nargs='+', default=list(range(150)))
     args = parser.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
