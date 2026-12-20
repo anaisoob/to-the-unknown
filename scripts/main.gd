@@ -525,6 +525,7 @@ func speed_to_save() -> int:
 	return pause_menu.speed_before() if pause_menu.is_open() else tick_rate
 const WARM_TICKS := 16  # one second of a new game runs during the loading screen
 var perflog  # the slow frame log (perflog.gd)
+var toolwatch  # toolwatch.gd: no free trader, too few tools left for the toolmaker's chain
 
 
 func _ask_quit() -> void:
@@ -2873,6 +2874,10 @@ func _process(delta: float) -> void:
 	_update_hover_settlement()
 	_update_listener()
 	saves.tick(delta)
+	if editor == null:
+		if toolwatch == null:
+			toolwatch = preload("res://scripts/toolwatch.gd").new(self)
+		toolwatch.tick()
 	var keys_free := not is_instance_valid(help_layer) and get_viewport().gui_get_focus_owner() == null
 	var dir := Vector2.ZERO
 	if keys_free:  # the bound keys (LEFT ... DOWN) and the port's W/A/S/D

@@ -4,6 +4,7 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- Without the free trader, the game warns when your tools run low: only a toolmaker makes them then, and building his chain takes 12 tools. Spent below that with no other player to buy from, the game is over, and it says why.
 - The cattle run's cows are larger, with legs you can see over the lower grass, and the chicken run's hens smaller: before, a cow was hardly larger than a hen.
 - The build menu shows the fields with animals (pasture, chicken run, cattle run, pigsty) in a row "Animals" of their own; like the other fields they need a farm.
 - Food has a new icon, a clay bowl of stew: the old raw steak was easily taken for meat.
