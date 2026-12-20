@@ -14,7 +14,6 @@ const SHIP_SLOTS := 4       # STORAGE.SHIP_TOTAL_SLOTS_NUMBER
 var sm
 # res -> {"quotas": {holder: amount}, "partners": {settlement id: amount}, "available", "total"}
 var data := {}
-var ships_sent := {}  # source settlement id -> ships under way to fetch goods from there
 
 
 func _init(settlement_manager) -> void:
@@ -84,51 +83,87 @@ func finalize_requests() -> void:
 		d.available = 0.0
 
 
-## load_resources (on the SOURCE's trade manager): the ship takes what was put aside for
-## its destination, as far as the destination has room. True if anything was to load.
-func load_resources(dest_sm, ship: Dictionary) -> bool:
-	var st: Dictionary = sm.settlement
-	var dest_id := int(dest_sm.settlement.id)
-	var storage: Dictionary = sm.resource_manager.trade_storage.get(dest_id, {})
-	var totals := {}
+## Count only ships that really are still on their way to the source. A sunk ship
+## or a failed voyage must no longer reserve a shipment.
+func _ships_fetching(source) -> int:
+	return sm.ai.missions.filter(func(m): return m.type == "domestic_trade" and m.state == "to_source" \
+		and int(m.source) == int(source.land_manager.island) and int(m.dest) == int(sm.land_manager.island)).size()
+
+
+## Goods already headed to this settlement take up part of its available storage.
+func _incoming() -> Dictionary:
+	var incoming := {}
+	for m in sm.ai.missions:
+		if not m.type in ["domestic_trade", "special_domestic_trade"] or m.state != "to_dest" \
+				or int(m.dest) != int(sm.land_manager.island):
+			continue
+		var ship = sm.ai.sim_ship(m.ship)
+		if ship == null:
+			continue
+		for res in ship.inv:
+			incoming[res] = int(incoming.get(res, 0)) + int(ship.inv[res])
+	return incoming
+
+
+func _deliverable(source, incoming: Dictionary) -> Dictionary:
+	var storage: Dictionary = source.resource_manager.trade_storage.get(int(sm.settlement.id), {})
+	var amounts := {}
 	for res in storage:
-		var n := int(minf(floorf(float(storage[res])), float(st.inventory.get(res, 0))))
+		var room := int(sm.settlement.limit) - int(sm.settlement.inventory.get(res, 0)) - int(incoming.get(res, 0))
+		var n := mini(room, mini(floori(float(storage[res])), int(source.settlement.inventory.get(res, 0))))
 		if n > 0:
-			totals[res] = int(totals.get(res, 0)) + n
-	var dest_st: Dictionary = dest_sm.settlement
+			amounts[res] = n
+	return amounts
+
+
+## Load what was put aside for the destination. Supply the houses first, starting
+## with the goods whose stock will run out soonest, before construction material.
+func load_resources(dest_sm, ship: Dictionary) -> bool:
+	var storage: Dictionary = sm.resource_manager.trade_storage.get(int(dest_sm.settlement.id), {})
+	var incoming: Dictionary = dest_sm.trade_manager._incoming()
+	var amounts: Dictionary = dest_sm.trade_manager._deliverable(sm, incoming)
+	var options := []
+	var lacking: Dictionary = dest_sm.production.lacking_goods()
+	for res in amounts:
+		var demand: float = dest_sm.production.requirement(res)
+		var stock := int(dest_sm.settlement.inventory.get(res, 0)) + int(incoming.get(res, 0))
+		var coverage := float(stock) / demand if demand > EPSILON and res != "7" else INF
+		options.append([not lacking.has(res), coverage, res])
+	options.sort_custom(func(a, b): return (not a[0] and b[0]) if a[0] != b[0] else \
+		(a[1] < b[1] if a[1] != b[1] else int(a[2]) < int(b[2])))
 	var any := false
-	for res in totals:
-		var n: int = int(totals[res]) - int(ship.inv.get(res, 0))
-		n = mini(n, int(dest_st.limit) - int(dest_st.inventory.get(res, 0)))
+	for option in options:
+		var res: String = option[2]
+		var n := int(amounts[res]) - int(ship.inv.get(res, 0))
 		if n <= 0:
 			continue
-		any = true
-		var before := int(st.inventory.get(res, 0))
-		sm.ai.sim.transfer_with(ship, st, res, -n)
-		storage[res] = float(storage[res]) - (before - int(st.inventory.get(res, 0)))
-	var tm = dest_sm.trade_manager
-	tm.ships_sent[int(st.id)] = int(tm.ships_sent.get(int(st.id), 0)) - 1
-	return any
+		var moved: int = sm.ai.sim.transfer_with(ship, sm.settlement, res, -n)
+		storage[res] = float(storage[res]) - moved
+		any = any or moved > 0
+	if any:
+		return true
+	for res in ship.inv:
+		if int(dest_sm.settlement.limit) > int(dest_sm.settlement.inventory.get(res, 0)) + int(incoming.get(res, 0)):
+			return true
+	return false
 
 
-## _get_source_settlement_manager: the source that needs another ship most (most goods
-## left beyond the ships already under way).
+## The source that needs another ship most, based on deliverable goods and the
+## actual voyages already under way to pick them up.
 func _get_source():
 	var best = null
+	var incoming := _incoming()
 	for o in _others():
-		var storage: Dictionary = o.resource_manager.trade_storage.get(int(sm.settlement.id), {})
-		var num := 0
+		var amounts := _deliverable(o, incoming)
+		var num := amounts.size()
 		var total := 0
-		for res in storage:
-			var n := int(minf(floorf(float(storage[res])), float(o.settlement.inventory.get(res, 0))))
-			if n > 0:
-				num += 1
-				total += n
+		for res in amounts:
+			total += int(amounts[res])
 		var needed := int(maxf(ceilf(num / float(SHIP_SLOTS)), ceilf(total / float(SHIP_CAPACITY))))
-		var sent := int(ships_sent.get(int(o.settlement.id), 0))
+		var sent := _ships_fetching(o)
 		if needed > sent:
 			var option := [total - SHIP_CAPACITY * sent, num - SHIP_SLOTS * sent, int(o.settlement.id), o]
-			if best == null or option[0] > best[0] or (option[0] == best[0] and (option[1] > best[1]
+			if best == null or option[0] > best[0] or (option[0] == best[0] and (option[1] > best[1] \
 					or (option[1] == best[1] and option[2] > best[2]))):
 				best = option
 	return null if best == null else best[3]
@@ -150,7 +185,6 @@ func organize_shipping() -> void:
 		ai.request_ship()
 		return
 	ai.start_domestic_trade(source, sm, ai.sim_ship(chosen))
-	ships_sent[int(source.settlement.id)] = int(ships_sent.get(int(source.settlement.id), 0)) + 1
 
 
 func get_quota(holder: String, res: String) -> float:
@@ -192,17 +226,16 @@ func get_total_import(res: String) -> float:
 
 func save_state() -> Dictionary:
 	var sent := {}
-	for k in ships_sent:
-		sent[str(k)] = int(ships_sent[k])
+	for source in _others():
+		var count := _ships_fetching(source)
+		if count > 0:
+			sent[str(source.settlement.id)] = count
 	return {"data": data.duplicate(true), "ships_sent": sent}
 
 
 func load_state(saved: Dictionary) -> void:
 	data = {}
-	ships_sent = {}
-	var sent: Dictionary = saved.get("ships_sent", {})
-	for k in sent:
-		ships_sent[int(k)] = int(sent[k])
+	# Older saves may contain stale ships_sent counters. Derive them from missions.
 	var src: Dictionary = saved.get("data", {})
 	for res in src:
 		var e: Dictionary = src[res]

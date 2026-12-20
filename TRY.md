@@ -324,3 +324,11 @@ regeneration from the original warehouse and signal-fire building models.
 | --- | --- |
 | `G -- --map=random:6:150:50:70:70:30 --seed=6 --ai=2 --aidiff=hard,hard --nopirate --notrader --run=7200 --tiertimes --aitrace=300` | The Hard players conserve the founding ship's tools for the first brick and iron chains, claim deposits early and build a small village until their toolmakers are ready. Repeat with each of `--nopirate` and `--notrader` omitted, then with both omitted. |
 | `G -- --map=random:6:150:50:70:70:30 --seed=6 --ai=2 --aidiff=hard,hard --run=7200 --tiertimes --aitrace=300 --goaltrace=mission_recovery --saveto=/tmp/ai-voyages.json` | During the war, `mission recovery` lines show civilian missions whose ship stopped or changed course in combat. The original mission resumes as soon as the attack or flight ends. |
+
+
+## Domestic trade after ship losses
+
+| Command | Expected result |
+| --- | --- |
+| `G -- --map=random:6:150:50:70:70:30 --seed=3 --ai=2 --aidiff=hard,hard --nopirate --notrader --run=7200 --tiertimes --aitrace=300 --saveto=/tmp/ai-food-delivery.json` | Both players import food from their feeder settlements. Lost and cancelled voyages no longer count as incoming ships, and deliveries prioritize depleted household goods over bricks. The previously declining first AI keeps its merchant houses and recovers after shortages. |
+| `G -- --loadfrom=dist/ai-trade-recovery/test-results/s3-p0-t0.json --run=1800 --tiertimes --aitrace=300 --saveto=/tmp/ai-food-reload.json` | A genuine earlier game with two phantom incoming ships loads; the new live mission count allows fresh transport missions. |
