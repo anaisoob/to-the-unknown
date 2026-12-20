@@ -932,7 +932,18 @@ func _settler(o: Dictionary, box: Control) -> void:
 			for c in needed.get_children():
 				c.queue_free()
 			for r in wants:
-				needed.add_child(icon("icons/resources/32/%03d.png" % int(r), res_name(r))))
+				needed.add_child(_good_icon(r)))
+
+
+## A good the house needs: a right click opens its card (who needs it, who makes it).
+func _good_icon(r: String) -> TextureRect:
+	var t := icon("icons/resources/32/%03d.png" % int(r),
+			res_name(r) + "\n" + Lang.t("Right click: who makes it"))
+	t.mouse_filter = Control.MOUSE_FILTER_STOP
+	t.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT:
+			preload("res://scripts/goodscard.gd").open(main, r))
+	return t
 
 
 func _hr() -> TextureRect:

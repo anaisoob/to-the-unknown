@@ -1572,8 +1572,10 @@ func _level_check(b: Dictionary) -> void:
 			b.erase("lacking_months")
 			if building_owner(b) == me and tick - _last_decline_note >= MONTH:
 				_last_decline_note = tick  # one message for a street that lacks the same good
-				var names: Array = tier_lacking(b).map(func(r): return str(world.resources[r].name))
-				notify("SETTLERS_MOVED_DOWN", b.origin, {"goods": ", ".join(names)})
+				var lacking: Array = tier_lacking(b)
+				var names: Array = lacking.map(func(r): return str(world.resources[r].name))
+				# goods_ids: the message shows their icons too (ui.add_message)
+				notify("SETTLERS_MOVED_DOWN", b.origin, {"goods": ", ".join(names), "goods_ids": lacking})
 			var why: Dictionary = declines.get(building_owner(b), {})
 			for r in tier_lacking(b):
 				why[r] = int(why.get(r, 0)) + 1

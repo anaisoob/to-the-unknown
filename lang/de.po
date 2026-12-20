@@ -1203,3 +1203,24 @@ msgstr "Ein Szenario bringt seine eigenen Gegner und seine eigene Welt mit."
 
 msgid "Choose your color"
 msgstr "Wählt Eure Farbe"
+
+msgid "Your {tiers} need it."
+msgstr "Eure {tiers} brauchen es."
+
+msgid "No building makes it: it is bought, or nature gives it."
+msgstr "Kein Gebäude stellt es her: Es wird gekauft oder die Natur liefert es."
+
+msgid "Made by:"
+msgstr "Hergestellt von:"
+
+msgid "Click a building to build it."
+msgstr "Klickt auf ein Gebäude, um es zu bauen."
+
+msgid "{building}: {inputs} → {good}"
+msgstr "{building}: {inputs} → {good}"
+
+msgid "(from the {tier})"
+msgstr "(ab Stufe {tier})"
+
+msgid "Right click: who makes it"
+msgstr "Rechtsklick: Wer stellt es her"

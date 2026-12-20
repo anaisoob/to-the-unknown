@@ -736,7 +736,8 @@ func add_message(id: String, point = null, values := {}, speech := true) -> void
 	var m: Dictionary = main.world.messages[id]
 	var text: String = m.text
 	for k in values:
-		text = text.replace("{%s}" % k, str(values[k]))
+		if k != "goods_ids":
+			text = text.replace("{%s}" % k, str(values[k]))
 	var on_click := Callable()
 	if point != null and id in SELECT_ON_CLICK:
 		on_click = func():
@@ -745,7 +746,7 @@ func add_message(id: String, point = null, values := {}, speech := true) -> void
 			var o = main.occupied.get(Vector2i(point))
 			if main.selectable(o) and not o.get("removed", false):
 				select(o)
-	_show_message(text, id, m.icon, float(m.visible), point, now, on_click)
+	_show_message(text, id, m.icon, float(m.visible), point, now, on_click, values.get("goods_ids", []))
 
 
 ## MessageWidget.add_custom: a text of its own with the letter icon, 40 s.
@@ -767,7 +768,7 @@ func remove_message(row) -> void:
 
 
 func _show_message(text: String, id: String, icon_frame, visible: float, point, now: int,
-		on_click := Callable()) -> Control:
+		on_click := Callable(), goods := []) -> Control:
 	if main.logbook != null:
 		main.logbook.note_message(text, id)  # the logbook's game message history
 	var row := HBoxContainer.new()
@@ -799,7 +800,25 @@ func _show_message(text: String, id: String, icon_frame, visible: float, point, 
 	if text.length() > 45:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.custom_minimum_size = Vector2(300, 0)
-	box.add_child(label)
+	if goods.is_empty():
+		box.add_child(label)
+	else:  # the goods the message names, as icons after the text (right click: their card)
+		var line := HBoxContainer.new()
+		line.mouse_filter = Control.MOUSE_FILTER_PASS
+		line.add_child(label)
+		for r in goods:
+			var g := TextureRect.new()
+			g.texture = res_icon(str(r))
+			g.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+			var n := str(main.world.resources[str(r)].name)
+			g.tooltip_text = n.substr(0, 1).to_upper() + n.substr(1) + "\n" \
+					+ Lang.t("Right click: who makes it")
+			g.mouse_filter = Control.MOUSE_FILTER_STOP
+			g.gui_input.connect(func(e):
+				if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT:
+					preload("res://scripts/goodscard.gd").open(main, str(r)))
+			line.add_child(g)
+		box.add_child(line)
 	row.add_child(box)
 	# the text shows for a while, later while the mouse is over the icon (show_text)
 	icon.mouse_entered.connect(func(): box.visible = true)
