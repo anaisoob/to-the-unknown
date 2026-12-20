@@ -25,11 +25,15 @@ to help are very welcome: see "Help wanted" in the README.
 
 - A sixth tier with needs, goods and buildings of its own.
 
+## 0.5: the unknown
+
+- **An unexplored map** as a choice for a new game: only the sea around your ship is known at the
+  start, and your ships discover the islands as they sail.
+
 ## 1.0
 
 - Soldiers and land battles.
-- **An unexplored map** by default: only the sea around your ship is known at the start, and your
-  ships discover the islands as they sail. The known map stays a choice for a new game.
+- The unexplored map becomes the default; the known map stays a choice.
 - Internet play tested between two computers (multiplayer is experimental for now).
 
 ## Later
