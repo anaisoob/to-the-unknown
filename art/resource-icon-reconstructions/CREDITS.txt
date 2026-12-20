@@ -7,6 +7,9 @@ Horizons project). All of them are under
 Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0).
 https://creativecommons.org/licenses/by-sa/3.0/
 
+005 Food: the clay bowl of stew, its pieces and the spoon are modelled anew (no model by
+others); food_bowl.py, with art/resource-icons/render.py's camera and light.
+
 Models they are made from:
 
 013 Deer
