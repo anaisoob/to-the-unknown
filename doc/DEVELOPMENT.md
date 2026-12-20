@@ -73,16 +73,23 @@ Saved games and settings are in `~/.local/share/to-the-unknown` (Linux) or
 
 Art made for this game goes into `art/<name>/`: the script that renders it (Blender 4.5,
 `blender -b --factory-startup --disable-autoexec --python render.py -- ...`), a README with
-its sources, authors and licences, and the images. `tools/convert_uh.py` reads them by name:
-`REDRAWN` replaces an image set of the fork, `EXTRA_VARIANTS` adds another look to a tier,
-`EXTRA_FRAMES` adds animations. Every author goes into the credits (`LICENSE.txt`), CC0
+its sources, authors and licences, and the images. Before anything is drawn anew, look for its
+original in <https://github.com/unknown-horizons/gfx> and render it again from there: the old
+Blender scenes render with their own materials only in Blender 2.79 (the scripts of
+`art/hud-originals` and `art/buildmenu-icons` run in it). `tools/convert_uh.py` reads the art
+by name: `REDRAWN` replaces an image set of the fork, `EXTRA_VARIANTS` adds another look to a
+tier, `EXTRA_FRAMES` adds animations. Interface pictures at twice the size
+(`<path under content/gui>@2x.png`) in the folders of `HD_GUI` replace the fork's picture of
+the same path and stay sharp at every interface size (a later folder wins); the goods icons
+come from `HD_RESOURCE_ICONS`, the build menu's from `HD_BUILDMENU_ICONS`. Every author goes
+into a `CREDITS.txt` in the art folder, which ends up in the credits (`LICENSE.txt`), CC0
 included.
 
 ## Builds and releases
 
     GODOT=... TEMPLATES=... tools/export.sh [out dir]
 
-exports Linux and Windows: into `build/` on the branch `main`, into `build-<branch>/` on any
+exports Linux, Windows and macOS: into `build/` on the branch `main`, into `build-<branch>/` on any
 other branch, so the two never overwrite each other. Each folder holds the program and its
 `.pck`; copy the whole folder to play it elsewhere.
 

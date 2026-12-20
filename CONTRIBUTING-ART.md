@@ -31,26 +31,39 @@ doubt, look at pictures and buildings of the 17th and early 18th century.
 ## Goods icons
 
 The new high-resolution icons for the goods (64 × 64, `art/resource-icon-reconstructions/selected/`)
-were all made in Blender with AI assistance, after the small icons the Unknown Horizons artists
-drew. They are stand-ins until people draw better ones.
+come from three sources:
 
+- **Original:** rendered again from the Unknown Horizons artists' own Blender scenes, the ones
+  the old small icons came from: gold (001), textile (003), boards (004), tools (006), timber
+  (008), grass (009), wool yarn (010), forage (012), happiness (014), clay deposit (020), clay
+  (021), liquor (022), charcoal (023), iron deposit (024), iron ore (025), iron ingots (026), salt
+  (029), tobacco leaves (031), acorns (039), wheat (042), chili plant (045), spices (046),
+  condiments (047), stone deposit (051), cocoa beans (053), vines (057), grapes (058), hop plant
+  (089), hops (090). Sources and authors in `art/resource-icon-reconstructions/CREDITS.txt`.
 - **Built on a model by a person:** deer (013), fish (028), cattle (033, 035), pigs (034, 036),
   plague (098). The models and their authors are listed in
   `art/resource-icon-reconstructions/README.md`.
-- **New, AI-assisted, after the old icon:** all the others: gold (001), raw wool (002), textile
-  (003), boards (004), meat (005), tools (006), bricks (007), timber (008), grass (009), wool yarn
-  (010), faith (011), forage (012), happiness (014), potatoes (015), education (016), sugarcane
-  (017), sugar (018), community (019), clay deposit (020), clay (021), liquor (022), charcoal
-  (023), iron deposit (024), iron ore (025), iron ingots (026), social life (027), salt (029),
-  tobacco plant (030), tobacco leaves (031), tobacco products (032), herbs (037), medicine (038),
-  acorns (039), cannons (040), wheat (042), corn (043), flour (044), chili plant (045), spices
-  (046), condiments (047), stone deposit (051), stone blocks (052), cocoa beans (053), cocoa (054),
-  confectionery (055), candles (056), vines (057), grapes (058), beehives (059), honeycomb (060),
-  hop plant (089), hops (090), beer (091), soap (096), fire (099), eggs (150).
+- **New, AI-assisted, after the old icon:** all the others: raw wool (002), meat (005), bricks
+  (007), faith (011), potatoes (015), education (016), sugarcane (017), sugar (018), community
+  (019), social life (027), tobacco plant (030), tobacco products (032), herbs (037), medicine
+  (038), cannons (040), corn (043), flour (044), stone blocks (052), cocoa (054), confectionery
+  (055), candles (056), beehives (059), honeycomb (060), beer (091), soap (096), fire (099), eggs
+  (150). They are stand-ins until people draw better ones. **Wanted**
 
 What an icon needs: a transparent PNG of 64 × 64 pixels that still reads at 32 × 32, lit from
 the upper left like the others. The old small icons are in the Unknown Horizons sources
 (`content/gui/icons/resources/32/`); they show what each icon has to say.
+
+## Interface
+
+The interface's pictures are drawn at twice their old size, so they stay sharp when the
+interface is made larger.
+
+| Group | What |
+| --- | --- |
+| Original | The round buttons, the build menu's button frames, the goods slots of the top bar and the town name bar, exported again from kaschte's vector drawings of the interface (`art/hud-kaschte`). The minimap buttons' pictures (build, logbook, game menu, rotate, speed, zoom), rendered again from Andreas Lis's (dauerflucher) Blender scenes (`art/hud-originals`). The build menu's icons, rendered again from the scenes of the Unknown Horizons artists, a few posed anew from the buildings' own models (`art/buildmenu-icons`) |
+| Free work by others | The diplomacy dove: a CC0 model by mint.gg (itself made with AI) with the wings of Kelli Ray's bird, CC BY 3.0 (`art/hud-originals`). The chicken run's icon, from Maf'j Alvarez's chicken (CC BY 4.0, `art/buildmenu-icons`) |
+| New, AI-assisted | The pickaxe of the tear-down button (`art/hud-originals`, with the materials of the original tools). The minimap's ring, the dialogs' buttons (OK, close, delete, reset), the logbook's pistols, the upgrade buttons and the other pictures of `art/hud-hd`; the trade route window's controls (`art/route-controls`). **Wanted** |
 
 ## Buildings, people and animals
 
@@ -116,7 +129,8 @@ tracks for the later tiers and the aristocrats, and battle music for land. Pleas
 ## Where the sources are
 
 - **The new and reconstructed buildings and icons** are built from Python scripts for Blender
-  4.5. The script is the whole source: it models, textures and renders. Each `art/<name>/` folder
+  4.5 (the ones that render Unknown Horizons scenes again: Blender 2.79, which still reads their
+  materials). The script is the whole source: it models, textures and renders. Each `art/<name>/` folder
   holds its script and a README with the command that runs it. The goods icons are in
   `art/resource-icon-reconstructions/render.py` and `render_extra.py`. The models of other people
   they use are in `art/resource-icons/models/`.

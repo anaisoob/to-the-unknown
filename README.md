@@ -44,7 +44,7 @@ settings live in `%APPDATA%\to-the-unknown` (Windows) or `~/.local/share/to-the-
   beer and pastry; taxes, running costs and happiness.
 - **The sea:** ships to build and steer, trade routes, a free trader, the pirate,
   sea battles with broadsides, warehouses and towers that defend the coast.
-- **Opponents:** computer players in three levels of difficulty who settle, trade,
+- **Opponents:** computer players in four levels of difficulty who settle, trade,
   build a navy and go to war, with diplomacy between all players.
 - **Several players (experimental):** games over the local network (or the internet,
   with port 23455/UDP open on the host); everybody plays the same world in step. It
@@ -54,6 +54,7 @@ settings live in `%APPDATA%\to-the-unknown` (Windows) or `~/.local/share/to-the-
 - **Look and sound:** high-resolution art throughout: buildings, ships, people of every
   tier and trade, animals that live and breed in the forests, trees that a breeze moves
   now and then; animated sea and coast, seagulls; music and sounds of the original game.
+  The interface can be made larger (100 to 200 %) for big or sharp screens.
 - **Languages:** English and German.
 
 [![Houses, a market square and people on the roads](docs/img/street-small.jpg)](docs/img/street.jpg)
@@ -75,9 +76,9 @@ The look and sound of the game are made by people, from the Unknown Horizons art
 composers to the authors of the free models and music it uses, and that is what we want to
 keep. If you draw (icons for the goods, buildings, people, ships) or compose music, and would
 like to give the game something of yours, please open an issue on the
-[issues page](https://github.com/anaisoob/to-the-unknown/issues). Some of the new icons for
-the goods are stand-ins, made in Blender with AI assistance after the old ones; we would
-gladly replace them with yours. [CONTRIBUTING-ART.md](CONTRIBUTING-ART.md) lists what is
+[issues page](https://github.com/anaisoob/to-the-unknown/issues). The goods icons that have no
+Unknown Horizons original are stand-ins, made in Blender with AI assistance after the old ones;
+we would gladly replace them with yours. [CONTRIBUTING-ART.md](CONTRIBUTING-ART.md) lists what is
 original, what is taken from others and what is a stand-in, what is wanted next (more looks for
 the first tiers, people in clothes of the time, the aristocrats, soldiers), the style of the
 time the game is set in, and where the sources are.
