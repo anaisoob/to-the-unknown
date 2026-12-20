@@ -30,11 +30,11 @@ https://poly.pizza/m/bjf0z6Qb9Tv
 
 Selected original model renders (original-renders/ and selected/; CC BY-SA 3.0)
 
-The 29 selected source-model icons are rendered from the original Unknown Horizons gfx
+The 28 selected source-model icons and 021 are rendered from the original Unknown Horizons gfx
 archive, https://github.com/unknown-horizons/gfx , using Blender 2.79 and the
 original scene materials and lighting. The camera framing is matched to the
 shipped 32px reference. The following paths are relative to that repository.
-The 29 source renders have been copied to selected/; the other reconstructions
+The renders have been copied to selected/; the other reconstructions
 retain their existing attributions and licenses.
 
 Andreas Lis (Dauerflucher), original project audiovisual CC BY-SA 3.0:
@@ -75,10 +75,11 @@ Original dried-leaf layer (third layer, zero-based index 2) used for 031.
 Alexander Breidenbroich (Terwarf), original project audiovisual CC BY-SA 3.0:
 020 terwarf/resources/clay/uh_clay_res-BLENDER_v249.blend (higher camera view
     to match the compact shipped reference)
-021 terwarf/buildings/uh_pioneers_clay_pit-BLENDER_v249.blend (original cart,
-    shovel and clay surface isolated and arranged, with the original shovel enlarged,
-    oriented and its blade brightened; the dedicated clay resource
-    scene contains the deposit only)
+021 terwarf/buildings/uh_pioneers_clay_pit-BLENDER_v249.blend: composed from
+    the clay pit's models, as the old icon's own scene (Andreas Lis's 2010 clay
+    pit build-menu icon) is lost: the wheelbarrow, filled with the pit's clay heap,
+    and the shovel leaning across it, its blade turned to the camera and lightened,
+    handles and shaft lengthened (compose_from_game.py; also build-menu icon 025)
 
 Matthias Dittrich (Manthus), original project audiovisual CC BY-SA 3.0:
 022 manthus/destillery/GUI-BLENDER_v256.blend

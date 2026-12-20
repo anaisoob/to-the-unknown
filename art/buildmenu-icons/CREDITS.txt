@@ -160,6 +160,13 @@ janexx/buildings/brickyard_overlays/uh_brickyard_overlays-BLENDER_v278.blend
 The kiln and original stacked bricks from the inventory layer are arranged
 with the source fuel stack.
 
+025
+Alexander Breidenbroich (Terwarf), original clay pit model, CC BY-SA 3.0.
+terwarf/buildings/uh_pioneers_clay_pit-BLENDER_v249.blend
+The old icon's own scene is lost: its wheelbarrow, filled with the pit's clay
+heap, and its shovel leaning across the cart, with longer handles and shaft
+(art/resource-icon-reconstructions/compose_from_game.py, same as goods 021).
+
 044, 047
 Matt Egeler (Wentam), original wooden tower and windmill models; Jana Weigel
 (Janexx), windmill sails adaptation, CC BY-SA 3.0.

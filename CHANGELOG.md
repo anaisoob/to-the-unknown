@@ -12,7 +12,7 @@ What changed for players, newest first. Release notes are taken from here.
 - A window too small for a dialog (1024x768) shows the dialog smaller instead of cutting off its buttons.
 - Lists show whole rows, none cut in half at the bottom: the keys and music tracks in the settings, the saved games, the screen sizes, the maps of a new game, the logbook and the editor.
 - The trade route window's controls are drawn anew, sharper: the start button with the ship, the buttons to move or delete a stop, the load and unload arrows.
-- New goods icons, sharper: 29 goods are rendered again from the Unknown Horizons artists' own scenes, the others are drawn again in Blender after the old icons (stand-ins until artists give theirs: see "Help wanted" in the README).
+- New goods icons, sharper: 28 goods are rendered again from the Unknown Horizons artists' own scenes, a few are put together from the game's own models, the others are drawn again in Blender after the old icons (stand-ins until artists give theirs: see "Help wanted" in the README).
 - The new game window is laid out anew: the kind of game (scenario, random map, free play) as tabs over a larger map, and beside it your name and colour (one swatch that opens the colours) and the settings in two groups, opponents and world. The window keeps its size whichever tab is open.
 - A new AI difficulty, Very easy, and the default for a first game: it follows you and stays a little behind (never more houses than you, never a higher tier, and it stops growing while it is ahead). Easy is the AI as before.
 - Hard computer players play better: they pick the best island, grow their towns in stages so new houses have goods and building materials, keep tools and bricks coming, and save gold for their next island.
