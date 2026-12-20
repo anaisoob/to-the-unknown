@@ -14,7 +14,7 @@ the open-source economy and city building game, rebuilt on the
 
 <a href="https://anaisoob.itch.io/to-the-unknown"><img src="https://static.itch.io/images/badge-color.svg" alt="Available on itch.io" height="40"></a>
 
-[![A town of citizens by the sea](docs/img/town-small.jpg)](docs/img/town.jpg)
+[![A merchants' town on its island: fields, mills, towers and ships](docs/img/town-small.jpg)](docs/img/town.jpg)
 
 ## Play
 
@@ -57,8 +57,8 @@ settings live in `%APPDATA%\to-the-unknown` (Windows) or `~/.local/share/to-the-
   The interface can be made larger (100 to 200 %) for big or sharp screens.
 - **Languages:** English and German.
 
-[![Houses, a market square and people on the roads](docs/img/street-small.jpg)](docs/img/street.jpg)
-[![Ships at a town's harbour, and the pirate](docs/img/harbour-small.jpg)](docs/img/harbour.jpg)
+[![Close up: a market square with its fountain, churches, the doctor and people on the roads](docs/img/street-small.jpg)](docs/img/street.jpg)
+[![Another player's town, the map turned, and frigates off its coast](docs/img/harbour-small.jpg)](docs/img/harbour.jpg)
 
 ### From tents to a town
 
@@ -66,9 +66,9 @@ settings live in `%APPDATA%\to-the-unknown` (Windows) or `~/.local/share/to-the-
 |---|---|
 | [![Sailors: tents around the first market place](docs/img/sailors-small.jpg)](docs/img/sailors.jpg) | [![Pioneers: wooden houses, a chapel and a tavern](docs/img/pioneers-small.jpg)](docs/img/pioneers.jpg) |
 | **Settlers** | **Citizens** |
-| [![Settlers: half-timbered and stone houses, a clinker church](docs/img/settlers-small.jpg)](docs/img/settlers.jpg) | [![Citizens: stone houses with clay and slate roofs, a stone church, the harbour](docs/img/citizens-small.jpg)](docs/img/citizens.jpg) |
+| [![Settlers: half-timbered houses around the market place](docs/img/settlers-small.jpg)](docs/img/settlers.jpg) | [![Citizens: stone houses with clay and slate roofs around a market square](docs/img/citizens-small.jpg)](docs/img/citizens.jpg) |
 | **Merchants** | |
-| [![Merchants: stucco estates with red roofs, gothic churches, public baths and salt ponds](docs/img/merchants-small.jpg)](docs/img/merchants.jpg) | |
+| [![Merchants: estates and gabled houses, gothic churches, salt ponds and the harbour](docs/img/merchants-small.jpg)](docs/img/merchants.jpg) | |
 
 ## Help wanted: art and music
 
