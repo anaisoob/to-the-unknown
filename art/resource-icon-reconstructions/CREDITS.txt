@@ -32,7 +32,7 @@ https://poly.pizza/m/bjf0z6Qb9Tv
 
 Selected original model renders (original-renders/ and selected/; CC BY-SA 3.0)
 
-The 31 selected source-model icons, 016 and 021 are rendered from the original Unknown Horizons gfx
+The 31 selected source-model icons, 016, 021 and 099 are rendered from the original Unknown Horizons gfx
 archive, https://github.com/unknown-horizons/gfx , using Blender 2.79 and the
 original scene materials and lighting. The camera framing is matched to the
 shipped 32px reference. The following paths are relative to that repository.
@@ -73,6 +73,9 @@ and the individual source folder licences, CC BY-SA 3.0:
 057, 058 janexx/gui/ressources/vine/vines_grapes_BLENDER-276.blend
 089 janexx/gui/ressources/hopfield/hopfield_res_icon-BLENDER-v276.blend
 090 janexx/gui/ressources/hopfield/hops_res_icon-BLENDER-v276.blend
+099 frame 17 of her 64 px on-fire animation (content/gfx/misc/status_icons/as_on_fire,
+    Unknown Horizons commit 870ad5c270, rendered from janexx/gui/ressources/fire/
+    fire_BLENDER-v276.blend), unchanged; the old 32 px icon is the same frame
 Original grape bunch isolated for 058; original source layers and poses are
 selected for the other images. Historical texture paths are restored.
 The stone deposit's original texture pack is by Yughues, CC0 1.0:

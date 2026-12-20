@@ -39,7 +39,7 @@ come from four sources:
   (019), clay deposit (020), liquor (022), charcoal (023), iron deposit (024), iron ore (025),
   iron ingots (026), salt (029), tobacco leaves (031), acorns (039), wheat (042), chili plant
   (045), spices (046), condiments (047), stone deposit (051), cocoa beans (053), vines (057),
-  grapes (058), hop plant (089), hops (090). Sources and authors in
+  grapes (058), hop plant (089), hops (090), fire (099). Sources and authors in
   `art/resource-icon-reconstructions/CREDITS.txt`.
 - **Composed from other models of the game**, where the icon's own scene is lost: education (016,
   Andreas Lis's logbook), clay (021, the clay pit's wheelbarrow, clay and shovel), pigs (034, 036, the pigsty's pig).
@@ -50,7 +50,7 @@ come from four sources:
   potatoes (015), sugarcane (017), sugar (018), social life (027),
   tobacco plant (030), tobacco products (032), herbs (037), medicine (038), cannons (040), corn
   (043), flour (044), stone blocks (052), cocoa (054), confectionery (055), candles (056),
-  beehives (059), honeycomb (060), beer (091), soap (096), fire (099), eggs (150). They are
+  beehives (059), honeycomb (060), beer (091), soap (096), eggs (150). They are
   stand-ins until people draw better ones. **Wanted**
 
 What an icon needs: a transparent PNG of 64 × 64 pixels that still reads at 32 × 32, lit from
