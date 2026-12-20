@@ -115,10 +115,21 @@ static func open(parent: Node, first_page := 0) -> void:
 	var scales := OptionButton.new()
 	scales.focus_mode = Control.FOCUS_NONE
 	scales.tooltip_text = "Larger menus, panels and text for big or sharp screens"
-	var window := Vector2i(parent.get_tree().root.size)
 	for n in UI_SCALES:
-		scales.add_item(Lang.t("Automatic ({percent} %)", {"percent": roundi(auto_ui_scale(window) * 100)}) if n == 0 else "%d %%" % n)
-		scales.set_item_disabled(scales.item_count - 1, n > 0 and n / 100.0 > largest_ui_scale(window))
+		scales.add_item("")
+	# the sizes the window has room for, again when it changes (another resolution, full screen)
+	var root := parent.get_tree().root
+	var offer := func():
+		var window := Vector2i(root.size)
+		for i in UI_SCALES.size():
+			var n: int = UI_SCALES[i]
+			scales.set_item_text(i, Lang.t("Automatic ({percent} %)", {"percent": roundi(auto_ui_scale(window) * 100)}) if n == 0 else "%d %%" % n)
+			scales.set_item_disabled(i, n > 0 and n / 100.0 > largest_ui_scale(window))
+	offer.call()
+	root.size_changed.connect(offer)
+	scales.tree_exiting.connect(func():
+		if root.size_changed.is_connected(offer):
+			root.size_changed.disconnect(offer))
 	var old_scale := int(option("UIScale"))
 	scales.select(maxi(0, UI_SCALES.find(old_scale)))
 	scales.item_selected.connect(func(i): apply_ui_scale(UI_SCALES[i]))
