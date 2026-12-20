@@ -32,7 +32,7 @@ https://poly.pizza/m/bjf0z6Qb9Tv
 
 Selected original model renders (original-renders/ and selected/; CC BY-SA 3.0)
 
-The 33 selected source-model icons, 016, 021 and 099 are rendered from the original Unknown Horizons gfx
+The 34 selected source-model icons, 016, 021, 040, 052 and 099 are rendered from the original Unknown Horizons gfx
 archive, https://github.com/unknown-horizons/gfx , using Blender 2.79 and the
 original scene materials and lighting. The camera framing is matched to the
 shipped 32px reference. The following paths are relative to that repository.
@@ -72,6 +72,7 @@ and the individual source folder licences, CC BY-SA 3.0:
 047 janexx/gui/ressources/condiments/condiments-BLENDER-v272.blend
 051 janexx/gui/ressources/stone deposit/stonedeposit_resicon-BLENDER-v277_cycles.blend
 053 janexx/gui/ressources/cacao/cacao-BLENDER-v276.blend
+054 janexx/gui/ressources/cacao/cacao-BLENDER-v276.blend (layer 1: cocoa powder, crumbs, pod)
 057, 058 janexx/gui/ressources/vine/vines_grapes_BLENDER-276.blend
 089 janexx/gui/ressources/hopfield/hopfield_res_icon-BLENDER-v276.blend
 090 janexx/gui/ressources/hopfield/hops_res_icon-BLENDER-v276.blend

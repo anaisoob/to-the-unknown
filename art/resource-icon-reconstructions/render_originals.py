@@ -44,6 +44,7 @@ SOURCES = {
     '051': 'buildmenu-originals/janexx/gui/ressources/stone deposit/stonedeposit_resicon-BLENDER-v277_cycles.blend',
     '052': 'pioneer-static/stonemason.blend',  # gfx janexx/buildings/stone mason/stone_mason-BLENDER-v277.blend
     '053': 'buildmenu-originals/janexx/gui/ressources/cacao/cacao-BLENDER-v276.blend',
+    '054': 'buildmenu-originals/janexx/gui/ressources/cacao/cacao-BLENDER-v276.blend',
     '057': 'buildmenu-originals/janexx/gui/ressources/vine/vines_grapes_BLENDER-276.blend',
     '058': 'buildmenu-originals/janexx/gui/ressources/vine/vines_grapes_BLENDER-276.blend',
     '089': 'buildmenu-originals/janexx/gui/ressources/hopfield/hopfield_res_icon-BLENDER-v276.blend',
@@ -75,6 +76,7 @@ OPTIONS = {
             "recolour": {name: [[.66, .47, .33], [.9, .7, .52]] for name in ("Wood", "Wood.001")}},
     "052": {"layers": [1], "frame_visible": True,  # the cut blocks of the stone mason's build-menu layer
             "hide": ["Ground.001", "stone_big_buildmenu", "rockd02_buildmenu"]},
+    "054": {"layers": [0]},  # the cocoa powder, its crumbs and the open pod
     "057": {"layers": [0]},
     "058": {"grapes": True},
 }
