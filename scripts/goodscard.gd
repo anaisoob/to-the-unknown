@@ -114,7 +114,19 @@ func _show(r: String) -> void:
 		head.add_child(who)
 	box.add_child(head)
 	var made := producers(r)
-	if made.is_empty():
+	var givers := handed_out_by(r) if made.is_empty() else []
+	if not givers.is_empty():
+		# community: the warehouse makes it, the main square hands it to the houses around
+		box.add_child(Dialogs.label("Handed out by:"))
+		var tree := VBoxContainer.new()
+		box.add_child(tree)
+		for kind in givers:
+			tree.add_child(_row(kind, Lang.t("{building}: the houses within its reach get it",
+					{"building": str(main.world.buildings[kind].name)}), 0))
+		var hint := Dialogs.label("Click a building to build it.", 14)
+		hint.modulate = Color(1, 1, 1, 0.75)
+		box.add_child(hint)
+	elif made.is_empty():
 		box.add_child(Dialogs.label("No building makes it: it is bought, or nature gives it."))
 	else:
 		box.add_child(Dialogs.label("Made by:"))
@@ -135,12 +147,6 @@ func _chain(tree: VBoxContainer, r: String, depth: int, seen: Dictionary) -> voi
 		if seen.has(kind + " " + r):  # the farm makes pigs and cattle for slaughter: both rows
 			continue
 		seen[kind + " " + r] = true
-		var line := HBoxContainer.new()
-		line.add_theme_constant_override("separation", 6)
-		var pad := Control.new()
-		pad.custom_minimum_size = Vector2(24 * depth, 0)
-		line.add_child(pad)
-		line.add_child(_building_button(kind))
 		var text := str(main.world.buildings[kind].name)
 		var from := recipes(kind, r).map(func(goods): return _together(goods.map(func(c): return _name(c))))
 		if not from.is_empty():
@@ -149,15 +155,34 @@ func _chain(tree: VBoxContainer, r: String, depth: int, seen: Dictionary) -> voi
 		var tier: int = int(_menu[kind][0])
 		if tier > int(main.sim.settler_level):
 			text += " " + Lang.t("(from the {tier})", {"tier": str(main.world.tier_names[tier])})
-		var label := Dialogs.label(text, 15)
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		label.custom_minimum_size = Vector2(300 - 24 * depth, 0)
-		line.add_child(label)
-		tree.add_child(line)
+		tree.add_child(_row(kind, text, depth))
 		if depth + 1 < MAX_DEPTH:
 			for c in inputs(kind, r):
 				_chain(tree, c, depth + 1, seen)
+
+
+## A building's button and its text, indented by depth.
+func _row(kind: String, text: String, depth: int) -> Control:
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 6)
+	var pad := Control.new()
+	pad.custom_minimum_size = Vector2(24 * depth, 0)
+	line.add_child(pad)
+	line.add_child(_building_button(kind))
+	var label := Dialogs.label(text, 15)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.custom_minimum_size = Vector2(300 - 24 * depth, 0)
+	line.add_child(label)
+	return line
+
+
+## The buildable buildings that hand out a good nobody trades and no building of the build
+## menu makes (community: the main square, as the house panel names it).
+func handed_out_by(r: String) -> Array:
+	if main.world.resources[r].tradeable:
+		return []
+	return main.sim._provider_kinds(r).filter(func(k): return _menu.has(k))
 
 
 func _building_button(kind: String) -> Control:

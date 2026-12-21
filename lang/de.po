@@ -1213,6 +1213,12 @@ msgstr "Kein Gebäude stellt es her: Es wird gekauft oder die Natur liefert es."
 msgid "Made by:"
 msgstr "Hergestellt von:"
 
+msgid "Handed out by:"
+msgstr "Ausgegeben von:"
+
+msgid "{building}: the houses within its reach get it"
+msgstr "{building}: Die Häuser in seiner Reichweite bekommen es"
+
 msgid "Click a building to build it."
 msgstr "Klickt auf ein Gebäude, um es zu bauen."
 
