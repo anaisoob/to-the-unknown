@@ -745,6 +745,8 @@ func add_message(id: String, point = null, values := {}, speech := true) -> void
 			minimap.highlight(Vector2(point))
 			var o = main.occupied.get(Vector2i(point))
 			if main.selectable(o) and not o.get("removed", false):
+				if main.build_type != "":
+					main.stop_building()  # as a click on the map selects only without a tool
 				select(o)
 	_show_message(text, id, m.icon, float(m.visible), point, now, on_click, values.get("goods_ids", []))
 
@@ -820,9 +822,16 @@ func _show_message(text: String, id: String, icon_frame, visible: float, point, 
 			line.add_child(g)
 		box.add_child(line)
 	row.add_child(box)
-	# the text shows for a while, later while the mouse is over the icon (show_text)
+	# the text shows for a while, later while the mouse is over the icon (show_text), and over
+	# the text and its goods once it shows (expire_messages hides it a moment after the mouse
+	# left all of them: the gap between icon and text is crossed)
 	icon.mouse_entered.connect(func(): box.visible = true)
-	icon.mouse_exited.connect(func(): box.visible = Time.get_ticks_msec() < int(row.get_meta("text_until")))
+	var hover := [icon, box] + (box.get_child(0).get_children() if not goods.is_empty() else [])
+	for c in hover:
+		c.mouse_entered.connect(func(): row.set_meta("over", int(row.get_meta("over", 0)) + 1))
+		c.mouse_exited.connect(func():
+			row.set_meta("over", maxi(int(row.get_meta("over", 0)) - 1, 0))
+			row.set_meta("left_at", Time.get_ticks_msec()))
 	row.set_meta("text_until", now + SHOW_TEXT_MS)
 	row.set_meta("box", box)
 	row.set_meta("icon", icon)
@@ -849,9 +858,14 @@ func expire_messages() -> void:
 			continue
 		alive.append(e)
 		var box: Control = e[0].get_meta("box")
-		if box.visible and now >= int(e[0].get_meta("text_until")) and not e[0].get_meta("icon").is_hovered():
+		if box.visible and now >= int(e[0].get_meta("text_until")) and not _over_message(e[0]):
 			box.visible = false
 	messages_shown = alive
+
+
+## The mouse over a message's icon, its text or goods, or it left them a moment ago.
+func _over_message(row: Control) -> bool:
+	return int(row.get_meta("over", 0)) > 0 or Time.get_ticks_msec() - int(row.get_meta("left_at", 0)) < 300
 
 
 ## UH NEED_MORE_RES: which good is missing for this building.
