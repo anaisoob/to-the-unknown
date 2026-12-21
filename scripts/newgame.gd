@@ -216,20 +216,18 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 		var name: String = e[2]
 		c.toggled.connect(func(on: bool): save_setting(name, on))
 		checks[e[0]] = c
-	# without the Free Trader only Hard's AI makes its own tools for sure (the easier ones are
-	# the original game's AI, which buys them); the note keeps its place, so the window does
-	# not change size
-	var trader_note := Dialogs.label("Without the Free Trader only Hard AI players are sure to make their own tools; easier ones may stop growing.", 15)
+	# without the Free Trader the AI must make its own tools: the easier levels (the original
+	# game's AI, which buys them) often stall, Hard on small maps (seed 3, 100 tiles, 70 %
+	# water); the note keeps its place, so the window does not change size
+	var trader_note := Dialogs.label("Without the Free Trader the AI players must make their own tools and may stop growing: the easier levels often, Hard ones on small maps.", 15)
 	trader_note.theme_type_variation = "Small"
 	trader_note.custom_minimum_size = Vector2(300, 0)
 	world_box.add_child(trader_note)
 	var show_note := func(_x = null):
-		var hard: bool = ai_diff.get_item_id(ai_diff.selected) == 2
-		var shown: bool = not checks.trader.button_pressed and ai_count.selected > 0 and not hard
+		var shown: bool = not checks.trader.button_pressed and ai_count.selected > 0
 		trader_note.self_modulate.a = 1.0 if shown else 0.0
 	checks.trader.toggled.connect(show_note)
 	ai_count.item_selected.connect(show_note)
-	ai_diff.item_selected.connect(show_note)
 	list.item_selected.connect(show_note)  # (a map sets the number of AI players)
 	show_note.call()
 	var settings := VBoxContainer.new()
