@@ -216,10 +216,10 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 		var name: String = e[2]
 		c.toggled.connect(func(on: bool): save_setting(name, on))
 		checks[e[0]] = c
-	# without the Free Trader the AI must make its own tools: the easier levels (the original
-	# game's AI, which buys them) often stall, Hard on small maps (seed 3, 100 tiles, 70 %
-	# water); the note keeps its place, so the window does not change size
-	var trader_note := Dialogs.label("Without the Free Trader the AI players must make their own tools and may stop growing: the easier levels often, Hard ones on small maps.", 15)
+	# without the Free Trader the AI must make its own tools: one with no iron stays small, the
+	# easier levels (the original game's AI, which buys them) may stall; the note keeps its
+	# place, so the window does not change size
+	var trader_note := Dialogs.label("Without the Free Trader the AI players must make their own tools: those with no iron on their islands stay small, and the easier levels may stop growing.", 15)
 	trader_note.theme_type_variation = "Small"
 	trader_note.custom_minimum_size = Vector2(300, 0)
 	world_box.add_child(trader_note)

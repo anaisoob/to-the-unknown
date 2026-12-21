@@ -66,6 +66,7 @@ const TOOL_RECOVERY_GOALS := ["BoardsGoal", "BricksGoal", "ClayDepositCoverageGo
 const TOOL_BOOTSTRAP_HOUSES := 16
 const TOOL_BOOTSTRAP_BUILDINGS := ["lumberjack", "fisherman", "pavilion", "claypit", "brickyard",
 	"farm", "weaver", "mine", "charcoalburner", "smeltery", "toolmaker"]
+const TOOL_CHAIN_BUILDINGS := ["lumberjack", "claypit", "brickyard", "mine", "charcoalburner", "smeltery", "toolmaker"]
 const TOOL_BOOTSTRAP_GOALS := ["BoardsGoal", "FoodGoal", "CommunityGoal", "TentGoal", "FaithGoal",
 	"ClayDepositCoverageGoal", "BricksGoal", "EducationGoal", "TextileGoal", "MountainCoverageGoal",
 	"ToolsGoal", "EnlargeCollectorAreaGoal", "ImproveCollectorCoverageGoal"]
@@ -267,6 +268,21 @@ func can_spend_tools(sm, kind: String, cost: int) -> bool:
 	if _without_iron() and _iron_island_available():
 		reserve += ai.MIN_IRON_ISLAND_TOOLS - 9  # the nine tools already reserved for the iron chain
 	return int(sm.settlement.inventory.get(ai.TOOLS, 0)) >= cost + reserve
+
+
+## The tools a settlement can give a ship founding another settlement: without the Free
+## Trader, a settlement with iron that still lacks its tool chain keeps what the chain costs
+## (seed 3: Hard at Settlers with 10 tools built its mine, then sent the rest to a village
+## on an island without iron and never made a tool).
+func spare_tools(sm) -> int:
+	var tools := int(sm.settlement.inventory.get(ai.TOOLS, 0))
+	if not bootstrapping_tools(sm) or not _has_local_iron(sm):
+		return tools
+	var keep := 0
+	for kind in TOOL_CHAIN_BUILDINGS:
+		if sm.count_buildings(kind) == 0:
+			keep += int(ai.sim.world.buildings[kind].costs.get(ai.TOOLS, 0))
+	return maxi(0, tools - keep)
 
 
 func bootstrap_goal(sm, name: String) -> bool:

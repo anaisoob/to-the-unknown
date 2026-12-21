@@ -405,7 +405,8 @@ func have_starting_resources(ship, st = null, feeder := false) -> bool:
 		if ship != null:
 			have += int(ship.inv.get(r, 0))
 		if st != null:
-			have += int(st.inventory.get(r, 0))
+			var sm = _manager_of(st)
+			have += difficulty.spare_tools(sm) if r == TOOLS and sm != null else int(st.inventory.get(r, 0))
 		if have < int(need[r]):
 			return false
 	return true
@@ -597,11 +598,21 @@ func _reached_warehouse(m: Dictionary) -> void:
 		for r in ship.inv.keys():  # the port's: what is left of a trade first goes ashore, else
 			if not most.has(r):  # its slots keep the boards and tools out for ever
 				sim.transfer_with(ship, st, r, int(ship.inv[r]))
+		var sm = _manager_of(st)
 		for r in most:
 			var n: int = int(ship.inv.get(r, 0)) - int(most[r])
+			if r == TOOLS and n < 0 and sm != null:
+				n = maxi(n, -difficulty.spare_tools(sm))  # the tool chain's tools stay
 			if n != 0:
 				sim.transfer_with(ship, st, r, n)
 	_prepare_done(m, have_starting_resources(ship, null, bool(m.get("feeder", false))))
+
+
+func _manager_of(st):
+	for sm in settlement_managers:
+		if is_same(sm.settlement, st):
+			return sm
+	return null
 
 
 func _prepare_done(m: Dictionary, success: bool) -> void:

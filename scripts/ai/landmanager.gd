@@ -11,6 +11,14 @@ const VILLAGE_AREA_60 := 0.31
 const OTHER_VILLAGE_FACTOR := 2  # personality/other.py: twice the share of the land
 const MIN_VILLAGE_SIZE := 81
 const MIN_VILLAGE_PROPORTION := 0.95
+## The port's: a village of the fork's share of a small island has room for the main square,
+## the services and two or three tents only (seed 3, 100 tiles: 446 tiles of land, a 10 x 10
+## village, 3 tents), never the ten houses the Settlers need, so no mine, smeltery or
+## toolmaker. A village below SMALL_VILLAGE_SIZE gets this much, up to MAX_SMALL_VILLAGE_SHARE
+## of the land (bigger villages stay as in the fork: seed 11's 164 tiles hold 12 tents).
+const SMALL_VILLAGE_SIZE := 120
+const MIN_TENT_VILLAGE_SIZE := 170
+const MAX_SMALL_VILLAGE_SHARE := 0.4
 
 var ai                     # the AI player
 var island: int
@@ -78,6 +86,8 @@ func _divide_island() -> void:
 	if ai.personality == "other":
 		village_area *= OTHER_VILLAGE_FACTOR
 	var chosen_area := maxi(MIN_VILLAGE_SIZE, roundi(land * village_area))
+	if chosen_area < SMALL_VILLAGE_SIZE:
+		chosen_area = maxi(chosen_area, mini(MIN_TENT_VILLAGE_SIZE, roundi(land * MAX_SMALL_VILLAGE_SHARE)))
 	var min_village_area := roundi(chosen_area * MIN_VILLAGE_PROPORTION)
 	var side := int(floor(sqrt(chosen_area)))
 	if side <= MAX_SECTION_SIDE:

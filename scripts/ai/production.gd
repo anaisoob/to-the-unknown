@@ -580,9 +580,22 @@ func execute(name: String) -> String:
 		"ToolsGoal":
 			if sm.ai.difficulty.bootstrapping_tools(sm):
 				# Complete one working chain before spending tools on extra upstream capacity.
-				for kind in ["mine", "smeltery", "toolmaker", "charcoalburner"]:
-					if own_buildings(kind).is_empty():
-						return build_kind(kind, TOOLS)
+				# the port's: a building with no spot lets the next one go first (a smeltery far
+				# from the storage fits once the charcoal burner stands, seed 11 Easy), then
+				# it may take a lumberjack's planned forest
+				var missing := ["mine", "smeltery", "toolmaker", "charcoalburner"].filter(
+						func(kind): return own_buildings(kind).is_empty())
+				for kind in missing:
+					var result := build_kind(kind, TOOLS)
+					if result != "impossible":
+						return result
+				for kind in missing:
+					if kind != "mine":
+						var result := _build_in_forest(kind)
+						if result != "impossible":
+							return result
+				if not missing.is_empty():
+					return "impossible"
 			return _chain_result(chains.build(TOOLS, requirement(TOOLS) * PRODUCTION_LEVEL_MULTIPLIER))
 		"CoastalTowerGoal":
 			return build_best("woodentower", func(): return _tower_options())
@@ -1294,6 +1307,26 @@ static func _radius_cells(r: Rect2i, radius: int, include_self: bool) -> Array:
 			if Geom.distance_rect_rect_sq(r, Rect2i(p, Vector2i.ONE)) <= radius * radius:
 				out.append(p)
 	return out
+
+
+## The port's: a tool chain building with no free spot may stand in a lumberjack's planned
+## forest (the trees there are cut). On a small island the fields and forests took all the
+## room before the Settlers opened the smeltery (seed 3, Hard: no 4 x 4 spot, no tools ever).
+func _build_in_forest(kind: String) -> String:
+	var pb = sm.production_builder
+	var forest := []
+	for c in pb.plan:
+		if pb.plan[c] == "tree":
+			forest.append(c)
+	if forest.is_empty():
+		return "impossible"
+	pb.register(forest, "none")
+	var result := build_kind(kind, TOOLS)
+	if result != "ok":
+		pb.register(forest, "tree")
+	else:
+		pb.register(forest.filter(func(c): return pb.plan.get(c) == "none"), "tree")
+	return result
 
 
 # --- LumberjackEvaluator -----------------------------------------------------------------
