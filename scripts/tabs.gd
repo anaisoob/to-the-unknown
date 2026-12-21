@@ -1418,9 +1418,17 @@ func _trade(ship: Dictionary, box: Control) -> void:
 	partner_row.add_child(pl)
 	partner_row.add_child(icon("images/tabwidget/icon_trade_settlement.png"))
 	box.add_child(partner_row)
+	# the goods of both kinds of partner scroll when the window has no room for their rows
+	# (a big town's warehouse at a large interface size)
+	var goods_scroll := ScrollContainer.new()
+	goods_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	preload("res://scripts/buildmenu.gd")._thin_bar(goods_scroll.get_v_scroll_bar())
+	var goods_box := VBoxContainer.new()
+	goods_scroll.add_child(goods_box)
+	box.add_child(goods_scroll)
 	# the warehouse's goods: a click loads `exchange` tons onto the ship
 	var domestic := VBoxContainer.new()
-	box.add_child(domestic)
+	goods_box.add_child(domestic)
 	var partner := func():
 		var ps = main.sim.ship_settlement(ship)  # the warehouse the ship is at
 		if ps == null or _foreign_partner(ship) != null:
@@ -1443,7 +1451,7 @@ func _trade(ship: Dictionary, box: Control) -> void:
 	# another player's warehouse (tradetab.xml "international", BuySellInventory): what
 	# it sells above its limits and buys below them; a click buys / sells `exchange` tons
 	var international := VBoxContainer.new()
-	box.add_child(international)
+	goods_box.add_child(international)
 	for selling in [true, false]:
 		var l := Label.new()
 		l.text = "Selling" if selling else "Buying"
@@ -1470,7 +1478,26 @@ func _trade(ship: Dictionary, box: Control) -> void:
 		elif fp != null:  # Ship.get_location_based_status: "<settlement> (<owner>)"
 			pl.text = Lang.t("Trade partner:") + " %s (%s)" % [ps.name, str(main.sim.owner_of(ps).get("name", ""))]
 		else:
-			pl.text = Lang.t("Trade partner:") + " " + str(ps.name))
+			pl.text = Lang.t("Trade partner:") + " " + str(ps.name)
+		_fit_scroll(goods_scroll, goods_box))
+
+
+## As tall as content, but no lower than the window has room for above the panel's bottom
+## ornament: then it scrolls (as buildmenu.gd fit, whose panel grows left for the bar).
+func _fit_scroll(scroll: ScrollContainer, content: Control) -> void:
+	if not scroll.is_inside_tree():
+		return
+	var panel: Control = hud().panel
+	var room: float = scroll.get_viewport().get_visible_rect().size.y - scroll.get_global_rect().position.y \
+			- panel.get_theme_stylebox("panel").content_margin_bottom - 8
+	var need: float = content.get_combined_minimum_size().y
+	var h := need
+	if need > room:  # whole rows of goods
+		var row := CELL.y + 1
+		h = maxf(floorf((room + 1) / row), 2) * row - 1
+	if scroll.custom_minimum_size.y != h:
+		scroll.custom_minimum_size.y = h
+	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN if need > h else Control.GROW_DIRECTION_END
 
 
 ## The settlement of another player whose warehouse is the nearest in the ship's range.
