@@ -40,8 +40,8 @@ func tick() -> void:
 		return
 	var have := tools_owned()
 	if have < need:
-		if have + tools_to_come() >= need:
-			return  # a toolmaker still has the goods to make them: wait for his tools
+		if can_recover(have, need):
+			return  # a toolmaker (standing, or built with the tools left) will make them: wait
 		if others_to_trade():
 			if not _warned:
 				_warned = true
@@ -89,11 +89,40 @@ func tools_owned() -> int:
 	return _owned(TOOLS)
 
 
+## Whether the chain can still be completed: building its missing buildings one by one with
+## the tools there are and those the toolmaker makes meanwhile, the toolmaker first (with 2
+## tools left and ingots, charcoal and boards in stock, he makes the tools for the mine).
+## Bricks and boards for the buildings are not counted: a late "Game over" is better than a
+## wrong one.
+func can_recover(have: int, need: int) -> bool:
+	var built := {}
+	var spent := 0
+	var order: Array = ["toolmaker"] + CHAIN.filter(func(k): return k != "toolmaker")
+	while true:
+		var budget := have + tools_to_come(built) - spent
+		if budget + spent >= need:
+			return true
+		var added := false
+		for kind in order:
+			if _owns(kind) or built.has(kind):
+				continue
+			var cost := int(main.world.buildings[kind].costs.get(TOOLS, 0))
+			if cost <= budget:
+				built[kind] = true
+				spent += cost
+				added = true
+				break
+		if not added:
+			return false
+	return false
+
+
 ## The tools still on their way or to be made from the goods the player has: in his
 ## buildings' and carriers' stock, in production now, and (rather too many than too few:
-## a wrong "Game over" is worse than a late one) what the chain buildings he owns can make
-## of the boards, charcoal, iron ore and ingots he has anywhere.
-func tools_to_come() -> int:
+## a wrong "Game over" is worse than a late one) what the chain buildings he owns, or would
+## have built (planned: kind -> true), can make of the boards, charcoal, iron ore and ingots
+## he has anywhere.
+func tools_to_come(planned := {}) -> int:
 	var sim = main.sim
 	var goods := {}
 	for r in [TOOLS, BOARDS, CHARCOAL, ORE, INGOTS]:
@@ -115,15 +144,16 @@ func tools_to_come() -> int:
 	var tools: int = goods[TOOLS] - _owned(TOOLS)
 	# what a working producer keeps bringing: ore from a mine whose deposit is not used up,
 	# boards from a lumberjack (the trees grow again)
-	if _works("mine"):
+	var has := func(kind): return _owns(kind) or planned.has(kind)
+	if _works("mine") or planned.has("mine"):
 		goods[ORE] = ENDLESS
 	if _owns("lumberjack"):
 		goods[BOARDS] = ENDLESS
-	if _owns("charcoalburner"):
+	if has.call("charcoalburner"):
 		goods[CHARCOAL] += 2 * (goods[BOARDS] / 3)
-	if _owns("smeltery"):
+	if has.call("smeltery"):
 		goods[INGOTS] += 3 * mini(goods[ORE] / 2, goods[CHARCOAL])
-	if _owns("toolmaker"):
+	if has.call("toolmaker"):
 		tools += 2 * mini(goods[BOARDS], mini(goods[CHARCOAL], goods[INGOTS]))
 	return mini(tools, ENDLESS)
 
