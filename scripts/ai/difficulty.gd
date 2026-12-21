@@ -238,11 +238,13 @@ func industrial_bootstrap(sm) -> bool:
 		and not ai.settlement_managers.any(func(other): return _tool_chain_complete(other))
 
 
-## While the first settlement cannot buy tools, give the essential chain precedence.
+## While the first settlement cannot buy tools, give the essential chain precedence. On
+## every level: the fork's AI counts on buying tools from the Free Trader, without him Easy
+## spent its 30 tools on the village and stayed at 35 people for good (seed 6).
 func bootstrapping_tools(sm) -> bool:
 	if industrial_bootstrap(sm):
 		return true
-	return level == "hard" and ai.sim.trader.ships.is_empty() and not sm.land_manager.feeder_island \
+	return ai.sim.trader.ships.is_empty() and not sm.land_manager.feeder_island \
 		and not tools_need_imports() and not _tool_chain_complete(sm) \
 		and (ai.settlement_managers.size() == 1 or (int(ai.player.settler_level) < 2 and _has_local_iron(sm)))
 
@@ -292,6 +294,8 @@ func bootstrap_goal(sm, name: String) -> bool:
 func adjust_goals(goals: Array) -> Array:
 	if not may_build_houses():
 		goals = goals.filter(func(g): return g[3] != "TentGoal")
+	if level != "hard":  # the tool chain first without the Free Trader (Hard: below)
+		goals = _bootstrap_order(goals)
 	if mode != "fixes":
 		return goals
 	var is_broke := broke()
@@ -318,16 +322,7 @@ func adjust_goals(goals: Array) -> Array:
 			if bootstrapping_tools(sm):
 				if not bootstrap_goal(sm, name):
 					continue
-				if name in ["MountainCoverageGoal", "ToolsGoal"]:
-					g[0] = maxi(int(g[0]), 1000)
-				elif name in ["BricksGoal", "ClayDepositCoverageGoal"]:
-					g[0] = maxi(int(g[0]), 920)
-				elif name in ["EducationGoal", "TextileGoal"]:
-					g[0] = maxi(int(g[0]), 880)
-				elif name == "FaithGoal" and sm.count_buildings("pavilion") == 0:
-					g[0] = maxi(int(g[0]), 930)
-				elif name == "EnlargeCollectorAreaGoal":
-					g[0] = 650  # use storage extensions for actual plans first
+				_bootstrap_priority(g, sm)
 			if name == "TentGoal" and not hard_may_build_houses(sm):
 				continue
 			if name in ["ToolsGoal", "MountainCoverageGoal"] and tools < TOOLS_LOW:
@@ -355,6 +350,34 @@ func adjust_goals(goals: Array) -> Array:
 	return out
 
 
+## While the tools are bootstrapped: only the goals that lead to the chain, it first.
+func _bootstrap_order(goals: Array) -> Array:
+	var out := []
+	for g in goals:
+		var sm = g[2]
+		if bootstrapping_tools(sm):
+			if not bootstrap_goal(sm, str(g[3])):
+				continue
+			g = g.duplicate()
+			_bootstrap_priority(g, sm)
+		out.append(g)
+	return out
+
+
+func _bootstrap_priority(g: Array, sm) -> void:
+	var name: String = g[3]
+	if name in ["MountainCoverageGoal", "ToolsGoal"]:
+		g[0] = maxi(int(g[0]), 1000)
+	elif name in ["BricksGoal", "ClayDepositCoverageGoal"]:
+		g[0] = maxi(int(g[0]), 920)
+	elif name in ["EducationGoal", "TextileGoal"]:
+		g[0] = maxi(int(g[0]), 880)
+	elif name == "FaithGoal" and sm.count_buildings("pavilion") == 0:
+		g[0] = maxi(int(g[0]), 930)
+	elif name == "EnlargeCollectorAreaGoal":
+		g[0] = 650  # use storage extensions for actual plans first
+
+
 ## Grow the town in stages so each new wave of houses has goods and building materials.
 func hard_may_build_houses(sm) -> bool:
 	var houses: Array = sm.production.own_buildings("tent")
@@ -371,10 +394,10 @@ func hard_may_build_houses(sm) -> bool:
 ## A blocked goal may wait while a lower-priority goal restores supply or income. While a
 ## tool chain is incomplete, protect the last tools from non-essential construction.
 func may_run_after_block(name: String, blocked_name: String, sm) -> bool:
-	if level != "hard":
-		return false
 	if bootstrapping_tools(sm):
 		return bootstrap_goal(sm, name)
+	if level != "hard":
+		return false
 	if blocked_name == "ToolsGoal" and int(sm.settlement.inventory.get(ai.TOOLS, 0)) < TOOLS_LOW \
 			and sm.count_buildings("toolmaker") == 0:
 		return name in TOOL_RECOVERY_GOALS or name == "FoodGoal" and int(sm.settlement.inventory.get(ai.FOOD, 0)) < 10

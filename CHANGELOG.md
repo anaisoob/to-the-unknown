@@ -4,6 +4,7 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- Without the free trader, computer players of every level keep their first tools for the buildings that make tools and build that chain first; an Easy player used to spend them all on its village and stay at a few dozen people for good.
 - A click on a house, stall or roof of the main square selects it; before, parts of its houses missed it.
 - Tutorial 2 at 1024x768: the trade route window shrinks to fit beside the task card instead of covering its steps.
 - A ship's Trade tab scrolls the warehouse's goods when the window has no room for all their rows (a big town at a large interface size); before, the last goods lay below the screen.
