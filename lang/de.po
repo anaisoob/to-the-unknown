@@ -1242,3 +1242,6 @@ msgstr "Ihr habt {have} Werkzeuge und könnt keine weiteren herstellen. Ohne den
 
 msgid "and"
 msgstr "und"
+
+msgid "Without the Free Trader only Hard AI players are sure to make their own tools; easier ones may stop growing."
+msgstr "Ohne den Freien Händler stellen nur KI-Spieler auf Schwer sicher ihre eigenen Werkzeuge her; leichtere können im Wachstum stehen bleiben."
