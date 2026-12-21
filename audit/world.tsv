@@ -758,7 +758,7 @@ world/traderoute.py	TradeRoute.get_ship_status	63bd9d0bfb	same	traderoute.gd:sta
 world/units/__init__.py	UnitClass.(constants)	0a754aa553	unneeded		2026-12-01	FIFE / class loading
 world/units/__init__.py	UnitClass.__init__	e5f96ee573	unneeded		2026-12-01	FIFE / class loading
 world/units/__init__.py	UnitClass.ensure_action_loaded	4e9606356b	unneeded		2026-12-01	FIFE / class loading
-world/units/__init__.py	UnitClass._loadObject	c9e0bbe8b1	unneeded		2026-12-01	FIFE / class loading
+world/units/__init__.py	UnitClass._loadObject	f93ce5a00a	unneeded		2026-12-21	FIFE / class loading (fork change 2026-12-06: an action set loaded once per unit, FIFE only)
 world/units/__init__.py	UnitClass._do_load	3418709b05	unneeded		2026-12-01	FIFE / class loading
 world/units/animal.py	Animal.__init__	cac4cfe859	unneeded		2026-12-01	Python structure
 world/units/animal.py	CollectorAnimal.__init__	403ebb5869	same	animals.gd:add	2026-12-01	

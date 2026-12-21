@@ -615,7 +615,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 
 | same | different | missing | unneeded | todo |
 |---|---|---|---|---|
-| 72 | 7 | 7 | 415 | 0 |
+| 76 | 9 | 0 | 416 | 0 |
 
 | File | Items | Reviewed | Missing |
 |---|---|---|---|
@@ -623,7 +623,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | util/atlasloading.py | 1 | 1 |  |
 | util/buildingindexer.py | 12 | 12 |  |
 | util/changelistener.py | 18 | 18 |  |
-| util/checkupdates.py | 7 | 7 | 7 |
+| util/checkupdates.py | 7 | 7 |  |
 | util/cmdlineoptions.py | 8 | 8 |  |
 | util/color.py | 8 | 8 |  |
 | util/dbreader.py | 6 | 6 |  |
@@ -676,18 +676,10 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 | util/yamlcache.py | 8 | 8 |  |
 | util/yamlcachestorage.py | 12 | 12 |  |
 
-### Missing
-
-- `util/checkupdates.py` (constants): the question of a new version: when the port is published
-- `util/checkupdates.py` is_system_installed: the question of a new version: when the port is published
-- `util/checkupdates.py` is_version_newer: the question of a new version: when the port is published
-- `util/checkupdates.py` check_for_updates: the question of a new version: when the port is published
-- `util/checkupdates.py` VersionHint.__init__: the question of a new version: when the port is published
-- `util/checkupdates.py` VersionHint.prepare: the question of a new version: when the port is published
-- `util/checkupdates.py` setup_async_update_check: the question of a new version: when the port is published
-
 ### Different on purpose
 
+- `util/checkupdates.py` is_version_newer: a missing part counts as 0 (the fork's tuples call 0.2.0 newer than 0.2); unparsable = not newer, as the fork
+- `util/checkupdates.py` check_for_updates: the player is asked once whether the game may look online (setting UpdateCheck); runs from source skip it as the fork's dev builds; the hint links the website, not the release page
 - `util/pathfinding/pather.py` AbstractPather.save: a ship's course is found again
 - `util/pathfinding/pather.py` AbstractPather.load: a ship's course is found again
 - `util/pathfinding/pathfinding.py` FindPath.execute: a diagonal step costs what it takes (17 to 12), there as much as a straight one; the fork made A* leaner, same results

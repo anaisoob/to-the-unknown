@@ -31,13 +31,13 @@ util/changelistener.py	ChangeListener.load	b0a90c6e55	unneeded		2026-12-01	Pytho
 util/changelistener.py	ChangeListener.remove	c00ddb39c6	unneeded		2026-12-01	Python structure (caches, signals, ids)
 util/changelistener.py	ChangeListener.end	c32121ac3d	unneeded		2026-12-01	Python structure (caches, signals, ids)
 util/changelistener.py	metaChangeListenerDecorator	f3d386e99d	unneeded		2026-12-01	Python structure (caches, signals, ids)
-util/checkupdates.py	(constants)	e60197419a	missing		2026-12-01	the question of a new version: when the port is published
-util/checkupdates.py	is_system_installed	0121b6c973	missing		2026-12-01	the question of a new version: when the port is published
-util/checkupdates.py	is_version_newer	0f04b0c1c8	missing		2026-12-01	the question of a new version: when the port is published
-util/checkupdates.py	check_for_updates	cd3ec292d3	missing		2026-12-01	the question of a new version: when the port is published
-util/checkupdates.py	VersionHint.__init__	63344534b4	missing		2026-12-01	the question of a new version: when the port is published
-util/checkupdates.py	VersionHint.prepare	6dff936341	missing		2026-12-01	the question of a new version: when the port is published
-util/checkupdates.py	setup_async_update_check	d460c2397b	missing		2026-12-01	the question of a new version: when the port is published
+util/checkupdates.py	(constants)	e60197419a	same	updatecheck.gd:URL	2026-12-21	TIMEOUT 5 s; URL: the game's own repo's latest release
+util/checkupdates.py	is_system_installed	0121b6c973	unneeded		2026-12-21	Godot exports are never installed by a package manager: only exported builds check (OS template feature)
+util/checkupdates.py	is_version_newer	0f04b0c1c8	different	updatecheck.gd:is_newer,updatecheck.gd:_parse	2026-12-21	a missing part counts as 0 (the fork's tuples call 0.2.0 newer than 0.2); unparsable = not newer, as the fork
+util/checkupdates.py	check_for_updates	cd3ec292d3	different	updatecheck.gd:start,updatecheck.gd:_check	2026-12-21	the player is asked once whether the game may look online (setting UpdateCheck); runs from source skip it as the fork's dev builds; the hint links the website, not the release page
+util/checkupdates.py	VersionHint.__init__	63344534b4	same	updatecheck.gd:_hint	2026-12-21	same title and text
+util/checkupdates.py	VersionHint.prepare	6dff936341	same	updatecheck.gd:_hint	2026-12-21	Click to download opens the page, then says it was opened; an OK button closes the dialog
+util/checkupdates.py	setup_async_update_check	d460c2397b	same	updatecheck.gd:_check	2026-12-21	HTTPRequest is asynchronous: no thread, the hint opens when the answer comes
 util/cmdlineoptions.py	get_option_parser	74fe80b2c0	unneeded		2026-12-01	the port has its own (cmdline.gd)
 util/cmdlineoptions.py	ManPageFormatter.__init__	4ffc2fba5b	unneeded		2026-12-01	the port has its own (cmdline.gd)
 util/cmdlineoptions.py	ManPageFormatter._markup	a8332f1401	unneeded		2026-12-01	the port has its own (cmdline.gd)
