@@ -40,8 +40,8 @@ func tick() -> void:
 		return
 	var have := tools_owned()
 	if have < need:
-		if can_recover(have, need):
-			return  # a toolmaker (standing, or built with the tools left) will make them: wait
+		if can_recover():
+			return  # built in the right order, the chain still makes the tools: wait
 		if others_to_trade():
 			if not _warned:
 				_warned = true
@@ -89,43 +89,46 @@ func tools_owned() -> int:
 	return _owned(TOOLS)
 
 
-## Whether the chain can still be completed: building its missing buildings one by one with
-## the tools there are and those the toolmaker makes meanwhile, the toolmaker first (with 2
-## tools left and ingots, charcoal and boards in stock, he makes the tools for the mine).
-## Bricks and boards for the buildings are not counted: a late "Game over" is better than a
-## wrong one.
-func can_recover(have: int, need: int) -> bool:
-	var built := {}
-	var spent := 0
-	var order: Array = ["toolmaker"] + CHAIN.filter(func(k): return k != "toolmaker")
-	while true:
-		var budget := have + tools_to_come(built) - spent
-		if budget + spent >= need:
+## Whether the player can still come to a working tool chain on his own: some order of
+## building the missing producers (the chain, the clay pit and brickyard, a lumberjack) that
+## he can pay at each step with the tools, bricks and boards he has and those his producers,
+## standing or built before, make of the goods at hand. Order matters (a charcoal burner
+## first lets a standing toolmaker make the tools for the mine), so every set of buildings is
+## tried (seven kinds: 128 sets, a few times a minute). Gold and the deposits are not looked
+## at: a late "Game over" is better than a wrong one.
+func can_recover(_have := 0, _need := 0) -> bool:
+	var stock := _stock()
+	var kinds: Array = BUILDERS.filter(func(k): return not _producing(k))
+	var reached := {0: true}
+	var todo := [0]
+	while not todo.is_empty():
+		var set: int = todo.pop_back()
+		var built := {}
+		for i in kinds.size():
+			if set & (1 << i):
+				built[kinds[i]] = true
+		if FOREVER.all(func(k): return _producing(k) or built.has(k)):
 			return true
-		var added := false
-		for kind in order:
-			if _owns(kind) or built.has(kind):
-				continue
-			var cost := int(main.world.buildings[kind].costs.get(TOOLS, 0))
-			if cost <= budget:
-				built[kind] = true
-				spent += cost
-				added = true
-				break
-		if not added:
-			return false
+		for i in kinds.size():
+			var next := set | (1 << i)
+			if next != set and not reached.has(next) and _affordable(stock, built, kinds[i]):
+				reached[next] = true
+				todo.append(next)
 	return false
 
 
-## The tools still on their way or to be made from the goods the player has: in his
-## buildings' and carriers' stock, in production now, and (rather too many than too few:
-## a wrong "Game over" is worse than a late one) what the chain buildings he owns, or would
-## have built (planned: kind -> true), can make of the boards, charcoal, iron ore and ingots
-## he has anywhere.
-func tools_to_come(planned := {}) -> int:
+## The kinds whose costs the search pays, and those that keep tools coming for ever.
+const BUILDERS := ["lumberjack", "toolmaker", "charcoalburner", "smeltery", "mine", "claypit", "brickyard"]
+const FOREVER := ["lumberjack", "toolmaker", "charcoalburner", "smeltery", "mine"]
+const CLAY := "21"
+
+
+## What the player has of the goods that count, in his settlements, ships, buildings and
+## carriers, and in production now.
+func _stock() -> Dictionary:
 	var sim = main.sim
 	var goods := {}
-	for r in [TOOLS, BOARDS, CHARCOAL, ORE, INGOTS]:
+	for r in [TOOLS, BRICKS, BOARDS, CHARCOAL, ORE, INGOTS, CLAY]:
 		goods[r] = _owned(r)
 	for b in sim.buildings:
 		if b.get("removed", false) or sim.is_storage(b) or sim.building_owner(b) != sim.me:
@@ -141,21 +144,65 @@ func tools_to_come(planned := {}) -> int:
 		if home != null and sim.building_owner(home) == sim.me:
 			for r in goods:
 				goods[r] += int(u.inv.get(r, 0))
-	var tools: int = goods[TOOLS] - _owned(TOOLS)
-	# what a working producer keeps bringing: ore from a mine whose deposit is not used up,
-	# boards from a lumberjack (the trees grow again)
-	var has := func(kind): return _owns(kind) or planned.has(kind)
-	if _works("mine") or planned.has("mine"):
-		goods[ORE] = ENDLESS
-	if _owns("lumberjack"):
-		goods[BOARDS] = ENDLESS
-	if has.call("charcoalburner"):
-		goods[CHARCOAL] += 2 * (goods[BOARDS] / 3)
-	if has.call("smeltery"):
-		goods[INGOTS] += 3 * mini(goods[ORE] / 2, goods[CHARCOAL])
-	if has.call("toolmaker"):
-		tools += 2 * mini(goods[BOARDS], mini(goods[CHARCOAL], goods[INGOTS]))
-	return mini(tools, ENDLESS)
+	return goods
+
+
+## A building of kind the player has that works (a mine or clay pit not at an empty deposit).
+func _producing(kind: String) -> bool:
+	return _works(kind) if kind in ["mine", "claypit"] else _owns(kind)
+
+
+## Whether, with the producers he has and those in built, the player can pay for kind too.
+func _affordable(stock: Dictionary, built: Dictionary, kind: String) -> bool:
+	var has := func(k): return _producing(k) or built.has(k)
+	var spent := {}
+	for k in built.keys() + [kind]:
+		for r in main.world.buildings[k].costs:
+			spent[r] = int(spent.get(r, 0)) + int(main.world.buildings[k].costs[r])
+	var boards: int = ENDLESS if has.call("lumberjack") else int(stock[BOARDS]) - int(spent.get(BOARDS, 0))
+	if boards < 0:
+		return false
+	var clay: int = ENDLESS if has.call("claypit") else int(stock[CLAY])
+	var bricks: int = int(stock[BRICKS]) + (clay if has.call("brickyard") else 0) - int(spent.get(BRICKS, 0))
+	if bricks < 0:
+		return false
+	var tools: int = int(stock[TOOLS]) - int(spent.get(TOOLS, 0))
+	if tools >= 0:
+		return true
+	if not has.call("toolmaker"):
+		return false
+	var made := 2 * _batches(boards, int(stock[CHARCOAL]), ENDLESS if has.call("mine") else int(stock[ORE]),
+			int(stock[INGOTS]), has.call("charcoalburner"), has.call("smeltery"))
+	return tools + made >= 0
+
+
+## How many times the toolmaker can work (1 board, 1 charcoal, 1 ingot: 2 tools) with these
+## boards, charcoal, ore and ingots, making the missing charcoal (3 boards: 2) and ingots
+## (2 ore and 1 charcoal: 3) if he has the burner and the smeltery.
+func _batches(boards: int, charcoal: int, ore: int, ingots: int, burner: bool, smeltery: bool) -> int:
+	var lo := 0
+	var hi := mini(boards, ENDLESS)
+	while lo < hi:
+		var k := (lo + hi + 1) / 2
+		var smelt := ceili(maxi(0, k - ingots) / 3.0)
+		var burn := ceili(maxi(0, k + smelt - charcoal) / 2.0)
+		var ok := (smelt == 0 or (smeltery and 2 * smelt <= ore)) and (burn == 0 or burner) \
+				and k + 3 * burn <= boards
+		if ok:
+			lo = k
+		else:
+			hi = k - 1
+	return lo
+
+
+## The tools the player's producers can still make of the goods at hand (a report for tests).
+func tools_to_come() -> int:
+	var st := _stock()
+	if not _producing("toolmaker"):
+		return int(st[TOOLS]) - _owned(TOOLS)
+	return int(st[TOOLS]) - _owned(TOOLS) + 2 * _batches(ENDLESS if _producing("lumberjack") else int(st[BOARDS]),
+			int(st[CHARCOAL]), ENDLESS if _producing("mine") else int(st[ORE]), int(st[INGOTS]),
+			_producing("charcoalburner"), _producing("smeltery"))
 
 
 ## The player has a building of kind that has not switched itself off (a mine at an empty deposit).
