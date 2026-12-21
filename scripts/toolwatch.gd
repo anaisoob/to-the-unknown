@@ -74,13 +74,13 @@ func chain_need() -> int:
 	var tools := 0
 	var bricks := 0
 	for kind in CHAIN:
-		if not _owns(kind):
+		if not _producing(kind):  # (a mine at an empty deposit is one to build anew)
 			var costs: Dictionary = main.world.buildings[kind].costs
 			tools += int(costs.get(TOOLS, 0))
 			bricks += int(costs.get(BRICKS, 0))
 	if bricks > _owned(BRICKS):  # bricks to make first
 		for kind in BRICK_MAKERS:
-			if not _owns(kind):
+			if not _producing(kind):
 				tools += int(main.world.buildings[kind].costs.get(TOOLS, 0))
 	return tools
 
@@ -210,9 +210,18 @@ func _works(kind: String) -> bool:
 	var sim = main.sim
 	for b in sim.by_kind.get(kind, []):
 		if not b.get("removed", false) and sim.building_owner(b) == sim.me \
-				and b.get("lines", []).any(func(p): return not p.get("paused", false)):
+				and b.get("lines", []).any(func(p): return not p.get("paused", false) or _can_resume(b, p)):
 			return true
 	return false
+
+
+## A line the player paused himself that still has its raw material (a mine at a deposit that
+## is not used up): switched on again for nothing.
+func _can_resume(b: Dictionary, p: Dictionary) -> bool:
+	for r in p.line.consumes:
+		if main.sim.amount(b, r) < int(p.line.consumes[r]):
+			return false
+	return true
 
 
 ## Another player (AI or human) with a settlement: tools may be bought at his warehouse.
