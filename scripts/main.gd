@@ -2458,16 +2458,28 @@ func _building_at(at: Vector2, accept: Callable):
 			var s: Sprite2D = o.sprite
 			if s.global_position.y <= best_y:
 				continue
-			var local := s.to_local(at)
-			if not s.get_rect().has_point(local) or not world.buildings.has(o.kind) or not s.is_visible_in_tree() \
-					or not accept.call(o):
+			if not world.buildings.has(o.kind) or not s.is_visible_in_tree() or not accept.call(o):
 				continue
-			if s.is_pixel_opaque(local) and _above_ground(o, at):
+			if _opaque_at(s, at) and _above_ground(o, at):
 				best = o
 				best_y = s.global_position.y
 	if best == null:
 		best = occupied.get(Vector2i(roundi(t.x), roundi(t.y)))
 	return best if best != null and accept.call(best) else null
+
+
+## Whether the building's picture covers the point: its own image or one drawn as its child
+## (the main square's houses, stalls and roofs are depth bands of their own, _set_bands).
+func _opaque_at(s: Sprite2D, at: Vector2) -> bool:
+	var local := s.to_local(at)
+	if s.texture != null and s.get_rect().has_point(local) and s.is_pixel_opaque(local):
+		return true
+	for c in s.get_children():
+		if c is Sprite2D and c.visible and c.texture != null:
+			var cl: Vector2 = c.to_local(at)
+			if c.get_rect().has_point(cl) and c.is_pixel_opaque(cl):
+				return true
+	return false
 
 
 ## Whether a point of a building's picture is the building: on or above its ground (the
