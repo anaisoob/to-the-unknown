@@ -2,9 +2,12 @@
 """The chicken run: a field of the farm (3x3), hens by Maf'j Alvarez, coop by wolfgar74 (CC BY 4.0).
 
 blender -b --factory-startup --disable-autoexec --python render_chickens.py -- VARIANT OUT [frames ...] [--angles ...]
+The models and textures come from the art checkout's external/ (UH=..., as tools/paths.sh;
+default ../unknown-horizons beside this checkout).
 VARIANT a (chosen): rail fence and grass, b: boards and a bare yard, c: wattle hurdles
 """
 import glob
+import os
 import math
 import random
 import sys
@@ -21,7 +24,7 @@ if '--angles' in args:
     args = args[:args.index('--angles')]
 frames = [int(x) for x in args[2:]] or [1]
 out.mkdir(parents=True, exist_ok=True)
-ROOT = Path('/home/tomsh/workspace/python/unknown-horizons')
+ROOT = Path(os.environ.get('UH') or Path(__file__).resolve().parents[3] / 'unknown-horizons')
 HEN_HEIGHT = .30     # tile units
 LOOP = 96            # frames, 8 s at 12 per second
 FPS = 12

@@ -35,7 +35,7 @@ of these GUI files.
   content/gui/icons/widgets/minimap/ (build, tear, captainslog, diplomacy,
   gamemenu, rotate_left, rotate_right, zoom_in, zoom_out, speed_up, speed_down
   and existing hover and greyscale variants).
-- Light and dark action buttons: tomsh and anaisoob, To The Unknown fork;
+- Light and dark action buttons: anaisoob, To The Unknown fork;
   content/gui/images/buttons/actions/{light,dark}/ (ok, close, reset, delete
   and all states). Dark original copies supplied from the game's gen/gui.
 - Page arrows, message and build menu plates: totycro and Chris Oelmueller,

@@ -1341,7 +1341,7 @@ def fire(variant):
                    inner)
 
 
-# -- redone from Codex's set: happiness, sugarcane, stone blocks, grapes ---------------------------
+# -- redone from an earlier set: happiness, sugarcane, stone blocks, grapes ---------------------------
 
 def comedy_mask(variant):
     porcelain = material("Glazed porcelain", "e8e2d6", .25, "f6f2ea", 6, bump_strength=.02)
