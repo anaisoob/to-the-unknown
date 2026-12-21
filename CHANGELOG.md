@@ -4,6 +4,8 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
+- A click on a house, stall or roof of the main square selects it; before, parts of its houses missed it.
+- Tutorial 2 at 1024x768: the trade route window shrinks to fit beside the task card instead of covering its steps.
 - A ship's Trade tab scrolls the warehouse's goods when the window has no room for all their rows (a big town at a large interface size); before, the last goods lay below the screen.
 - Without the free trader, the game warns when your tools run low: only a toolmaker makes them then, and building his chain takes 12 tools. Spent below that with no other player to buy from, the game is over, and it says why.
 - The cattle run's cows are larger, with legs you can see over the lower grass, and the chicken run's hens smaller: before, a cow was hardly larger than a hen.

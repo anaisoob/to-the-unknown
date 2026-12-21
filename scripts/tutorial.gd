@@ -702,13 +702,25 @@ func _route_window_aside() -> void:
 	if not center is CenterContainer or center.get_child_count() == 0 or not card.visible:
 		_set_card_width(CARD_WIDTH)
 		return
-	var width: float = center.get_viewport_rect().size.x
+	var view: Vector2 = center.get_viewport_rect().size
+	var width := view.x
 	var panel_w: float = (center.get_child(0) as Control).size.x
 	var card_w := clampf(width - panel_w - card.position.x - 20.0, 300.0, CARD_WIDTH)
 	_set_card_width(card_w)
-	var left := minf(card.position.x + card_w + 8.0, maxf(width - panel_w, 0.0))
-	if center.offset_left != left:
-		center.offset_left = left
+	var card_end := card.position.x + maxf(card_w, card.size.x) + 8.0  # (its text may keep it wider)
+	if width - panel_w >= card_end or panel_w <= 0.0:
+		var left := minf(card_end, maxf(width - panel_w, 0.0))
+		if center.offset_left != left:
+			center.offset_left = left
+		return
+	# the narrowest card and the whole window still overlap (1024 x 768): the window smaller,
+	# beside the card (as Dialogs._fit shrinks a dialog too large for the screen)
+	var panel_h: float = (center.get_child(0) as Control).get_combined_minimum_size().y + 16.0
+	var sc := minf((width - card_end - 8.0) / panel_w, minf(view.y / panel_h, 1.0))
+	if not is_equal_approx(center.scale.x, sc) or center.position.x != card_end:
+		center.scale = Vector2.ONE * sc
+		center.position = Vector2(card_end, 0)
+		center.size = Vector2((width - card_end) / sc, view.y / sc)
 
 
 ## The control a row points at: "build" (the build menu button), "menu:<kind>" (that button
