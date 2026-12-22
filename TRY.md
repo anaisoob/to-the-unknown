@@ -8,10 +8,188 @@ checkout after converting (see the README, "Build it yourself"). `G` below stand
 so `G -- --combat=far:0` means `/path/to/Godot_v4.7.2-stable_linux.x86_64 --path . -- --combat=far:0`.
 Paths like `/tmp/x.png` are only examples.
 
-Anything after `--` skips the main menu and starts a game on the `development` map.
+Game options after `--` skip the main menu and start a game on the `development` map
+by default, unless a map or scenario is specified.
 Options can be combined. A test that "runs N seconds" computes them first (the window
 stays black or still for a few seconds), then the game goes on and you can play.
 `--nopirate` leaves the pirate out of the game, `--peace=0` ends his 10 minutes of peace.
+
+## Blender resource icon samples
+
+Render the revised tobacco plant and compare it with the original and the first pass.
+
+```sh
+../unknown-horizons/external/blender-4.5.16-linux-x64/blender -b --factory-startup --disable-autoexec \
+  -t 6 --python-exit-code 1 --python art/resource-icon-reconstructions/render.py -- \
+cp art/resource-icon-reconstructions/selected/031@2x.png \
+python3 art/resource-icon-reconstructions/compare.py \
+  --heading 'Revised plant / chosen leaves' \
+```
+
+Render the crossed iron ore hammers and tavern drinks and assemble their comparison.
+
+```sh
+../unknown-horizons/external/blender-4.5.16-linux-x64/blender -b --factory-startup --disable-autoexec \
+  -t 6 --python-exit-code 1 --python art/resource-icon-reconstructions/render.py -- \
+python3 art/resource-icon-reconstructions/compare.py \
+```
+
+Render the revised charcoal sack and pick and compare them with the first pass.
+
+```sh
+../unknown-horizons/external/blender-4.5.16-linux-x64/blender -b --factory-startup --disable-autoexec \
+  -t 6 --python-exit-code 1 --python art/resource-icon-reconstructions/render.py -- \
+python3 art/resource-icon-reconstructions/compare.py \
+  --heading 'Revised sack and pick' \
+```
+
+Render the market stall and clay bank and assemble their comparison.
+
+```sh
+../unknown-horizons/external/blender-4.5.16-linux-x64/blender -b --factory-startup --disable-autoexec \
+  -t 6 --python-exit-code 1 --python art/resource-icon-reconstructions/render.py -- \
+python3 art/resource-icon-reconstructions/compare.py \
+```
+
+Render the silver comedy mask and sugarcane and assemble their comparison.
+
+```sh
+../unknown-horizons/external/blender-4.5.16-linux-x64/blender -b --factory-startup --disable-autoexec \
+  -t 6 --python-exit-code 1 --python art/resource-icon-reconstructions/render.py -- \
+python3 art/resource-icon-reconstructions/compare.py \
+```
+
+Render the revised forage and compare it with the original and the first pass.
+
+```sh
+../unknown-horizons/external/blender-4.5.16-linux-x64/blender -b --factory-startup --disable-autoexec \
+  -t 6 --python-exit-code 1 --python art/resource-icon-reconstructions/render.py -- \
+cp art/resource-icon-reconstructions/selected/013@2x.png \
+python3 art/resource-icon-reconstructions/compare.py \
+  --heading 'Revised forage / chosen deer' \
+```
+
+Render the wool yarn and oak cross and assemble their comparison.
+
+```sh
+../unknown-horizons/external/blender-4.5.16-linux-x64/blender -b --factory-startup --disable-autoexec \
+  -t 6 --python-exit-code 1 --python art/resource-icon-reconstructions/render.py -- \
+python3 art/resource-icon-reconstructions/compare.py \
+```
+
+Render the crossed hand tools and tuft of grass and assemble their comparison.
+
+```sh
+../unknown-horizons/external/blender-4.5.16-linux-x64/blender -b --factory-startup --disable-autoexec \
+  -t 6 --python-exit-code 1 --python art/resource-icon-reconstructions/render.py -- \
+python3 art/resource-icon-reconstructions/compare.py \
+```
+
+Render the revised raw wool bale and cut of meat and assemble their comparison.
+
+```sh
+../unknown-horizons/external/blender-4.5.16-linux-x64/blender -b --factory-startup --disable-autoexec \
+  -t 6 --python-exit-code 1 --python art/resource-icon-reconstructions/render.py -- \
+python3 art/resource-icon-reconstructions/compare.py \
+  --heading 'New HD' \
+```
+
+Render the gold coins and grape bunch and assemble their comparison.
+
+```sh
+../unknown-horizons/external/blender-4.5.16-linux-x64/blender -b --factory-startup --disable-autoexec \
+  -t 6 --python-exit-code 1 --python art/resource-icon-reconstructions/render.py -- \
+python3 art/resource-icon-reconstructions/compare.py \
+```
+
+Render the revised loose raw sugar and compare it with the original, the
+first reconstruction and the selected cocoa beans.
+
+```sh
+../unknown-horizons/external/blender-4.5.16-linux-x64/blender -b --factory-startup --disable-autoexec \
+  -t 6 --python-exit-code 1 --python art/resource-icon-reconstructions/render.py -- \
+cp art/resource-icon-reconstructions/selected/053@2x.png \
+python3 art/resource-icon-reconstructions/compare.py \
+  --heading 'Revised sugar / chosen cocoa' \
+```
+
+Render the potatoes and the clay wheelbarrow and compare them at game size.
+
+```sh
+../unknown-horizons/external/blender-4.5.16-linux-x64/blender -b --factory-startup --disable-autoexec \
+  -t 6 --python-exit-code 1 --python art/resource-icon-reconstructions/render.py -- \
+python3 art/resource-icon-reconstructions/compare.py \
+```
+
+Render the fallen branch with the rebuilt stump and compare it with the prior
+revision and the selected acorns. The sheet includes an enlarged stump crop.
+
+```sh
+../unknown-horizons/external/blender-4.5.16-linux-x64/blender -b --factory-startup --disable-autoexec \
+  -t 6 --python-exit-code 1 --python art/resource-icon-reconstructions/render.py -- \
+cp art/resource-icon-reconstructions/selected/039@2x.png \
+python3 art/resource-icon-reconstructions/compare.py \
+  --heading 'Rebuilt stump / chosen acorns' --detail 'Stump detail' 48x48+76+76 \
+```
+
+Render the unrolled linen with the exposed wooden core, and compare it and
+the selected fish icon with the earlier versions.
+
+```sh
+../unknown-horizons/external/blender-4.5.16-linux-x64/blender -b --factory-startup --disable-autoexec \
+  -t 6 --python-exit-code 1 --python art/resource-icon-reconstructions/render.py -- \
+cp art/resource-icon-reconstructions/selected/028@2x.png \
+python3 art/resource-icon-reconstructions/compare.py \
+  --earlier 'Previous HD' art/resource-icons \
+  --heading 'Revised textile / chosen fish' \
+```
+
+Render the boards and confectionery icons and assemble their comparison.
+
+```sh
+../unknown-horizons/external/blender-4.5.16-linux-x64/blender -b --factory-startup --disable-autoexec \
+  -t 6 --python-exit-code 1 --python art/resource-icon-reconstructions/render.py -- \
+python3 art/resource-icon-reconstructions/compare.py \
+```
+
+Render the liquor and wheat icons and compare them at game size and enlarged.
+
+```sh
+../unknown-horizons/external/blender-4.5.16-linux-x64/blender -b --factory-startup --disable-autoexec \
+  -t 6 --python-exit-code 1 --python art/resource-icon-reconstructions/render.py -- \
+python3 art/resource-icon-reconstructions/compare.py \
+```
+
+Render the salt barrel with a low spill of loose crystals. Compare it and the
+selected stone-block PNG with the earlier versions.
+
+```sh
+../unknown-horizons/external/blender-4.5.16-linux-x64/blender -b --factory-startup --disable-autoexec \
+  -t 6 --python-exit-code 1 --python art/resource-icon-reconstructions/render.py -- \
+cp art/resource-icon-reconstructions/selected/052@2x.png \
+python3 art/resource-icon-reconstructions/compare.py \
+  --earlier 'Previous HD' art/resource-icons \
+  --heading 'Revised salt / chosen stone' \
+```
+
+Render the slightly open education book and the beehives with more bees.
+The comparison also shows the first reconstruction.
+
+```sh
+../unknown-horizons/external/blender-4.5.16-linux-x64/blender -b --factory-startup --disable-autoexec \
+  -t 6 --python-exit-code 1 --python art/resource-icon-reconstructions/render.py -- \
+python3 art/resource-icon-reconstructions/compare.py \
+```
+
+From the project root, render the pyramidal iron ingot stack at 64 px and
+regenerate the comparison. The sheet includes the two earlier reconstructions
+and carries over the revised flour sack.
+
+```sh
+../unknown-horizons/external/blender-4.5.16-linux-x64/blender -b --factory-startup --disable-autoexec \
+  -t 6 --python-exit-code 1 --python art/resource-icon-reconstructions/render.py -- \
+python3 art/resource-icon-reconstructions/compare.py \
+```
 
 ## The game
 
@@ -61,12 +239,6 @@ stays black or still for a few seconds), then the game goes on and you can play.
 | `G -- --autotest=300 --buildmenu=3` | The build menu open on the citizens' tab (0 sailors ... 3 citizens). |
 | `G -- --quickstart --tier=3 --buildmenu=3` (`--tier=N`: as if that tier were reached) | Citizens' tab: "Fields" brewery, hop field, pigsty; "Mining" stone pit, stonemason. The settlers' tab has no brewery any more. The stone pit's tooltip: "Gets stone from deposit." |
 | `G -- --nopirate --settled --merchants=900` | Merchants: a citizens' quarter (main square, four stone houses, pavilion, school, tavern, public bath) whose goods are kept in stock. The houses become estates (merchants); the message "Your inhabitants reached level 5." and the main square gets a "Merchants" tab. Headless it prints each house's tier every 30 s. |
-| `G --headless -- --nopirate --settled --merchants=600 --nobeer` | The same quarter without beer in stock: no house becomes a merchants' house ("merchants: 0 of 4"), exit 1: a house moves up only with every need of its tier met. (The test lets the merchants open without 30 citizens' houses.) |
-| `G --headless -- --nopirate --settled --merchants=600 --nobread` | The citizens' quarter without bread in stock: "merchants: 0 of 4", exit 1 (citizens need bread to move up). |
-| `G`, a town at the settlers or higher, then stop a good of the tier below (e.g. pause the butchery or the tobacconist) | After a few months the houses' panel says in red "Without the goods of the tier below these residents move down a tier in N months." with the goods among the needed ones; after six months without them the house moves down a tier and a message says so. With the good back the warning goes. |
-| `G`, a settlers' house on the edge of town with no tavern (or pavilion, school) within its reach | Its panel: "Missing within this house's reach: Tavern." A tavern near it takes the line away. |
-| `G --headless -- --map=random:6:150:50:70:70:30 --seed=1 --ai=2 --aidiff=hard --nopirate --run=5400 --tiertimes` | Every 10 minutes per player also: the goods houses moved down for, and per public building the houses without one in reach. |
-| `G`, a game up to the settlers and citizens | A settlers' house lists meat among its needed goods, a citizens' house bread too; the butchery makes meat, the bakery bread (their icons: a ham, a loaf). Without them the houses stay where they are (panel: "These residents move up a tier only once they get every good they need."). |
 | `G -- --nopirate --settled --merchants=900 --zoom=1.25 --atkind=house@4` | Merchants' houses: besides the two estates, five new ones can appear (half-timbered, Dutch step gable, Dutch neck gable, red brick colonial, Quebec with a steep roof); four houses, so a few runs show different ones. |
 | `G -- --map=random:6:150:50:70:70:30 --seed=6 --ai=1 --aidiff=hard --nopirate --run=5400 --visitai` | The computer player's village after 90 minutes: some of its citizens have become merchants (estates) and it has built a public bath. Headless: `--report=5400 --aitrace=600` prints its people by tier. |
 | `G -- --map=random:6:150:50:70:70:30 --seed=6 --ai=1 --nopirate --zoom=1.25 --run=3000 --atkind=house@3` | A citizens' town of the computer player: the houses with red clay roofs, limewashed and sandstone walls among the grey ones, few blue roofs. The citizens' church (pavilion) is a small stone church with a red tiled roof and a slate spire (`--atkind=pavilion@3`, while the town has no merchants yet). All citizens' houses have light windows with white frames (some with shutters), no dark holes; the stone houses with arched upper windows (dark roof on grass, brown roof on trodden earth) and the sandstone house (blue roof, on trodden earth), not on paved squares. |
@@ -128,6 +300,10 @@ stays black or still for a few seconds), then the game goes on and you can play.
 | `G` then Settings, Game | Autosave interval in minutes (all the way left = off) and the number of autosaves kept. |
 | `G -- --map=triple` | Another map of the fork (triple, quattro, full-house, rouver, singularity40, fight-for-res). Options: `--density=0.5` (0.5, 0.7, 1, 1.4, 2: clay, stone, mountains, fish), `--notrader`, `--nopirate`, `--nodisasters`, `--seed=N`. |
 | `G -- --map=triple --quickstart --twosettlements=2` | Two settlements: the second warehouse is built from a ship on the next island. Move the mouse over each island: the resource bar and the town name show that settlement; over the sea only the gold. Click a warehouse: its own goods, taxes and trade slots. In a normal game: sail the ship to another island, "Build settlement" in the ship's panel. |
+| `build-ui-scale/linux/ToTheUnknown.x86_64` in a 1024x768 window (Settings, 1024x768, not full screen), then Singleplayer | The new game window (and every other dialog too wide or tall for the window) shows smaller, whole, with its OK button reachable. Preview: `-- --newgame --menushot=/abs.png` under a 1024x768 screen. |
+| `build-ui-scale/linux/ToTheUnknown.x86_64`: save a game, load it in 0.2.0 | 0.2.0 refuses it ("saved with a newer version"); a game saved by 0.2.0 loads here. Network: 0.2.0 and this build refuse each other ("another version of the game"). |
+| `build-ui-scale/linux/ToTheUnknown.x86_64` Settings | "Interface size" shown in this branch (settings.gd UI_SCALE_SHOWN: false hides it, if the branch goes into main before more of the interface is drawn at 2x); Hotkeys and Music lists end on a whole row. Trying a size anyway: `-- --map=triple --quickstart --nopirate --routetest=0 --routeshow --uiscale=150 --shot=/abs.png`. |
+| `build-main/linux/ToTheUnknown.x86_64 -- --map=triple --quickstart --nopirate --routetest=0 --routeshow` | The trade route window with a route set: its controls drawn anew (the round start button with the huker, up/delete/down, the load/unload arrows over the slots, the warehouse marks on its map), sharp at the size of the old ones. Same in the dark theme (Settings). |
 | `G -- --map=triple --quickstart --twosettlements=2 --selectship` | Trade route: the ship's third button opens the route window. Click both settlements on its map, click an empty good slot and pick a good, set the amount with the slider, the mouse wheel over the slot (1 t, with Shift 5 t) or a click on the tons (type them, Enter), the arrow above switches load/unload; up/delete/down at the right; Wait at load/unload; the round button starts or stops the route, OK closes (a ready route that is not started is reminded with a message). A sail order of yours stops the route. In a normal game: build a second settlement first. |
 | `G -- --scenario=tutorial_en` (or any game), click the warehouse, Buy/Sell tab, pick a good in a slot | The mouse wheel anywhere over the slot moves its amount by 1 t (with Shift 5 t); the slider follows. |
 | `G -- --autotest=1 --select=lumberjack` | The lumberjack's panel: the tree button under the production ("Fill range with N trees"). Mouse over it: the costs in the top bar; a click plants a young tree on every free tile in its range (grey when there is no room or not enough gold). |
@@ -163,10 +339,10 @@ The follow-up four-icon sheet is `resource-icons-material-revisions.png` in
 the same directory. To render just the changed candidates, append
 `-- --review --icon 002 --icon 010 --icon 003 --icon 039 --icon 150`.
 
-With Pillow and CairoSVG installed, regenerate only the revised trade route
-arrows and quantity slider handle.
+With Pillow and CairoSVG installed, render the trade route window controls again
+(`--transfer-only`: only the load/unload arrows and the slider handle).
 
-    python3 art/gui-hd/render_route.py --transfer-only
+    python3 art/route-controls/render_route.py
 
 The full comparison is `resource-icons-blender-catalog.png` in
 `dist/merchant-houses/screenshots/`. The same directory holds the six-icon
@@ -205,10 +381,6 @@ trial and the trade route controls comparison.
 | `G -- --map=triple --quickstart --nopirate --routetest=45 --wait --addgood --window` | "route window: ... orders given 0, route unchanged true" (opening it sends nothing); at 20 s, while the ship waits for tools, 10 boards are added to the loading: the ship loads them on that visit ("4": 10). |
 | `G -- --whatsnewdialog` (`--lang=de` in German); a game of the version before: start the new one without arguments | The "What's new" window of the newest release over the main menu; the "What's new" link above "Change Background" opens it too. Without arguments it comes by itself once after an update (settings.cfg [game] last_version older), also for a 0.1 player (settings or saves but no last_version); a new install (neither) sees nothing. |
 | `G -- --updatedialog` (`--lang=de` in German) | The "New version of To The Unknown" window over the main menu (as if 9.9.9 were out): text and "Click to download" in a large font, like "What's new" (wide window, large lines). |
-| Exported build: `ToTheUnknown.x86_64 -- --newgame --tooltipcycle` (in the menu) or `-- --quickstart --nopirate --hudtips` (in a game); add `--tipshots=/some/dir` for a picture of each | The mouse rests on each control with a tooltip in turn, each shows its tooltip (the game's textbox, below right of the mouse, kept inside the window), then the game quits. The console has no "Attempt to disconnect a nonexistent connection" errors any more (Godot's own tooltip popup printed two per tooltip in exported builds). |
-| `G --headless -- --map=random:6:150:50:70:70:30 --seed=6 --ai=2 --aidiff=hard --nopirate --run=5400 --tiertimes` (seeds 1 2 3 6) | The pacing: "tiertimes: minute M aiN reached TIER with P inhabitants" for every tier, a line per player every 10 minutes, then it quits. Standard AIs stay one tier above the (idle) player: measure with hard. |
-| `G --headless -- --loadfrom=SAVE --run=900 --tiertimes --goaltrace=BeerGoal,FeederBeerGoal,FoundFeederIslandGoal,chain` | Each run of those AI goals with its raw result (`ok`, `need_resources`, `impossible`, ...); `chain` adds every building a production chain tries. A town short of farm room asks for a feeder island (FoundFeederIslandGoal), its ship unloads trade leftovers before it loads boards and tools, and the feeder island builds hop, corn and tobacco fields. |
-| `G` (new game), a settlers' house with salt missing | Its panel: "Needed resources" shows salt and "These residents move up a tier only once they get every good they need."; it does not move up to the citizens while salt is missing, even when happy. Citizens' houses also ask for beer (hop fields round a farm, a brewery). |
 | `G --headless -- --loadfrom=SAVE_AT_A_PATH_TASK --waycheck` | Prints the tutorial's gold path tiles and the path a drag draws between their ends, both ways, for each trail rotation: all `SAME` (exit 0). In the game: open the trail tool, the gold tiles stay the same, and a drag from either end follows them (R while dragging bends the other way). |
 | `G -- --scenario=tutorial_at_sea_en`, play to "A trade route", click both warehouses and press the round start button with no goods set | The card ticks "Click both warehouses" and now points at "Choose a good to load at one stop and unload it at the other" (the tip says the route runs but carries nothing); set food to load at the first and unload at the second: the "Start route" row ticks without starting again and the task goes on. |
 | `G -- --quickstart --nopirate --quicksavetwice` | Two quicksaves in one second: both files are there (the second with `_02`), the newest is the second. Then four in one second with two kept: `_03` and `_04` are left, "newest is the 4th true" (before, the 4th took the freed name of the first and was deleted at once). |
@@ -277,10 +449,25 @@ trial and the trade route controls comparison.
 | `G`, a town with people walking over the main square (any tier) | People on the paving are drawn over it, but go behind the houses, stalls and fountain (and in front of those nearer to you). Preview with a carrier on every tile: `G -- --settled --zoom=2 --squaretest=as_mainsquare_stone0 --shot=/tmp/sq.png` (`--hold=30` keeps the view 30 s before the shot, to watch the fire and the paving; sets: as_mainsquare0 sailors, as_mainsquare_wooden0, as_mainsquare_timberframed0, as_mainsquare_stone0; `:135` etc. for another rotation). |
 | `G` (or the exported game) | While it starts: the main menu's ship picture, blurred and darkened, the logo in the middle and "Made with Godot Engine" below, instead of Godot's own picture. |
 | `G`, a defense tower in a Settlers or Citizens town | The tower stands on a low round stone plinth in trodden earth with stones and grass. Preview of both looks by the warehouse: `G -- --nopirate --settled "--place=woodentower@~66,16@45@as_medievaltower0;woodentower@~60,20@45@as_castletower0" --at=61,17 --zoom=1.5 --shot=/tmp/t.png` (`--place`: `~x,y` the nearest free spot, a 4th part another tier's look). |
-| README pictures "From tents to a town" | `G --resolution 1920x1080 -- --map=random:6:150:50:70:70:30 --seed=6 --ai=1 --aidiff=hard --nopirate --zoom=1.25 --run=R --atkind=house@L --shot=/tmp/x.png` with R:L = 300:0 sailors, 1800:2 settlers; pioneers: `--run=650 --atkind=house@1`; citizens: `--aidiff=normal --run=2400 --atkind=pavilion@3`; merchants: `--run=6000 --atkind=pavilion@4`. `@L` puts the view on a house (or pavilion) of that tier with most such houses round it, no panel open. `--clean`: no messages or dialogs ("Game over": you have no ship and no settlement there) over the picture. |
+| README pictures "From tents to a town" | `G --resolution 1920x1080 -- --map=random:6:150:50:70:70:30 --seed=6 --ai=1 --aidiff=hard --nopirate --zoom=1.25 --run=R --atkind=house@L --shot=/tmp/x.png` with R:L = 300:0 sailors, 650:1 pioneers, 1500:2 settlers (half-timbered, before the stone houses), 2100:3 citizens; merchants: `--run=6600 --atkind=pavilion@4`. The big ones: town `--zoom=0.7 --run=6600 --atkind=house@4`, street `--zoom=2 --run=4200 --atkind=mainsquare@3`, harbour (another player) `--ai=2 --aidiff=hard,hard` with pirates, `--zoom=1.0 --rot=225 --run=5400 --atkind=warehouse:1`. `@L` puts the view on a house (or pavilion) of that tier with most such houses round it, no panel open. `--clean`: no messages or dialogs ("Game over": you have no ship and no settlement there) over the picture. |
 | Trailer clips (Godot's movie maker, 30 fps PNG frames + f.wav; the settings file needs `ScreenResolution="1920x1080"` and `--resolution 1920x1080`) | `G --resolution 1920x1080 --write-movie /tmp/c/f.png --fixed-fps 30 -- --map=random:6:150:50:70:70:30 --seed=6 --ai=1 --aidiff=hard --nopirate --noui --zoom=1.25 --speed=32 --follow=ai1 --film=14` (the AI's ship sails to its island and founds the settlement); `--run=4500 "--campath=104,40@0.8;118,24@1.2" --film=10` glides over its city. The first two frames have no ground yet: cut them. The movie maker records at 1280x800 even with `--resolution` (crop to 1280x720 for 16:9). |
 | `G -- --scenario=tutorial_en` (or `--tutorialbot`) | Task 9/16 "Your land" after the trade task (30 tools): choose the lookout (ringed on tab I), the gold field lies at the edge of the lit land towards free land; building it claims the land round it and the pavilion task follows. |
 | New game, Scenario, Tutorial 1 or 2 (or `G -- --scenario=tutorial_en`) | Always the same island: the same forest, fish and stones every time (seed 1, Tutorial 2 seed 2); `--seed=N` on the command line still tries another. |
+
+### ai-goods test build (2026-12-17)
+
+Build: `build-ai-goods/linux/ToTheUnknown.x86_64` (Windows: `build-ai-goods/windows/ToTheUnknown.exe`).
+
+| Command | What to see |
+| --- | --- |
+| Normal game with 2-3 computer players (Hard and Easy) for 1-2 hours | Hard and Easy reach merchants; few houses move down for bread, beer or tobacco; a tobacconist makes 1 tobacco from 1 leaf. |
+| Multiplayer with Standard AIs | Standard follows the strongest human player (not only the host). |
+| Re-exported 2026-12-18 19:06: the Hard AI work + tax/tools fixes + pavilion fix (the tested combination) and Very easy as the default | |
+| New game, Random map or Free play: "AI difficulty" has **Very easy** first (German "Sehr leicht"); play against one Very easy AI | It reaches each tier only after you (never above your tier) and builds about as many houses as you, so it stays a little behind; the last choice is remembered (old settings keep Easy/Standard/Hard). |
+| `ToTheUnknown.x86_64 --headless -- --map=random:6:150:50:70:70:30 --seed=1 --ai=2 --aidiff=very_easy,easy --follow=ai2 --nopirate --run=7200 --tiertimes` | Test: ai1 (Very easy) follows ai2 (Easy, standing in for you): it reaches each tier just after ai2 and stays a little behind it in people. |
+| Press T (trees see-through), then plant trees or let a lumberjack plant them; press T again | The new trees are see-through at once, like the old ones; after the second T all trees are solid. Check without playing: `ToTheUnknown.x86_64 --headless --quit-after 5 -- --autotest=1 --translucency` prints two lines ending in OK. |
+| Re-exported 19:00 with the later AI fixes: an AI on a full island still builds a distillery for its sugar cane and a tavern as soon as some liquor is made; it no longer waits for farm goods when no farm fits | No AI sits at settlers for an hour with "tavern out of reach"; a full island still goes on (tavern, salt, tobacco). |
+| `ToTheUnknown.x86_64 --headless -- --map=random:6:150:50:70:70:30 --seed=10 --ai=3 --aidiff=easy,standard,hard --nopirate --run=7200 --tiertimes` | One level per AI in turn; each 10-minute line ends with the decline cost (houses that moved down, score lost). |
 
 ## New game window (branch newgame-dialog, build in ../to-the-unknown-newgame)
 
@@ -294,6 +481,23 @@ Build: `../to-the-unknown-newgame/build-newgame-dialog/linux/ToTheUnknown.x86_64
 | Settings, Language Deutsch, then Singleplayer | Ihr / Gegner / Welt, all texts German. |
 | Multiplayer, Host a new game | The same window without the Scenario tab. |
 | `G -- --newgame --menushot=/tmp/ng.png` | The window as a picture (the tab last used). |
+
+## main after the merge of ai-goods and newgame-dialog (2026-12-18)
+
+Build: `build/linux/ToTheUnknown.x86_64` (Windows: `build/windows/ToTheUnknown.exe`).
+
+| Try | What it shows |
+| --- | --- |
+| Singleplayer | The new window; AI difficulty Very easy by default (Opponents group). |
+| Free play, 1-3 AI players, Very easy | The AI stays a little behind you. |
+
+## New goods icons in the game (branch resource-icons)
+
+Build: `build-main/linux/ToTheUnknown.x86_64` (Windows: `build-main/windows/ToTheUnknown.exe`). Exported 2026-12-18 20:08.
+
+| Try | What it shows |
+| --- | --- |
+| Any game, warehouse: inventory and Buy/Sell tabs, production panels, top bar | The new goods icons (art/resource-icon-reconstructions/selected, made 32 px by tools/convert_uh.py); goods missing from the inventory greyed in the new look. Sword and coffee plants keep the old icons (unused goods). |
 
 ## HD HUD artwork (branch gui-hd-hud)
 
@@ -331,7 +535,6 @@ regeneration from the original warehouse and signal-fire building models.
 | Command | Expected result |
 | --- | --- |
 | `G -- --map=random:6:150:50:70:70:30 --seed=3 --ai=2 --aidiff=hard,hard --nopirate --notrader --run=7200 --tiertimes --aitrace=300 --saveto=/tmp/ai-food-delivery.json` | Both players import food from their feeder settlements. Lost and cancelled voyages no longer count as incoming ships, and deliveries prioritize depleted household goods over bricks. The previously declining first AI keeps its merchant houses and recovers after shortages. |
-| `G -- --loadfrom=dist/ai-trade-recovery/test-results/s3-p0-t0.json --run=1800 --tiertimes --aitrace=300 --saveto=/tmp/ai-food-reload.json` | A genuine earlier game with two phantom incoming ships loads; the new live mission count allows fresh transport missions. |
 
 ## Small villages and iron settlements
 
@@ -353,3 +556,77 @@ last ship, a smaller village with the materials for a boat builder and a new
 ship can build the replacement even below the usual 16-house limit. Seed 3
 reproduces this with both the pirate and Free Trader enabled. The traces show
 the founding and later population, tier and production changes.
+
+## Minimap buttons from the UH models (art/hud-originals)
+
+| Try | What it shows |
+| --- | --- |
+| see art/hud-originals/README.md (render_originals.py in Blender 2.79, then place.py) | Re-renders build, captain's log, compass, rotate, speed and zoom from dauerflucher's .blend files at 2x. |
+| `PYTHONPATH=art/hud-originals python3 art/hud-originals/redraw_gimp.py --xcf ../unknown-horizons/external/uh-gfx/eoc/gui/icons/minimap --uh ../unknown-horizons --out art/hud-originals` | Draws the dove and pickaxe at 2x from their GIMP sources; layers in art/hud-originals/sources/*.ora. Then convert_uh + --import. |
+| `../unknown-horizons/external/blender-2.79b-linux-glibc219-x86_64/blender -b --factory-startup --python art/hud-originals/models.py -- --gfx ../unknown-horizons/external/uh-gfx/dauerflucher/gui --out /tmp/renders` then `python3 art/hud-originals/place.py --renders /tmp/renders --uh ../unknown-horizons --out art/hud-originals --icon tear --icon diplomacy` | The 3D pickaxe and dove for the minimap (see art/hud-originals/README.md). |
+| `build-ui-scale/linux/ToTheUnknown.x86_64`, interface size 150 % | The minimap's buttons as UH's, sharp; the pickaxe and the dove in 3D. |
+| `../unknown-horizons/external/blender-4.5.16-linux-x64/blender -b --factory-startup --python art/hud-originals/dove.py -- art/hud-originals/models/white-dove.glb art/hud-originals/models/flying-bird.glb /tmp/renders/dove` then `python3 art/hud-originals/place.py --renders /tmp/renders --uh ../unknown-horizons --out art/hud-originals --icon diplomacy` | Render the flying dove with both wings raised and derive its normal and hover icons. |
+| `uv run --no-project --with resvg-py --with pillow --with numpy python art/hud-kaschte/export.py --svg ../unknown-horizons/external/uh-gfx/kaschte/icons --uh ../unknown-horizons --out art/hud-kaschte` | Exports the round message/glass buttons, build menu button frame, resource bar slots and city name bar at 2x from kaschte's original SVGs; then convert_uh + export and look at the top bar and minimap at 150 %. |
+
+## Original goods source models
+
+`python3 art/resource-icon-reconstructions/render_originals.py --icon 014 --icon 021 --icon 026` regenerates the light grey mask, the shovel leaning into the cart and the medium grey ingots. The 29 approved source renders are now the selected versions.
+
+
+## AI combinations (exported Linux build)
+
+| Command | Expected result / review |
+| --- | --- |
+| `build-ui-scale/linux/ToTheUnknown.x86_64 --headless -- --map=random:6:150:50:70:70:30 --seed=6 --ai=2 --aidiff=hard,hard --run=7200 --tiertimes --aitrace=300 --saveto=/tmp/ai-matrix.json` | Run one game at a time; repeat with `--nopirate`, `--notrader`, and both. With the Free Trader both Hard AI players reach Merchants; without it the reviewed build stalls at Pioneers, 49 inhabitants, no tools. |
+
+## Village fixes (branch village-fixes)
+
+| Command | Expected result / review |
+| --- | --- |
+| `build-village-fixes/linux/ToTheUnknown.x86_64`, a town with tents, turn the map (rotate buttons) | The campfire burns in its fire pit in all four views; half the kinds of tent (three of six) have a burning fire. |
+| same, let a house lack a good of the tier below for six months | The message names the goods ("they lacked Food, ..."); a click on its icon or its text moves to the house and opens its panel. In German: "Ihnen fehlte: ...". |
+| `blender-2.79b/blender -b <tent.blend> --python art/sailor-tents/render_tents.py -- --set as_tent1 --out art/sailor-tents` | Re-renders a tent with fire (see art/sailor-tents/README.md), then convert_uh + import + export. |
+| `build-ui-scale/linux/ToTheUnknown.x86_64`, select a house, right click on a good under "Needed resources" | The good's card: which tiers need it, the buildings that make it with their inputs (meat: butchery, farm, pigsty and cattle run); a grey building is for a later tier, a click on an available one starts building it. Also from the goods icons of the "moved down" message. |
+| `build-ui-scale/linux/ToTheUnknown.x86_64`, look at the top bar and a house's needed goods | Food shows as a clay bowl of stew, meat stays the ham with sausages. |
+| `build-ui-scale/linux/ToTheUnknown.x86_64`, new game without the free trader and without AI, spend tools | At 16 tools or fewer a message: only a toolmaker makes tools, his chain takes 12; below 12 (no toolmaker) a "Game over" window says why. With AI players: a message to buy tools at their warehouse instead. |
+| `build-ui-scale/linux/ToTheUnknown.x86_64`, build a cattle run and a chicken run, open the build menu tabs | Cows clearly larger than hens, legs visible over the grass; Pioneers tab: row "Animals" (pasture, chicken run), Settlers: cattle run, Citizens: pigsty. |
+
+## Fixes after the ui-scale review (branch ui-scale-fixes)
+
+| Try | Expected |
+| --- | --- |
+| `build-ui-scale/linux/ToTheUnknown.x86_64`, window 1920x1080, in a game Settings → Interface size 150 % | The minimap buttons, top bar and city bar turn sharp at once (no restart); Citizens/Merchants build menu tab fits the window and scrolls with the wheel (thin brown bar). |
+| same, Settings open, change the resolution from 1280x800 to 1920x1080 | 150 % becomes selectable without reopening the settings. |
+| right click on Tools under a house's needed goods | "Toolmaker: boards, charcoal and iron ingots → tools"; smeltery "iron ore and charcoal". German "und". |
+| no free trader: build the toolmaker first, then spend the tools | The warning and "Game over" still come (the mine, burner and smeltery still count). |
+| `build-ui-scale/linux/ToTheUnknown.x86_64`, no free trader, no AI: toolmaker with boards, charcoal and ingots in stock, mine missing, spend the warehouse's tools below the mine's need | No "Game over" while the toolmaker can still make the tools; it comes only when neither the stock nor what is being made can cover the chain. |
+
+## Fixes of the review above (in ui-scale since 0be7bad)
+
+(trade-rename.gd: wheel + scrolled click at 150 %; toolwatch-production.gd: `can_recover` and two
+cases that must still end the game; community.gd: German).
+
+| Try | Expected |
+| --- | --- |
+| no free trader: toolmaker missing, 2 tools left, ingots + charcoal + boards in stock, mine torn down | No "Game over"; build the toolmaker, it makes the tools for the mine. With 1 tool, or no ingots and no mine, "Game over" still comes. |
+| a big town's warehouse, ship's Trade tab, interface 150 % in 1920x1080 (rename the town to a long name too) | The goods scroll (thin brown bar, mouse wheel), whole rows, the panel stays on the screen; a click on bread loads it. At 100 % no bar. |
+| right click on Community in a house panel | "Handed out by: Main Square: the houses within its reach get it", the square's button builds it. German too. |
+
+## Fixes of the second UI-scale review (ui-scale b213d77..5af4c22)
+
+
+| Try | Expected |
+| --- | --- |
+| Destroy tool on, then a click on a "moved down" message | The house is selected and the tool is off: the next map click tears nothing. |
+| An older "moved down" message (text gone): hover its icon, move to a goods icon, right click | The text stays while the mouse is on the icon, the text or a good; the good's card opens. |
+| Click the houses, stalls and roofs of a main square (also the upper parts) | The main square is selected. |
+| Tutorial 2 at 1024x768, "A trade route": open the route window | The window is smaller, right of the task card; all steps of the card readable. |
+
+## AI with iron on a small map, no free trader (fix 4156170)
+
+| Command | What to see |
+| --- | --- |
+| `G --headless -- --map=random:3:100:70:70:30:20 --seed=3 --ai=2 --aidiff=hard,hard --nopirate --notrader --run=5400 --tiertimes --aitrace=600` | ai2 (both iron islands) has 12 houses on its small start island, builds mine, charcoal burner, smeltery and toolmaker and reaches about 50 tools and 55-64 people at minute 80 (before: 16 people, 0 tools). ai1 has no iron of its own and stays at about 60 people. |
+| same with `--aidiff=easy,easy` | Both Easy players reach the Settlers with about 60 people (before: 60 and 17). |
+| same map with the trader, `--aidiff=hard,easy` and without `--notrader` | The Easy player reaches 64 people (before: 6, a village with room for 3 tents). |
+| New game window, Random map, Free Trader off, at least one AI player | The note under World says that AI players with no iron stay small and the easier levels may stop growing. |
