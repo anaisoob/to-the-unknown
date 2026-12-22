@@ -475,7 +475,8 @@ func settlement_founder_tick() -> void:
 		return
 	var next_tier := int(player.settler_level) + 1
 	if island == null and not need_feeder_island and difficulty.level == "hard" and sim.trader.ships.is_empty() \
-			and next_tier < sim.tier_houses.size() and sim.houses_from(str(player.id), 0) < int(sim.tier_houses[next_tier]):
+			and next_tier < sim.tier_houses.size() and sim.houses_from(str(player.id), 0) < int(sim.tier_houses[next_tier]) \
+			and want_another_village():  # only when housing is what holds the next tier back
 		# When housing is the limit, prefer a village with actual residence slots
 		# instead of simply another island with a lot of flat terrain.
 		for only_free in ways:
@@ -551,8 +552,8 @@ func _try_iron_expansion(ship, ways: Array) -> bool:
 				request_ship()
 			else:
 				start_prepare_foundation_ship(sm, ship, false)
-			break
-	return true
+			return true
+	return false  # nothing started: a feeder island or another village may still go first
 
 
 func _found_settlement(island: int, ship: Dictionary, feeder: bool) -> void:

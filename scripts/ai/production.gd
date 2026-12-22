@@ -570,7 +570,10 @@ func execute(name: String) -> String:
 		"SignalFireGoal":
 			return build_best("signalfire", func(): return _signal_fire_options())
 		"BricksGoal":
-			return _chain_result(chains.build(BRICKS, requirement(BRICKS) * PRODUCTION_LEVEL_MULTIPLIER))
+			var bricks := _chain_result(chains.build(BRICKS, requirement(BRICKS) * PRODUCTION_LEVEL_MULTIPLIER))
+			if bricks == "impossible" and own_buildings("brickyard").is_empty() and not own_buildings("claypit").is_empty():
+				bricks = _build_in_forest("brickyard", BRICKS)  # the first brickyard, also in the forest
+			return bricks
 		"ClayDepositCoverageGoal":
 			return _improve_deposit_coverage(RAW_CLAY)
 		"StoneDepositCoverageGoal":
@@ -1309,10 +1312,11 @@ static func _radius_cells(r: Rect2i, radius: int, include_self: bool) -> Array:
 	return out
 
 
-## The port's: a tool chain building with no free spot may stand in a lumberjack's planned
-## forest (the trees there are cut). On a small island the fields and forests took all the
+## The port's: a tool chain building (or the first brickyard) with no free spot may stand in
+## a lumberjack's planned forest (the trees there are cut; seed 3 Easy: a clay pit, no room
+## for its brickyard, no bricks ever). On a small island the fields and forests took all the
 ## room before the Settlers opened the smeltery (seed 3, Hard: no 4 x 4 spot, no tools ever).
-func _build_in_forest(kind: String) -> String:
+func _build_in_forest(kind: String, res := TOOLS) -> String:
 	var pb = sm.production_builder
 	var forest := []
 	for c in pb.plan:
@@ -1321,7 +1325,7 @@ func _build_in_forest(kind: String) -> String:
 	if forest.is_empty():
 		return "impossible"
 	pb.register(forest, "none")
-	var result := build_kind(kind, TOOLS)
+	var result := build_kind(kind, res)
 	if result != "ok":
 		pb.register(forest, "tree")
 	else:

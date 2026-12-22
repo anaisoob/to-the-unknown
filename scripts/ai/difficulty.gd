@@ -247,7 +247,8 @@ func bootstrapping_tools(sm) -> bool:
 		return true
 	return ai.sim.trader.ships.is_empty() and not sm.land_manager.feeder_island \
 		and not tools_need_imports() and not _tool_chain_complete(sm) \
-		and (ai.settlement_managers.size() == 1 or (int(ai.player.settler_level) < 2 and _has_local_iron(sm)))
+		and (ai.settlement_managers.size() == 1 or (int(ai.player.settler_level) < 2 and _has_local_iron(sm))) \
+		and (level == "hard" or _has_local_iron(sm))  # below Hard nothing ends it on an island without iron
 
 
 ## Reserve the tools for the essential producers, including a future ore settlement
@@ -256,7 +257,10 @@ func can_spend_tools(sm, kind: String, cost: int) -> bool:
 	if cost == 0:
 		return true
 	if tools_need_imports():
+		# the tools for a new settlement's ship: kept in one settlement only, not in each
 		var cargo: int = ai.MIN_IRON_ISLAND_TOOLS if _iron_island_available() else ai.MIN_NEW_ISLAND_TOOLS
+		if not is_same(sm, ai.settlement_managers[0]):
+			cargo = 0
 		return int(sm.settlement.inventory.get(ai.TOOLS, 0)) >= cost + cargo
 	if not bootstrapping_tools(sm):
 		return true
