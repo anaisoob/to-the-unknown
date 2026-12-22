@@ -135,7 +135,10 @@ func refresh_taxes_and_upgrade_permissions() -> void:
 		if need_materials:
 			_set_taxes_and_permissions_prefix("school")
 		else:
-			_set_taxes_and_permissions(_eased_taxes(TAX_PREFIXES["final"][0]), TAX_PREFIXES["final"][1])
+			if ai.difficulty.easy():  # Easy as the fork: easing cost it a fifth of its people (seeds 2, 6, 11)
+				_set_taxes_and_permissions_prefix("final")
+			else:
+				_set_taxes_and_permissions(_eased_taxes(TAX_PREFIXES["final"][0]), TAX_PREFIXES["final"][1])
 
 
 # the port's: at the fork's full tax a settler house gains about as much happiness from its

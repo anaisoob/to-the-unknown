@@ -357,7 +357,7 @@ func manager_buysell() -> void:
 		if res == CANNON_RESERVE_RES:  # never sells the cannons of its war towers (port)
 			min_sell = maxi(min_sell, cannon_reserve())
 		var have := int(inv.get(res, 0))
-		if res == TOOLS and have < TOOLS_LOW:  # the port's: nothing is built without tools (seed 12:
+		if res == TOOLS and have < TOOLS_LOW and not sm.ai.difficulty.easy():  # (not Easy: as the fork)  # the port's: nothing is built without tools (seed 12:
 			# tools 0-1 for 20 minutes, the lacking goods took the trade slots): bought before all
 			wishes.append([-0.6 + have / float(TOOLS_LOW + 1), res, maxi(max_buy, TOOLS_LOW * 2), false])
 			continue
