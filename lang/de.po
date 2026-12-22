@@ -1245,3 +1245,21 @@ msgstr "und"
 
 msgid "Without the Free Trader the AI players must make their own tools: those with no iron on their islands stay small, and the easier levels may stop growing."
 msgstr "Ohne den Freien Händler müssen die KI-Spieler ihre Werkzeuge selbst herstellen: Wer auf seinen Inseln kein Eisen hat, bleibt klein, und die leichteren Stufen können im Wachstum stehen bleiben."
+
+msgid "More than one food: settlers want meat, citizens bread and beer, with new chains of pens, corn and hop fields, butcheries, mills, bakeries and breweries."
+msgstr "Mehr als eine Speise: Siedler wollen Fleisch, Bürger Brot und Bier, mit neuen Ketten aus Gehegen, Korn- und Hopfenfeldern, Metzgereien, Mühlen, Bäckereien und Brauereien."
+
+msgid "A slower climb: a tier opens only once enough houses live below it, a house rises only with every need met, and houses that lack goods move down again."
+msgstr "Ein langsamerer Aufstieg: Eine Stufe öffnet sich erst, wenn genug Häuser darunter bewohnt sind, ein Haus steigt nur auf, wenn alle Bedürfnisse erfüllt sind, und Häuser, denen Waren fehlen, steigen wieder ab."
+
+msgid "Interface size: menus, panels and text can be made larger for big or sharp screens, with new sharp icons for the goods and the build menu."
+msgstr "Oberflächengröße: Menüs, Fenster und Text lassen sich für große oder scharfe Bildschirme vergrößern, mit neuen scharfen Symbolen für die Waren und das Baumenü."
+
+msgid "A right click on a good a house needs shows which tiers want it and which buildings make it."
+msgstr "Ein Rechtsklick auf eine Ware, die ein Haus braucht, zeigt, welche Stufen sie wollen und welche Gebäude sie herstellen."
+
+msgid "Computer players: a new Very easy level that follows you and stays a little behind, and a much stronger Hard."
+msgstr "Computerspieler: eine neue Stufe Sehr leicht, die Euch folgt und etwas zurückbleibt, und ein deutlich stärkeres Schwer."
+
+msgid "Without the Free Trader the game warns before your tools run short and tells you when they are gone for good."
+msgstr "Ohne den Freien Händler warnt das Spiel, bevor Euch die Werkzeuge ausgehen, und sagt, wenn sie endgültig verloren sind."

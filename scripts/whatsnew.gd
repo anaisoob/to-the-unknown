@@ -10,6 +10,14 @@ const SETTINGS := "user://settings.cfg"
 
 ## Newest first; the key is the version as shown (major.minor), the lines translated by Lang.
 const NOTES := {
+	"0.3": [
+		"More than one food: settlers want meat, citizens bread and beer, with new chains of pens, corn and hop fields, butcheries, mills, bakeries and breweries.",
+		"A slower climb: a tier opens only once enough houses live below it, a house rises only with every need met, and houses that lack goods move down again.",
+		"Interface size: menus, panels and text can be made larger for big or sharp screens, with new sharp icons for the goods and the build menu.",
+		"A right click on a good a house needs shows which tiers want it and which buildings make it.",
+		"Computer players: a new Very easy level that follows you and stays a little behind, and a much stronger Hard.",
+		"Without the Free Trader the game warns before your tools run short and tells you when they are gone for good.",
+	],
 	"0.2": [
 		"A new tier: the Merchants, with their estates and five new houses, the public bath and the need for hygiene.",
 		"Interactive tutorials: a task card shows each step, rings the button to press and marks where to build.",
