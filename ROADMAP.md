@@ -14,20 +14,19 @@ to help are very welcome: see "Help wanted" in the README.
 
 ## 0.3: a longer game (in development)
 
-- **Pacing:** stricter tier requirements and housing decline are implemented. The economy
-  and the time it takes to reach the highest tier are still being balanced.
-- **Varied needs:** meat, bread and beer are now required by the higher tiers.
-- **A sharper interface:** adjustable interface size, most high-resolution goods icons, build menu icons
-  and a sharper HUD are implemented. Redrawing the rest of the interface is ongoing.
-- **Computer players:** Very easy is implemented and Hard AI has improved. Testing and
-  balancing continue.
-- More looks for the houses and buildings, above all of the pioneers and settlers.
-
-See the [changelog](CHANGELOG.md#unreleased) for the current progress.
+- **Pacing:** a tier opens only once enough houses live below it, a house rises only with every
+  need met, and houses that lack goods move down again.
+- **Varied needs:** settlers want meat, citizens bread and beer.
+- **A sharper interface:** the interface can be made larger, with high-resolution goods icons,
+  build menu icons and top bar.
+- **Computer players:** a new Very easy level and a stronger Hard.
 
 ## 0.4: the aristocrats
 
 - A sixth tier with needs, goods and buildings of its own.
+- More looks for the houses and buildings, above all of the pioneers and settlers.
+- The rest of the interface in high resolution.
+- Computer players of the easier levels that also manage without the free trader.
 
 ## 0.5: the unknown
 
