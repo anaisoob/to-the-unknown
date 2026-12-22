@@ -39,11 +39,6 @@ settings live in `%APPDATA%\to-the-unknown` (Windows) or `~/.local/share/to-the-
 
 ## What is in the game
 
-The features below describe the current development source. The downloadable release has
-three AI difficulty levels. The fourth level, adjustable interface size and revised food
-and housing needs are among the [unreleased changes](CHANGELOG.md#unreleased). The
-latest screenshots are from development builds.
-
 - **Economy:** five tiers of inhabitants (sailors, pioneers, settlers, citizens, merchants), dozens
   of buildings and production chains from lumber and fish to tools, bricks,
   meat, bread, beer and pastry; taxes, running costs, happiness and houses that can move

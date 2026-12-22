@@ -12,7 +12,7 @@ to help are very welcome: see "Help wanted" in the README.
 - **What's new:** after an update the game shows in a few lines what changed.
 - Fixes for what players report.
 
-## 0.3: a longer game (in development)
+## 0.3: a longer game (released)
 
 - **Pacing:** a tier opens only once enough houses live below it, a house rises only with every
   need met, and houses that lack goods move down again.

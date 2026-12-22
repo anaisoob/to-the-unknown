@@ -68,7 +68,7 @@ Saved games and settings are in `~/.local/share/to-the-unknown` (Linux) or
 - **Saved games stay loadable.** A new field gets a default when an older save lacks it.
   The current development format is version 3. Version 2 saves can be loaded. An older
   executable refuses version 3 saves, and current network protocol version 4 requires
-  compatible peers. The project version remains 0.2.0 until the next release.
+  compatible peers.
 - **Texts are English.** Each text a player sees needs its German in `lang/de.po` (unless the
   fork's `po/uh/de.po` has it). Text with values uses `Lang.t("... {name} ...", {"name": ...})`.
 - Python in `tools/` and `art/` is checked with `uvx ruff check --select I001,F821`.

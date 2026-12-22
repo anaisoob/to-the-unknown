@@ -2,7 +2,7 @@
 
 What changed for players, newest first. Release notes are taken from here.
 
-## Unreleased
+## 0.3.0 (2026-12-22)
 
 - Without the Free Trader, AI settlements starting with access to iron prioritise the tool production chain and reserve construction tools for it. Hard AI can also seek iron on another island. The easier levels may still run out of tools, particularly after expansion or on islands without iron.
 - Computer players allocate more land for very small villages, with the goal of reaching Settlers. A settlement reserving tools for its local iron chain keeps those tools when loading a founding ship. A smeltery or the first brickyard with no free spot may take a lumberjack's forest. Hard AI has improved its tool production on small maps with iron.
