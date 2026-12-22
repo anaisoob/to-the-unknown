@@ -53,7 +53,7 @@ func tick() -> void:
 	elif have <= need + SPARE:
 		if not _warned:
 			_warned = true
-			main.ui.add_custom(Lang.t("Without the free trader only a toolmaker makes tools. Building him, the mine, the charcoal burner and the smeltery takes {need} tools: keep them (you have {have}).",
+			main.ui.add_custom(Lang.t("Without the free trader only a toolmaker makes tools. The buildings his chain still lacks take {need} tools: keep them (you have {have}).",
 					{"have": have, "need": need}), null, 60.0)
 	elif have > need + SPARE + 2:
 		_warned = false
@@ -256,7 +256,7 @@ func _owned(res: String) -> int:
 func _game_over(have: int, need: int) -> void:
 	_over = true
 	Audio.play_ui("lose.ogg", 0.7, "sounds/events/scenario")
-	var text := Lang.t("You have {have} tools and no way to make more. Without the free trader only a toolmaker makes tools; the buildings his chain still lacks (mine, charcoal burner, smeltery or toolmaker) need {need} tools to build. No other player can sell you any.",
+	var text := Lang.t("You have {have} tools and no way to make more. Without the free trader only a toolmaker makes tools; the buildings his chain still lacks (lumberjack, mine, charcoal burner, smeltery, toolmaker, or clay pit and brickyard for their bricks) need {need} tools to build. No other player can sell you any.",
 			{"have": have, "need": need})
 	if Net.active():
 		main.ui.add_custom(text, null, 60.0)

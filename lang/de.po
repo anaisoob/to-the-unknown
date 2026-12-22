@@ -1234,11 +1234,11 @@ msgstr "Rechtsklick: Wer stellt es her"
 msgid "You have {have} tools, the toolmaker's buildings need {need}. Buy tools from another player's warehouse with a ship."
 msgstr "Ihr habt {have} Werkzeuge, die Gebäude der Werkzeugschmiede brauchen {need}. Kauft Werkzeuge mit einem Schiff im Kontor eines anderen Spielers."
 
-msgid "Without the free trader only a toolmaker makes tools. Building him, the mine, the charcoal burner and the smeltery takes {need} tools: keep them (you have {have})."
-msgstr "Ohne den freien Händler stellt nur die Werkzeugschmiede Werkzeuge her. Sie, das Bergwerk, den Kohlemeiler und die Schmelzhütte zu bauen kostet {need} Werkzeuge: Behaltet sie (Ihr habt {have})."
+msgid "Without the free trader only a toolmaker makes tools. The buildings his chain still lacks take {need} tools: keep them (you have {have})."
+msgstr "Ohne den freien Händler stellt nur die Werkzeugschmiede Werkzeuge her. Die Gebäude, die ihrer Kette noch fehlen, kosten {need} Werkzeuge: Behaltet sie (Ihr habt {have})."
 
-msgid "You have {have} tools and no way to make more. Without the free trader only a toolmaker makes tools; the buildings his chain still lacks (mine, charcoal burner, smeltery or toolmaker) need {need} tools to build. No other player can sell you any."
-msgstr "Ihr habt {have} Werkzeuge und könnt keine weiteren herstellen. Ohne den freien Händler stellt nur die Werkzeugschmiede Werkzeuge her; die Gebäude, die ihrer Kette noch fehlen (Bergwerk, Kohlemeiler, Schmelzhütte oder Werkzeugschmiede), brauchen {need} Werkzeuge. Kein anderer Spieler kann Euch welche verkaufen."
+msgid "You have {have} tools and no way to make more. Without the free trader only a toolmaker makes tools; the buildings his chain still lacks (lumberjack, mine, charcoal burner, smeltery, toolmaker, or clay pit and brickyard for their bricks) need {need} tools to build. No other player can sell you any."
+msgstr "Ihr habt {have} Werkzeuge und könnt keine weiteren herstellen. Ohne den freien Händler stellt nur die Werkzeugschmiede Werkzeuge her; die Gebäude, die ihrer Kette noch fehlen (Holzfäller, Bergwerk, Kohlemeiler, Schmelzhütte, Werkzeugschmiede oder Lehmgrube und Ziegelei für ihre Ziegel), brauchen {need} Werkzeuge. Kein anderer Spieler kann Euch welche verkaufen."
 
 msgid "and"
 msgstr "und"
