@@ -13,7 +13,8 @@ const CHARCOAL := "23"
 const ORE := "25"
 const INGOTS := "26"
 const ENDLESS := 1 << 24  # a good a working producer keeps making
-const CHAIN := ["mine", "charcoalburner", "smeltery", "toolmaker"]
+# (the lumberjack too: the burner and the toolmaker burn boards, a chain without one stops)
+const CHAIN := ["mine", "charcoalburner", "smeltery", "toolmaker", "lumberjack"]
 const BRICK_MAKERS := ["claypit", "brickyard"]
 const SPARE := 4          # warn when no more than this many tools are left above the chain's need
 const EVERY_MSEC := 3000
