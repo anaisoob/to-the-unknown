@@ -1,6 +1,8 @@
 # How to check that everything of the fork is in the port
 
-Go through the fork step by step and write down what was checked and in which state it is. Order: **the AI first, then all the rest that is ported, then multiplayer, the map
+Go through the fork step by step and write down what was checked and in which state it is.
+The audit entries record the comparison made on their review dates. Game changes made
+after those dates may have changed the port further (see CHANGELOG.md). Order: **the AI first, then all the rest that is ported, then multiplayer, the map
 editor last**.
 
 `README.md` (made by `audit.py report`) is the state; the `.tsv` files are the lists, one a part.

@@ -111,7 +111,7 @@ Made by `audit.py report`; the lists are the `.tsv` files here, `audit.py` says 
 - `ai/aiplayer/__init__.py` AIPlayer._load: saved as JSON, not in the SQLite tables
 - `ai/aiplayer/__init__.py` AIPlayer.finish_loading: saved as JSON, not in the SQLite tables
 - `ai/aiplayer/__init__.py` AIPlayer.tick: also ends trade with enemies and pulls idle warships back from shore guns (user, 2026-11-29); dead fleets are removed when the ship sinks
-- `ai/aiplayer/__init__.py` AIPlayer.handle_settlements: Standard and Hard adjust the goals (difficulty.gd); Easy the same
+- `ai/aiplayer/__init__.py` AIPlayer.handle_settlements: All levels use difficulty.gd to adjust goals, including tool-chain bootstrap without the Free Trader; Very easy also limits houses and upgrades
 - `ai/aiplayer/__init__.py` AIPlayer.add_building: the buildings are looked up, no lists are kept
 - `ai/aiplayer/__init__.py` AIPlayer.count_buildings: the buildings are looked up, no lists are kept
 - `ai/aiplayer/__init__.py` AIPlayer.notify_mine_empty: torn a tick later, the mine is being worked on

@@ -14,8 +14,8 @@ in the [README](../README.md#build-it-yourself); commands to try each part of th
 | `tools/convert_lang.py` | The translations (called by the converter). |
 | `tools/export.sh`, `package.sh`, `windows-installer.sh`, `release_names.py` | Builds and releases (see below). |
 | `tools/paths.sh` | Where the tools look for the art, Godot and the export templates. |
-| `tools/extras/` | Buildings and goods only this game has (the chicken run, eggs). |
-| `art/<name>/` | Art made for this game: a Blender render script, its README (sources, authors, licence) and the rendered images. |
+| `tools/extras/` | Building and resource data and pictures added by this game, including the chicken run, eggs, meat and bread. |
+| `art/<name>/` | Art made for this game: source or render/export scripts, a README, credits and rendered images. |
 | `lang/de.po` | German texts of this game, and better German for some of the fork's. |
 | `uh/` | Submodule: our fork of Unknown Horizons, the source of the pictures, sounds, music, maps, scenarios and the fork's texts. |
 | `gen/` | Made by the converter, not in git. |
@@ -46,8 +46,9 @@ Instead of `uh` the converter may read another checkout of the fork (`tools/path
     godot --headless --path . --import   # after converting (twice on a fresh clone)
     godot --path .
 
-opens the main menu. Anything after `--` skips the menu and starts a test game on the
-`development` map, e.g. `godot --path . -- --quickstart` (the warehouse already built);
+opens the main menu. Game options after `--` skip the menu and start a test game on the
+`development` map by default (or a map or scenario chosen by an option), e.g.
+`godot --path . -- --quickstart` (the warehouse already built).
 [TRY.md](../TRY.md) lists the options with what each shows. Without a window,
 `godot --headless --path . --quit-after 5 -- --autotest=300` builds a small village, runs 300
 game seconds and prints its stock every minute; `--report=SECONDS` prints a summary of any
@@ -65,6 +66,9 @@ Saved games and settings are in `~/.local/share/to-the-unknown` (Linux) or
   wall-clock time and no dictionary order that may differ between machines. The view may
   use `main.view_rng` and real time.
 - **Saved games stay loadable.** A new field gets a default when an older save lacks it.
+  The current development format is version 3. Version 2 saves can be loaded. An older
+  executable refuses version 3 saves, and current network protocol version 4 requires
+  compatible peers. The project version remains 0.2.0 until the next release.
 - **Texts are English.** Each text a player sees needs its German in `lang/de.po` (unless the
   fork's `po/uh/de.po` has it). Text with values uses `Lang.t("... {name} ...", {"name": ...})`.
 - Python in `tools/` and `art/` is checked with `uvx ruff check --select I001,F821`.
@@ -89,17 +93,22 @@ included.
 
     GODOT=... TEMPLATES=... tools/export.sh [out dir]
 
-exports Linux, Windows and macOS: into `build/` on the branch `main`, into `build-<branch>/` on any
-other branch, so the two never overwrite each other. Each folder holds the program and its
-`.pck`; copy the whole folder to play it elsewhere.
+exports Linux and Windows, and macOS when its export template is available. The default
+output directory is `build/` on `main` and `build-<branch>/` on other branches. For branch
+artifacts use an explicit output directory, such as `tools/export.sh dist/ui-scale`.
+Each Linux or Windows folder holds the program and its `.pck`. Copy the whole folder
+to play elsewhere. The macOS folder holds a zip archive and accompanying readme and licences.
+The Windows installer is built automatically when Wine and Inno Setup are available.
 
 A release:
 
 1. `CHANGELOG.md`: the "Unreleased" section becomes the version with its date; the version
    goes into `project.godot` (`config/version`); commit, annotated tag `vX.Y.Z`.
-2. `tools/export.sh`, then `tools/package.sh`: `ToTheUnknown-X.Y.Z-linux.tar.gz` and
-   `-windows.zip`. It also points the download links of `docs/index.html` and the README to
-   that version (commit that separately).
+2. `tools/export.sh`, then `tools/package.sh` with the same build directory (its default
+   is `build/`): `ToTheUnknown-X.Y.Z-linux.tar.gz` and `-windows.zip`. It also points the
+   download links of `docs/index.html` and the README to that version. Update the README
+   development-feature note to match the release, then commit the download-link changes
+   separately.
 3. `tools/windows-installer.sh`: the Windows installer (Inno Setup 6 under Wine; see the
    script for setting it up).
 4. Push the release commit and the tag, make the GitHub release from the tag with the three

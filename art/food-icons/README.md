@@ -11,5 +11,7 @@ the bakery). Modelled and rendered by `render.py` (Blender 4.5, Cycles), no outs
       convert ${n}.png -colorspace Gray ${n}_grey.png
     done
 
-`151@2x.png` and `152@2x.png` here are the 64 px icons (for an HD icon set); the 32 px ones
-and the greyscale go to `tools/extras/`, which `tools/convert_uh.py` reads.
+The game currently uses the 32 px images and their greyscale variants in `tools/extras/`,
+which the converter reads as additional resource icons. `151@2x.png` and `152@2x.png`
+here are the 64 px versions; to include them in the HD icon set they still have to be
+copied to `art/resource-icon-reconstructions/selected/`.

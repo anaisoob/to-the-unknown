@@ -12,6 +12,10 @@ references are Unknown Horizons' `content/gui/icons/resources/32/`. How each ico
 | New, made after the old icon with AI assistance | 013, 015, 017, 018, 028, 032, 033, 035, 037, 038, 043, 044, 055, 056, 060, 096, 098, 150 | `render.py`, `render_extra.py` |
 | New, a different picture than the old icon, made with AI assistance | 005 (food: a clay bowl of stew with a spoon; the old raw steak was taken for meat, 151) | `food_bowl.py` |
 
+The new goods meat (151) and bread (152) currently use 32 px icons from `tools/extras/`.
+Their render script is documented in `art/food-icons/README.md`. The 64 px variants are
+still to be added to this selection.
+
 Some new icons use free models by others: deer (013, Quaternius's Stag), fish (028,
 WeaponGuy's Rainbow Trout), cattle (033, 035, Quaternius's Cow), plague (098, Jake K-H's skull,
 the same model as the port's plague status icon); see CREDITS.txt.

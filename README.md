@@ -3,7 +3,7 @@
 _To The Unknown_ is a real-time strategy game about economy and city building. Sail
 to an island, build a warehouse from your ship, and grow a small settlement into a
 wealthy colony: clear forests, farm, fish, trade, and give your inhabitants what they
-need to rise from pioneers to settlers, citizens and merchants. Keep a navy against the pirate,
+need to rise from sailors to pioneers, settlers, citizens and merchants. Keep a navy against the pirate,
 deal or fight with computer players, or play with friends.
 
 It is a continuation of [Unknown Horizons](https://github.com/unknown-horizons/unknown-horizons),
@@ -39,22 +39,30 @@ settings live in `%APPDATA%\to-the-unknown` (Windows) or `~/.local/share/to-the-
 
 ## What is in the game
 
+The features below describe the current development source. The downloadable release has
+three AI difficulty levels. The fourth level, adjustable interface size and revised food
+and housing needs are among the [unreleased changes](CHANGELOG.md#unreleased). The
+latest screenshots are from development builds.
+
 - **Economy:** five tiers of inhabitants (sailors, pioneers, settlers, citizens, merchants), dozens
   of buildings and production chains from lumber and fish to tools, bricks,
-  beer and pastry; taxes, running costs and happiness.
+  meat, bread, beer and pastry; taxes, running costs, happiness and houses that can move
+  down a tier when their needs go unmet.
 - **The sea:** ships to build and steer, trade routes, a free trader, the pirate,
   sea battles with broadsides, warehouses and towers that defend the coast.
 - **Opponents:** computer players in four levels of difficulty who settle, trade,
-  build a navy and go to war, with diplomacy between all players.
+  build a navy and go to war, with diplomacy between all players. Without the Free Trader,
+  an AI without access to iron relies on trade, and AI growth may stall, especially on easier levels.
 - **Several players (experimental):** games over the local network (or the internet,
   with port 23455/UDP open on the host); everybody plays the same world in step. It
   works in our tests, but has not been played much yet: please report what goes wrong.
 - **Maps:** random islands, the maps of Unknown Horizons, scenarios, two interactive tutorials
   (a task card leads you step by step and shows where to click and build), and a map editor.
-- **Look and sound:** high-resolution art throughout: buildings, ships, people of every
+- **Look and sound:** high-resolution buildings, ships, people of every
   tier and trade, animals that live and breed in the forests, trees that a breeze moves
   now and then; animated sea and coast, seagulls; music and sounds of the original game.
-  The interface can be made larger (100 to 200 %) for big or sharp screens.
+  The interface can be made larger (100 to 200 %) for big or sharp screens, within the
+  space the chosen window size allows.
 - **Languages:** English and German.
 
 [![Close up: a market square with its fountain, churches, the doctor and people on the roads](docs/img/street-small.jpg)](docs/img/street.jpg)
@@ -107,9 +115,10 @@ Then:
 - `--recursive` also fetches the submodule `uh/` (about 1 GB): our fork of Unknown Horizons,
   where the game's pictures, sounds, maps and texts come from.
 - `tools/convert_uh.py` turns them into what Godot reads, in `gen/` (about 10 minutes).
-- `tools/export.sh` lets Godot import `gen/` and writes the game to `build/linux`,
-  `build/windows` and `build/macos` (a zip with a universal .app, signed ad-hoc but not
-  notarised by Apple: its `README.txt` says how to open it the first time).
+- `tools/export.sh` lets Godot import `gen/` and writes Linux and Windows builds to
+  `build/` on main or `build-<branch>/` on another branch. If the macOS export template
+  is available, it also writes a zip containing a universal .app, signed ad-hoc. Its
+  `README.txt` explains how to open it. An explicit output directory is supported.
 
 To play it without exporting, after the converter: `godot --headless --path . --import` (on a
 fresh clone twice: Godot 4.7.2 stops at the end of the very first import), then

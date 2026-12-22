@@ -4,13 +4,13 @@ What changed for players, newest first. Release notes are taken from here.
 
 ## Unreleased
 
-- Without the free trader, computer players of every level keep their first tools for the buildings that make tools and build that chain first; an Easy player used to spend them all on its village and stay at a few dozen people for good.
-- Computer players on small islands plan a village big enough for the Settlers, and without the free trader they no longer ship the tools their toolmaker's chain needs to a new settlement; a smeltery or the first brickyard with no free spot may take a lumberjack's forest. On a small map with little iron the player who owns it now makes tools instead of staying at a handful of people.
+- Without the Free Trader, AI settlements starting with access to iron prioritise the tool production chain and reserve construction tools for it. Hard AI can also seek iron on another island. The easier levels may still run out of tools, particularly after expansion or on islands without iron.
+- Computer players allocate more land for very small villages, with the goal of reaching Settlers. A settlement reserving tools for its local iron chain keeps those tools when loading a founding ship. A smeltery or the first brickyard with no free spot may take a lumberjack's forest. Hard AI has improved its tool production on small maps with iron.
 - The new game window says what playing without the free trader means for computer players.
 - A click on a house, stall or roof of the main square selects it; before, parts of its houses missed it.
 - Tutorial 2 at 1024x768: the trade route window shrinks to fit beside the task card instead of covering its steps.
 - A ship's Trade tab scrolls the warehouse's goods when the window has no room for all their rows (a big town at a large interface size); before, the last goods lay below the screen.
-- Without the free trader, the game warns when your tools run low: only a toolmaker makes them then, and building his chain takes 12 tools. Spent below that with no other player to buy from, the game is over, and it says why.
+- In free games without the Free Trader, the game warns when tools approach the cost of the missing production buildings. The mine, charcoal burner, smeltery and toolmaker together cost 9 tools, or 12 including the clay pit and brickyard. A lumberjack, which the chain needs for boards, costs another 2. The game considers existing production and stored materials and shows Game over when the shortage can no longer be made good and no trading partner has settled.
 - The cattle run's cows are larger, with legs you can see over the lower grass, and the chicken run's hens smaller: before, a cow was hardly larger than a hen.
 - The build menu shows the fields with animals (pasture, chicken run, cattle run, pigsty) in a row "Animals" of their own; like the other fields they need a farm.
 - Food has a new icon, a clay bowl of stew: the old raw steak was easily taken for meat.
@@ -18,23 +18,23 @@ What changed for players, newest first. Release notes are taken from here.
 - The campfire of the sailors' tents burns in its pit in every view of the map (it burned on a tent or a crate once the map was turned). Three of the six kinds of tent have a fire pit, and now all three have their fire.
 - The message that some inhabitants moved down a tier names the goods they lacked; a click on it (icon or text) goes to the house and opens it.
 - A tall building such as a defense tower is selected by a click anywhere on it, not only at its foot; a click on its shadow selects what stands there instead. Its yellow outline no longer runs round its shadow. Warships attack a building clicked the same way.
-- The build menu's icons are rendered again from the Unknown Horizons scenes they came from, sharp at every interface size (a few that have no source keep their old picture).
+- The build menu has high-resolution icons, most rendered again from Unknown Horizons scenes or its building models. A few icons keep their old pictures.
 - The top bar, the minimap with its round buttons, the dialogs' buttons (OK, close, delete, reset, light and dark) and the logbook's pistols are sharp at every interface size. The round buttons, the build menu's button frames, the goods slots of the top bar and the town name bar are taken again from Unknown Horizons' own drawings; the minimap buttons' pictures (build, logbook, game menu, rotate, speed, zoom) are rendered again from its models, the pickaxe and the dove are new in 3D; the rest is drawn anew.
-- Interface size (Settings, Graphics): menus, panels and text larger for big or sharp screens, chosen by the window's size or by hand (100 to 200 %); the world keeps its zoom. The new goods icons and trade route controls stay sharp.
+- Interface size (Settings, Graphics): menus, panels and text larger for big or sharp screens, chosen by the window's size or by hand (100 to 200 %); the world keeps its zoom. The available high-resolution goods icons and trade route controls stay sharp. The meat and bread icons still use their 32-pixel pictures.
 - Games saved by this version are not opened by 0.2 and older (they hold goods and needs 0.2 does not know), and this version and 0.2 no longer join the same network game, where they drifted apart. Games saved by 0.2 still load.
 - A window too small for a dialog (1024x768) shows the dialog smaller instead of cutting off its buttons.
 - Lists show whole rows, none cut in half at the bottom: the keys and music tracks in the settings, the saved games, the screen sizes, the maps of a new game, the logbook and the editor.
 - The trade route window's controls are drawn anew, sharper: the start button with the ship, the buttons to move or delete a stop, the load and unload arrows.
-- New goods icons, sharper: 35 goods are rendered again from the Unknown Horizons artists' own scenes, a few are put together from the game's own models, the others are drawn again in Blender after the old icons (stand-ins until artists give theirs: see "Help wanted" in the README).
+- New high-resolution goods icons: 34 are rendered again from the Unknown Horizons artists' own scenes, and the fire icon uses an original animation frame. Others are composed from the game's models, use free models, or are modelled anew in Blender with AI assistance, including the new food bowl (see CONTRIBUTING-ART.md).
 - The new game window is laid out anew: the kind of game (scenario, random map, free play) as tabs over a larger map, and beside it your name and colour (one swatch that opens the colours) and the settings in two groups, opponents and world. The window keeps its size whichever tab is open.
-- A new AI difficulty, Very easy, and the default for a first game: it follows you and stays a little behind (never more houses than you, never a higher tier, and it stops growing while it is ahead). Easy is the AI as before.
+- A new AI difficulty, Very easy, is the default for a first game. It follows the human player, allows an initial village of 12 houses, then limits further house construction according to the player's house count. It slows construction when ahead and holds back upgrades. Easy keeps its familiar difficulty, with changes for the new economy.
 - Hard computer players play better: they pick the best island, grow their towns in stages so new houses have goods and building materials, keep tools and bricks coming, and save gold for their next island.
-- Computer players no longer stay poor and stuck: a tier whose houses are far from moving up pays lower taxes, and they buy tools from the trader first when tools run short.
+- Standard and Hard computer players adjust taxes to help houses that are far from moving up, and prioritise buying tools from the trader when they run short. Easy and Very easy keep the original tax policy and trade order, which serves them better.
 - A tobacconist makes one tobacco from one leaf (it took two), so a tobacco field keeps about as many houses as a hop or corn field.
 - With trees see-through (T), trees planted or grown afterwards are see-through too.
 - The public bath works: its residents carry hygiene home (they never fetched it before, so the merchants missed it).
 - A house moves up a tier only while its residents get every good their tier needs; its panel says so and shows what is missing. Before, enough happiness from some of the goods was enough.
-- A new tier opens only once enough of your houses live at the tier below: 10 for the settlers, 25 for the citizens, 25 for the merchants. A house's panel says how many are still missing.
+- A new tier opens only once enough of your houses live at the tier below or higher: 10 for the settlers, 25 for the citizens, 25 for the merchants. A house's panel says how many are still missing.
 - Citizens want beer: hop fields round a farm and a brewery make it (the chain was there, but nobody used beer). The computer players build it too.
 - Houses can move down: a house that lacks a good of the tier below (what it needed to move up) for six months in a row moves down a tier. Its panel warns in red and counts the months; a message tells when it happens.
 - A house's panel names the public buildings missing within its reach (pavilion, school, tavern, public bath, main square), so a house on the edge of town that does not rise says why.
@@ -42,7 +42,7 @@ What changed for players, newest first. Release notes are taken from here.
 - A drawn path bends the same way whichever end the drag starts from, and opening the path tool no longer changes it: the tutorial's gold path tiles are the path the drag draws.
 - Tutorial 2, "A trade route": a row for each step (both warehouses, a good to carry, Start route), so a route started before its goods are set points at choosing them.
 - "What's new" and the new-version note: larger text in wider windows.
-- Computer players keep their towns in beer, bread and tobacco: when no farm fits on their island they settle a second island for the fields, and they no longer build idle butcheries by the dozen. A town whose island has no room for those fields gets them from the computer player's other towns, and goods its houses lack are bought first and never sold. On a full island they plant hops, corn or tobacco in place of fields whose goods they have plenty of, and they build more brickyards when bricks run short.
+- Computer players have improved trade and production planning for beer, bread, meat and tobacco. They settle a second island for fields when no farm fits, deliver goods between their own towns, replace fields whose goods are in surplus and build more brickyards when bricks run short. Consumption and production are taken into account when deciding which goods to buy or sell and when to build more producers.
 
 ## 0.2.0 (2026-12-13)
 

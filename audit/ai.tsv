@@ -14,7 +14,7 @@ ai/aiplayer/__init__.py	AIPlayer._load	816a928dc8	different	ai/aiplayer.gd:load_
 ai/aiplayer/__init__.py	AIPlayer.finish_loading	3902ff0403	different	ai/aiplayer.gd:load_state	2026-11-29	saved as JSON, not in the SQLite tables
 ai/aiplayer/__init__.py	AIPlayer.tick	b15f11001f	different	ai/aiplayer.gd:tick	2026-11-29	also ends trade with enemies and pulls idle warships back from shore guns (user, 2026-11-29); dead fleets are removed when the ship sinks
 ai/aiplayer/__init__.py	AIPlayer.tick_long	7c334d0f84	same	ai/aiplayer.gd:tick_long	2026-11-29	
-ai/aiplayer/__init__.py	AIPlayer.handle_settlements	c3ecafe2bb	different	ai/aiplayer.gd:handle_settlements	2026-11-29	Standard and Hard adjust the goals (difficulty.gd); Easy the same
+ai/aiplayer/__init__.py	AIPlayer.handle_settlements	c3ecafe2bb	different	ai/aiplayer.gd:handle_settlements	2026-12-22	All levels use difficulty.gd to adjust goals, including tool-chain bootstrap without the Free Trader; Very easy also limits houses and upgrades
 ai/aiplayer/__init__.py	AIPlayer.request_ship	4350ad6c2c	same	ai/aiplayer.gd:request_ship	2026-11-29	
 ai/aiplayer/__init__.py	AIPlayer.request_combat_ship	a0821af842	unneeded		2026-11-29	nobody calls it in the fork
 ai/aiplayer/__init__.py	AIPlayer.add_building	e6af377603	different	ai/production.gd:own_buildings	2026-11-29	the buildings are looked up, no lists are kept

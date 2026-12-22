@@ -5,21 +5,25 @@ order. Bugs and ideas are welcome in the
 [issues](https://github.com/anaisoob/to-the-unknown/issues). Artists and musicians who would like
 to help are very welcome: see "Help wanted" in the README.
 
-## 0.2: merchants and a tutorial
+## 0.2: merchants and a tutorial (released)
 
 - **The merchants**, a fifth tier, with the public bath and new houses.
 - **An interactive tutorial** that shows you the first steps in the game instead of long texts.
 - **What's new:** after an update the game shows in a few lines what changed.
 - Fixes for what players report.
 
-## 0.3: a longer game
+## 0.3: a longer game (in development)
 
-- **Pacing.** A practised player reaches the highest tier quickly. The steps between the tiers get
-  harder, rather than everything getting slower.
-- **Varied needs:** higher tiers want more than one kind of food, and moving up a tier means more
-  than a bigger house.
+- **Pacing:** stricter tier requirements and housing decline are implemented. The economy
+  and the time it takes to reach the highest tier are still being balanced.
+- **Varied needs:** meat, bread and beer are now required by the higher tiers.
+- **A sharper interface:** adjustable interface size, most high-resolution goods icons, build menu icons
+  and a sharper HUD are implemented. Redrawing the rest of the interface is ongoing.
+- **Computer players:** Very easy is implemented and Hard AI has improved. Testing and
+  balancing continue.
 - More looks for the houses and buildings, above all of the pioneers and settlers.
-- **A sharper interface:** icons and buttons drawn again in high resolution, starting with the goods.
+
+See the [changelog](CHANGELOG.md#unreleased) for the current progress.
 
 ## 0.4: the aristocrats
 
@@ -41,5 +45,5 @@ to help are very welcome: see "Help wanted" in the README.
 - Computer players: better trade and war on the higher difficulties, and personalities.
 - More realistic people, each tier with its own clothes.
 - The map editor finished.
-- Trees swaying in the wind.
+- Wind animation for more types of trees.
 - macOS, once it can be tested on a Mac (testers welcome, see the README).

@@ -51,12 +51,15 @@ come from four sources:
 - **Built on a free model by a person:** deer (013), fish (028), cattle (033, 035), plague
   (098). The models and their authors are listed in
   `art/resource-icon-reconstructions/CREDITS.txt`.
-- **New, AI-assisted, after the old icon:** all the others: meat (005),
-  potatoes (015), sugarcane (017), sugar (018),
+- **New, AI-assisted, after the old icon:** potatoes (015), sugarcane (017), sugar (018),
   tobacco products (032), herbs (037), medicine (038), corn
   (043), flour (044), confectionery (055), candles (056),
   honeycomb (060), soap (096), eggs (150). They are
   stand-ins until people draw better ones. **Wanted**
+- **New, AI-assisted motifs:** food (005) is now a clay bowl of stew, made for the game
+  to distinguish it from meat. Meat (151) and bread (152) are the separate goods of the
+  new food chains, modelled for the game in `art/food-icons`. Their current pictures
+  are 32 px, and the 64 px versions are still to be included in the HD set. **Wanted**
 
 What an icon needs: a transparent PNG of 64 × 64 pixels that still reads at 32 × 32, lit from
 the upper left like the others. The old small icons are in the Unknown Horizons sources
@@ -64,8 +67,8 @@ the upper left like the others. The old small icons are in the Unknown Horizons 
 
 ## Interface
 
-The interface's pictures are drawn at twice their old size, so they stay sharp when the
-interface is made larger.
+Many interface pictures are drawn at twice their old size, so they stay sharp when the
+interface is made larger. Work on the remaining pictures is ongoing.
 
 | Group | What |
 | --- | --- |
@@ -77,7 +80,7 @@ interface is made larger.
 
 | Group | What |
 | --- | --- |
-| Original | Nearly all buildings and ships: the Unknown Horizons artists' Blender scenes (see below), rendered again in high resolution. The public bath (AndyMender, Janexx) is drawn again with new ground (`art/publicbath`). The Main Square depth maps come from its original scenes (`art/mainsquare-depth`). The sailors' tents with a campfire are rendered again with the fire in its pit in every view (`art/sailor-tents`) |
+| Original | Nearly all buildings and ships: the Unknown Horizons artists' Blender scenes (see below), rendered again in high resolution. The public bath (AndyMender, Janexx) is drawn again with new ground (`art/publicbath`). The Main Square depth maps come from its original scenes (`art/mainsquare-depth`). The sailors' tents with a campfire are rendered again with the fire in its pit in every view (`art/sailor-tents`). The cattle run is rendered again from Jana Weigel's scene with larger cows (`art/cattle-run`) |
 | Free work by others | The people on the roads and at work, from Quaternius's CC0 figures. The wild animals (deer by Quaternius and CDmir, rabbits by Sherkiz, free models from Poly Pizza). The farm's chicken run: chickens by Maf'j Alvarez and a coop by wolfgar74, CC BY 4.0 (`art/chickenrun`) |
 | Reconstruction | The Citizens' houses after Viktoria S's house (`art/citizen-house2`, `art/citizen-house3`, `art/citizen-townhouses`). The Merchants' houses after Jana Weigel's (Janexx) houses (`art/merchant-estate0`, `art/merchant-estates`) |
 | New, AI-assisted | The Citizens' church (`art/citizens-church`), the Merchants' church (`art/merchants-church`), five more Merchants' houses (`art/merchant-houses`, textures from Poly Haven), the other roofs and walls of the Citizens' townhouses (`art/citizen-townhouses/variants.py`) |
@@ -139,9 +142,11 @@ tracks for the later tiers and the aristocrats, and battle music for land. Pleas
 - **The new and reconstructed buildings and icons** are built from Python scripts for Blender
   4.5 (the ones that render Unknown Horizons scenes again: Blender 2.79, which still reads their
   materials). The script is the whole source: it models, textures and renders. Each `art/<name>/` folder
-  holds its script and a README with the command that runs it. The goods icons are in
-  `art/resource-icon-reconstructions/render.py` and `render_extra.py`. The models of other people
-  they use are in `art/resource-icons/models/`.
+  holds its scripts and a README with the commands to run them. The goods icons use
+  `render_originals.py`, `compose_from_game.py`, `render.py`, `render_extra.py`,
+  `beer_stein.py` and `food_bowl.py` in `art/resource-icon-reconstructions/`, as well as
+  `art/food-icons/render.py`. The models of other people they use are in
+  `art/resource-icons/models/` or in the original Unknown Horizons scenes.
 - **The original Unknown Horizons Blender scenes** (buildings, people, ships, animals, and the
   pigsty whose pig the icons use) are in the Unknown Horizons gfx repository,
   <https://github.com/unknown-horizons/gfx>, under CC BY-SA 3.0, with their authors per folder.
