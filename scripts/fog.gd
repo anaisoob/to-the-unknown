@@ -4,7 +4,7 @@ extends Node2D
 ## the graphics card on one polygon over the map, softened over about two cells at its edge.
 ## A reveal changes only the texture (at most once a frame), never a scan of the map.
 
-const OUTER := 60.0  # tiles beyond the map's edge (as mapedge.gd)
+const OUTER := 200.0  # tiles beyond the map's edge: the dark covers even the void a far view shows
 ## The looks to choose from (--fog=blue|black|paper): colour, alpha, paper edge
 const STYLES := {
 	"blue": [Color8(10, 26, 46), 1.0, 0],
@@ -57,7 +57,7 @@ var texture: ImageTexture
 var _dirty := false
 
 
-func _init(view, style := "paper") -> void:
+func _init(view, style := "blue") -> void:
 	main = view
 	explore = main.sim.explore
 	z_index = 3  # over the buildings, ships, status icons and health bars
@@ -70,7 +70,7 @@ func _init(view, style := "paper") -> void:
 	shader.code = SHADER
 	var mat := ShaderMaterial.new()
 	mat.shader = shader
-	var s: Array = STYLES.get(style, STYLES.paper)
+	var s: Array = STYLES.get(style, STYLES.blue)
 	mat.set_shader_parameter("fog", texture)
 	mat.set_shader_parameter("texel", Vector2(1.0 / explore.size.x, 1.0 / explore.size.y))
 	mat.set_shader_parameter("colour", Color(s[0], s[1]))

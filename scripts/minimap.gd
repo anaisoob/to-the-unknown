@@ -8,7 +8,8 @@ const SIZE := Vector2i(160, 120)          # minimap.xml
 const ISLAND := Color8(137, 117, 87)      # Minimap.COLORS
 const WATER := Color8(198, 188, 165)
 const UPDATE_SECONDS := 0.5               # SHIP_DOT_UPDATE_INTERVAL
-const UNKNOWN := Color8(40, 50, 62)       # the unexplored map: not seen yet
+const UNKNOWN := Color8(196, 170, 122)    # the unexplored map: not seen yet, an old map's yellowed paper
+const UNKNOWN_RIM := Color8(112, 80, 48)  # its edge, as if burnt
 const FOG_SECONDS := 1.0                  # newly seen cells are drawn at most this often
 
 var main: Main
@@ -81,13 +82,17 @@ func _recalculate() -> void:
 	var c: Array = main.world.player_color
 	var own := Color(c[0], c[1], c[2])
 	image.fill(Color(0, 0, 0, 0))
+	var hidden := PackedByteArray()  # the unexplored map: 0 off the map, 1 not seen, 2 seen
+	hidden.resize(SIZE.x * SIZE.y)
 	for x in SIZE.x:
 		var min_y := int(absf(float(x) / SIZE.x - 0.5) * SIZE.y)
 		for y in range(min_y, SIZE.y - min_y):
 			var p := minimap_to_world(Vector2(x, y))
 			var color := WATER
-			if main.fog != null and not main.fog.known(p):
-				color = UNKNOWN
+			var seen: bool = main.fog == null or main.fog.known(p)
+			hidden[y * SIZE.x + x] = 2 if seen else 1
+			if not seen:
+				color = _paper(x, y)
 			elif main.ground.has(p):
 				if main.sim.area.has(p):
 					color = own
@@ -96,7 +101,27 @@ func _recalculate() -> void:
 				else:
 					color = ISLAND
 			image.set_pixel(x, y, color)
+	if main.fog != null:
+		_paper_rim(hidden)
 	texture.update(image)
+
+
+## The unexplored map: the paper's colour, a little blotchy (the same pattern on every drawing).
+func _paper(x: int, y: int) -> Color:
+	var n := sin(x * 0.37 + y * 0.11) * 0.5 + sin(x * 0.13 - y * 0.29 + 1.7) * 0.35 + sin((x + y) * 0.71) * 0.15
+	return UNKNOWN.darkened(0.06 + 0.05 * n)
+
+
+## A brown rim on the paper where it meets the seen part (hidden: 1 where not seen yet).
+func _paper_rim(hidden: PackedByteArray) -> void:
+	for y in SIZE.y:
+		for x in SIZE.x:
+			var i := y * SIZE.x + x
+			if hidden[i] != 1:
+				continue
+			if (x > 0 and hidden[i - 1] == 2) or (x < SIZE.x - 1 and hidden[i + 1] == 2) \
+					or (y > 0 and hidden[i - SIZE.x] == 2) or (y < SIZE.y - 1 and hidden[i + SIZE.x] == 2):
+				image.set_pixel(x, y, image.get_pixel(x, y).lerp(UNKNOWN_RIM, 0.75))
 
 
 var _selected_at = null  # where the selected ship is on the minimap (this drawing)

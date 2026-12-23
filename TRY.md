@@ -645,9 +645,11 @@ cases that must still end the game; community.gd: German).
 | --- | --- |
 | `G --headless --script <explore_probe.gd> -- --map=random:3:150:50:70:70:30 --seed=3 --hidden --ai=1 --nopirate` | About 350 cells known at the start (the circle round the ship), about 1900 after the ship sailed for three minutes; saved and loaded the same; the AI player sees everything. |
 | `G --headless --quit-after 5 -- --autotest=300 --hidden` | The test village as without `--hidden` (the warehouse uncovers its range). |
-| `G -- --map=random:3:150:50:70:70:30 --seed=3 --hidden --ai=1` (`--fog=blue`, `black` or `paper`) | Dark everywhere except round the ship, a soft wandering edge; sailing uncovers the sea, the islands and their trees; ships and buildings in the dark are not seen. |
+| `G -- --map=random:3:150:50:70:70:30 --seed=3 --hidden --ai=1` (`--fog=blue` default, `black` or `paper`) | Dark sea blue everywhere except round the ship, a soft wandering edge; sailing uncovers the sea, the islands and their trees; ships and buildings in the dark are not seen. |
 | same, look at the minimap and open a ship's trade route window | Only the seen part of the map, the rest dark; ships, warehouses, the trader and the pirate only where seen; a click on an unseen settlement in the route window adds nothing. |
 | same, try to build where it is dark (e.g. a warehouse from the ship at an unseen coast) | Not allowed; no messages about places not seen yet. |
 | Main menu, Singleplayer, Random map: tick "Unexplored map", start | The ship starts a few cells off a good island (land in sight at once); the tick stays for the next game. Scenarios and tutorials stay fully visible. |
 | Multiplayer, host a new game with "Unexplored map", a second computer joins | Each player sees only his own discoveries; the two computers stay in step (a 0.3 game cannot join: network version 5). |
 | Unexplored map with AI players: found your settlement quickly, then once wait without founding | The AIs found theirs right after yours; without yours they start after about two minutes (each a little later). |
+| same, build a lookout at the coast | It uncovers a circle of 20 cells round it (other buildings 4 cells or their range). |
+| same, look at the minimap | What is not seen yet is yellowed old paper with a brown rim at the seen part; the main map stays dark blue. |

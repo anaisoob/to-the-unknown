@@ -913,7 +913,7 @@ func rotate_view(step: int) -> void:
 func _start_fog(args: Dictionary) -> void:
 	if not sim.explore.enabled or fog != null:
 		return
-	fog = preload("res://scripts/fog.gd").new(self, str(args.get("fog", "paper")))
+	fog = preload("res://scripts/fog.gd").new(self, str(args.get("fog", "blue")))
 	add_child(fog)
 	for o in objects:
 		_fog_object(o)

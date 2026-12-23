@@ -11,6 +11,8 @@ signal revealed(owner: String, rect: Rect2i)  # cells newly known (the view dark
 ## How far a ship sees (cells): the yaml's radius is its size, not its sight.
 const SHIP_SIGHT := {"HUKER_SHIP": 10, "FRIGATE": 12}
 const DEFAULT_SHIP_SIGHT := 10
+## How far a building sees, where it is not its range (radius); others see 4 cells.
+const BUILDING_SIGHT := {"lookout": 20}
 
 var sim
 var enabled := false
@@ -109,7 +111,7 @@ func ship_at(ship: Dictionary, cell: Vector2i) -> void:
 func building_added(b: Dictionary, owner: String) -> void:
 	if not enabled or owner == "":
 		return
-	var radius := int(sim.data(b).get("radius", 0))
+	var radius := int(BUILDING_SIGHT.get(b.kind, sim.data(b).get("radius", 0)))
 	if radius <= 0:
 		radius = 4
 	var size_of: Vector2i = sim.data(b).size if sim.data(b).size is Vector2i \
