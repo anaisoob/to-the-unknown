@@ -22,6 +22,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
+import gui_variants  # tools/gui_variants.py
 import yaml
 from PIL import Image
 
@@ -877,6 +878,23 @@ def gui_pictures(out: Path, uh: Path) -> dict:
 		img = Image.open(src).convert('RGBA')
 		img.resize(size, Image.LANCZOS).save(dest)
 		img.resize((size[0] * 2, size[1] * 2), Image.LANCZOS).save(dest.with_name(dest.stem + '@2x.png'))
+		pictures[rel] = dest
+	# the fork's hover, pressed, active and greyed versions of these pictures not drawn anew
+	# themselves: made from the new picture as the fork made them (tools/gui_variants.py), unless
+	# the fork's way cannot be repeated well; then the fork's version stays
+	gui = uh / 'content/gui'
+	for rel, base in gui_variants.fork_pairs(gui):
+		if base not in pictures or rel in pictures:
+			continue
+		new = Image.open(pictures[base].with_name(pictures[base].stem + '@2x.png')).convert('RGBA')
+		version = gui_variants.derive(Image.open(gui / base), Image.open(gui / rel), new)
+		if version is None:
+			continue
+		size = Image.open(gui / rel).size
+		dest = folder / rel
+		dest.parent.mkdir(parents=True, exist_ok=True)
+		version.resize(size, Image.LANCZOS).save(dest)
+		version.resize((size[0] * 2, size[1] * 2), Image.LANCZOS).save(dest.with_name(dest.stem + '@2x.png'))
 		pictures[rel] = dest
 	return pictures
 
