@@ -10,7 +10,6 @@ const Settings := preload("res://scripts/settings.gd")
 const Tabs := preload("res://scripts/tabs.gd")
 const Main := preload("res://scripts/main.gd")
 const MAP_SIZE := Vector2i(256, 256)          # the minimap icon
-const UNKNOWN := Color8(196, 170, 122)         # not seen yet (the unexplored map): old paper
 const ISLAND := Color8(137, 117, 87)          # Minimap.COLORS
 const WATER := Color8(198, 188, 165)
 const NAME_CHARS := 14                         # settlement names longer than that are cut
@@ -481,12 +480,13 @@ func _map_image() -> Image:
 	var c: Array = main.world.player_color
 	var own := Color(c[0], c[1], c[2])
 	var img := Image.create(MAP_SIZE.x, MAP_SIZE.y, false, Image.FORMAT_RGBA8)
+	var paper: Image = preload("res://scripts/minimap.gd").paper_image(MAP_SIZE) if main.fog != null else null
 	for x in MAP_SIZE.x:
 		for y in MAP_SIZE.y:
 			var p := _to_world(Vector2(x, y))
 			var colour := WATER
 			if main.fog != null and not main.fog.known(p):
-				colour = UNKNOWN  # the unexplored map
+				colour = paper.get_pixel(x, y)  # the unexplored map: old paper
 			elif main.ground.has(p):
 				colour = own if main.sim.area.has(p) else (main.owner_color(str(main.sim.claimed[p].owner)) if main.sim.claimed.has(p) else ISLAND)
 			img.set_pixel(x, y, colour)

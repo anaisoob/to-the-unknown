@@ -106,10 +106,35 @@ func _recalculate() -> void:
 	texture.update(image)
 
 
-## The unexplored map: the paper's colour, a little blotchy (the same pattern on every drawing).
+## The unexplored map: the paper's colour with irregular stains (no lines), the same on every
+## drawing.
 func _paper(x: int, y: int) -> Color:
-	var n := sin(x * 0.37 + y * 0.11) * 0.5 + sin(x * 0.13 - y * 0.29 + 1.7) * 0.35 + sin((x + y) * 0.71) * 0.15
-	return UNKNOWN.darkened(0.06 + 0.05 * n)
+	if _paper_image == null:
+		_paper_image = paper_image(SIZE)
+	return _paper_image.get_pixel(x, y)
+
+
+var _paper_image: Image = null
+static var _papers := {}  # size -> Image: the stains are made once
+
+
+## Old paper of the given size: UNKNOWN darkened by smooth noise of three sizes.
+static func paper_image(size: Vector2i) -> Image:
+	if _papers.has(size):
+		return _papers[size]
+	var noise := FastNoiseLite.new()
+	noise.seed = 7
+	noise.noise_type = FastNoiseLite.TYPE_VALUE_CUBIC
+	noise.frequency = 0.12
+	noise.fractal_type = FastNoiseLite.FRACTAL_FBM
+	noise.fractal_octaves = 3
+	var grey := noise.get_image(size.x, size.y, false, false, true)
+	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+	for y in size.y:
+		for x in size.x:
+			img.set_pixel(x, y, UNKNOWN.darkened(0.08 + 0.22 * (grey.get_pixel(x, y).r - 0.5)))
+	_papers[size] = img
+	return img
 
 
 ## A brown rim on the paper where it meets the seen part (hidden: 1 where not seen yet).

@@ -19,7 +19,16 @@ uniform vec2 texel;
 uniform vec4 colour;
 uniform int paper;
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// an integer hash: the same number on every graphics card (sin(x) * 43758 is not, and its
+// differences between neighbouring points of the grid showed as hard-edged diamonds)
+float hash(vec2 p) {
+	uvec2 q = uvec2(ivec2(floor(p)) + ivec2(4096));
+	uint h = q.x * 1597334677u ^ q.y * 3812015801u;
+	h = (h ^ (h >> 16u)) * 2246822519u;
+	h = (h ^ (h >> 13u)) * 3266489917u;
+	h ^= h >> 16u;
+	return float(h) * (1.0 / 4294967295.0);
+}
 float noise(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
