@@ -64,11 +64,16 @@ func res_icon(r: String) -> Texture2D:
 	return atlas_icon(main.world.resources[r].icon)
 
 
+var pause_overlay: Control  # "Paused" over the dimmed map (pauseoverlay.gd)
+
+
 func add_toolbar() -> void:
 	var layer := CanvasLayer.new()
 	main.add_child(layer)
 	ui_layer = layer
 	layer.add_child(preload("res://scripts/shippointer.gd").new(main))  # first: under the panels
+	pause_overlay = preload("res://scripts/pauseoverlay.gd").new(main)
+	layer.add_child(pause_overlay)
 	main.multi.add_layer(layer)
 	hud = preload("res://scripts/hud.gd").new(main)
 	buildmenu = preload("res://scripts/buildmenu.gd").new(main)

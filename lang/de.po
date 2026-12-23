@@ -1276,9 +1276,6 @@ msgstr "Klick: was es herstellt und verbraucht, und wie viele es versorgt"
 msgid "It makes no goods."
 msgstr "Es stellt keine Waren her."
 
-msgid "Turns whatever its fields give into goods, as fast as it comes."
-msgstr "Verarbeitet alles, was seine Felder liefern, so schnell es kommt."
-
 msgid "Its range: {tiles} tiles."
 msgstr "Reichweite: {tiles} Felder."
 
@@ -1308,3 +1305,18 @@ msgstr "Genug für etwa {count} × {building}{via}."
 
 msgid "Enough for about {count} houses of the {tiers}."
 msgstr "Genug für etwa {count} Häuser der {tiers}."
+
+msgid "About {fields} fields fit around it (at most {most})."
+msgstr "Etwa {fields} Felder passen um es herum (höchstens {most})."
+
+msgid "It turns whatever its fields give into goods, as fast as it comes."
+msgstr "Es verarbeitet alles, was seine Felder liefern, so schnell es kommt."
+
+msgid "For example: {fields} × {field} give about {amount} {good} a minute, enough for about {count} × {building}."
+msgstr "Zum Beispiel: {fields} × {field} liefern etwa {amount} {good} in der Minute, genug für etwa {count} × {building}."
+
+msgid "Paused"
+msgstr "Pausiert"
+
+msgid "P: continue"
+msgstr "P: weiter"

@@ -6,6 +6,11 @@ extends RefCounted
 
 const Dialogs := preload("res://scripts/dialogs.gd")
 const GoodsCard := preload("res://scripts/goodscard.gd")
+## A 3x3 farm with range 3: ten 3x3 fields fit in reach (counted by trying every layout),
+## about eight leave room for its road.
+const FIELDS_FIT := 8
+const FIELDS_MAX := 10
+const EXAMPLE_FIELD := "pasture"  # wool for weavers: the chain players get wrong most
 const INSTANT := 2.0  # a line this quick only turns what comes in (a farm's fields' goods)
 
 var main
@@ -98,8 +103,10 @@ func _show(kind: String) -> void:
 		_text(box, "It makes no goods.")
 	for line in work:
 		_line_rows(box, kind, line)
-	if not turns.is_empty():  # a farm: one line, each field's card says what it feeds
-		_head(box, "Turns whatever its fields give into goods, as fast as it comes.")
+	if not turns.is_empty():  # a farm: room for fields, and one example; each field's card says the rest
+		_head(box, Lang.t("About {fields} fields fit around it (at most {most}).", {"fields": FIELDS_FIT, "most": FIELDS_MAX}))
+		_text(box, "It turns whatever its fields give into goods, as fast as it comes.", 1)
+		_example(box, kind)
 	var radius := int(_b(kind).get("radius", 0))
 	if radius > 0 and not _b(kind).get("settler", false):
 		_text(box, Lang.t("Its range: {tiles} tiles.", {"tiles": radius}))
@@ -187,3 +194,24 @@ func _building_text(box: VBoxContainer, kind: String, text: String, depth := 0) 
 		return
 	var line: Control = goods._row(kind, text, depth)
 	box.add_child(line)
+
+
+## "For example: 8 × Pasture give about 16 wool a minute, enough for about 3 × Weaver's Hut."
+func _example(box: VBoxContainer, farm: String) -> void:
+	if not main.world.buildings.has(EXAMPLE_FIELD):
+		return
+	for fl in _b(EXAMPLE_FIELD).productions:
+		for raw in fl.produces:
+			var per_min := float(fl.produces[raw]) * 60.0 / float(fl.time) * FIELDS_FIT
+			for line in _turn_lines(farm):
+				if not line.consumes.has(raw):
+					continue
+				for good in line.produces:
+					var amount := per_min * float(line.produces[good]) / float(line.consumes[raw])
+					for t in takers(str(good)):
+						if t[0] == "house" or t[2] != "":
+							continue
+						_building_text(box, t[0], Lang.t("For example: {fields} × {field} give about {amount} {good} a minute, enough for about {count} × {building}.",
+								{"fields": FIELDS_FIT, "field": _bname(EXAMPLE_FIELD), "amount": number(amount),
+								"good": goods._name(str(good)), "count": number(amount / float(t[1])), "building": _bname(t[0])}), 1)
+						return

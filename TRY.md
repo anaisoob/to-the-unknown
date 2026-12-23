@@ -646,3 +646,5 @@ cases that must still end the game; community.gd: German).
 | `G -- --quickstart` | Build menu: the tooltip ends "Right click: what it makes and needs"; a right click opens the card: makes and takes a minute, about how many buildings feed it (weaver: 2.5 pastures of a farm), about how many houses it supplies, its range. A building button on the card starts building it. |
 | same, build a weaver and click it | A click on the name at the top of its panel opens the same card. |
 | same with `--lang=de` | The card in German. |
+| same, right click on the farm in the build menu | About 8 fields fit around it (at most 10), and the example: 8 pastures give about 16 wool a minute, enough for about 3 weavers. |
+| `G -- --quickstart`, press P | The map dims, "Paused" and "P: continue" in the middle; panels and the minimap still work. P again: gone. The pause menu (Esc) alone shows no "Paused". |
