@@ -241,6 +241,7 @@ var disasters              # disasters.gd: fire breaking out, spreading, put out
 var combat                 # combat.gd: cannons, health, the pirate's ships
 var pirate                 # pirate.gd: the pirate (his ships are in combat.pirates)
 var routes                 # traderoute.gd: the ships' trade routes
+var explore                # explore.gd: the unexplored map (what each human player has seen)
 var name_rng := RandomNumberGenerator.new()  # ship names (own stream)
 var _storage_list = null   # _storages(), rebuilt after buildings change
 var _provided_cache := {}  # kind -> provided(), see there
@@ -265,6 +266,7 @@ func _init(world_data: Dictionary, road_map: Dictionary) -> void:
 	routes = preload("res://scripts/traderoute.gd").new(self)
 	disasters = preload("res://scripts/disasters.gd").new(self, 1)
 	disasters.start()
+	explore = preload("res://scripts/explore.gd").new(self)
 	name_rng.seed = 1 + 31
 	city_rng.seed = 1 + 51
 	add_player(LOCAL, "", 0)
@@ -793,6 +795,8 @@ func add_building(b: Dictionary, grown := false, start_inv := {}) -> void:
 		# Field.initialize: once the first crop could be grown, warn if no farm reaches it
 		var line: Dictionary = data(b).productions[0]
 		add_call(_check_covered_by_farm.bind(b), roundi(float(line.time) * TICKS_PER_SECOND))
+	if explore.enabled:
+		explore.building_added(b, building_owner(b))
 
 
 func _check_covered_by_farm(b: Dictionary) -> void:
@@ -2077,6 +2081,8 @@ const FACING := {Vector2i(1, 0): 0, Vector2i(1, -1): 45, Vector2i(0, -1): 90, Ve
 func _walk_step(u: Dictionary, path: Array, i: int, done: Callable, walk_id: int) -> void:
 	if u.walk_id != walk_id or u.get("removed", false):
 		return
+	if explore.enabled and u.has("owner") and traffic.sails(u):
+		explore.ship_at(u, path[i])
 	if int(u.get("hold_until", 0)) > tick:  # MovingWeaponHolder.stop_for: firing, it waits
 		u.cell = path[i]
 		u.seg = null
@@ -2429,6 +2435,7 @@ func add_ship(cell: Vector2i, cargo: Dictionary, id := -1, unit_data := {}, unit
 	if own:
 		combat.init_ship(ship, owner)
 		ships.append(ship)
+		explore.ship_at(ship, cell)
 		ship_added.emit(ship)
 	elif not pirate:
 		trader_added.emit(ship)
@@ -3210,6 +3217,7 @@ func save_state() -> Dictionary:
 		"animals": animals.save_state(),
 		"animals_check": animals.next_check - tick,
 		"disasters": disasters.save_state(),
+		"explore": explore.save_state(),
 	}
 
 
@@ -3290,6 +3298,7 @@ func load_state(d: Dictionary) -> void:
 	next_unit = int(d.next_unit)
 	next_costs = int(d.next_costs)
 	call_seq = int(d.get("call_seq", 0))
+	explore.load_state(d.get("explore", {}))  # older saves: the whole map known
 	players[0].settler_level = int(d.get("settler_level", 0))
 	# a save from before a tier was ported has not reached the new highest tier
 	var tiers: int = int(d.get("tiers", d.get("tax", []).size()))

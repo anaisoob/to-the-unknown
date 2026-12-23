@@ -401,6 +401,8 @@ func _ready() -> void:
 	if not args.has("nopirate"):  # MapSettingsPirateEnabled (on by default)
 		sim.pirate.start()
 	sim.disasters.enabled = not args.has("nodisasters")  # MapSettingsDisastersEnabled
+	if args.has("hidden") and not str(args.get("scenario", "")).get_file().begins_with("tutorial"):
+		sim.explore.enable()  # the unexplored map: before the players' ships are added
 	quick = args.has("autotest") or args.has("quickstart")
 	await _stage("session_load_gui")
 	if quick:
@@ -2122,7 +2124,7 @@ static var next_game := {}  # the menu's choice for the next new game: map, trad
 
 
 ## A new game started from the menu (not a loaded one): its choices as the command line
-## options the tests use (--map, --seed, --density, --notrader, --nopirate, --nodisasters).
+## options the tests use (--map, --seed, --density, --notrader, --nopirate, --nodisasters, --hidden).
 func _new_game_options(args: Dictionary) -> void:
 	if next_game.is_empty() or pending_load != "" or args.has("loadfrom"):
 		return
@@ -2144,6 +2146,8 @@ func _new_game_options(args: Dictionary) -> void:
 	if g.has("scenario"):
 		args.scenario = str(g.scenario)
 	args.aidiff = str(g.get("ai_difficulty", "standard"))
+	if g.get("unexplored", false):
+		args.hidden = ""
 
 
 ## The player's own maps (user://maps, made with the editor) are kept in the saved games

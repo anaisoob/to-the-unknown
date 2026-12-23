@@ -638,3 +638,10 @@ cases that must still end the game; community.gd: German).
 | `uv run --no-project --with pillow python tools/gui_variants.py check ../unknown-horizons` | Every version of the fork's GUI (`_h`, `_a`, `_d`, `_bw`, `greyscale/`) with "make" or "keep", the error and the model (same, tone, underlay). Pressed tab icons (`_d`, moved by a pixel) are kept. |
 | same with `--only=<list of paths> --sheet=<out.png>` | Each made version beside the fork's, made from the fork's picture scaled to 2x: the two should look alike. |
 | `tools/convert_uh.py` | No change in gen/gui today (the drawn HD pictures already have their versions drawn); once a picture such as a tab icon is drawn at 2x, its versions in gen/gui-pictures are made from it. |
+
+## Unexplored map (branch unexplored-map, step 1: what is known, not drawn yet)
+
+| Command | What to see |
+| --- | --- |
+| `G --headless --script <explore_probe.gd> -- --map=random:3:150:50:70:70:30 --seed=3 --hidden --ai=1 --nopirate` | About 350 cells known at the start (the circle round the ship), about 1900 after the ship sailed for three minutes; saved and loaded the same; the AI player sees everything. |
+| `G --headless --quit-after 5 -- --autotest=300 --hidden` | The test village as without `--hidden` (the warehouse uncovers its range). |
