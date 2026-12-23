@@ -1273,9 +1273,6 @@ msgstr "Rechtsklick: was es herstellt und braucht"
 msgid "Click: what it makes and takes, and how many it feeds"
 msgstr "Klick: was es herstellt und verbraucht, und wie viele es versorgt"
 
-msgid "It makes no goods."
-msgstr "Es stellt keine Waren her."
-
 msgid "Its range: {tiles} tiles."
 msgstr "Reichweite: {tiles} Felder."
 
@@ -1320,3 +1317,12 @@ msgstr "Pausiert"
 
 msgid "P: continue"
 msgstr "P: weiter"
+
+msgid "up to {count}"
+msgstr "bis zu {count}"
+
+msgid "Inhabitants and what they want, per tier. A house moves up once every need is met."
+msgstr "Bewohner und was sie wollen, je Stufe. Ein Haus steigt auf, sobald jedes Bedürfnis erfüllt ist."
+
+msgid "Stores the settlement's goods; its carriers fetch them within its range."
+msgstr "Lagert die Waren der Siedlung; seine Träger holen sie in seiner Reichweite ab."

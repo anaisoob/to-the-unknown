@@ -99,8 +99,14 @@ func _show(kind: String) -> void:
 	var box: VBoxContainer = m[1]
 	var work := _work_lines(kind)
 	var turns := _turn_lines(kind)
-	if work.is_empty() and turns.is_empty():
-		_text(box, "It makes no goods.")
+	if _b(kind).get("settler", false):
+		_house(box, kind)
+		work = []
+	elif kind == "warehouse":  # its community is the settlement's (main squares hand it out), not "900 houses"
+		_text(box, "Stores the settlement's goods; its carriers fetch them within its range.")
+		work = []
+	elif work.is_empty() and turns.is_empty() and str(_b(kind).get("tooltip", "")) != "":
+		_text(box, str(_b(kind).tooltip))  # a main square, tower or school: what it does
 	for line in work:
 		_line_rows(box, kind, line)
 	if not turns.is_empty():  # a farm: room for fields, and one example; each field's card says the rest
@@ -110,11 +116,12 @@ func _show(kind: String) -> void:
 	var radius := int(_b(kind).get("radius", 0))
 	if radius > 0 and not _b(kind).get("settler", false):
 		_text(box, Lang.t("Its range: {tiles} tiles.", {"tiles": radius}))
-	var hint := Dialogs.label("About: the real numbers wait for carriers, roads and the goods themselves.", 14)
-	hint.modulate = Color(1, 1, 1, 0.75)
-	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint.custom_minimum_size = Vector2(440, 0)
-	box.add_child(hint)
+	if not work.is_empty():
+		var hint := Dialogs.label("About: the real numbers wait for carriers, roads and the goods themselves.", 14)
+		hint.modulate = Color(1, 1, 1, 0.75)
+		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		hint.custom_minimum_size = Vector2(440, 0)
+		box.add_child(hint)
 	var row: HBoxContainer = Dialogs._buttons(box)
 	var ok := Dialogs.ok_button(row, "Close", func(): _layer.queue_free())
 	Dialogs._keys(ok, [KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE])
@@ -215,3 +222,44 @@ func _example(box: VBoxContainer, farm: String) -> void:
 								{"fields": FIELDS_FIT, "field": _bname(EXAMPLE_FIELD), "amount": number(amount),
 								"good": goods._name(str(good)), "count": number(amount / float(t[1])), "building": _bname(t[0])}), 1)
 						return
+
+
+## A house: per tier its most inhabitants and the goods they want (right click: who makes it).
+func _house(box: VBoxContainer, kind: String) -> void:
+	var needs := {}  # tier -> goods
+	for line in _b(kind).productions:
+		var levels: Array = line.levels if line.get("levels") != null else range(main.world.tier_names.size())
+		for l in levels:
+			if not needs.has(int(l)):
+				needs[int(l)] = []
+			for c in line.consumes:
+				if not str(c) in needs[int(l)]:
+					needs[int(l)].append(str(c))
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 4)
+	box.add_child(grid)
+	for tier in main.world.tier_names.size():
+		var name := Dialogs.label(str(main.world.tier_names[tier]), 15)
+		name.autowrap_mode = TextServer.AUTOWRAP_OFF
+		name.custom_minimum_size = Vector2(90, 0)
+		grid.add_child(name)
+		var most := Dialogs.label(Lang.t("up to {count}", {"count": int(main.world.tiers[tier][1])}), 15)
+		most.autowrap_mode = TextServer.AUTOWRAP_OFF
+		grid.add_child(most)
+		var icons := HBoxContainer.new()
+		icons.add_theme_constant_override("separation", 2)
+		for r in needs.get(tier, []):
+			var icon := TextureRect.new()
+			icon.texture = main.ui.res_icon(r)
+			icon.custom_minimum_size = Vector2(28, 28)
+			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			icon.tooltip_text = goods._title(r) + "\n" + Lang.t("Right click: who makes it")
+			icon.gui_input.connect(func(e: InputEvent):
+				if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT:
+					GoodsCard.open(main, r))
+			icons.add_child(icon)
+		grid.add_child(icons)
+	_text(box, "Inhabitants and what they want, per tier. A house moves up once every need is met.")

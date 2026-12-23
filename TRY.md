@@ -648,3 +648,5 @@ cases that must still end the game; community.gd: German).
 | same with `--lang=de` | The card in German. |
 | same, right click on the farm in the build menu | About 8 fields fit around it (at most 10), and the example: 8 pastures give about 16 wool a minute, enough for about 3 weavers. |
 | `G -- --quickstart`, press P | The map dims, "Paused" and "P: continue" in the middle; panels and the minimap still work. P again: gone. The pause menu (Esc) alone shows no "Paused". |
+| same, right click on the tent | Per tier: most inhabitants and the goods they want; a right click on a good opens its card. Warehouse, main square, tower: what it does and its range. |
+| Press P, save, load the save | The game comes back paused with "Paused" shown; P goes on. |

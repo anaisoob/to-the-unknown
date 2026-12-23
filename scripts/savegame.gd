@@ -419,6 +419,9 @@ func load_game(path: String) -> void:
 	main.set_view_zoom(float(d.view.zoom))
 	main.camera.position = main.to_screen(Vector2(float(d.view.camera[0]), float(d.view.camera[1])))
 	main.ui.add_toolbar()
+	if main.tick_rate == 0:  # saved while the player had paused it (the pause menu saves the speed before)
+		main.ui.pause_overlay.by_player = true
+		main.ui.pause_overlay.update()
 	# LastActivePlayerSettlementManager.load (older saves: the first one)
 	main.last_settlement = main.sim.settlement_by_id(int(d.view.get("settlement", -1)))
 	if main.last_settlement == null:
