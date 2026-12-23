@@ -638,3 +638,10 @@ cases that must still end the game; community.gd: German).
 | `uv run --no-project --with pillow python tools/gui_variants.py check ../unknown-horizons` | Every version of the fork's GUI (`_h`, `_a`, `_d`, `_bw`, `greyscale/`) with "make" or "keep", the error and the model (same, tone, underlay). Pressed tab icons (`_d`, moved by a pixel) are kept. |
 | same with `--only=<list of paths> --sheet=<out.png>` | Each made version beside the fork's, made from the fork's picture scaled to 2x: the two should look alike. |
 | `tools/convert_uh.py` | No change in gen/gui today (the drawn HD pictures already have their versions drawn); once a picture such as a tab icon is drawn at 2x, its versions in gen/gui-pictures are made from it. |
+
+## Sharp mouse cursors (branch sd-gui)
+
+| Command | What to see |
+|---|---|
+| `uv run --no-project --with pillow python3 art/cursors/make.py --compare /tmp/cursors` | Draws the arrow, the tearing arrow with the bomb and the text cursor at 2x; the sheet shows the fork's, the new at 1x and at 2x. Then convert_uh + --import. |
+| Settings, interface size 150 % / 200 %, then the map, the tear tool, a text field | The cursors sharp, not blocky. Change the size twice: a warship's attack cursor keeps its size (it grew each time before). |
