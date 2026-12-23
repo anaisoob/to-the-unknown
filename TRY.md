@@ -671,3 +671,9 @@ cases that must still end the game; community.gd: German).
 |---|---|
 | `G -- --map=random:11:150:50:70:70:30 --seed=11 --ai=2 --run=7200 --tiertimes --notrader --nopirate --aidiff=easy,easy` | Both Easy AIs first settle where iron and clay are, never declare war; about 640 people together at 110 min (263 before). |
 | New game window, the AI difficulty's tooltip | Says Easy and Very easy never start a war and fight back when attacked (also in German). |
+## Sharp mouse cursors (branch sd-gui)
+
+| Command | What to see |
+|---|---|
+| `uv run --no-project --with pillow python3 art/cursors/make.py --compare /tmp/cursors` | Draws the arrow, the tearing arrow with the bomb and the text cursor at 2x; the sheet shows the fork's, the new at 1x and at 2x. Then convert_uh + --import. |
+| Settings, interface size 150 % / 200 %, then the map, the tear tool, a text field | The cursors sharp, not blocky. Change the size twice: a warship's attack cursor keeps its size (it grew each time before). |
