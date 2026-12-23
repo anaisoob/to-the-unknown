@@ -653,3 +653,4 @@ cases that must still end the game; community.gd: German).
 | Unexplored map with AI players: found your settlement quickly, then once wait without founding | The AIs found theirs right after yours; without yours they start after about two minutes (each a little later). |
 | same, build a lookout at the coast | It uncovers a circle of 20 cells round it (other buildings 4 cells or their range). |
 | same, look at the minimap | What is not seen yet is yellowed old paper with irregular stains (no lines) and a brown rim at the seen part; the main map stays dark blue. |
+| New game window, Random map or Free play, tick "Unexplored map" | The map preview turns to old paper "Unexplored"; a click on it shows the map; untick and tick again: hidden again. |

@@ -480,7 +480,7 @@ func _map_image() -> Image:
 	var c: Array = main.world.player_color
 	var own := Color(c[0], c[1], c[2])
 	var img := Image.create(MAP_SIZE.x, MAP_SIZE.y, false, Image.FORMAT_RGBA8)
-	var paper: Image = preload("res://scripts/minimap.gd").paper_image(MAP_SIZE) if main.fog != null else null
+	var paper: Image = preload("res://scripts/paper.gd").image(MAP_SIZE) if main.fog != null else null
 	for x in MAP_SIZE.x:
 		for y in MAP_SIZE.y:
 			var p := _to_world(Vector2(x, y))

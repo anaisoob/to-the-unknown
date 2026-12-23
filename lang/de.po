@@ -1272,3 +1272,9 @@ msgstr "Zu Beginn kennt Ihr nur das Meer um Euer Schiff: Segelt hinaus, um die I
 
 msgid "The unexplored map: a new game can start with only the sea round your ship known. Sail out to find the islands, the other players and their warehouses."
 msgstr "Die unerforschte Karte: Ein neues Spiel kann so beginnen, dass Ihr nur das Meer um Euer Schiff kennt. Segelt hinaus, um die Inseln, die anderen Spieler und ihre Kontore zu finden."
+
+msgid "Unexplored"
+msgstr "Unerforscht"
+
+msgid "Click to see the map anyway."
+msgstr "Klickt, um die Karte trotzdem zu sehen."

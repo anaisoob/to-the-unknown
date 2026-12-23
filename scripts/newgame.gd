@@ -111,6 +111,7 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 	pages.add_child(free_box)
 	var random := _random_page(pages, world.get("ground_sets", {}))
 	random.box.visible = false
+	var random_veil := _veil(random.preview)
 	var scenario := _scenario_page(pages)
 	scenario.box.visible = false
 	var list := ItemList.new()
@@ -127,6 +128,7 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 	preview.custom_minimum_size = Vector2(BIG_PREVIEW)
 	preview.stretch_mode = TextureRect.STRETCH_KEEP
 	right.add_child(preview)
+	var veils := [_veil(preview)]  # the unexplored map: the preview hidden under old paper
 	var players := Dialogs.label("", 16)
 	players.custom_minimum_size = Vector2(240, 0)
 	right.add_child(players)
@@ -218,6 +220,12 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 		c.toggled.connect(func(on: bool): save_setting(name, on))
 		checks[e[0]] = c
 	checks.unexplored.tooltip_text = "At the start only the sea round your ship is known: sail out to find the islands and the other players."
+	veils.append(random_veil)
+	for v in veils:
+		v.visible = checks.unexplored.button_pressed
+	checks.unexplored.toggled.connect(func(on: bool):  # ticked again: hidden again
+		for v in veils:
+			v.visible = on)
 	# without the Free Trader the AI must make its own tools: one with no iron stays small, the
 	# easier levels (the original game's AI, which buys them) may stall; the note keeps its
 	# place, so the window does not change size
@@ -725,7 +733,40 @@ static func _random_page(parent: Control, sets: Dictionary) -> Dictionary:
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 			reroll.call())
 	dice.pressed.connect(reroll)
-	return {"box": box, "update": update, "map_id": map_id}
+	return {"box": box, "update": update, "map_id": map_id, "preview": preview}
+
+
+## The unexplored map: old paper over a map preview, so the new game does not show its islands;
+## a click on it shows the map after all (until the box is ticked again).
+static func _veil(preview: TextureRect) -> Control:
+	var veil := TextureRect.new()
+	veil.texture = ImageTexture.create_from_image(preload("res://scripts/paper.gd").image(BIG_PREVIEW))
+	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	veil.mouse_filter = Control.MOUSE_FILTER_STOP
+	veil.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	veil.tooltip_text = "Click to see the map anyway."
+	veil.visible = false
+	var box := VBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	veil.add_child(box)
+	var title := Dialogs.label("Unexplored", 22)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(title)
+	var hint := Dialogs.label("Click to see the map anyway.", 15)
+	hint.theme_type_variation = "Small"
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(hint)
+	veil.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			veil.visible = false
+			veil.accept_event())
+	preview.add_child(veil)
+	return veil
 
 
 ## generate_random_seed: a few letters (with a dash from four on) or numbers like 12345 or

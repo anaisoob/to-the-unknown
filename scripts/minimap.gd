@@ -8,8 +8,7 @@ const SIZE := Vector2i(160, 120)          # minimap.xml
 const ISLAND := Color8(137, 117, 87)      # Minimap.COLORS
 const WATER := Color8(198, 188, 165)
 const UPDATE_SECONDS := 0.5               # SHIP_DOT_UPDATE_INTERVAL
-const UNKNOWN := Color8(196, 170, 122)    # the unexplored map: not seen yet, an old map's yellowed paper
-const UNKNOWN_RIM := Color8(112, 80, 48)  # its edge, as if burnt
+const Paper := preload("res://scripts/paper.gd")  # the unexplored map: not seen yet
 const FOG_SECONDS := 1.0                  # newly seen cells are drawn at most this often
 
 var main: Main
@@ -110,31 +109,11 @@ func _recalculate() -> void:
 ## drawing.
 func _paper(x: int, y: int) -> Color:
 	if _paper_image == null:
-		_paper_image = paper_image(SIZE)
+		_paper_image = Paper.image(SIZE)
 	return _paper_image.get_pixel(x, y)
 
 
 var _paper_image: Image = null
-static var _papers := {}  # size -> Image: the stains are made once
-
-
-## Old paper of the given size: UNKNOWN darkened by smooth noise of three sizes.
-static func paper_image(size: Vector2i) -> Image:
-	if _papers.has(size):
-		return _papers[size]
-	var noise := FastNoiseLite.new()
-	noise.seed = 7
-	noise.noise_type = FastNoiseLite.TYPE_VALUE_CUBIC
-	noise.frequency = 0.12
-	noise.fractal_type = FastNoiseLite.FRACTAL_FBM
-	noise.fractal_octaves = 3
-	var grey := noise.get_image(size.x, size.y, false, false, true)
-	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
-	for y in size.y:
-		for x in size.x:
-			img.set_pixel(x, y, UNKNOWN.darkened(0.08 + 0.22 * (grey.get_pixel(x, y).r - 0.5)))
-	_papers[size] = img
-	return img
 
 
 ## A brown rim on the paper where it meets the seen part (hidden: 1 where not seen yet).
@@ -146,7 +125,7 @@ func _paper_rim(hidden: PackedByteArray) -> void:
 				continue
 			if (x > 0 and hidden[i - 1] == 2) or (x < SIZE.x - 1 and hidden[i + 1] == 2) \
 					or (y > 0 and hidden[i - SIZE.x] == 2) or (y < SIZE.y - 1 and hidden[i + SIZE.x] == 2):
-				image.set_pixel(x, y, image.get_pixel(x, y).lerp(UNKNOWN_RIM, 0.75))
+				image.set_pixel(x, y, image.get_pixel(x, y).lerp(Paper.RIM, 0.75))
 
 
 var _selected_at = null  # where the selected ship is on the minimap (this drawing)
