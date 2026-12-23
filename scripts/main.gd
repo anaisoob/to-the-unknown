@@ -138,6 +138,8 @@ var deposits: Deposits
 var hints: BuildHints
 var pause_menu: PauseMenu
 var help_layer = null  # the open help dialog (F1, the pause menu's Help)
+var fog = null  # fog.gd: the unexplored map's dark (only when the game has it)
+var _fogged := {}  # chunk -> objects hidden in the dark (shown when their cell is seen)
 
 
 func to_screen(p: Vector2) -> Vector2:
@@ -367,6 +369,7 @@ func _ready() -> void:
 		await _stage("world_load_stuff")
 		Net.before_load(self)
 		saves.load_game(path)
+		_start_fog(args)
 		scenario.start()
 		await _stage("session_load_gui")
 		await _stage("session_finish")
@@ -427,6 +430,7 @@ func _ready() -> void:
 		multi.groups[1] = [ship]  # init_new_world: the first unit group
 	if quick:
 		ui.add_toolbar()
+	_start_fog(args)
 	await _pages_loaded()
 	await _stage("session_finish")
 	_refresh_view()
@@ -864,7 +868,7 @@ func _turn_sprites() -> void:
 	for o in objects:
 		var at := to_screen(_middle(o.kind, o.origin, o.rot))
 		if near.has_point(at):
-			o.sprite.visible = true
+			o.sprite.visible = not fogged(o)
 			_update_sprite(o)
 		else:
 			o.sprite.visible = false
@@ -881,7 +885,7 @@ func _turn_some_sprites() -> void:
 		if o.get("removed", false) or not is_instance_valid(o.sprite):
 			continue
 		_update_sprite(o)
-		o.sprite.visible = true
+		o.sprite.visible = not fogged(o)
 
 
 ## The part of the world the camera shows, from the camera itself: right after a turn
@@ -896,6 +900,61 @@ func rotate_view(step: int) -> void:
 	view_rot = ROTATIONS[posmod(ROTATIONS.find(view_rot) + step, 4)]
 	camera.position = to_screen(middle)
 	_refresh_view()
+	if fog != null:
+		fog.queue_redraw()
+
+
+# --- the unexplored map (view) ---------------------------------------------------------
+
+## The dark over what this computer's player has not seen, if the game has an unexplored map;
+## the objects standing there are hidden (their tops would rise out of the dark).
+func _start_fog(args: Dictionary) -> void:
+	if not sim.explore.enabled or fog != null:
+		return
+	fog = preload("res://scripts/fog.gd").new(self, str(args.get("fog", "blue")))
+	add_child(fog)
+	for o in objects:
+		_fog_object(o)
+
+
+## Whether the dark hides this object (its origin not seen yet).
+func fogged(o: Dictionary) -> bool:
+	return o.get("fogged", false)
+
+
+func _fog_object(o: Dictionary) -> void:
+	if fog == null or fog.known(o.origin) or not o.has("sprite"):
+		return
+	o.fogged = true
+	o.sprite.visible = false
+	var chunk := Vector2i(floori(o.origin.x / float(CHUNK)), floori(o.origin.y / float(CHUNK)))
+	if not _fogged.has(chunk):
+		_fogged[chunk] = []
+	_fogged[chunk].append(o)
+
+
+## Cells newly seen (fog.gd): the objects of their chunks that stand on seen cells appear.
+func fog_revealed(rect: Rect2i) -> void:
+	var lo := Vector2i(floori(rect.position.x / float(CHUNK)), floori(rect.position.y / float(CHUNK)))
+	var hi := Vector2i(floori((rect.end.x - 1) / float(CHUNK)), floori((rect.end.y - 1) / float(CHUNK)))
+	for cy in range(lo.y, hi.y + 1):
+		for cx in range(lo.x, hi.x + 1):
+			var chunk := Vector2i(cx, cy)
+			if not _fogged.has(chunk):
+				continue
+			var left := []
+			for o in _fogged[chunk]:
+				if o.get("removed", false) or not is_instance_valid(o.sprite):
+					continue
+				if fog.known(o.origin):
+					o.fogged = false
+					o.sprite.visible = true
+				else:
+					left.append(o)
+			if left.is_empty():
+				_fogged.erase(chunk)
+			else:
+				_fogged[chunk] = left
 
 
 # --- objects ---------------------------------------------------------------------
@@ -1487,6 +1546,7 @@ func _add_object(kind: String, set: String, origin: Vector2i, rot: int, id := -1
 	if kind == "tree":
 		trees_at[origin] = o
 		_fields_changed(origin)
+	_fog_object(o)
 	return o
 
 
@@ -3302,7 +3362,7 @@ func _update_units() -> void:
 			var t := clampf((sim.tick + tick_acc - float(u.seg[2])) / float(u.seg[3]), 0.0, 1.0)
 			p = Vector2(u.seg[0]).lerp(Vector2(u.seg[1]), t)
 		var at := to_screen(p)
-		if not shown.has_point(at):
+		if not shown.has_point(at) or (fog != null and not fog.known(u.cell)):
 			sprite.visible = false
 			continue
 		sprite.visible = u.visible

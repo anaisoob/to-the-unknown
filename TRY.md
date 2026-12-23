@@ -645,3 +645,4 @@ cases that must still end the game; community.gd: German).
 | --- | --- |
 | `G --headless --script <explore_probe.gd> -- --map=random:3:150:50:70:70:30 --seed=3 --hidden --ai=1 --nopirate` | About 350 cells known at the start (the circle round the ship), about 1900 after the ship sailed for three minutes; saved and loaded the same; the AI player sees everything. |
 | `G --headless --quit-after 5 -- --autotest=300 --hidden` | The test village as without `--hidden` (the warehouse uncovers its range). |
+| `G -- --map=random:3:150:50:70:70:30 --seed=3 --hidden --ai=1` (`--fog=blue`, `black` or `paper`) | Dark everywhere except round the ship, a soft wandering edge; sailing uncovers the sea, the islands and their trees; ships and buildings in the dark are not seen. The minimap still shows everything (next step). |

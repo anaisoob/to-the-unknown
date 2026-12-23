@@ -209,7 +209,8 @@ func draw_health() -> void:
 		var ship: Dictionary = entry[0]
 		if not ship.has("health"):
 			continue
-		var shown: bool = main.health_for_all or main.multi.has(ship) or int(ship.get("bar_until", 0)) > now
+		var shown: bool = (main.health_for_all or main.multi.has(ship) or int(ship.get("bar_until", 0)) > now) \
+				and entry[1].visible
 		if not shown:
 			continue
 		var unit: Dictionary = main.sim.ship_data(ship)
@@ -231,6 +232,13 @@ func update_ships() -> void:
 	for entry in ship_sprites.values():
 		var ship: Dictionary = entry[0]
 		var sprite: Sprite2D = entry[1]
+		if main.fog != null:  # the unexplored map: a ship in the dark is not seen
+			var seen: bool = main.fog.known(main.sim.ship_cell(ship))
+			if seen != sprite.visible and (not seen or sprite.get_meta(&"fogged", false)):
+				sprite.visible = seen
+				sprite.set_meta(&"fogged", not seen)
+			if not seen:
+				continue
 		sprite.position = main.to_screen(ship_position(ship))
 		var angle := _angle(ship)
 		var action: String = "move" if ship.seg != null else "idle"
