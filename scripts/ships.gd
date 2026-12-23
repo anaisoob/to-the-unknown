@@ -56,6 +56,54 @@ func ship_start(seed: int, clear := 0.0) -> Vector2i:
 	return Vector2i.ZERO
 
 
+var start_islands := []  # the unexplored map: islands a human player's ship already starts at
+
+
+## The unexplored map: a start a few cells off a good island (much flat land, clay and iron, as
+## the AI judges an island), not one another human player starts at; the ship_start spot when
+## no island fits.
+func ship_start_near_island(seed: int) -> Vector2i:
+	var r := RandomNumberGenerator.new()
+	r.seed = seed
+	var rated := []  # [value, island]
+	var deposits := {}  # island -> {"claydeposit": true, "mountain": true}
+	for o in main.objects:
+		if o.kind in ["claydeposit", "mountain"] and not o.get("removed", false):
+			var i := int(main.sim.island_of.get(o.origin, -1))
+			if not deposits.has(i):
+				deposits[i] = {}
+			deposits[i][o.kind] = true
+	for i in main.islands.size():
+		if i in start_islands:
+			continue
+		var flat := 0
+		for c in main.islands[i]:
+			if main._land(c):
+				flat += 1
+		var has: Dictionary = deposits.get(i, {})
+		rated.append([flat + (150 if has.has("claydeposit") else 0) + (200 if has.has("mountain") else 0), i])
+	rated.sort_custom(func(a, b): return a[0] > b[0])
+	if rated.is_empty() or int(rated[0][0]) <= 0:
+		return ship_start(seed)
+	var good: Array = rated.filter(func(e): return int(e[0]) >= int(rated[0][0]) * 0.7)
+	var island: int = good[r.randi_range(0, good.size() - 1)][1]
+	start_islands.append(island)
+	var b: Array = main.world.bounds
+	var box := Rect2i(main.islands[island][0], Vector2i.ONE)
+	for c in main.islands[island]:
+		box = box.expand(c)
+	box = box.grow(9)
+	for attempt in 3000:
+		var p := Vector2i(r.randi_range(box.position.x, box.end.x), r.randi_range(box.position.y, box.end.y))
+		if p.x < int(b[0]) + 2 or p.y < int(b[1]) + 2 or p.x > int(b[2]) - 3 or p.y > int(b[3]) - 3:
+			continue
+		if not main.sea_cells.has(p) or not island in main.sim.islands_near(p, 6.0) \
+				or not main.sim.islands_near(p, 3.0).is_empty():
+			continue
+		return p
+	return ship_start(seed)
+
+
 func _off_coast(p: Vector2i, clear: float) -> Vector2i:
 	var b: Array = main.world.bounds
 	for d in range(0, 40):

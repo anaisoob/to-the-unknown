@@ -10,6 +10,9 @@ const SETTINGS := "user://settings.cfg"
 
 ## Newest first; the key is the version as shown (major.minor), the lines translated by Lang.
 const NOTES := {
+	"0.4": [
+		"The unexplored map: a new game can start with only the sea round your ship known. Sail out to find the islands, the other players and their warehouses.",
+	],
 	"0.3": [
 		"More than one food: settlers want meat, citizens bread and beer, with new chains of pens, corn and hop fields, butcheries, mills, bakeries and breweries.",
 		"A slower climb: a tier opens only once enough houses live below it, a house rises only with every need met, and houses that lack goods move down again.",

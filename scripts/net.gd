@@ -18,7 +18,7 @@ const GAME_SCENE := "res://scenes/main.tscn"
 const PORT := 23455
 const DELAY := 8           # ticks an order waits (half a second at normal speed)
 const CHECK_EVERY := 160   # ticks between two checkups (10 s at normal speed)
-const VERSION := 4         # computers of one game must have the same version (3: the merchants tier, 4: meat and bread, 0.3)
+const VERSION := 5         # computers of one game must have the same version (3: the merchants tier, 4: meat and bread, 0.3, 5: the unexplored map)
 const HOST_SAVE := "user://net/host.json"
 const CLIENT_SAVE := "user://net/game.json"
 
@@ -668,7 +668,9 @@ func _new_player(name: String, color: int) -> String:
 				break
 	var p: Dictionary = sim.add_player(id, name, color)
 	p.gold = int(main.world.start.gold)
-	sim.add_ship(main.ships.ship_start(sim.tick * 31 + n * 13 + 5), main.world.start.ship, -1, {}, "HUKER_SHIP", "", id)
+	var seed: int = sim.tick * 31 + n * 13 + 5
+	var at: Vector2i = main.ships.ship_start_near_island(seed) if sim.explore.enabled else main.ships.ship_start(seed)
+	sim.add_ship(at, main.world.start.ship, -1, {}, "HUKER_SHIP", "", id)
 	return id
 
 

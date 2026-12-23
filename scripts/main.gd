@@ -421,7 +421,9 @@ func _ready() -> void:
 		# a tutorial's ship starts out at sea: sailing to the coast is its first lesson
 		var clear := float(world.ship_units.HUKER_SHIP.radius) + 3.0 \
 			if str(args.get("scenario", "")).get_file().begins_with("tutorial") else 0.0
-		var ship: Dictionary = sim.add_ship(ships.ship_start(int(args.get("seed", "1")), clear), world.start.ship)
+		var at := ships.ship_start(int(args.get("seed", "1")), clear) if not sim.explore.enabled \
+			else ships.ship_start_near_island(int(args.get("seed", "1")))  # the unexplored map: near a good island
+		var ship: Dictionary = sim.add_ship(at, world.start.ship)
 		_add_ai_players(int(args.get("ai", "0")), int(args.get("seed", "1")), str(args.get("aidiff", "easy")),
 			str(args.get("aipers", "")))
 		camera.position = to_screen(Vector2(ship.cell))

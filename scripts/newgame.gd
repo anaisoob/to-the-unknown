@@ -17,7 +17,7 @@ const ISLAND := Color8(137, 117, 87)                # Minimap.COLORS
 const WATER := Color8(198, 188, 165)
 # settings-template.xml
 const DEFAULTS := {"MapResourceDensity": 2.0, "MapSettingsFreeTraderEnabled": true,
-	"MapSettingsPirateEnabled": true, "MapSettingsDisastersEnabled": true,
+	"MapSettingsPirateEnabled": true, "MapSettingsDisastersEnabled": true, "MapSettingsUnexplored": false,
 	"Nickname": "Unnamed Traveler", "ColorID": 1, "AIPlayers": 1, "AIDifficulty": 3,
 	"NewGameMode": "scenario"}
 const MAX_PLAYER_COUNT := 8  # MULTIPLAYER.MAX_PLAYER_COUNT
@@ -207,7 +207,8 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 	var checks := {}
 	for e in [["pirates", "Pirates", "MapSettingsPirateEnabled", opponents],
 			["trader", "Free Trader", "MapSettingsFreeTraderEnabled", world_box],
-			["disasters", "Disasters", "MapSettingsDisastersEnabled", world_box]]:
+			["disasters", "Disasters", "MapSettingsDisastersEnabled", world_box],
+			["unexplored", "Unexplored map", "MapSettingsUnexplored", world_box]]:
 		var c := CheckBox.new()
 		c.button_pressed = bool(setting(e[2]))
 		c.focus_mode = Control.FOCUS_NONE
@@ -216,6 +217,7 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 		var name: String = e[2]
 		c.toggled.connect(func(on: bool): save_setting(name, on))
 		checks[e[0]] = c
+	checks.unexplored.tooltip_text = "At the start only the sea round your ship is known: sail out to find the islands and the other players."
 	# without the Free Trader the AI must make its own tools: one with no iron stays small, the
 	# easier levels (the original game's AI, which buys them) may stall; the note keeps its
 	# place, so the window does not change size
@@ -306,6 +308,7 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 			"player_name": name, "color_id": int(player.color[0]),
 			"density": DENSITY_STEPS[int(slider.value)], "trader": checks.trader.button_pressed,
 			"pirates": checks.pirates.button_pressed, "disasters": checks.disasters.button_pressed,
+			"unexplored": checks.unexplored.button_pressed,
 			"ai_players": ai_count.selected, "ai_difficulty": ["easy", "standard", "hard", "very_easy"][ai_diff.get_selected_id()]})
 	Dialogs.ok_button(buttons, "Start game", start)
 	player.name_field.text_submitted.connect(func(_t): start.call())

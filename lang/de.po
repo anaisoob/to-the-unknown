@@ -1263,3 +1263,12 @@ msgstr "Computerspieler: eine neue Stufe Sehr leicht, die Euch folgt und etwas z
 
 msgid "Without the Free Trader the game warns before your tools run short and tells you when they are gone for good."
 msgstr "Ohne den Freien Händler warnt das Spiel, bevor Euch die Werkzeuge ausgehen, und sagt, wenn sie endgültig verloren sind."
+
+msgid "Unexplored map"
+msgstr "Unerforschte Karte"
+
+msgid "At the start only the sea round your ship is known: sail out to find the islands and the other players."
+msgstr "Zu Beginn kennt Ihr nur das Meer um Euer Schiff: Segelt hinaus, um die Inseln und die anderen Spieler zu finden."
+
+msgid "The unexplored map: a new game can start with only the sea round your ship known. Sail out to find the islands, the other players and their warehouses."
+msgstr "Die unerforschte Karte: Ein neues Spiel kann so beginnen, dass Ihr nur das Meer um Euer Schiff kennt. Segelt hinaus, um die Inseln, die anderen Spieler und ihre Kontore zu finden."
