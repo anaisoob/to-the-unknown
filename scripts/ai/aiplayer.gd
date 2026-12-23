@@ -114,8 +114,28 @@ func _init(view, p: Dictionary, seed: int, level := "easy", wanted := "") -> voi
 	sim.new_disaster.connect(_on_new_disaster)
 
 
+var position := 0  # its place among the AI players (start)
+
+## The unexplored map (the port's own): an AI knows the whole map, so its first settlement waits
+## until a human player has founded his (the human gets the first pick of the islands he found),
+## but never longer than FIRST_WAIT + FIRST_WAIT_STEP a place among the AIs (game seconds).
+const FIRST_WAIT := 120
+const FIRST_WAIT_STEP := 20
+
+
+## The unexplored map: no settlement of its own yet, no human has one and the wait is not over.
+func waits_for_humans() -> bool:
+	if not sim.explore.enabled or sim.tick >= (FIRST_WAIT + FIRST_WAIT_STEP * position) * sim.TICKS_PER_SECOND:
+		return false
+	for st in sim.settlements:
+		if st.owner == player.id or sim.is_human(str(st.owner)):
+			return false
+	return not missions.any(func(m): return m.type in ["found_settlement", "prepare_foundation_ship"])
+
+
 ## AIPlayer.start: the AI players' ticks spread evenly over the interval.
 func start(position: int, count: int) -> void:
+	self.position = position
 	sim.add_call(tick, TICK_INTERVAL * position / count + 1)
 	# in step with a game started at tick 0, also after loading (every 128 ticks from there)
 	var run_in := posmod(TICK_LONG_INTERVAL * position / count + 1 - sim.tick, TICK_LONG_INTERVAL)
@@ -438,6 +458,8 @@ func found_feeder_island() -> void:
 ## one is needed) when the player has the goods, or first fetches them from a settlement
 ## that can spare them; without any ship it asks for one (the boat builder).
 func settlement_founder_tick() -> void:
+	if waits_for_humans():
+		return
 	var ship = null
 	for id in ship_states:
 		if ship_states[id] == "idle":
