@@ -650,3 +650,4 @@ cases that must still end the game; community.gd: German).
 | same, try to build where it is dark (e.g. a warehouse from the ship at an unseen coast) | Not allowed; no messages about places not seen yet. |
 | Main menu, Singleplayer, Random map: tick "Unexplored map", start | The ship starts a few cells off a good island (land in sight at once); the tick stays for the next game. Scenarios and tutorials stay fully visible. |
 | Multiplayer, host a new game with "Unexplored map", a second computer joins | Each player sees only his own discoveries; the two computers stay in step (a 0.3 game cannot join: network version 5). |
+| Unexplored map with AI players: found your settlement quickly, then once wait without founding | The AIs found theirs right after yours; without yours they start after about two minutes (each a little later). |
