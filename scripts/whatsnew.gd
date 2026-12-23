@@ -10,6 +10,9 @@ const SETTINGS := "user://settings.cfg"
 
 ## Newest first; the key is the version as shown (major.minor), the lines translated by Lang.
 const NOTES := {
+	"0.4": [
+		"Computer players on Easy and Very easy never start a war, and without the Free Trader they first settle where iron and clay are.",
+	],
 	"0.3": [
 		"More than one food: settlers want meat, citizens bread and beer, with new chains of pens, corn and hop fields, butcheries, mills, bakeries and breweries.",
 		"A slower climb: a tier opens only once enough houses live below it, a house rises only with every need met, and houses that lack goods move down again.",

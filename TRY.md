@@ -638,3 +638,10 @@ cases that must still end the game; community.gd: German).
 | `uv run --no-project --with pillow python tools/gui_variants.py check ../unknown-horizons` | Every version of the fork's GUI (`_h`, `_a`, `_d`, `_bw`, `greyscale/`) with "make" or "keep", the error and the model (same, tone, underlay). Pressed tab icons (`_d`, moved by a pixel) are kept. |
 | same with `--only=<list of paths> --sheet=<out.png>` | Each made version beside the fork's, made from the fork's picture scaled to 2x: the two should look alike. |
 | `tools/convert_uh.py` | No change in gen/gui today (the drawn HD pictures already have their versions drawn); once a picture such as a tab icon is drawn at 2x, its versions in gen/gui-pictures are made from it. |
+
+## Easy without the Free Trader, and peaceful (branch easy-ai-no-trader)
+
+| Command | What to see |
+|---|---|
+| `G -- --map=random:11:150:50:70:70:30 --seed=11 --ai=2 --run=7200 --tiertimes --notrader --nopirate --aidiff=easy,easy` | Both Easy AIs first settle where iron and clay are, never declare war; about 640 people together at 110 min (263 before). |
+| New game window, the AI difficulty's tooltip | Says Easy and Very easy never start a war and fight back when attacked (also in German). |
