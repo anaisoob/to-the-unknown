@@ -198,6 +198,10 @@ func _slot(kind: String, id: int) -> Control:
 		if main.build_type == "":
 			main.ui.close_construction())
 	b.set_meta("id", id)
+	if kind != "trail":  # right click: the building's card (what it makes, takes and supplies)
+		b.gui_input.connect(func(ev: InputEvent):
+			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_RIGHT:
+				preload("res://scripts/buildingcard.gd").open(main, kind))
 	box.add_child(b)
 	slots[kind] = [b, bg, null]
 	main.ui.buttons[kind] = b
@@ -217,7 +221,7 @@ func _tooltip(kind: String) -> String:
 				main.ui.cost_text(main.world.trail_costs) + " " + Lang.t("per tile"))
 	var b: Dictionary = main.world.buildings[kind]
 	return main.ui.tooltip(str(b.names[mini(main.sim.settler_level, b.names.size() - 1)]) + key,
-			b.tooltip, main.ui.cost_text(b.costs))
+			b.tooltip, main.ui.cost_text(b.costs)) + "\n" + Lang.t("Right click: what it makes and needs")
 
 
 ## IngameGui._build: the menu closes, the building tool starts.

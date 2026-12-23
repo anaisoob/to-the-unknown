@@ -638,3 +638,11 @@ cases that must still end the game; community.gd: German).
 | `uv run --no-project --with pillow python tools/gui_variants.py check ../unknown-horizons` | Every version of the fork's GUI (`_h`, `_a`, `_d`, `_bw`, `greyscale/`) with "make" or "keep", the error and the model (same, tone, underlay). Pressed tab icons (`_d`, moved by a pixel) are kept. |
 | same with `--only=<list of paths> --sheet=<out.png>` | Each made version beside the fork's, made from the fork's picture scaled to 2x: the two should look alike. |
 | `tools/convert_uh.py` | No change in gen/gui today (the drawn HD pictures already have their versions drawn); once a picture such as a tab icon is drawn at 2x, its versions in gen/gui-pictures are made from it. |
+
+## Building card (branch building-card)
+
+| Command | What to see |
+|---|---|
+| `G -- --quickstart` | Build menu: the tooltip ends "Right click: what it makes and needs"; a right click opens the card: makes and takes a minute, about how many buildings feed it (weaver: 2.5 pastures of a farm), about how many houses it supplies, its range. A building button on the card starts building it. |
+| same, build a weaver and click it | A click on the name at the top of its panel opens the same card. |
+| same with `--lang=de` | The card in German. |

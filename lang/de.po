@@ -1263,3 +1263,48 @@ msgstr "Computerspieler: eine neue Stufe Sehr leicht, die Euch folgt und etwas z
 
 msgid "Without the Free Trader the game warns before your tools run short and tells you when they are gone for good."
 msgstr "Ohne den Freien Händler warnt das Spiel, bevor Euch die Werkzeuge ausgehen, und sagt, wenn sie endgültig verloren sind."
+
+msgid "A building's card: a right click on a button of the build menu, or a click on a building's name, shows what it makes and takes a minute, how many buildings feed it and how many houses it supplies."
+msgstr "Die Karte eines Gebäudes: Ein Rechtsklick auf einen Knopf des Baumenüs oder ein Klick auf den Namen eines Gebäudes zeigt, was es in der Minute herstellt und verbraucht, wie viele Gebäude es beliefern und wie viele Häuser es versorgt."
+
+msgid "Right click: what it makes and needs"
+msgstr "Rechtsklick: was es herstellt und braucht"
+
+msgid "Click: what it makes and takes, and how many it feeds"
+msgstr "Klick: was es herstellt und verbraucht, und wie viele es versorgt"
+
+msgid "It makes no goods."
+msgstr "Es stellt keine Waren her."
+
+msgid "Turns whatever its fields give into goods, as fast as it comes."
+msgstr "Verarbeitet alles, was seine Felder liefern, so schnell es kommt."
+
+msgid "Its range: {tiles} tiles."
+msgstr "Reichweite: {tiles} Felder."
+
+msgid "About: the real numbers wait for carriers, roads and the goods themselves."
+msgstr "Ungefähr: Die wirklichen Zahlen hängen von Trägern, Wegen und den Waren selbst ab."
+
+msgid "Makes {good}: about {amount} a minute at full work."
+msgstr "Stellt {good} her: etwa {amount} in der Minute bei voller Arbeit."
+
+msgid "Takes {amount} {good} a minute."
+msgstr "Verbraucht {amount} {good} in der Minute."
+
+msgid "{fields} (fields of a {farm})"
+msgstr "{fields} (Felder eines Gebäudes {farm})"
+
+msgid "Takes {amount} {good} a minute: about {count} × {building}."
+msgstr "Verbraucht {amount} {good} in der Minute: etwa {count} × {building}."
+
+msgid "(via a {farm})"
+msgstr "(über: {farm})"
+
+msgid "One {building}{via} needs about {count} of them."
+msgstr "Ein Gebäude {building}{via} braucht etwa {count} davon."
+
+msgid "Enough for about {count} × {building}{via}."
+msgstr "Genug für etwa {count} × {building}{via}."
+
+msgid "Enough for about {count} houses of the {tiers}."
+msgstr "Genug für etwa {count} Häuser der {tiers}."

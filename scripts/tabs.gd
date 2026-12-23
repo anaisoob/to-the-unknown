@@ -327,7 +327,13 @@ func _running_costs_row(o: Dictionary, box: Control, utilization := true) -> voi
 
 
 func _production(o: Dictionary, box: Control, small := false) -> void:
-	headline(main.ui.display_name(o), box)
+	var h := headline(main.ui.display_name(o), box)
+	h.tooltip_text = "Click: what it makes and takes, and how many it feeds"  # the building's card
+	h.mouse_filter = Control.MOUSE_FILTER_STOP
+	h.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	h.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			preload("res://scripts/buildingcard.gd").open(main, str(o.kind)))
 	_running_costs_row(o, box)
 	if not small:
 		for i in o.lines.size():
