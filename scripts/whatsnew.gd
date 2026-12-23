@@ -12,6 +12,7 @@ const SETTINGS := "user://settings.cfg"
 const NOTES := {
 	"0.4": [
 		"The unexplored map: a new game can start with only the sea round your ship known. Sail out to find the islands, the other players and their warehouses.",
+		"A building's card: a right click on a button of the build menu, or a click on a building's name, shows what it makes and takes a minute, how many buildings feed it and how many houses it supplies.",
 	],
 	"0.3": [
 		"More than one food: settlers want meat, citizens bread and beer, with new chains of pens, corn and hop fields, butcheries, mills, bakeries and breweries.",

@@ -1278,3 +1278,65 @@ msgstr "Unerforscht"
 
 msgid "Click to see the map anyway."
 msgstr "Klickt, um die Karte trotzdem zu sehen."
+msgid "A building's card: a right click on a button of the build menu, or a click on a building's name, shows what it makes and takes a minute, how many buildings feed it and how many houses it supplies."
+msgstr "Die Karte eines Gebäudes: Ein Rechtsklick auf einen Knopf des Baumenüs oder ein Klick auf den Namen eines Gebäudes zeigt, was es in der Minute herstellt und verbraucht, wie viele Gebäude es beliefern und wie viele Häuser es versorgt."
+
+msgid "Right click: what it makes and needs"
+msgstr "Rechtsklick: was es herstellt und braucht"
+
+msgid "Click: what it makes and takes, and how many it feeds"
+msgstr "Klick: was es herstellt und verbraucht, und wie viele es versorgt"
+
+msgid "Its range: {tiles} tiles."
+msgstr "Reichweite: {tiles} Felder."
+
+msgid "About: the real numbers wait for carriers, roads and the goods themselves."
+msgstr "Ungefähr: Die wirklichen Zahlen hängen von Trägern, Wegen und den Waren selbst ab."
+
+msgid "Makes {good}: about {amount} a minute at full work."
+msgstr "Stellt {good} her: etwa {amount} in der Minute bei voller Arbeit."
+
+msgid "Takes {amount} {good} a minute."
+msgstr "Verbraucht {amount} {good} in der Minute."
+
+msgid "{fields} (fields of a {farm})"
+msgstr "{fields} (Felder eines Gebäudes {farm})"
+
+msgid "Takes {amount} {good} a minute: about {count} × {building}."
+msgstr "Verbraucht {amount} {good} in der Minute: etwa {count} × {building}."
+
+msgid "(via a {farm})"
+msgstr "(über: {farm})"
+
+msgid "One {building}{via} needs about {count} of them."
+msgstr "Ein Gebäude {building}{via} braucht etwa {count} davon."
+
+msgid "Enough for about {count} × {building}{via}."
+msgstr "Genug für etwa {count} × {building}{via}."
+
+msgid "Enough for about {count} houses of the {tiers}."
+msgstr "Genug für etwa {count} Häuser der {tiers}."
+
+msgid "About {fields} fields fit around it (at most {most})."
+msgstr "Etwa {fields} Felder passen um es herum (höchstens {most})."
+
+msgid "It turns whatever its fields give into goods, as fast as it comes."
+msgstr "Es verarbeitet alles, was seine Felder liefern, so schnell es kommt."
+
+msgid "For example: {fields} × {field} give about {amount} {good} a minute, enough for about {count} × {building}."
+msgstr "Zum Beispiel: {fields} × {field} liefern etwa {amount} {good} in der Minute, genug für etwa {count} × {building}."
+
+msgid "Paused"
+msgstr "Pausiert"
+
+msgid "P: continue"
+msgstr "P: weiter"
+
+msgid "up to {count}"
+msgstr "bis zu {count}"
+
+msgid "Inhabitants and what they want, per tier. A house moves up once every need is met."
+msgstr "Bewohner und was sie wollen, je Stufe. Ein Haus steigt auf, sobald jedes Bedürfnis erfüllt ist."
+
+msgid "Stores the settlement's goods; its carriers fetch them within its range."
+msgstr "Lagert die Waren der Siedlung; seine Träger holen sie in seiner Reichweite ab."

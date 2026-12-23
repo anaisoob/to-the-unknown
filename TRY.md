@@ -654,3 +654,14 @@ cases that must still end the game; community.gd: German).
 | same, build a lookout at the coast | It uncovers a circle of 20 cells round it (other buildings 4 cells or their range). |
 | same, look at the minimap | What is not seen yet is yellowed old paper with irregular stains (no lines) and a brown rim at the seen part; the main map stays dark blue. |
 | New game window, Random map or Free play, tick "Unexplored map" | The map preview turns to old paper "Unexplored"; a click on it shows the map; untick and tick again: hidden again. |
+## Building card (branch building-card)
+
+| Command | What to see |
+|---|---|
+| `G -- --quickstart` | Build menu: the tooltip ends "Right click: what it makes and needs"; a right click opens the card: makes and takes a minute, about how many buildings feed it (weaver: 2.5 pastures of a farm), about how many houses it supplies, its range. A building button on the card starts building it. |
+| same, build a weaver and click it | A click on the name at the top of its panel opens the same card. |
+| same with `--lang=de` | The card in German. |
+| same, right click on the farm in the build menu | About 8 fields fit around it (at most 10), and the example: 8 pastures give about 16 wool a minute, enough for about 3 weavers. |
+| `G -- --quickstart`, press P | The map dims, "Paused" and "P: continue" in the middle; panels and the minimap still work. P again: gone. The pause menu (Esc) alone shows no "Paused". |
+| same, right click on the tent | Per tier: most inhabitants and the goods they want; a right click on a good opens its card. Warehouse, main square, tower: what it does and its range. |
+| Press P, save, load the save | The game comes back paused with "Paused" shown; P goes on. |

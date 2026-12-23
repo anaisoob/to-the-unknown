@@ -3300,6 +3300,9 @@ var _rate_before := 16  # Session.paused_ticks_per_second
 ## TogglePauseCommand: the speed before comes back.
 func toggle_pause() -> void:
 	set_speed(0 if tick_rate > 0 else _rate_before)
+	if ui.pause_overlay != null:
+		ui.pause_overlay.by_player = tick_rate == 0
+		ui.pause_overlay.update()
 
 
 ## A pause the player did not ask for (the pause menu, the logbook, the question on quitting):
@@ -3325,6 +3328,8 @@ func set_speed(rate: int) -> void:
 		_rate_before = tick_rate
 	tick_rate = rate
 	Audio.set_game_paused(rate == 0)
+	if ui.pause_overlay != null:
+		ui.pause_overlay.update()
 	ui.update_hud()
 
 
