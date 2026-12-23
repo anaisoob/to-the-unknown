@@ -104,7 +104,7 @@ stylized figures, and their clothes are not of the time. They need reworking (cl
 17th century, different for each tier: plain for the pioneers, fine for the merchants) or new,
 more realistic figures. Each walks, works and carries in eight directions.
 
-### The aristocrats (0.4)
+### The aristocrats (0.5)
 
 A sixth tier. It will need:
 

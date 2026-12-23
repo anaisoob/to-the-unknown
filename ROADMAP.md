@@ -21,22 +21,25 @@ to help are very welcome: see "Help wanted" in the README.
   build menu icons and top bar.
 - **Computer players:** a new Very easy level and a stronger Hard.
 
-## 0.4: the aristocrats
-
-- A sixth tier with needs, goods and buildings of its own.
-- More looks for the houses and buildings, above all of the pioneers and settlers.
-- The rest of the interface in high resolution.
-- Computer players of the easier levels that also manage without the free trader.
-
-## 0.5: the unknown
+## 0.4: the unknown
 
 - **An unexplored map** as a choice for a new game: only the sea around your ship is known at the
   start, and your ships discover the islands as they sail.
+- More looks for the houses, above all of the pioneers and settlers.
+- More of the interface in high resolution, first what you see most often.
+- Computer players of the easier levels that also manage without the free trader.
+
+## 0.5: the aristocrats
+
+- A sixth tier with needs, goods and buildings of its own.
+- Some of their goods grow on farms beyond the home island: small islands found at sea become
+  worth settling.
 
 ## 1.0
 
 - Soldiers and land battles.
 - The unexplored map becomes the default; the known map stays a choice.
+- The rest of the interface in high resolution.
 - Internet play tested between two computers (multiplayer is experimental for now).
 
 ## Later
