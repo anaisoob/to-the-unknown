@@ -77,17 +77,17 @@ def tear():
     w, h = 18, 25
     # the bomb's fuse: from its neck up to the top right
     d = ImageDraw.Draw(img)
-    fuse = [(9.6, 8.6), (10.6, 6.6), (12.4, 4.6), (13.9, 2.6), (14.6, 0.2)]
+    fuse = [(10.6, 8.6), (11.6, 6.6), (13.4, 4.6), (14.9, 2.6), (15.6, 0.2)]
     d.line(pts(fuse), fill=DARK, width=int(U * 1.3), joint='curve')
-    # the ball, black with its shine, partly left of the picture as in the fork's
-    cx, cy, r = 4.0, 13.8, 6.0
+    # the ball, black with its shine, whole inside the picture (the fork's lost its left edge)
+    cx, cy, r = 5.6, 14.0, 5.5
     d.ellipse([(cx - r) * U, (cy - r) * U, (cx + r) * U, (cy + r) * U], fill=BOMB)
     shine = Image.new('L', img.size, 0)
     ImageDraw.Draw(shine).ellipse([(cx + 1.4) * U, (cy - 2.8) * U, (cx + 4.4) * U, (cy + 0.6) * U], fill=255)
     shine = shine.filter(ImageFilter.GaussianBlur(U * 0.8))
     fill(img, shine, BOMB_LIGHT)
     # the neck where the fuse goes in
-    neck = [(7.6, 8.4), (9.8, 6.9), (11.4, 9.4), (9.2, 10.8)]
+    neck = [(8.6, 8.8), (10.8, 7.3), (12.2, 9.6), (10.0, 11.1)]
     d.polygon(pts(neck), fill=(70, 66, 52, 255))
     return img
 
