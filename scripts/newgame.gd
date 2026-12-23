@@ -169,7 +169,7 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 	ai_diff.focus_mode = Control.FOCUS_NONE
 	ai_diff.select(maxi(0, ai_diff.get_item_index(clampi(int(setting("AIDifficulty")), 0, 3))))
 	ai_diff.item_selected.connect(func(i): save_setting("AIDifficulty", ai_diff.get_item_id(i)))
-	ai_diff.tooltip_text = "Very easy: it stays a little behind you. Easy: the AI as in the original game. Standard: it keeps pace with you. Hard: it plays as well as it can."
+	ai_diff.tooltip_text = "Very easy: it stays a little behind you. Easy: it builds at its own pace. Neither ever starts a war; they fight back when attacked. Standard: it keeps pace with you. Hard: it plays as well as it can."
 	_row(opponents, "AI difficulty:", ai_diff)
 	# SingleplayerMenu._update_map_infos: a map sets the AI players to its players - 1
 	var by_map := func(i: int):

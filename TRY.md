@@ -665,3 +665,9 @@ cases that must still end the game; community.gd: German).
 | `G -- --quickstart`, press P | The map dims, "Paused" and "P: continue" in the middle; panels and the minimap still work. P again: gone. The pause menu (Esc) alone shows no "Paused". |
 | same, right click on the tent | Per tier: most inhabitants and the goods they want; a right click on a good opens its card. Warehouse, main square, tower: what it does and its range. |
 | Press P, save, load the save | The game comes back paused with "Paused" shown; P goes on. |
+## Easy without the Free Trader, and peaceful (branch easy-ai-no-trader)
+
+| Command | What to see |
+|---|---|
+| `G -- --map=random:11:150:50:70:70:30 --seed=11 --ai=2 --run=7200 --tiertimes --notrader --nopirate --aidiff=easy,easy` | Both Easy AIs first settle where iron and clay are, never declare war; about 640 people together at 110 min (263 before). |
+| New game window, the AI difficulty's tooltip | Says Easy and Very easy never start a war and fight back when attacked (also in German). |

@@ -441,8 +441,8 @@ msgstr "Normal"
 msgid "Hard"
 msgstr "Schwer"
 
-msgid "Very easy: it stays a little behind you. Easy: the AI as in the original game. Standard: it keeps pace with you. Hard: it plays as well as it can."
-msgstr "Sehr leicht: sie bleibt ein wenig hinter Euch. Leicht: die KI wie im ursprünglichen Spiel. Normal: sie hält mit Euch Schritt. Schwer: sie spielt so gut sie kann."
+msgid "Very easy: it stays a little behind you. Easy: it builds at its own pace. Neither ever starts a war; they fight back when attacked. Standard: it keeps pace with you. Hard: it plays as well as it can."
+msgstr "Sehr leicht: sie bleibt ein wenig hinter Euch. Leicht: sie baut in ihrem eigenen Tempo. Beide beginnen nie einen Krieg; angegriffen wehren sie sich. Normal: sie hält mit Euch Schritt. Schwer: sie spielt so gut sie kann."
 
 msgid "String to initialize random number generator with"
 msgstr "Zeichenkette, mit der der Zufallsgenerator beginnt"
@@ -1340,3 +1340,5 @@ msgstr "Bewohner und was sie wollen, je Stufe. Ein Haus steigt auf, sobald jedes
 
 msgid "Stores the settlement's goods; its carriers fetch them within its range."
 msgstr "Lagert die Waren der Siedlung; seine Träger holen sie in seiner Reichweite ab."
+msgid "Computer players on Easy and Very easy never start a war, and without the Free Trader they first settle where iron and clay are."
+msgstr "Computerspieler auf Leicht und Sehr leicht beginnen nie einen Krieg und siedeln ohne den Freien Händler zuerst, wo Eisen und Lehm sind."

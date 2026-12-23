@@ -186,9 +186,10 @@ func may_build_houses() -> bool:
 	return mine < maxi(SLOW_MIN_HOUSES, ceili(theirs * SLOW_HOUSES)) or broke()  # taxes pay for the higher tiers
 
 
-## Look for a self-sufficient first settlement when tools cannot be bought.
+## Look for a self-sufficient first settlement when tools cannot be bought (Easy and Very easy
+## too: without the trader the fork's island choice by size alone left them without iron).
 func prefers_initial_deposits() -> bool:
-	return level == "hard" and ai.sim.trader.ships.is_empty() and ai.settlement_managers.is_empty()
+	return (level == "hard" or easy()) and ai.sim.trader.ships.is_empty() and ai.settlement_managers.is_empty()
 
 
 func _has_local_iron(sm) -> bool:
