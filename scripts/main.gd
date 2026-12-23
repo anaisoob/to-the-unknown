@@ -1084,6 +1084,8 @@ func can_build(kind: String, origin: Vector2i, rot := 45, check_costs := true, o
 	var mine: bool = owner == sim.me and commands != null  # this computer's builds still waiting count
 	if mine and commands.waiting_overlaps(_footprint(kind, origin, rot)):
 		return false
+	if sim.explore.enabled and not _footprint(kind, origin, rot).all(func(c): return sim.explore.is_known(owner, c)):
+		return false  # the unexplored map: nothing is built where its builder has not seen
 	if d.from_ship:
 		# UH BuildableSingleFromShip: near the ship, ocean within 3 tiles, no settlement on
 		# its tiles and none of the player's on the island yet (ISLAND_ALREADY_SETTLED)
@@ -2529,6 +2531,8 @@ func _building_at(at: Vector2, accept: Callable):
 				best_y = s.global_position.y
 	if best == null:
 		best = occupied.get(Vector2i(roundi(t.x), roundi(t.y)))
+	if best != null and fogged(best):
+		return null  # in the dark (the unexplored map)
 	return best if best != null and accept.call(best) else null
 
 

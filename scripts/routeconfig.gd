@@ -10,6 +10,7 @@ const Settings := preload("res://scripts/settings.gd")
 const Tabs := preload("res://scripts/tabs.gd")
 const Main := preload("res://scripts/main.gd")
 const MAP_SIZE := Vector2i(256, 256)          # the minimap icon
+const UNKNOWN := Color8(40, 50, 62)            # not seen yet (the unexplored map)
 const ISLAND := Color8(137, 117, 87)          # Minimap.COLORS
 const WATER := Color8(198, 188, 165)
 const NAME_CHARS := 14                         # settlement names longer than that are cut
@@ -484,7 +485,9 @@ func _map_image() -> Image:
 		for y in MAP_SIZE.y:
 			var p := _to_world(Vector2(x, y))
 			var colour := WATER
-			if main.ground.has(p):
+			if main.fog != null and not main.fog.known(p):
+				colour = UNKNOWN  # the unexplored map
+			elif main.ground.has(p):
 				colour = own if main.sim.area.has(p) else (main.owner_color(str(main.sim.claimed[p].owner)) if main.sim.claimed.has(p) else ISLAND)
 			img.set_pixel(x, y, colour)
 	return img
@@ -501,6 +504,8 @@ func _to_map(p: Vector2) -> Vector2:
 
 func _draw_map_icons() -> void:
 	for w in main.sim.warehouses():
+		if main.fog != null and not main.fog.known(w.origin):
+			continue
 		var at := _to_map(Vector2(w.origin) + Vector2(main.sim.size_of(w)) / 2)
 		if main.world.icons.has("minimap_warehouse"):
 			var tex: AtlasTexture = main._tex(main.world.icons.minimap_warehouse)
@@ -518,6 +523,8 @@ func _draw_map_icons() -> void:
 func _on_map_input(ev: InputEvent) -> void:
 	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 		var st = main.sim.settlement_at(_to_world(ev.position))
+		if main.fog != null and not main.fog.known(_to_world(ev.position)):
+			st = null  # a settlement the player has not found
 		if st != null:
 			for w in main.sim.warehouses():
 				if is_same(main.sim.settlement_of(w), st):

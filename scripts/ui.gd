@@ -722,6 +722,8 @@ const SELECT_ON_CLICK := ["SETTLERS_MOVED_DOWN"]
 func add_message(id: String, point = null, values := {}, speech := true) -> void:
 	if not main.world.messages.has(id) or message_box == null:
 		return
+	if point != null and main.fog != null and not main.fog.known(Vector2i(Vector2(point).round())):
+		return  # the unexplored map: nothing is told about places the player has not seen
 	var now := Time.get_ticks_msec()
 	var check: bool = point != null and id in CHECK_DUPLICATE
 	if check and last_message.has(id):
