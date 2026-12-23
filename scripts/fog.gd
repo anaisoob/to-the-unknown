@@ -57,7 +57,7 @@ var texture: ImageTexture
 var _dirty := false
 
 
-func _init(view, style := "blue") -> void:
+func _init(view, style := "paper") -> void:
 	main = view
 	explore = main.sim.explore
 	z_index = 3  # over the buildings, ships, status icons and health bars
@@ -70,7 +70,7 @@ func _init(view, style := "blue") -> void:
 	shader.code = SHADER
 	var mat := ShaderMaterial.new()
 	mat.shader = shader
-	var s: Array = STYLES.get(style, STYLES.blue)
+	var s: Array = STYLES.get(style, STYLES.paper)
 	mat.set_shader_parameter("fog", texture)
 	mat.set_shader_parameter("texel", Vector2(1.0 / explore.size.x, 1.0 / explore.size.y))
 	mat.set_shader_parameter("colour", Color(s[0], s[1]))
