@@ -151,9 +151,8 @@ EXTRA_VARIANTS = {
 	# the settlers' two-storey house, manthus's half-timbered house with Janexx's thatch, half as
 	# often as each of the others (art/settler-house3/render.py)
 	'as_house3': ('tent', 'TIER.SETTLERS', 'settler-house3', 'as_house1', 5),
-	# two more pioneers' huts made from Kaschte's as_hut1: small, and wide (art/pioneer-huts/render.py)
+	# a small pioneers' hut made from Kaschte's as_hut1 (art/pioneer-huts/render.py)
 	'as_hut3': ('tent', 'TIER.PIONEERS', 'pioneer-huts', 'as_hut1', 10),
-	'as_hut4': ('tent', 'TIER.PIONEERS', 'pioneer-huts', 'as_hut1', 10),
 }
 # weights changed from the fork's yaml: (building, tier, set) -> weight; fewer blue roofs
 WEIGHT_FIX = {('tent', 'TIER.CITIZENS', 'as_stonehouse3'): 5}

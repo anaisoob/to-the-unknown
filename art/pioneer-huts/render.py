@@ -1,14 +1,11 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Renders two more pioneers' huts from Kaschte's hut scene pioneer-house-02.blend (as_hut1) in
+"""Renders a small pioneers' hut from Kaschte's hut scene pioneer-house-02.blend (as_hut1) in
 Blender 2.79 Internal, with the fork's camera for it (development/render_hd_pioneer_houses.py
 there): 384x320, the hair grass twice as thick. Writes 45.png ... 315.png into OUT:
 
     blender -b pioneer-house-02.blend --python art/pioneer-huts/render.py -- as_hut3 OUT
-    blender -b pioneer-house-02.blend --python art/pioneer-huts/render.py -- as_hut4 OUT
 
 as_hut3: the house alone, without its side room, its shingles the colour of straw.
-as_hut4: the side room on both long sides of the house (a copy turned half round the house's
-middle), the stones and the barrel that stood there taken away.
 """
 import math
 import os
@@ -16,9 +13,6 @@ import sys
 
 import bpy
 from mathutils import Matrix, Vector
-
-HOUSE_MIDDLE = Vector((0.0, 0.16, 0.0))  # the middle of the house's roof, seen from above
-
 
 def middle(obj):
 	points = [obj.matrix_world * Vector(c) for c in obj.bound_box]
@@ -71,21 +65,8 @@ def main():
 		for slot in shingles.texture_slots:
 			if slot and slot.texture and slot.texture.type == 'IMAGE':
 				slot.texture.factor_red, slot.texture.factor_green, slot.texture.factor_blue = straw
-	elif kind == 'as_hut4':
-		for obj in objects:  # the stones and barrel behind the house make room for the copy
-			m, _ = middle(obj)
-			materials = {s.material.name for s in obj.material_slots if s.material}
-			if m.x > 0.35 and m.y > 0.25 and materials <= {'stone', 'Material.010', 'Material.011'}:
-				obj.hide_render = True
-		turn = Matrix.Translation(HOUSE_MIDDLE) * Matrix.Rotation(math.pi, 4, 'Z') * Matrix.Translation(-HOUSE_MIDDLE)
-		for obj in room:
-			copy = obj.copy()
-			scene.objects.link(copy)
-			copy.layers = obj.layers[:]
-			copy.matrix_world = turn * obj.matrix_world
-			objects.append(copy)
 	else:
-		raise SystemExit('as_hut3 or as_hut4')
+		raise SystemExit('as_hut3')
 	originals = {obj.name: obj.matrix_world.copy() for obj in objects}
 	for index, angle in enumerate((45, 135, 225, 315)):  # the fork's turns for this scene
 		rotation = Matrix.Rotation(math.radians(index * 90), 4, 'Z')
