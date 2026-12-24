@@ -685,3 +685,10 @@ cases that must still end the game; community.gd: German).
 | `G`, the view over a main square, turned left and back (or right and back) many times | The square's roofs, stalls and pole stay their size and in place (a band of the square hidden in one view and shown again in the next used to grow twice as big each time, a huge blurred roof over the screen, and the square's front looked broken under the houses). Check: `G -- --settled --zoom=1 --squaretest=as_mainsquare_timberframed0:225 --turns=-1,1,-1,1,-1,1 --shot=/tmp/t.png` (`--turns`: the view turned before the shot, -1 left, 1 right). |
 | `G`, a house moves up to a new tier | The message names the tier with its number: "Your inhabitants are now Pioneers (level 2)." (German "Eure Einwohner sind jetzt Pioniere (Stufe 2).") |
 | `G`, Build menu: hunter, potato field, farm, sugar cane field, tobacconist, herbary, doctor, alvearies, pastry shop, public bath | Their icons drawn anew at 2x as the rest (deer head, potatoes, hoe, sugar cane, cigar, herbs with the medicine box, staff of Asclepius, honeycombs, cake, the bath's pool corner). |
+
+## The pioneers' house with the well on its tiles (art/pioneer-hut2)
+
+| Command | What to see |
+| --- | --- |
+| `G -- --nopirate --settled "--place=tent@~60,20@45@as_hut2" --select=tent --at=60,20 --zoom=2 --shot=/tmp/h.png` (add `--turns=1`, `1,1`, `1,1,1` for the other views) | The house with two roofs and the stone well stands in the middle of its dark 2x2 square in every view, the well inside the square; before it stood on the back half, the well outside. |
+| `G`, a pioneer town, turn the view | That house no longer seems to move toward the main square or the road behind it. |

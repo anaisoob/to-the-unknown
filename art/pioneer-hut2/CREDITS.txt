@@ -1,0 +1,6 @@
+The pioneers' house as_hut2 is rendered again for To The Unknown from riidom's original
+Unknown Horizons scene uh_pioneer_house_01_A.blend,
+http://opengameart.org/content/tents-and-a-house-unknown-horizons , with its own materials,
+its ground moved to the place of the building's tiles. Creative Commons Attribution
+ShareAlike 3.0 Unported.
+Render: art/pioneer-hut2/render.py of To The Unknown.
