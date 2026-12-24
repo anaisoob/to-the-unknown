@@ -692,3 +692,10 @@ cases that must still end the game; community.gd: German).
 | --- | --- |
 | `G -- --nopirate --settled "--place=tent@~60,20@45@as_hut2" --select=tent --at=60,20 --zoom=2 --shot=/tmp/h.png` (add `--turns=1`, `1,1`, `1,1,1` for the other views) | The house with two roofs and the stone well stands in the middle of its dark 2x2 square in every view, the well inside the square; before it stood on the back half, the well outside. |
 | `G`, a pioneer town, turn the view | That house no longer seems to move toward the main square or the road behind it. |
+
+## The settlers' two-storey house (art/settler-house3)
+
+| Command | What to see |
+| --- | --- |
+| `G -- --nopirate --settled "--place=tent@~60,20@45@as_house3;tent@~63,20@45@as_house1;tent@~66,20@45@as_house0" --at=63,20 --zoom=2 --shot=/tmp/h3.png` (`--turns=1` etc. for the other views) | The new house (white plaster, dark timbers, thatch, chimney) beside two settlers' houses: a little bigger, on its tiles like them. |
+| `G`, a town that reaches the settlers | About one settlers' house in seven is the two-storey one. |
