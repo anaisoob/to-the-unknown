@@ -645,3 +645,7 @@ cases that must still end the game; community.gd: German).
 | --- | --- |
 | `G -- --nopirate --settled "--place=tent@~60,20@45@as_hut2" --select=tent --at=60,20 --zoom=2 --shot=/tmp/h.png` (add `--turns=1`, `1,1`, `1,1,1` for the other views) | The house with two roofs and the stone well stands in the middle of its dark 2x2 square in every view, the well inside the square; before it stood on the back half, the well outside. |
 | `G`, a pioneer town, turn the view | That house no longer seems to move toward the main square or the road behind it. |
+
+## Scroll hitches on a big map (top bar fix)
+Load a big game (many trees), turn on Show FPS, scroll with the mouse at the edge and WASD.
+Compare the log: `~/.local/share/to-the-unknown/perf/slow-frames.log` (start with `--slowms=25`).

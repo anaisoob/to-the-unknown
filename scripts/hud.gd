@@ -562,9 +562,13 @@ func _check_gold(gold: int, bal: int) -> void:
 ## Settlement.balance: taxes of the last round minus the running costs, plus the trade.
 func balance() -> int:
 	var b := 0
-	for building in main.sim.buildings:  # the local player's (he pays for those outside too)
-		if main.sim.building_owner(building) in [main.sim.me, ""]:
-			b += int(building.get("last_tax", 0)) - main.sim.running_cost(building)
+	for kind in main.sim.by_kind:  # the local player's (he pays for those outside too)
+		var d: Dictionary = main.sim.world.buildings[kind]
+		if int(d.running_cost) == 0 and not d.get("settler", false):
+			continue  # trees, deposits, fields, ...: neither taxes nor costs (7000 on a big map)
+		for building in main.sim.by_kind[kind]:
+			if main.sim.building_owner(building) in [main.sim.me, ""]:
+				b += int(building.get("last_tax", 0)) - main.sim.running_cost(building)
 	for st in main.sim.settlements:  # + sell income - buy expenses of his trade posts
 		if st.owner != main.sim.me:
 			continue
