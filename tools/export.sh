@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Exports the game for Linux and Windows in one go, from Linux:
-#   tools/export.sh [out dir]
+# Exports the game for Linux, Windows and macOS in one go, from Linux:
+#   tools/export.sh [--linux] [out dir]
+# --linux: the Linux build only (the everyday test build; Windows and macOS only for a
+# release or when asked).
 # Default out dir: build/{linux,windows} on main,
 # build-<branch>/ on other branches. Each holds the program and its .pck (the game's data);
 # copy the whole folder to play it elsewhere.
@@ -26,6 +28,11 @@ case "$branch" in
 	main|"") default="$here/build" ;;
 	*) default="$here/build-${branch//\//-}" ;;
 esac
+platforms="linux windows"
+if [ "${1:-}" = "--linux" ]; then
+	platforms="linux"
+	shift
+fi
 out="$(realpath -m "${1:-$default}")"
 
 for f in "$godot" "$templates/linux_release.x86_64" "$templates/windows_release_x86_64.exe" \
@@ -128,11 +135,13 @@ EOF
 	"$godot" --headless --path "$here" --import >/dev/null 2>&1
 
 rm -rf "$out/linux" "$out/windows" "$out/macos"
-mkdir -p "$out/linux" "$out/windows"
+for target in $platforms; do mkdir -p "$out/$target"; done
 touch "$out/.gdignore"  # inside the project (build/): Godot must not import or export it
 "$godot" --headless --path "$here" --export-release "Linux" "$out/linux/ToTheUnknown.x86_64"
-"$godot" --headless --path "$here" --export-release "Windows" "$out/windows/ToTheUnknown.exe"
-for target in linux windows; do  # the authors and licences of the art, sounds and fonts
+if [ "$platforms" != linux ]; then
+	"$godot" --headless --path "$here" --export-release "Windows" "$out/windows/ToTheUnknown.exe"
+fi
+for target in $platforms; do  # the authors and licences of the art, sounds and fonts
 	cp "$here/gen/LICENSE.txt" "$out/$target/LICENSE.txt"  # written by the converter with the art
 	cp -r "$here/gen/licenses" "$out/$target/licenses"
 	rm -f "$out/$target/licenses/.gdignore"
@@ -140,10 +149,12 @@ done
 # the engine's own licence and those of the libraries built into it (MIT: must go along)
 "$godot" --headless --script "$here/tools/godot_license.gd" 2>/dev/null | sed '1,2{/^Godot Engine v/d;/^$/d}' \
 	> "$out/linux/licenses/GODOT.txt"
-cp "$out/linux/licenses/GODOT.txt" "$out/windows/licenses/GODOT.txt"
+[ "$platforms" = linux ] || cp "$out/linux/licenses/GODOT.txt" "$out/windows/licenses/GODOT.txt"
 # macOS: a universal .app in a zip, written from Linux (ad-hoc signed, not notarised), the
 # licences and a note on the first start beside it
-if [ -f "$templates/macos.zip" ]; then
+if [ "$platforms" = linux ]; then
+	:
+elif [ -f "$templates/macos.zip" ]; then
 	mkdir -p "$out/macos"
 	"$godot" --headless --path "$here" --export-release "macOS" "$out/macos/ToTheUnknown-macos.zip"
 	cp "$here/gen/LICENSE.txt" "$out/macos/LICENSE.txt"
@@ -171,12 +182,14 @@ X-KDE-RunOnDiscreteGpu=true
 EOF
 chmod +x "$out/linux/to-the-unknown.desktop"
 # Windows installer (tools/windows-installer.sh) when Wine and Inno Setup are there
-if command -v "$WINE" >/dev/null 2>&1 && [ -f "$ISCC" ]; then
+if [ "$platforms" = linux ]; then
+	:
+elif command -v "$WINE" >/dev/null 2>&1 && [ -f "$ISCC" ]; then
 	"$here/tools/windows-installer.sh" "$out"
 else
 	echo "no Windows installer: Wine or Inno Setup missing (see tools/paths.sh)"
 fi
-ls -la "$out/linux" "$out/windows"
+for target in $platforms; do ls -la "$out/$target"; done
 if [ -d "$out/macos" ]; then  # (an "&&" here would end the script with 1 without it)
 	ls -la "$out/macos"
 fi
