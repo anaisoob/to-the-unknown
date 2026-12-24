@@ -193,7 +193,12 @@ func own_buildings(kind: String) -> Array:
 
 
 func _own_buildings(kind: String) -> Array:
-	return sm.ai.sim.of_kind(kind).filter(func(b): return is_same(sm.ai.sim.settlement_of(b), sm.settlement))
+	var claimed: Dictionary = sm.ai.sim.claimed  # sim.settlement_of, without its calls: trees are 5000
+	var out := []
+	for b in sm.ai.sim.of_kind(kind):
+		if is_same(claimed.get(b.origin), sm.settlement):
+			out.append(b)
+	return out
 
 
 # the port's: from the settlers on bricks run short (windmills, breweries and the houses'
