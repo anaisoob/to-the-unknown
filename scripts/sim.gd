@@ -800,9 +800,12 @@ func add_building(b: Dictionary, grown := false, start_inv := {}) -> void:
 func _check_covered_by_farm(b: Dictionary) -> void:
 	if b.get("removed", false):
 		return
-	for f in buildings:
-		if data(f).fields_only and is_same(settlement_of(f), settlement_of(b)) and rects_distance2(f, b) <= int(data(f).radius) * int(data(f).radius):
-			return
+	for kind in by_kind:  # the farms only (not every tree)
+		if not world.buildings[kind].fields_only:
+			continue
+		for f in by_kind[kind]:
+			if is_same(settlement_of(f), settlement_of(b)) and rects_distance2(f, b) <= int(data(f).radius) * int(data(f).radius):
+				return
 	notify("FIELD_NEEDS_FARM", b.origin, {})
 
 
@@ -1155,9 +1158,11 @@ var _square_recheck := false
 
 func _recheck_squares() -> void:
 	_square_recheck = false
-	for b in buildings:
-		if data(b).settler and not b.get("connected", true) and main_square_reachable(b):
-			b.connected = true
+	for kind in by_kind:  # the houses only, in the order of buildings
+		if world.buildings[kind].settler:
+			for b in by_kind[kind]:
+				if not b.get("connected", true) and main_square_reachable(b):
+					b.connected = true
 
 
 ## UH Settler._check_main_square_in_range: a main square in range, reachable on trails.

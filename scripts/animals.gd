@@ -266,12 +266,24 @@ func _digested(a: Dictionary) -> void:
 
 
 ## _has_room_for_offspring: the island's trees / 15, this species' share of it.
+var _island_trees := [-1, {}]  # [sim.change_id, island -> trees]
+
+
+## The trees of every island, counted again only when buildings or trees change (an
+## animal asked this of all 5000 trees each time it had eaten).
+func _trees_per_island() -> Dictionary:
+	if int(_island_trees[0]) != sim.change_id:
+		var count := {}
+		for b in sim.of_kind("tree"):
+			var island := int(sim.island_of.get(b.origin, -1))
+			count[island] = int(count.get(island, 0)) + 1
+		_island_trees = [sim.change_id, count]
+	return _island_trees[1]
+
+
 func _room_for_offspring(a: Dictionary) -> bool:
 	var island := int(sim.island_of.get(a.cell, -1))
-	var trees := 0
-	for b in sim.of_kind("tree"):
-		if int(sim.island_of.get(b.origin, -1)) == island:
-			trees += 1
+	var trees := int(_trees_per_island().get(island, 0))
 	var limit := trees / TREES_PER_ANIMAL
 	for s in SPECIES_SHARE:
 		if s[0] == a.type:
