@@ -1409,6 +1409,9 @@ def main():
 	gui = out / 'gui'
 	(gui / 'greyscale').mkdir(parents=True, exist_ok=True)
 	kind_of[building_ids['TRAIL']] = 'trail'
+	# the scenarios first: their logbook's pictures are the fork's (e.g. a good's icon), and the
+	# pictures drawn anew below must replace them in gen/gui, not the other way round
+	write_scenarios(uh, out, res, unit_ids, building_ids, kind_of)
 	menu_text = (objects / 'gui_buildmenu/build_menu_per_tier.yaml').read_text()
 	# our port's choice (the user's, 2026-11-21): the player may build the wooden tower too;
 	# in the fork only computer players build it, its menu entry is commented out
@@ -1648,7 +1651,6 @@ def main():
 			collect(v, everyday)
 	world['object_pages'] = sorted(everyday | (ships_and_combat - set(packer.rare)))
 	(out / 'world.json').write_text(json.dumps(world, separators=(',', ':')))
-	write_scenarios(uh, out, res, unit_ids, building_ids, kind_of)
 	from convert_lang import write_translations  # gen/lang/<lang>.json
 	write_translations(uh, out, Path(__file__).resolve().parent.parent)
 
