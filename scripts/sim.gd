@@ -1453,9 +1453,11 @@ func allow_house_upgrade(b: Dictionary) -> void:
 
 func set_upgrade_permission(st: Dictionary, level: int, allowed: bool) -> void:
 	st.perms[level] = allowed
-	for b in buildings:
-		if data(b).settler and b.level == level and is_same(settlement_of(b), st):
-			_check_production(b)
+	for kind in by_kind:  # the houses only, in the order of buildings (not every tree)
+		if world.buildings[kind].settler:
+			for b in by_kind[kind]:
+				if b.level == level and is_same(settlement_of(b), st):
+					_check_production(b)
 	inventory_changed.emit()
 
 
