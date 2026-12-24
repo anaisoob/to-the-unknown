@@ -1342,3 +1342,6 @@ msgid "Stores the settlement's goods; its carriers fetch them within its range."
 msgstr "Lagert die Waren der Siedlung; seine Träger holen sie in seiner Reichweite ab."
 msgid "Computer players on Easy and Very easy never start a war, and without the Free Trader they first settle where iron and clay are."
 msgstr "Computerspieler auf Leicht und Sehr leicht beginnen nie einen Krieg und siedeln ohne den Freien Händler zuerst, wo Eisen und Lehm sind."
+
+msgid "Your inhabitants are now {tier} (level {level})."
+msgstr "Eure Einwohner sind jetzt {tier} (Stufe {level})."

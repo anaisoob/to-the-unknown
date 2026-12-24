@@ -745,6 +745,11 @@ func add_message(id: String, point = null, values := {}, speech := true) -> void
 	for k in values:
 		if k != "goods_ids":
 			text = text.replace("{%s}" % k, str(values[k]))
+	if id == "SETTLER_LEVEL_UP" and values.has("level"):  # the tier's name, its number after it
+		var tier := int(values.level) - 1
+		if tier >= 0 and tier < main.world.tier_names.size():
+			text = Lang.t("Your inhabitants are now {tier} (level {level}).",
+					{"tier": main.world.tier_names[tier], "level": values.level})
 	var on_click := Callable()
 	if point != null and id in SELECT_ON_CLICK:
 		on_click = func():
