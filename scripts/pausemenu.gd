@@ -163,8 +163,23 @@ func _load() -> void:
 	Dialogs.load_game(main, func(path):
 		if not main.saves.can_load(main, path):
 			return
-		Main.pending_load = path
-		main.get_tree().reload_current_scene())
+		if not main.saves.unsaved():
+			_load_now(path)
+			return
+		# the port's: the fork loads at once, the game played since its last save is lost
+		Dialogs.quit_session(main, "Load game", func(choice):
+			if choice == "":
+				return
+			if choice == "save":
+				if not main.saves.quicksave():
+					Dialogs.popup(main, "Error", "Failed to save.")
+					return
+			_load_now(path), true))
+
+
+func _load_now(path: String) -> void:
+	Main.pending_load = path
+	main.get_tree().reload_current_scene()
 
 
 ## The editor's "Load map": its start menu again (a new map, a map, a saved game's map).

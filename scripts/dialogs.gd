@@ -371,10 +371,11 @@ static func save_name(parent: Node, on_save: Callable) -> void:
 
 ## QuitSessionDialog: ✓ save and quit ("save"), the bin: quit without saving ("discard"),
 ## ✕ back to the game (""); on_choice gets one of them.
-static func quit_session(parent: Node, title: String, on_choice: Callable) -> void:
+static func quit_session(parent: Node, title: String, on_choice: Callable, loading := false) -> void:
 	var m := modal(parent, title, 472, "290")
 	var box: VBoxContainer = m[1]
-	var t := label("Save the game before quitting? You can continue it later from the main menu.")
+	var t := label("Save the game before loading another one? You can continue it later from the main menu." if loading
+			else "Save the game before quitting? You can continue it later from the main menu.")
 	t.custom_minimum_size = Vector2(400, 90)
 	box.add_child(t)
 	var row := HBoxContainer.new()  # ✕ at the left, the bin in the middle, ✓ at the right
@@ -386,13 +387,13 @@ static func quit_session(parent: Node, title: String, on_choice: Callable) -> vo
 	var s1 := Control.new()
 	s1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(s1)
-	var bin := MenuTheme.action_button("delete", "Quit without saving")
+	var bin := MenuTheme.action_button("delete", "Load without saving" if loading else "Quit without saving")
 	bin.pressed.connect(close.bind("discard"))
 	row.add_child(bin)
 	var s2 := Control.new()
 	s2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(s2)
-	ok_button(row, "Save and quit", close.bind("save"))
+	ok_button(row, "Save and load" if loading else "Save and quit", close.bind("save"))
 
 
 ## A text line with ✕ / ✓: on_ok gets the text (Enter is ✓, Esc is ✕).

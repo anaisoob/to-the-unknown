@@ -23,6 +23,7 @@ const SAVE_DIR := "user://saves"      # games saved with a name (pause menu)
 var autosave_seconds := -1.0  # real time, as UH's ExtScheduler; -1: the setting; --autosave-every=S
 var loaded_version := SAVE_VERSION  # the version of the save being loaded (old formats migrate)
 var counter := 0  # Session.savecounter: how often this game was saved
+var saved_tick := -1  # the tick this game was last saved or loaded at (-1: never)
 var _screen: Image  # the game as it was before the open dialogs
 var _autosave_timer := 0.0
 var _autosave_failure_reported := false
@@ -253,9 +254,15 @@ func save_game(path: String, message := "QUICKSAVE") -> bool:
 		DirAccess.remove_absolute(part)
 		return false
 	counter += 1
+	saved_tick = main.sim.tick
 	if message != "":
 		main.ui.add_message(message)
 	return true
+
+
+## Whether the game has gone on since it was last saved or loaded (asked before another loads).
+func unsaved() -> bool:
+	return main.sim.tick != saved_tick
 
 
 ## Tower._refresh_tier_appearance: a building saved before its tier got its own images takes
@@ -367,6 +374,7 @@ func load_game(path: String) -> void:
 	loaded_version = int(d.get("version", 0))
 	main.quick = false
 	counter = int(d.get("savecounter", 0))
+	saved_tick = int(d.sim.get("tick", -1)) if d.get("sim") is Dictionary else -1
 	main.view_rot = int(d.view.rot)
 	main.sim.load_state(d.sim)
 	if main.sim.me == main.sim.LOCAL:  # "player" is the first player's (another one's: Net.attach)

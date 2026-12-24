@@ -1345,3 +1345,12 @@ msgstr "Computerspieler auf Leicht und Sehr leicht beginnen nie einen Krieg und 
 
 msgid "Your inhabitants are now {tier} (level {level})."
 msgstr "Eure Einwohner sind jetzt {tier} (Stufe {level})."
+
+msgid "Save the game before loading another one? You can continue it later from the main menu."
+msgstr "Spiel vor dem Laden eines anderen speichern? Du kannst es später im Hauptmenü fortsetzen."
+
+msgid "Load without saving"
+msgstr "Laden ohne zu speichern"
+
+msgid "Save and load"
+msgstr "Speichern und laden"
