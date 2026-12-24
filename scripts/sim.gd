@@ -332,7 +332,7 @@ static func _call_name(c: Callable) -> String:
 ## For the slow frame log: the building, unit or ship a call was about.
 func _about(c: Callable) -> String:
 	var o = c.get_object()
-	if o != null and o.get("player") is Dictionary:  # a computer player's tick
+	if o != null and o.has_method("handle_settlements"):  # a computer player's tick
 		return "computer player %s" % str(o.player.get("name", ""))
 	for a in c.get_bound_arguments():
 		if a is Dictionary and (a.has("kind") or a.has("type")):
