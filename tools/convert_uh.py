@@ -135,7 +135,7 @@ REDRAWN = {'as_stonehouse1': 'citizen-townhouses', 'as_stonehouse4': 'citizen-to
 REDRAWN_ANIMATED = {'as_tent1': 'sailor-tents', 'as_tent4': 'sailor-tents', 'as_tent5': 'sailor-tents'}
 # action sets rendered again here with the fork's frame names and times (art/<folder>/<set>/<action>/<angle>/):
 # the cattle run, cows larger with longer legs and the grass lower (art/cattle-run)
-RERENDERED = {'as_cattlerun0': 'cattle-run'}
+RERENDERED = {'as_cattlerun0': 'cattle-run', 'as_decommissioned': 'status-icons'}  # the ZZZ: whitened and outlined
 # new image sets beside the fork's, drawn here likewise: set -> (building, tier, art folder, the
 # fork's set whose timing it takes, its weight at that tier: DEFAULT_WEIGHT is as likely as a
 # set the fork's yaml gives no weight)
