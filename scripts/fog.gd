@@ -3,6 +3,7 @@ extends Node2D
 ## computer's player has not seen (sim.explore). One pixel a cell in a small texture, drawn by
 ## the graphics card on one polygon over the map, softened over about two cells at its edge.
 ## A reveal changes only the texture (at most once a frame), never a scan of the map.
+const PerfLog := preload("res://scripts/perflog.gd")
 
 const OUTER := 200.0  # tiles beyond the map's edge: the dark covers even the void a far view shows
 ## The looks to choose from (--fog=blue|black|paper): colour, alpha, paper edge
@@ -113,13 +114,25 @@ func _on_revealed(owner: String, rect: Rect2i) -> void:
 	main.fog_revealed(rect)
 
 
-func _process(_delta: float) -> void:
+func _process(_delta: float) -> void:  # (timed for the slow frame log)
+	var t := Time.get_ticks_usec()
+	_process_timed(_delta)
+	PerfLog.timed("fog", t)
+
+
+func _process_timed(_delta: float) -> void:
 	if _dirty:
 		_dirty = false
 		texture.update(image)
 
 
-func _draw() -> void:
+func _draw() -> void:  # (timed for the slow frame log)
+	var t := Time.get_ticks_usec()
+	_draw_timed()
+	PerfLog.timed("fog drawn", t)
+
+
+func _draw_timed() -> void:
 	var lo := Vector2(explore.origin) - Vector2(0.5, 0.5)
 	var size := Vector2(explore.size)
 	var outer := Rect2(lo - Vector2(OUTER, OUTER), size + Vector2(2 * OUTER, 2 * OUTER))

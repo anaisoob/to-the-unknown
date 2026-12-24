@@ -1,6 +1,7 @@
 extends Node2D
 ## The yellow outline of a selected building (SelectableBuildingComponent.set_selection_outline):
 ## a child of its sprite, drawn behind it, the silhouette of its image moved every way.
+const PerfLog := preload("res://scripts/perflog.gd")
 
 const WIDTH := 2.0  # GFX.BUILDING_OUTLINE_WIDTH
 const SHADER := preload("res://scripts/outline.gdshader")
@@ -23,13 +24,25 @@ func _enter_tree() -> void:
 		z_index = -1  # a main square's parts are sorted one by one: under all objects
 
 
-func _process(_delta: float) -> void:
+func _process(_delta: float) -> void:  # (timed for the slow frame log)
+	var t := Time.get_ticks_usec()
+	_process_timed(_delta)
+	PerfLog.timed("outline", t)
+
+
+func _process_timed(_delta: float) -> void:
 	var sprite: Sprite2D = get_parent()
 	if sprite.texture != _shown or sprite.offset != _offset or sprite.has_meta(&"bands"):
 		queue_redraw()
 
 
-func _draw() -> void:
+func _draw() -> void:  # (timed for the slow frame log)
+	var t := Time.get_ticks_usec()
+	_draw_timed()
+	PerfLog.timed("outline drawn", t)
+
+
+func _draw_timed() -> void:
 	var sprite: Sprite2D = get_parent()
 	_shown = sprite.texture
 	_offset = sprite.offset

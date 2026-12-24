@@ -2,6 +2,7 @@ extends Node2D
 ## A block of ground tiles drawn in one canvas item; redrawn when the view turns. The surf
 ## moves by itself (waves.gdshader); other animated tiles, if a map has any, are redrawn
 ## when their frame changes.
+const PerfLog := preload("res://scripts/perflog.gd")
 
 var main: Node2D
 var cells: Array = []      # [Vector2i, tile key without rotation, map rotation, ground id, phase ms]
@@ -160,7 +161,13 @@ const OPAQUE_ONLY := preload("res://scripts/opaque_only.gdshader")
 
 ## Every tile as its cell's diamond (no seams), the opaque ones also as the whole image
 ## (what reaches over the cell's edge, e.g. the coast's sand).
-func _draw() -> void:
+func _draw() -> void:  # (timed for the slow frame log)
+	var t := Time.get_ticks_usec()
+	_draw_timed()
+	PerfLog.timed("ground drawn", t)
+
+
+func _draw_timed() -> void:
 	var t := Time.get_ticks_msec()
 	for entry in tiles:
 		if entry[5] >= 0:
@@ -172,14 +179,26 @@ func _draw() -> void:
 
 
 ## The surf with its first frame; the shader shows the frame of the moment.
-func _draw_waves() -> void:
+func _draw_waves() -> void:  # (timed for the slow frame log)
+	var t := Time.get_ticks_usec()
+	_draw_waves_timed()
+	PerfLog.timed("ground waves drawn", t)
+
+
+func _draw_waves_timed() -> void:
 	for entry in tiles:
 		if entry[5] >= 0:
 			main.draw_diamond(waves, entry[1].frames[0], entry[3], Color(entry[5] / 255.0, 1, 1, 1))
 
 
 ## Their dry sand does not move: the first frame's.
-func _draw_opaque() -> void:
+func _draw_opaque() -> void:  # (timed for the slow frame log)
+	var t := Time.get_ticks_usec()
+	_draw_opaque_timed()
+	PerfLog.timed("ground drawn", t)
+
+
+func _draw_opaque_timed() -> void:
 	var t := Time.get_ticks_msec()
 	for entry in tiles:
 		if entry[4]:
@@ -187,7 +206,13 @@ func _draw_opaque() -> void:
 			main.draw_image(opaque, e, entry[0])
 
 
-func _process(_delta: float) -> void:
+func _process(_delta: float) -> void:  # (timed for the slow frame log)
+	var t := Time.get_ticks_usec()
+	_process_timed(_delta)
+	PerfLog.timed("ground chunks", t)
+
+
+func _process_timed(_delta: float) -> void:
 	if _dirty:
 		_draw_if_seen()
 		return

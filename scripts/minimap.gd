@@ -2,6 +2,7 @@ extends Control
 ## UH Minimap (horizons/gui/widgets/minimap.py): the map turned like the camera, islands,
 ## the settlement in the player's colour, the warehouse, ships and the camera's view.
 ## Left click or drag: look there; right click: the selected ship sails there.
+const PerfLog := preload("res://scripts/perflog.gd")
 
 const Main := preload("res://scripts/main.gd")
 const SIZE := Vector2i(160, 120)          # minimap.xml
@@ -35,7 +36,13 @@ func _init(view: Main) -> void:
 	texture = ImageTexture.create_from_image(image)
 
 
-func _process(delta: float) -> void:
+func _process(delta: float) -> void:  # (timed for the slow frame log)
+	var t := Time.get_ticks_usec()
+	_process_timed(delta)
+	PerfLog.timed("minimap", t)
+
+
+func _process_timed(delta: float) -> void:
 	_timer += delta
 	if _timer >= UPDATE_SECONDS or _drawn_for.is_empty():
 		_timer = 0.0
@@ -131,7 +138,13 @@ func _paper_rim(hidden: PackedByteArray) -> void:
 var _selected_at = null  # where the selected ship is on the minimap (this drawing)
 
 
-func _draw() -> void:
+func _draw() -> void:  # (timed for the slow frame log)
+	var t := Time.get_ticks_usec()
+	_draw_timed()
+	PerfLog.timed("minimap drawn", t)
+
+
+func _draw_timed() -> void:
 	draw_texture(texture, Vector2.ZERO)
 	for wh in main.sim.warehouses():
 		if not _seen(wh.origin):

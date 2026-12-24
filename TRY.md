@@ -729,3 +729,12 @@ Start with `-- --slowms=25`, turn on Show FPS. Under a slow frame the log now ha
 `long call <name> <ms>: <what it was about>; parts: ...` for every simulation call over 15 ms
 (a computer player's tick with its parts, a building's finished production with its listeners)
 and `atlas pages loaded: ...` when pictures were loaded in that frame.
+
+## Save question before loading
+Play a little, Esc, Load, pick a game: a question asks to save first (Save and load / Load
+without saving / ✕ back). Right after saving or loading, Load loads at once.
+
+## What the player did in a slow frame
+Start with `-- --slowms=25`, Show FPS on. Under each slow frame: `view: zoom, zooming,
+scrolling, at, sprites in view, placing, selected, panel` and `drawing and the view's other
+work: ground drawn ms, fog ms, minimap ms ...` (parts over 1 ms).

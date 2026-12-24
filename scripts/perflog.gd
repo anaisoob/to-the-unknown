@@ -25,6 +25,16 @@ var _slow := 0
 var _second := 0
 var _second_count := 0
 var _pages := []  # atlas pages loaded in this frame: "page (ms)"
+var _zoom := 0.0  # the view in the frame before: what the player did (zoomed, scrolled)
+var _camera := Vector2.ZERO
+
+
+## The drawing scripts' and other nodes' parts of a frame (ground, fog, minimap, ...): kept
+## while the log is on, as Engine meta so that they need no reference to the log.
+static func timed(name: String, t0: int) -> void:
+	if Engine.has_meta(&"perf_parts"):
+		var d: Dictionary = Engine.get_meta(&"perf_parts")
+		d[name] = int(d.get(name, 0)) + Time.get_ticks_usec() - t0
 
 
 func _init(view) -> void:
@@ -71,6 +81,10 @@ func frame_started() -> void:
 	main.sim.long_calls.clear()
 	main.sim.measure_calls = enabled()
 	_pages.clear()
+	if main.sim.measure_calls:
+		Engine.set_meta(&"perf_parts", {})
+	elif Engine.has_meta(&"perf_parts"):
+		Engine.remove_meta(&"perf_parts")
 
 
 ## main.page: an atlas page was loaded (the first time something on it is shown).
@@ -93,6 +107,7 @@ func _frame_done() -> void:
 		return
 	var now := Time.get_ticks_usec()
 	var frame := now - _frame_start
+	_remember_view.call_deferred()  # after this frame's line: the next one compares with it
 	_frames += 1
 	_longest = maxi(_longest, frame)
 	if _summary_start == 0:
@@ -140,6 +155,48 @@ func _write_slow(frame: int) -> void:
 				("; parts: " + ", ".join(shown)) if not shown.is_empty() else ""])
 	if not _pages.is_empty():
 		_write("    atlas pages loaded: " + ", ".join(_pages))
+	var parts: Dictionary = Engine.get_meta(&"perf_parts", {})
+	var names := parts.keys().filter(func(n): return parts[n] >= 1000)
+	names.sort_custom(func(a, b): return parts[a] > parts[b])
+	if not names.is_empty():
+		_write("    drawing and the view's other work: " + ", ".join(names.slice(0, 6).map(
+				func(n): return "%s %.0f ms" % [n, parts[n] / 1000.0])))
+	_write("    view: " + _view())
+
+
+## What the player did and saw in the slow frame: zoom, scrolling, building, a window.
+func _view() -> String:
+	var out := ["zoom %.2f" % main.view_zoom()]
+	if absf(main.view_zoom() - _zoom) > 1e-4:
+		out.append("zooming (from %.2f)" % _zoom)
+	if main.camera.position.distance_to(_camera) > 0.5:
+		out.append("scrolling")
+	out.append("at %s" % str(Vector2i(main.to_tile(main.camera.position).round())))
+	out.append("%d sprites in view" % _sprites_in_view())
+	if main.build_type != "":
+		out.append("placing " + str(main.build_type))
+	if main.selected != null:
+		out.append("selected " + str(main.selected.get("kind", main.selected.get("type", "?"))) if main.selected is Dictionary else "selected")
+	if main.pause_menu.is_open():
+		out.append("pause menu open")
+	if main.ui.tab_content != null:
+		out.append("panel " + str(main.ui.tab_content.name))
+	return ", ".join(out)
+
+
+func _sprites_in_view() -> int:
+	var shown: Rect2 = main.get_viewport().get_canvas_transform().affine_inverse() * main.get_viewport_rect()
+	var n := 0
+	for o in main.objects:
+		if o.has("sprite") and shown.has_point(o.sprite.position):
+			n += 1
+	return n
+
+
+func _remember_view() -> void:
+	if main != null:
+		_zoom = main.view_zoom()
+		_camera = main.camera.position
 
 
 func _speed() -> String:

@@ -2,6 +2,7 @@ extends Node2D
 ## The view: sea, island ground, trees, roads, buildings and units of the simulation
 ## (sim.gd), a turning camera, the build tools and the input. The panels are in ui.gd,
 ## the ships in ships.gd, saving in savegame.gd, the test options in cmdline.gd.
+const PerfLog := preload("res://scripts/perflog.gd")
 
 const UI := preload("res://scripts/ui.gd")
 const Cursors := preload("res://scripts/cursors.gd")
@@ -743,7 +744,13 @@ func _sea_material(tile: Dictionary) -> void:
 var _sea_area := Rect2()   # where its blocks are drawn (the view and a margin)
 
 
-func _draw_sea() -> void:
+func _draw_sea() -> void:  # (timed for the slow frame log)
+	var t := Time.get_ticks_usec()
+	_draw_sea_timed()
+	PerfLog.timed("sea drawn", t)
+
+
+func _draw_sea_timed() -> void:
 	var tile: Dictionary = world.tiles["%s+%d" % [world.sea_tile, image_rotation(0)]]
 	var frame: Array = tile.frames[0]  # sea.gdshader shows the frame of the moment
 	_sea_material(tile)
@@ -1801,7 +1808,13 @@ func _show_seen_bands() -> void:
 			_bands_hidden = true
 
 
-func _draw_litter_band(band: int, n: Node2D) -> void:
+func _draw_litter_band(band: int, n: Node2D) -> void:  # (timed for the slow frame log)
+	var t := Time.get_ticks_usec()
+	_draw_litter_band_timed(band, n)
+	PerfLog.timed("litter drawn", t)
+
+
+func _draw_litter_band_timed(band: int, n: Node2D) -> void:
 	var litter: Array = world.litter[str(image_rotation(0))]
 	for p in _litter_of(band):
 		draw_image(n, litter, to_screen(Vector2(p)))
@@ -1842,7 +1855,13 @@ func _by_depth(cells: Array) -> Array:
 	return keyed.map(func(k): return Vector2i(int(k.y), int(k.z)))
 
 
-func _draw_road_band(band: int, n: Node2D) -> void:
+func _draw_road_band(band: int, n: Node2D) -> void:  # (timed for the slow frame log)
+	var t := Time.get_ticks_usec()
+	_draw_road_band_timed(band, n)
+	PerfLog.timed("roads drawn", t)
+
+
+func _draw_road_band_timed(band: int, n: Node2D) -> void:
 	var cells: Array = roads.keys().filter(func(p): return _field_band(p) == band)
 	cells.sort_custom(func(a, b): return depth(a) < depth(b))
 	for p in cells:
@@ -2048,7 +2067,13 @@ static func _heap_pop(heap: Array) -> Array:
 	return top
 
 
-func _draw_preview() -> void:
+func _draw_preview() -> void:  # (timed for the slow frame log)
+	var t := Time.get_ticks_usec()
+	_draw_preview_timed()
+	PerfLog.timed("building preview drawn", t)
+
+
+func _draw_preview_timed() -> void:
 	if build_type == "tree":
 		var a: Vector2i = tree_start if tree_start != null else _tile_under_mouse()
 		var budget: int = sim.gold
@@ -3411,7 +3436,13 @@ func _update_units() -> void:
 		_set_sprite_image(sprite, frame_at(anim, now + int(u.id) * 977 if moving else 0))
 
 
-func _draw_area() -> void:
+func _draw_area() -> void:  # (timed for the slow frame log)
+	var t := Time.get_ticks_usec()
+	_draw_area_timed()
+	PerfLog.timed("areas drawn", t)
+
+
+func _draw_area_timed() -> void:
 	if owner_highlight:  # World.toggle_owner_highlight
 		for st in sim.settlements:
 			var color := owner_color(str(st.owner))
@@ -3488,7 +3519,13 @@ func _add_range(o) -> void:
 				range_tinted.append(b.sprite)
 
 
-func _draw_range() -> void:
+func _draw_range() -> void:  # (timed for the slow frame log)
+	var t := Time.get_ticks_usec()
+	_draw_range_timed()
+	PerfLog.timed("ranges drawn", t)
+
+
+func _draw_range_timed() -> void:
 	for c in range_cells:
 		_draw_tile(range_layer, c, hints.RANGE_COLOR)
 
@@ -3801,7 +3838,13 @@ func _make_translucent(o: Dictionary) -> void:
 
 
 ## GridRenderer: the outline of every tile on the screen.
-func _draw_grid() -> void:
+func _draw_grid() -> void:  # (timed for the slow frame log)
+	var t := Time.get_ticks_usec()
+	_draw_grid_timed()
+	PerfLog.timed("grid drawn", t)
+
+
+func _draw_grid_timed() -> void:
 	var rect := get_viewport_rect()
 	var inv := get_canvas_transform().affine_inverse()
 	var corners := [inv * rect.position, inv * Vector2(rect.end.x, rect.position.y), inv * rect.end,
