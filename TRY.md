@@ -723,3 +723,9 @@ cases that must still end the game; community.gd: German).
 ## Scroll hitches on a big map (top bar fix)
 Load a big game (many trees), turn on Show FPS, scroll with the mouse at the edge and WASD.
 Compare the log: `~/.local/share/to-the-unknown/perf/slow-frames.log` (start with `--slowms=25`).
+
+## Long calls in the slow frame log
+Start with `-- --slowms=25`, turn on Show FPS. Under a slow frame the log now has
+`long call <name> <ms>: <what it was about>; parts: ...` for every simulation call over 15 ms
+(a computer player's tick with its parts, a building's finished production with its listeners)
+and `atlas pages loaded: ...` when pictures were loaded in that frame.

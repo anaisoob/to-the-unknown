@@ -314,6 +314,9 @@ func add_call(c: Callable, run_in: int) -> void:
 
 var measure_calls := false  # the slow frame log (perflog.gd): what each call costs
 var call_costs := {}         # "script.method" -> [calls, usec, longest usec, what the longest walk did on arrival]
+const LONG_CALL_USEC := 15000  # a call this long is written out with what it was about
+var long_calls := []         # [name, usec, about, parts] of this frame's long calls (perflog.gd)
+var call_parts := {}         # what part of the running call took how long (filled while measuring)
 
 
 static func _call_name(c: Callable) -> String:
@@ -326,6 +329,39 @@ static func _call_name(c: Callable) -> String:
 	return "%s.%s" % [file, m]
 
 
+## For the slow frame log: the building, unit or ship a call was about.
+func _about(c: Callable) -> String:
+	var o = c.get_object()
+	if o != null and o.get("player") is Dictionary:  # a computer player's tick
+		return "computer player %s" % str(o.player.get("name", ""))
+	for a in c.get_bound_arguments():
+		if a is Dictionary and (a.has("kind") or a.has("type")):
+			var what := str(a.get("kind", a.get("type", "")))
+			if a.has("set"):
+				what += " " + str(a.set)
+			if a.has("level"):
+				what += " level %d" % int(a.level)
+			if a.has("origin"):
+				what += " at %s" % str(a.origin)
+			elif a.has("cell"):
+				what += " at %s" % str(a.cell)
+			var owner = a.get("owner")
+			if owner == null and a.has("origin") and a.origin is Vector2i:
+				var st = settlement_at(a.origin)
+				owner = st.owner if st != null else ""
+			return what + " of %s" % str(owner)
+		if a is Dictionary and a.has("line"):  # a production line
+			return "line %s" % str(a.line.get("produces", {}))
+	return ""
+
+
+## Adds the time since t to a part of the call being measured; returns the time now.
+func part_done(name: String, t: int) -> int:
+	var now := Time.get_ticks_usec()
+	call_parts[name] = int(call_parts.get(name, 0)) + now - t
+	return now
+
+
 func step() -> void:
 	tick += 1
 	if _square_recheck:
@@ -336,10 +372,13 @@ func step() -> void:
 		if not measure_calls:
 			c.call()
 			continue
+		call_parts.clear()
 		var t0 := Time.get_ticks_usec()
 		c.call()
 		var used := Time.get_ticks_usec() - t0
 		var key := _call_name(c)
+		if used > LONG_CALL_USEC:
+			long_calls.append([key, used, _about(c), call_parts.duplicate()])
 		var e: Array = call_costs.get(key, [0, 0, 0, ""])
 		e = [e[0] + 1, e[1] + used, e[2], e[3]]
 		if used > int(e[2]):  # the longest one, for a walk with what it did on arrival
@@ -1093,6 +1132,7 @@ func _finish_production(b: Dictionary, p: Dictionary) -> void:
 		return
 	if p.state != "producing" or int(p.ends) != tick:  # it was paused meanwhile
 		return
+	var t := Time.get_ticks_usec()
 	if not data(b).settler:
 		for r in p.line.produces:
 			_put(b, r, int(p.line.produces[r]))
@@ -1102,11 +1142,19 @@ func _finish_production(b: Dictionary, p: Dictionary) -> void:
 				st.produced = {}
 			for r in p.line.produces:
 				st.produced[r] = int(st.produced.get(r, 0)) + int(p.line.produces[r])
+		if measure_calls:
+			t = part_done("store goods", t)
 		resource_produced.emit(b, p.line.produces)
+		if measure_calls:
+			t = part_done("resource_produced listeners", t)
 	p.state = "idle"
 	_record(p, "idle")
 	_check_production(b)
+	if measure_calls:
+		t = part_done("next production", t)
 	building_changed.emit(b)
+	if measure_calls:
+		part_done("building_changed listeners (view)", t)
 
 
 func _set_line_state(b: Dictionary, i: int, s: String) -> void:

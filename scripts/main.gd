@@ -1376,7 +1376,12 @@ static func _page_path(i: int) -> String:
 ## An atlas page, loaded the first time it is needed.
 func page(i: int) -> Texture2D:
 	if pages[i] == null:
+		var t := Time.get_ticks_usec()
 		pages[i] = load(_page_path(i))
+		if perflog != null:
+			perflog.page_loaded(i, Time.get_ticks_usec() - t)
+		if sim != null and sim.measure_calls:  # loaded by the simulation's listeners
+			sim.part_done("atlas page %d loaded" % i, t)
 	return pages[i]
 
 

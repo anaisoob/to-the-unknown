@@ -24,6 +24,7 @@ var _longest := 0
 var _slow := 0
 var _second := 0
 var _second_count := 0
+var _pages := []  # atlas pages loaded in this frame: "page (ms)"
 
 
 func _init(view) -> void:
@@ -67,7 +68,14 @@ func frame_started() -> void:
 	_ticks_usec = 0
 	_ticks = 0
 	main.sim.call_costs.clear()
+	main.sim.long_calls.clear()
 	main.sim.measure_calls = enabled()
+	_pages.clear()
+
+
+## main.page: an atlas page was loaded (the first time something on it is shown).
+func page_loaded(i: int, usec: int) -> void:
+	_pages.append("%d (%.0f ms)" % [i, usec / 1000.0])
 
 
 func ticks_done(count: int, usec: int) -> void:
@@ -121,6 +129,17 @@ func _write_slow(frame: int) -> void:
 		_clock(), frame / 1000.0, _speed(), _ticks, _ticks_usec / 1000.0, ", ".join(top),
 		(_process_usec - _ticks_usec) / 1000.0, maxi(0, draw) / 1000.0, render / 1000.0,
 		main.sim.units.size(), main.sim.ships.size()])
+	for e in main.sim.long_calls:  # what the long calls were about, by their costliest parts
+		var parts: Dictionary = e[3]
+		var names := parts.keys()
+		names.sort_custom(func(a, b): return parts[a] > parts[b])
+		var shown := []
+		for n in names.slice(0, 5):
+			shown.append("%s %.0f ms" % [n, parts[n] / 1000.0])
+		_write("    long call %s %.0f ms: %s%s" % [e[0], e[1] / 1000.0, e[2],
+				("; parts: " + ", ".join(shown)) if not shown.is_empty() else ""])
+	if not _pages.is_empty():
+		_write("    atlas pages loaded: " + ", ".join(_pages))
 
 
 func _speed() -> String:

@@ -186,6 +186,8 @@ func _measure(section: String, started: int) -> void:
 	var t := Time.get_ticks_usec() - started
 	var e: Array = profile.get(section, [0, 0, 0])
 	profile[section] = [e[0] + 1, e[1] + t, maxi(e[2], t)]
+	if sim.measure_calls and section != "tick":  # the slow frame log: the parts of a long tick
+		sim.call_parts[section] = int(sim.call_parts.get(section, 0)) + t
 
 
 func tick() -> void:
