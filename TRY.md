@@ -699,3 +699,10 @@ cases that must still end the game; community.gd: German).
 | --- | --- |
 | `G -- --nopirate --settled "--place=tent@~60,20@45@as_house3;tent@~63,20@45@as_house1;tent@~66,20@45@as_house0" --at=63,20 --zoom=2 --shot=/tmp/h3.png` (`--turns=1` etc. for the other views) | The new house (white plaster, dark timbers, thatch, chimney) beside two settlers' houses: a little bigger, on its tiles like them. |
 | `G`, a town that reaches the settlers | About one settlers' house in seven is the two-storey one. |
+
+## Review fixes on the unexplored map
+
+| Command | What to see |
+| --- | --- |
+| `G -- --map=random:3:150:50:70:70:30 --seed=3 --hidden`, right-click with the ship on land in the dark or outside the map | The message that the ship cannot go there (before: no message, the ship just stayed). |
+| Multiplayer with "Unexplored map": host, save and load (or a resync), then a second computer joins | The new player's ship starts by another island than the host's. |

@@ -56,7 +56,17 @@ func ship_start(seed: int, clear := 0.0) -> Vector2i:
 	return Vector2i.ZERO
 
 
-var start_islands := []  # the unexplored map: islands a human player's ship already starts at
+## The unexplored map: islands a human player already has, by a settlement on it or a ship near
+## it (read from the game each time: a saved game or a network resync keeps no list of them).
+func _taken_start_islands() -> Array:
+	var taken := []
+	for st in main.sim.settlements:
+		if main.sim.is_human(str(st.owner)):
+			taken.append(int(st.island))
+	for ship in main.sim.ships:
+		if main.sim.is_human(str(ship.get("owner", ""))):
+			taken.append_array(main.sim.islands_near(ship.cell, 12.0))
+	return taken
 
 
 ## The unexplored map: a start a few cells off a good island (much flat land, clay and iron, as
@@ -73,8 +83,9 @@ func ship_start_near_island(seed: int) -> Vector2i:
 			if not deposits.has(i):
 				deposits[i] = {}
 			deposits[i][o.kind] = true
+	var taken := _taken_start_islands()
 	for i in main.islands.size():
-		if i in start_islands:
+		if i in taken:
 			continue
 		var flat := 0
 		for c in main.islands[i]:
@@ -87,7 +98,6 @@ func ship_start_near_island(seed: int) -> Vector2i:
 		return ship_start(seed)
 	var good: Array = rated.filter(func(e): return int(e[0]) >= int(rated[0][0]) * 0.7)
 	var island: int = good[r.randi_range(0, good.size() - 1)][1]
-	start_islands.append(island)
 	var b: Array = main.world.bounds
 	var box := Rect2i(main.islands[island][0], Vector2i.ONE)
 	for c in main.islands[island]:

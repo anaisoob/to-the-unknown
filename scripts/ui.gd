@@ -720,6 +720,8 @@ const DUPLICATE_DISTANCE := 8 # _DUPLICATE_SPACE_THRESHOLD
 const MAX_MESSAGES := 5
 # a click on these also opens the building the message is about (the house that moved down)
 const SELECT_ON_CLICK := ["SETTLERS_MOVED_DOWN"]
+# told also about a place the player has not seen (the unexplored map): his own ship cannot go there
+const TOLD_IN_THE_DARK := ["MOVE_INVALID_LOCATION", "MOVE_OUTSIDE_OF_WORLD"]
 
 
 ## A message with its icon; clicking it shows the place it is about. Some are not repeated
@@ -727,7 +729,8 @@ const SELECT_ON_CLICK := ["SETTLERS_MOVED_DOWN"]
 func add_message(id: String, point = null, values := {}, speech := true) -> void:
 	if not main.world.messages.has(id) or message_box == null:
 		return
-	if point != null and main.fog != null and not main.fog.known(Vector2i(Vector2(point).round())):
+	if point != null and main.fog != null and not id in TOLD_IN_THE_DARK \
+			and not main.fog.known(Vector2i(Vector2(point).round())):
 		return  # the unexplored map: nothing is told about places the player has not seen
 	var now := Time.get_ticks_msec()
 	var check: bool = point != null and id in CHECK_DUPLICATE
