@@ -1454,7 +1454,9 @@ func _set_bands(sprite: Sprite2D, bands: Array) -> void:
 			child.set_meta(&"lift", lift)
 			child.set_meta(&"img", NO_IMG)  # its offset follows the lift
 		_set_sprite_image(child, bands[i][1])
-		child.scale /= sprite.scale
+		# set anew each time: _set_sprite_image leaves a band that keeps its picture alone (a
+		# band hidden in a turn with fewer bands and shown again grew twice as big each time)
+		child.scale = Vector2.ONE * float(bands[i][1][5]) / sprite.scale
 		child.position.y = (base - lift) / sprite.scale.y
 
 
