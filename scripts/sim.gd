@@ -640,9 +640,11 @@ func set_tax(st: Dictionary, level: int, value: float) -> void:
 ## Of one settlement (Settlement.inhabitants), or of all of them.
 func inhabitants(st = null) -> int:
 	var n := 0
-	for b in buildings:
-		if data(b).settler and (st == null or is_same(settlement_of(b), st)):
-			n += int(b.inhabitants)
+	for kind in by_kind:  # the houses only (the top bar asks every tenth of a second)
+		if world.buildings[kind].settler:
+			for b in by_kind[kind]:
+				if st == null or is_same(settlement_of(b), st):
+					n += int(b.inhabitants)
 	return n
 
 
@@ -1041,7 +1043,7 @@ func utilization(b: Dictionary) -> float:
 	if data(b).fields_only:
 		var r: int = int(data(b).radius)
 		var n := 0
-		for f in buildings:
+		for f in _buildings_near(Rect2i(b.origin, size_of(b)), r):  # (not all buildings: trees)
 			if data(f).field and rects_distance2(b, f) <= r * r:
 				n += 1
 		return clampf(n / float(FIELDS_FOR_FULL_UTILIZATION), 0.0, 1.0)

@@ -718,3 +718,8 @@ cases that must still end the game; community.gd: German).
 | Command | What to see |
 | --- | --- |
 | `build-next/linux/ToTheUnknown.x86_64 -- --slowms=25`, Settings: Show FPS on, scroll the map (mouse at the edge, W/A/S/D) for a minute | `~/.local/share/to-the-unknown/perf/slow-frames.log` (a build of a checkout with notes/: its perf/) has a line for every frame of 25 ms or more (at most 5 a second), what took its time: simulation, rest of game, scripts drawing, render. The header says "frames from 25 ms". |
+
+
+## Scroll hitches on a big map (top bar fix)
+Load a big game (many trees), turn on Show FPS, scroll with the mouse at the edge and WASD.
+Compare the log: `~/.local/share/to-the-unknown/perf/slow-frames.log` (start with `--slowms=25`).
