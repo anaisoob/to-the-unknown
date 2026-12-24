@@ -738,3 +738,9 @@ without saving / ✕ back). Right after saving or loading, Load loads at once.
 Start with `-- --slowms=25`, Show FPS on. Under each slow frame: `view: zoom, zooming,
 scrolling, at, sprites in view, placing, selected, panel` and `drawing and the view's other
 work: ground drawn ms, fog ms, minimap ms ...` (parts over 1 ms).
+
+## Saving when leaving the game
+Save under a name (Esc, Save), then Esc, Cancel game / Load / close the window: no question.
+Play on a little and do it again: the question; ✓ opens the save dialog with your game
+chosen, ✓ saves over it at once and then leaves or loads; ✕ in the dialog goes back to the game.
+A game never saved under a name gets a dated name to confirm.

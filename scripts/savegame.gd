@@ -24,6 +24,7 @@ var autosave_seconds := -1.0  # real time, as UH's ExtScheduler; -1: the setting
 var loaded_version := SAVE_VERSION  # the version of the save being loaded (old formats migrate)
 var counter := 0  # Session.savecounter: how often this game was saved
 var saved_tick := -1  # the tick this game was last saved or loaded at (-1: never)
+var named_path := ""  # the named save this game was last saved to or loaded from ("": none)
 var _screen: Image  # the game as it was before the open dialogs
 var _autosave_timer := 0.0
 var _autosave_failure_reported := false
@@ -255,6 +256,8 @@ func save_game(path: String, message := "QUICKSAVE") -> bool:
 		return false
 	counter += 1
 	saved_tick = main.sim.tick
+	if path.begins_with(SAVE_DIR):
+		named_path = path
 	if message != "":
 		main.ui.add_message(message)
 	return true
@@ -375,6 +378,7 @@ func load_game(path: String) -> void:
 	main.quick = false
 	counter = int(d.get("savecounter", 0))
 	saved_tick = int(d.sim.get("tick", -1)) if d.get("sim") is Dictionary else -1
+	named_path = path if path.begins_with(SAVE_DIR) else ""
 	main.view_rot = int(d.view.rot)
 	main.sim.load_state(d.sim)
 	if main.sim.me == main.sim.LOCAL:  # "player" is the first player's (another one's: Net.attach)

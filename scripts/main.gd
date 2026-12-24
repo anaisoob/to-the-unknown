@@ -545,6 +545,9 @@ func _ask_quit() -> void:
 	if editor != null:  # the fork quits at once; here only an unsaved map is asked about
 		editor.ask_leave(func(): Shutdown.quit(get_tree()))
 		return
+	if not saves.unsaved():  # just saved or loaded: nothing to lose
+		Shutdown.quit(get_tree())
+		return
 	saves.take_screen()
 	_quitting = true
 	var speed := tick_rate  # the pause menu's own pause comes back with it
@@ -555,13 +558,12 @@ func _ask_quit() -> void:
 
 func _quit_choice(choice: String, speed: int) -> void:
 	if choice == "save":
-		if not saves.quicksave("SAVED_GAME"):
-			Dialogs.popup(self, "Error", "Failed to save.")
+		var back := func():  # the save dialog closed without saving: on with the game
 			_quitting = false
 			suggest_speed(speed)
-			return
-		await get_tree().create_timer(1.5).timeout  # "Your game has been saved." is seen
-		Shutdown.quit(get_tree())
+		pause_menu.save_then(func():
+			await get_tree().create_timer(1.5).timeout  # "Your game has been saved." is seen
+			Shutdown.quit(get_tree()), back)
 	elif choice == "discard":
 		Shutdown.quit(get_tree())
 	else:
