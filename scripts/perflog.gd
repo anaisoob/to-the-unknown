@@ -1,11 +1,12 @@
 extends RefCounted
-## The slow frame log (on while "Show FPS" is on): every frame longer than SLOW_MS with
+## The slow frame log (on while "Show FPS" is on): every frame longer than slow_ms with
 ## what took its time - the simulation (its ticks and their costliest calls), the rest of
 ## the game's frame, drawing - and every SUMMARY_SECONDS a line with the frames per second
 ## and the longest frame. Written to perf/slow-frames.log of a developer's checkout (one
 ## with local notes/: the source run and its build/ both find it), else user://perf.
 
 const SLOW_MS := 100.0
+var slow_ms := SLOW_MS  # --slowms=25: also the short hitches (a frame of 25 ms skips one at 60 Hz)
 const SUMMARY_SECONDS := 10.0
 const MAX_SLOW_PER_SECOND := 5
 
@@ -27,6 +28,9 @@ var _second_count := 0
 
 func _init(view) -> void:
 	main = view
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--slowms="):
+			slow_ms = maxf(1.0, float(a.get_slice("=", 1)))
 	RenderingServer.frame_pre_draw.connect(_mark_pre_draw)
 	RenderingServer.frame_post_draw.connect(_frame_done)
 
@@ -85,7 +89,7 @@ func _frame_done() -> void:
 	_longest = maxi(_longest, frame)
 	if _summary_start == 0:
 		_summary_start = now
-	if frame >= SLOW_MS * 1000:
+	if frame >= slow_ms * 1000:
 		_slow += 1
 		var second := now / 1000000
 		if second != _second:
@@ -136,8 +140,8 @@ func _write(line: String) -> void:
 		if _file == null:
 			return
 		_file.seek_end()
-		_file.store_line("== %s %s, %s" % [Time.get_datetime_string_from_system(), RenderingServer.get_video_adapter_name(),
-			OS.get_processor_name()])
+		_file.store_line("== %s %s, %s, frames from %.0f ms" % [Time.get_datetime_string_from_system(),
+			RenderingServer.get_video_adapter_name(), OS.get_processor_name(), slow_ms])
 	_file.store_line(line)
 	_file.flush()
 

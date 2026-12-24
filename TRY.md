@@ -712,3 +712,9 @@ cases that must still end the game; community.gd: German).
 | Command | What to see |
 | --- | --- |
 | `G`, a town that reaches the pioneers, turn the view | Four kinds of huts: besides the three, a small one with light straw-coloured shingles. |
+
+## Short hitches in the slow frame log
+
+| Command | What to see |
+| --- | --- |
+| `build-next/linux/ToTheUnknown.x86_64 -- --slowms=25`, Settings: Show FPS on, scroll the map (mouse at the edge, W/A/S/D) for a minute | `~/.local/share/to-the-unknown/perf/slow-frames.log` (a build of a checkout with notes/: its perf/) has a line for every frame of 25 ms or more (at most 5 a second), what took its time: simulation, rest of game, scripts drawing, render. The header says "frames from 25 ms". |
