@@ -180,13 +180,15 @@ func update(origin: Vector2i, rot: int, ok: bool) -> void:
 			if o != null and o.kind in related and o.has("sprite"):
 				_mark(o.sprite, -1.0, RELATED_TINT)
 	# _highlight_inversely_related_buildings: those whose range reaches the preview
-	for b in main.sim.buildings:
-		if not b.has("sprite") or main.sim.building_owner(b) != main.sim.me or not kind in main.world.buildings[b.kind].get("related", []):
+	for k in main.sim.by_kind:  # (the kinds that use this one, not all buildings)
+		if not kind in main.world.buildings[k].get("related", []):
 			continue
-		var br: int = int(main.world.buildings[b.kind].radius)
-		if main.sim.rect_distance2(b.origin, main.sim.size_of(b), origin) <= br * br:
-			_mark(b.sprite, -1.0, RELATED_TINT)
-	main.area_layer.queue_redraw()
+		var br: int = int(main.world.buildings[k].radius)
+		for b in main.sim.by_kind[k]:
+			if b.has("sprite") and main.sim.building_owner(b) == main.sim.me \
+					and main.sim.rect_distance2(b.origin, main.sim.size_of(b), origin) <= br * br:
+				_mark(b.sprite, -1.0, RELATED_TINT)
+	_preview_layer().queue_redraw()  # only the preview's range: the buildable tiles stay drawn
 
 
 ## alpha < 0 keeps the alpha; colour null keeps the colour.
@@ -212,5 +214,19 @@ func draw(ci: CanvasItem) -> void:
 		main._draw_tile(ci, c, BUILDABLE_COLOR)
 	for c in related_range:
 		main._draw_tile(ci, c, RANGE_COLOR)
-	for c in preview_range:
-		main._draw_tile(ci, c, RANGE_COLOR)
+	_preview_layer().queue_redraw()
+
+
+## The preview's range over the buildable tiles: redrawn on each move of the preview alone
+## (all the settlement's tiles again each frame cost 16 ms on a big island).
+var _preview_node: Node2D = null
+
+
+func _preview_layer() -> Node2D:
+	if not is_instance_valid(_preview_node):
+		_preview_node = Node2D.new()
+		_preview_node.draw.connect(func():
+			for c in preview_range:
+				main._draw_tile(_preview_node, c, RANGE_COLOR))
+		main.area_layer.add_child(_preview_node)
+	return _preview_node
