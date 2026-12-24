@@ -677,3 +677,11 @@ cases that must still end the game; community.gd: German).
 |---|---|
 | `uv run --no-project --with pillow python3 art/cursors/make.py --compare /tmp/cursors` | Draws the arrow, the tearing arrow with the bomb and the text cursor at 2x; the sheet shows the fork's, the new at 1x and at 2x. Then convert_uh + --import. |
 | Settings, interface size 150 % / 200 %, then the map, the tear tool, a text field | The cursors sharp, not blocky. Change the size twice: a warship's attack cursor keeps its size (it grew each time before). |
+
+## Main square turns, level-up message, last build-menu icons
+
+| Try | Expect |
+|---|---|
+| `G`, the view over a main square, turned left and back (or right and back) many times | The square's roofs, stalls and pole stay their size and in place (a band of the square hidden in one view and shown again in the next used to grow twice as big each time, a huge blurred roof over the screen, and the square's front looked broken under the houses). Check: `G -- --settled --zoom=1 --squaretest=as_mainsquare_timberframed0:225 --turns=-1,1,-1,1,-1,1 --shot=/tmp/t.png` (`--turns`: the view turned before the shot, -1 left, 1 right). |
+| `G`, a house moves up to a new tier | The message names the tier with its number: "Your inhabitants are now Pioneers (level 2)." (German "Eure Einwohner sind jetzt Pioniere (Stufe 2).") |
+| `G`, Build menu: hunter, potato field, farm, sugar cane field, tobacconist, herbary, doctor, alvearies, pastry shop, public bath | Their icons drawn anew at 2x as the rest (deer head, potatoes, hoe, sugar cane, cigar, herbs with the medicine box, staff of Asclepius, honeycombs, cake, the bath's pool corner). |

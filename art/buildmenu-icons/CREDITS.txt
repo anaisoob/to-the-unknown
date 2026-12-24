@@ -207,3 +207,29 @@ and stone pavement), Luke.RUSTLTD (CC0 wood), and UnknownScribe (CC BY-SA 3.0 di
 The original mould cover is aligned to the top of the mould and opened at
 its rear edge; the cannon is tilted away from the trough and the interior
 material is tinted molten orange.
+
+087
+Jana Weigel (Janexx), public bath, CC BY-SA 3.0.
+andymender/buildings/publicbath_janexx.blend
+The marble floor, water and stone rim of the original scene (walls, roof and
+basin hidden), rendered close at one corner of the pool with the scene's own
+camera direction and materials, and given a soft oval edge as the old icon
+(Jana Weigel's 2017 icon, whose own render file is lost; render_bath.py).
+
+019, 022, 037, 040, 062, 063
+The same pictures as the goods icons 015, 017, 032, 038, 060 and 055, as in
+Unknown Horizons (icons by Fabian Riedel (Kaschte), eoc, Maximilian Wagenbach,
+UnknownScribe, Christopher Oelmueller and Jana Weigel). They are those goods'
+new motifs from art/resource-icon-reconstructions (modelled anew with AI
+assistance after the old icons, no model by others), rendered at 92 px
+(render_goods_motifs.py).
+
+009
+Stag by Quaternius (Poly Pizza) - CC0 1.0, https://poly.pizza/m/tQdzbZ1Cmw,
+the goods deer (013), cut to a head and neck as the old hunter icon by Fabian
+Riedel (Kaschte), whose source is lost (render_goods_motifs.py).
+
+020, 042
+Modelled anew with AI assistance after the old icons (the farm's hoe by
+Andreas Lis (dauerflucher), the doctor's staff of Asclepius by Christopher
+Oelmueller); no source of either exists (render_goods_motifs.py).
