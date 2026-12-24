@@ -126,7 +126,9 @@ REDRAWN = {'as_stonehouse1': 'citizen-townhouses', 'as_stonehouse4': 'citizen-to
            'as_estate0': 'merchant-estates', 'as_estate1': 'merchant-estates', 'as_bath': 'publicbath',
            # the citizens' houses whose windows read as holes: light windows, ground instead of paving
            'as_stonehouse2': 'citizen-house2', 'as_stonehouse5': 'citizen-house2',
-           'as_stonehouse3': 'citizen-house3'}
+           'as_stonehouse3': 'citizen-house3',
+           # the pioneers' house with the well, its ground on its tiles (the fork's stood 15 px too high)
+           'as_hut2': 'pioneer-hut2'}
 # image sets rendered again here with their animation (art/<folder>/<set>/idle/<rotation>/
 # NNNN@2x.png, HD, a loop as long as the folder's tm_<ms>): the sailors' tents whose campfire
 # burns in its pit in every view (art/sailor-tents, render_tents.py)

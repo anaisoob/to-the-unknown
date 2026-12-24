@@ -638,3 +638,10 @@ cases that must still end the game; community.gd: German).
 | `uv run --no-project --with pillow python tools/gui_variants.py check ../unknown-horizons` | Every version of the fork's GUI (`_h`, `_a`, `_d`, `_bw`, `greyscale/`) with "make" or "keep", the error and the model (same, tone, underlay). Pressed tab icons (`_d`, moved by a pixel) are kept. |
 | same with `--only=<list of paths> --sheet=<out.png>` | Each made version beside the fork's, made from the fork's picture scaled to 2x: the two should look alike. |
 | `tools/convert_uh.py` | No change in gen/gui today (the drawn HD pictures already have their versions drawn); once a picture such as a tab icon is drawn at 2x, its versions in gen/gui-pictures are made from it. |
+
+## The pioneers' house with the well on its tiles (art/pioneer-hut2)
+
+| Command | What to see |
+| --- | --- |
+| `G -- --nopirate --settled "--place=tent@~60,20@45@as_hut2" --select=tent --at=60,20 --zoom=2 --shot=/tmp/h.png` (add `--turns=1`, `1,1`, `1,1,1` for the other views) | The house with two roofs and the stone well stands in the middle of its dark 2x2 square in every view, the well inside the square; before it stood on the back half, the well outside. |
+| `G`, a pioneer town, turn the view | That house no longer seems to move toward the main square or the road behind it. |
