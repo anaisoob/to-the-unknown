@@ -744,3 +744,7 @@ Save under a name (Esc, Save), then Esc, Cancel game / Load / close the window: 
 Play on a little and do it again: the question; ✓ opens the save dialog with your game
 chosen, ✓ saves over it at once and then leaves or loads; ✕ in the dialog goes back to the game.
 A game never saved under a name gets a dated name to confirm.
+
+## Paused building and low productivity
+Pause a working building (its tab, the line's button): the ZZZ is white with a dark outline.
+Switch it on again: no exclamation mark for 15 s, nor for the paused time afterwards.

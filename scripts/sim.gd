@@ -1284,7 +1284,51 @@ func status_of(b: Dictionary) -> String:
 		return "not_connected" if storage_warned(b) else ""
 	if building_owner(b) != me:  # ConcreteObject.has_status_icon
 		return ""
-	return condition_of(b)
+	var condition := condition_of(b)
+	if condition == "low_productivity" and not _low_while_working(b):
+		return ""
+	return condition
+
+
+## The port's, for the player's icon only (the computer players judge as the fork): a
+## building switched on again does not show low productivity for the time it was paused,
+## and gets LOW_GRACE as a new one does (the fork's icon came at once and stayed for half a
+## minute while the first goods were on their way).
+func _low_while_working(b: Dictionary) -> bool:
+	if data(b).fields_only or b.lines.is_empty():
+		return true
+	var resumed := -LOW_GRACE
+	for p in b.lines:
+		var h: Array = p.history
+		for i in range(h.size() - 1, 0, -1):
+			if h[i - 1][1] == "paused" and h[i][1] != "paused":
+				resumed = maxi(resumed, int(h[i][0]))
+				break
+	if tick - resumed < LOW_GRACE:
+		return false
+	var total := 0.0
+	for p in b.lines:
+		total += _working_share(p)
+	return total / b.lines.size() < LOW_PRODUCTIVITY
+
+
+## producing_share without the time the line was paused.
+func _working_share(p: Dictionary) -> float:
+	var first := tick - mini(STATISTICAL_WINDOW, tick - int(p.created))
+	var history: Array = p.history
+	var total := 0
+	var producing := 0
+	for i in history.size():
+		if history[i][1] == "paused":
+			continue
+		var start := maxi(int(history[i][0]), first)
+		var end := tick if i + 1 == history.size() else mini(int(history[i + 1][0]), tick)
+		if end <= start:
+			continue
+		total += end - start
+		if history[i][1] == "producing":
+			producing += end - start
+	return 1.0 if total == 0 else float(producing) / total
 
 
 ## The same for anybody's building (the AI looks at its own).
