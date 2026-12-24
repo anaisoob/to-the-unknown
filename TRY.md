@@ -706,3 +706,9 @@ cases that must still end the game; community.gd: German).
 | --- | --- |
 | `G -- --map=random:3:150:50:70:70:30 --seed=3 --hidden`, right-click with the ship on land in the dark or outside the map | The message that the ship cannot go there (before: no message, the ship just stayed). |
 | Multiplayer with "Unexplored map": host, save and load (or a resync), then a second computer joins | The new player's ship starts by another island than the host's. |
+
+## Two more pioneers' huts (art/pioneer-huts)
+
+| Command | What to see |
+| --- | --- |
+| `G`, a town that reaches the pioneers, turn the view | Five kinds of huts: besides the three, a small one with light straw-coloured shingles and a wide one with a side room on both sides. |

@@ -1,0 +1,6 @@
+The pioneers' huts as_hut3 and as_hut4 are made for To The Unknown from the Unknown Horizons
+hut scene pioneer-house-02.blend by Fabian Riedel (Kaschte),
+https://github.com/unknown-horizons/gfx/tree/master/kaschte/buildings : as_hut3 the house
+without its side room with shingles the colour of straw, as_hut4 with a side room on both
+sides. Creative Commons Attribution ShareAlike 3.0 Unported.
+Render: art/pioneer-huts/render.py of To The Unknown.
