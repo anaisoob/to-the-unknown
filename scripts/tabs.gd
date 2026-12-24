@@ -2013,7 +2013,18 @@ func _st_limit() -> int:
 
 
 func _st_buildings() -> Array:
-	return main.sim.buildings.filter(func(b): return is_same(main.sim.settlement_of(b), st))
+	var key := [main.sim.change_id, st]
+	if _st_key != key:  # the panels ask several times a frame; trees are thousands
+		# (change_id counts every building built or gone and every change of the land)
+		var claimed: Dictionary = main.sim.claimed
+		_st_list = []
+		for b in main.sim.buildings:
+			if is_same(claimed.get(b.origin), st):
+				_st_list.append(b)
+		_st_key = key
+	return _st_list
+var _st_key := []
+var _st_list := []
 
 
 ## ImageFillStatusButton.init_for_res with its price (the goods to choose from).
