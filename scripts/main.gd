@@ -371,6 +371,7 @@ func _ready() -> void:
 		saves.load_game(path)
 		_start_fog(args)
 		scenario.start()
+		await _pages_loaded()  # as for a new game: no pictures loaded in the first minutes' frames
 		await _stage("session_load_gui")
 		await _stage("session_finish")
 		_loading_done()
@@ -1367,6 +1368,18 @@ func _pages_loaded() -> void:
 		page(i)
 		if loading != null:
 			await get_tree().process_frame
+	_warm_produced_icons()
+
+
+## The produced goods' icons over the buildings (_on_resource_produced): their pictures and
+## font loaded beforehand (the first good of a kind cost a frame of 40 ms).
+func _warm_produced_icons() -> void:
+	var guitex := preload("res://scripts/guitex.gd")
+	guitex.load_gui("images/background/produced_notification.png")
+	load("res://gen/menu/LinLibertine.ttf")
+	for r in world.resources:
+		if world.resources[r].get("tradeable", false):
+			guitex.load_gui("icons/resources/32/%03d.png" % int(r))
 
 
 static func _page_path(i: int) -> String:
