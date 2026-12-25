@@ -748,3 +748,8 @@ A game never saved under a name gets a dated name to confirm.
 ## Paused building and low productivity
 Pause a working building (its tab, the line's button): the ZZZ is white with a dark outline.
 Switch it on again: no exclamation mark for 15 s, nor for the paused time afterwards.
+
+## Save question and field names
+Save the game, close the menu and quit within a minute without giving an order: no question.
+Build or give any order after saving, or wait over a minute: quitting asks again.
+Hover a field (sugar, corn, potato, ...): its name shows next to the mouse; nothing under fog.

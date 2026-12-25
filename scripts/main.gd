@@ -3796,6 +3796,10 @@ func _update_status_tip() -> void:
 					if b.id == id:
 						text = STATUS_HELP.get(sim.status_of(b), "")
 				break
+	# the port's: a field has no panel, so its name shows under the mouse (which crop it is)
+	if text == "" and o != null and build_type == "" and world.buildings.get(o.get("kind", ""), {}).get("field", false) \
+			and (fog == null or fog.known(_tile_under_mouse())):
+		text = str(world.buildings[o.kind].name)
 	ui.hud.show_status_tip(text, mouse)
 
 
