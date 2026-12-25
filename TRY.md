@@ -781,3 +781,7 @@ good what it made so far and made / used a minute (red when used faster than mad
 ## More trade slots at higher tiers
 Warehouse, Buy/Sell tab: 3 slots for sailors to settlers, 4 when the first citizens move in,
 5 with merchants (a second row). They stay when houses fall back.
+
+## Citizens' houses with corner stones
+A game with citizens: as_stonehouse11-14 among their houses (squared lighter corner stones;
+slate/stone, limewash with clay roof, sandstone with curved tiles).

@@ -28,7 +28,7 @@ for the scripts.
 
 ## Other roofs and walls
 
-`variants.py` renders the same two houses with clay roofs and other walls, five more looks
+`variants.py` renders the same two houses with clay roofs and other walls, nine more looks
 for the Citizens (EXTRA_VARIANTS in `tools/convert_uh.py`, weight 6 each; the fork's blue
 roof `as_stonehouse3` goes down to 5), so a town is not all grey stone and slate:
 
@@ -41,6 +41,10 @@ roof `as_stonehouse3` goes down to 5), so a town is not all grey stone and slate
 | as_stonehouse8 | e | worn | pantile (curved clay tiles) | stone | shutters |
 | as_stonehouse9 | e | worn | pantile | sandstone | frames |
 | as_stonehouse10 | e | tufts | slate | limewash | shutters |
+| as_stonehouse11 | d | tufts | slate | stone, corner stones | shutters |
+| as_stonehouse12 | e | worn | slate | stone, corner stones | frames |
+| as_stonehouse13 | d | tufts | plain | limewash, corner stones | shutters |
+| as_stonehouse14 | e | worn | pantile | sandstone, corner stones | frames |
 
 Windows (`windows.py`): the fork's dark glass and dark glazing bars read as black holes at
 the game's size; `frames` gives glass that catches the sky and white frames and bars,
