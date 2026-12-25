@@ -790,3 +790,8 @@ slate/stone, limewash with clay roof, sandstone with curved tiles).
 A settlers' game with a doctor: its production tab shows a second line (medical herbs, 2 min)
 that runs without a plague. The black death breaks out about 3x more rarely in houses a doctor
 with herbs reaches, 2x more often in houses no doctor reaches.
+
+## Storages take the farms' and workshops' goods
+A game with a farm growing grain or spices: its corn and spices go to the warehouse/storage
+too (Settlement inventory), and the windmill takes corn from a storage in its reach when no
+farm is near it. Workshops still fetch straight from a maker in their reach.

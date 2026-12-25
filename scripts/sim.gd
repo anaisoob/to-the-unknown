@@ -791,7 +791,7 @@ func _provided(b: Dictionary) -> Array:
 	if is_storage(b):
 		if data(b).path:
 			return world.resources.keys()
-		return world.resources.keys().filter(func(r): return world.resources[r].tradeable)
+		return _storable()
 	var out := []
 	for p in data(b).productions:
 		out.append_array(p.produces.keys())
@@ -809,12 +809,35 @@ func _tradeable() -> Array:
 	return _tradeable_goods
 
 
+## What the storages take and give: the tradeable goods and (the port's) every good a farm or
+## workshop makes, such as corn, spices or hops (in UH only the workshop using one fetched it,
+## from a maker in its own reach). Not what fields, trees and houses give.
+var _storable_goods := []
+
+
+func _storable() -> Array:
+	if _storable_goods.is_empty():
+		var made := {}
+		for k in world.buildings:
+			var d: Dictionary = world.buildings[k]
+			if d.field or d.settler or k == "tree":
+				continue
+			for p in d.productions:
+				for r in p.produces:
+					made[r] = true
+		for r in world.resources:
+			var res: Dictionary = world.resources[r]
+			if res.tradeable or (made.has(r) and res.get("inventory", true) and not disasters.is_disaster_res(r)):
+				_storable_goods.append(r)
+	return _storable_goods
+
+
 func needed(b: Dictionary) -> Array:
 	if shipyard.is_shipyard(b):
 		return shipyard.needed(b)
 	var consumed := []
 	if is_storage(b):
-		consumed = _tradeable()
+		consumed = _storable()
 	else:
 		for p in b.lines:
 			if p.get("paused", false):
@@ -1491,8 +1514,8 @@ func providers_out_of_reach(b: Dictionary) -> Array:
 	var r := int(data(b).radius)
 	for p in b.lines:
 		for res in p.line.consumes:
-			if world.resources[res].tradeable:
-				continue
+			if res in _storable():
+				continue  # (from a storage too)
 			var kinds := _provider_kinds(res)
 			if kinds.is_empty() or kinds[0] in out:
 				continue
@@ -2020,7 +2043,7 @@ func _search_job(u: Dictionary) -> void:
 		var st := _store(home)
 		stored = st.inventory
 		limits = int(st.limit)
-		wanted = _tradeable().filter(func(r): return limits - int(stored.get(r, 0)) > 0)
+		wanted = _storable().filter(func(r): return limits - int(stored.get(r, 0)) > 0)
 	else:
 		wanted = needed(home)
 	if not wanted.is_empty():
