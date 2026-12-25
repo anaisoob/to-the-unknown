@@ -357,15 +357,22 @@ func _range_notes(o: Dictionary, box: Control) -> void:
 			return
 		shown[0] = main.sim.change_id
 		var missing: Array = main.sim.unsupplied(o)
-		lacking.visible = not missing.is_empty()
-		if lacking.visible:
+		var shared := ""
+		if o.kind == "fisherman":
+			var grounds: Array = main.sim.fish_grounds(o)
+			if int(grounds[1]) > 0:
+				shared = Lang.t("{shared} of its {all} fish grounds are also fished by another fisherman: both catch less there.",
+						{"shared": grounds[1], "all": grounds[0]})
+		lacking.visible = not missing.is_empty() or shared != ""
+		lacking.text = shared
+		if not missing.is_empty():
 			var makers := []  # who makes it (a distillery for liquor)
 			for k in main.world.buildings:
 				var bd: Dictionary = main.world.buildings[k]
 				if int(bd.get("tier", -1)) >= 0 and int(bd.tier) <= int(main.sim.settler_level) and not bd.get("field", false) and bd.get("costs", {}).size() > 0 \
 						and bd.productions.any(func(l): return missing.any(func(r): return l.produces.has(r))):
 					makers.append(str(bd.name))
-			lacking.text = Lang.t("Nothing in the yellow area provides {names}: build a storage tent or {makers} there.",
+			lacking.text = ((shared + "\n") if shared != "" else "") + Lang.t("Nothing in the yellow area provides {names}: build a storage tent or {makers} there.",
 					{"names": ", ".join(missing.map(func(r): return str(main.world.resources[r].name))),
 					"makers": " / ".join(makers.slice(0, 2)) if not makers.is_empty() else Lang.t("a producer")}))
 

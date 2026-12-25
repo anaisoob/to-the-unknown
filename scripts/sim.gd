@@ -1046,6 +1046,8 @@ func _check_production(b: Dictionary) -> void:
 		p.started = tick
 		_set_line_state(b, i, "producing")
 		var ticks := roundi(float(line.time) * p.time_factor * TICKS_PER_SECOND)
+		if b.kind == "pavilion" and line.produces.has(FAITH) and short_of_candles(b):
+			ticks *= 2  # half the faith
 		p.ends = tick + ticks
 		add_call(_finish_production.bind(b, p), ticks)
 		p.seq = last_call_seq
@@ -1312,6 +1314,64 @@ var _connected_cache := {}          # settlement id -> [island_change, {storage 
 
 ## Whether this computer's player is told about this storage tent: no way on roads and squares
 ## from the warehouse (nobody's job is hindered by it).
+## The port's: a fisherman's fish grounds in its reach, and how many of them another
+## fisherman (anybody's) reaches too: [all, shared]. Shared grounds are fished by both, and
+## each gets less of them.
+func fish_grounds(b: Dictionary) -> Array:
+	var r := int(data(b).radius)
+	var all := 0
+	var shared := 0
+	for f in _buildings_near(Rect2i(b.origin, size_of(b)), r):
+		if f.kind != "fishdeposit" or rects_distance2(b, f) > r * r:
+			continue
+		all += 1
+		for o in _buildings_near(Rect2i(f.origin, size_of(f)), r):
+			if o.kind == "fisherman" and not is_same(o, b) and rects_distance2(o, f) <= r * r:
+				shared += 1
+				break
+	return [all, shared]
+
+
+## The port's: from the citizens on a chapel needs candles (one every two minutes); without
+## any in it (or burning) it gives half its faith.
+const FAITH := "11"
+const CANDLES := "56"
+const CANDLES_FROM := 3  # the citizens
+
+func short_of_candles(b: Dictionary) -> bool:
+	var owner = player_by_id(building_owner(b))
+	if owner == null or int(owner.settler_level) < CANDLES_FROM or int(b.inv.get(CANDLES, 0)) > 0:
+		return false
+	for p in b.lines:
+		if p.line.consumes.has(CANDLES) and p.state == "producing":
+			return false
+	return true
+
+
+## The port's: a field or pasture of the player's that no farm of his reaches lies unharvested
+## (the fork shows nothing); a new one is given time for its farm to be built.
+var _field_cache := {}  # field id -> [island_change, unreached]
+
+func field_unreached(b: Dictionary) -> bool:
+	if b.kind == "tree" or building_owner(b) != me \
+			or tick - int(b.get("built_at", -UNCONNECTED_GRACE)) < UNCONNECTED_GRACE:
+		return false
+	var st = settlement_of(b)
+	var change := island_change(int(st.island)) if st != null else -1
+	var kept = _field_cache.get(int(b.id))
+	if kept != null and kept[0] == change:
+		return kept[1]
+	var unreached := true
+	for f in _buildings_near(Rect2i(b.origin, size_of(b)), int(world.buildings.farm.radius)):
+		if data(f).fields_only and building_owner(f) == me:
+			var r := int(data(f).radius)
+			if rects_distance2(f, b) <= r * r:
+				unreached = false
+				break
+	_field_cache[int(b.id)] = [change, unreached]
+	return unreached
+
+
 func storage_warned(b: Dictionary) -> bool:
 	if building_owner(b) != me or tick - int(b.get("built_at", -UNCONNECTED_GRACE)) < UNCONNECTED_GRACE:
 		return false
@@ -1361,6 +1421,10 @@ func status_of(b: Dictionary) -> String:
 		return ""
 	if b.kind in SHORT_OF_GOODS_ICON:
 		return _short_of_goods_icon(b)
+	if data(b).field:
+		return "no_farm" if field_unreached(b) else ""
+	if b.kind == "pavilion":
+		return "no_candles" if short_of_candles(b) and tick - int(b.get("built_at", -LOW_GRACE)) >= LOW_GRACE else ""
 	var condition := condition_of(b)
 	if condition == "low_productivity" and not _low_while_working(b):
 		return ""
@@ -3903,4 +3967,14 @@ func finish_load(d: Dictionary, by_id: Dictionary) -> void:
 	else:
 		trader.start()  # a save from before the trader
 	next_unit = int(d.next_unit)
+	_add_missing_collectors()
 	inventory_changed.emit()
+
+
+## A save from before a building got collectors (the pavilion its carrier for candles).
+func _add_missing_collectors() -> void:
+	for b in buildings:
+		for unit_type in data(b).collectors:
+			var have: int = _units_by_home.get(int(b.id), []).filter(func(u): return u.type == unit_type).size()
+			for i in int(data(b).collectors[unit_type]) - have:
+				_add_collector(unit_type, b)

@@ -193,6 +193,15 @@ msgstr "H blendet diesen Hinweis aus"
 msgid "No road leads from here to the warehouse."
 msgstr "Von hier führt keine Straße zum Lagerhaus."
 
+msgid "{shared} of its {all} fish grounds are also fished by another fisherman: both catch less there."
+msgstr "{shared} seiner {all} Fischgründe befischt auch ein anderer Fischer: Beide fangen dort weniger."
+
+msgid "No farm reaches this field: nobody harvests it."
+msgstr "Kein Bauernhof erreicht dieses Feld: Niemand erntet es."
+
+msgid "The pavilion has no candles: it gives only half its faith. The pastry shop makes them."
+msgstr "Der Pavillon hat keine Kerzen: Er spendet nur halb so viel Glauben. Die Konditorei stellt sie her."
+
 msgid "No road leads from this storage to the warehouse. It works all the same."
 msgstr "Von diesem Lager führt keine Straße zum Lagerhaus. Es arbeitet trotzdem."
 

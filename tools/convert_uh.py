@@ -197,6 +197,10 @@ TOBACCONIST_LINE = {'consumes': {'31': 1}}
 # herb every two minutes; while it has herbs the black death breaks out rarely in the houses
 # it reaches (scripts/disasters.gd)
 DOCTOR_VISITS_LINE = {'levels': None, 'time': 120, 'consumes': {'38': 1}, 'produces': {}}
+# the chapel burns the candles the pastry shop makes beside its confectionery (in the fork
+# nobody used them): fetched by a carrier, one every two minutes; from the citizens on a chapel
+# without candles gives half its faith (scripts/sim.gd CANDLES_FROM)
+CHAPEL_CANDLES_LINE = {'levels': None, 'time': 120, 'consumes': {'56': 1}, 'produces': {}}
 FOOD_MAKERS = {'butchery': (MEAT, 2, 'Needs pigs or cattle. Produces meat.'),  # kind: good, a batch, tooltip
                'bakery': (BREAD, 2, 'Consumes flour. Produces bread.')}
 
@@ -1303,6 +1307,10 @@ def main():
 	buildings['farm']['productions'].append(EXTRA_FARM_LINE)
 	buildings['tobacconist']['productions'][0].update(TOBACCONIST_LINE)
 	buildings['doctor']['productions'].append(DOCTOR_VISITS_LINE)
+	buildings['pavilion']['productions'].append(CHAPEL_CANDLES_LINE)
+	buildings['pavilion']['storage']['56'] = 4
+	buildings['pavilion']['collectors'] = {'BuildingCollector': 1}
+	buildings['pavilion']['radius'] = buildings['tavern']['radius']  # where its carrier fetches them
 	buildings['tent']['productions'].append(EXTRA_TENT_LINE)
 	buildings['tent']['storage']['91'] = 1
 	buildings['tent']['productions'] += EXTRA_TENT_FOOD

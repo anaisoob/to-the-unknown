@@ -3769,6 +3769,8 @@ const STATUS_HELP := {  # horizons/world/status.py helptexts
 	"low_productivity": "This building has a very low productivity.",
 	"decommissioned": "This building is decommissioned.",
 	"not_connected": "No road leads from here to the warehouse.",
+	"no_farm": "No farm reaches this field: nobody harvests it.",
+	"no_candles": "The pavilion has no candles: it gives only half its faith. The pastry shop makes them.",
 }
 
 
@@ -3967,7 +3969,8 @@ func _update_status_icon(b: Dictionary, now: int, seen: Dictionary) -> void:
 		status_layer.add_child(sprite)
 		status_sprites[b.id] = sprite
 	# (the port's own status has the fork's "no main square" icon)
-	var e: Array = frame_at(world.status["no_main_square" if status == "not_connected" else status], now)
+	var icon: String = {"not_connected": "no_main_square", "no_farm": "low_productivity", "no_candles": "low_productivity"}.get(status, status)
+	var e: Array = frame_at(world.status[icon], now)
 	sprite.texture = _tex(e)
 	var size := Vector2(_size(b.kind, b.rot))
 	# the same size on screen when zoomed out (UH); zoomed in it grows with the buildings,
