@@ -190,6 +190,10 @@ EXTRA_TENT_FOOD = [{'levels': [2, 3, 4], 'time': 120, 'consumes': {MEAT: 1}, 'pr
 # six houses in tobacco instead of three, about as a hop field keeps them in beer and a corn
 # field in bread; with two, the tobacco alone took more land than the village
 TOBACCONIST_LINE = {'consumes': {'31': 1}}
+# the doctor works all the time, not only in a plague: people come for medicine, a medical
+# herb every two minutes; while it has herbs the black death breaks out rarely in the houses
+# it reaches (scripts/disasters.gd)
+DOCTOR_VISITS_LINE = {'levels': None, 'time': 120, 'consumes': {'38': 1}, 'produces': {}}
 FOOD_MAKERS = {'butchery': (MEAT, 2, 'Needs pigs or cattle. Produces meat.'),  # kind: good, a batch, tooltip
                'bakery': (BREAD, 2, 'Consumes flour. Produces bread.')}
 
@@ -1291,6 +1295,7 @@ def main():
 			for set_name in overlays if set_name in all_sets}
 	buildings['farm']['productions'].append(EXTRA_FARM_LINE)
 	buildings['tobacconist']['productions'][0].update(TOBACCONIST_LINE)
+	buildings['doctor']['productions'].append(DOCTOR_VISITS_LINE)
 	buildings['tent']['productions'].append(EXTRA_TENT_LINE)
 	buildings['tent']['storage']['91'] = 1
 	buildings['tent']['productions'] += EXTRA_TENT_FOOD

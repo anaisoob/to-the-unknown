@@ -785,3 +785,8 @@ Warehouse, Buy/Sell tab: 3 slots for sailors to settlers, 4 when the first citiz
 ## Citizens' houses with corner stones
 A game with citizens: as_stonehouse11-14 among their houses (squared lighter corner stones;
 slate/stone, limewash with clay roof, sandstone with curved tiles).
+
+## The doctor works all the time
+A settlers' game with a doctor: its production tab shows a second line (medical herbs, 2 min)
+that runs without a plague. The black death breaks out about 3x more rarely in houses a doctor
+with herbs reaches, 2x more often in houses no doctor reaches.

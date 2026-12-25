@@ -33,7 +33,12 @@ const BLACK_DEATH := {
 	"status": "black_death",       # BlackDeathStatusIcon
 	"message": "BUILDING_INFECTED_BY_BLACK_DEATH",
 }
-const KINDS := [FIRE, BLACK_DEATH]  # DisasterManager.disasters, in this order
+const KINDS := [FIRE, BLACK_DEATH]
+# The port's: the black death breaks out by the house it would start in: rarely where a
+# doctor with medical herbs reaches it, more often where no doctor reaches it at all.
+const DOCTOR_WITH_HERBS := 1.0 / 3
+const NO_DOCTOR := 2.0
+const HERBS := "38"                 # RES.MEDICAL_HERBS  # DisasterManager.disasters, in this order
 
 var sim:  # held weakly: the simulation owns this (no reference cycle)
 	get:
@@ -71,8 +76,35 @@ func run() -> void:
 		return
 	for st in sim.settlements:
 		for kind in KINDS:
-			if not actives.has(st.id) and rng.randf() <= float(kind.seed_chance) and can_breakout(st, kind):
+			if actives.has(st.id):
+				continue
+			if kind.type == "black_death":
+				if not can_breakout(st, kind):
+					continue
+				var possible := residences(st)
+				var house: Dictionary = possible[rng.randi_range(0, possible.size() - 1)]
+				if rng.randf() <= float(kind.seed_chance) * doctor_factor(house):
+					breakout(kind, house, st)
+			elif rng.randf() <= float(kind.seed_chance) and can_breakout(st, kind):
 				breakout(kind, null, st)
+
+
+## How much likelier the black death breaks out in this house: DOCTOR_WITH_HERBS when a doctor
+## of its owner with medical herbs reaches it, 1 when one reaches it without herbs, NO_DOCTOR
+## when none does.
+func doctor_factor(house: Dictionary) -> float:
+	var owner = sim.building_owner(house)
+	var reached := false
+	for doc in sim.of_kind("doctor"):
+		if sim.building_owner(doc) != owner or doc.get("removed", false):
+			continue
+		var r: int = int(sim.data(doc).radius)
+		if sim.rect_distance2(doc.origin, sim.size_of(doc), house.origin) > r * r:
+			continue
+		if int(doc.inv.get(HERBS, 0)) > 0 or doc.lines.any(func(p): return p.state == "producing" and p.line.consumes.has(HERBS)):
+			return DOCTOR_WITH_HERBS
+		reached = true
+	return 1.0 if reached else NO_DOCTOR
 
 
 ## The residences of a settlement (all of them without one: tests).
