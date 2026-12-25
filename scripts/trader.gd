@@ -410,7 +410,8 @@ func set_slot(post: Dictionary, i: int, res: String, selling: bool, limit: int) 
 
 
 func clear_slot(post: Dictionary, i: int) -> void:
-	post.slots[i] = null
+	if i >= 0 and i < post.slots.size():  # (a post of a lower tier has fewer slots)
+		post.slots[i] = null
 
 
 ## The trade posts are saved with their settlements. Each ship with what it is doing: the
