@@ -1332,11 +1332,11 @@ func fish_grounds(b: Dictionary) -> Array:
 	return [all, shared]
 
 
-## The port's: from the citizens on a chapel needs candles (one every two minutes); without
+## The port's: from the merchants on a pavilion needs candles (one every two minutes); without
 ## any in it (or burning) it gives half its faith.
 const FAITH := "11"
 const CANDLES := "56"
-const CANDLES_FROM := 3  # the citizens
+const CANDLES_FROM := 4  # the merchants (the citizens get the pastry shop and alvearies: a tier to build them)
 
 func short_of_candles(b: Dictionary) -> bool:
 	var owner = player_by_id(building_owner(b))

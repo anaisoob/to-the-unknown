@@ -198,7 +198,7 @@ TOBACCONIST_LINE = {'consumes': {'31': 1}}
 # it reaches (scripts/disasters.gd)
 DOCTOR_VISITS_LINE = {'levels': None, 'time': 120, 'consumes': {'38': 1}, 'produces': {}}
 # the chapel burns the candles the pastry shop makes beside its confectionery (in the fork
-# nobody used them): fetched by a carrier, one every two minutes; from the citizens on a chapel
+# nobody used them): fetched by a carrier, one every two minutes; from the merchants on a pavilion
 # without candles gives half its faith (scripts/sim.gd CANDLES_FROM)
 CHAPEL_CANDLES_LINE = {'levels': None, 'time': 120, 'consumes': {'56': 1}, 'produces': {}}
 FOOD_MAKERS = {'butchery': (MEAT, 2, 'Needs pigs or cattle. Produces meat.'),  # kind: good, a batch, tooltip

@@ -801,3 +801,11 @@ farm is near it. Workshops still fetch straight from a maker in their reach.
 | Command | What to look for |
 |---|---|
 | `G -- --nopirate --settled "--place=villageschool@~60,20@45@as_school1;villageschool@~64,20@45@as_school0;tent@~68,20@45@as_house3" --at=64,20 --zoom=2 --shot=/tmp/school.png` (`--turns=1` etc. for the other views) | The long yellow schoolhouse with its board roof and bell cote, its yard with swing and barrel in front, beside the pioneers' school and a settlers' house: on its tiles like them. In a game: a school built by pioneers takes this look when the settlement reaches the settlers. |
+
+## Pavilion candles, fields without a farm, shared fish grounds
+
+| Command | What to look for |
+|---|---|
+| A game at the merchants with no pastry shop | The pavilions show the "!" (hover: no candles, half the faith); build alvearies by a farm and a pastry shop: the pavilion's carrier fetches candles from the warehouse and the "!" goes. Before the merchants nothing changes. |
+| Build a field far from any farm and wait a minute | The field shows the "!" (hover: no farm reaches it). |
+| Click a fisherman next to another | Its panel says in red how many of its fish grounds the other one fishes too. |
