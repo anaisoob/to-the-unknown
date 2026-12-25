@@ -1,0 +1,9 @@
+The main menu's ship's wheel and its button icons (art/mainmenu-wheel) are rendered for To The
+Unknown from the Blender scenes of dauerflucher for Unknown Horizons,
+https://github.com/unknown-horizons/gfx (dauerflucher/gui): the wheel, compass, pistols, gears,
+logbook, question mark, door and floppy. Changed: four times the size, the logbook's cover and
+the floppy's arrow recoloured, the compass's dial drawn anew (compass_texture.py), the wheel's wood made from
+Jana Weigel's (Janexx) wood1.png of her cannon foundry (fine_wood.py). The
+question mark is set in Gentium Alt Italic by SIL International (SIL Open Font License 1.1).
+Creative Commons Attribution ShareAlike 3.0 Unported.
+https://creativecommons.org/licenses/by-sa/3.0/
