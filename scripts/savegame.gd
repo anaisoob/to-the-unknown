@@ -24,6 +24,10 @@ var autosave_seconds := -1.0  # real time, as UH's ExtScheduler; -1: the setting
 var loaded_version := SAVE_VERSION  # the version of the save being loaded (old formats migrate)
 var counter := 0  # Session.savecounter: how often this game was saved
 var saved_tick := -1  # the tick this game was last saved or loaded at (-1: never)
+var saved_orders := 0  # main.commands.given then
+## Game time that may pass after a save without asking again (the game runs on behind the
+## closed menu: a save, then quitting a moment later, asked to save once more).
+const UNSAVED_AFTER := 60 * 16
 var named_path := ""  # the named save this game was last saved to or loaded from ("": none)
 var _screen: Image  # the game as it was before the open dialogs
 var _autosave_timer := 0.0
@@ -256,6 +260,7 @@ func save_game(path: String, message := "QUICKSAVE") -> bool:
 		return false
 	counter += 1
 	saved_tick = main.sim.tick
+	saved_orders = main.commands.given
 	if path.begins_with(SAVE_DIR):
 		named_path = path
 	if message != "":
@@ -263,9 +268,12 @@ func save_game(path: String, message := "QUICKSAVE") -> bool:
 	return true
 
 
-## Whether the game has gone on since it was last saved or loaded (asked before another loads).
+## Whether something would be lost (asked before quitting or loading another): an order
+## given since the game was last saved or loaded, or more than a minute of game time.
 func unsaved() -> bool:
-	return main.sim.tick != saved_tick
+	if saved_tick < 0:
+		return true
+	return main.commands.given != saved_orders or main.sim.tick - saved_tick > UNSAVED_AFTER
 
 
 ## Tower._refresh_tier_appearance: a building saved before its tier got its own images takes
@@ -378,6 +386,7 @@ func load_game(path: String) -> void:
 	main.quick = false
 	counter = int(d.get("savecounter", 0))
 	saved_tick = int(d.sim.get("tick", -1)) if d.get("sim") is Dictionary else -1
+	saved_orders = main.commands.given
 	named_path = path if path.begins_with(SAVE_DIR) else ""
 	main.view_rot = int(d.view.rot)
 	main.sim.load_state(d.sim)
