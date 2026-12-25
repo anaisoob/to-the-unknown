@@ -33,12 +33,12 @@ const BLACK_DEATH := {
 	"status": "black_death",       # BlackDeathStatusIcon
 	"message": "BUILDING_INFECTED_BY_BLACK_DEATH",
 }
-const KINDS := [FIRE, BLACK_DEATH]
+const KINDS := [FIRE, BLACK_DEATH]  # DisasterManager.disasters, in this order
 # The port's: the black death breaks out by the house it would start in: rarely where a
 # doctor with medical herbs reaches it, more often where no doctor reaches it at all.
 const DOCTOR_WITH_HERBS := 1.0 / 3
 const NO_DOCTOR := 2.0
-const HERBS := "38"                 # RES.MEDICAL_HERBS  # DisasterManager.disasters, in this order
+const HERBS := "38"                 # RES.MEDICAL_HERBS
 
 var sim:  # held weakly: the simulation owns this (no reference cycle)
 	get:
@@ -79,9 +79,9 @@ func run() -> void:
 			if actives.has(st.id):
 				continue
 			if kind.type == "black_death":
-				if not can_breakout(st, kind):
+				var possible := residences(st)  # (can_breakout, with the houses counted once)
+				if int(sim.owner_of(st).settler_level) < int(kind.min_tier) or possible.size() <= int(kind.min_residences):
 					continue
-				var possible := residences(st)
 				var house: Dictionary = possible[rng.randi_range(0, possible.size() - 1)]
 				if rng.randf() <= float(kind.seed_chance) * doctor_factor(house):
 					breakout(kind, house, st)
