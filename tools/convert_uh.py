@@ -156,6 +156,9 @@ EXTRA_VARIANTS = {
 	'as_house3': ('tent', 'TIER.SETTLERS', 'settler-house3', 'as_house1', 5),
 	# a small pioneers' hut made from Kaschte's as_hut1 (art/pioneer-huts/render.py)
 	'as_hut3': ('tent', 'TIER.PIONEERS', 'pioneer-huts', 'as_hut1', 10),
+	# the village school from the settlers on: a long half-timbered schoolhouse with a board roof
+	# and bell cote behind the pioneers' school's yard (art/village-school/render.py)
+	'as_school1': ('villageschool', 'TIER.SETTLERS', 'village-school', 'as_school0', 10),
 }
 # weights changed from the fork's yaml: (building, tier, set) -> weight; fewer blue roofs
 WEIGHT_FIX = {('tent', 'TIER.CITIZENS', 'as_stonehouse3'): 5}
@@ -1250,6 +1253,10 @@ def main():
 				                           for k, w in data['actionsets'][t].items()})
 				b['level_weights'][-1] |= {k: weight for k, (bn, tier, _, _, weight) in EXTRA_VARIANTS.items()
 				                           if bn == name and tier == t}
+			elif any(bn == name and tier == t for bn, tier, *_ in EXTRA_VARIANTS.values()):
+				# a tier the fork draws nothing for that has a look of ours
+				b['level_weights'].append({k: weight for k, (bn, tier, _, _, weight) in EXTRA_VARIANTS.items()
+				                           if bn == name and tier == t})
 			else:
 				b['level_weights'].append(b['level_weights'][-1])
 		# sorted: a plain set's order changes from run to run (PYTHONHASHSEED), and with it

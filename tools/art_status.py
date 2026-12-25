@@ -30,7 +30,7 @@ GROUPS = {  # key: (label, colour)
 # picture sets that are not plain originals (CONTRIBUTING-ART.md, "Buildings, people and animals")
 SETS = {
 	**dict.fromkeys(['as_tent1', 'as_tent4', 'as_tent5', 'as_cattlerun0', 'as_bath', 'as_hut2'], 'close'),
-	**dict.fromkeys(['as_house3', 'as_hut3'], 'composed'),
+	**dict.fromkeys(['as_house3', 'as_hut3', 'as_school1'], 'composed'),
 	**dict.fromkeys(['as_chickenrun0'], 'free'),
 	**dict.fromkeys(['as_stonehouse1', 'as_stonehouse2', 'as_stonehouse3', 'as_stonehouse4',
 	                 'as_stonehouse5', 'as_estate0', 'as_estate1', 'as_estate0_faithful'], 'rebuilt'),
@@ -56,7 +56,7 @@ UNIT_NAMES = {'StorageCollector': 'Carrier', 'LumberjackCollector': 'Lumberjack'
 # where a new look is wanted: kind -> (from which tier, most wanted). Not every building has
 # to change with the tiers: a workshop or farm that looks right from the start may stay as it
 # is, so that players know it later on.
-WANTED = {'villageschool': (2, True), 'mainsquare': (4, False)}
+WANTED = {'mainsquare': (4, False)}
 TOWN = ['warehouse', 'storagetent', 'mainsquare', 'pavilion', 'villageschool', 'tavern', 'doctor',
         'fireservice', 'publicbath', 'signalfire', 'lookout', 'woodentower']
 BG = (238, 232, 216)

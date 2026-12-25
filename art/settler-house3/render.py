@@ -101,6 +101,12 @@ def one_storey(objects):
 
 def main():
 	tavern, out = sys.argv[sys.argv.index('--') + 1:][:2]
+	build(tavern)
+	render(out)
+
+
+def build(tavern):
+	"""The house in Janexx's scene (art/village-school builds on it)."""
 	assert bpy.app.version < (2, 80, 0)
 	scene = bpy.context.scene
 	resources = os.path.abspath('pioneer-static/settler-houses-resources')
@@ -141,6 +147,10 @@ def main():
 	ys = [p.y for p in ridge]
 	scene.objects['chimney'].location = (sum(p.x for p in ridge) / len(ridge),
 			min(ys) + 0.7 * (max(ys) - min(ys)), top - 0.12)
+
+
+def render(out):
+	scene = bpy.context.scene
 	scene.render.resolution_x = scene.render.resolution_y = 256
 	scene.render.resolution_percentage = 100
 	scene.render.image_settings.file_format = 'PNG'
@@ -157,4 +167,5 @@ def main():
 		bpy.ops.render.render(write_still=True)
 
 
-main()
+if __name__ == "__main__":
+	main()

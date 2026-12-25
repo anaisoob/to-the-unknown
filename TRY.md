@@ -795,3 +795,9 @@ with herbs reaches, 2x more often in houses no doctor reaches.
 A game with a farm growing grain or spices: its corn and spices go to the warehouse/storage
 too (Settlement inventory), and the windmill takes corn from a storage in its reach when no
 farm is near it. Workshops still fetch straight from a maker in their reach.
+
+## The village school from the settlers on (art/village-school)
+
+| Command | What to look for |
+|---|---|
+| `G -- --nopirate --settled "--place=villageschool@~60,20@45@as_school1;villageschool@~64,20@45@as_school0;tent@~68,20@45@as_house3" --at=64,20 --zoom=2 --shot=/tmp/school.png` (`--turns=1` etc. for the other views) | The long yellow schoolhouse with its board roof and bell cote, its yard with swing and barrel in front, beside the pioneers' school and a settlers' house: on its tiles like them. In a game: a school built by pioneers takes this look when the settlement reaches the settlers. |
