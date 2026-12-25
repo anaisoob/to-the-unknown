@@ -315,7 +315,11 @@ func update() -> void:
 		var e: Array = entries[r]
 		var have: int = ui._have(r)
 		e[1].text = str(have)
-		e[0].tooltip_text = rate_tip(r, rates)
+		var tip := rate_tip(r, rates)
+		# (a new text closes a tip being shown: the hovered good's keeps its numbers till left)
+		var hovered = root.get_viewport().gui_get_hovered_control()
+		if e[0].tooltip_text != tip and not (hovered != null and (hovered == e[0] or e[0].is_ancestor_of(hovered))):
+			e[0].tooltip_text = tip
 		var costs: bool = ui.construction.has(r)
 		e[2].visible = costs
 		e[3].visible = costs
