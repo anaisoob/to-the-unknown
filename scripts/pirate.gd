@@ -288,7 +288,8 @@ func _return_fire(pirate: Dictionary) -> void:
 func _flee_home(pirate: Dictionary) -> void:
 	combat().stop_attack(pirate)
 	var h := Vector2(home)
-	sim.move_ship_to(pirate, func(p: Vector2i): return Vector2(p).distance_to(h) <= HOME_RADIUS)
+	sim.move_ship_to(pirate, func(p: Vector2i): return Vector2(p).distance_to(h) <= HOME_RADIUS, Callable(),
+			sim.circle_bound(h, HOME_RADIUS))
 
 
 ## CombatManager.lookout: missions in combat, missions that may want to be, idle ships.

@@ -287,13 +287,21 @@ func _goal(f: Dictionary) -> Callable:
 	return func(p: Vector2i): return Vector2(p).distance_to(c) <= r
 
 
+## The rect outside which _goal never holds (move_ship_to searches towards it).
+func _goal_rect(f: Dictionary) -> Rect2i:
+	var r := float(f.dest[2])
+	if r <= 0.0:
+		return Rect2i(Vector2i(Vector2(float(f.dest[0]), float(f.dest[1]))), Vector2i.ONE)
+	return sim.circle_bound(Vector2(float(f.dest[0]), float(f.dest[1])), r)
+
+
 func _move_fleet_ship(m: Dictionary, id: int) -> void:
 	var f: Dictionary = m.fleet
 	var ship = ai.sim_ship(id)
 	if ship == null:
 		return
 	var seq := int(f.seq)
-	if sim.move_ship_to(ship, _goal(f), func(): _ship_reached(m, id, seq)):
+	if sim.move_ship_to(ship, _goal(f), func(): _ship_reached(m, id, seq), _goal_rect(f)):
 		f.ships[id] = "moving"
 	else:
 		f.ships[id] = "blocked"

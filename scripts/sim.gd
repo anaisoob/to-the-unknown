@@ -2720,9 +2720,15 @@ func move_ship_path(ship: Dictionary, path: Array, arrived := Callable()) -> boo
 ## looked at).
 func sea_path_to(a: Vector2i, goal: Callable, limit := 40000, within := Rect2i()) -> Array:
 	var started := Time.get_ticks_usec()
-	var path := _sea_path_to(a, goal, limit) if _goal_possible(goal, within) else []
+	# with `within`: an A* towards it (the whole sea was searched: up to 200 ms on a big
+	# map), else the search made ahead from a (prepare_sea_search) or Dijkstra
+	var search := func(g: Callable) -> Array:
+		if not within.has_area() or _sea_floods.has(a) or _sea_mask.is_empty() or not _sea_rect.has_point(a):
+			return _sea_path_to(a, g, limit)
+		return _sea_path_to_packed(a, g, limit, Vector2.ZERO, -1.0, within)
+	var path: Array = search.call(goal) if _goal_possible(goal, within) else []
 	if _end_taken(a, path):
-		path = _sea_path_to(a, _free_goal(a, goal), limit)
+		path = search.call(_free_goal(a, goal))
 	measure_path("sea_path_to", started)
 	return path
 
@@ -2796,10 +2802,39 @@ func sea_path_near(a: Vector2i, centre: Vector2, radius: float, limit := 40000) 
 			return _sea_path_to(a, g, limit)
 		return _sea_path_to_packed(a, g, limit, centre, radius)
 	if _goal_possible(goal, circle_bound(centre, radius)):
-		path = search.call(goal)
+		path = _sea_path_near_grid(a, centre, radius, goal)
+		if path.is_empty():
+			path = search.call(goal)
 		if _end_taken(a, path):
 			path = search.call(_free_goal(a, goal))
 	measure_path("sea_path_near", started)
+	return path
+
+
+## A far voyage (a ship across the map: the A* in GDScript took up to 130 ms): the C++
+## grid's way to the circle's sea tile nearest to the ship, up to the first tile of the
+## circle on it. [] when it is near, or there is no such way (the search above then).
+const NEAR_BY_GRID := 40
+func _sea_path_near_grid(a: Vector2i, centre: Vector2, radius: float, goal: Callable) -> Array:
+	var g := _sea_grid
+	if g == null or Vector2(a).distance_to(centre) - radius < NEAR_BY_GRID or not g.is_in_boundsv(a) or g.is_point_solid(a):
+		return []
+	var best = null
+	var box := circle_bound(centre, radius)
+	for y in range(box.position.y, box.end.y):
+		for x in range(box.position.x, box.end.x):
+			var c := Vector2i(x, y)
+			if g.is_in_boundsv(c) and not g.is_point_solid(c) and goal.call(c) \
+					and (best == null or Vector2(c).distance_squared_to(Vector2(a)) < Vector2(best).distance_squared_to(Vector2(a))):
+				best = c
+	if best == null:
+		return []
+	var path := Array(g.get_id_path(a, best))
+	if path.is_empty() or path[-1] != best:
+		return []
+	for i in path.size():
+		if goal.call(path[i]):
+			return path.slice(0, i + 1)
 	return path
 
 
@@ -2829,8 +2864,17 @@ func _goal_possible(goal: Callable, within: Rect2i) -> bool:
 ## With radius >= 0 an A* towards the circle (centre, radius) that is the goal: the
 ## heap holds cost + the straight distance to the circle (x 12, never more than the way
 ## there), so the search goes towards it instead of through the whole sea; the path is
-## as short.
-func _sea_path_to_packed(a: Vector2i, goal: Callable, limit: int, centre := Vector2.ZERO, radius := -1.0) -> Array:
+## as short. With a box (and no circle) the same towards that rect, outside which the
+## goal never holds.
+func _sea_path_to_packed(a: Vector2i, goal: Callable, limit: int, centre := Vector2.ZERO, radius := -1.0,
+		box := Rect2i()) -> Array:
+	if radius >= 0.0:  # the circle's box too: the larger of both estimates (both never too much)
+		box = circle_bound(centre, radius)
+	var towards_box := box.has_area()
+	var bx0 := box.position.x
+	var by0 := box.position.y
+	var bx1 := box.end.x - 1
+	var by1 := box.end.y - 1
 	var rx := _sea_rect.position.x
 	var ry := _sea_rect.position.y
 	var w := _sea_rect.size.x
@@ -2849,7 +2893,10 @@ func _sea_path_to_packed(a: Vector2i, goal: Callable, limit: int, centre := Vect
 	var hc := PackedInt32Array()  # the heap: costs and cells side by side (_heap_push/_pop)
 	var hi := PackedInt32Array()
 	var d0 := Vector2(a).distance_to(centre) - radius
-	hc.append(int(d0 * 12.0) if radius >= 0.0 and d0 > 0.0 else 0)
+	var e0 := int(d0 * 12.0) if radius >= 0.0 and d0 > 0.0 else 0
+	if towards_box:
+		e0 = maxi(e0, _box_estimate(a.x, a.y, bx0, by0, bx1, by1))
+	hc.append(e0)
 	hi.append(start)
 	var found := -1
 	var seen := 0
@@ -2884,10 +2931,14 @@ func _sea_path_to_packed(a: Vector2i, goal: Callable, limit: int, centre := Vect
 				i = smallest
 		var cx := c % w
 		var cy := c / w
-		if radius >= 0.0:  # the heap holds cost + estimate: back to the cost
+		var ce := 0  # the heap holds cost + estimate: back to the cost
+		if radius >= 0.0:
 			var de := Vector2(cx + rx, cy + ry).distance_to(centre) - radius
 			if de > 0.0:
-				c_cost -= int(de * 12.0)
+				ce = int(de * 12.0)
+		if towards_box:
+			ce = maxi(ce, _box_estimate(cx + rx, cy + ry, bx0, by0, bx1, by1))
+		c_cost -= ce
 		if c_cost > cost[c]:
 			continue
 		seen += 1
@@ -2908,10 +2959,14 @@ func _sea_path_to_packed(a: Vector2i, goal: Callable, limit: int, centre := Vect
 				cost[n] = nc
 				prev[n] = c
 				var fc := nc
+				var ne := 0
 				if radius >= 0.0:
 					var dn := Vector2(nx + rx, ny + ry).distance_to(centre) - radius
 					if dn > 0.0:
-						fc += int(dn * 12.0)
+						ne = int(dn * 12.0)
+				if towards_box:
+					ne = maxi(ne, _box_estimate(nx + rx, ny + ry, bx0, by0, bx1, by1))
+				fc += ne
 				# push
 				hc.append(fc)
 				hi.append(n)
@@ -2936,6 +2991,14 @@ func _sea_path_to_packed(a: Vector2i, goal: Callable, limit: int, centre := Vect
 		p = prev[p]
 	path.reverse()
 	return path
+
+
+## The cheapest a way from (x, y) into the box (x0..x1, y0..y1) can be: straight steps 12,
+## diagonal ones 17 (never more than the way, so the A* still finds a shortest one).
+static func _box_estimate(x: int, y: int, x0: int, y0: int, x1: int, y1: int) -> int:
+	var dx := maxi(maxi(x0 - x, x - x1), 0)
+	var dy := maxi(maxi(y0 - y, y - y1), 0)
+	return 12 * maxi(dx, dy) + 5 * mini(dx, dy)
 
 
 var _sea_floods := {}  # start cell -> [cells in the order the search reaches them, prev]

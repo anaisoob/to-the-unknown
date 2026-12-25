@@ -252,7 +252,7 @@ func user_move(ship: Dictionary, cell: Vector2i) -> bool:
 			continue  # nothing to sail to there: no search over the whole sea
 		var radius := float(r)
 		var near := func(p: Vector2i) -> bool: return Vector2(p - cell).length() <= radius
-		if sim.move_ship_to(ship, near):
+		if sim.move_ship_to(ship, near, Callable(), sim.circle_bound(Vector2(cell), radius)):
 			return true
 	return false
 
@@ -370,9 +370,11 @@ func try_attack_target(ship: Dictionary) -> void:
 		var lo := float(min_range(ship))
 		var hi := float(_engage_range(ship))
 		ship.chased_from = c
+		# (a building: within hi of its rect, so within hi + half its diagonal of its middle)
+		var reach := hi if t.has("ticks") else hi + Vector2(sim.size_of(t)).length() / 2.0
 		var moved: bool = sim.move_ship_to(ship, func(p: Vector2i):
 				var d := Vector2(p).distance_to(c) if t.has("ticks") else _distance_to(t, Vector2(p))
-				return lo <= d and d <= hi, func(): try_attack_target(ship))
+				return lo <= d and d <= hi, func(): try_attack_target(ship), sim.circle_bound(c, reach))
 		if not moved:
 			_engage_from_here(ship)
 			return
@@ -397,7 +399,7 @@ func try_attack_target(ship: Dictionary) -> void:
 		var c2 := _tpos(t)
 		var r := float(min_range(ship))
 		sim.move_ship_to(ship, func(p: Vector2i): return absf(Vector2(p).distance_to(c2) - r) <= 0.5,
-				func(): try_attack_target(ship))
+				func(): try_attack_target(ship), sim.circle_bound(c2, r + 0.5))
 	else:
 		_schedule_try(ship, TPS)
 
@@ -1034,7 +1036,8 @@ func _stance_tick(ship: Dictionary) -> void:
 				home = _keep_out_of_shore_guns(ship)
 				if not sim.move_ship(ship, ship.return_position):
 					var r := float(sr)
-					sim.move_ship_to(ship, func(p: Vector2i): return Vector2(p).distance_to(home) <= r)
+					sim.move_ship_to(ship, func(p: Vector2i): return Vector2(p).distance_to(home) <= r, Callable(),
+							sim.circle_bound(home, r))
 				ship.stance_state = "move_back"
 
 
@@ -1049,7 +1052,7 @@ func _flee_stance_tick(ship: Dictionary, state: String) -> void:
 				var ring := func(p: Vector2i) -> bool:
 					var d := Vector2(p).distance_to(c)
 					return lo <= d and d <= lo + 2
-				if sim.move_ship_to(ship, ring):
+				if sim.move_ship_to(ship, ring, Callable(), sim.circle_bound(c, lo + 2)):
 					ship.stance_state = "flee"
 		"flee":
 			if ship.seg == null and ship.action != "move":
