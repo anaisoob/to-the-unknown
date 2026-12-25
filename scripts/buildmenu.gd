@@ -133,14 +133,17 @@ func _rebuild(settled: bool) -> void:
 	tab_buttons.resize(tabs.size())
 	_headline(_menu()[current].headline if per_class() else main.world.tier_names[current])
 	_switch_button()
+	var last_label = null
 	for row in _menu()[current].rows:
 		# single_per_tier: only what the player's tier may build
 		var shown: Array = range(row.kinds.size()).filter(func(i): return available(row.kinds[i]) or not per_class())
 		if shown.is_empty():
 			continue
-		var label := Label.new()  # label_01 ... (font default)
-		label.text = row.label
-		content.add_child(label)
+		if row.label != last_label:  # a row that goes on the one above (four fit a row) has no label of its own
+			var label := Label.new()  # label_01 ... (font default)
+			label.text = row.label
+			content.add_child(label)
+		last_label = row.label
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation", 0)
 		content.add_child(line)
