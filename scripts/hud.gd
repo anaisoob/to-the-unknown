@@ -117,11 +117,11 @@ func label(text: String, font: String, size: int, color := BROWN) -> Label:
 	return l
 
 
-func image(name: String, pos: Vector2, parent: Control) -> TextureRect:
-	var t := TextureRect.new()
+func image(name: String, pos: Vector2, parent: Control, solid := false) -> TextureRect:
+	var t: TextureRect = preload("res://scripts/solidimage.gd").new() if solid else TextureRect.new()
 	t.texture = tex(name)
 	t.position = pos
-	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.mouse_filter = Control.MOUSE_FILTER_STOP if solid else Control.MOUSE_FILTER_IGNORE
 	parent.add_child(t)
 	return t
 
@@ -687,7 +687,7 @@ func _build_mainhud() -> void:
 	ui.minimap = preload("res://scripts/minimap.gd").new(main)
 	ui.minimap.position = Vector2(24, 44)
 	mainhud.add_child(ui.minimap)
-	image("map_bg.png", Vector2.ZERO, mainhud)
+	image("map_bg.png", Vector2.ZERO, mainhud, true)  # its ring and plate: not a click on the map
 	var buttons := Control.new()
 	buttons.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mainhud.add_child(buttons)
@@ -704,11 +704,11 @@ func _build_mainhud() -> void:
 	below.position = Vector2(8, 149)
 	below.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mainhud.add_child(below)
-	image("glass_small.png", Vector2(0, 0), below)
-	image("glass_small.png", Vector2(35, 28), below)
-	image("glass_big.png", Vector2(77, 38), below)
-	image("glass_small.png", Vector2(126, 28), below)
-	image("glass_small.png", Vector2(157, 0), below)
+	image("glass_small.png", Vector2(0, 0), below, true)
+	image("glass_small.png", Vector2(35, 28), below, true)
+	image("glass_big.png", Vector2(77, 38), below, true)
+	image("glass_small.png", Vector2(126, 28), below, true)
+	image("glass_small.png", Vector2(157, 0), below, true)
 	var tear := image_button("tear", Vector2(3, 2), _tip("Destroy", "DESTROY_TOOL"),
 			func(on): main.start_building("demolish") if on else main.stop_building(), below)
 	tear.toggle_mode = true
