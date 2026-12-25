@@ -276,7 +276,10 @@ func _rebuild_entries(list: Array) -> void:
 		cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		e.add_child(cost)
 		entries[r] = [e, amount, cost, cost_bg]
+	var moved := list.size() != shown_resources.size()
 	shown_resources = list
+	if moved:  # the settlement's name beside the bar (a loaded game's bar is built after it was placed)
+		_place_city()
 
 
 ## The interface size changed: the goods' icons again (sharp ones at a larger size).
