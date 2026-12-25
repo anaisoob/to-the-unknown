@@ -757,3 +757,5 @@ Hover a field (sugar, corn, potato, ...): its name shows next to the mouse; noth
 ## Tavern panel
 Select a tavern: its panel says what the yellow area and the green houses mean; one with no
 storage tent, warehouse or distillery in its yellow area says so in red.
+A tavern that has mostly lacked liquor shows the "!" above it (hover: very low productivity),
+a switched-off one the ZZZ; a tavern whose drinks wait for guests shows nothing.

@@ -1284,6 +1284,8 @@ func status_of(b: Dictionary) -> String:
 		return "not_connected" if storage_warned(b) else ""
 	if building_owner(b) != me:  # ConcreteObject.has_status_icon
 		return ""
+	if b.kind in SHORT_OF_GOODS_ICON:
+		return _short_of_goods_icon(b)
 	var condition := condition_of(b)
 	if condition == "low_productivity" and not _low_while_working(b):
 		return ""
@@ -1312,8 +1314,36 @@ func _low_while_working(b: Dictionary) -> bool:
 	return total / b.lines.size() < LOW_PRODUCTIVITY
 
 
-## producing_share without the time the line was paused.
-func _working_share(p: Dictionary) -> float:
+## The port's: buildings the fork shows no icons for (their output waits for the residents,
+## so "full" and low productivity say nothing) that still need goods brought: the "!" when
+## they mostly lacked them, the ZZZ when switched off.
+const SHORT_OF_GOODS_ICON := ["tavern"]
+
+func _short_of_goods_icon(b: Dictionary) -> String:
+	if b.lines.is_empty():
+		return ""
+	if b.lines.all(func(p): return p.get("paused", false)):
+		return "decommissioned"
+	if tick - int(b.get("built_at", -LOW_GRACE)) < LOW_GRACE:
+		return ""
+	var total := 0.0
+	for p in b.lines:
+		if _resumed_lately(p):
+			return ""
+		total += _working_share(p, ["producing", "full"])
+	return "low_productivity" if total / b.lines.size() < LOW_PRODUCTIVITY else ""
+
+
+func _resumed_lately(p: Dictionary) -> bool:
+	var h: Array = p.history
+	for i in range(h.size() - 1, 0, -1):
+		if h[i - 1][1] == "paused" and h[i][1] != "paused":
+			return tick - int(h[i][0]) < LOW_GRACE
+	return false
+
+
+## producing_share without the time the line was paused (with good: the share of those states).
+func _working_share(p: Dictionary, good := ["producing"]) -> float:
 	var first := tick - mini(STATISTICAL_WINDOW, tick - int(p.created))
 	var history: Array = p.history
 	var total := 0
@@ -1326,7 +1356,7 @@ func _working_share(p: Dictionary) -> float:
 		if end <= start:
 			continue
 		total += end - start
-		if history[i][1] == "producing":
+		if history[i][1] in good:
 			producing += end - start
 	return 1.0 if total == 0 else float(producing) / total
 
