@@ -761,6 +761,7 @@ A tavern that has mostly lacked liquor shows the "!" above it (hover: very low p
 a switched-off one the ZZZ; a tavern whose drinks wait for guests shows nothing.
 
 ## Main menu: the ship's wheel (branch testing)
-Start the game: the menu is the old ship's wheel. Move the mouse over each button (and its
+Start the game: the menu is the column as before; "Old menu" at the bottom left switches to
+the old ship's wheel (remembered on the next start), "New menu" back. Move the mouse over each button (and its
 label): its icon turns to colour and glows, the wheel turns a little toward buttons on the
 left or right. "Continue" sits in the hub (only with a save). Try several window sizes.

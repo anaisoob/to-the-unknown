@@ -17,14 +17,14 @@ buttons not under the mouse (the luminance, as the game's grey icons).
 | door (Quit) | `door-BLENDER_v245.blend` |
 | continue | `load-save-BLENDER_v247.blend`, layer 2 (the floppy) |
 | load | the same with layer 3's arrow, green as the game's icon (red in the scene) |
+| editor | `boards-BLENDER_v246.blend` with the hammer of `tools-BLENDER_v246.blend` put on the boards (the game's icon, a pipette over grass, has no original) |
+| mainmenu_button_bg.png | drawn anew by `button_ring.py` (no original found): the brass ring with the pale glass, 412x400 (103x100 before) |
 
 Two textures the scenes read are not in the gfx repository. The compass's dial
 `compass_texture.png`: `compass_texture.py` draws it anew (a black wind rose on a light grey
 face, after the game's 48 px icon). The wheel's `fine_wood.png`: `fine_wood.py` makes it from
 Jana Weigel's (Janexx) `janexx/buildings/cannonfoundry/textures/wood1.png`, its grain softened
-and tinted to the weathered grey-brown of the game's 600 px wheel. No
-originals were found for the editor's icon (a pipette over grass) and the buttons' brass ring
-(`mainmenu_button_bg.png`): `tools/convert_uh.py` takes the fork's.
+and tinted to the weathered grey-brown of the game's 600 px wheel. 
 
 ```bash
 cd ../unknown-horizons/external/uh-gfx   # mainmenu-originals: the scenes, GentiumAlt-I.ttf, wood1.png
@@ -34,4 +34,5 @@ uv run --no-project --with pillow python -I $T/compass_texture.py mainmenu-origi
 uv run --no-project --with pillow --with numpy python -I $T/fine_wood.py mainmenu-originals/wood1.png mainmenu-originals
 $B -b --python $T/render.py -- $PWD/mainmenu-originals OUT
 uv run --no-project --with pillow python -I $T/finish.py OUT
+uv run --no-project --with pillow --with numpy python -I $T/button_ring.py $T/mainmenu_button_bg.png
 ```

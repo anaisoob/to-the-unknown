@@ -13,7 +13,14 @@ import sys
 import bpy
 
 # name: file, scene layers shown (0: the lamps and camera), size, material colours changed
+# (and APPEND: objects of another scene put in, scaled about the origin, then moved)
+APPEND = {
+	# "Editor" (the game's icon, a pipette over grass, has no original): the boards with the
+	# hammer of dauerflucher's tools
+	'editor': ('tools-BLENDER_v246.blend', ['Cube', 'Cylinder'], 0.55, (0.2, 0.0, 0.4)),
+}
 JOBS = {
+	'editor': ('boards-BLENDER_v246.blend', [0], 192, {}),
 	'compass': ('compass-BLENDER_v245.blend', [0, 1], 192, {}),
 	'multiplayer': ('multiplayer-BLENDER_v247.blend', [0, 1], 192, {}),
 	'gears': ('logbook-BLENDER_v245.blend', [0, 2], 192, {}),
@@ -43,6 +50,15 @@ for name, (blend, layers, size, colours) in sorted(JOBS.items()):
 		if i.filepath == '//compass_texture.png':
 			i.filepath = os.path.join(src, 'compass_texture.png')
 			i.reload()
+	if name in APPEND:
+		other, names, scale, move = APPEND[name]
+		with bpy.data.libraries.load(os.path.join(src, other)) as (there, here):
+			here.objects = [n for n in there.objects if n in names]
+		for o in here.objects:
+			sc.objects.link(o)
+			o.layers = [i == 0 for i in range(20)]
+			o.location = [v * scale + m for v, m in zip(o.location, move)]
+			o.scale = [v * scale for v in o.scale]
 	sc.layers = [i in layers for i in range(20)]
 	shown = [o for o in sc.objects if any(o.layers[i] for i in layers)]
 	for o in shown:

@@ -1035,6 +1035,12 @@ msgstr "Klickt, um die Tonnen einzugeben; Mausrad: 1 t mehr oder weniger"
 msgid "What's new"
 msgstr "Was ist neu"
 
+msgid "Old menu"
+msgstr "Altes Menü"
+
+msgid "New menu"
+msgstr "Neues Menü"
+
 msgid "What's new in To The Unknown {version}"
 msgstr "Neu in To The Unknown {version}"
 

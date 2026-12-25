@@ -1673,13 +1673,11 @@ def main():
 		shutil.copyfile(src, menu / src.name)
 	# the ship's wheel of the fork's first main menu (mainmenu.xml before 2026-11): the wheel
 	# and its button icons rendered in HD here (art/mainmenu-wheel), grey and in colour
-	# (MainmenuButton); the buttons' ring and the editor's icon (no originals) the fork's
+	# (MainmenuButton), the buttons' ring drawn anew
 	wheel = menu / 'wheel'
 	wheel.mkdir(exist_ok=True)
 	art = Path(__file__).resolve().parent.parent / 'art/mainmenu-wheel'
-	for src in [art / 'wheel.png', *sorted((art / 'icons').glob('*.png')),
-	            uh / 'content/gui/images/buttons/mainmenu_button_bg.png',
-	            uh / 'content/gui/icons/mainmenu/editor.png', uh / 'content/gui/icons/mainmenu/editor_bw.png']:
+	for src in [art / 'wheel.png', art / 'mainmenu_button_bg.png', *sorted((art / 'icons').glob('*.png'))]:
 		shutil.copyfile(src, wheel / src.name)
 	write_splash(menu)
 	# the credits (CreditsPickbeltWidget.sections, credits.xml made from doc/AUTHORS.md): per

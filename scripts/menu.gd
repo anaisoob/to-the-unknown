@@ -1,9 +1,13 @@
 extends Control
-## The main menu: the ship's wheel of the fork's first main menu (mainmenu.xml before
-## 2026-11, MainmenuButton) on a background picture covering the window: eight buttons on the
-## wheel's rim, clockwise from the top, "Continue" in its hub (with a save). Under the mouse a
-## button shows its icon in colour and glows, and the wheel turns a little toward it. The
-## logo at the top left, "Change Background" and the name at the bottom.
+## The main menu (horizons/gui/gui.py MainMenu, mainmenu.xml), on a background picture
+## covering the window, in one of two looks the player picks with the "Old menu" / "New menu"
+## link (settings.cfg [menu] look):
+## - new (the default): a dark panel at the left edge with the logo and a column of entries;
+## - old: the ship's wheel of the fork's first main menu (mainmenu.xml before 2026-11,
+##   MainmenuButton): eight buttons on the wheel's rim, clockwise from the top, "Continue" in
+##   its hub (with a save); under the mouse a button shows its icon in colour and glows, and the
+##   wheel turns a little toward it; the logo at the top left.
+## "Change Background" and the name at the bottom.
 
 const Dialogs := preload("res://scripts/dialogs.gd")
 const SaveGame := preload("res://scripts/savegame.gd")
@@ -17,8 +21,16 @@ const MENU_PREVIEWS := ["--newgame", "--savednotice", "--loaddialog", "--editord
 const GAME_SCENE := "res://scenes/main.tscn"
 const SETTINGS := "user://settings.cfg"
 
-const LEFT := 48             # left edge of the small links at the bottom
+const LEFT := 48             # left edge of the entries' text and of the small links
 const LOGO_MAX_HEIGHT := 230
+const PANEL_WIDTH := 620
+const ENTRY_SIZE := Vector2(320, 48)
+const ENTRY_SPACING := 4
+const ENTRY_MARGIN := 20
+## the new look's column, top to bottom: label, action
+const ENTRIES := [["Continue", "_continue"], ["Singleplayer", "_new_game"], ["Load game", "_load"],
+	["Multiplayer", "_multiplayer"], ["Editor", "_editor"], ["Settings", "_settings"], ["Help", "_help"],
+	["Credits", "_credits"], ["Quit", "_quit"]]
 const WHEEL := "res://gen/menu/wheel/"
 ## the wheel's rim, clockwise from the top: label, icon, action (mainmenu.xml)
 const SPOKES := [["Singleplayer", "compass", "_new_game"], ["Multiplayer", "multiplayer", "_multiplayer"],
@@ -40,6 +52,10 @@ const CHANGE_HOVER := Color8(255, 255, 255, 40)
 var backgrounds: Array = []  # the bg_*.png pictures, the shown one first
 var picture: TextureRect
 var logo: TextureRect
+var old_look := false        # the ship's wheel (else the column)
+var panel: TextureRect       # the new look's
+var entries: Array = []      # the new look's Buttons
+var look_link: Button        # "Old menu" / "New menu"
 var wheel: TextureRect
 var spokes: Array = []       # per spoke {glow, ring, icon, label}, then "Continue" (hub)
 var hovered := -1            # the spoke under the mouse, 8: the hub, -1: none
@@ -78,14 +94,34 @@ func _ready() -> void:
 	add_child(picture)
 	for c in [black, picture]:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_vignette()
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS)
+	old_look = cfg.get_value("menu", "look", "new") == "old"
+	if old_look:
+		_vignette()
+	else:
+		panel = TextureRect.new()
+		panel.texture = load("res://gen/menu/menu_panel.png")
+		panel.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		panel.stretch_mode = TextureRect.STRETCH_SCALE
+		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(panel)
 	logo = TextureRect.new()
 	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	logo.texture = load("res://gen/menu/ttu.png")
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	add_child(logo)
-	_make_wheel()
+	if old_look:
+		_make_wheel()
+	else:
+		for e in ENTRIES:
+			var b := Dialogs.entry(e[0], 28)
+			b.custom_minimum_size = ENTRY_SIZE
+			b.size = ENTRY_SIZE
+			b.pressed.connect(Callable(self, e[1]))
+			add_child(b)
+			entries.append(b)
 	version = Label.new()
 	version.text = "To The Unknown %s" % ProjectSettings.get_setting("application/config/version", "")
 	version.add_theme_font_override("font", load("res://gen/menu/LinLibertineI.ttf"))
@@ -116,6 +152,10 @@ func _ready() -> void:
 	news.text = "What's new"
 	news.pressed.connect(func(): WhatsNew.open(self))
 	add_child(news)
+	look_link = change.duplicate(Node.DUPLICATE_SCRIPTS)  # the other look, remembered
+	look_link.text = "New menu" if old_look else "Old menu"
+	look_link.pressed.connect(_switch_look)
+	add_child(look_link)
 	_load_backgrounds()
 	get_viewport().size_changed.connect(_layout)
 	_layout()
@@ -179,6 +219,16 @@ func rotate_background() -> void:
 	cfg.load(SETTINGS)
 	cfg.set_value("menu", "background", backgrounds[0])
 	cfg.save(SETTINGS)
+
+
+## "Old menu" / "New menu": the other look, from now on.
+func _switch_look() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS)
+	cfg.set_value("menu", "look", "new" if old_look else "old")
+	cfg.save(SETTINGS)
+	previews_done = true
+	get_tree().reload_current_scene()
 
 
 ## Darker towards the window's edges, so that the wheel and its labels stand out.
@@ -350,6 +400,36 @@ func _place_wheel() -> void:
 
 ## MainMenu._layout for the current window size.
 func _layout() -> void:
+	if old_look:
+		_layout_wheel()
+	else:
+		_layout_column()
+	version.position = Vector2(LEFT, get_viewport_rect().size.y - version.get_combined_minimum_size().y - 18)
+	change.position = Vector2(LEFT - 6, version.position.y - change.get_combined_minimum_size().y - 4)
+	news.position = Vector2(LEFT - 6, change.position.y - news.get_combined_minimum_size().y - 2)
+	look_link.position = Vector2(LEFT - 6, news.position.y - look_link.get_combined_minimum_size().y - 2)
+
+
+func _layout_column() -> void:
+	var size := get_viewport_rect().size
+	panel.position = Vector2.ZERO
+	panel.size = Vector2(minf(PANEL_WIDTH, size.x), size.y)
+	entries[0].visible = SaveGame.newest_save() != ""  # "Continue" only with a save
+	var shown: Array = entries.filter(func(b): return b.visible)
+	var entries_height := shown.size() * (ENTRY_SIZE.y + ENTRY_SPACING)
+	var top := maxf(16, size.y / 16)
+	var tex_size: Vector2 = logo.texture.get_size()
+	var logo_height := maxf(0, minf(minf(LOGO_MAX_HEIGHT, tex_size.y), size.y - entries_height - 165 - top))
+	logo.size = Vector2(tex_size.x * logo_height / tex_size.y, logo_height)
+	logo.position = Vector2(LEFT - ENTRY_MARGIN + (ENTRY_SIZE.x - logo.size.x) / 2, top)
+	logo.visible = logo_height >= 60
+	var y := top + logo_height + 32
+	for b in shown:
+		b.position = Vector2(LEFT - ENTRY_MARGIN, y)
+		y += ENTRY_SIZE.y + ENTRY_SPACING
+
+
+func _layout_wheel() -> void:
 	var size := get_viewport_rect().size
 	spokes[-1].icon.visible = SaveGame.newest_save() != ""  # "Continue" only with a save
 	spokes[-1].label.visible = spokes[-1].icon.visible
@@ -362,9 +442,6 @@ func _layout() -> void:
 	logo.size = Vector2(tex_size.x * logo_height / tex_size.y, logo_height)
 	logo.position = Vector2(LEFT, top)
 	logo.visible = logo_height >= 60 and logo.position.x + logo.size.x < centre.x - (LABEL_AT + 140) * scale_now
-	version.position = Vector2(LEFT, size.y - version.get_combined_minimum_size().y - 18)
-	change.position = Vector2(LEFT - 6, version.position.y - change.get_combined_minimum_size().y - 4)
-	news.position = Vector2(LEFT - 6, change.position.y - news.get_combined_minimum_size().y - 2)
 
 
 func _continue() -> void:
