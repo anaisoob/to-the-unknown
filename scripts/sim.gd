@@ -2485,8 +2485,8 @@ func ship_cell(ship: Dictionary) -> Vector2i:
 
 ## A tile another ship lies on is out of reach (force: no matter, for loaded games).
 func move_ship(ship: Dictionary, target: Vector2i, arrived := Callable(), force := false, avoid := []) -> bool:
-	if not force and traffic.on(target, ship) != null:
-		return false
+	if not force and (traffic.on(target, ship) != null or (not traffic.is_boat(ship) and traffic.is_crowded(target, ship))):
+		return false  # (beside another ship: one lay in the other; the callers try a tile further)
 	var path := sea_path(ship_cell(ship), target) if avoid.is_empty() else sea_path_avoiding(ship_cell(ship), target, avoid)
 	if path.is_empty():
 		return false
@@ -2623,7 +2623,9 @@ func sea_path_to(a: Vector2i, goal: Callable, limit := 40000, within := Rect2i()
 	var started := Time.get_ticks_usec()
 	var path := _sea_path_to(a, goal, limit) if _goal_possible(goal, within) else []
 	if _end_taken(a, path):
-		path = _sea_path_to(a, _free_goal(a, goal), limit)
+		var free := _sea_path_to(a, _free_goal(a, goal), limit)
+		if not free.is_empty() or traffic.on(path[-1], traffic.on(a)) != null:
+			path = free  # (a crowded end is better than none)
 	measure_path("sea_path_to", started)
 	return path
 
@@ -2705,12 +2707,19 @@ func sea_path_near(a: Vector2i, centre: Vector2, radius: float, limit := 40000) 
 
 
 ## Another ship lies where the way ends (the one that starts at a is itself).
+## A ship ends its course on a tile no other ship stands on, nor beside it: a ship is longer
+## than its tile, and two moored side by side at a warehouse lay one in the other.
 func _end_taken(a: Vector2i, path: Array) -> bool:
-	return path.size() > 1 and traffic.on(path[-1], traffic.on(a)) != null
+	if path.size() <= 1:
+		return false
+	var me = traffic.on(a)
+	return traffic.on(path[-1], me) != null or (me != null and not traffic.is_boat(me) and traffic.is_crowded(path[-1], me))
 
 
 func _free_goal(a: Vector2i, goal: Callable) -> Callable:
 	var me = traffic.on(a)
+	if me != null and not traffic.is_boat(me):
+		return func(p: Vector2i) -> bool: return goal.call(p) and not traffic.is_crowded(p, me)
 	return func(p: Vector2i) -> bool: return goal.call(p) and traffic.on(p, me) == null
 
 
