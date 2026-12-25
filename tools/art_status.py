@@ -87,10 +87,20 @@ def crop(frame):
 
 
 def building_frame(b, s):
+	"""The picture of a set as the game draws it: its first frame at its place in the full
+	canvas, with the depth bands (the main squares' houses) on it."""
 	v = b['sets'][s]
 	if '45' not in v:
 		v = v.get('idle') or next(iter(v.values()))
-	return crop(v['45']['frames'][0])
+	v = v['45']
+	frame = v['frames'][0]
+	if len(frame) < 10:
+		return crop(frame)
+	canvas = Image.new('RGBA', (frame[8], frame[9]))
+	for f in [frame] + [band[1] for bands in v.get('bands', []) for band in bands]:
+		im = crop(f)
+		canvas.alpha_composite(im, (f[6], f[7]))
+	return canvas.crop(canvas.getbbox())
 
 
 def tile(im, size, group, label=None):
@@ -145,20 +155,41 @@ def stack(title, parts, width):
 	return img
 
 
-def by_tier(kinds, cell=128, name_w=170):
+NEXT_TIER = 'Aristocrats'  # the tier still to come (ROADMAP: 0.5): nothing drawn for it yet
+PURPLE = (150, 30, 150)
+
+
+def unknown(size):
+	"""A card with a question mark: still to be made, help wanted."""
+	card = Image.new('RGBA', (size, size + 22), BG)
+	d = ImageDraw.Draw(card)
+	d.rectangle((2, 2, size - 3, size - 3), outline=PURPLE, width=2)
+	q = font(int(size * 0.5))
+	w = d.textlength('?', font=q)
+	d.text(((size - w) / 2, size * 0.18), '?', font=q, fill=PURPLE)
+	d.rectangle((0, size, size, size + 22), fill=PURPLE)
+	d.text((5, size + 3), 'help wanted', font=FS, fill='white')
+	return card
+
+
+def by_tier(kinds, cell=128, name_w=170, next_tier=False):
 	"""Rows of buildings, a column per tier: the look each tier shows."""
 	B = world['buildings']
 	rows = []
-	header = Image.new('RGBA', (name_w + cell * len(tiers), 30), BG)
+	columns = len(tiers) + (1 if next_tier else 0)
+	header = Image.new('RGBA', (name_w + cell * columns, 30), BG)
 	d = ImageDraw.Draw(header)
-	for t, n in enumerate(tiers):
+	for t, n in enumerate(tiers + ([NEXT_TIER] if next_tier else [])):
 		d.text((name_w + t * cell + 8, 6), n, font=F, fill=INK)
 	rows.append(header)
 	for k in kinds:
 		b = B[k]
 		lw = b['level_weights']
 		first = int(b.get('tier') or 0)
-		row = Image.new('RGBA', (name_w + cell * len(tiers), cell + 30), BG)
+		row = Image.new('RGBA', (name_w + cell * columns, cell + 30), BG)
+		if next_tier:
+			card = unknown(cell - 6)
+			row.paste(card, (name_w + len(tiers) * cell + 3, 3), card)
 		d = ImageDraw.Draw(row)
 		looks = [sorted(lw[t]) if t < len(lw) else [] for t in range(len(tiers))]
 		distinct = len({tuple(looks[t]) for t in range(first, len(tiers)) if looks[t]})
@@ -180,7 +211,7 @@ def by_tier(kinds, cell=128, name_w=170):
 			row.paste(card, (x + 3, 3), card)
 			prev = looks[t]
 		if wanted:
-			ImageDraw.Draw(row).rectangle((name_w + wanted[0] * cell, 1, row.width - 2, cell + 27),
+			ImageDraw.Draw(row).rectangle((name_w + wanted[0] * cell, 1, name_w + len(tiers) * cell - 2, cell + 27),
 			                              outline=(150, 30, 150), width=3)
 		rows.append(row)
 	return rows
@@ -203,6 +234,12 @@ def houses(cell=120):
 			card = tile(building_frame(b, s), cell - 6, SETS.get(s, 'original'))
 			part.paste(card, (10 + (i % cols) * cell, 34 + (i // cols) * (cell + 26)), card)
 		parts.append(part)
+	part = Image.new('RGBA', (8 * cell + 20, 34 + cell + 26), BG)
+	ImageDraw.Draw(part).text((10, 6), f'{NEXT_TIER}: still to be made', font=F, fill=INK)
+	for i in range(3):
+		card = unknown(cell - 6)
+		part.paste(card, (10 + i * cell, 34), card)
+	parts.append(part)
 	return parts
 
 
@@ -252,7 +289,7 @@ def main():
 	town = [k for k in TOWN if k in B]
 	pics = {
 		'houses': ('Houses, by tier', houses(), False),
-		'town': ('Town buildings: the look each tier shows', by_tier(town), True),
+		'town': ('Town buildings: the look each tier shows', by_tier(town, next_tier=True), True),
 		'farms': ('Farms and fields: the look each tier shows',
 		          by_tier([k for k in production if B[k].get('field') or k == 'farm']), True),
 		'workshops': ('Workshops and the other producers: the look each tier shows',

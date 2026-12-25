@@ -36,6 +36,9 @@ marks where a new look is wanted; the village school for the settlers and later 
 wanted. Not every building has to change with the tiers: a farm or workshop that looks right
 from the start may stay as it is, so that players still know it later on.
 
+The houses and town buildings also have a column for the aristocrats, the tier still to come:
+a question mark there means nothing is drawn for them yet, and help is wanted.
+
 All this is a rough guide, not a fixed plan. If you think a building, house or icon should look
 better, whether it is marked or not, you are welcome to open an issue with your example.
 
