@@ -231,12 +231,17 @@ func _resources_now() -> Array:
 	return list
 
 
+## The slots changed: those still at their place stay (a new one would close the tip of the one
+## under the mouse, as the empty slot appears when the mouse comes onto the bar).
 func _rebuild_entries(list: Array) -> void:
-	for r in entries:
-		entries[r][0].queue_free()
-	entries.clear()
+	for r in entries.keys():
+		if list.find(r) != shown_resources.find(r):
+			entries[r][0].queue_free()
+			entries.erase(r)
 	for i in list.size():
 		var r: String = list[i]
+		if entries.has(r):
+			continue
 		var e := Control.new()
 		e.position = Vector2(RES_X + i * RES_STEP, RES_Y)
 		e.size = Vector2(49, 66)
