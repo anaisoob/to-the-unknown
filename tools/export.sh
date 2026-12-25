@@ -35,8 +35,9 @@ if [ "${1:-}" = "--linux" ]; then
 fi
 out="$(realpath -m "${1:-$default}")"
 
-for f in "$godot" "$templates/linux_release.x86_64" "$templates/windows_release_x86_64.exe" \
-		"$here/gen/world.json"; do
+needed=("$godot" "$templates/linux_release.x86_64" "$here/gen/world.json")
+[ "$platforms" = linux ] || needed+=("$templates/windows_release_x86_64.exe")
+for f in "${needed[@]}"; do
 	if [ ! -e "$f" ]; then
 		echo "missing: $f" >&2
 		exit 1
@@ -134,7 +135,9 @@ EOF
 "$godot" --headless --path "$here" --import >/dev/null 2>&1 ||
 	"$godot" --headless --path "$here" --import >/dev/null 2>&1
 
-rm -rf "$out/linux" "$out/windows" "$out/macos"
+# only the builds made now: a Linux test build keeps the Windows and macOS ones beside it
+for target in $platforms; do rm -rf "${out:?}/$target"; done
+[ "$platforms" = linux ] || rm -rf "${out:?}/macos"
 for target in $platforms; do mkdir -p "$out/$target"; done
 touch "$out/.gdignore"  # inside the project (build/): Godot must not import or export it
 "$godot" --headless --path "$here" --export-release "Linux" "$out/linux/ToTheUnknown.x86_64"
