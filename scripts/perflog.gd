@@ -9,6 +9,7 @@ const SLOW_MS := 100.0
 var slow_ms := SLOW_MS  # --slowms=25: also the short hitches (a frame of 25 ms skips one at 60 Hz)
 const SUMMARY_SECONDS := 10.0
 const MAX_SLOW_PER_SECOND := 5
+const MAX_BYTES := 2 * 1024 * 1024
 
 var main
 var _file: FileAccess
@@ -212,6 +213,16 @@ func _write(line: String) -> void:
 		var dir := folder()
 		DirAccess.make_dir_recursive_absolute(dir)
 		path = dir.path_join("slow-frames.log")
+		# at most about MAX_BYTES twice: a longer log goes to slow-frames.old.log (the one
+		# before goes), so that a player can attach it to a report
+		var was := FileAccess.open(path, FileAccess.READ) if FileAccess.file_exists(path) else null
+		var long := was != null and was.get_length() > MAX_BYTES
+		if was != null:
+			was.close()
+		if long:
+			var old := dir.path_join("slow-frames.old.log")
+			DirAccess.remove_absolute(old)
+			DirAccess.rename_absolute(path, old)
 		_file = FileAccess.open(path, FileAccess.READ_WRITE if FileAccess.file_exists(path) else FileAccess.WRITE)
 		if _file == null:
 			return

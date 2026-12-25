@@ -373,8 +373,8 @@ msgstr "Übersetzung zu {percentage}% fertig"
 msgid "Show FPS:"
 msgstr "Bilder pro Sekunde zeigen:"
 
-msgid "Frames per second and frame times at the top of the screen"
-msgstr "Bilder pro Sekunde und Bildzeiten oben am Bildschirm"
+msgid "Frames per second and frame times at the top of the screen; slow frames are also written to perf/slow-frames.log in the game's data folder"
+msgstr "Bilder pro Sekunde und Bildzeiten oben am Bildschirm; langsame Bilder werden außerdem in perf/slow-frames.log im Datenordner des Spiels geschrieben"
 
 msgid "Frame limit:"
 msgstr "Bildratenbegrenzung:"

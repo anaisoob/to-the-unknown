@@ -86,6 +86,23 @@ original, what is taken from others and what is a stand-in, what is wanted next 
 the first tiers, people in clothes of the time, the aristocrats, soldiers), the style of the
 time the game is set in, and where the sources are.
 
+## Help wanted: a stutter or a slow game
+
+If the game stutters or slows down for you, a log of it helps us find out why. Turn on
+**Show FPS** in the settings (Graphics) and play as you did when it happened. Every frame that
+takes too long is then written, with what took its time, to `perf/slow-frames.log` in the
+game's data folder:
+
+- Linux: `~/.local/share/to-the-unknown/perf/`
+- Windows: `%APPDATA%\to-the-unknown\perf\`
+- macOS: `~/Library/Application Support/to-the-unknown/perf/`
+
+Open an issue on the [issues page](https://github.com/anaisoob/to-the-unknown/issues), say
+roughly when it happened and what you were doing, and attach the log (and, if you can, the
+saved game: `saves/` in the same folder). The log holds no personal data: the names of your
+graphics card and processor, the game's times and what it was doing. It stays small: past
+2 MB it starts again, keeping the one before as `slow-frames.old.log`.
+
 ## Build it yourself
 
 The game is built on Linux (x86-64) and exported from there for Linux, Windows and macOS. You need:
