@@ -190,6 +190,11 @@ TOBACCONIST_LINE = {'consumes': {'31': 1}}
 FOOD_MAKERS = {'butchery': (MEAT, 2, 'Needs pigs or cattle. Produces meat.'),  # kind: good, a batch, tooltip
                'bakery': (BREAD, 2, 'Consumes flour. Produces bread.')}
 
+# Units shown with other figures than UH gives them: UH's doctor's and fire service's helper
+# borrows the lumberjack with a log on his shoulder; the carrier walks there empty-handed and
+# comes back with a crate (until each gets a figure of his own).
+UNIT_SETS = {'DisasterRecoveryCollector': {'as_carrier0': 10}}
+
 UNITS = ('collectors/storagecollector.yaml', 'collectors/lumberjackcollector.yaml',
          'collectors/buildingcollector.yaml',
          'collectors/settlercollector.yaml', 'collectors/fieldcollector.yaml', 'collectors/hunter.yaml',
@@ -1037,6 +1042,8 @@ def main():
 		storage = next(iter(components(data)['StorageComponent'].values()))
 		level_sets = [{k: DEFAULT_WEIGHT if w is None else w for k, w in data['actionsets'][t].items()}
 		              for t in ('TIER.NATURE',) + TIERS if t in data['actionsets']]
+		if name in UNIT_SETS:
+			level_sets = [UNIT_SETS[name]]
 		sets = {k: w for level in level_sets for k, w in level.items()}
 		units[name] = {
 			'level_weights': level_sets,
