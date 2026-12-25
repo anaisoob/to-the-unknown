@@ -1,7 +1,9 @@
 extends RefCounted
 ## ProductionOverview (horizons/gui/widgets/productionoverview.py, island_production.xml):
 ## what a settlement has produced so far, the most first; two pages side by side, flipping
-## by two. The game goes on meanwhile.
+## by two. The game goes on meanwhile. The port's: beside each good what the settlement's
+## buildings and houses made and used of it a minute lately (sim.flow_rates), also of goods
+## it only uses.
 
 const Dialogs := preload("res://scripts/dialogs.gd")
 const Tabs := preload("res://scripts/tabs.gd")
@@ -70,6 +72,10 @@ func goods() -> Array:
 	for r in made:
 		if main.world.resources.get(r, {}).get("inventory", true):
 			out.append([r, int(made[r])])
+	for r in main.sim.flow_rates(st):
+		if not made.has(r) and main.world.resources.has(r) and main.world.resources[r].get("inventory", true) \
+				and float(main.world.resources[r].get("value", 0)) > 0:  # (not a deposit's clay)
+			out.append([r, 0])
 	out.sort_custom(func(a, b): return a[1] > b[1] or (a[1] == b[1] and int(a[0]) < int(b[0])))
 	return out
 
@@ -85,13 +91,26 @@ func _refresh() -> void:
 	_buttons[1].disabled = page >= _last_page()
 	_head.text = Lang.t("Production overview of {settlement}", {"settlement": str(st.name)})
 	var list := goods().slice(page * LINES_PER_PAGE, (page + 2) * LINES_PER_PAGE)
-	var key := "%d %s" % [page, list]
+	var rates: Dictionary = main.sim.flow_rates(st)
+	var key := "%d %s %s" % [page, list, rates]
 	if key == _shown:
 		return
 	_shown = key
 	for c in _columns:
 		for ch in c.get_children():
 			ch.queue_free()
+	for c in _columns.slice(0, ceili(list.size() / float(LINES_PER_PAGE))):
+		var head := HBoxContainer.new()
+		var gap := Control.new()
+		gap.custom_minimum_size = Vector2(20 + 130, 0)
+		head.add_child(gap)
+		for t in [["So far", 60], ["Made a minute", 70], ["Used a minute", 70]]:
+			var l := Dialogs.label(t[0], 12)
+			l.custom_minimum_size = Vector2(t[1], 0)
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD
+			head.add_child(l)
+		c.add_child(head)
 	for i in list.size():
 		var row := HBoxContainer.new()
 		var icon := TextureRect.new()
@@ -102,13 +121,26 @@ func _refresh() -> void:
 		row.add_child(icon)
 		var name := Dialogs.label(str(main.world.resources[list[i][0]].name), 16)
 		name.autowrap_mode = TextServer.AUTOWRAP_OFF
-		name.custom_minimum_size = Vector2(160, 0)
+		name.custom_minimum_size = Vector2(130, 0)
+		name.clip_text = true
 		row.add_child(name)
-		row.add_child(_number(list[i][1]))
+		var total := _number(list[i][1])
+		total.custom_minimum_size = Vector2(60, 0)
+		row.add_child(total)
+		var rate: Array = rates.get(list[i][0], [0.0, 0.0])
+		for k in 2:
+			var l := Dialogs.label("%.1f" % rate[k] if rates.has(list[i][0]) else "", 16)
+			l.autowrap_mode = TextServer.AUTOWRAP_OFF
+			l.custom_minimum_size = Vector2(70, 0)
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			if k == 1 and rate[1] > rate[0] + 0.05:  # used faster than made: the stock goes down
+				l.add_theme_color_override("font_color", Color8(170, 20, 10))
+			row.add_child(l)
 		_columns[i / LINES_PER_PAGE].add_child(row)
 
 
 func _number(n: int) -> Label:
-	var l := Dialogs.label(str(n), 16)
+	var l := Dialogs.label(str(n) if n > 0 else "", 16)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
 	return l

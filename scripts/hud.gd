@@ -274,6 +274,16 @@ func _rebuild_entries(list: Array) -> void:
 	shown_resources = list
 
 
+## A good's name, and (the port's) what the settlement's buildings and houses made and used
+## of it a minute lately: "Salt / made 10.7 a minute, used 10.2".
+func rate_tip(r: String, rates: Dictionary) -> String:
+	var tip: String = Lang.t(main.world.resources[r].name.capitalize())
+	if rates.has(r):
+		tip += "\n" + Lang.t("made {made} a minute, used {used}", {
+			"made": "%.1f" % rates[r][0], "used": "%.1f" % rates[r][1]})
+	return tip
+
+
 ## The interface size changed: the goods' icons again (sharp ones at a larger size).
 func ui_scale_changed() -> void:
 	gold_icon.texture = main.ui.res_icon("1")
@@ -297,12 +307,15 @@ func update() -> void:
 		balance_label.text = "%+d" % bal
 		balance_label.add_theme_color_override("font_color", BROWN)
 		_check_gold(ui._have("1"), bal)
+	var st = ui.bar_settlement() if ui.construction_ship == null else null
+	var rates: Dictionary = main.sim.flow_rates(st) if st != null else {}
 	for r in entries:
 		if r == "":
 			continue
 		var e: Array = entries[r]
 		var have: int = ui._have(r)
 		e[1].text = str(have)
+		e[0].tooltip_text = rate_tip(r, rates)
 		var costs: bool = ui.construction.has(r)
 		e[2].visible = costs
 		e[3].visible = costs

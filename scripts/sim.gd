@@ -557,6 +557,55 @@ func found_settlement(island: int, owner := LOCAL) -> Dictionary:
 
 
 ## The settlement a tile belongs to (World.get_settlement), or null.
+## The port's: what a settlement's buildings and houses made and used in the last minutes of
+## game time (not saved: after loading it starts again), for the goods' rates per minute.
+const FLOW_MINUTES := 5
+const TICKS_PER_MINUTE := 60 * TICKS_PER_SECOND
+var flow_since := 0  # the tick it is counted from
+
+
+func _flow(b: Dictionary, r: String, n: int, used: bool) -> void:
+	var st = settlement_of(b)
+	if st == null:
+		return
+	var m := tick / TICKS_PER_MINUTE
+	if not st.has("flow"):
+		st.flow = {}
+	var flow: Dictionary = st.flow
+	if not flow.has(m):
+		for old in flow.keys():
+			if int(old) <= m - FLOW_MINUTES:
+				flow.erase(old)
+		flow[m] = {}
+	var bucket: Dictionary = flow[m]
+	var e: Array = bucket.get(r, [0, 0])
+	e[1 if used else 0] += n
+	bucket[r] = e
+
+
+## good -> [made, used] per minute of game time over the last FLOW_MINUTES; empty in the
+## first half minute after a start or a load (too little to tell).
+func flow_rates(st: Dictionary) -> Dictionary:
+	var m := tick / TICKS_PER_MINUTE
+	var start := maxi((m - FLOW_MINUTES + 1) * TICKS_PER_MINUTE, flow_since)
+	var span := tick - start
+	var out := {}
+	if span < TICKS_PER_MINUTE / 2:
+		return out
+	var flow: Dictionary = st.get("flow", {})
+	for k in flow:
+		if int(k) <= m - FLOW_MINUTES:
+			continue
+		for r in flow[k]:
+			var e: Array = out.get(r, [0.0, 0.0])
+			e[0] += flow[k][r][0]
+			e[1] += flow[k][r][1]
+			out[r] = e
+	for r in out:
+		out[r] = [out[r][0] * TICKS_PER_MINUTE / span, out[r][1] * TICKS_PER_MINUTE / span]
+	return out
+
+
 func settlement_at(p: Vector2i):
 	return claimed.get(p)
 
@@ -966,6 +1015,7 @@ func _check_production(b: Dictionary) -> void:
 			continue
 		for r in line.consumes:
 			_take(b, r, int(line.consumes[r]))
+			_flow(b, r, int(line.consumes[r]), true)
 		if data(b).settler:
 			for r in line.produces:
 				_put(b, r, int(line.produces[r]))
@@ -1142,6 +1192,7 @@ func _finish_production(b: Dictionary, p: Dictionary) -> void:
 				st.produced = {}
 			for r in p.line.produces:
 				st.produced[r] = int(st.produced.get(r, 0)) + int(p.line.produces[r])
+				_flow(b, r, int(p.line.produces[r]), false)
 		if measure_calls:
 			t = part_done("store goods", t)
 		resource_produced.emit(b, p.line.produces)
@@ -3498,6 +3549,7 @@ var _legacy_settlement = null  # an old save's storage, made a settlement after 
 func load_state(d: Dictionary) -> void:
 	calls.clear()
 	tick = int(d.tick)
+	flow_since = tick
 	if d.has("players"):  # older saves: only the local player (the one made in _init)
 		players = []
 		for e in d.players:

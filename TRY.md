@@ -772,3 +772,8 @@ version, system, renderer, driver, cores; window, screen, interface scale, vsync
 map, size, tick, buildings, trees, units, ships, computer players and how long loading took.
 Quicksave (F5) or wait for the autosave: that slow frame's last lines say `quicksave N ms` /
 `autosave N ms`.
+
+## Goods made and used a minute
+Load a game, play a minute or two. Hover a good in the top bar: under its name "made N a
+minute, used M". Warehouse, the account tab's emblem (production overview): beside each
+good what it made so far and made / used a minute (red when used faster than made).
