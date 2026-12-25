@@ -1441,13 +1441,16 @@ def main():
 	menu_yaml = yaml.safe_load(menu_text)
 	# the citizens' tab: the fork's second "Fields" row also held the stone pit, the stonemason
 	# and the pigsty; the brewery (on the settlers' tab, with nothing to brew before the
-	# citizens' hop fields) stands with its hop field, as the farm with its fields
+	# citizens' hop fields) moves to the citizens' companies, in a row of its own after theirs
+	# (four fit a row; the build menu shows one label for both), the hop field to the fields
 	menu_yaml['tab3'][-1].remove('BUILDINGS.BREWERY')
 	tab4 = menu_yaml['tab4']
 	fields2 = next(i for i, row in enumerate(tab4) if isinstance(row, list) and 'BUILDINGS.HOP_FIELD' in row)
 	tab4[fields2:fields2 + 1] = [
-		['_ Fields', 'BUILDINGS.BREWERY', 'BUILDINGS.HOP_FIELD', 'BUILDINGS.PIGSTY'],
+		['_ Fields', 'BUILDINGS.HOP_FIELD', 'BUILDINGS.PIGSTY'],
 		['_ Mining', 'BUILDINGS.STONE_PIT', 'BUILDINGS.STONEMASON']]
+	companies = next(i for i, row in enumerate(tab4) if isinstance(row, list) and row and row[0] == '_ Companies')
+	tab4.insert(companies + 1, ['_ Companies', 'BUILDINGS.BREWERY'])
 	build_menu_classes = menu_per_class(objects, building_ids, kind_of)
 	build_menu = []
 	for tab, tabdata in sorted(menu_yaml.items()):
