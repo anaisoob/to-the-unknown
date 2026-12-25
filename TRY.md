@@ -753,3 +753,7 @@ Switch it on again: no exclamation mark for 15 s, nor for the paused time afterw
 Save the game, close the menu and quit within a minute without giving an order: no question.
 Build or give any order after saving, or wait over a minute: quitting asks again.
 Hover a field (sugar, corn, potato, ...): its name shows next to the mouse; nothing under fog.
+
+## Tavern panel
+Select a tavern: its panel says what the yellow area and the green houses mean; one with no
+storage tent, warehouse or distillery in its yellow area says so in red.

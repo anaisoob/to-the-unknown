@@ -1354,3 +1354,15 @@ msgstr "Laden ohne zu speichern"
 
 msgid "Save and load"
 msgstr "Speichern und laden"
+
+msgid "The yellow area: where its workers fetch what it needs."
+msgstr "Die gelbe Fläche: Dort holen seine Arbeiter, was es braucht."
+
+msgid "The green houses: those whose residents come here."
+msgstr "Die grünen Häuser: Ihre Bewohner kommen hierher."
+
+msgid "Nothing in the yellow area provides {names}: build a storage tent or {makers} there."
+msgstr "Nichts in der gelben Fläche liefert {names}: Baut dort ein Lagerzelt oder {makers}."
+
+msgid "a producer"
+msgstr "einen Erzeuger"

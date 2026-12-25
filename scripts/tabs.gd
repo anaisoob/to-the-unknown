@@ -326,6 +326,50 @@ func _running_costs_row(o: Dictionary, box: Control, utilization := true) -> voi
 	box.add_child(row)
 
 
+## The port's: what the colours of its selection mean (the yellow circle and the green
+## houses were easy to take for the same), and a warning when nothing within the circle
+## provides what it fetches.
+func _range_notes(o: Dictionary, box: Control) -> void:
+	var d: Dictionary = main.world.buildings.get(o.kind, {})
+	var lines := []
+	if int(d.get("radius", 0)) > 0 and not d.get("collectors", {}).is_empty():
+		lines.append(Lang.t("The yellow area: where its workers fetch what it needs."))
+	for k in main.world.buildings:
+		if main.world.buildings[k].get("settler", false) and o.kind in main.world.buildings[k].get("related", []):
+			lines.append(Lang.t("The green houses: those whose residents come here."))
+			break
+	if not lines.is_empty():
+		var about := Label.new()
+		about.text = "\n".join(lines)
+		about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		about.custom_minimum_size = Vector2(200, 0)
+		about.theme_type_variation = "Small"
+		box.add_child(about)
+	var lacking := Label.new()
+	lacking.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lacking.custom_minimum_size = Vector2(200, 0)
+	lacking.theme_type_variation = "Small"
+	lacking.add_theme_color_override("font_color", Color(0.6, 0.1, 0.05))
+	box.add_child(lacking)
+	var shown := [-1]
+	refreshers.append(func():
+		if shown[0] == main.sim.change_id:
+			return
+		shown[0] = main.sim.change_id
+		var missing: Array = main.sim.unsupplied(o)
+		lacking.visible = not missing.is_empty()
+		if lacking.visible:
+			var makers := []  # who makes it (a distillery for liquor)
+			for k in main.world.buildings:
+				var bd: Dictionary = main.world.buildings[k]
+				if int(bd.get("tier", -1)) >= 0 and int(bd.tier) <= int(main.sim.settler_level) and not bd.get("field", false) and bd.get("costs", {}).size() > 0 \
+						and bd.productions.any(func(l): return missing.any(func(r): return l.produces.has(r))):
+					makers.append(str(bd.name))
+			lacking.text = Lang.t("Nothing in the yellow area provides {names}: build a storage tent or {makers} there.",
+					{"names": ", ".join(missing.map(func(r): return str(main.world.resources[r].name))),
+					"makers": " / ".join(makers.slice(0, 2)) if not makers.is_empty() else Lang.t("a producer")}))
+
+
 func _production(o: Dictionary, box: Control, small := false) -> void:
 	var h := headline(main.ui.display_name(o), box)
 	h.tooltip_text = "Click: what it makes and takes, and how many it feeds"  # the building's card
@@ -338,6 +382,7 @@ func _production(o: Dictionary, box: Control, small := false) -> void:
 	if not small:
 		for i in o.lines.size():
 			box.add_child(_line(o, i))
+		_range_notes(o, box)
 		return
 	# SmallProductionOverviewTab (overview_farm.xml): only the lines with a field in range
 	# that provides what they take, small toggles, in a 210x320 scroll area

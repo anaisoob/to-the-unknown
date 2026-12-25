@@ -1886,6 +1886,39 @@ func _in_range(u: Dictionary, target: Dictionary) -> bool:
 	return rects_distance2(u.home, target) <= r * r
 
 
+## The goods a building's collectors fetch for which nothing within its radius provides
+## (no storage of its settlement, no producer): its panel says so (a tavern far from any
+## storage stood idle without a word). Range and settlement as _in_range.
+func unsupplied(b: Dictionary) -> Array:
+	var d := data(b)
+	var r: int = int(d.radius)
+	if r <= 0 or d.collectors.is_empty() or d.fields_only or is_storage(b) or b.get("lines", []).is_empty():
+		return []
+	var wanted := {}
+	for line in d.productions:
+		for res in line.consumes:
+			wanted[res] = true
+	if wanted.is_empty():
+		return []
+	var st = settlement_of(b)
+	for t in _buildings_near(Rect2i(b.origin, size_of(b)), r):
+		if is_same(t, b) or t.get("removed", false) or rects_distance2(b, t) > r * r:
+			continue
+		var t_st = settlement_at(t.origin)
+		if t_st != null and not is_same(t_st, st):
+			continue
+		if t.kind == "tree" and t_st == null:
+			continue
+		if is_storage(t):
+			return []
+		for line in data(t).productions:
+			for res in line.produces:
+				wanted.erase(res)
+		if wanted.is_empty():
+			return []
+	return wanted.keys()
+
+
 func _search_job(u: Dictionary) -> void:
 	if u.get("removed", false):
 		return
