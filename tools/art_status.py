@@ -53,6 +53,10 @@ UNITS = {  # unit type -> group: the people are Quaternius's CC0 figures, the an
 UNIT_NAMES = {'StorageCollector': 'Carrier', 'LumberjackCollector': 'Lumberjack',
               'BuildingCollector': 'Carrier', 'SettlerCollector': 'Inhabitant', 'FieldCollector': 'Farmer',
               'HunterCollector': 'Hunter', 'DisasterRecoveryCollector': 'Helper', 'Fisher': 'Fishing boat'}
+# where a new look is wanted: kind -> (from which tier, most wanted). Not every building has
+# to change with the tiers: a workshop or farm that looks right from the start may stay as it
+# is, so that players know it later on.
+WANTED = {'villageschool': (2, True), 'mainsquare': (4, False)}
 TOWN = ['warehouse', 'storagetent', 'mainsquare', 'pavilion', 'villageschool', 'tavern', 'doctor',
         'fireservice', 'publicbath', 'signalfire', 'lookout', 'woodentower']
 BG = (238, 232, 216)
@@ -125,7 +129,7 @@ def legend(width, wanted=False):
 	if wanted:
 		y += 26
 		d.rectangle((10, y, 32, y + 18), outline=(150, 30, 150), width=3)
-		d.text((38, y), 'One look through several tiers: a look for the later tiers is wanted', font=F, fill=INK)
+		d.text((38, y), 'A look for these tiers is wanted', font=F, fill=INK)
 	return img
 
 
@@ -158,11 +162,12 @@ def by_tier(kinds, cell=128, name_w=170):
 		d = ImageDraw.Draw(row)
 		looks = [sorted(lw[t]) if t < len(lw) else [] for t in range(len(tiers))]
 		distinct = len({tuple(looks[t]) for t in range(first, len(tiers)) if looks[t]})
-		span = len(tiers) - first
 		d.text((8, 10), b.get('name', k), font=F, fill=INK)
 		d.text((8, 32), f'from the {tiers[first].lower()}', font=FS, fill=(100, 90, 70))
 		d.text((8, 50), f'{distinct} look' + ('s' if distinct > 1 else ''), font=FS, fill=(100, 90, 70))
-		wanted = distinct == 1 and span >= 3
+		wanted = WANTED.get(k)
+		if wanted and wanted[1]:
+			d.text((8, 68), 'most wanted', font=F, fill=(150, 30, 150))
 		prev = None
 		for t in range(len(tiers)):
 			x = name_w + t * cell
@@ -175,7 +180,7 @@ def by_tier(kinds, cell=128, name_w=170):
 			row.paste(card, (x + 3, 3), card)
 			prev = looks[t]
 		if wanted:
-			ImageDraw.Draw(row).rectangle((name_w + first * cell, 1, row.width - 2, cell + 27),
+			ImageDraw.Draw(row).rectangle((name_w + wanted[0] * cell, 1, row.width - 2, cell + 27),
 			                              outline=(150, 30, 150), width=3)
 		rows.append(row)
 	return rows

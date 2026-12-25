@@ -32,8 +32,12 @@ doubt, look at pictures and buildings of the 17th and early 18th century.
 
 Each picture of the game, with a band in the colour of its group (and "Original, a little
 changed" for originals rendered again with small changes, such as new ground). A purple frame
-marks a building that keeps one look through several tiers: a look for the later tiers is
-wanted there.
+marks where a new look is wanted; the village school for the settlers and later is the most
+wanted. Not every building has to change with the tiers: a farm or workshop that looks right
+from the start may stay as it is, so that players still know it later on.
+
+All this is a rough guide, not a fixed plan. If you think a building, house or icon should look
+better, whether it is marked or not, you are welcome to open an issue with your example.
 
 - [Houses, by tier](doc/art/houses.png)
 - [Town buildings](doc/art/town.png): warehouse, storage, main square, church, school, tavern,
