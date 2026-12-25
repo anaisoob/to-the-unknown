@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Renders the settlers' two-storey house (as_house3) in Blender 2.79 Internal: manthus's
+"""Renders the settlers' half-timbered house (as_house3) in Blender 2.79 Internal: manthus's
 half-timbered house (Tavern2-BLENDER_v254.blend) set into Janexx's settler house scene,
 whose camera, lamps, ground and thatch it takes, so that it looks like the other settlers'
 houses. Run in Janexx's scene from the fork's external/uh-gfx folder; writes 45.png ...
@@ -8,8 +8,10 @@ houses. Run in Janexx's scene from the fork's external/uh-gfx folder; writes 45.
     cd ../unknown-horizons/external/uh-gfx
     blender -b pioneer-static/settler-house-janexx-1.blend --python render.py -- TAVERN2 OUT
 
-What changes in manthus's house: it is 1.2 times as big (the size of Janexx's houses, a little
-more); its plaster, timbers and windows get Janexx's white, wood and glass; its tile roof, of
+What changes in manthus's house: its upper storey goes (as two storeys it looked like the
+game's tavern, the same author's other house), the roof comes down onto the ground floor,
+whose walls go out to where the upper storey's were and are 1.3 times as high; it is 1.38
+times as big (the size of Janexx's houses); the barrels at the door go; its plaster, timbers and windows get Janexx's white, wood and glass; its tile roof, of
 which the model has only the slope its own camera saw, becomes a thatch roof over both slopes
 (the hull of one slope and of its mirror image, with Janexx's reed, the straws running down
 the slope); and it gets Janexx's chimney on its ridge.
@@ -22,7 +24,11 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
-SCALE = 1.2
+SCALE = 1.38
+Z1, Z2 = 0.44, 0.83  # the upper storey (its windows, beams and walls) in the model
+JETTY = 0.385        # below it the ground floor
+WIDEN = 1.19         # the ground floor's walls out to the upper storey's (0.37 -> 0.44)
+TALL = 1.3           # the ground floor's height
 GROW = 1.03  # the thatch a little thicker than the tiles it covers
 STRAW = 0.6  # the size of the reed picture on the roof, in Blender units
 MATERIALS = {'Material': 'white', 'wood.001': 'wood', 'glass': 'glass', 'wood.002': 'wood'}
@@ -66,6 +72,33 @@ def thatch(scene, slope, mirror):
 	return obj
 
 
+def one_storey(objects):
+	"""What lies wholly in the upper storey goes, what is above it comes down by its height
+	(the walls through it get shorter); the ground floor gets wider and taller."""
+	h = Z2 - Z1
+	for obj in list(objects):
+		if obj.type != 'MESH' or obj.name == 'Plane':
+			continue
+		m = obj.matrix_world
+		zs = [(m * v.co).z for v in obj.data.vertices]
+		if obj.name == 'barrel' or (zs and min(zs) >= Z1 - 0.07 and max(zs) <= Z2 + 0.01):
+			objects.remove(obj)
+			bpy.data.objects.remove(obj, do_unlink=True)
+			continue
+		inv = m.inverted()
+		for v in obj.data.vertices:  # (the model is a quarter, mirrored about x = 0, y = 0)
+			w = m * v.co
+			if w.z >= Z2:
+				w.z -= h
+			elif w.z > Z1:
+				w.z = Z1
+			if w.z < JETTY:
+				w.x *= WIDEN
+				w.y *= WIDEN
+			w.z = w.z * TALL if w.z <= Z1 else w.z + Z1 * (TALL - 1)
+			v.co = inv * w
+
+
 def main():
 	tavern, out = sys.argv[sys.argv.index('--') + 1:][:2]
 	assert bpy.app.version < (2, 80, 0)
@@ -81,6 +114,7 @@ def main():
 			bpy.data.objects.remove(obj, do_unlink=True)
 	with bpy.data.libraries.load(tavern) as (source, loaded):
 		loaded.objects = [n for n in source.objects if n not in ('Plane', 'Lamp', 'Camera')]
+	one_storey(loaded.objects)
 	for obj in loaded.objects:
 		scene.objects.link(obj)
 		obj.layers = [i == 0 for i in range(20)]

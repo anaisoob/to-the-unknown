@@ -148,7 +148,7 @@ EXTRA_VARIANTS = {
 	**{f'as_stonehouse{i}': ('tent', 'TIER.CITIZENS', 'citizen-townhouses', like, 6)
 	   for i, like in ((6, 'as_stonehouse1'), (7, 'as_stonehouse1'), (8, 'as_stonehouse4'),
 	                   (9, 'as_stonehouse4'), (10, 'as_stonehouse4'))},
-	# the settlers' two-storey house, manthus's half-timbered house with Janexx's thatch, half as
+	# the settlers' half-timbered house, manthus's (its ground floor) with Janexx's thatch, half as
 	# often as each of the others (art/settler-house3/render.py)
 	'as_house3': ('tent', 'TIER.SETTLERS', 'settler-house3', 'as_house1', 5),
 	# a small pioneers' hut made from Kaschte's as_hut1 (art/pioneer-huts/render.py)
