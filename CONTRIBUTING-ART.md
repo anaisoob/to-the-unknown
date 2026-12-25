@@ -28,6 +28,23 @@ doubt, look at pictures and buildings of the 17th and early 18th century.
 | **Reconstruction** | Rebuilt with AI assistance after an original by a person whose source is lost or did not fit the game (the shape follows the original) |
 | **New, AI-assisted** | Modelled with AI assistance, with no human original behind it. **Most wanted** |
 
+## The art at a glance
+
+Each picture of the game, with a band in the colour of its group (and "Original, a little
+changed" for originals rendered again with small changes, such as new ground). A purple frame
+marks a building that keeps one look through several tiers: a look for the later tiers is
+wanted there.
+
+- [Houses, by tier](doc/art/houses.png)
+- [Town buildings](doc/art/town.png): warehouse, storage, main square, church, school, tavern,
+  doctor, fire station, bath, towers
+- [Farms and fields](doc/art/farms.png)
+- [Workshops and the other producers](doc/art/workshops.png)
+- [Goods icons](doc/art/goods.png)
+- [People, animals and ships](doc/art/units.png)
+
+The pictures are made by `tools/art_status.py` from the game's converted art.
+
 ## Goods icons
 
 The new high-resolution icons for the goods (64 × 64, `art/resource-icon-reconstructions/selected/`)
