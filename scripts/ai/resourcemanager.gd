@@ -298,28 +298,29 @@ func _default_requirement(res: String) -> int:
 	return 0
 
 
-## get_required_upgrade_resources: what at most ten upgrading houses still lack.
-func _upgrade_needs(res: String) -> int:
-	var left := MAX_UPGRADED_HOUSES
-	var needed := 0
+## get_required_upgrade_resources: what at most ten upgrading houses still lack, for every
+## good at once (res -> amount; it went through all houses once for each good).
+func _upgrade_needs_all() -> Dictionary:
+	var left := {}
+	var needed := {}
 	for b in sm.production.own_buildings("tent"):
-		if left <= 0:
-			break
 		if not b.has("extra") or not sm.ai.sim._upgrade_should_run(b):
 			continue
-		if b.extra.has(res) and int(b.inv.get(res, 0)) < int(b.extra[res]):
-			needed += int(b.extra[res]) - int(b.inv.get(res, 0))
-			left -= 1
+		for res in b.extra:
+			var lacking := int(b.extra[res]) - int(b.inv.get(res, 0))
+			if lacking > 0 and int(left.get(res, MAX_UPGRADED_HOUSES)) > 0:
+				needed[res] = int(needed.get(res, 0)) + lacking
+				left[res] = int(left.get(res, MAX_UPGRADED_HOUSES)) - 1
 	return needed
 
 
 ## get_current_resource_requirement: put aside for other settlements, what the exports
 ## and the own needs take in the reserve time, and the upgrades' material.
-func current_requirement(res: String) -> int:
+func current_requirement(res: String, upgrade_needs: Dictionary) -> int:
 	var reserved := get_total_trade_storage(res)
 	var future := ceili(get_total_export(res) * RESERVE_TIME)
 	var usage := ceili(sm.production.requirement(res) * RESERVE_TIME)
-	return maxi(reserved + future + usage + _upgrade_needs(res), _default_requirement(res))
+	return maxi(reserved + future + usage + int(upgrade_needs.get(res, 0)), _default_requirement(res))
 
 
 ## Not the fork's (user, 2026-11-28): the fork sells every cannon in peace (no
@@ -342,10 +343,11 @@ func manager_buysell() -> void:
 	for res in expansion:
 		tower_materials[res] = maxi(int(tower_materials.get(res, 0)), int(expansion[res]))
 	var lacking: Dictionary = sm.production.player_lacking()
+	var upgrade_needs := _upgrade_needs_all()
 	for res in MANAGED:
 		if not sm.ai.main.world.resources.has(res):
 			continue
-		var need := current_requirement(res)
+		var need := current_requirement(res, upgrade_needs)
 		resource_requirements[res] = need
 		if tower_materials.has(res):
 			wishes.append([-1.0, res, maxi(int(tower_materials[res]), roundi(need * BUY_THRESHOLD)), false])
