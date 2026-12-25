@@ -1141,12 +1141,26 @@ func _schedule_flight_check(ship: Dictionary) -> void:
 
 
 ## To a warehouse of its owner away from the attacker, else straight away from it.
+## Our change: away from every hostile warship in sight, not only the nearest (between two
+## of them it fled from one to the other and back, and stayed under fire).
 func _flee(ship: Dictionary) -> void:
 	var attacker = _attacker(ship)
 	if attacker == null:
 		return
 	var here := pos(ship)
 	var there := pos(attacker)
+	var hostile := _hostile_warships(ship, FLEE_SIGHT)
+	var away_dir := Vector2.ZERO  # the nearer one, the more it counts
+	for s in hostile:
+		var off: Vector2 = here - pos(s)
+		away_dir += off.normalized() / maxf(off.length(), 1.0)
+	if away_dir.length() < 0.001:
+		away_dir = here - there
+	var nowhere_nearer := func(p: Vector2) -> bool:  # no hostile ship nearer there than here
+		for s in hostile:
+			if p.distance_to(pos(s)) < here.distance_to(pos(s)):
+				return false
+		return true
 	# its own warehouses within FLEE_WAREHOUSE_RANGE, the nearest first, not towards the attacker
 	var near: Array = []
 	for w in sim.warehouses(str(ship.owner)):  # world.get_warehouses(here, range, self.owner)
@@ -1157,17 +1171,29 @@ func _flee(ship: Dictionary) -> void:
 	for e in near:
 		var w: Dictionary = e[2]
 		var wc := Vector2(w.origin) + Vector2(sim.size_of(w) - Vector2i.ONE) / 2.0
-		if wc.distance_to(there) > here.distance_to(there) + 3:
+		if wc.distance_to(there) > here.distance_to(there) + 3 and nowhere_nearer.call(wc):
 			var r := float(sim.ship_data(ship).radius)
 			var near_warehouse := func(p: Vector2i) -> bool: return Vector2(p).distance_to(wc) <= r
 			if sim.move_ship_to(ship, near_warehouse, Callable(), sim.circle_bound(wc, r)):
 				return
-	var d := here - there
+	var d := away_dir
 	var length := d.length() if d.length() > 0 else 1.0
 	var away := Vector2(py_round(here.x + d.x / length * FLEE_DISTANCE), py_round(here.y + d.y / length * FLEE_DISTANCE))
 	var near_away := func(p: Vector2i) -> bool: return Vector2(p).distance_to(away) <= 3
 	if sim.move_ship_to(ship, near_away, Callable(), sim.circle_bound(away, 3)):
 		return
+	# (the port's) no sea that way (land, a bay): the nearest water where every hostile
+	# ship is as far as the flight goes; the fork's ring round the nearest one only sent
+	# it back past the others
+	if hostile.size() > 1:
+		var clear := func(p: Vector2i) -> bool:
+			for s in hostile:
+				if Vector2(p).distance_to(pos(s)) < FLEE_DISTANCE - 2:
+					return false
+			return true
+		if sim.move_ship_to(ship, clear, Callable(), Rect2i(Vector2i(here) - Vector2i.ONE * 2 * FLEE_DISTANCE,
+				Vector2i.ONE * 4 * FLEE_DISTANCE)):
+			return
 	var ring := func(p: Vector2i) -> bool:
 		var e := Vector2(p).distance_to(there)
 		return FLEE_DISTANCE - 2 <= e and e <= FLEE_DISTANCE + 2
