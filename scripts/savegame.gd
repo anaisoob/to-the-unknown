@@ -228,6 +228,7 @@ func objects_state() -> Array:
 
 
 func save_game(path: String, message := "QUICKSAVE") -> bool:
+	var t0 := Time.get_ticks_usec()
 	if not main.pause_menu.is_open() and not main.quitting():
 		take_screen()  # else the one from before the pause menu
 	var objs := objects_state()
@@ -261,6 +262,7 @@ func save_game(path: String, message := "QUICKSAVE") -> bool:
 	counter += 1
 	saved_tick = main.sim.tick
 	saved_orders = main.commands.given
+	preload("res://scripts/perflog.gd").timed({"AUTOSAVE": "autosave", "QUICKSAVE": "quicksave"}.get(message, "saving"), t0)
 	if path.begins_with(SAVE_DIR):
 		named_path = path
 	if message != "":
@@ -380,6 +382,7 @@ static func can_load(parent: Node, path: String) -> bool:
 
 
 func load_game(path: String) -> void:
+	var t0 := Time.get_ticks_usec()
 	var d := read(path)
 	forget()
 	loaded_version = int(d.get("version", 0))
@@ -454,3 +457,4 @@ func load_game(path: String) -> void:
 	main.redraw_fields()
 	main.multi.load_selected(d.view.get("selected", []), int(d.view.get("tab", 0)))
 	main.ui.show_toast("Game loaded")
+	Engine.set_meta(&"perf_loaded", Time.get_ticks_usec() - t0)  # for the slow frame log's head

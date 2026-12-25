@@ -160,7 +160,7 @@ func _write_slow(frame: int) -> void:
 	var names := parts.keys().filter(func(n): return parts[n] >= 1000)
 	names.sort_custom(func(a, b): return parts[a] > parts[b])
 	if not names.is_empty():
-		_write("    drawing and the view's other work: " + ", ".join(names.slice(0, 6).map(
+		_write("    drawing, saving and the view's other work: " + ", ".join(names.slice(0, 6).map(
 				func(n): return "%s %.0f ms" % [n, parts[n] / 1000.0])))
 	_write("    view: " + _view())
 
@@ -229,8 +229,42 @@ func _write(line: String) -> void:
 		_file.seek_end()
 		_file.store_line("== %s %s, %s, frames from %.0f ms" % [Time.get_datetime_string_from_system(),
 			RenderingServer.get_video_adapter_name(), OS.get_processor_name(), slow_ms])
+		for l in _head():
+			_file.store_line("   " + l)
 	_file.store_line(line)
 	_file.flush()
+
+
+## The game, the computer and the map under the session's first line: what a report from
+## another player needs (nothing personal: no names, no paths).
+func _head() -> Array:
+	var driver := OS.get_video_adapter_driver_info()
+	var window := DisplayServer.window_get_size()
+	var screen := DisplayServer.screen_get_size()
+	var vsync: int = DisplayServer.window_get_vsync_mode()
+	var out := ["To The Unknown %s, %s %s, %s, %s %s%s, %d cores" % [
+		ProjectSettings.get_setting("application/config/version", ""), OS.get_name(), OS.get_version(),
+		RenderingServer.get_current_rendering_method(), RenderingServer.get_video_adapter_vendor(),
+		RenderingServer.get_video_adapter_api_version(),
+		(" driver " + " ".join(driver)) if not driver.is_empty() else "", OS.get_processor_count()]]
+	out.append("window %dx%d%s on a screen %dx%d, interface scale %.2f, vsync %s, frame limit %s" % [
+		window.x, window.y, " fullscreen" if DisplayServer.window_get_mode() >= DisplayServer.WINDOW_MODE_FULLSCREEN else "",
+		screen.x, screen.y, main.get_tree().root.content_scale_factor,
+		["off", "on", "adaptive", "mailbox"][clampi(vsync, 0, 3)], str(Engine.max_fps) if Engine.max_fps > 0 else "none"])
+	var sim = main.sim
+	var b: Array = main.world.bounds
+	var built := 0
+	for kind in sim.by_kind:
+		if kind != "tree" and kind != "ambient" and not str(kind).ends_with("deposit"):
+			built += sim.by_kind[kind].size()
+	var loaded := ""
+	if Engine.has_meta(&"perf_loaded"):
+		loaded = ", loaded in %.0f ms" % (int(Engine.get_meta(&"perf_loaded")) / 1000.0)
+		Engine.remove_meta(&"perf_loaded")
+	out.append("map %s %dx%d, tick %d, buildings %d, trees %d, units %d, ships %d, computer players %d%s" % [
+		str(main.world.map).get_file(), int(b[2]) - int(b[0]), int(b[3]) - int(b[1]), sim.tick, built,
+		sim.by_kind.get("tree", []).size(), sim.units.size(), sim.ships.size(), main.ais.size(), loaded])
+	return out
 
 
 func _close() -> void:

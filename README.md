@@ -99,8 +99,9 @@ game's data folder:
 
 Open an issue on the [issues page](https://github.com/anaisoob/to-the-unknown/issues), say
 roughly when it happened and what you were doing, and attach the log (and, if you can, the
-saved game: `saves/` in the same folder). The log holds no personal data: the names of your
-graphics card and processor, the game's times and what it was doing. It stays small: past
+saved game: `saves/` in the same folder). The log holds no personal data: the game's version,
+your system, graphics card, driver and processor, the window size and display settings, the
+map's size and what is on it, the game's times and what it was doing (saving included). It stays small: past
 2 MB it starts again, keeping the one before as `slow-frames.old.log`.
 
 ## Build it yourself

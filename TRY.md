@@ -765,3 +765,10 @@ Start the game: the menu is the column as before; "Old menu" at the bottom left 
 the old ship's wheel (remembered on the next start), "New menu" back. Move the mouse over each button (and its
 label): its icon turns to colour and glows, the wheel turns a little toward buttons on the
 left or right. "Continue" sits in the hub (only with a save). Try several window sizes.
+
+## Slow frame log: head and saving
+Turn on Show FPS and load a game: under the `==` line of the log three lines say the game's
+version, system, renderer, driver, cores; window, screen, interface scale, vsync, frame limit;
+map, size, tick, buildings, trees, units, ships, computer players and how long loading took.
+Quicksave (F5) or wait for the autosave: that slow frame's last lines say `quicksave N ms` /
+`autosave N ms`.
