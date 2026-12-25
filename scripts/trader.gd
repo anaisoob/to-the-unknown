@@ -11,6 +11,9 @@ const PRICE_MODIFIER := 1.0        # PRICE_MODIFIER_BUY/SELL
 const TRADING_SECONDS := 4         # TRADING_DURATION: loading and unloading
 const SETTLEMENTS_PER_SHIP := 2   # another ship when there are more settlements than that per ship
 const SLOTS := 3                   # TradePostComponent.slots
+## The port's: more slots as the owner reaches higher tiers (sailors ... merchants); a post
+## never loses one (the tier reached never drops).
+const SLOTS_BY_TIER := [3, 3, 3, 4, 5]
 const ITEMS_PER_TRADE_SLOT := 50   # STORAGE.ITEMS_PER_TRADE_SLOT: the limit slider's end
 const SIGNAL_FIRE_FORGET := 60     # seconds before a ship may be allured again
 const RETRY_SECONDS := 2           # MoveNotPossible: try again
@@ -51,6 +54,19 @@ func new_post() -> Dictionary:
 	var s := []
 	s.resize(SLOTS)
 	return {"slots": s, "income": 0, "expenses": 0, "history": []}
+
+
+static func slots_for(level: int) -> int:
+	return SLOTS_BY_TIER[clampi(level, 0, SLOTS_BY_TIER.size() - 1)]
+
+
+## Every trade post with as many slots as its owner's tier gives (after a level up or a load).
+func fit_posts() -> void:
+	for st in sim.settlements:
+		var p = sim.player_by_id(str(st.owner))
+		var n := slots_for(int(p.settler_level) if p != null else 0)
+		while st.trade.slots.size() < n:
+			st.trade.slots.append(null)
 
 
 func _first_post() -> Dictionary:
@@ -385,7 +401,9 @@ func _note(post: Dictionary, res: String, amount: int, gold: int, who: String) -
 ## SetTradeSlot / ClearTradeSlot (a good may be in one slot only).
 func set_slot(post: Dictionary, i: int, res: String, selling: bool, limit: int) -> void:
 	var s: Array = post.slots
-	for j in SLOTS:
+	if i >= s.size():
+		return
+	for j in s.size():
 		if j != i and s[j] != null and s[j].res == res:
 			s[j] = null
 	s[i] = {"res": res, "selling": selling, "limit": limit}

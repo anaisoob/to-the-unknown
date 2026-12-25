@@ -1581,8 +1581,10 @@ func _buysell(box: Control) -> void:
 	var t = main.sim.trader
 	var post: Dictionary = st.trade if st != null else t.new_post()  # the settlement's trade post
 	headline("Buy or sell resources", box)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
+	var row := GridContainer.new()  # three a row (more slots at higher tiers: trader.SLOTS_BY_TIER)
+	row.columns = 3
+	row.add_theme_constant_override("h_separation", 12)
+	row.add_theme_constant_override("v_separation", 6)
 	box.add_child(row)
 	var picker := GridContainer.new()  # create_resource_selection_dialog, in the tab
 	picker.columns = 5
@@ -1613,7 +1615,7 @@ func _buysell(box: Control) -> void:
 				{"resource_name": res_name(s.res), "price": int(price), "limit": int(s.limit)})
 	var sid: int = int(st.id) if st != null else -1
 	var untouched := {}  # new offers whose slider was not moved yet
-	for i in t.SLOTS:
+	for i in post.slots.size():
 		var slot := Control.new()
 		slot.custom_minimum_size = Vector2(60, 60)
 		row.add_child(slot)

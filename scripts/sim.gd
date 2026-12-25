@@ -552,6 +552,7 @@ func found_settlement(island: int, owner := LOCAL) -> Dictionary:
 	var st := {"id": next_settlement, "owner": owner, "island": island, "name": _city_name(), "inventory": {},
 		"limit": 0, "area": {}, "tax": tax, "perms": perms, "trade": trader.new_post()}
 	settlements.append(st)
+	trader.fit_posts()
 	settlement_founded.emit(st)
 	return st
 
@@ -1683,6 +1684,7 @@ func _level_up(b: Dictionary) -> void:
 func player_reached_level(p: Dictionary, level: int, origin: Vector2i) -> void:
 	if level > int(p.settler_level):
 		p.settler_level = level
+		trader.fit_posts()  # more trade slots
 		for o in buildings:
 			if not data(o).settler and building_owner(o) == str(p.id):
 				refresh_health(o)
@@ -3530,6 +3532,7 @@ func _load_settlement(e: Dictionary, island: int) -> Dictionary:
 	if e.has("area"):
 		st.saved_area = e.area
 	settlements.append(st)
+	trader.fit_posts()  # (an older save's three; the players are loaded first)
 	return st
 
 
@@ -3582,6 +3585,7 @@ func load_state(d: Dictionary) -> void:
 	# a save from before a tier was ported has not reached the new highest tier
 	var tiers: int = int(d.get("tiers", d.get("tax", []).size()))
 	players[0].max_tier_notified = bool(d.get("max_tier_notified", false)) and tiers == level_max + 1
+	trader.fit_posts()
 	add_call(_pay_running_costs, next_costs - tick)
 
 

@@ -777,3 +777,7 @@ Quicksave (F5) or wait for the autosave: that slow frame's last lines say `quick
 Load a game, play a minute or two. Hover a good in the top bar: under its name "made N a
 minute, used M". Warehouse, the account tab's emblem (production overview): beside each
 good what it made so far and made / used a minute (red when used faster than made).
+
+## More trade slots at higher tiers
+Warehouse, Buy/Sell tab: 3 slots for sailors to settlers, 4 when the first citizens move in,
+5 with merchants (a second row). They stay when houses fall back.

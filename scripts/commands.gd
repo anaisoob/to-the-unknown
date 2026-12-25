@@ -308,7 +308,7 @@ func _do_upgrades(player: String, a: Array):
 ## [settlement, slot, good, selling, limit] SetTradeSlot
 func _do_trade_slot(player: String, a: Array):
 	var st = _settlement(player, a[0])
-	if st != null and _slot_ok(a[1]) and _tradeable(a[2]):
+	if st != null and _slot_ok(a[1]) and int(a[1]) < st.trade.slots.size() and _tradeable(a[2]):
 		main.sim.trader.set_slot(st.trade, int(a[1]), str(a[2]), bool(a[3]),
 				clampi(int(a[4]), 0, main.sim.trader.ITEMS_PER_TRADE_SLOT))
 
@@ -321,7 +321,7 @@ func _do_trade_clear(player: String, a: Array):
 
 
 func _slot_ok(i) -> bool:
-	return int(i) >= 0 and int(i) < main.sim.trader.SLOTS
+	return int(i) >= 0 and int(i) < main.sim.trader.SLOTS_BY_TIER.max()
 
 
 func _tradeable(r) -> bool:
