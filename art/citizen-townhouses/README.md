@@ -54,7 +54,9 @@ uv run --no-project --with pillow python -I art/install_views.py OUT art/citizen
 
 A seventh argument chooses larger stones for the walls (`use_stones`, STONES in
 `variants.py`): `blocks`, larger squarer stones in rows 0.105 high, or `ashlar`, big squared
-blocks with fine joints. Without it the walls keep the fork's rubble courses.
+blocks with fine joints, or `quoins`, the fork's rubble with squared corner stones two
+courses high, long and short by turns, in a lighter dressed stone (QUOIN). Without it the
+walls keep the fork's rubble courses.
 
 ```bash
 $B -b --factory-startup --disable-autoexec --python art/citizen-townhouses/variants.py -- e worn slate stone OUT frames ashlar
