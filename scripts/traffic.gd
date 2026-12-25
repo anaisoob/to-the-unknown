@@ -12,6 +12,7 @@ const BACK_AFTER := 4     # it comes back onto its course so many tiles ahead,
 const BACK_WITHIN := 8    # at most so many
 const NEAR_END := 25      # tiles before the end: look for another place to end
 const GOAL_TILES := 1500  # and so many tiles for it
+const NEAR_TARGET := 3    # a ship sent to a tile another lies on (or beside) ends within so many
 
 var sim:
 	get:
@@ -68,7 +69,7 @@ func _taken(me: Dictionary) -> Dictionary:
 
 
 ## _crowded_coords: within the clearance of another ship.
-func _is_crowded(p: Vector2i, me: Dictionary) -> bool:
+func is_crowded(p: Vector2i, me: Dictionary) -> bool:
 	for dx in [-1, 0, 1]:
 		for dy in [-1, 0, 1]:
 			var q := p + Vector2i(dx, dy)
@@ -146,29 +147,33 @@ func _obstacle(u: Dictionary, path: Array, i: int) -> bool:
 	u.erase("blocked_since")
 	if is_boat(u) or not u.get("keeps_clear", false) or i < 1 or i + 2 >= path.size():
 		return false  # the destination may lie next to another ship
-	return _is_crowded(next, u) and not _is_crowded(path[i], u)
+	return is_crowded(next, u) and not is_crowded(path[i], u)
 
 
 ## get_next_step: the way to go on with: `path` itself, or a new one from path[i]; [] when it
 ## is blocked and there is no other.
 func way_on(u: Dictionary, path: Array, i: int) -> Array:
+	var last := path.size() - 1
+	var b: Vector2i = path[last]
+	# its end taken by a ship lying there or beside it: another end near it, looked for once
+	if not is_boat(u) and last - i <= NEAR_END and u.get("end_checked") != b and (on(b, u) != null or is_crowded(b, u)):
+		u.end_checked = b
+		var moved := _other_end(u, path, i)
+		if not moved.is_empty():
+			return moved
 	if not _obstacle(u, path, i):
 		return path
 	var a: Vector2i = path[i]
-	var last := path.size() - 1
-	var b: Vector2i = path[last]
-	if u.get("goal") != null and last - i <= NEAR_END and on(b, u) != null:  # another place that is as good
-		var other: Array = sim.sea_path_to(a, u.goal, GOAL_TILES)
-		if other.size() == 1 or (other.size() > 1 and on(other[-1], u) == null and on(other[1], u) == null):
-			u.target = other[-1]
-			u.erase("blocked_since")
-			return other
+	if last - i <= NEAR_END and (on(b, u) != null or (not is_boat(u) and is_crowded(b, u))):
+		var moved := _other_end(u, path, i)
+		if not moved.is_empty():
+			return moved
 	# around what is in the way and back onto the course (a search over the whole sea that
 	# finds no way took up to 100 ms)
 	for gap in ([false] if is_boat(u) else [true, false]):
 		var to := -1
 		for k in range(mini(i + BACK_AFTER, last), mini(i + BACK_WITHIN, last) + 1):
-			if on(path[k], u) == null and not (gap and k < last and _is_crowded(path[k], u)):
+			if on(path[k], u) == null and not (gap and k < last and is_crowded(path[k], u)):
 				to = k
 				break
 		if to < 0:
@@ -184,6 +189,23 @@ func way_on(u: Dictionary, path: Array, i: int) -> Array:
 
 
 ## A way from path[i] to path[to] near path[i], clear of the other ships (gap: one tile).
+## Another place to end that is as good (its goal, or near the tile it was sent to), clear of
+## the other ships; [] when there is none.
+func _other_end(u: Dictionary, path: Array, i: int) -> Array:
+	var b: Vector2i = path[-1]
+	var goal = u.get("goal")
+	if goal == null:
+		if is_boat(u):
+			return []
+		goal = func(p: Vector2i) -> bool: return maxi(absi(p.x - b.x), absi(p.y - b.y)) <= NEAR_TARGET
+	var other: Array = sim.sea_path_to(path[i], goal, GOAL_TILES)
+	if other.size() == 1 or (other.size() > 1 and on(other[-1], u) == null and on(other[1], u) == null):
+		u.target = other[-1]
+		u.erase("blocked_since")
+		return other
+	return []
+
+
 func _local(u: Dictionary, path: Array, i: int, to: int, gap: bool) -> Array:
 	var a: Vector2i = path[i]
 	var b: Vector2i = path[to]
@@ -200,7 +222,7 @@ func _local(u: Dictionary, path: Array, i: int, to: int, gap: bool) -> Array:
 			k = (own.has(n) or sim._passable(n, "water", known)) if boat else sim.sea.call(n)
 			open[n] = k
 		return k
-	var near_a := gap and _is_crowded(a, u)
+	var near_a := gap and is_crowded(a, u)
 	var cost := {a: 0}
 	var prev := {a: null}
 	var heap := []
@@ -225,7 +247,7 @@ func _local(u: Dictionary, path: Array, i: int, to: int, gap: bool) -> Array:
 				continue
 			if n != b:
 				var beside: bool = absi(n.x - a.x) <= 1 and absi(n.y - a.y) <= 1
-				if on(n, u) != null or (gap and not (near_a and beside) and _is_crowded(n, u)):
+				if on(n, u) != null or (gap and not (near_a and beside) and is_crowded(n, u)):
 					continue
 			if d.x != 0 and d.y != 0:
 				var open_x: bool = is_open.call(c + Vector2i(d.x, 0))
