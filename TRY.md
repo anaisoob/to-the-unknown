@@ -759,3 +759,8 @@ Select a tavern: its panel says what the yellow area and the green houses mean; 
 storage tent, warehouse or distillery in its yellow area says so in red.
 A tavern that has mostly lacked liquor shows the "!" above it (hover: very low productivity),
 a switched-off one the ZZZ; a tavern whose drinks wait for guests shows nothing.
+
+## Main menu: the ship's wheel (branch testing)
+Start the game: the menu is the old ship's wheel. Move the mouse over each button (and its
+label): its icon turns to colour and glows, the wheel turns a little toward buttons on the
+left or right. "Continue" sits in the hub (only with a save). Try several window sizes.

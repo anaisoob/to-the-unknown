@@ -1671,6 +1671,16 @@ def main():
 			uh / 'content/fonts/LinLibertine.ttf', uh / 'content/fonts/LinLibertineC.ttf',
 			uh / 'content/fonts/LinLibertineI.ttf']:
 		shutil.copyfile(src, menu / src.name)
+	# the ship's wheel of the fork's first main menu (mainmenu.xml before 2026-11): the wheel,
+	# its buttons' ring and their icons, grey and in colour (MainmenuButton)
+	wheel = menu / 'wheel'
+	wheel.mkdir(exist_ok=True)
+	for src in [uh / 'content/gui/images/background/mainmenu/wheel.png',
+	            uh / 'content/gui/images/buttons/mainmenu_button_bg.png'] + [
+	            uh / 'content/gui/icons/mainmenu' / (icon + bw + '.png')
+	            for icon in ('compass', 'multiplayer', 'gears', 'help', 'door', 'editor', 'log', 'load', 'continue')
+	            for bw in ('', '_bw')]:
+		shutil.copyfile(src, wheel / src.name)
 	write_splash(menu)
 	# the credits (CreditsPickbeltWidget.sections, credits.xml made from doc/AUTHORS.md): per
 	# page two columns; a column: its headline, then groups of a headline and the names
