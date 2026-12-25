@@ -129,8 +129,8 @@ def use_stones(kind):
 				for center, opening_width, low, high, _ in openings:
 					if max(bottom, low) >= min(top, high):
 						continue
-					start, end = center - opening_width / 2, center + opening_width / 2
-					intervals = [part for a, b in intervals for part in ((a, min(b, start)), (max(a, end), b))
+					start, stop = center - opening_width / 2, center + opening_width / 2
+					intervals = [part for a, b in intervals for part in ((a, min(b, start)), (max(a, stop), b))
 					             if part[1] - part[0] > 0.013]
 				for a, b in intervals:
 					mesh.stone(a, b, bottom, top, rng.uniform(0.016, 0.030), rng.randrange(shade_count), project, rng)
