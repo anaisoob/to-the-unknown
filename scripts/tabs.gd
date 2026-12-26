@@ -347,12 +347,13 @@ func _production(o: Dictionary, box: Control, small := false) -> void:
 
 
 ## get_displayed_productions: the lines (by line id) that consume what the fields in the
-## building's range provide.
+## building's range provide (PastryShop.get_providers: any building, a farm or warehouse too).
 func _displayed_lines(o: Dictionary) -> Array:
 	var possible := {}
 	var r := int(main.sim.data(o).radius)
+	var any: bool = o.kind == "pastryshop"
 	for f in main.sim.buildings:
-		if main.sim.data(f).field and main.sim.rects_distance2(o, f) <= r * r:
+		if (any or main.sim.data(f).field) and not is_same(f, o) and main.sim.rects_distance2(o, f) <= r * r:
 			for res in main.sim.provided(f):
 				possible[str(res)] = true
 	var out := []
