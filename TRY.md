@@ -527,6 +527,7 @@ regeneration from the original warehouse and signal-fire building models.
 | Command | Expected result |
 | --- | --- |
 | `G -- --map=random:6:150:50:70:70:30 --seed=6 --ai=2 --aidiff=hard,hard --nopirate --notrader --run=7200 --tiertimes --aitrace=300` | The Hard players conserve the founding ship's tools for the first brick and iron chains, claim deposits early and build a small village until their toolmakers are ready. Repeat with each of `--nopirate` and `--notrader` omitted, then with both omitted. |
+| `G -- --map=random:6:150:50:70:70:30 --seed=6 --ai=2 --aidiff=hard,standard --follow=ai1 --run=10800 --tiertimes --goaltrace=trade_guard` | Trade ships in war: each "trade guard ... turns back" line is a ship that saw an enemy warship and went back to port; "desperate, escort N" is one that waited too long and sailed anyway. Run only one such game at a time: watch its memory, it should stay near 2 GB. |
 | `G -- --map=random:6:150:50:70:70:30 --seed=6 --ai=2 --aidiff=hard,hard --run=7200 --tiertimes --aitrace=300 --goaltrace=mission_recovery --saveto=/tmp/ai-voyages.json` | During the war, `mission recovery` lines show civilian missions whose ship stopped or changed course in combat. The original mission resumes as soon as the attack or flight ends. |
 
 

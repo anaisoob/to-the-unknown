@@ -205,6 +205,9 @@ func tick() -> void:
 	_measure("special domestic trade", ts)
 	var ti := Time.get_ticks_usec()
 	_stop_trade_at_war()
+	var tg := Time.get_ticks_usec()
+	guard_trade_ships()
+	_measure("trade guard", tg)
 	leave_enemy_shores()
 	international_trade_tick()
 	_measure("international trade", ti)
@@ -1279,13 +1282,211 @@ func _trade_done(m: Dictionary) -> void:
 		ship_states[m.ship] = "idle"
 
 
+# --- Trade ships in war (the port's; the fork's sail on until they are sunk) ---------------
+# Standard and Hard: a trade ship that sees a hostile warship near the way ahead turns back
+# to its nearest warehouse and waits until the way is clear. Waiting too long it gets
+# desperate: Hard sends an idle warship along, Standard only sometimes, else it sails alone
+# and takes the risk. Standard looks around less often, so it is sometimes too late.
+
+const TRADE_MISSIONS := ["domestic_trade", "special_domestic_trade", "international_trade"]
+const GUARD_SIGHT := 20.0          # a hostile warship this near the ship ...
+const GUARD_ROUTE := 8.0           # ... and this near its way ahead: back to port
+const GUARD_AHEAD := 40            # path cells ahead that count as its way
+const GUARD_CLEAR := 12.0          # none this near the way to the goal: it sails on
+const GUARD_MIN_WAIT := 15 * 16    # ticks in port before it looks again
+const GUARD_DESPERATE := 60 * 16   # ticks of waiting: it sails anyway
+const GUARD_DESPERATE_LACKING := 30 * 16  # the same while the goal's houses lack goods
+const GUARD_STANDARD_EVERY := 3    # Standard looks only every 3rd AI tick
+const GUARD_STANDARD_ESCORT := 4   # in 10: how often a desperate Standard sends an escort
+const ESCORT_NEAR := 4.0
+
+
+func _enemy_warships_near(at: Vector2, radius: float) -> Array:
+	var out := []
+	for s in sim.combat.warships_now():
+		if s.get("removed", false) or sim.combat.max_range(s) <= 0 or not sim.combat.enemies(str(s.owner), str(player.id)):
+			continue
+		if sim.combat.pos(s).distance_to(at) <= radius:
+			out.append(s)
+	return out
+
+
+## The hostile warships near the way ahead of a sailing ship (its next path cells).
+func _threats_ahead(ship: Dictionary, seen: Array) -> Array:
+	var out := []
+	var path: Array = ship.get("walk_path", [])
+	var from: int = int(ship.get("walk_i", 0))
+	for e in seen:
+		var at: Vector2 = sim.combat.pos(e)
+		if at.distance_to(sim.combat.pos(ship)) <= GUARD_ROUTE:
+			out.append(e)
+			continue
+		for i in range(from, mini(path.size(), from + GUARD_AHEAD), 2):
+			if Vector2(path[i]).distance_to(at) <= GUARD_ROUTE:
+				out.append(e)
+				break
+	return out
+
+
+## No hostile warship near the straight way from a ship in port to its goal.
+func _way_clear(here: Vector2, goal_at: Vector2) -> bool:
+	for e in _enemy_warships_near(here, here.distance_to(goal_at) + GUARD_CLEAR):
+		var at: Vector2 = sim.combat.pos(e)
+		var t := 0.0
+		var d := goal_at - here
+		if d.length_squared() > 0.0:
+			t = clampf((at - here).dot(d) / d.length_squared(), 0.0, 1.0)
+		if (here + d * t).distance_to(at) <= GUARD_CLEAR:
+			return false
+	return true
+
+
+## Where the mission sails now: the warehouse it is headed for (null: none).
+func _mission_goal(m: Dictionary):
+	if m.type == "international_trade":
+		if m.state == "returning" or m.state == "to_mine":
+			var own = settlement_manager_on(int(m.source))
+			return null if own == null else own.warehouse()
+		var st = sim.settlement_by_id(int(m.settlement))
+		return null if st == null else _warehouse_of(st)
+	var sm = settlement_manager_on(int(m.source if m.state == "to_source" else m.dest))
+	return null if sm == null else sm.warehouse()
+
+
+func guard_trade_ships() -> void:
+	if difficulty.easy():
+		return
+	var standard: bool = difficulty.level == "standard"
+	if standard and (sim.tick / TICK_INTERVAL) % GUARD_STANDARD_EVERY != 0:
+		return
+	if sim.combat.warships_now().is_empty():
+		return
+	for m in missions.duplicate():
+		if not missions.has(m):
+			continue
+		if m.type == "escort":
+			_escort_tick(m)
+			continue
+		if not m.type in TRADE_MISSIONS:
+			continue
+		var ship = sim_ship(m.ship)
+		if ship == null or ship.get("flight") != null or sim.combat.is_warship(ship):
+			continue
+		var here: Vector2 = sim.combat.pos(ship)
+		if m.has("hide"):
+			var waited: int = sim.tick - int(m.hide)
+			if waited < GUARD_MIN_WAIT:
+				continue
+			var goal = _mission_goal(m)
+			var clear := _enemy_warships_near(here, GUARD_CLEAR).is_empty() if goal == null \
+				else _way_clear(here, Vector2(goal.origin))
+			if clear:
+				m.erase("hide")
+				_sail(m)
+			elif waited >= _desperate_after(m):
+				m.erase("hide")
+				m.brave = true  # this voyage it no longer turns back
+				if not standard or (int(m.ship) + sim.tick / TICK_INTERVAL) % 10 < GUARD_STANDARD_ESCORT:
+					_send_escort(ship)
+				_sail(m)
+			continue
+		if m.get("brave", false) or not _has_mission_voyage(m, ship):
+			continue
+		var seen := _threats_ahead(ship, _enemy_warships_near(here, GUARD_SIGHT))
+		if not seen.is_empty():
+			_retreat(m, ship, seen)
+
+
+func _desperate_after(m: Dictionary) -> int:
+	if m.type != "international_trade":
+		var dest = settlement_manager_on(int(m.dest))
+		if dest != null and not dest.production.lacking_goods().is_empty():
+			return GUARD_DESPERATE_LACKING
+	return GUARD_DESPERATE
+
+
+## Back to the nearest own warehouse not on the enemy's side, and wait there.
+func _retreat(m: Dictionary, ship: Dictionary, seen: Array) -> void:
+	var here: Vector2 = sim.combat.pos(ship)
+	var homes := []
+	for w in sim.warehouses(str(player.id)):
+		var c := Vector2(w.origin)
+		var safe := true
+		for e in seen:
+			if c.distance_to(sim.combat.pos(e)) < here.distance_to(sim.combat.pos(e)):
+				safe = false
+		homes.append([0 if safe else 1, here.distance_to(c), int(w.id), w])
+	homes.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and (a[1] < b[1] or (a[1] == b[1] and a[2] < b[2]))))
+	for h in homes:
+		var path := _approach(ship, h[3].origin)
+		if not path.is_empty() and sim.move_ship_path(ship, path, func(): pass):
+			m.walk_id = int(ship.walk_id)
+			m.hide = sim.tick
+			if goal_trace.has("trade_guard"):
+				print("trade guard min %.1f %s ship %s turns back (%s)" % [sim.tick / 960.0, player.id, ship.id, m.type])
+			return
+
+
+## An idle warship of ours (not in a fleet) sails along with the trade ship.
+func _send_escort(ship: Dictionary) -> void:
+	var best = null
+	var ids: Array = ship_states.keys()
+	ids.sort()
+	for id in ids:
+		if ship_states[id] != "idle":
+			continue
+		var w = sim_ship(id)
+		if w == null or not sim.combat.is_warship(w) or combat_manager.in_fleet(w) or sim.combat.is_attacking(w):
+			continue
+		if best == null or sim.combat.pos(w).distance_to(sim.combat.pos(ship)) < sim.combat.pos(best).distance_to(sim.combat.pos(ship)):
+			best = w
+	if goal_trace.has("trade_guard"):
+		var war := own_ships().filter(func(w): return sim.combat.is_warship(w))
+		print("trade guard min %.1f %s ship %s desperate, escort %s (warships %d: in fleet %d, attacking %d, state %s)" % [
+			sim.tick / 960.0, player.id, ship.id, "none" if best == null else str(best.id), war.size(),
+			war.filter(func(w): return combat_manager.in_fleet(w)).size(),
+			war.filter(func(w): return sim.combat.is_attacking(w)).size(),
+			str(war.map(func(w): return ship_states.get(w.id, "?")))])
+	if best == null:
+		return
+	var m := {"type": "escort", "ship": int(best.id), "guard": int(ship.id)}
+	missions.append(m)
+	ship_states[best.id] = "on_a_mission"
+	_escort_tick(m)
+
+
+## The escort keeps near the trade ship until its voyage ends (its guns fight on their own).
+func _escort_tick(m: Dictionary) -> void:
+	var w = sim_ship(m.ship)
+	var guarded = sim_ship(m.guard)
+	var on_way := false
+	for t in missions:
+		if t.type in TRADE_MISSIONS and int(t.ship) == int(m.guard):
+			on_way = true
+	if w == null or guarded == null or not on_way:
+		if w != null and not sim.combat.is_attacking(w):
+			sim.stop_ship(w)
+		_trade_done(m)
+		return
+	if sim.combat.is_attacking(w):
+		return
+	var at: Vector2 = sim.combat.pos(guarded)
+	if sim.combat.pos(w).distance_to(at) <= ESCORT_NEAR and w.action != "move":
+		return
+	if w.action == "move" and m.has("at") and Vector2(m.at[0], m.at[1]).distance_to(at) <= 2.0:
+		return  # already on its way there
+	m.at = [at.x, at.y]
+	sim.move_ship_to(w, func(p: Vector2i) -> bool: return Vector2(p).distance_to(at) <= ESCORT_NEAR - 1, Callable(),
+		sim.circle_bound(at, ESCORT_NEAR))
+
+
 ## ShipMission.cancel (the ship's remove listener): a lost ship fails its mission.
 func _cancel_missions_of_lost_ships() -> void:
 	for m in missions.duplicate():
 		if sim_ship(m.ship) != null:
 			continue
 		match m.type:
-			"domestic_trade", "special_domestic_trade", "international_trade":
+			"domestic_trade", "special_domestic_trade", "international_trade", "escort":
 				_trade_done(m)
 			"prepare_foundation_ship":
 				_prepare_done(m, false)
@@ -1372,14 +1573,30 @@ func _resume_interrupted_missions() -> void:
 		var ship = sim_ship(m.ship)
 		if ship == null or _has_mission_voyage(m, ship) or ship.get("flight") != null or sim.combat.is_attacking(ship):
 			continue
+		if m.type == "escort" or m.has("hide"):
+			continue  # guard_trade_ships moves them on
 		if goal_trace.has("mission_recovery"):
 			print("mission recovery min %.1f %s ship %s %s" % [sim.tick / 960.0, player.id, ship.id, m.type])
 		_sail(m)
 
 
+func _guard_state(m: Dictionary, e: Dictionary) -> void:
+	if e.has("hide"):
+		m.hide = int(e.hide)
+	if e.get("brave", false):
+		m.brave = true
+
+
 ## A mission and the voyage under way (the ship sails on exactly after loading).
 func _save_mission(m: Dictionary) -> Dictionary:
 	var e := {"type": m.type, "ship": m.ship}
+	if m.type == "escort":
+		e.guard = m.guard
+		return e
+	if m.has("hide"):
+		e.hide = m.hide
+	if m.get("brave", false):
+		e.brave = true
 	if m.type in ["domestic_trade", "special_domestic_trade"]:
 		e.merge({"source": m.source, "dest": m.dest, "state": m.state})
 	elif m.type == "international_trade":
@@ -1397,6 +1614,8 @@ func _save_mission(m: Dictionary) -> Dictionary:
 
 ## The arrival of a mission's voyage.
 func _arrival(m: Dictionary) -> Callable:
+	if m.has("hide"):
+		return func(): pass  # in port, waiting (guard_trade_ships)
 	match m.type:
 		"domestic_trade", "special_domestic_trade":
 			return func(): _reached_domestic(m)
@@ -1416,6 +1635,8 @@ func _resume_mission(m: Dictionary, voyage) -> void:
 		sim.load_voyage(ship, voyage, _arrival(m))
 		m.walk_id = int(ship.walk_id)
 		return
+	if m.has("hide"):
+		return  # waiting in port (guard_trade_ships)
 	_sail(m)
 
 
@@ -1425,6 +1646,15 @@ func _on_flight_over(ship: Dictionary) -> void:
 		return
 	for m in missions:
 		if int(m.ship) == int(ship.id):
+			if m.type == "escort":
+				return
+			if m.has("hide"):  # back to port
+				var seen := _enemy_warships_near(sim.combat.pos(ship), GUARD_CLEAR)
+				m.erase("hide")
+				_retreat(m, ship, seen)
+				if not m.has("hide"):
+					_sail(m)
+				return
 			_sail(m)
 			return
 
@@ -1469,9 +1699,13 @@ func load_state(d: Dictionary) -> void:
 		if not d.has("idle_rng"):
 			sm.production.resume_other_buildings()
 	for e in d.get("missions", []):
+		if str(e.type) == "escort":
+			missions.append({"type": "escort", "ship": int(e.ship), "guard": int(e.guard)})
+			continue
 		if str(e.type) in ["domestic_trade", "special_domestic_trade"]:
 			var t := {"type": str(e.type), "ship": int(e.ship), "source": int(e.source),
 				"dest": int(e.dest), "state": str(e.state)}
+			_guard_state(t, e)
 			missions.append(t)
 			_resume_mission(t, e.get("voyage"))
 			continue
@@ -1479,6 +1713,7 @@ func load_state(d: Dictionary) -> void:
 			var it := {"type": "international_trade", "ship": int(e.ship), "source": int(e.source),
 				"settlement": int(e.settlement), "bought": str(e.bought), "sold": str(e.sold),
 				"state": str(e.state)}
+			_guard_state(it, e)
 			missions.append(it)
 			_resume_mission(it, e.get("voyage"))
 			continue
