@@ -1609,9 +1609,17 @@ func run_cmdline(args: Dictionary) -> void:
 		main.sim.tier_reached.connect(func(pid: String, level: int):
 			print("tiertimes: minute %.1f %s reached %s with %d inhabitants" % [main.sim.tick / float(main.sim.TICKS_PER_SECOND) / 60.0,
 				pid, main.world.tier_names[level], _inhabitants_of(pid)]))
+	var run_rows := []  # --airunlog=FILE (with --run): every 10 minutes each AI's tier, people and gold
 	if args.has("run"):  # --run=SECS: the game runs on that long first (e.g. before --saveto)
 		for i in int(args.run) * main.sim.TICKS_PER_SECOND:
 			main.sim.step()
+			if args.has("airunlog") and (i + 1) % (600 * main.sim.TICKS_PER_SECOND) == 0:
+				var cells := ["%d" % ((i + 1) / main.sim.TICKS_PER_SECOND / 60)]
+				for p in main.sim.players:
+					if p.get("ai", false):
+						cells.append("%s, %d people, %d gold" % [main.world.tier_names[int(p.settler_level)],
+								_inhabitants_of(str(p.id)), int(p.gold)])
+				run_rows.append("| " + " | ".join(cells) + " |")
 			var trace_every := int(args.get("aitrace", "0"))  # --aitrace=SECS with --run too: each AI and its settlements
 			if trace_every > 0 and i % (trace_every * main.sim.TICKS_PER_SECOND) == 0 and i > 0:
 				for ai in main.ais:
@@ -1634,6 +1642,8 @@ func run_cmdline(args: Dictionary) -> void:
 						mine.filter(func(b): return b.kind == "publicbath").size(),
 						_stored(p, "91"), _stored(p, "151"), _stored(p, "152"), _names(main.sim.declines.get(str(p.id), {})), _unreached(houses),
 						_unmet(houses), _decline_cost(str(p.id), houses)])
+		if args.has("airunlog"):
+			_append_ai_run(args, run_rows)
 		if args.has("tiertimes") and DisplayServer.get_name() == "headless":
 			main.get_tree().quit()
 	if args.has("diplomacy"):  # --diplomacy[=ally|enemy] (with --ai=N): the diplomacy menu open
@@ -2155,3 +2165,32 @@ func _unmet(houses: Array) -> Dictionary:
 			var n: String = main.world.resources[r].name
 			out[n] = int(out.get(n, 0)) + 1
 	return out
+
+
+## --airunlog=FILE: this AI test game appended to FILE (a Markdown table per run), so that
+## the AI's progress can be compared over time.
+func _append_ai_run(args: Dictionary, rows: Array) -> void:
+	var path := str(args.airunlog)
+	var levels: PackedStringArray = str(args.get("aidiff", "")).split(",")
+	var ais: Array = main.sim.players.filter(func(p): return p.get("ai", false))
+	var f := FileAccess.open(path, FileAccess.READ_WRITE if FileAccess.file_exists(path) else FileAccess.WRITE)
+	if f == null:
+		push_error("cannot write %s" % path)
+		return
+	f.seek_end()
+	var git := []
+	var root := ProjectSettings.globalize_path("res://")
+	OS.execute("git", ["-C", root, "log", "-1", "--format=%h %s"], git)
+	var dirty := []
+	OS.execute("git", ["-C", root, "status", "--porcelain", "--untracked-files=no"], dirty)
+	if not git.is_empty() and not dirty.is_empty() and str(dirty[0]).strip_edges() != "":
+		git[0] = str(git[0]).strip_edges().left(52) + " + changes"
+	f.store_line("\n## %s, %s, map %s, seed %s, %d min" % [Time.get_datetime_string_from_system().replace("T", " "),
+			str(git[0]).strip_edges() if not git.is_empty() else "?", args.get("map", "?"), args.get("seed", "?"),
+			int(args.run) / 60])
+	f.store_line("")
+	f.store_line("| minute | " + " | ".join(range(ais.size()).map(func(i): return "%s %s" % [ais[i].id, levels[i] if i < levels.size() else ""])) + " |")
+	f.store_line("|---" + "|---".repeat(ais.size()) + "|")
+	for r in rows:
+		f.store_line(r)
+	f.close()
