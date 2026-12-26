@@ -820,3 +820,5 @@ farm is near it. Workshops still fetch straight from a maker in their reach.
 | Top bar, click a slot to add a good | Candles, confectionery, corn, hops and the like can be chosen too |
 | Top bar, add goods till the row reaches the minimap | No empty slot any more (about 24 goods on a 1600 wide window, 17 on 1280); a narrower window shows the first ones only, a wider one all again |
 | Pastry shop with alvearies: pause the honeycomb → sugar line | Every honeycomb becomes a candle (one every 30 s); with both lines on, a honeycomb every 15 s as before, half to sugar, half to candles |
+| Pastry shop with one alvearies field, both honeycomb lines on | Sugar and candles in turn (in 10 minutes about 20 sugar and 10 candles), not all to sugar |
+| `G --headless --path . -- --map=random:6:150:50:70:70:30 --seed=6 --ai=2 --aidiff=hard,hard --run=7200 --tiertimes --airunlog=/home/tomsh/workspace/python/to-the-unknown/notes/ai-runs.md` | A table appended to notes/ai-runs.md: date, commit, map, then every 10 minutes each AI's tier, people and gold |

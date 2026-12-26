@@ -1011,7 +1011,11 @@ func _check_production(b: Dictionary) -> void:
 		return
 	if data(b).settler:
 		_check_upgrade(b)
-	for i in b.lines.size():
+	# the port's: lines that wait for the same good take turns (a pastry shop's honeycomb goes
+	# to sugar, then to candles), starting after the one that started last
+	var turn := int(b.get("line_turn", 0))
+	for k in b.lines.size():
+		var i: int = (k + turn) % b.lines.size()
 		var p: Dictionary = b.lines[i]
 		if p.state == "producing":
 			continue
@@ -1046,6 +1050,8 @@ func _check_production(b: Dictionary) -> void:
 			for r in line.produces:
 				_put(b, r, int(line.produces[r]))
 		p.started = tick
+		if not data(b).settler:
+			b.line_turn = (i + 1) % b.lines.size()
 		_set_line_state(b, i, "producing")
 		var ticks := roundi(float(line.time) * p.time_factor * TICKS_PER_SECOND)
 		if b.kind == "pavilion" and line.produces.has(FAITH) and short_of_candles(b):
@@ -3555,7 +3561,7 @@ static func _p(a: Array) -> Vector2i:
 
 const BUILDING_FIELDS := ["health", "health_max", "weapons", "inv", "level", "inhabitants", "last_tax", "extra", "upgrading",
 	"upgrade_at", "next_month", "connected", "queue", "ship_job", "next_job", "st_id",
-	"last_usage_tick", "manual_upgrade", "month_seq", "upgrade_seq", "lacking_months"]
+	"last_usage_tick", "manual_upgrade", "month_seq", "upgrade_seq", "lacking_months", "line_turn"]
 
 
 ## The simulation part of a building (the view saves kind, set, origin, rotation).
