@@ -809,3 +809,12 @@ farm is near it. Workshops still fetch straight from a maker in their reach.
 | A game at the merchants with no pastry shop | The pavilions show the "!" (hover: no candles, half the faith); build alvearies by a farm and a pastry shop: the pavilion's carrier fetches candles from the warehouse and the "!" goes. Before the merchants nothing changes. |
 | Build a field far from any farm and wait a minute | The field shows the "!" (hover: no farm reaches it). |
 | Click a fisherman next to another | Its panel says in red how many of its fish grounds the other one fishes too. |
+
+## Loading with unsaved play, pastry shop panel, goods in the top bar
+
+| Try | Expect |
+|---|---|
+| Save under a name, play on, Load the same game, choose Save and keep the name | "This is the game you are loading. Save under another name."; the saved game stays as it was |
+| Play on after a quicksave, press F9 | The question whether to save first, as with Load in the menu |
+| Select a pastry shop with a warehouse or farms in range | Its three lines (confectionery from cocoa or grapes, sugar and candles from honeycombs) |
+| Top bar, click a slot to add a good | Candles, confectionery, corn, hops and the like can be chosen too |
