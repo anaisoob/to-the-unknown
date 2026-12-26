@@ -221,14 +221,22 @@ func _resources_now() -> Array:
 	if main.ui.bar_settlement() == null and main.ui.construction_ship == null:
 		return []  # no settlement (yet, or the mouse is off them): only the gold
 	if main.ui.construction.is_empty():
-		var list := resources_of(main.ui.bar_settlement())
-		return list + [""] if _show_dummy or list.is_empty() else list
+		var room := max_slots()
+		var list := resources_of(main.ui.bar_settlement()).slice(0, room)
+		return list + [""] if (_show_dummy or list.is_empty()) and list.size() < room else list
 	# set_construction_mode: the tier's construction goods and whatever else it costs
 	var list: Array = CONSTRUCTION_RESOURCES[mini(main.sim.settler_level, 1)].duplicate()
 	for r in main.ui.construction:
 		if r != "1" and not r in list:
 			list.append(r)
 	return list
+
+
+## The port's: as many slots as fit in one row before the minimap (on a narrow window the
+## last ones of a longer list wait till it is wider again).
+func max_slots() -> int:
+	var hud_left: float = root.size.x - 230 - MARGIN_RIGHT
+	return maxi(1, int((hud_left - 8 - RES_X + (RES_STEP - 49)) / RES_STEP))
 
 
 ## The slots changed: those still at their place stay (a new one would close the tip of the one
