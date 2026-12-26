@@ -447,7 +447,7 @@ func _choose_resource(i: int) -> void:
 	scroll.add_child(grid)
 	var now := resources_of(st)
 	var goods: Array = main.world.resources.keys().filter(func(r):
-		return main.world.resources[r].tradeable and not r in now)
+		return r in main.sim._storable() and not r in now)  # the port's: also candles, corn, hops
 	goods.sort_custom(func(a, b): return int(a) < int(b))
 	for r in [""] + goods:
 		var b := TextureButton.new()
