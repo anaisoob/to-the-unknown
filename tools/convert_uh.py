@@ -201,6 +201,12 @@ DOCTOR_VISITS_LINE = {'levels': None, 'time': 120, 'consumes': {'38': 1}, 'produ
 # nobody used them): fetched by a carrier, one every two minutes; from the merchants on a pavilion
 # without candles gives half its faith (scripts/sim.gd CANDLES_FROM)
 CHAPEL_CANDLES_LINE = {'levels': None, 'time': 120, 'consumes': {'56': 1}, 'produces': {}}
+# the pastry shop's honeycomb line (one honeycomb every 15 s: 2 sugar and a candle) is two, each
+# to be paused alone (sugar also comes from the farm's sugar cane): each takes what one alvearies
+# field gives (a honeycomb every 30 s), so both together use the honeycombs as the fork's line did.
+# The candle line comes last: a saved game's lines stay at their places.
+PASTRY_SUGAR_LINE = {'levels': None, 'time': 30, 'consumes': {'60': 1}, 'produces': {'18': 2}}
+PASTRY_CANDLES_LINE = {'levels': None, 'time': 30, 'consumes': {'60': 1}, 'produces': {'56': 1}}
 FOOD_MAKERS = {'butchery': (MEAT, 2, 'Needs pigs or cattle. Produces meat.'),  # kind: good, a batch, tooltip
                'bakery': (BREAD, 2, 'Consumes flour. Produces bread.')}
 
@@ -1308,6 +1314,10 @@ def main():
 	buildings['tobacconist']['productions'][0].update(TOBACCONIST_LINE)
 	buildings['doctor']['productions'].append(DOCTOR_VISITS_LINE)
 	buildings['pavilion']['productions'].append(CHAPEL_CANDLES_LINE)
+	honey = [i for i, l in enumerate(buildings['pastryshop']['productions']) if l['consumes'] == {'60': 1}]
+	assert len(honey) == 1, 'the pastry shop\'s honeycomb line changed'
+	buildings['pastryshop']['productions'][honey[0]] = dict(PASTRY_SUGAR_LINE)
+	buildings['pastryshop']['productions'].append(dict(PASTRY_CANDLES_LINE))
 	buildings['pavilion']['storage']['56'] = 4
 	buildings['pavilion']['collectors'] = {'BuildingCollector': 1}
 	buildings['pavilion']['radius'] = buildings['tavern']['radius']  # where its carrier fetches them

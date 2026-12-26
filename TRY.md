@@ -819,3 +819,4 @@ farm is near it. Workshops still fetch straight from a maker in their reach.
 | Select a pastry shop with a warehouse or farms in range | Its three lines (confectionery from cocoa or grapes, sugar and candles from honeycombs) |
 | Top bar, click a slot to add a good | Candles, confectionery, corn, hops and the like can be chosen too |
 | Top bar, add goods till the row reaches the minimap | No empty slot any more (about 24 goods on a 1600 wide window, 17 on 1280); a narrower window shows the first ones only, a wider one all again |
+| Pastry shop with alvearies: pause the honeycomb → sugar line | Every honeycomb becomes a candle (one every 30 s); with both lines on, a honeycomb every 15 s as before, half to sugar, half to candles |
