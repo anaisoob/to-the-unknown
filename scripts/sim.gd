@@ -2701,7 +2701,16 @@ func sea_path_near(a: Vector2i, centre: Vector2, radius: float, limit := 40000) 
 	if _goal_possible(goal, circle_bound(centre, radius)):
 		path = search.call(goal)
 		if _end_taken(a, path):
-			path = search.call(_free_goal(a, goal))
+			# a tile clear of the other ships; where none is free (a small bay full of ships)
+			# the crowded end, as in sea_path_to: the search for a free one would fail, and it
+			# would cost a whole search of the sea each time
+			var free_goal := _free_goal(a, goal)
+			if _goal_possible(free_goal, circle_bound(centre, radius)):
+				var free: Array = search.call(free_goal)
+				if not free.is_empty() or traffic.on(path[-1], traffic.on(a)) != null:
+					path = free
+			elif traffic.on(path[-1], traffic.on(a)) != null:
+				path = []
 	measure_path("sea_path_near", started)
 	return path
 
