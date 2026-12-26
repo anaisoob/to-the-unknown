@@ -160,8 +160,14 @@ func _save() -> void:
 ## The port's: "save" in the question before leaving the game is the save dialog, the
 ## game's own save chosen (the fork wrote a quicksave, newer than the player's own save);
 ## then() runs once it is saved.
-func save_then(then: Callable, on_cancel := Callable()) -> void:
+## `loading`: the game about to be loaded, which this save must not overwrite.
+func save_then(then: Callable, on_cancel := Callable(), loading := "") -> void:
 	Dialogs.save_name(main, func(path):
+		if loading != "" and path.simplify_path() == loading.simplify_path():
+			Dialogs.popup(main, "Save game", "This is the game you are loading. Save under another name.")
+			if on_cancel.is_valid():
+				on_cancel.call()
+			return
 		if main.saves.save_game(path, "SAVED_GAME"):
 			then.call()
 		else:
@@ -176,15 +182,20 @@ func _load() -> void:
 	Dialogs.load_game(main, func(path):
 		if not main.saves.can_load(main, path):
 			return
-		if not main.saves.unsaved():
-			_load_now(path)
-			return
 		# the port's: the fork loads at once, the game played since its last save is lost
-		Dialogs.quit_session(main, "Load game", func(choice):
-			if choice == "save":
-				save_then(_load_now.bind(path))
-			elif choice == "discard":
-				_load_now(path), true))
+		load_asking(path))
+
+
+## F9 too: the question about the game played since its last save first.
+func load_asking(path: String) -> void:
+	if not main.saves.unsaved():
+		_load_now(path)
+		return
+	Dialogs.quit_session(main, "Load game", func(choice):
+		if choice == "save":
+			save_then(_load_now.bind(path), Callable(), path)
+		elif choice == "discard":
+			_load_now(path), true)
 
 
 func _load_now(path: String) -> void:

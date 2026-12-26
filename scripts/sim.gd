@@ -1027,6 +1027,8 @@ func _check_production(b: Dictionary) -> void:
 			for r in line.consumes:
 				if amount(b, r) < int(line.consumes[r]):
 					state = "idle"
+		if state == "producing" and line.consumes.has(CANDLES) and owner_level(b) < CANDLES_FROM:
+			state = "idle"  # a pavilion keeps its candles until its owner needs them
 		if state == "idle" and data(b).mine_for != null:
 			# MineProducer: out of raw material for good, it switches itself off
 			p.paused = true
@@ -1337,6 +1339,12 @@ func fish_grounds(b: Dictionary) -> Array:
 const FAITH := "11"
 const CANDLES := "56"
 const CANDLES_FROM := 4  # the merchants (the citizens get the pastry shop and alvearies: a tier to build them)
+
+## The tier of the building's owner.
+func owner_level(b: Dictionary) -> int:
+	var owner = player_by_id(building_owner(b))
+	return int(owner.settler_level) if owner != null else 0
+
 
 func short_of_candles(b: Dictionary) -> bool:
 	var owner = player_by_id(building_owner(b))
@@ -2880,7 +2888,9 @@ func stop_ship(ship: Dictionary) -> void:
 	add_call(func():
 		if ship.walk_id == walk and ship.seg != null:
 			ship.cell = end
-			ship.seg = null, int(ship.seg[2]) + int(ship.seg[3]) - tick)
+			ship.seg = null
+			if explore.enabled and ship.has("owner") and traffic.sails(ship):
+				explore.ship_at(ship, end), int(ship.seg[2]) + int(ship.seg[3]) - tick)
 
 
 ## Move to the nearest sea tile for which goal(tile) holds (UH: a move to a Circle or an

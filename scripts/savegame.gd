@@ -259,6 +259,8 @@ func save_game(path: String, message := "QUICKSAVE") -> bool:
 	if not ok or DirAccess.rename_absolute(part, path) != OK:
 		DirAccess.remove_absolute(part)
 		return false
+	if _read[0] == path:
+		_read = ["", {}]  # what was read of it is old now
 	counter += 1
 	saved_tick = main.sim.tick
 	saved_orders = main.commands.given

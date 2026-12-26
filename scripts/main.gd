@@ -2990,8 +2990,7 @@ func quickload() -> void:
 	if saves.newest_quicksave() != "":
 		if not SaveGame.can_load(self, saves.newest_quicksave()):
 			return
-		pending_load = saves.newest_quicksave()
-		get_tree().reload_current_scene()
+		pause_menu.load_asking(saves.newest_quicksave())
 	else:
 		Dialogs.popup(self, "No quicksaves found", "You need to quicksave before you can quickload.")
 

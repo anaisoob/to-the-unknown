@@ -1393,3 +1393,6 @@ msgstr "Pro Minute hergestellt"
 
 msgid "Used a minute"
 msgstr "Pro Minute verbraucht"
+
+msgid "This is the game you are loading. Save under another name."
+msgstr "Das ist der Spielstand, den du lädst. Speichere unter einem anderen Namen."
