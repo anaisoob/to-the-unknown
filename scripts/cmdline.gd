@@ -842,6 +842,15 @@ func summary() -> String:
 		main.sim.units.size(), main.sim.ships.map(func(sh): return sh.inv), main.roads.size(), main.objects.size()]
 
 
+## One frame with the game paused: nodes freed with queue_free go only at a frame's end, so a
+## long headless run that steps the sim in a loop lets one pass each game minute.
+func _paused_frame() -> void:
+	var rate: int = main.tick_rate
+	main.tick_rate = 0
+	await main.get_tree().process_frame
+	main.tick_rate = rate
+
+
 func report(seconds: int) -> void:
 	print("now: ", summary())
 	main.sim.diplomacy_changed.connect(func(old_state, new_state, a, b):
@@ -850,6 +859,8 @@ func report(seconds: int) -> void:
 	main.sim.call_costs.clear()
 	for i in seconds * main.sim.TICKS_PER_SECOND:
 		main.sim.step()
+		if (i + 1) % (60 * main.sim.TICKS_PER_SECOND) == 0:
+			await _paused_frame()  # as in --run
 		if aitrace > 0 and main.sim.tick % (aitrace * main.sim.TICKS_PER_SECOND) == 0:
 			for ai in main.ais:
 				print(ai_trace(ai))
@@ -1616,10 +1627,7 @@ func run_cmdline(args: Dictionary) -> void:
 			if (i + 1) % (60 * main.sim.TICKS_PER_SECOND) == 0:
 				# a frame each game minute, with the game paused: the nodes freed with queue_free
 				# go only at a frame's end (without it a 3-hour run piled up ~6 GB of them)
-				var rate: int = main.tick_rate
-				main.tick_rate = 0
-				await main.get_tree().process_frame
-				main.tick_rate = rate
+				await _paused_frame()
 			if args.has("airunlog") and (i + 1) % (600 * main.sim.TICKS_PER_SECOND) == 0:
 				var cells := ["%d" % ((i + 1) / main.sim.TICKS_PER_SECOND / 60)]
 				for p in main.sim.players:
@@ -1680,7 +1688,7 @@ func run_cmdline(args: Dictionary) -> void:
 			main.get_tree().quit(0 if merchants_passed else 1)  # saved: the test's result
 	if args.has("report"):
 		aitrace = int(args.get("aitrace", "0"))
-		report(int(args.report))
+		await report(int(args.report))
 	if args.has("select"):  # e.g. --select=warehouse, the first building of that kind
 		var found: Array = main.objects.filter(func(o): return o.kind == args.select)
 		if args.has("selectai"):  # --selectai: one of another player (its enemy tabs)
