@@ -818,3 +818,4 @@ farm is near it. Workshops still fetch straight from a maker in their reach.
 | Play on after a quicksave, press F9 | The question whether to save first, as with Load in the menu |
 | Select a pastry shop with a warehouse or farms in range | Its three lines (confectionery from cocoa or grapes, sugar and candles from honeycombs) |
 | Top bar, click a slot to add a good | Candles, confectionery, corn, hops and the like can be chosen too |
+| Top bar, add goods till the row reaches the minimap | No empty slot any more (about 24 goods on a 1600 wide window, 17 on 1280); a narrower window shows the first ones only, a wider one all again |
