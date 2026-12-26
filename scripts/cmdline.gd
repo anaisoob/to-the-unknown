@@ -1613,6 +1613,13 @@ func run_cmdline(args: Dictionary) -> void:
 	if args.has("run"):  # --run=SECS: the game runs on that long first (e.g. before --saveto)
 		for i in int(args.run) * main.sim.TICKS_PER_SECOND:
 			main.sim.step()
+			if (i + 1) % (60 * main.sim.TICKS_PER_SECOND) == 0:
+				# a frame each game minute, with the game paused: the nodes freed with queue_free
+				# go only at a frame's end (without it a 3-hour run piled up ~6 GB of them)
+				var rate: int = main.tick_rate
+				main.tick_rate = 0
+				await main.get_tree().process_frame
+				main.tick_rate = rate
 			if args.has("airunlog") and (i + 1) % (600 * main.sim.TICKS_PER_SECOND) == 0:
 				var cells := ["%d" % ((i + 1) / main.sim.TICKS_PER_SECOND / 60)]
 				for p in main.sim.players:
