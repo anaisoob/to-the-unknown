@@ -392,16 +392,31 @@ func _production(o: Dictionary, box: Control, small := false) -> void:
 		_range_notes(o, box)
 		return
 	# SmallProductionOverviewTab (overview_farm.xml): only the lines with a field in range
-	# that provides what they take, small toggles, in a 210x320 scroll area
+	# that provides what they take, small toggles, in a scroll area 210 wide (UH: 210x320;
+	# ours as tall as the lines where the window has room, so the pastry shop's three fit)
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(210, 320)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	preload("res://scripts/buildmenu.gd")._thin_bar(scroll.get_v_scroll_bar())
 	var lines := VBoxContainer.new()
 	lines.add_theme_constant_override("separation", 4)
 	scroll.add_child(lines)
 	box.add_child(scroll)
 	for i in _displayed_lines(o):
 		lines.add_child(_line(o, i, true))
+	_fit_lines.call_deferred(scroll, lines)
+
+
+## As tall as the lines, but no lower than the window has room for (as buildmenu.gd fit).
+func _fit_lines(scroll: ScrollContainer, lines: Control) -> void:
+	if not is_instance_valid(scroll) or not scroll.is_inside_tree():
+		return
+	var panel: Control = hud().panel
+	var room: float = scroll.get_viewport().get_visible_rect().size.y - scroll.get_global_rect().position.y \
+			- panel.get_theme_stylebox("panel").content_margin_bottom - 8
+	var need: float = lines.get_combined_minimum_size().y
+	scroll.custom_minimum_size.y = minf(need, maxf(room, 150.0))
+	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN if need > room else Control.GROW_DIRECTION_END
 
 
 ## get_displayed_productions: the lines (by line id) that consume what the fields in the

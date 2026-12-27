@@ -767,6 +767,12 @@ func _build_tab_area() -> void:
 	panel.offset_right = panel.offset_left + 251
 	panel.offset_top = 209 + MARGIN_TOP - 52
 	panel.custom_minimum_size = Vector2(251, 60 + 7 * 50 + 88)  # TabBG amount 7
+	# the wheel its controls leave (a scroll area at its end) stops here and does not zoom
+	# the map (it did while a panel's list was scrolled)
+	panel.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN,
+				MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]:
+			panel.accept_event())
 	panel.visible = false
 	root.add_child(panel)
 	root.move_child(tab_buttons, -1)  # the tab buttons lie over the panel's edge
