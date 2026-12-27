@@ -1519,6 +1519,11 @@ func run_cmdline(args: Dictionary) -> void:
 		main.ui.update_toolbar()
 	if args.has("gold"):  # --gold=N: the local player's gold (the warnings when it runs out)
 		main.sim.gold = int(args.gold)
+	if args.has("tax"):  # --tax=X: every tier's tax in the local player's settlements (0.5 .. 1.5)
+		for st in main.sim.settlements:
+			if st.owner == main.sim.me:
+				for level in st.tax.size():
+					main.sim.set_tax(st, level, float(args.tax))
 	if args.has("sinkship"):  # --sinkship[=SECS]: the local player's ships go down (game over without a settlement)
 		_sink_my_ships(int(args.sinkship if args.sinkship != "" else "3"))
 	if args.has("frigatelost"):  # --frigatelost (Tutorial 2's pirate task): the frigate sunk, the boat builders torn down
