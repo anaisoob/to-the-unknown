@@ -332,6 +332,20 @@ func cannon_reserve() -> int:
 	return production.TOWERS_AT_WAR * int(production.data("woodentower").costs.get(CANNON_RESERVE_RES, 0))
 
 
+## The port's: Standard and Hard at war with a player (not only alarmed by the pirate),
+## short of a frigate's cannons in the town of their boat builder, buy them right after
+## the goods its houses lack, once the gold for its next island is there (a town without
+## iron makes none, and its few cannons never made a frigate: seed 3).
+func _frigate_cannons_first(need: int) -> bool:
+	var ai = sm.ai
+	if (ai.need_feeder_island or ai.want_another_village()) and int(ai.player.gold) < ai.MIN_NEW_ISLAND_GOLD + 1000:
+		return false
+	var at_war: bool = ai.sim.players.any(func(p): return str(p.id) != str(ai.player.id) and ai.sim.are_enemies(ai.player.id, p.id))
+	return not ai.difficulty.easy() and ai.need_more_combat_ships and at_war \
+		and not sm.production.own_buildings("boatbuilder").is_empty() \
+		and int(sm.settlement.inventory.get(CANNON_RESERVE_RES, 0)) < need
+
+
 func manager_buysell() -> void:
 	var st: Dictionary = sm.settlement
 	var inv: Dictionary = st.inventory
@@ -349,6 +363,9 @@ func manager_buysell() -> void:
 			continue
 		var need := current_requirement(res, upgrade_needs)
 		resource_requirements[res] = need
+		if res == CANNON_RESERVE_RES and _frigate_cannons_first(need):
+			wishes.append([0.5, res, need, false])  # after the goods its houses lack (-0.5 .. 0.5) and tools
+			continue
 		if tower_materials.has(res):
 			wishes.append([-1.0, res, maxi(int(tower_materials[res]), roundi(need * BUY_THRESHOLD)), false])
 			continue
