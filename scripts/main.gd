@@ -2535,29 +2535,33 @@ func _finish_road() -> void:
 ## The building whose picture is under the mouse (selectable, or what accept takes), the
 ## front one where pictures overlap (FIFE getInstancesAt: a tower is picked by its roof too,
 ## not only by its ground); else the one standing on the tile under the mouse.
-func building_under_mouse(accept := Callable()):
-	return building_at(get_global_mouse_position(), accept)
+func building_under_mouse(accept := Callable(), pixels := true):
+	return building_at(get_global_mouse_position(), accept, pixels)
 
 
 const PICK_REACH := 8  # tiles: no building's picture reaches farther from its ground
-var _pick_cache := []  # [point, accept, msec, result]: the hover test, every frame with a warship selected
+var _pick_cache := []  # [point, accept, pixels, msec, result]: the hover test, every frame with a warship selected
 
 
-func building_at(at: Vector2, accept := Callable()):
+## pixels false: the picture's box over its ground instead of its opaque pixels. The first
+## pixel test on an atlas page reads the page back from the graphics card (~200 ms each:
+## stalls while scrolling with a frigate selected, 2026-12-27), fine for a click, not for
+## the cursor of every frame.
+func building_at(at: Vector2, accept := Callable(), pixels := true):
 	if not accept.is_valid():
 		accept = selectable
 	var now := Time.get_ticks_msec()
 	if not _pick_cache.is_empty() and _pick_cache[0] == at and _pick_cache[1] == accept \
-			and now - int(_pick_cache[2]) < 100:  # the mouse has not moved: the same answer
-		var was = _pick_cache[3]
+			and _pick_cache[2] == pixels and now - int(_pick_cache[3]) < 100:  # the mouse has not moved: the same answer
+		var was = _pick_cache[4]
 		if was == null or (was.has("sprite") and is_instance_valid(was.sprite) and accept.call(was)):
 			return was
-	var found = _building_at(at, accept)
-	_pick_cache = [at, accept, now, found]
+	var found = _building_at(at, accept, pixels)
+	_pick_cache = [at, accept, pixels, now, found]
 	return found
 
 
-func _building_at(at: Vector2, accept: Callable):
+func _building_at(at: Vector2, accept: Callable, pixels := true):
 	var best = null
 	var best_y := -INF
 	var t := to_tile(at)
@@ -2575,7 +2579,7 @@ func _building_at(at: Vector2, accept: Callable):
 				continue
 			if not world.buildings.has(o.kind) or not s.is_visible_in_tree() or not accept.call(o):
 				continue
-			if _opaque_at(s, at) and _above_ground(o, at):
+			if (_opaque_at(s, at) if pixels else _in_box(s, at)) and _above_ground(o, at):
 				best = o
 				best_y = s.global_position.y
 	if best == null:
@@ -2596,6 +2600,15 @@ func _opaque_at(s: Sprite2D, at: Vector2) -> bool:
 			var cl: Vector2 = c.to_local(at)
 			if c.get_rect().has_point(cl) and c.is_pixel_opaque(cl):
 				return true
+	return false
+
+
+func _in_box(s: Sprite2D, at: Vector2) -> bool:
+	if s.texture != null and s.get_rect().has_point(s.to_local(at)):
+		return true
+	for c in s.get_children():
+		if c is Sprite2D and c.visible and c.texture != null and c.get_rect().has_point(c.to_local(at)):
+			return true
 	return false
 
 
@@ -3234,7 +3247,7 @@ func _update_cursor() -> void:
 			which = "tearing"
 		elif pipette:
 			which = "pipette"
-		elif attackable_under_mouse() != null:
+		elif attackable_under_mouse(false) != null:
 			which = "attacking"
 	Cursors.show(which)
 
@@ -3242,14 +3255,14 @@ func _update_cursor() -> void:
 ## AttackingTool._get_attackable_instance: an enemy ship with health (or a building that
 ## takes cannon fire) under the mouse, while an own warship is selected; with Shift also
 ## one of another player we are not at war with (the attack then declares war).
-func attackable_under_mouse():
+func attackable_under_mouse(pixels := true):
 	# SelectionTool.apply_select: one of the selected that can attack is enough
 	if not multi.ships().any(func(s): return sim.combat.is_warship(s)):
 		return null
 	var enemy = ships.ship_under_mouse()
 	if enemy == null or not enemy.has("health"):
 		# a building of another player that takes cannon fire (not a field, road or square)
-		enemy = building_under_mouse(sim.combat.takes_cannon_fire)
+		enemy = building_under_mouse(sim.combat.takes_cannon_fire, pixels)
 		if enemy == null:
 			return null
 	var owner: String = str(enemy.get("owner", "")) if enemy.has("ticks") else sim.building_owner(enemy)
