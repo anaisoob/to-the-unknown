@@ -3051,7 +3051,13 @@ func sea_path_to(a: Vector2i, goal: Callable, limit := 40000, within := Rect2i()
 	var started := Time.get_ticks_usec()
 	# with `within`: an A* towards it (the whole sea was searched: up to 200 ms on a big
 	# map), else the search made ahead from a (prepare_sea_search) or Dijkstra
+	# a far voyage into `within`: the C++ grid's way (the A* in GDScript took 30-40 ms for a
+	# way across the map, twice when the end was taken), else the searches above
 	var search := func(g: Callable) -> Array:
+		if within.has_area():
+			var far := _sea_path_grid(a, within, g)
+			if not far.is_empty():
+				return far
 		if not within.has_area() or _sea_floods.has(a) or _sea_mask.is_empty() or not _sea_rect.has_point(a):
 			return _sea_path_to(a, g, limit)
 		return _sea_path_to_packed(a, g, limit, Vector2.ZERO, -1.0, within)
@@ -3142,7 +3148,9 @@ func sea_path_near(a: Vector2i, centre: Vector2, radius: float, limit := 40000) 
 			# would cost a whole search of the sea each time
 			var free_goal := _free_goal(a, goal)
 			if _goal_possible(free_goal, circle_bound(centre, radius)):
-				var free: Array = search.call(free_goal)
+				var free: Array = _sea_path_near_grid(a, centre, radius, free_goal)  # (far: as the first)
+				if free.is_empty():
+					free = search.call(free_goal)
 				if not free.is_empty() or traffic.on(path[-1], traffic.on(a)) != null:
 					path = free
 			elif traffic.on(path[-1], traffic.on(a)) != null:
@@ -3156,11 +3164,24 @@ func sea_path_near(a: Vector2i, centre: Vector2, radius: float, limit := 40000) 
 ## circle on it. [] when it is near, or there is no such way (the search above then).
 const NEAR_BY_GRID := 40
 func _sea_path_near_grid(a: Vector2i, centre: Vector2, radius: float, goal: Callable) -> Array:
-	var g := _sea_grid
-	if g == null or Vector2(a).distance_to(centre) - radius < NEAR_BY_GRID or not g.is_in_boundsv(a) or g.is_point_solid(a):
+	if Vector2(a).distance_to(centre) - radius < NEAR_BY_GRID:
 		return []
+	return _sea_path_grid(a, circle_bound(centre, radius), goal, false)
+
+
+## The C++ grid's way to the goal tile of the box nearest to a, cut at its first goal tile;
+## [] when a is within NEAR_BY_GRID of the box (unless the caller checked that itself) or
+## there is no such way.
+func _sea_path_grid(a: Vector2i, box: Rect2i, goal: Callable, check_near := true) -> Array:
+	var g := _sea_grid
+	if g == null or not g.is_in_boundsv(a) or g.is_point_solid(a):
+		return []
+	if check_near:
+		var gx := maxi(maxi(box.position.x - a.x, a.x - (box.end.x - 1)), 0)
+		var gy := maxi(maxi(box.position.y - a.y, a.y - (box.end.y - 1)), 0)
+		if Vector2(gx, gy).length() < NEAR_BY_GRID:
+			return []
 	var best = null
-	var box := circle_bound(centre, radius)
 	for y in range(box.position.y, box.end.y):
 		for x in range(box.position.x, box.end.x):
 			var c := Vector2i(x, y)
