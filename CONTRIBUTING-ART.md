@@ -153,7 +153,7 @@ weaponsmith. It will need:
 | Group | Tracks |
 | --- | --- |
 | Original | The Unknown Horizons tracks (Main Theme, Gameplay 2-4, Golden Valley, New Frontier, Night Dream, Ireland's Coast, Beware the Ships, Battle, Sea Fight, Waves and more), and Grieg's "Morning Mood" from Musopen. Authors in `LICENSE.txt` |
-| Free work by others | "Medieval Town" by syncopika (CC BY 3.0) and "The Old Tower Inn" by RandomMind (CC0), both from OpenGameArt (`art/music/CREDITS.txt`) |
+| Free work by others | "Medieval Town" by syncopika (CC BY 3.0), "The Old Tower Inn" by RandomMind (CC0) and "RPG Never Go Full Bard" by Hitctrl (CC BY 3.0), all from OpenGameArt (`art/music/CREDITS.txt`) |
 | New, AI-assisted | None. No music in the game is made with AI, and we want to keep it that way |
 
 There are few tracks for a game that lasts hours. Wanted are calm tracks for building a town,
