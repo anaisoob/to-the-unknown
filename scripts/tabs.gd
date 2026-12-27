@@ -1013,14 +1013,31 @@ func _settler(o: Dictionary, box: Control) -> void:
 const NEED_SHOWN := 30 * 16  # ticks a house waits for a good before its panel shows it
 
 
+## A building's build menu icon (null: it has none there).
+func _build_icon(kind: String) -> Texture2D:
+	for tab in main.world.build_menu:
+		for row in tab.rows:
+			var i: int = row.kinds.find(kind)
+			if i >= 0:
+				return preload("res://scripts/buildmenu.gd").tex("%03d.png" % int(row.ids[i]))
+	return null
+
+
 ## A good the house needs: a right click opens its card (who needs it, who makes it).
 func _good_icon(r: String) -> TextureRect:
 	var tip := res_name(r)
+	var shown: Texture2D = null
 	if not r in main.sim._storable():  # the port's: a building's service (a tavern's get-together)
 		var kinds: Array = main.sim._provider_kinds(r)
 		if not kinds.is_empty():
 			tip += "\n" + Lang.t("Provided by: {names}", {"names": " / ".join(kinds.map(func(k): return str(main.world.buildings[k].name)))})
+			shown = _build_icon(kinds[0])  # the icon to look for in the build menu
 	var t := icon("icons/resources/32/%03d.png" % int(r), tip + "\n" + Lang.t("Right click: who makes it"))
+	if shown != null:
+		t.texture = shown
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		t.custom_minimum_size = Vector2(32, 32)
 	t.mouse_filter = Control.MOUSE_FILTER_STOP
 	t.gui_input.connect(func(e):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT:
