@@ -841,3 +841,4 @@ farm is near it. Workshops still fetch straight from a maker in their reach.
 | Select your defense tower, press its switch | "Switched off: it does not fire." and running costs 5 instead of 25; enemy warships pass unharmed; switch on again: it fires |
 | Build a tavern beside a house that lacked get-together | The tavern icon leaves the house's needs as soon as a resident sets out for it (not only when back) |
 | A big game with the autosave every minute (options), watch the slow-frame log | The autosave frame is shorter (the file is written on a thread); the "Autosave" message comes when it is done; the newest autosave loads |
+| `--map=random:6:150:50:70:70:30 --seed=3 --ai=2 --aidiff=hard,standard --follow=ai1 --run=10800 --tiertimes` | Standard's full village grows a new section on free land of its island (about 1100 people at minute 170, was about 530) |

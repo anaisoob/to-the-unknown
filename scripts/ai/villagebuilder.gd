@@ -40,6 +40,16 @@ var num_sections := 0
 var current_section := 0
 var roads_built := false
 var special_building_assignments := {}  # purpose -> {producer origin: [residence origins]}
+## The port's (Standard and Hard): a village whose tents are all built grows a new section on
+## free production land of its island. The fork gives the village a fixed share of the island
+## when it is founded (seed 10: Hard's 1459-tile island, 32 tents, full at minute 25, and no
+## big island left; 33 houses all game). The tick it last looked for room.
+var grow_tried := -1
+const GROW_RETRY := 2 * 960       # ticks between looks
+const GROW_SIDE := 20             # the new section's square, at most
+const GROW_MIN_FREE := 120        # free tiles it needs at least
+const GROW_KEEP_FREE := 200       # free production land that stays for fields and workshops
+const GROW_MIN_TENTS := 6
 
 
 func _init(settlement_manager, create := true) -> void:
@@ -430,9 +440,11 @@ func _sorted_positions(purpose: String) -> Array:
 
 ## _replace_planned_residence: up to max_buildings tent spots become the new building,
 ## each where it covers the most tents near the middle of the rest.
-func _replace_planned_residence(new_purpose: String, max_buildings: int, capacity: int, only_free := false) -> void:
+func _replace_planned_residence(new_purpose: String, max_buildings: int, capacity: int, only_free := false, section := -1) -> void:
 	var tent_range_sq: int = radius_of("tent") * radius_of("tent")
 	var planned_tents := _sorted_positions("residence")
+	if section >= 0:  # (a grown section: its own tents only)
+		planned_tents = planned_tents.filter(func(r): return int(plan[r.position][1]) == section)
 	var possible := planned_tents.duplicate()
 	if only_free:
 		possible = possible.filter(func(r): return Geom.cells(r).all(func(c): return main().occupied.get(c) == null))
@@ -611,6 +623,96 @@ func _create_special_village_building_assignments() -> void:
 				continue
 			taken[o[2]] = true
 			assigned[o[1]].append(o[2])
+
+
+## Standard and Hard: a village whose tent spots are all built takes the best GROW_SIDE square
+## of free production land as a new section (main square, roads, tents, services), while
+## GROW_KEEP_FREE free tiles stay for production. Looked for every GROW_RETRY ticks.
+func try_grow() -> bool:
+	var tick: int = sm.ai.sim.tick
+	if not tent_queue.is_empty() or (grow_tried >= 0 and tick - grow_tried < GROW_RETRY):
+		return false
+	grow_tried = tick
+	var lm = sm.land_manager
+	var pb = sm.production_builder
+	var coast: Dictionary = lm.coast_cells()
+	var free := {}
+	for c in lm.production:
+		if pb.plan.get(c, "") == "none" and not coast.has(c) and lm.coords_usable(c):  # (wild trees too)
+			free[c] = true
+	if free.size() < GROW_MIN_FREE + GROW_KEEP_FREE:
+		return false
+	var lo := Vector2i(1 << 30, 1 << 30)
+	var hi := Vector2i(-(1 << 30), -(1 << 30))
+	for c in free:
+		lo = Vector2i(mini(lo.x, c.x), mini(lo.y, c.y))
+		hi = Vector2i(maxi(hi.x, c.x), maxi(hi.y, c.y))
+	var w := mini(GROW_SIDE, hi.x - lo.x + 1)
+	var h := mini(GROW_SIDE, hi.y - lo.y + 1)
+	# free tiles in every w x h square (a summed table), the most first, then nearest the
+	# settlement's warehouse
+	var sw := hi.x - lo.x + 2
+	var sum := PackedInt32Array()
+	sum.resize(sw * (hi.y - lo.y + 2))
+	for y in range(lo.y, hi.y + 1):
+		for x in range(lo.x, hi.x + 1):
+			var i := (y - lo.y + 1) * sw + (x - lo.x + 1)
+			sum[i] = (1 if free.has(Vector2i(x, y)) else 0) + sum[i - 1] + sum[i - sw] - sum[i - sw - 1]
+	var wh = sm.warehouse()
+	var home: Vector2i = wh.origin if wh != null else lo
+	var best := Vector2i(-1, -1)
+	var best_n := 0
+	var best_d := 0
+	for y in range(lo.y, hi.y - h + 2):
+		for x in range(lo.x, hi.x - w + 2):
+			var x0 := x - lo.x
+			var y0 := y - lo.y
+			var n := sum[(y0 + h) * sw + x0 + w] - sum[y0 * sw + x0 + w] - sum[(y0 + h) * sw + x0] + sum[y0 * sw + x0]
+			var d := absi(x + w / 2 - home.x) + absi(y + h / 2 - home.y)
+			if n > best_n or (n == best_n and d < best_d):
+				best = Vector2i(x, y)
+				best_n = n
+				best_d = d
+	if best_n < GROW_MIN_FREE or free.size() - best_n < GROW_KEEP_FREE:
+		return false
+	var cells := {}
+	for dx in w:
+		for dy in h:
+			var c := best + Vector2i(dx, dy)
+			if free.has(c):
+				cells[c] = true
+	var found: Array = _create_section_plan(cells, {}, {})
+	if int(found[0]) < GROW_MIN_TENTS:
+		return false
+	var sp: Dictionary = found[1]
+	_optimize_section_plan(sp)
+	var lookup := _create_tent_queue(sp)
+	var section := num_sections
+	num_sections += 1
+	for c in sp:
+		if sp[c] == "none":
+			continue  # stays production land
+		plan[c] = [sp[c], section, lookup.get(c)]
+		lm.village[c] = true
+		lm.production.erase(c)
+		pb.plan.erase(c)
+		if sp[c] == "road":
+			lm.roads[c] = true
+	pb.version += 1
+	var tents: int = plan.values().filter(func(e): return e[0] == "residence" and int(e[1]) == section).size()
+	var num_other := 0
+	var left := tents
+	while left > 0:
+		num_other += 1
+		left -= 1 + NORMAL_COVERAGE_BUILDING_CAPACITY
+	for p in ["pavilion", "village_school", "tavern", "public_bath"]:
+		_replace_planned_residence(p, num_other, MAX_COVERAGE_BUILDING_CAPACITY, true, section)
+	_replace_planned_residence("fire_station", maxi(1, tents / NORMAL_FIRE_STATION_CAPACITY), MAX_FIRE_STATION_CAPACITY, true, section)
+	_replace_planned_residence("doctor", maxi(1, tents / NORMAL_DOCTOR_CAPACITY), MAX_DOCTOR_CAPACITY, true, section)
+	_create_special_village_building_assignments()
+	_recreate_tent_queue()
+	roads_built = false
+	return true
 
 
 ## handle_lost_area: sections whose main square is no longer wholly village land go (their
@@ -882,7 +984,7 @@ func save_state() -> Dictionary:
 	for c in plan:
 		p.append([c.x, c.y, plan[c][0], plan[c][1], plan[c][2]])
 	return {"plan": p, "num_sections": num_sections, "current_section": current_section,
-		"roads_built": roads_built}
+		"roads_built": roads_built, "grow_tried": grow_tried}
 
 
 func load_state(d: Dictionary) -> void:
@@ -895,6 +997,7 @@ func load_state(d: Dictionary) -> void:
 	num_sections = int(d.get("num_sections", 0))
 	current_section = int(d.get("current_section", 0))
 	roads_built = bool(d.get("roads_built", false))
+	grow_tried = int(d.get("grow_tried", -1))
 	if main().saves.loaded_version < 2 and not plan.is_empty() \
 			and not plan.values().any(func(e): return e[0] == "public_bath"):
 		# planned before the merchants (save version 1): as many baths as pavilions, on tent
