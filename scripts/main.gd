@@ -40,6 +40,7 @@ var pages: Array[Texture2D] = []
 var ground := {}        # Vector2i -> ground id
 var occupied := {}      # Vector2i -> object dictionary
 var objects: Array = [] # {kind, set, origin, rot, sprite}; kind: building name, tree, ambient
+var _next_oseq := 0  # numbers the objects in the order of objects
 var roads := {}         # Vector2i -> road action ("ac", "single", ...)
 var trees_at := {}      # Vector2i -> tree object (for the forest litter)
 var constructible := {}
@@ -1577,6 +1578,8 @@ func _add_object(kind: String, set: String, origin: Vector2i, rot: int, id := -1
 	if kind != "tree" and world.buildings.has(kind):
 		if world.buildings[kind].sets[set]["45"].frames.size() > 1 or _animals(kind, set):
 			animated[o.id] = o
+	o.oseq = _next_oseq  # objects stays in this order (removing one finds it by halving)
+	_next_oseq += 1
 	objects.append(o)
 	for cell in _footprint(kind, origin, rot):
 		occupied[cell] = o
@@ -1604,7 +1607,7 @@ func _remove_object(o: Dictionary) -> void:
 	o.sprite.queue_free()
 	if translucency_on:
 		sim.erase_same(translucent, o)
-	sim.erase_same(objects, o)
+	sim.erase_sorted(objects, o, "oseq")
 	for cell in _footprint(o.kind, o.origin, o.rot):
 		occupied.erase(cell)
 		sim.paths_changed(cell, false)

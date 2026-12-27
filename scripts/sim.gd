@@ -282,6 +282,24 @@ static func erase_same(list: Array, item) -> void:
 			return
 
 
+## erase_same for a list kept in the order of a number of its items (bseq, oseq): found by
+## halving (a tree cut on a map of 7000 objects looked through them all, ~3 ms a tree).
+static func erase_sorted(list: Array, item: Dictionary, key: String) -> void:
+	var n := int(item[key])
+	var lo := 0
+	var hi := list.size()
+	while lo < hi:
+		var mid := (lo + hi) / 2
+		if int(list[mid][key]) < n:
+			lo = mid + 1
+		else:
+			hi = mid
+	if lo < list.size() and is_same(list[lo], item):
+		list.remove_at(lo)
+	else:
+		erase_same(list, item)  # (not in that order after all: as before)
+
+
 static func weighted(r: RandomNumberGenerator, weights: Dictionary) -> String:
 	var total := 0.0
 	for w in weights.values():
@@ -448,6 +466,7 @@ func _update_area(added = null, all := false) -> void:
 	_other_changes += 1
 	change_id += 1  # the settlements' land changes: what belongs to them, collectors' reach
 	_range_cache.clear()
+	_range_homes.clear()
 	inventory_changed.emit()
 	# SettlementRangeChanged: the tiles each settlement got (in founding order, tiles in
 	# the order it claimed them)
@@ -1008,19 +1027,19 @@ func of_kind(kind: String) -> Array:
 func remove_building(b: Dictionary) -> void:
 	building_removed.emit(b)
 	disasters.recover(b)  # Building.remove: a torn down building stops burning
-	erase_same(buildings, b)
+	erase_sorted(buildings, b, "bseq")  # (all three in the order of bseq)
 	if by_kind.has(b.kind):
-		erase_same(by_kind[b.kind], b)
+		erase_sorted(by_kind[b.kind], b, "bseq")
 	var k := Vector2i(floori(b.origin.x / float(BUCKET)), floori(b.origin.y / float(BUCKET)))
 	if _bgrid.has(k):
-		erase_same(_bgrid[k], b)
+		erase_sorted(_bgrid[k], b, "bseq")
 	_range_removed(b)
 	paths_changed(b.origin, data(b).path)
 	b.removed = true
 	if data(b).path:
 		for c in cells_of(b):
 			path_cells.erase(c)
-	for u in units.duplicate():
+	for u in _units_by_home.get(int(b.id), []).duplicate():  # (its units, in the order of units)
 		if is_same(u.home, b):
 			if u.job != null:
 				erase_same(u.job.target.incoming, u)
@@ -2055,25 +2074,60 @@ func _targets_in_range(u: Dictionary) -> Array:
 	var r: int = int(data(u.home).radius)
 	var out := _buildings_near(Rect2i(u.home.origin, size_of(u.home)), r).filter(func(t): return _in_range(u, t))
 	_range_cache[key] = [u, out]
+	var bucket := _range_bucket(u.home.origin)
+	if not _range_homes.has(bucket):
+		_range_homes[bucket] = []
+	_range_homes[bucket].append(key)
+	return out
+
+
+## The keys of _range_cache by their home's place (RANGE_BUCKET tiles a side): a building
+## that comes or goes is only in reach of the homes near it (each looked through all keys of
+## a big map, ~3 ms for every tree cut).
+const RANGE_BUCKET := 16
+var _range_homes := {}  # bucket -> keys of _range_cache
+var _max_radius := -1
+
+
+func _range_bucket(c: Vector2i) -> Vector2i:
+	return Vector2i(floori(c.x / float(RANGE_BUCKET)), floori(c.y / float(RANGE_BUCKET)))
+
+
+## The keys of the homes that may reach b (within the largest radius of any building).
+func _range_keys_near(b: Dictionary) -> Array:
+	if _max_radius < 0:
+		for d in world.buildings.values():
+			_max_radius = maxi(_max_radius, int(d.get("radius", 0)))
+	var size := size_of(b)
+	var reach := _max_radius + MAX_BUILDING_SIDE
+	var lo := _range_bucket(b.origin - Vector2i(reach, reach))
+	var hi := _range_bucket(b.origin + size + Vector2i(reach, reach))
+	var out := []
+	for bx in range(lo.x, hi.x + 1):
+		for by in range(lo.y, hi.y + 1):
+			out.append_array(_range_homes.get(Vector2i(bx, by), []))
 	return out
 
 
 func _range_added(b: Dictionary) -> void:
-	for key in _range_cache:  # a new building comes last in buildings, so last in the lists
-		var c: Array = _range_cache[key]
-		if c[0].home.get("removed", false):
+	for key in _range_keys_near(b):  # a new building comes last in buildings, so last in the lists
+		var c = _range_cache.get(key)
+		if c == null or c[0].home.get("removed", false):
 			continue
 		if _in_range(c[0], b):
 			c[1].append(b)
 
 
 func _range_removed(b: Dictionary) -> void:
-	for key in _range_cache.keys():
-		var c: Array = _range_cache[key]
+	for key in _range_keys_near(b):
+		var c = _range_cache.get(key)
+		if c == null:
+			continue
 		if is_same(c[0].home, b):
 			_range_cache.erase(key)
-		else:
-			erase_same(c[1], b)
+			erase_same(_range_homes[_range_bucket(b.origin)], key)
+		elif not c[1].is_empty():
+			erase_sorted(c[1], b, "bseq")  # (each list in the order of buildings)
 
 
 var _tree_grid = null  # [change_id, trees in the order of buildings, cell bucket -> indices]

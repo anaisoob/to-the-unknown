@@ -784,7 +784,7 @@ func _boat_builder_options() -> Array:
 		var to_collector = _distance_to_nearest_collector(r, true, "boatbuilder")
 		if to_collector == null:
 			continue
-		options.append([radius / float(to_collector) + alignment(outline_of(Geom.cells(r))) * BB_ALIGNMENT_IMPORTANCE, c, true])
+		options.append([radius / float(to_collector) + rect_alignment(r) * BB_ALIGNMENT_IMPORTANCE, c, true])
 	return options
 
 
@@ -799,7 +799,7 @@ func _charcoal_burner_options() -> Array:
 			continue
 		var d := weighted_distance(to_collector, [[CB_LUMBERJACK_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "charcoalburner", "lumberjack")],
 				[CB_IRON_MINE_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "charcoalburner", "mine")]], radius * CB_DISTANCE_PENALTY)
-		options.append([radius / d + alignment(outline_of(Geom.cells(r))) * CB_ALIGNMENT_IMPORTANCE, c, true, place[2]])
+		options.append([radius / d + rect_alignment(r) * CB_ALIGNMENT_IMPORTANCE, c, true, place[2]])
 	return options
 
 
@@ -815,7 +815,7 @@ func _smeltery_options() -> Array:
 			continue
 		var d := weighted_distance(to_mine, [[SM_COLLECTOR_DISTANCE_IMPORTANCE, to_collector],
 				[SM_CHARCOAL_BURNER_DISTANCE_IMPORTANCE, to_burner]], radius * SM_DISTANCE_PENALTY)
-		options.append([radius / d + alignment(outline_of(Geom.cells(r))) * SM_ALIGNMENT_IMPORTANCE, c, true])
+		options.append([radius / d + rect_alignment(r) * SM_ALIGNMENT_IMPORTANCE, c, true])
 	return options
 
 
@@ -830,7 +830,7 @@ func _toolmaker_options() -> Array:
 		var d := weighted_distance(to_collector, [[TM_SMELTERY_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "toolmaker", "smeltery")],
 				[TM_CHARCOAL_BURNER_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "toolmaker", "charcoalburner")],
 				[TM_LUMBERJACK_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "toolmaker", "lumberjack")]], radius * TM_DISTANCE_PENALTY)
-		options.append([radius / d + alignment(outline_of(Geom.cells(r))) * TM_ALIGNMENT_IMPORTANCE, c, true])
+		options.append([radius / d + rect_alignment(r) * TM_ALIGNMENT_IMPORTANCE, c, true])
 	return options
 
 
@@ -910,7 +910,7 @@ func _tower_options() -> Array:
 			continue
 		var danger: float = sm.ai.navy_planner.danger_near(Vector2(centre), TOWER_REACH, guarded)
 		options.append([buildings * TOWER_BUILDING_IMPORTANCE + danger * TOWER_DANGER_IMPORTANCE
-			+ new_sea * TOWER_NEW_SEA_IMPORTANCE + alignment(outline_of(Geom.cells(Rect2i(c, size)))) * TOWER_ALIGNMENT_IMPORTANCE,
+			+ new_sea * TOWER_NEW_SEA_IMPORTANCE + rect_alignment(Rect2i(c, size)) * TOWER_ALIGNMENT_IMPORTANCE,
 			c, false])
 	return options
 
@@ -927,7 +927,7 @@ func _cannon_foundry_options() -> Array:
 		var d := weighted_distance(to_collector, [[TM_SMELTERY_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "cannonfoundry", "smeltery")],
 				[TM_CHARCOAL_BURNER_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "cannonfoundry", "charcoalburner")],
 				[TM_LUMBERJACK_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "cannonfoundry", "lumberjack")]], radius * TM_DISTANCE_PENALTY)
-		options.append([radius / d + alignment(outline_of(Geom.cells(r))) * TM_ALIGNMENT_IMPORTANCE, c, true])
+		options.append([radius / d + rect_alignment(r) * TM_ALIGNMENT_IMPORTANCE, c, true])
 	return options
 
 
@@ -941,17 +941,15 @@ func _stonemason_options() -> Array:
 			continue
 		var d := weighted_distance(to_collector, [[ST_STONE_PIT_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "stonemason", "stonepit")]],
 				radius * ST_DISTANCE_PENALTY)
-		options.append([radius / d + alignment(outline_of(Geom.cells(r))) * ST_ALIGNMENT_IMPORTANCE, c, true])
+		options.append([radius / d + rect_alignment(r) * ST_ALIGNMENT_IMPORTANCE, c, true])
 	return options
 
 
 func _distance_to_nearest_collector(r: Rect2i, must_be_in_range := true, kind := ""):
-	var best = null
-	for b in sm.production_builder.collector_buildings():
-		var d := Geom.distance_rect_rect(r, Rect2i(b.origin, sm.ai.sim.size_of(b)))
-		if not must_be_in_range or d <= float(data(kind).radius if kind != "" else 0):
-			best = d if best == null or d < best else best
-	return best
+	# (in squares: the same distances, without a rectangle and a square root per collector)
+	var radius := int(data(kind).radius) if kind != "" else 0
+	var sq: int = sm.production_builder.nearest_collector_sq(r, radius * radius if must_be_in_range else -1)
+	return sqrt(float(sq)) if sq >= 0 else null
 
 
 func _distance_to_nearest(r: Rect2i, kind: String, of_kind: String):
@@ -985,7 +983,7 @@ func _brickyard_options() -> Array:
 		if to_pit == null and to_collector == null:
 			continue
 		var d := weighted_distance(to_pit, [[BY_COLLECTOR_DISTANCE_IMPORTANCE, to_collector]], radius * BY_DISTANCE_PENALTY)
-		options.append([radius / d + alignment(outline_of(Geom.cells(r))) * BY_ALIGNMENT_IMPORTANCE, c, true, place[2]])
+		options.append([radius / d + rect_alignment(r) * BY_ALIGNMENT_IMPORTANCE, c, true, place[2]])
 	return options
 
 
@@ -1236,24 +1234,41 @@ func _find_spots(kind: String, need_collector: bool, turned := false) -> Array:
 	# a free plan tile (flat or coast)
 	var keys: Array = free.land.keys() if simple else free.plain.keys() + free.coast.keys() + _free_other(free)
 	keys.sort()
+	# simple: free land along x from each tile (a spot fits where every row has room for it;
+	# the same test as each tile, without looking at every tile of every spot)
+	var runs: Dictionary = _cached("land runs", _land_runs) if simple else {}
 	for c in keys:
 		if not pb.is_free(c):
 			continue
 		var ok := true
-		for c2 in Geom.cells(Rect2i(c, size)):
-			if simple:
-				if not free.land.has(c2):
+		if simple:
+			for dy in size.y:
+				if int(runs.get(c + Vector2i(0, dy), 0)) < size.x:
 					ok = false
 					break
-			elif not pb.is_free(c2) or not sm.in_settlement(c2):
-				ok = false
-				break
+		else:
+			for c2 in Geom.cells(Rect2i(c, size)):
+				if not pb.is_free(c2) or not sm.in_settlement(c2):
+					ok = false
+					break
 		if not ok or (not simple and not sm.ai.main.can_build(kind, c, 45, false, sm.ai.player.id)):
 			continue
 		if need_collector and not pb.in_collector_reach(Rect2i(c, size)):
 			continue
 		out.append(c)
 	return out
+
+
+## The free land tiles (free_tiles().land) in a row from each one along x, itself counted.
+func _land_runs() -> Dictionary:
+	var land: Dictionary = free_tiles().land
+	var keys := land.keys()
+	keys.sort()  # by x, then y: the right neighbour comes later
+	var runs := {}
+	for i in range(keys.size() - 1, -1, -1):
+		var c: Vector2i = keys[i]
+		runs[c] = 1 + int(runs.get(c + Vector2i(1, 0), 0))
+	return runs
 
 
 func alignment(outline: Array) -> int:
@@ -1268,6 +1283,42 @@ func alignment(outline: Array) -> int:
 		elif sm.in_settlement(c):
 			var o = sm.ai.main.occupied.get(c)
 			if o != null and not sm.ai.main._buildable_upon(o):
+				a += ALIGNMENT_OTHER_BUILDING
+		else:
+			a += ALIGNMENT_EDGE
+	return a
+
+
+## alignment(outline_of(Geom.cells(r))), the same sum without building the lists (the spot
+## scoring of a big feeder island asked it ~2000 times in a row: 34 ms).
+func rect_alignment(r: Rect2i) -> int:
+	var pb_plan: Dictionary = sm.production_builder.plan
+	var roads: Dictionary = sm.land_manager.roads
+	var main = sm.ai.main
+	var occupied: Dictionary = main.occupied
+	var claimed: Dictionary = sm.ai.sim.claimed
+	var own = sm.settlement
+	var a := 0
+	var w := r.size.x
+	var h := r.size.y
+	for i in 2 * (w + h):
+		var c: Vector2i
+		if i < w:
+			c = Vector2i(r.position.x + i, r.position.y - 1)
+		elif i < 2 * w:
+			c = Vector2i(r.position.x + i - w, r.position.y + h)
+		elif i < 2 * w + h:
+			c = Vector2i(r.position.x - 1, r.position.y + i - 2 * w)
+		else:
+			c = Vector2i(r.position.x + w, r.position.y + i - 2 * w - h)
+		if roads.has(c):
+			a += ALIGNMENT_ROAD
+		elif pb_plan.has(c):
+			if pb_plan[c] != "none":
+				a += ALIGNMENT_PRODUCTION_BUILDING
+		elif is_same(claimed.get(c), own):
+			var o = occupied.get(c)
+			if o != null and not main._buildable_upon(o):
 				a += ALIGNMENT_OTHER_BUILDING
 		else:
 			a += ALIGNMENT_EDGE
@@ -1939,7 +1990,7 @@ func _brewery_options() -> Array:
 func _salt_ponds_options() -> Array:
 	var options := []
 	for c in _spots("saltponds"):
-		options.append([float(alignment(outline_of(Geom.cells(Rect2i(c, size_of("saltponds")))))), c, true])
+		options.append([float(rect_alignment(Rect2i(c, size_of("saltponds")))), c, true])
 	return options
 
 
@@ -1950,19 +2001,28 @@ func _farm_goods_options(kind: String, field_kind, farm_importance: float, penal
 	var options := []
 	var radius := float(data(kind).radius)
 	var farms: Array = own_buildings("farm").filter(func(f): return _farm_has(f, field_kind))
+	# the farms' rectangles as numbers, distances in squares (the same nearest farm in reach)
+	var boxes := PackedInt32Array()
+	for f in farms:
+		var fs: Vector2i = sm.ai.sim.size_of(f)
+		boxes.append_array([f.origin.x, f.origin.y, f.origin.x + fs.x - 1, f.origin.y + fs.y - 1])
+	var reach_sq := int(data(kind).radius) * int(data(kind).radius)
+	var size := size_of(kind)
 	for c in _spots(kind):
-		var r := Rect2i(c, size_of(kind))
-		var to_farm = null
-		for f in farms:
-			var fr := Rect2i(f.origin, sm.ai.sim.size_of(f))
-			var d := Geom.distance_rect_rect(r, fr)
-			if d <= radius:
-				to_farm = d if to_farm == null or d < to_farm else to_farm
+		var r := Rect2i(c, size)
+		var best_sq := -1
+		for i in range(0, boxes.size(), 4):
+			var dx := maxi(0, maxi(c.x - boxes[i + 2], boxes[i] - (c.x + size.x - 1)))
+			var dy := maxi(0, maxi(c.y - boxes[i + 3], boxes[i + 1] - (c.y + size.y - 1)))
+			var sq := dx * dx + dy * dy
+			if sq <= reach_sq and (best_sq < 0 or sq < best_sq):
+				best_sq = sq
+		var to_farm = sqrt(float(best_sq)) if best_sq >= 0 else null
 		var to_collector = _distance_to_nearest_collector(r, true, kind)
 		if to_collector == null:
 			continue
 		var d := weighted_distance(to_collector, [[farm_importance, to_farm]], radius * penalty)
-		options.append([radius / d + alignment(outline_of(Geom.cells(r))) * alignment_importance, c, true])
+		options.append([radius / d + rect_alignment(r) * alignment_importance, c, true])
 	return options
 
 

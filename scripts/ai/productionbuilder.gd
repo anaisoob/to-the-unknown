@@ -198,16 +198,57 @@ func collector_buildings() -> Array:
 	if _collectors != null and _collectors[0] == sim.island_change(sm.land_manager.island):
 		return _collectors[1]
 	var st: Dictionary = sm.settlement
-	var list: Array = sim.buildings.filter(func(b): return b.kind in ["warehouse", "storagetent"] and is_same(sim.settlement_of(b), st))
-	_collectors = [sim.island_change(sm.land_manager.island), list]
+	# (by kind, not by filtering every building of the map: ~3 ms on a big map at each change)
+	var list: Array = (sim.of_kind("warehouse") + sim.of_kind("storagetent")).filter(
+			func(b): return is_same(sim.settlement_of(b), st))
+	list.sort_custom(func(x, y): return int(x.bseq) < int(y.bseq))  # the order of sim.buildings
+	var boxes := PackedInt32Array()
+	for b in list:
+		var size: Vector2i = sim.size_of(b)
+		var radius := int(sm.ai.main.world.buildings[b.kind].radius)
+		boxes.append_array([b.origin.x, b.origin.y, b.origin.x + size.x - 1, b.origin.y + size.y - 1, radius * radius])
+	_collectors = [sim.island_change(sm.land_manager.island), list, boxes]
 	return list
+
+
+## The collector buildings' rectangles, flat: left, top, right, bottom (inclusive) and their
+## radius squared, five numbers each (the AI's spot scoring asks this for every spot).
+func collector_boxes() -> PackedInt32Array:
+	collector_buildings()
+	return _collectors[2]
+
+
+## The smallest distance squared from r to a collector building, only those within limit_sq if
+## that is >= 0; -1: none.
+func nearest_collector_sq(r: Rect2i, limit_sq := -1) -> int:
+	var boxes := collector_boxes()
+	var l := r.position.x
+	var t := r.position.y
+	var rr := l + r.size.x - 1
+	var rb := t + r.size.y - 1
+	var best := -1
+	for i in range(0, boxes.size(), 5):
+		var dx := maxi(0, maxi(l - boxes[i + 2], boxes[i] - rr))
+		var dy := maxi(0, maxi(t - boxes[i + 3], boxes[i + 1] - rb))
+		var sq := dx * dx + dy * dy
+		if limit_sq >= 0 and sq > limit_sq:
+			continue
+		if best < 0 or sq < best:
+			best = sq
+	return best
 
 
 ## SimpleCollectorAreaCache: within the reach of a collector building.
 func in_collector_reach(r: Rect2i) -> bool:
-	for b in collector_buildings():
-		var radius := int(sm.ai.main.world.buildings[b.kind].radius)
-		if Geom.distance_rect_rect_sq(Rect2i(b.origin, sm.ai.sim.size_of(b)), r) <= radius * radius:
+	var boxes := collector_boxes()
+	var l := r.position.x
+	var t := r.position.y
+	var rr := l + r.size.x - 1
+	var rb := t + r.size.y - 1
+	for i in range(0, boxes.size(), 5):
+		var dx := maxi(0, maxi(l - boxes[i + 2], boxes[i] - rr))
+		var dy := maxi(0, maxi(t - boxes[i + 3], boxes[i + 1] - rb))
+		if dx * dx + dy * dy <= boxes[i + 4]:
 			return true
 	return false
 
@@ -279,8 +320,9 @@ func _make_path_nodes() -> Dictionary:
 				if not sm.land_manager.production.has(c + m):
 					to_boundary[c] = 1
 					break
-	_fill_distance(to_road)
-	_fill_distance(to_boundary)
+	var walkable := {}  # (both floods ask the same tiles)
+	_fill_distance(to_road, walkable)
+	_fill_distance(to_boundary, walkable)
 	for c in nodes:
 		if to_road.has(c):
 			var d: int = to_road[c]
@@ -300,19 +342,24 @@ func _make_path_nodes() -> Dictionary:
 
 
 ## __fill_distance over the island's walkable tiles (island.path_nodes).
-func _fill_distance(distance: Dictionary) -> void:
+func _fill_distance(distance: Dictionary, walkable := {}) -> void:
 	var main = sm.ai.main
-	var queue := []
-	for c in distance:
-		queue.append(c)
+	var queue := distance.keys()
 	var i := 0
 	while i < queue.size():
 		var c: Vector2i = queue[i]
 		i += 1
+		var next := int(distance[c]) + 1
 		for m in MOVES:
 			var t: Vector2i = c + m
-			if not distance.has(t) and main._walkable(t):
-				distance[t] = int(distance[c]) + 1
+			if distance.has(t):
+				continue
+			var w = walkable.get(t)
+			if w == null:
+				w = main._walkable(t)
+				walkable[t] = w
+			if w:
+				distance[t] = next
 				queue.append(t)
 
 
@@ -343,7 +390,16 @@ func road_to(r: Rect2i, at: Rect2i):
 
 
 ## RoadPlanner: A* that prefers straight roads (a bend costs TURN_PENALTY); the key is
-## the tile and whether it was reached along x (0) or y (1).
+## the tile and whether it was reached along x (0) or y (1), as one number that sorts as the
+## fork's (x, y, dir) tuples (arrays as keys made a road search of a big island ~40 ms).
+const _KEY_OFFSET := 1 << 20
+const _KEY_X := 1 << 22
+
+
+static func _key(x: int, y: int, dir: int) -> int:
+	return (x + _KEY_OFFSET) * _KEY_X + (y + _KEY_OFFSET) * 2 + dir
+
+
 static func road_planner(sources: Array, targets: Dictionary, beacon: Rect2i, nodes: Dictionary, blocked: Dictionary):
 	var reachable := false
 	for c in targets:
@@ -352,24 +408,29 @@ static func road_planner(sources: Array, targets: Dictionary, beacon: Rect2i, no
 			break
 	if not reachable:
 		return null
-	var dist := {}  # [x, y, dir] -> [real distance, previous key]
+	var dist := {}  # key -> real distance
+	var prev := {}  # key -> previous key (-1: a source)
 	var heap := []
 	for c in sources:
 		if blocked.has(c) or not nodes.has(c):
 			continue
 		for dir in 2:
-			var key := [c.x, c.y, dir]
+			var key := _key(c.x, c.y, dir)
 			var real: float = nodes[c]
-			dist[key] = [real, null]
+			dist[key] = real
+			prev[key] = -1
 			_push(heap, [Geom.distance_rect_tuple(beacon, Vector2(c)), real, key])
-	var final_key = null
+	var final_key := -1
 	while not heap.is_empty():
 		var e: Array = _pop(heap)
-		var key: Array = e[2]
+		var key: int = e[2]
 		var so_far: float = e[1]
-		if float(dist[key][0]) < so_far:
+		if float(dist[key]) < so_far:
 			continue
-		var here := Vector2i(key[0], key[1])
+		var dir: int = key % 2
+		var y: int = (key / 2) % (_KEY_X / 2) - _KEY_OFFSET
+		var x: int = key / _KEY_X - _KEY_OFFSET
+		var here := Vector2i(x, y)
 		if targets.has(here):
 			final_key = key
 			break
@@ -378,18 +439,19 @@ static func road_planner(sources: Array, targets: Dictionary, beacon: Rect2i, no
 			if not nodes.has(t) or blocked.has(t):
 				continue
 			var reduced := 0 if MOVES[i].x != 0 else 1
-			var next := [t.x, t.y, reduced]
-			var real: float = so_far + float(nodes[t]) + (0.0 if reduced == key[2] else TURN_PENALTY)
-			if not dist.has(next) or float(dist[next][0]) > real:
-				dist[next] = [real, key]
+			var next := _key(t.x, t.y, reduced)
+			var real: float = so_far + float(nodes[t]) + (0.0 if reduced == dir else TURN_PENALTY)
+			if not dist.has(next) or float(dist[next]) > real:
+				dist[next] = real
+				prev[next] = key
 				_push(heap, [real + Geom.distance_rect_tuple(beacon, Vector2(t)), real, next])
-	if final_key == null:
+	if final_key < 0:
 		return null
 	var path := []
-	var k = final_key
-	while k != null:
-		path.append(Vector2i(k[0], k[1]))
-		k = dist[k][1]
+	var k := final_key
+	while k >= 0:
+		path.append(Vector2i(k / _KEY_X - _KEY_OFFSET, (k / 2) % (_KEY_X / 2) - _KEY_OFFSET))
+		k = prev[k]
 	return path
 
 
