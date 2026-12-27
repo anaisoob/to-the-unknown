@@ -1249,6 +1249,9 @@ msgstr "{building}: {inputs} → {good}"
 msgid "(from the {tier})"
 msgstr "(ab Stufe {tier})"
 
+msgid "Provided by: {names}"
+msgstr "Bereitgestellt von: {names}"
+
 msgid "Right click: who makes it"
 msgstr "Rechtsklick: Wer stellt es her"
 

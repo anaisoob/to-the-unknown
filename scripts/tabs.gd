@@ -963,14 +963,15 @@ func _settler(o: Dictionary, box: Control) -> void:
 		people.text = "%d/%d" % [o.inhabitants, main.sim.inhabitants_max(o)]
 		paid.text = str(int(o.get("last_tax", 0)))
 		rate.text = str(_tax(level))
-		# get_currently_not_consumed_resources: needs waiting for goods
+		# get_currently_not_consumed_resources: needs waiting for goods; the port's: only those
+		# waiting NEED_SHOWN or longer (the fork's flickered with every carrier on its way)
 		var wants := []
 		var used := []
 		for p in o.lines:
 			for r in p.line.consumes:
 				if p.state == "producing":
 					used.append(r)
-				elif not r in wants:
+				elif not r in wants and main.sim.tick - int(p.history[-1][0]) >= NEED_SHOWN:
 					wants.append(r)
 		if o.has("extra") and not o.get("upgrading", false) and main.sim._upgrade_should_run(o):
 			for r in o.extra:  # the materials the house upgrades with
@@ -1009,10 +1010,17 @@ func _settler(o: Dictionary, box: Control) -> void:
 				needed.add_child(_good_icon(r)))
 
 
+const NEED_SHOWN := 30 * 16  # ticks a house waits for a good before its panel shows it
+
+
 ## A good the house needs: a right click opens its card (who needs it, who makes it).
 func _good_icon(r: String) -> TextureRect:
-	var t := icon("icons/resources/32/%03d.png" % int(r),
-			res_name(r) + "\n" + Lang.t("Right click: who makes it"))
+	var tip := res_name(r)
+	if not r in main.sim._storable():  # the port's: a building's service (a tavern's get-together)
+		var kinds: Array = main.sim._provider_kinds(r)
+		if not kinds.is_empty():
+			tip += "\n" + Lang.t("Provided by: {names}", {"names": " / ".join(kinds.map(func(k): return str(main.world.buildings[k].name)))})
+	var t := icon("icons/resources/32/%03d.png" % int(r), tip + "\n" + Lang.t("Right click: who makes it"))
 	t.mouse_filter = Control.MOUSE_FILTER_STOP
 	t.gui_input.connect(func(e):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT:

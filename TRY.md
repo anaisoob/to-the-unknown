@@ -835,3 +835,5 @@ farm is near it. Workshops still fetch straight from a maker in their reach.
 | A pirate attacks one of your ships far from the view | No battle music; click the message and watch the fight: it starts, and fades out about 8 s after the last shot |
 | Leave a game for the main menu while an in-game track plays | The menu's theme fades in, as when the game starts |
 | At war with a computer player (Standard or Hard), attack one of its frigates near its other idle frigates | They come to help; a lone frigate beside its idle fellows no longer flees from an even fight |
+| Hover a house's needed Get Together (or faith, education, hygiene) | The tooltip names the building that provides it ("Provided by: Tavern") |
+| Watch a house's "Needed resources" for a minute | A good shows only after the house has waited 30 s for it, not each time a carrier is on its way |
