@@ -434,23 +434,17 @@ func rects_distance2(a: Dictionary, b: Dictionary) -> int:
 ## a building that went gave up is nobody's until another one is built.
 func _update_area(added = null, all := false) -> void:
 	var before := claimed.duplicate()
-	var reach := {}  # settlement id -> the tiles its buildings reach
-	area.clear()
-	claimed.clear()
-	for st in settlements:
-		st.area = {}
-		st.limit = 0
-		reach[int(st.id)] = _reach(st)
-	for p in before:
-		if reach.get(int(before[p].id), {}).has(p):
-			_claim_tile(p, before[p])
-	for st in settlements:
-		if all:
-			for p in reach[int(st.id)]:
-				_claim_tile(p, st)
-		elif added != null and int(added.get("st_id", -1)) == int(st.id):
+	if added != null and not all:
+		# a building more takes no land from anybody: only its own reach is new (the whole
+		# recount took ~160 ms with 1000 buildings, a stall at each storage tent, 2026-12-27)
+		var st = settlement_by_id(int(added.get("st_id", -1))) if added.has("st_id") else null
+		if st != null:
+			if is_storage(added):
+				st.limit += int(data(added).capacity)
 			for p in _building_reach(added, st):
 				_claim_tile(p, st)
+	else:
+		_recount_area(before, all)
 	_other_changes += 1
 	change_id += 1  # the settlements' land changes: what belongs to them, collectors' reach
 	_range_cache.clear()
@@ -467,6 +461,23 @@ func _update_area(added = null, all := false) -> void:
 	for st in settlements:
 		if got.has(int(st.id)):
 			settlement_range_changed.emit(st, got[int(st.id)])
+
+
+func _recount_area(before: Dictionary, all: bool) -> void:
+	var reach := {}  # settlement id -> the tiles its buildings reach
+	area.clear()
+	claimed.clear()
+	for st in settlements:
+		st.area = {}
+		st.limit = 0
+		reach[int(st.id)] = _reach(st)
+	for p in before:
+		if reach.get(int(before[p].id), {}).has(p):
+			_claim_tile(p, before[p])
+	if all:
+		for st in settlements:
+			for p in reach[int(st.id)]:
+				_claim_tile(p, st)
 
 
 ## Tear.additional_removals_after_tear: the settlement's tiles that go with an expanding
