@@ -231,14 +231,37 @@ func _mission_combat(m: Dictionary) -> void:
 		abort_mission(m)  # (the fork calls it without its message and goes on)
 		return
 	var around := ships_near_group(group, COMBAT_RANGE).filter(func(s): return hostile(s))
+	if _too_weak(group, around):
+		# the port's: flee home (the fork's fleet stopped and was sunk); a fleet already
+		# fleeing that stopped to fight goes on fleeing
+		if m.state != "fleeing_home":
+			abort_mission(m)
+		else:
+			m.combat_phase = false
+			if group.any(func(s): return s.get("target") == null or sim.combat.is_attacking(s)):
+				for s in group:
+					sim.combat.stop_attack(s)
+				flee_home(m)
+		return
 	if not _react(group, around, m):
 		continue_mission(m)
+
+
+## The port's: hostile warships (or pirates) so much stronger that no behaviour would
+## attack them (AGGRESSIVE_THRESHOLD); the fork's fleet then stopped where it was and
+## was shot until it sank (seed of his save: a frigate with 12 of 200 health chased
+## two of his frigates and stayed beside them).
+func _too_weak(group: Array, around: Array) -> bool:
+	var armed := around.filter(func(s): return is_fighter(s) or is_pirate(s))
+	return not armed.is_empty() and power_balance(group, armed) < AGGRESSIVE_THRESHOLD
 
 
 ## handle_uncertain_combat: hostile ships near a fleet on its way stop it.
 func _uncertain_combat(m: Dictionary) -> void:
 	var group := _fleet_ships(m)
 	var around := ships_near_group(group, COMBAT_RANGE).filter(func(s): return hostile(s))
+	if m.state == "fleeing_home" and _too_weak(group, around):
+		return  # it keeps fleeing
 	if around.any(func(s): return is_pirate(s) or is_fighter(s) or is_worker(s)):
 		pause_mission(m)  # StrategyManager.request_to_pause_mission: always
 		_mission_combat(m)
@@ -250,7 +273,26 @@ func _casual_combat() -> void:
 		if not is_fighter(ship) or in_fleet(ship):
 			continue
 		var around := ships_near_group([ship], COMBAT_RANGE)
+		if _too_weak([ship], around.filter(func(s): return hostile(s))):
+			_retreat_home(ship)  # the port's, as a fleet's flee_home
+			continue
 		_react([ship], around)  # nothing around: no_one_in_sight (BehaviorDoNothing)
+
+
+## A warship of no fleet, too weak where it is: to its first settlement's warehouse
+## area (once: a ship already on its way there sails on).
+func _retreat_home(ship: Dictionary) -> void:
+	var sts: Array = sim.settlements.filter(func(st): return str(st.owner) == str(ai.player.id))
+	if sts.is_empty():
+		return
+	var home := warehouse_point(sts[0])
+	if ship.get("target") != null and Vector2(ship.target).distance_to(home) <= 10.0:
+		return
+	if ship_pos(ship).distance_to(home) <= 10.0:
+		return
+	sim.combat.stop_attack(ship)
+	sim.move_ship_to(ship, func(p: Vector2i) -> bool: return Vector2(p).distance_to(home) <= 10.0, Callable(),
+		sim.circle_bound(home, 10.0))
 
 
 # --- Fleet ----------------------------------------------------------------------------------
