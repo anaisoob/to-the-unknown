@@ -314,9 +314,37 @@ func status_text(ship: Dictionary) -> String:
 	var w = warehouse(wp) if wp != null else null
 	var st = sim.settlement_of(w) if w != null else null
 	var where: String = st.name if st != null else "?"
+	var text: String
 	if ship.get("action", "") == "move":
-		return Lang.t("Trade route: going to {location}", {"location": where})
-	return Lang.t("Trade route: waiting at {position}", {"position": where})
+		text = Lang.t("Trade route: going to {location}", {"location": where})
+	else:
+		text = Lang.t("Trade route: waiting at {position}", {"position": where})
+	var full := full_note(ship)
+	return text + ("\n" + full if full != "" else "")
+
+
+## The port's: the goods to unload at the route's current stop that its storage has no room
+## for, as a line for the player ("": none). The ship sailed on full without a word.
+func full_note(ship: Dictionary) -> String:
+	if not enabled(ship):
+		return ""  # (route() would give the ship an empty route)
+	var r := route(ship)
+	if int(r.current) < 0 or int(r.current) >= r.waypoints.size():
+		return ""
+	var wp = r.waypoints[int(r.current)]
+	var w = warehouse(wp)
+	var st = sim.settlement_of(w) if w != null else null
+	if st == null:
+		return ""
+	var full := []
+	for res in wp.res:
+		if int(wp.res[res]) < 0 and int(ship.inv.get(res, 0)) > 0 \
+				and int(st.inventory.get(res, 0)) >= int(st.limit):
+			full.append(str(sim.world.resources[res].name))
+	if full.is_empty():
+		return ""
+	return Lang.t("The storage in {location} is full: no room for {goods}.",
+			{"location": st.name, "goods": ", ".join(full)})
 
 
 # --- saving (TradeRoute.save / load) ---------------------------------------------------------

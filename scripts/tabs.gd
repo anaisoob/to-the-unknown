@@ -1481,7 +1481,9 @@ func _ship(ship: Dictionary, box: Control, fighting := false) -> void:
 			tb.tooltip_text = "Too far from the nearest tradeable warehouse"
 		else:
 			tb.tooltip_text = "Load/Unload" if main.sim.building_owner(partner) == main.sim.me else "Buy/Sell"
-		if main.sim.warehouse() == null:
+		if main.sim.routes.enabled(ship):  # on its route: only why it cannot unload, if so
+			hint.text = main.sim.routes.full_note(ship)
+		elif main.sim.warehouse() == null:
 			hint.text = Lang.t("Sail to the coast and build a warehouse within {distance} tiles of the ship.", {"distance": int(main.world.ship_build_distance)})
 		elif not main.sim.ship_at_warehouse(ship):
 			hint.text = "Sail next to a warehouse to load and unload goods."

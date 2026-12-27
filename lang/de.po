@@ -1420,3 +1420,6 @@ msgstr "Pro Minute verbraucht"
 
 msgid "This is the game you are loading. Save under another name."
 msgstr "Das ist der Spielstand, den du lädst. Speichere unter einem anderen Namen."
+
+msgid "The storage in {location} is full: no room for {goods}."
+msgstr "Das Lager in {location} ist voll: kein Platz für {goods}."
