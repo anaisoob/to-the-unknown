@@ -491,9 +491,13 @@ func settlement_founder_tick() -> void:
 		if missions.any(func(m): return m.type in ["found_settlement", "prepare_foundation_ship"]):
 			return  # a ship may already be on its way to the last suitable island
 		need_feeder_island = false  # the intended island may have been taken in the meantime
+	# Below Hard, a village whose houses are all built founds another village before a
+	# feeder island (the port's: seed 6, Standard's feeder took the big free island at
+	# minute 75 after waiting 40 minutes for its goods, and its 31 houses never grew again)
+	var feeder: bool = need_feeder_island and (difficulty.level == "hard" or not want_another_village())
 	# Standard and Hard: an island where somebody lives only when no free one is as big
 	var ways := [false] if difficulty.easy() else [true, false]
-	var sizes: Array = [MIN_FEEDER_ISLAND_AREA] if difficulty.level == "hard" and need_feeder_island else ISLAND_SIZE_SEQUENCE
+	var sizes: Array = [MIN_FEEDER_ISLAND_AREA] if difficulty.level == "hard" and feeder else ISLAND_SIZE_SEQUENCE
 	if difficulty.prefers_initial_deposits():
 		# Prefer a village that can reach Settlers with both deposits; a clay island
 		# with room for houses can instead found an iron settlement later.
@@ -515,7 +519,7 @@ func settlement_founder_tick() -> void:
 	if difficulty.needs_iron_settlement() and _try_iron_expansion(ship, ways):
 		return
 	var next_tier := int(player.settler_level) + 1
-	if island == null and not need_feeder_island and difficulty.level == "hard" and sim.trader.ships.is_empty() \
+	if island == null and not feeder and difficulty.level == "hard" and sim.trader.ships.is_empty() \
 			and next_tier < sim.tier_houses.size() and sim.houses_from(str(player.id), 0) < int(sim.tier_houses[next_tier]) \
 			and want_another_village():  # only when housing is what holds the next tier back
 		# When housing is the limit, prefer a village with actual residence slots
@@ -530,7 +534,7 @@ func settlement_founder_tick() -> void:
 				island = choose_island(min_size, only_free)
 	if island == null:
 		return
-	if need_feeder_island:
+	if feeder:
 		if have_starting_resources(ship, null, true):
 			if ship == null:
 				request_ship()
