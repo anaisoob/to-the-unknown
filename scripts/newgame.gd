@@ -17,7 +17,7 @@ const ISLAND := Color8(137, 117, 87)                # Minimap.COLORS
 const WATER := Color8(198, 188, 165)
 # settings-template.xml
 const DEFAULTS := {"MapResourceDensity": 2.0, "MapSettingsFreeTraderEnabled": true,
-	"MapSettingsPirateEnabled": true, "MapSettingsDisastersEnabled": true, "MapSettingsUnexplored": false,
+	"MapSettingsPirateEnabled": true, "MapSettingsDisastersEnabled": true, "MapSettingsUnexplored": true,
 	"Nickname": "Unnamed Traveler", "ColorID": 1, "AIPlayers": 1, "AIDifficulty": 3,
 	"NewGameMode": "scenario"}
 const MAX_PLAYER_COUNT := 8  # MULTIPLAYER.MAX_PLAYER_COUNT
@@ -42,6 +42,12 @@ const RANDOM_PARAMS := [
 static func setting(name: String, default = null):
 	var cfg := ConfigFile.new()
 	cfg.load(Audio.SETTINGS)
+	# the unexplored map is on by default since 2026-12-27 (his wish): switched on once for
+	# those who played before too; whoever turns it off afterwards keeps it off
+	if name == "MapSettingsUnexplored" and not cfg.get_value("uh", "UnexploredDefaultOn", false):
+		cfg.set_value("uh", name, true)
+		cfg.set_value("uh", "UnexploredDefaultOn", true)
+		cfg.save(Audio.SETTINGS)
 	return cfg.get_value("uh", name, DEFAULTS[name] if default == null else default)
 
 

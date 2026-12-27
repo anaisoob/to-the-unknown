@@ -851,3 +851,4 @@ farm is near it. Workshops still fetch straight from a maker in their reach.
 ## Citizens' houses, stone below and timber above
 A game with citizens: as_stonehouse15-18 among their houses (stone ground floor, timber frame
 with white or ochre plaster above; 16 and 18 with corner stones), as often as each other look.
+| New game window (random map or free play), first time after updating | "Unexplored map" is ticked, also if it was off before; untick it, close the game, open it again: it stays off. |
