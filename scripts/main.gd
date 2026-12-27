@@ -1130,6 +1130,8 @@ func can_build(kind: String, origin: Vector2i, rot := 45, check_costs := true, o
 			if not is_same(sim.settlement_at(cell), st) or not is_same(occupied.get(cell), dep):
 				return false
 		return true
+	if sim.tower_too_close(kind, origin, owner):
+		return false
 	# UH BuildableSingleOnCoast: coast or flat land, at least one of each
 	var coast := 0
 	var flat := 0

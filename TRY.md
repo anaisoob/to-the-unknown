@@ -837,3 +837,4 @@ farm is near it. Workshops still fetch straight from a maker in their reach.
 | At war with a computer player (Standard or Hard), attack one of its frigates near its other idle frigates | They come to help; a lone frigate beside its idle fellows no longer flees from an even fight |
 | Hover a house's needed Get Together (or faith, education, hygiene) | The tooltip names the building that provides it ("Provided by: Tavern") |
 | Watch a house's "Needed resources" for a minute | A good shows only after the house has waited 30 s for it, not each time a carrier is on its way |
+| Build a defense tower, then try another close to it | Within 12 tiles (centre to centre) of your own tower it cannot be placed; the build menu's tooltip says so. Each tower costs 25 gold a month |

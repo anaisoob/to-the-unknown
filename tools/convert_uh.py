@@ -26,6 +26,7 @@ import gui_variants  # tools/gui_variants.py
 import yaml
 from PIL import Image
 
+TOWER_RUNNING_COST = 25
 FRIGATE_HOLD_LIMIT = 60  # the frigate's hold (ours; UH gives it the huker's)
 FRIGATE_HOLD_SLOTS = 2
 PAGE = 4096
@@ -1362,6 +1363,9 @@ def main():
 	# radius of 9 (our port's choice, the user's wish 2026-11-21)
 	if 'woodentower' in buildings:
 		buildings['woodentower']['radius'] = 15
+		# the port's: towers cost upkeep (the fork's 10 a month; a ring of them, cheap, kept every
+		# ship away, his remark 2026-12-27; also sim.TOWER_SPACING)
+		buildings['woodentower']['running_cost'] = TOWER_RUNNING_COST
 	resources = {}
 	for m in re.finditer(r'INSERT INTO "resource" VALUES\(\s*(\d+), \'([^\']+)\',\s*([^,]+),\s*(\d),\s*(\d)',
 	                     (uh / 'content/game.sql').read_text()):

@@ -223,8 +223,11 @@ func _tooltip(kind: String) -> String:
 		return main.ui.tooltip(str(names[mini(main.sim.settler_level, names.size() - 1)]) + key, main.world.trail_tooltip,
 				main.ui.cost_text(main.world.trail_costs) + " " + Lang.t("per tile"))
 	var b: Dictionary = main.world.buildings[kind]
+	var tip: String = b.tooltip
+	if kind == "woodentower":
+		tip += "\n" + Lang.t("At least {n} tiles from your other towers.", {"n": int(main.sim.TOWER_SPACING)})
 	return main.ui.tooltip(str(b.names[mini(main.sim.settler_level, b.names.size() - 1)]) + key,
-			b.tooltip, main.ui.cost_text(b.costs)) + "\n" + Lang.t("Right click: what it makes and needs")
+			tip, main.ui.cost_text(b.costs)) + "\n" + Lang.t("Right click: what it makes and needs")
 
 
 ## IngameGui._build: the menu closes, the building tool starts.

@@ -1249,6 +1249,9 @@ msgstr "{building}: {inputs} → {good}"
 msgid "(from the {tier})"
 msgstr "(ab Stufe {tier})"
 
+msgid "At least {n} tiles from your other towers."
+msgstr "Mindestens {n} Felder von Euren anderen Türmen entfernt."
+
 msgid "Provided by: {names}"
 msgstr "Bereitgestellt von: {names}"
 

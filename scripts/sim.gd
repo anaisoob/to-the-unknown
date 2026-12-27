@@ -924,6 +924,23 @@ func add_building(b: Dictionary, grown := false, start_inv := {}) -> void:
 		explore.building_added(b, building_owner(b))
 
 
+## The port's (his remark 2026-12-27: a ring of towers kept every ship away): a defense
+## tower stands at least TOWER_SPACING tiles (centre to centre) from its owner's others.
+const TOWER_SPACING := 12.0
+
+
+func tower_too_close(kind: String, origin: Vector2i, owner: String) -> bool:
+	if kind != "woodentower":
+		return false
+	var half := Vector2(int(world.buildings[kind].size[0]), int(world.buildings[kind].size[1])) / 2.0
+	var c := Vector2(origin) + half
+	for t in by_kind.get(kind, []):
+		if not t.get("removed", false) and building_owner(t) == owner \
+				and (Vector2(t.origin) + half).distance_to(c) < TOWER_SPACING:
+			return true
+	return false
+
+
 func _check_covered_by_farm(b: Dictionary) -> void:
 	if b.get("removed", false):
 		return

@@ -883,6 +883,8 @@ func _tower_options() -> Array:
 	var reach2 := TOWER_REACH * TOWER_REACH
 	var options := []
 	for c in _spots("woodentower", false):
+		if sim.tower_too_close("woodentower", c, str(sm.ai.player.id)):
+			continue
 		var near_coast := false
 		for dx in range(-TOWER_COAST_DISTANCE, size.x + TOWER_COAST_DISTANCE):
 			for dy in range(-TOWER_COAST_DISTANCE, size.y + TOWER_COAST_DISTANCE):
