@@ -453,6 +453,24 @@ func can_found_feeder_island() -> bool:
 	return false
 
 
+## An idle ship to carry goods or found a settlement, in the order of ids: a merchant ship
+## first, a warship only when no other is idle (the fork takes the first idle ship, so its
+## frigates sailed with goods and none was left to guard the trade ships).
+func idle_cargo_ship(ids: Array):
+	var warship = null
+	for id in ids:
+		if ship_states.get(id, "") != "idle":
+			continue
+		var s = sim_ship(id)
+		if s == null:
+			continue
+		if not sim.combat.is_warship(s):
+			return s
+		if warship == null:
+			warship = s
+	return warship
+
+
 ## found_feeder_island: FoundFeederIslandGoal lets the founder know.
 func found_feeder_island() -> void:
 	if can_found_feeder_island():
@@ -465,11 +483,7 @@ func found_feeder_island() -> void:
 func settlement_founder_tick() -> void:
 	if waits_for_humans():
 		return
-	var ship = null
-	for id in ship_states:
-		if ship_states[id] == "idle":
-			ship = sim_ship(id)
-			break
+	var ship = idle_cargo_ship(ship_states.keys())
 	if ship == null and not ship_states.is_empty():
 		return  # all ships are in use
 	var island = null
@@ -976,11 +990,7 @@ func _special_mission_exists(source, dest) -> bool:
 ## SpecialDomesticTradeManager._add_route: the first idle ship carries goods once between
 ## the pair of settlements where the most value is needed (one route per direction).
 func special_domestic_trade_tick() -> void:
-	var ship = null
-	for id in ship_states:
-		if ship_states[id] == "idle":
-			ship = sim_ship(id)
-			break
+	var ship = idle_cargo_ship(ship_states.keys())
 	if ship == null:
 		return
 	var final := []  # [value, source id, dest id, source, dest]
@@ -1052,11 +1062,7 @@ func _price(res: String) -> int:  # db.get_res_value * TRADER.PRICE_MODIFIER_BUY
 ## settlement to sell one good there and/or buy one good, at most one route between a
 ## pair of settlements; where the most value is.
 func international_trade_tick() -> void:
-	var ship = null
-	for id in ship_states:
-		if ship_states[id] == "idle":
-			ship = sim_ship(id)
-			break
+	var ship = idle_cargo_ship(ship_states.keys())
 	if ship == null:
 		return
 	var options := []  # [settlement, sm, [[total price, amount, res, selling], ...]]
