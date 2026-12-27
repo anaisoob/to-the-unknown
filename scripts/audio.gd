@@ -166,14 +166,31 @@ func _on_node_added(node: Node) -> void:
 
 # --- music -----------------------------------------------------------------------------
 
-## The menu: its tracks first (check_music with play_menu_tracks).
+## The menu: its tracks first (check_music with play_menu_tracks). The port's: back from
+## a game the menu's theme fades in as at the start (the fork played the game's track on).
 func start_menu_music() -> void:
 	set_game_paused(false)
 	_end_battle_now()
-	if not _on() or music.playing:
+	if not _on():
 		return
 	music_list = _menu_order.duplicate()
-	play_next_track()
+	var themes := _menu_order.filter(func(t): return str(t).begins_with("menu/") and not disabled_music.has(t))
+	if themes.is_empty():
+		if not music.playing:
+			play_next_track()
+		return
+	var theme: String = themes[0]
+	if music.playing and current_track == theme:
+		return
+	var start := func():
+		if _play(theme):
+			last_tracks.append(theme)
+			while last_tracks.size() > 3:
+				last_tracks.pop_front()
+	if music.playing:
+		_crossfade(start)
+	else:
+		start.call()
 
 
 ## A game was started or loaded: after the playing track the in-game tracks follow.
