@@ -160,6 +160,28 @@ func make(o: Dictionary, name: String) -> Control:
 		tower_name.text = Lang.t("Name:") + " " + main.ui.display_name(o)
 		box.add_child(tower_name)
 		_running_costs_row(o, box, false)
+		if main.sim.building_owner(o) == main.sim.me:  # the port's: switch it off to save gold
+			var row := HBoxContainer.new()
+			var toggle := TextureButton.new()
+			toggle.focus_mode = Control.FOCUS_NONE
+			toggle.pressed.connect(func():
+				main.commands.give("tower_toggle", [int(o.id)])
+				refresh())
+			row.add_child(toggle)
+			var state := Label.new()
+			state.autowrap_mode = TextServer.AUTOWRAP_WORD
+			state.custom_minimum_size = Vector2(150, 0)
+			state.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			row.add_child(state)
+			box.add_child(row)
+			refreshers.append(func():
+				var off: bool = o.get("tower_off", false)
+				var base := "icons/templates/production/toggle_%s" % ("inactive" if off else "active")
+				toggle.texture_normal = _tex(base + ".png")
+				toggle.texture_hover = _tex(base + "_h.png")
+				toggle.texture_pressed = _tex(base + "_d.png")
+				toggle.tooltip_text = "Switch the tower on" if off else "Switch the tower off"
+				state.text = Lang.t("Switched off: it does not fire.") if off else Lang.t("It fires at enemy warships in reach."))
 	elif name == "InventoryTab":
 		_inventory(box)
 	elif name in ["AccountTab", "MainSquareOverviewTab"]:
@@ -971,7 +993,8 @@ func _settler(o: Dictionary, box: Control) -> void:
 			for r in p.line.consumes:
 				if p.state == "producing":
 					used.append(r)
-				elif not r in wants and main.sim.tick - int(p.history[-1][0]) >= NEED_SHOWN:
+				elif not r in wants and main.sim.tick - int(p.history[-1][0]) >= NEED_SHOWN \
+						and not main.sim.fetching(o, r):
 					wants.append(r)
 		if o.has("extra") and not o.get("upgrading", false) and main.sim._upgrade_should_run(o):
 			for r in o.extra:  # the materials the house upgrades with

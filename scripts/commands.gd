@@ -125,7 +125,7 @@ func _note_waiting(name: String, args: Array) -> void:
 ## number, b: true/false, s: a word or text (at most MAX_TEXT), c: a list of tiles, *: as it is.
 const ARGS := {"speed_up": "", "speed_down": "", "toggle_pause": "", "chat": "s",
 	"tax": "iif", "upgrades": "iib", "trade_slot": "iisbi", "trade_clear": "ii", "rename": "sis",
-	"line": "ii", "yard_order": "is", "yard_pause": "i", "yard_cancel": "i", "yard_remove": "ii",
+	"line": "ii", "yard_order": "is", "yard_pause": "i", "tower_toggle": "i", "yard_cancel": "i", "yard_remove": "ii",
 	"sail": "iii", "attack": "isi", "stance": "is", "equip": "i", "unequip": "i", "transfer": "isi",
 	"discard": "i", "deal": "iisib", "give_up": "i", "diplomacy": "ss", "build": "siii*",
 	"found": "isiii*b", "trails": "c", "trees": "c", "tear": "c", "tear_range": "i"}
@@ -360,6 +360,12 @@ func _do_yard_order(player: String, a: Array):
 
 
 ## [building] ToggleActive
+func _do_tower_toggle(player: String, a: Array):
+	var b = _building(player, a[0])
+	if b != null:
+		main.sim.toggle_tower(b)
+
+
 func _do_yard_pause(player: String, a: Array):
 	var b = _building(player, a[0])
 	if b != null:

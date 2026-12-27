@@ -838,3 +838,5 @@ farm is near it. Workshops still fetch straight from a maker in their reach.
 | Hover a house's needed Get Together (or faith, education, hygiene) | The tooltip names the building that provides it ("Provided by: Tavern") |
 | Watch a house's "Needed resources" for a minute | A good shows only after the house has waited 30 s for it, not each time a carrier is on its way |
 | Build a defense tower, then try another close to it | Within 12 tiles (centre to centre) of your own tower it cannot be placed; the build menu's tooltip says so. Each tower costs 25 gold a month |
+| Select your defense tower, press its switch | "Switched off: it does not fire." and running costs 5 instead of 25; enemy warships pass unharmed; switch on again: it fires |
+| Build a tavern beside a house that lacked get-together | The tavern icon leaves the house's needs as soon as a resident sets out for it (not only when back) |

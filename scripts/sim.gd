@@ -709,7 +709,7 @@ func running_cost(b: Dictionary) -> int:
 	var cost := int(d.running_cost)
 	if cost == 0:
 		return 0
-	var active := true
+	var active: bool = not b.get("tower_off", false)  # the port's: a defense tower switched off
 	if not d.get("ship_lines", []).is_empty():
 		var job = b.get("ship_job")
 		active = job != null and not job.get("paused", false)
@@ -927,6 +927,28 @@ func add_building(b: Dictionary, grown := false, start_inv := {}) -> void:
 ## The port's (his remark 2026-12-27: a ring of towers kept every ship away): a defense
 ## tower stands at least TOWER_SPACING tiles (centre to centre) from its owner's others.
 const TOWER_SPACING := 12.0
+
+
+## The port's: a defense tower switched off does not fire and costs its cost_inactive.
+func toggle_tower(b: Dictionary) -> void:
+	if b.kind != "woodentower":
+		return
+	if b.get("tower_off", false):
+		b.erase("tower_off")
+	else:
+		b.tower_off = true
+		b.erase("tower_target")
+	building_changed.emit(b)
+	inventory_changed.emit()
+
+
+## A unit of the house is out fetching the good or bringing it back (a citizen gone to the
+## tavern): its panel does not call it missing meanwhile.
+func fetching(b: Dictionary, r: String) -> bool:
+	for u in _units_by_home.get(int(b.id), []):
+		if (u.job != null and u.job.res.has(r)) or int(u.inv.get(r, 0)) > 0:
+			return true
+	return false
 
 
 func tower_too_close(kind: String, origin: Vector2i, owner: String) -> bool:
@@ -3604,7 +3626,7 @@ static func _p(a: Array) -> Vector2i:
 
 const BUILDING_FIELDS := ["health", "health_max", "weapons", "inv", "level", "inhabitants", "last_tax", "extra", "upgrading",
 	"upgrade_at", "next_month", "connected", "queue", "ship_job", "next_job", "st_id",
-	"last_usage_tick", "manual_upgrade", "month_seq", "upgrade_seq", "lacking_months", "line_turn", "plague_deaths_at"]
+	"last_usage_tick", "manual_upgrade", "month_seq", "upgrade_seq", "lacking_months", "line_turn", "plague_deaths_at", "tower_off"]
 
 
 ## The simulation part of a building (the view saves kind, set, origin, rotation).

@@ -1249,6 +1249,18 @@ msgstr "{building}: {inputs} → {good}"
 msgid "(from the {tier})"
 msgstr "(ab Stufe {tier})"
 
+msgid "Switch the tower on"
+msgstr "Turm einschalten"
+
+msgid "Switch the tower off"
+msgstr "Turm ausschalten"
+
+msgid "Switched off: it does not fire."
+msgstr "Ausgeschaltet: Er feuert nicht."
+
+msgid "It fires at enemy warships in reach."
+msgstr "Er feuert auf feindliche Kriegsschiffe in Reichweite."
+
 msgid "At least {n} tiles from your other towers."
 msgstr "Mindestens {n} Felder von Euren anderen Türmen entfernt."
 

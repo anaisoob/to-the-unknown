@@ -27,6 +27,7 @@ import yaml
 from PIL import Image
 
 TOWER_RUNNING_COST = 25
+TOWER_INACTIVE_COST = 5
 FRIGATE_HOLD_LIMIT = 60  # the frigate's hold (ours; UH gives it the huker's)
 FRIGATE_HOLD_SLOTS = 2
 PAGE = 4096
@@ -1366,6 +1367,7 @@ def main():
 		# the port's: towers cost upkeep (the fork's 10 a month; a ring of them, cheap, kept every
 		# ship away, his remark 2026-12-27; also sim.TOWER_SPACING)
 		buildings['woodentower']['running_cost'] = TOWER_RUNNING_COST
+		buildings['woodentower']['cost_inactive'] = TOWER_INACTIVE_COST  # switched off (sim.toggle_tower)
 	resources = {}
 	for m in re.finditer(r'INSERT INTO "resource" VALUES\(\s*(\d+), \'([^\']+)\',\s*([^,]+),\s*(\d),\s*(\d)',
 	                     (uh / 'content/game.sql').read_text()):

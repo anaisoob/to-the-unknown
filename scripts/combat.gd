@@ -834,7 +834,7 @@ func _tower_loop(b: Dictionary) -> void:
 ## Tower._stance_tick + StationaryWeaponHolder.try_attack_target, once a second: the
 ## nearest enemy warship in range (not trading ships), let go once out of range.
 func _tower_tick(b: Dictionary) -> void:
-	if b.weapons.is_empty():
+	if b.weapons.is_empty() or b.get("tower_off", false):
 		return
 	var centre := _battery_center(b)
 	var reach := int(sim.world.weapons[CANNON].max_range)
