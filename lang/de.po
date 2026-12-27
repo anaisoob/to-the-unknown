@@ -1190,6 +1190,12 @@ msgstr "Eine neue Stufe öffnet sich erst, wenn genug eurer Häuser auf der Stuf
 msgid "Some of your inhabitants moved down a tier: they lacked {goods}."
 msgstr "Einige Eurer Siedler sind eine Stufe abgestiegen. Ihnen fehlte: {goods}."
 
+msgid "Some of your inhabitants moved down a tier: too few of them were left in their house."
+msgstr "Einige Eurer Siedler sind eine Stufe abgestiegen. In ihrem Haus sind zu wenige übrig geblieben."
+
+msgid "Some of your inhabitants moved down a tier: the Black Death left too few of them in their house."
+msgstr "Einige Eurer Siedler sind eine Stufe abgestiegen. Die Pest hat in ihrem Haus zu wenige übrig gelassen."
+
 msgid "Missing within this house's reach: {names}."
 msgstr "Fehlt in Reichweite dieses Hauses: {names}."
 

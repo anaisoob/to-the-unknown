@@ -1643,6 +1643,11 @@ def main():
 	# the port's (sim._level_check): houses that lacked a good of the tier below too long
 	messages['SETTLERS_MOVED_DOWN'] = dict(messages['SETTLERS_MOVED_OUT'],
 	                                       text='Some of your inhabitants moved down a tier: they lacked {goods}.')
+	# ... and houses with too few people left for their tier (the fork said nothing)
+	messages['SETTLERS_MOVED_DOWN_FEW'] = dict(messages['SETTLERS_MOVED_OUT'],
+	                                           text='Some of your inhabitants moved down a tier: too few of them were left in their house.')
+	messages['SETTLERS_MOVED_DOWN_PLAGUE'] = dict(messages['SETTLERS_MOVED_OUT'],
+	                                              text='Some of your inhabitants moved down a tier: the Black Death left too few of them in their house.')
 
 	# everything is packed now: write the pages (nothing may be added after this)
 	for i, page in enumerate(packer.pages):

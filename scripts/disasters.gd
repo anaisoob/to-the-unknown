@@ -223,6 +223,7 @@ func wreak_havoc(b: Dictionary, ends: int) -> void:
 		# with one left the house counts as healed. It stays affected meanwhile.
 		if int(b.inhabitants) > 1:
 			b.inhabitants = int(b.inhabitants) - rng.randi_range(1, int(b.inhabitants))
+			b.plague_deaths_at = sim.tick  # its move down for too few people names the plague
 			b.disaster_ends = sim.tick + TIME_BEFORE_HAVOC
 			sim.add_call(wreak_havoc.bind(b, int(b.disaster_ends)), TIME_BEFORE_HAVOC)
 			sim.building_changed.emit(b)

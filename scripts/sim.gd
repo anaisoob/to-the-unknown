@@ -1639,6 +1639,7 @@ func _provider_kinds(res: String) -> Array:
 ## to move up) for DECLINE_MONTHS months in a row moves down a tier; its panel warns before.
 const DECLINE_MONTHS := 6
 var _last_decline_note := -MONTH
+var _last_few_note := -MONTH
 var declines := {}  # owner -> {good: houses moved down lacking it} (--tiertimes)
 # --tiertimes, how much a decline costs: the houses that ever moved down, each house's best tier,
 # and per owner the house-months spent below that best (not saved: test runs only)
@@ -1904,6 +1905,11 @@ func _level_check(b: Dictionary) -> void:
 			notify("SETTLERS_MOVED_OUT", b.origin, {})
 			settler_ruined.emit(b)
 		else:
+			# the port's: the fork moved them down without a word (after the black death too)
+			if b.inhabitants < inhabitants_min(b) and building_owner(b) == me and tick - _last_few_note >= MONTH:
+				_last_few_note = tick
+				var plague: bool = tick - int(b.get("plague_deaths_at", -10 * MONTH)) < 3 * MONTH
+				notify("SETTLERS_MOVED_DOWN_PLAGUE" if plague else "SETTLERS_MOVED_DOWN_FEW", b.origin, {})
 			_set_level(b, b.level - 1)
 
 
@@ -3581,7 +3587,7 @@ static func _p(a: Array) -> Vector2i:
 
 const BUILDING_FIELDS := ["health", "health_max", "weapons", "inv", "level", "inhabitants", "last_tax", "extra", "upgrading",
 	"upgrade_at", "next_month", "connected", "queue", "ship_job", "next_job", "st_id",
-	"last_usage_tick", "manual_upgrade", "month_seq", "upgrade_seq", "lacking_months", "line_turn"]
+	"last_usage_tick", "manual_upgrade", "month_seq", "upgrade_seq", "lacking_months", "line_turn", "plague_deaths_at"]
 
 
 ## The simulation part of a building (the view saves kind, set, origin, rotation).

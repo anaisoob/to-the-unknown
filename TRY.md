@@ -823,3 +823,12 @@ farm is near it. Workshops still fetch straight from a maker in their reach.
 | Pastry shop with alvearies: pause the honeycomb → sugar line | Every honeycomb becomes a candle (one every 30 s); with both lines on, a honeycomb every 15 s as before, half to sugar, half to candles |
 | Pastry shop with one alvearies field, both honeycomb lines on | Sugar and candles in turn (in 10 minutes about 20 sugar and 10 candles), not all to sugar |
 | `G --headless --path . -- --map=random:6:150:50:70:70:30 --seed=6 --ai=2 --aidiff=hard,hard --run=7200 --tiertimes --airunlog=/home/tomsh/workspace/python/to-the-unknown/notes/ai-runs.md` | A table appended to notes/ai-runs.md: date, commit, map, then every 10 minutes each AI's tier, people and gold |
+
+## Plague message, stalls, new track
+
+| Try | Expect |
+|---|---|
+| A settlers' house hit by the black death (`G -- --autotest=1 --plague=nodoctor` at the settlers tier, or in a game) | When the skull is gone and too few are left, the house moves down with the message "the Black Death left too few of them in their house"; a house with too few people for another reason: "too few of them were left in their house" (one message a month) |
+| Select a frigate and scroll over a big town | No stalls of a fifth of a second as new buildings come into view |
+| Build storage tents in a big game (or watch an AI build them) | No short stall at each tent |
+| Music options | "Never Go Full Bard" among the tracks |
