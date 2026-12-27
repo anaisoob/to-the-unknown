@@ -349,6 +349,7 @@ func _do_rename(player: String, a: Array):
 func _do_line(player: String, a: Array):
 	var b = _building(player, a[0])
 	if b != null and int(a[1]) >= 0 and int(a[1]) < b.lines.size():
+		main.sim.unpaid_release(b)
 		main.sim.toggle_line(b, int(a[1]))
 
 
@@ -356,6 +357,7 @@ func _do_line(player: String, a: Array):
 func _do_yard_order(player: String, a: Array):
 	var b = _building(player, a[0])
 	if b != null and not main.sim.shipyard._line(b, str(a[1])).is_empty():
+		main.sim.unpaid_release(b)
 		main.sim.shipyard.order(b, str(a[1]))
 
 
@@ -363,12 +365,14 @@ func _do_yard_order(player: String, a: Array):
 func _do_tower_toggle(player: String, a: Array):
 	var b = _building(player, a[0])
 	if b != null:
+		main.sim.unpaid_release(b)
 		main.sim.toggle_tower(b)
 
 
 func _do_yard_pause(player: String, a: Array):
 	var b = _building(player, a[0])
 	if b != null:
+		main.sim.unpaid_release(b)
 		main.sim.shipyard.toggle_pause(b)
 
 

@@ -719,7 +719,8 @@ const CHECK_DUPLICATE := ["SETTLERS_MOVED_OUT", "SETTLERS_MOVED_DOWN", "SETTLERS
 const DUPLICATE_DISTANCE := 8 # _DUPLICATE_SPACE_THRESHOLD
 const MAX_MESSAGES := 5
 # a click on these also opens the building the message is about (the house that moved down)
-const SELECT_ON_CLICK := ["SETTLERS_MOVED_DOWN", "SETTLERS_MOVED_DOWN_FEW", "SETTLERS_MOVED_DOWN_PLAGUE"]
+const SELECT_ON_CLICK := ["SETTLERS_MOVED_DOWN", "SETTLERS_MOVED_DOWN_FEW", "SETTLERS_MOVED_DOWN_PLAGUE",
+	"BUILDINGS_UNPAID", "BUILDING_PAID_AGAIN"]
 # told also about a place the player has not seen (the unexplored map): his own ship cannot go there
 const TOLD_IN_THE_DARK := ["MOVE_INVALID_LOCATION", "MOVE_OUTSIDE_OF_WORLD"]
 

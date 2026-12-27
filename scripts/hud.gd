@@ -571,12 +571,14 @@ func _tip(text: String, action: String) -> String:
 	return Lang.t(text) if keys.is_empty() else Lang.t(text + " ({key})", {"key": Hotkeys.key_name(keys[0]).capitalize()})
 
 
-## The port's own warnings (the fork says nothing): the gold is a PositiveStorage, so running
-## costs that cannot be paid are simply not taken. Once when the gold lasts only about
-## LOW_MONTHS more months of the deficit, once when it is gone; again only after the balance
-## or the gold has recovered (no repeats while the gold goes up and down near nothing).
+## The port's own warnings (the fork says nothing; when the gold is gone buildings stop,
+## sim._unpaid_month). Once when the gold lasts only about LOW_MONTHS more months of the
+## deficit, once at SOON_MONTHS, once when it is gone (unless buildings stopped then: their
+## message says it); again only after the balance or the gold has recovered (no repeats
+## while the gold goes up and down near nothing).
 const LOW_MONTHS := 10
-var _gold_warned := 0  # 0 none, 1 low, 2 empty
+const SOON_MONTHS := 2
+var _gold_warned := 0  # 0 none, 1 low, 2 soon, 3 empty
 
 
 func _check_gold(gold: int, bal: int) -> void:
@@ -584,9 +586,13 @@ func _check_gold(gold: int, bal: int) -> void:
 		return
 	if bal >= 0 or gold > -bal * LOW_MONTHS * 2:
 		_gold_warned = 0
-	elif gold <= 0 and _gold_warned < 2:
+	elif gold <= 0 and _gold_warned < 3:
+		_gold_warned = 3
+		if main.sim.tick - int(main.sim.player.get("unpaid_stopped_at", -main.sim.MONTH * 2)) > main.sim.MONTH:
+			main.ui.add_custom("Your treasury is empty: the running costs of your buildings can no longer be paid. Raise the taxes, sell goods or pause buildings you do not need.")
+	elif gold <= -bal * SOON_MONTHS and _gold_warned < 2:
 		_gold_warned = 2
-		main.ui.add_custom("Your treasury is empty: the running costs of your buildings can no longer be paid. Raise the taxes, sell goods or pause buildings you do not need.")
+		main.ui.add_custom("Your gold lasts only about two more months: then the buildings you need least stop, defense towers first.")
 	elif gold <= -bal * LOW_MONTHS and _gold_warned < 1:
 		_gold_warned = 1
 		main.ui.add_custom("Your gold is running low: your buildings cost more each month than your taxes and trade bring in.")

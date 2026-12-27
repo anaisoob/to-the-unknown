@@ -739,6 +739,7 @@ func running_cost(b: Dictionary) -> int:
 
 ## Every building's running costs from its owner (outside a settlement: the local player).
 func _pay_running_costs() -> void:
+	_unpaid_month()
 	for b in buildings:
 		var cost := running_cost(b)
 		if cost != 0:
@@ -749,6 +750,232 @@ func _pay_running_costs() -> void:
 	inventory_changed.emit()
 	next_costs = tick + MONTH
 	add_call(_pay_running_costs, MONTH)
+
+
+# --- the port's: buildings stop when their running costs cannot be paid ---------------------
+# (the fork's gold is a PositiveStorage: what could not be paid was simply not taken, so an
+# empty treasury cost nothing). When a player's gold does not cover the month's running costs
+# and his balance is negative, buildings stop until the balance is even: the defense towers
+# first, then the production of goods his storage holds plenty of, then other production.
+# Never stopped: services, houses, storages, and the production of what the houses need (and
+# what that is made of) while its stock is low. What still cannot be paid is forgiven. The
+# stopped buildings start again one a month, only when the balance stays even with it back,
+# so that nothing goes off and on in turns; one making a needed good that runs low starts at
+# once. The computer players follow the same rule. b.unpaid: what the rule switched off
+# (line indices, or "tower" / "yard"); the player switching it himself takes it back.
+
+const UNPAID_SHARE := 0.5  # stock below this share of the storage: low; at or above: plenty
+
+
+func _unpaid_month() -> void:
+	var due := {}      # player id -> the month's running costs
+	var income := {}   # player id -> taxes of the last round and sales of the last month
+	var payers := {}
+	for kind in by_kind:
+		var d: Dictionary = world.buildings[kind]
+		if int(d.running_cost) == 0 and not d.get("settler", false):
+			continue
+		for b in by_kind[kind]:
+			var payer := owner_of(settlement_of(b))
+			var id := str(payer.id)
+			payers[id] = payer
+			due[id] = int(due.get(id, 0)) + running_cost(b)
+			income[id] = int(income.get(id, 0)) + int(b.get("last_tax", 0))
+	for st in settlements:
+		var trade: Array = trader.last_month(st.trade)
+		var id := str(st.owner)
+		# (not what was bought: a choice, as building; a month of buying tools stopped the
+		# computer players' production though their taxes paid for it)
+		income[id] = int(income.get(id, 0)) + int(trade[0])
+	for p in players:  # (the order of the players: the same on every computer)
+		var id := str(p.id)
+		if not payers.has(id):
+			continue
+		var balance := int(income.get(id, 0)) - int(due.get(id, 0))
+		if int(p.gold) < int(due.get(id, 0)) and balance < 0:
+			_unpaid_stop(p, balance)
+		else:
+			_unpaid_resume(p, balance, int(p.gold) >= int(due.get(id, 0)))
+
+
+## What switching b off saves a month (0: nothing to switch off, or never switched off).
+func _unpaid_saving(b: Dictionary) -> int:
+	if b.has("unpaid") or b.has("removed"):
+		return 0
+	var d := data(b)
+	var cost := running_cost(b)
+	var off := int(d.get("cost_inactive", cost))
+	if cost <= off:
+		return 0
+	if b.kind == "woodentower" or not d.get("ship_lines", []).is_empty():
+		return cost - off
+	return cost - off if _makes_goods(b) else 0
+
+
+## A production building: a line of it makes goods that go to the storage (the services
+## make faith, education ... or nothing).
+func _makes_goods(b: Dictionary) -> bool:
+	for p in b.get("lines", []):
+		for r in p.line.produces:
+			if bool(world.resources[r].get("inventory", false)):
+				return true
+	return false
+
+
+## 0 towers, 1 production of goods in plenty, 2 other production, -1 never (needed now).
+func _unpaid_group(b: Dictionary, needed: Dictionary) -> int:
+	if b.kind == "woodentower":
+		return 0
+	if not data(b).get("ship_lines", []).is_empty():
+		return 2
+	var st = settlement_of(b)
+	var plenty := true
+	for p in b.lines:
+		for r in p.line.produces:
+			if not bool(world.resources[r].get("inventory", false)):
+				continue
+			if needed.has(r):
+				return -1
+			if st == null or int(st.inventory.get(r, 0)) < int(st.limit) * UNPAID_SHARE:
+				plenty = false
+	return 1 if plenty else 2
+
+
+## The goods of st its houses need while they run low, and, while they run low too, what
+## those are made of.
+var _need_chain := {}  # good -> the goods its lines consume ("": the houses' needs)
+
+func _needed_low(st) -> Dictionary:
+	if _need_chain.is_empty():
+		_need_chain[""] = {}
+		for kind in world.buildings:
+			var d: Dictionary = world.buildings[kind]
+			for line in d.productions:
+				for r in line.consumes:
+					if not bool(world.resources[r].get("inventory", false)):
+						continue
+					if d.get("settler", false):
+						_need_chain[""][r] = true
+					else:
+						for g in line.produces:
+							if not _need_chain.has(g):
+								_need_chain[g] = {}
+							_need_chain[g][r] = true
+	var out := {}
+	if st == null:
+		return out
+	var todo: Array = _need_chain[""].keys()
+	while not todo.is_empty():
+		var r: String = todo.pop_back()
+		if out.has(r) or int(st.inventory.get(r, 0)) >= int(st.limit) * UNPAID_SHARE:
+			continue
+		out[r] = true
+		todo.append_array(_need_chain.get(r, {}).keys())
+	return out
+
+
+func _unpaid_stop(p: Dictionary, balance: int) -> void:
+	var needed := {}  # settlement id -> its needed goods
+	var candidates := []
+	for b in buildings:
+		var saving := _unpaid_saving(b)
+		if saving <= 0 or not is_same(owner_of(settlement_of(b)), p):
+			continue
+		var st = settlement_of(b)
+		var sid := str(st.id) if st != null else ""
+		if not needed.has(sid):
+			needed[sid] = _needed_low(st)
+		var group := _unpaid_group(b, needed[sid])
+		if group >= 0:
+			candidates.append([group, -saving, int(b.bseq), b])
+	candidates.sort_custom(func(x, y): return x[0] < y[0] or (x[0] == y[0] and (x[1] < y[1] \
+			or (x[1] == y[1] and x[2] < y[2]))))
+	var first = null
+	for c in candidates:
+		if balance >= 0:
+			break
+		var b: Dictionary = c[3]
+		_unpaid_switch(b, false)
+		balance -= int(c[1])
+		if first == null:
+			first = b
+	if first != null:
+		p.unpaid_stopped_at = tick
+		notify("BUILDINGS_UNPAID", first.origin, {})
+
+
+## The stopped buildings of p: one making a needed good that runs low starts at once; else,
+## when the month was paid, the first (other production, then plenty, then towers) whose
+## cost keeps the balance even.
+func _unpaid_resume(p: Dictionary, balance: int, paid: bool) -> void:
+	var stopped := []
+	var needed := {}
+	for b in buildings:
+		if not b.has("unpaid") or not is_same(owner_of(settlement_of(b)), p):
+			continue
+		var st = settlement_of(b)
+		var sid := str(st.id) if st != null else ""
+		if not needed.has(sid):
+			needed[sid] = _needed_low(st)
+		var group := _unpaid_group(b, needed[sid])
+		if group < 0:
+			_unpaid_switch(b, true)
+			notify("BUILDING_PAID_AGAIN", b.origin, {})
+			continue
+		stopped.append([-group, int(b.bseq), b])
+	if not paid or stopped.is_empty():
+		return
+	stopped.sort_custom(func(x, y): return x[0] < y[0] or (x[0] == y[0] and x[1] < y[1]))
+	for c in stopped:
+		var b: Dictionary = c[2]
+		if balance - (int(data(b).running_cost) - running_cost(b)) >= 0:
+			_unpaid_switch(b, true)
+			notify("BUILDING_PAID_AGAIN", b.origin, {})
+			return
+
+
+## Switches b off for want of gold (on false) or on again (true).
+func _unpaid_switch(b: Dictionary, on: bool) -> void:
+	if not on:
+		var off := []
+		if b.kind == "woodentower":
+			if not b.get("tower_off", false):
+				toggle_tower(b)
+				off.append("tower")
+		elif not data(b).get("ship_lines", []).is_empty():
+			var job = b.get("ship_job")
+			if job != null and not job.get("paused", false):
+				shipyard.toggle_pause(b)
+				off.append("yard")
+		else:
+			for i in b.lines.size():
+				if not b.lines[i].get("paused", false):
+					toggle_line(b, i)
+					if b.lines[i].get("paused", false):
+						off.append(i)
+		b.unpaid = off
+		building_changed.emit(b)
+		return
+	var was: Array = b.get("unpaid", [])
+	b.erase("unpaid")
+	for what in was:
+		if str(what) == "tower":
+			if b.get("tower_off", false):
+				toggle_tower(b)
+		elif str(what) == "yard":
+			var job = b.get("ship_job")
+			if job != null and job.get("paused", false):
+				shipyard.toggle_pause(b)
+		elif int(what) < b.lines.size() and b.lines[int(what)].get("paused", false):
+			toggle_line(b, int(what))
+	building_changed.emit(b)
+
+
+## The player switches it himself: the rule lets go of it.
+func unpaid_release(b: Dictionary) -> void:
+	if b.has("unpaid"):
+		b.erase("unpaid")
+		building_changed.emit(b)
 
 
 func set_tax(st: Dictionary, level: int, value: float) -> void:
@@ -1502,6 +1729,8 @@ func status_of(b: Dictionary) -> String:
 		return "not_connected" if storage_warned(b) else ""
 	if building_owner(b) != me:  # ConcreteObject.has_status_icon
 		return ""
+	if b.has("unpaid"):
+		return "unpaid"  # the port's: stopped for want of gold
 	if b.kind in SHORT_OF_GOODS_ICON:
 		return _short_of_goods_icon(b)
 	if data(b).field:
@@ -3701,7 +3930,7 @@ static func _p(a: Array) -> Vector2i:
 
 const BUILDING_FIELDS := ["health", "health_max", "weapons", "inv", "level", "inhabitants", "last_tax", "extra", "upgrading",
 	"upgrade_at", "next_month", "connected", "queue", "ship_job", "next_job", "st_id",
-	"last_usage_tick", "manual_upgrade", "month_seq", "upgrade_seq", "lacking_months", "line_turn", "plague_deaths_at", "tower_off"]
+	"last_usage_tick", "manual_upgrade", "month_seq", "upgrade_seq", "lacking_months", "line_turn", "plague_deaths_at", "tower_off", "unpaid"]
 
 
 ## The simulation part of a building (the view saves kind, set, origin, rotation).

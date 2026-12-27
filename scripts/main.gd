@@ -3797,6 +3797,7 @@ const STATUS_HELP := {  # horizons/world/status.py helptexts
 	"not_connected": "No road leads from here to the warehouse.",
 	"no_farm": "No farm reaches this field: nobody harvests it.",
 	"no_candles": "The pavilion has no candles: it gives only half its faith. The pastry shop makes them.",
+	"unpaid": "Stopped: your gold does not cover its running costs. It starts again when your balance allows it.",
 }
 
 

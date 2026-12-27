@@ -1423,3 +1423,15 @@ msgstr "Das ist der Spielstand, den du lädst. Speichere unter einem anderen Nam
 
 msgid "The storage in {location} is full: no room for {goods}."
 msgstr "Das Lager in {location} ist voll: kein Platz für {goods}."
+
+msgid "Your gold lasts only about two more months: then the buildings you need least stop, defense towers first."
+msgstr "Euer Gold reicht nur noch etwa zwei Monate: dann halten die Gebäude an, die Ihr am wenigsten braucht, zuerst die Verteidigungstürme."
+
+msgid "Stopped: your gold does not cover its running costs. It starts again when your balance allows it."
+msgstr "Angehalten: Euer Gold deckt seine Betriebskosten nicht. Es läuft wieder an, sobald Eure Bilanz es erlaubt."
+
+msgid "Your treasury is empty: the buildings you need least have stopped to save their running costs. They start again one a month when your balance allows it."
+msgstr "Eure Schatzkammer ist leer: die Gebäude, die Ihr am wenigsten braucht, haben angehalten, um ihre Betriebskosten zu sparen. Sie laufen wieder an, eines pro Monat, sobald Eure Bilanz es erlaubt."
+
+msgid "A building stopped for want of gold works again."
+msgstr "Ein Gebäude, das aus Geldmangel angehalten hatte, arbeitet wieder."

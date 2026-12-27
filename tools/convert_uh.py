@@ -1637,6 +1637,12 @@ def main():
 
 	status = {name: animation(uh, actionsets[set_id]['idle']['45'], packer)
 	          for name, set_id in STATUS_ICONS.items()}
+	# the port's: a building stopped for want of gold (sim._unpaid_month), art/unpaid-icon
+	unpaid = Path(__file__).resolve().parent.parent / 'art/unpaid-icon/as_unpaid/idle'
+	unpaid_time = int(next(unpaid.glob('tm_*')).name.split('_')[1])
+	unpaid_frames = sorted((unpaid / '45').glob(f'*{HD_MARK}.png'))
+	status['unpaid'] = animation(uh, {os.path.relpath(f, uh): [i * unpaid_time / 1000 / len(unpaid_frames)]
+	                                  for i, f in enumerate(unpaid_frames, 1)}, packer)
 	# messages (UH MessageWidget): text, icon and how long they stay, from game.sql
 	game_sql = (uh / 'content/game.sql').read_text()
 	texts = dict(re.findall(r'INSERT INTO "message_text" VALUES\(\'(\w+)\',\s*\'(.*)\'\);', game_sql))
@@ -1652,6 +1658,11 @@ def main():
 	# ... and houses with too few people left for their tier (the fork said nothing)
 	messages['SETTLERS_MOVED_DOWN_FEW'] = dict(messages['SETTLERS_MOVED_OUT'],
 	                                           text='Some of your inhabitants moved down a tier: too few of them were left in their house.')
+	# the port's (sim._unpaid_month): buildings stopped when the gold is gone, and again
+	messages['BUILDINGS_UNPAID'] = dict(messages['NEED_MORE_RES'], visible=messages['SETTLERS_MOVED_OUT']['visible'],
+	                                    text='Your treasury is empty: the buildings you need least have stopped to save their running costs. They start again one a month when your balance allows it.')
+	messages['BUILDING_PAID_AGAIN'] = dict(messages['NEED_MORE_RES'], visible=messages['SETTLERS_MOVED_OUT']['visible'],
+	                                       text='A building stopped for want of gold works again.')
 	messages['SETTLERS_MOVED_DOWN_PLAGUE'] = dict(messages['SETTLERS_MOVED_OUT'],
 	                                              text='Some of your inhabitants moved down a tier: the Black Death left too few of them in their house.')
 

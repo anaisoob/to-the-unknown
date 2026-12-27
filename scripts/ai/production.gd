@@ -2141,6 +2141,8 @@ func _manage_cannon_foundry(b: Dictionary) -> void:
 func manage_production() -> void:
 	var sim = sm.ai.sim
 	for b in production_buildings():
+		if b.has("unpaid"):
+			continue  # stopped for want of gold: the rule starts it again (sim._unpaid_resume)
 		if b.kind == "cannonfoundry":
 			_manage_cannon_foundry(b)
 			continue

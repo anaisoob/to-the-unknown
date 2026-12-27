@@ -1505,6 +1505,9 @@ func run_cmdline(args: Dictionary) -> void:
 		ship_test()
 	if args.has("combat"):  # --combat=duel|hunt|cross[:seconds]
 		combat_test(args.combat)
+	if args.has("unpaidtest"):  # --unpaidtest=SECS (with --loadfrom): no gold and the lowest taxes, half the time
+		unpaid_test(int(args.unpaidtest))
+		return
 	if args.has("oldvillages"):  # --oldvillages[=SECS] (with --loadfrom of an AI game): as a full town from before the merchants
 		old_villages_test(int(args.oldvillages) if args.oldvillages != "" else 600)
 	if args.has("merchants"):
@@ -2209,3 +2212,40 @@ func _append_ai_run(args: Dictionary, rows: Array) -> void:
 	for r in rows:
 		f.store_line(r)
 	f.close()
+
+
+## The no-gold rule (sim._unpaid_month): the player's gold taken and his taxes at the lowest
+## for the first half, then the taxes high again; each month what stopped and started.
+func unpaid_test(seconds: int) -> void:
+	var sim = main.sim
+	var told := []
+	sim.message.connect(func(id, point, _v):
+		if id in ["BUILDINGS_UNPAID", "BUILDING_PAID_AGAIN"]:
+			told.append("%s %s" % [id, point]))
+	var old_tax := {}
+	for st in sim.settlements:
+		if st.owner == sim.me:
+			old_tax[st.id] = st.tax.duplicate()
+			for level in st.tax.size():
+				sim.set_tax(st, level, sim.TAX_MIN)
+	sim.player.gold = 0
+	for i in seconds * sim.TICKS_PER_SECOND:
+		sim.step()
+		if i == seconds * sim.TICKS_PER_SECOND / 2:
+			for st in sim.settlements:
+				if old_tax.has(st.id):
+					for level in st.tax.size():
+						sim.set_tax(st, level, sim.TAX_MAX)
+			print("  taxes up at t=%ds" % (i / sim.TICKS_PER_SECOND))
+		if i % sim.MONTH == sim.MONTH - 1:
+			var kinds := {}
+			var shown := 0
+			for b in sim.buildings:
+				if b.has("unpaid"):
+					kinds[b.kind] = int(kinds.get(b.kind, 0)) + 1
+				if sim.status_of(b) == "unpaid":
+					shown += 1
+			print("t=%ds gold %d balance %d stopped %s icons %d %s" % [(i + 1) / sim.TICKS_PER_SECOND,
+				int(sim.player.gold), main.ui.hud.balance(), kinds, shown, told])
+			told.clear()
+	main.get_tree().quit(0)
