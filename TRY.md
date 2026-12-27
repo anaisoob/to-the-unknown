@@ -847,3 +847,7 @@ farm is near it. Workshops still fetch straight from a maker in their reach.
 | Any game: spend the gold down with a negative balance | Messages at about 10 and 2 months of gold left; at 0 the towers and the production you need least stop with the turning money sack with a red cross over them (tooltip: stopped, gold does not cover its running costs); food and needs that run low keep going. Switching one on yourself takes it out of the rule. |
 | `build-next/linux/ToTheUnknown.x86_64 -- --loadfrom=/abs/super.json --gold=0`, then all taxes to the lowest | The no-gold rule in the game: warnings, stop message, money sack icons, buildings back one a month after taxes up. |
 | `build-next/linux/ToTheUnknown.x86_64 -- --map=triple --quickstart --nopirate --routetest=0` | The huker's route unloads tools at St. Kitts (28 of 30): soon its panel says the storage is full. |
+
+## Citizens' houses, stone below and timber above
+A game with citizens: as_stonehouse15-18 among their houses (stone ground floor, timber frame
+with white or ochre plaster above; 16 and 18 with corner stones), as often as each other look.

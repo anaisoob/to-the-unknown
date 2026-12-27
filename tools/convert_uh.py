@@ -154,7 +154,10 @@ EXTRA_VARIANTS = {
 	                   (9, 'as_stonehouse4'), (10, 'as_stonehouse4'),
 	                   # with squared corner stones (quoins)
 	                   (11, 'as_stonehouse1'), (12, 'as_stonehouse4'), (13, 'as_stonehouse1'),
-	                   (14, 'as_stonehouse4'))},
+	                   (14, 'as_stonehouse4'),
+	                   # stone ground floor, timber-framed upper storey (art/citizen-townhouses/timbered.py)
+	                   (15, 'as_stonehouse4'), (16, 'as_stonehouse4'), (17, 'as_stonehouse4'),
+	                   (18, 'as_stonehouse1'))},
 	# the settlers' half-timbered house, manthus's (its ground floor) with Janexx's thatch, half as
 	# often as each of the others (art/settler-house3/render.py)
 	'as_house3': ('tent', 'TIER.SETTLERS', 'settler-house3', 'as_house1', 5),
