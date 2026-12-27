@@ -18,14 +18,20 @@ const NOT_DIRECTLY_BUILDABLE := ["farm", "tree", "fishdeposit", "claydeposit", "
 # their capacity does not limit the chain (ignore_production)
 const IGNORE_PRODUCTION := ["tree", "fishdeposit", "claydeposit", "mountain", "stonedeposit"]
 const FIELDS := {"potatofield": "15", "pasture": "2", "sugarfield": "17", "tobaccofield": "30", "hopfield": "89",
-	"pigsty": "34", "cattlerun": "33", "chickenrun": "150", "cornfield": "42"}  # field kind -> its good
+	"pigsty": "34", "cattlerun": "33", "chickenrun": "150", "cornfield": "42", "alvearies": "59"}  # field kind -> its good
 # the port's: when no farm with more fields fits, these are still built for the hops, animals
 # corn, tobacco or sugar there are (else the chain waits for the fields for ever: seed 12
 # had 5 sugar cane fields, 64 sugar in store and no distillery, so no tavern, for 80 minutes)
-const MAKERS_FOR_WHAT_THERE_IS := ["brewery", "butchery", "windmill", "bakery", "tobacconist", "distillery"]
+const MAKERS_FOR_WHAT_THERE_IS := ["brewery", "butchery", "windmill", "bakery", "tobacconist", "distillery", "pastryshop"]
 # the port's own too (Standard and Hard): chickens, a field of the farm; of the two sorts of
 # farm food the one with fewer fields looks cheaper, so that it builds both
 const CHICKEN_KINDS := ["chickenrun"]
+# the port's (Standard and Hard): the pavilions' candles from the merchants on (sim.CANDLES_FROM;
+# without them a pavilion gives half its faith and houses moved down: seed 3 Hard, 91 times,
+# all four pavilions without candles): alvearies, the farm's honeycombs, the pastry shop. The
+# pastry shop is a way to the candles only (its sugar would join the liquor's chain)
+const CANDLE_KINDS := ["alvearies", "pastryshop"]
+const CANDLES := "56"
 const EGGS := "150"
 const FEWER_FIELDS := 0.7
 const FOOD := "5"
@@ -58,7 +64,7 @@ func tier_of(kind: String) -> int:
 
 func known() -> Array:
 	if _known == null:
-		_known = KNOWN + (CHICKEN_KINDS if meat() else [])
+		_known = KNOWN + (CHICKEN_KINDS + CANDLE_KINDS if meat() else [])
 	return _known
 
 
@@ -94,7 +100,7 @@ func _get_chain(res: String, ratio: float, depth: int):
 	var options := []
 	for kind in known():
 		for line in world().buildings[kind].get("productions", []):
-			if not line.produces.has(res):
+			if not line.produces.has(res) or (kind == "pastryshop" and res != CANDLES):
 				continue
 			var possible := true
 			var children := []

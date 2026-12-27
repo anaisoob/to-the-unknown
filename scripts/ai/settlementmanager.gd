@@ -381,7 +381,7 @@ func execute_goal(name: String) -> String:
 				"ToolsGoal", "CannonGoal", "CoastalTowerGoal", "MountainCoverageGoal", "StoneDepositCoverageGoal", "BoatBuilderGoal",\
 				"EnlargeCollectorAreaGoal", "ImproveCollectorCoverageGoal", "StorageSpaceGoal", "FeederFoodGoal",\
 				"FeederTextileGoal", "FeederLiquorGoal", "FeederSaltGoal", "FeederTobaccoProductsGoal", "FeederBeerGoal",\
-				"BreadGoal", "FeederMeatGoal", "FeederBreadGoal":
+				"BreadGoal", "FeederMeatGoal", "FeederBreadGoal", "CandlesGoal":
 			result = production.execute(name)
 	if ai.goal_trace.has(name):
 		print("goaltrace min %.1f %s sm%d %s -> %s" % [ai.sim.tick / 960.0, ai.player.id, ai.settlement_managers.find(self), name, result])

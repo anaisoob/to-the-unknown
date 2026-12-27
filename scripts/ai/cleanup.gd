@@ -5,7 +5,7 @@ extends RefCounted
 ## kind in the settlement, and the remaining production must suffice for all demand.
 
 const KINDS := ["weaver", "distillery", "tobacconist", "saltponds", "brickyard", "charcoalburner", "smeltery",
-	"toolmaker", "butchery", "brewery", "windmill", "bakery"]
+	"toolmaker", "butchery", "brewery", "windmill", "bakery", "pastryshop"]
 const IDLE := 10 * 60 * 16
 const INTERVAL := 5 * 60 * 16
 
@@ -78,7 +78,7 @@ func spare(sm, b: Dictionary) -> bool:
 			else:
 				left = production.production_of(b.kind, res) - mine
 				for root in [production.TEXTILE, production.GET_TOGETHER, production.SALT, production.TOBACCO_PRODUCTS, production.BEER,
-						production.MEAT, production.BREAD,
+						production.MEAT, production.BREAD, production.CANDLES,
 						production.TOOLS, production.BRICKS, production.CANNON]:
 					need += production.requirement(root) * production.chains.get_ratio(res, production.chains.chain(root))
 					need += production.for_others(root) / production.PRODUCTION_LEVEL_MULTIPLIER \

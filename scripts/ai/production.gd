@@ -32,6 +32,11 @@ const MEAT_GOAL := ["MeatGoal", 505, 0, 2]
 const MEAT := "151"
 const BREAD_GOAL := ["BreadGoal", 495, 13, 3]
 const BREAD := "152"
+# the port's: the pavilions' candles (chain.CANDLE_KINDS), Standard and Hard, from the citizens on
+# (a tier before the merchants' pavilions need them)
+const CANDLES_GOAL := ["CandlesGoal", 498, 0, 3]
+const CANDLES := "56"
+const FAITH := "11"
 const TOOLS := "6"
 const DUMMY_TOOLS_REQUIREMENT := 0.001
 const CANNON_GOAL := ["CannonGoal", 540, 0, 3]  # alarm_priority 990 (NavyPlanner)
@@ -81,9 +86,9 @@ const FARM_IMMEDIATE_CONNECTION_IMPORTANCE := 0.005
 const FARM_IMMEDIATE_CONNECTION_ROAD := 3
 const FARM_IMMEDIATE_CONNECTION_FREE := 1
 const ADD_FIELD_VALUE := {"potatofield": 1.5, "pasture": 2.5, "sugarfield": 3.5, "tobaccofield": 3.5, "hopfield": 3.5,
-	"pigsty": 2.5, "cattlerun": 2.5, "chickenrun": 1.5, "cornfield": 3.5}  # ModifiedFieldEvaluator (pigsty, cattle run: the port's, as the pasture)
+	"pigsty": 2.5, "cattlerun": 2.5, "chickenrun": 1.5, "cornfield": 3.5, "alvearies": 3.5}  # ModifiedFieldEvaluator (pigsty, cattle run: the port's, as the pasture)
 const REMOVE_UNUSED_FIELD_PENALTY := {"potatofield": 0.0, "pasture": 1.0, "sugarfield": 1.5, "tobaccofield": 1.5, "hopfield": 1.5,
-	"pigsty": 1.0, "cattlerun": 1.0, "chickenrun": 0.0, "cornfield": 1.5}
+	"pigsty": 1.0, "cattlerun": 1.0, "chickenrun": 0.0, "cornfield": 1.5, "alvearies": 1.5}
 const WV_ALIGNMENT_IMPORTANCE := 0.02        # WeaverEvaluator
 const WV_FARM_DISTANCE_IMPORTANCE := 0.3
 const WV_DISTANCE_PENALTY := 2
@@ -241,6 +246,14 @@ func _requirement(res: String) -> float:
 		return DUMMY_TOOLS_REQUIREMENT if int(sm.ai.player.settler_level) > 1 else 0.0
 	if res == CANNON:  # a dummy amount while the navy planner wants warships
 		return DUMMY_CANNON_REQUIREMENT if sm.ai.need_more_combat_ships else 0.0
+	if res == CANDLES:  # the port's: what the pavilions burn
+		if int(sm.ai.player.settler_level) < CANDLES_GOAL[3]:
+			return 0.0
+		var need := 0.0
+		for line in data("pavilion").productions:
+			if line.consumes.has(CANDLES):
+				need += own_buildings("pavilion").size() * float(line.consumes[CANDLES]) / float(line.time) / TPS
+		return need
 	if res == LIQUOR:  # what the get-together needs
 		return chains.get_ratio(LIQUOR, chains.chain(GET_TOGETHER)) * requirement(GET_TOGETHER)
 	var total := 0.0
@@ -257,7 +270,7 @@ func _requirement(res: String) -> float:
 
 
 # the goods the settlement manager keeps a production chain for (get_resource_production)
-const CHAIN_RESOURCES := ["4", "5", "3", "27", "7", "6", "32", "29", "40", "91", "151", "152"]
+const CHAIN_RESOURCES := ["4", "5", "3", "27", "7", "6", "32", "29", "40", "91", "151", "152", "56"]
 const LIQUOR := "22"
 # feeder islands (goal/feederchaingoal.py): their chains produce for the player's other
 # settlements; priority = the personality's (FoodGoal, TextileGoal, LiquorGoal,
@@ -358,7 +371,7 @@ func _storage_space_update() -> bool:
 
 const GOALS := [BOARDS_GOAL, SIGNAL_FIRE_GOAL, COASTAL_TOWER_GOAL, ENLARGE_GOAL, IMPROVE_GOAL, BRICKS_GOAL, CLAY_DEPOSIT_COVERAGE_GOAL,
 	STONE_DEPOSIT_COVERAGE_GOAL, MOUNTAIN_COVERAGE_GOAL, FOOD_GOAL, TEXTILE_GOAL, GET_TOGETHER_GOAL, SALT_GOAL,
-	TOBACCO_PRODUCTS_GOAL, BEER_GOAL, MEAT_GOAL, BREAD_GOAL, TOOLS_GOAL, CANNON_GOAL, BOAT_BUILDER_GOAL]
+	TOBACCO_PRODUCTS_GOAL, BEER_GOAL, MEAT_GOAL, BREAD_GOAL, CANDLES_GOAL, TOOLS_GOAL, CANNON_GOAL, BOAT_BUILDER_GOAL]
 # SettlementManager.__init_goals on a feeder island (MedicalProducts left out: nothing
 # but the doctor uses medical herbs, so its ideal level is always 0)
 const FEEDER_GOALS := [BOARDS_GOAL, SIGNAL_FIRE_GOAL, COASTAL_TOWER_GOAL, ENLARGE_GOAL, IMPROVE_GOAL, BRICKS_GOAL, STORAGE_SPACE_GOAL,
@@ -509,6 +522,11 @@ func add_goals(goals: Array, tents: int) -> void:
 				active = _chain_goal_update(TOBACCO_PRODUCTS)
 			"BeerGoal":
 				active = _chain_goal_update(BEER)
+			"CandlesGoal":  # Standard and Hard, once there are pavilions
+				active = not sm.ai.difficulty.easy() and not own_buildings("pavilion").is_empty() \
+					and _chain_goal_update(CANDLES)
+				if lacking.has(FAITH):
+					priority += LACKING_PRIORITY
 			"SignalFireGoal":
 				active = not sm.ai.sim.trader.ships.is_empty() and own_buildings("signalfire").is_empty()
 			"BricksGoal":
@@ -572,6 +590,8 @@ func execute(name: String) -> String:
 			return _chain_result(chains.build(TOBACCO_PRODUCTS, goal_amount(TOBACCO_PRODUCTS)))
 		"BeerGoal":
 			return _chain_result(chains.build(BEER, goal_amount(BEER)))
+		"CandlesGoal":
+			return _chain_result(chains.build(CANDLES, goal_amount(CANDLES)))
 		"SignalFireGoal":
 			return build_best("signalfire", func(): return _signal_fire_options())
 		"BricksGoal":
@@ -1082,6 +1102,9 @@ func build_kind(kind: String, res: String) -> String:
 		"bakery":
 			return build_best("bakery", func(): return _farm_goods_options("bakery", "cornfield",
 					TC_FARM_DISTANCE_IMPORTANCE, TC_DISTANCE_PENALTY, TC_ALIGNMENT_IMPORTANCE))
+		"pastryshop":  # the port's candles: by the farms with alvearies
+			return build_best("pastryshop", func(): return _farm_goods_options("pastryshop", "alvearies",
+					TC_FARM_DISTANCE_IMPORTANCE, TC_DISTANCE_PENALTY, TC_ALIGNMENT_IMPORTANCE))
 		"mine":
 			return build_best("mine", func(): return _pit_options("mine", RAW_IRON))
 		"stonepit":
@@ -1102,7 +1125,7 @@ func build_kind(kind: String, res: String) -> String:
 			return sm.village_builder.build_village_building("tavern")
 		"farm":
 			return build_farm(FIELD_FOR.get(res, ""))
-		"potatofield", "pasture", "sugarfield", "tobaccofield", "hopfield", "pigsty", "cattlerun", "chickenrun", "cornfield":
+		"potatofield", "pasture", "sugarfield", "tobaccofield", "hopfield", "pigsty", "cattlerun", "chickenrun", "cornfield", "alvearies":
 			return build_field(kind)
 	return "impossible"
 
@@ -1548,7 +1571,7 @@ func _signal_fire_options() -> Array:
 # --- farms and fields (building/farm.py, building/field.py) ------------------------------
 
 const FIELD_FOR := {"5": "potatofield", "10": "pasture", "18": "sugarfield", "31": "tobaccofield", "90": "hopfield",
-	"36": "pigsty", "35": "cattlerun", "43": "cornfield"}  # AbstractFarm.get_purpose
+	"36": "pigsty", "35": "cattlerun", "43": "cornfield", "60": "alvearies"}  # AbstractFarm.get_purpose
 const FIELD_POS := [Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2), Vector2i(1, 0), Vector2i(1, 1),
 	Vector2i(1, 2), Vector2i(2, 0), Vector2i(2, 1), Vector2i(2, 2)]
 const FIELD_OFFSETS := [Vector2i(-3, -3), Vector2i(-3, 0), Vector2i(-3, 3), Vector2i(0, -3), Vector2i(0, 3),
@@ -1740,7 +1763,7 @@ func build_farm(field_kind: String) -> String:
 const REPLACE_FIELD_TICKS := 3 * 60 * TPS
 const FIELD_FINAL := {"potatofield": ["5", 150], "chickenrun": ["5", 150], "pasture": ["3", 60],
 	"sugarfield": ["22", 60], "tobaccofield": ["32", 60], "hopfield": ["91", 60], "cornfield": ["152", 60],
-	"pigsty": ["151", 60], "cattlerun": ["151", 60]}  # pens too: seed 8 sat on 295 meat without room for corn
+	"pigsty": ["151", 60], "cattlerun": ["151", 60], "alvearies": ["56", 30]}  # pens too: seed 8 sat on 295 meat without room for corn
 
 
 ## The port's: no room for another farm. A field whose good the player has plenty of gives
@@ -1801,7 +1824,7 @@ func _swap_field(f: Dictionary, field_kind: String) -> String:
 
 const PENS := ["pigsty", "cattlerun"]
 const FIELDS_KINDS := ["potatofield", "pasture", "sugarfield", "tobaccofield", "hopfield", "pigsty", "cattlerun", "chickenrun",
-	"cornfield"]
+	"cornfield", "alvearies"]
 
 
 func _positive_alignment() -> Dictionary:
@@ -2105,7 +2128,7 @@ func production_buildings() -> Array:
 # the stonemason), and the port's butchery
 const PRODUCTION_KINDS := ["fisherman", "lumberjack", "farm", "claypit", "brickyard", "weaver", "distillery",
 	"mine", "smeltery", "toolmaker", "charcoalburner", "tobacconist", "saltponds", "cannonfoundry", "butchery", "brewery",
-	"windmill", "bakery"]
+	"windmill", "bakery", "pastryshop"]
 
 
 func _production_buildings() -> Array:
@@ -2145,6 +2168,11 @@ func manage_production() -> void:
 			continue  # stopped for want of gold: the rule starts it again (sim._unpaid_resume)
 		if b.kind == "cannonfoundry":
 			_manage_cannon_foundry(b)
+			continue
+		if b.kind == "pastryshop":  # the port's: only the candles (the sugar line took half the honeycombs)
+			for i in b.lines.size():
+				if bool(b.lines[i].get("paused", false)) == b.lines[i].line.produces.has(CANDLES):
+					sim.toggle_line(b, i)
 			continue
 		var b_data: Dictionary = sim.world.buildings[b.kind]  # sim.free_space, spelled out
 		var storage: Dictionary = b_data.storage

@@ -47,7 +47,7 @@ const BRICKS_FIRST_TENTS := 20
 const BRICKS_PRIORITY := 810   # above FoodGoal (800)
 const NEXT_TIER_TENTS := 40     # a village this big: the next tier's goods before more food
 const NEXT_TIER_GOALS := ["TextileGoal", "GetTogetherGoal", "SaltGoal", "MeatGoal", "TobaccoProductsGoal", "BeerGoal",
-	"BreadGoal", "ToolsGoal"]
+	"BreadGoal", "CandlesGoal", "ToolsGoal"]
 const BUDGET_RESERVE := 1500
 const BUDGET_GOALS := ["TentGoal", "CommunityGoal", "BricksGoal", "ClayDepositCoverageGoal",
 	"BoardsGoal", "TradingShipGoal", "FoundFeederIslandGoal"]
@@ -75,7 +75,7 @@ const MATERIALS_STOCK := 20
 const STOCK_FULL := 0.6        # a share of the settlement's storage limit
 const STOCK_GOALS := {"BoardsGoal": "4", "FoodGoal": "5", "TextileGoal": "3", "BricksGoal": "7",
 	"SaltGoal": "29", "TobaccoProductsGoal": "32", "BeerGoal": "91",
-	"MeatGoal": "151", "BreadGoal": "152"}
+	"MeatGoal": "151", "BreadGoal": "152", "CandlesGoal": "56"}
 
 var ai
 var level := "easy"
