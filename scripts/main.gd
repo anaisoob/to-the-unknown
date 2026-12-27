@@ -257,10 +257,11 @@ func _ready() -> void:
 			b.bar_until = Time.get_ticks_msec() + ships.HEALTH_DISPLAY_MS
 			ships.hit_buildings[int(b.id)] = b)
 	# battle music: the local player's ships fire or are hit, its buildings are hit (not when
-	# its warehouses and towers fire on their own: pirates passing by, often)
-	sim.combat.fired.connect(func(ship, _dest, _side): if _mine(ship): Audio.battle_heard())
-	sim.combat.impact.connect(func(_p, hit): if hit is Dictionary and _mine(hit): Audio.battle_heard())
-	sim.combat.building_hit.connect(func(b): if sim.building_owner(b) == sim.me: Audio.battle_heard())
+	# its warehouses and towers fire on their own: pirates passing by, often), and only
+	# where the view shows it (the pirate meets some ship of his every few minutes)
+	sim.combat.fired.connect(func(ship, _dest, _side): if _mine(ship) and _battle_seen(sim.combat.pos(ship)): Audio.battle_heard())
+	sim.combat.impact.connect(func(p, hit): if hit is Dictionary and _mine(hit) and _battle_seen(p): Audio.battle_heard())
+	sim.combat.building_hit.connect(func(b): if sim.building_owner(b) == sim.me and _battle_seen(Vector2(b.origin)): Audio.battle_heard())
 	sim.combat.battery_fired.connect(func(b, dest): combatfx.battery(b, dest))
 	sim.combat.tower_fired.connect(func(b, dest): combatfx.battery(b, dest))
 	sim.message.connect(ui.add_message)
@@ -3221,6 +3222,12 @@ func _update_listener() -> void:
 ## Weapon._play_shot: one of the cannon sounds, only for shots near the view.
 func _mine(unit: Dictionary) -> bool:
 	return str(unit.get("owner", sim.LOCAL)) == sim.me
+
+
+## A fight at this tile is on the screen (or just beside it).
+func _battle_seen(tile: Vector2) -> bool:
+	var view := get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()
+	return view.grow(100.0).has_point(to_screen(tile))
 
 
 func _on_shot(at: Vector2) -> void:

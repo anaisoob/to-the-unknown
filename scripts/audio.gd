@@ -42,7 +42,7 @@ var volume_effects := DEFAULT_EFFECTS  # VolumeEffects (0..0.5, shown as 0..100 
 var disabled_music := {}           # DisabledMusic: track names never played
 # battle music (the port's own): while the local player fights, a battle track (tracks.json
 # "battle", not among the others) fades in; BATTLE_HOLD s after the last shot it fades out
-const BATTLE_HOLD := 20.0
+const BATTLE_HOLD := 8.0  # a broadside every 3 s: it fades out soon after the fight
 const MUSIC_FADE := 1.5
 var battle_tracks: Array = []
 var in_battle := false
@@ -231,7 +231,7 @@ func _battle_choice() -> String:
 	return "" if enabled.is_empty() else str(enabled[rng.randi_range(0, enabled.size() - 1)])
 
 
-## The local player fires or is hit: battle music (faded in), held BATTLE_HOLD s.
+## The local player fires or is hit in view: battle music (faded in), held BATTLE_HOLD s.
 func battle_heard() -> void:
 	if not _on():
 		return
