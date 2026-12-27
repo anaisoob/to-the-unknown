@@ -194,6 +194,8 @@ static func _map_balance(value: float, n: float, m: float) -> float:
 
 func tick() -> void:
 	var idle := idle_ships()
+	if not ai.difficulty.easy() and ai.navy_planner.at_war():
+		idle = _without_home_guard(idle)
 	var me: String = str(ai.player.id)
 	var best = null  # [score, condition, outcome]
 	for other in ai.sim.players:
@@ -215,6 +217,22 @@ func tick() -> void:
 	var mission = _request_strategy(best[2].type, best[2].strategy, best[2].player, idle)
 	if mission != null:
 		ai.combat_manager.start_mission(mission, _identifier(best[1], best[2].player))  # lockable: all
+
+
+## Standard and Hard at war keep one warship out of the attack missions (the port's: the
+## fork sends them all): the one nearest the first warehouse stays to guard the trade ships.
+func _without_home_guard(idle: Array) -> Array:
+	if idle.is_empty() or ai.settlement_managers.is_empty():
+		return idle
+	var w = ai.settlement_managers[0].warehouse()
+	if w == null:
+		return idle
+	var home := Vector2(w.origin)
+	var keep = idle[0]
+	for s in idle:
+		if ai.sim.combat.pos(s).distance_to(home) < ai.sim.combat.pos(keep).distance_to(home):
+			keep = s
+	return idle.filter(func(s): return not is_same(s, keep))
 
 
 ## Condition.get_identifier: its class and the player.
