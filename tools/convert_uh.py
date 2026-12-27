@@ -26,6 +26,8 @@ import gui_variants  # tools/gui_variants.py
 import yaml
 from PIL import Image
 
+FRIGATE_HOLD_LIMIT = 60  # the frigate's hold (ours; UH gives it the huker's)
+FRIGATE_HOLD_SLOTS = 2
 PAGE = 4096
 HD_MARK = '@2x'
 ROTATIONS = ('45', '135', '225', '315')
@@ -1196,6 +1198,8 @@ def main():
 
 	ship = ship_unit('huker.yaml')
 	ship_units = {'HUKER_SHIP': ship, 'FRIGATE': ship_unit('frigate.yaml'), 'PIRATE_SHIP': ship_unit('pirate.yaml')}
+	# ours: a warship full of guns, powder and crew has a small hold (UH: the huker's 4 slots, 120)
+	ship_units['FRIGATE'].update({'limit': FRIGATE_HOLD_LIMIT, 'slots': FRIGATE_HOLD_SLOTS})
 	for u in ship_units.values():
 		set_id = next(iter(yaml.safe_load((objects / 'units/ships' / {'Huker': 'huker.yaml', 'Frigate': 'frigate.yaml',
 		                                   'Pirate': 'pirate.yaml'}[u['name']]).read_text())['actionsets']['TIER.SAILORS']))
