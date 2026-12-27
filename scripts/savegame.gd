@@ -32,6 +32,10 @@ var named_path := ""  # the named save this game was last saved to or loaded fro
 var _screen: Image  # the game as it was before the open dialogs
 var _autosave_timer := 0.0
 var _autosave_failure_reported := false
+## The port's: an autosave is written on a thread (a big game's JSON took ~200 ms of a frame,
+## his slow-frame log); [path, part, message, t0] of the one being written.
+var _writer: Thread = null
+var _writing := []
 
 
 func _init(view: Main) -> void:
@@ -192,6 +196,8 @@ func tick(delta: float) -> void:
 	if every <= 0:
 		_autosave_timer = 0.0
 		return
+	if _writer != null and not _writer.is_alive():
+		finish_writing()
 	_autosave_timer += delta
 	if _autosave_timer >= every:
 		_autosave_timer = 0.0
@@ -205,12 +211,45 @@ func autosave() -> void:
 		return
 	if main.tick_rate == 0:
 		return
+	if _writer != null:
+		return  # the last one is still being written
 	DirAccess.make_dir_recursive_absolute(AUTOSAVE_DIR)
-	if save_game(_new_path(AUTOSAVE_DIR, "autosave-"), "AUTOSAVE"):
-		_delete_dispensable(AUTOSAVE_DIR, "autosave-", preload("res://scripts/settings.gd").autosave_settings()[1])
-	elif not _autosave_failure_reported:
+	if not save_game(_new_path(AUTOSAVE_DIR, "autosave-"), "AUTOSAVE", true):
+		_autosave_failed()
+
+
+func _autosave_failed() -> void:
+	if not _autosave_failure_reported:
 		_autosave_failure_reported = true  # tell once per game, not every interval
 		main.ui.show_toast("Your game has not been saved.")
+
+
+## Waits for the autosave on its thread, then puts it in place (or reports it failed).
+func finish_writing() -> void:
+	if _writer == null:
+		return
+	var ok: bool = _writer.wait_to_finish()
+	_writer = null
+	var path: String = _writing[0]
+	var part: String = _writing[1]
+	if not ok or DirAccess.rename_absolute(part, path) != OK:
+		DirAccess.remove_absolute(part)
+		_autosave_failed()
+		return
+	if _read[0] == path:
+		_read = ["", {}]
+	_delete_dispensable(AUTOSAVE_DIR, "autosave-", preload("res://scripts/settings.gd").autosave_settings()[1])
+	main.ui.add_message(_writing[2])
+
+
+static func _write_file(data: Dictionary, part: String) -> bool:
+	var f := FileAccess.open(part, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(_with_checksum(JSON.stringify(data, "", false, true)))
+	var ok := f.get_error() == OK
+	f.close()
+	return ok
 
 
 ## The map's objects as they are saved (also the replay test's state).
@@ -227,7 +266,9 @@ func objects_state() -> Array:
 	return objs
 
 
-func save_game(path: String, message := "QUICKSAVE") -> bool:
+func save_game(path: String, message := "QUICKSAVE", background := false) -> bool:
+	if not background:
+		finish_writing()  # (an autosave on its way goes first)
 	var t0 := Time.get_ticks_usec()
 	if not main.pause_menu.is_open() and not main.quitting():
 		take_screen()  # else the one from before the pause menu
@@ -250,12 +291,16 @@ func save_game(path: String, message := "QUICKSAVE") -> bool:
 			"bounds": main.world.bounds}
 	# beside the old game, which goes only when everything is written
 	var part := path + ".part"
-	var f := FileAccess.open(part, FileAccess.WRITE)
-	if f == null:
-		return false
-	f.store_string(_with_checksum(JSON.stringify(data, "", false, true)))
-	var ok := f.get_error() == OK
-	f.close()
+	if background:  # a copy the game does not change meanwhile; the thread makes the text
+		_writer = Thread.new()
+		_writing = [path, part, message, t0]
+		_writer.start(_write_file.bind(data.duplicate(true), part))
+		counter += 1
+		saved_tick = main.sim.tick
+		saved_orders = main.commands.given
+		preload("res://scripts/perflog.gd").timed("autosave", t0)  # (this frame's part)
+		return true
+	var ok := _write_file(data, part)
 	if not ok or DirAccess.rename_absolute(part, path) != OK:
 		DirAccess.remove_absolute(part)
 		return false
