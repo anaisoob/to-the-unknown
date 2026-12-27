@@ -833,3 +833,5 @@ farm is near it. Workshops still fetch straight from a maker in their reach.
 | Build storage tents in a big game (or watch an AI build them) | No short stall at each tent |
 | Music options | "Never Go Full Bard" among the tracks |
 | A pirate attacks one of your ships far from the view | No battle music; click the message and watch the fight: it starts, and fades out about 8 s after the last shot |
+| Leave a game for the main menu while an in-game track plays | The menu's theme fades in, as when the game starts |
+| At war with a computer player (Standard or Hard), attack one of its frigates near its other idle frigates | They come to help; a lone frigate beside its idle fellows no longer flees from an even fight |

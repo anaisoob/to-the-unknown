@@ -20,6 +20,9 @@ const RETRY_BLOCKED_TICKS := 16
 const CHASE_TARGET_RANGE := 5.0
 const REGULAR_THRESHOLD := 1.0  # BehaviorRegular.power_balance_threshold
 const AGGRESSIVE_THRESHOLD := 0.8
+const HELP_RANGE := 25.0  # the port's: own idle warships this near a fight join it
+const HELP_RETRY := 30 * 16  # ticks before a helper is called against the same ship again
+var _joined := {}  # helper ship id -> [target id, tick]: it gave up (no way, fled): not at once again
 # BehaviorProfile actions[offensive]: [behaviour, weight]
 const ACTIONS := {
 	"aggressive": [["regular", 0.35], ["aggressive", 0.65]],
@@ -187,20 +190,50 @@ func _react(group: Array, around: Array, mission = null) -> bool:
 	var fighting := around.filter(func(s): return is_fighter(s))
 	var working := around.filter(func(s): return is_worker(s))
 	var env := {"ship_group": group}
+	var strength: Array = group + _helpers(group) if not fighting.is_empty() or not pirates.is_empty() else group
 	if not fighting.is_empty():
 		env.enemies = fighting
-		env.power_balance = power_balance(group, fighting)
+		env.power_balance = power_balance(strength, fighting)
 		request_action("fighting_ships_in_sight", env)
 	elif not pirates.is_empty():
 		env.enemies = pirates
-		env.power_balance = power_balance(group, pirates)
+		env.power_balance = power_balance(strength, pirates)
 		request_action("pirate_ships_in_sight", env)
 	elif not working.is_empty():
 		env.enemies = working
 		request_action("working_ships_in_sight", env)
 	else:
 		return false
+	_call_helpers(group)
 	return true
+
+
+## The port's (Standard and Hard): own idle warships of no fleet near the group, not
+## fighting yet. They count in its strength and join the fight it starts.
+func _helpers(group: Array) -> Array:
+	if ai.difficulty.easy():
+		return []
+	var ids := group.map(func(g): return int(g.id))
+	return ai.own_ships().filter(func(s): return is_fighter(s) and not ids.has(int(s.id)) \
+		and not sim.combat.is_attacking(s) and ai.ship_states.get(s.id, "") == "idle" and not in_fleet(s) \
+		and group.any(func(g): return ship_pos(g).distance_to(ship_pos(s)) <= HELP_RANGE))
+
+
+func _call_helpers(group: Array) -> void:
+	var target = null
+	for g in group:
+		var t = sim.combat.target_of(g)
+		if t != null and t.has("ticks") and (is_fighter(t) or is_pirate(t)):
+			target = t
+			break
+	if target == null:
+		return
+	for h in _helpers(group):
+		var last: Array = _joined.get(int(h.id), [-1, -HELP_RETRY])
+		if int(last[0]) == int(target.id) and sim.tick - int(last[1]) < HELP_RETRY:
+			continue
+		_joined[int(h.id)] = [int(target.id), sim.tick]
+		sim.combat.attack(h, target)
 
 
 # --- CombatManager.lookout -----------------------------------------------------------------
@@ -253,7 +286,10 @@ func _mission_combat(m: Dictionary) -> void:
 ## two of his frigates and stayed beside them).
 func _too_weak(group: Array, around: Array) -> bool:
 	var armed := around.filter(func(s): return is_fighter(s) or is_pirate(s))
-	return not armed.is_empty() and power_balance(group, armed) < AGGRESSIVE_THRESHOLD
+	if armed.is_empty():
+		return false
+	# the port's: own idle warships near it would join (his remark: together they are stronger)
+	return power_balance(group + _helpers(group), armed) < AGGRESSIVE_THRESHOLD
 
 
 ## handle_uncertain_combat: hostile ships near a fleet on its way stop it.
@@ -557,11 +593,16 @@ func save_state() -> Dictionary:
 				if v != null:
 					e.voyages[str(id)] = v
 		out.append(e)
-	return {"missions": out, "locks": locks.duplicate(), "next_id": next_id}
+	var joined := {}
+	for id in _joined:
+		joined[str(id)] = _joined[id].duplicate()
+	return {"missions": out, "locks": locks.duplicate(), "next_id": next_id, "joined": joined}
 
 
 func load_state(d: Dictionary) -> void:
 	next_id = int(d.get("next_id", 1))
+	for k in d.get("joined", {}):
+		_joined[int(k)] = [int(d.joined[k][0]), int(d.joined[k][1])]
 	for k in d.get("locks", {}):
 		locks[str(k)] = int(d.locks[k])
 	for e in d.get("missions", []):
