@@ -578,6 +578,8 @@ func settlement_founder_tick() -> void:
 					start_prepare_foundation_ship(sm, ship, true)
 				return
 		return
+	if missions.any(func(m): return m.type in ["found_settlement", "prepare_foundation_ship"]):
+		return  # one at a time: a ship may be loading at a warehouse (up to PREPARE_TRIES)
 	var grab := not want_another_village() and _hard_land_grab(int(island))
 	if not want_another_village() and not grab:
 		return
@@ -652,11 +654,15 @@ func start_prepare_foundation_ship(sm, ship: Dictionary, feeder := false) -> voi
 
 
 func _sail_to_prepare(m: Dictionary) -> void:
+	m.erase("loading")
 	var ship = sim_ship(m.ship)
 	if ship == null:
 		_prepare_done(m, false)
 		return
 	var path := _approach(ship, m.coords)
+	if path.is_empty() and Vector2(sim.ship_cell(ship)).distance_to(Vector2(m.coords)) <= PREPARE_NEAR:
+		_reached_warehouse(m)  # the port's: it lies there already (seed 4: no way to where it
+		return  # was, so "Move not possible" and a new try every tick)
 	if not _move_mission(m, ship, path):
 		_prepare_done(m, false)  # 'Move not possible'
 
@@ -687,18 +693,35 @@ func _reached_warehouse(m: Dictionary) -> void:
 		# into its buildings while the ship sailed, so the loading failed again and again for
 		# 23 minutes with up to 70000 gold, and Easy took the big free island meanwhile)
 		m.tries = int(m.get("tries", 0)) + 1
-		m.loading = true
-		sim.add_call(func(): _load_again(m), PREPARE_WAIT * sim.TICKS_PER_SECOND)
+		_wait_loading(m)
 		return
+	m.erase("loading")
 	_prepare_done(m, ready)
 
 
 const PREPARE_WAIT := 30   # seconds between two loadings at the warehouse
 const PREPARE_TRIES := 20  # at most ten minutes
-func _load_again(m: Dictionary) -> void:
-	if missions.has(m):
-		m.erase("loading")
-		_reached_warehouse(m)
+const PREPARE_NEAR := 8    # tiles from the warehouse: the ship still lies there
+
+
+## The next loading in PREPARE_WAIT seconds; m.loading names it, so a voyage or flight in
+## between (which clears it) or an older call does nothing.
+func _wait_loading(m: Dictionary) -> void:
+	var id := int(m.get("load_id", 0)) + 1
+	m.load_id = id
+	m.loading = id
+	sim.add_call(func(): _load_again(m, id), PREPARE_WAIT * sim.TICKS_PER_SECOND)
+
+
+func _load_again(m: Dictionary, id: int) -> void:
+	if not missions.has(m) or int(m.get("loading", -1)) != id:
+		return
+	m.erase("loading")
+	var ship = sim_ship(m.ship)
+	if ship == null or ship.get("flight") != null or _has_mission_voyage(m, ship) \
+			or Vector2(sim.ship_cell(ship)).distance_to(Vector2(m.coords)) > PREPARE_NEAR:
+		return  # it sailed or fled meanwhile: its voyage or the flight's end goes on
+	_reached_warehouse(m)
 
 
 func _manager_of(st):
@@ -1663,6 +1686,10 @@ func _save_mission(m: Dictionary) -> Dictionary:
 		e.merge({"island": m.island, "coords": [m.coords.x, m.coords.y]})
 		if m.get("feeder", false):
 			e.feeder = true
+		if m.has("tries"):
+			e.tries = int(m.tries)
+		if m.has("loading"):
+			e.loading = true
 	var ship = sim_ship(m.ship)
 	if ship != null and _has_mission_voyage(m, ship):
 		e.voyage = sim.save_voyage(ship)
@@ -1778,6 +1805,11 @@ func load_state(d: Dictionary) -> void:
 			"coords": Vector2i(int(e.coords[0]), int(e.coords[1]))}
 		if e.get("feeder", false):
 			m.feeder = true
+		if e.has("tries"):
+			m.tries = int(e.tries)
 		missions.append(m)
+		if e.get("loading", false):
+			_wait_loading(m)  # it lies at the warehouse: it loads again
+			continue
 		_resume_mission(m, e.get("voyage"))
 	combat_manager.load_state(d.get("combat", {}))
