@@ -327,6 +327,8 @@ func current_requirement(res: String, upgrade_needs: Dictionary) -> int:
 ## requirement), so at war it had none for its coastal towers. It keeps those of its
 ## towers at war (TOWERS_AT_WAR, two cannons each) and does not buy them in peace.
 const CANNON_RESERVE_RES := "40"
+const FRIGATE_CANNONS_URGENT := -0.7  # before tools (-0.6 ..) and the goods its houses lack (-0.5 ..)
+const FRIGATE_CANNONS_GOLD := 2000
 func cannon_reserve() -> int:
 	var production = sm.production
 	return production.TOWERS_AT_WAR * int(production.data("woodentower").costs.get(CANNON_RESERVE_RES, 0))
@@ -364,7 +366,11 @@ func manager_buysell() -> void:
 		var need := current_requirement(res, upgrade_needs)
 		resource_requirements[res] = need
 		if res == CANNON_RESERVE_RES and _frigate_cannons_first(need):
-			wishes.append([0.5, res, need, false])  # after the goods its houses lack (-0.5 .. 0.5) and tools
+			# the port's: with the gold for them, before everything else (at 0.5, after the goods
+			# its houses lack, the sales took all five slots: seed 3, Standard at war from minute
+			# 60 with up to 46000 gold never had more than one cannon, never a frigate, and lost
+			# 48 ships); without the gold after the goods its houses lack and tools
+			wishes.append([FRIGATE_CANNONS_URGENT if gold >= FRIGATE_CANNONS_GOLD else 0.5, res, need, false])
 			continue
 		if tower_materials.has(res):
 			wishes.append([-1.0, res, maxi(int(tower_materials[res]), roundi(need * BUY_THRESHOLD)), false])
