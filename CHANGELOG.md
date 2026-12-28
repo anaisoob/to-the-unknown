@@ -2,6 +2,33 @@
 
 What changed for players, newest first. Release notes are taken from here.
 
+## 0.4.0 (not released yet)
+
+- The unexplored map is on by default (and switched on once for those who played before): the map is dark where your ships and buildings have not been, a lookout sees 20 tiles, and the new game window hides the map's preview under old paper. Computer players found their first settlement only after a human did, or after two minutes.
+- When your gold does not cover the running costs, defense towers and production stop until the balance is even again, and start again one a month. They show a new sign, a money sack with a red cross.
+- Defense towers stand at least 12 tiles from your other towers and cost 25 gold a month; a tower can be switched off (no fire, 5 gold a month).
+- The pavilion needs candles from the merchants on: alvearies round a farm and a pastry shop make them. The pastry shop makes sugar and candles in two lines, each of which can be paused alone.
+- A frigate's hold takes 2 goods and 60 tons, no longer as much as a huker's.
+- The doctor uses medical herbs all the time and the Black Death breaks out more rarely where a doctor reaches. A house that moves down for too few people says so, naming the Black Death when it took them.
+- A house shows a needed good only after waiting 30 seconds for it, and not while a resident is fetching it. A needed service shows the icon of the building that provides it (a tavern for get-together).
+- A warehouse trades more goods at once at higher tiers: four slots with citizens, five with merchants.
+- The goods made and used a minute show in the top bar's tips and the production overview. A building's card tells what it makes and takes, how many buildings feed it and how many houses it supplies; a farm's card how many fields fit round it.
+- A field's name shows under the mouse; a field no farm reaches shows the "!"; a fisherman's panel tells how many of its fish grounds it shares with others.
+- A ship on a trade route tells when the storage it is to unload at has no room for the goods.
+- Ships sent to the same place no longer lie one inside the other, a ship sent to a crowded warehouse bay ends beside the others, and a fleeing trade ship flees from every enemy warship near it.
+- The main menu is the ship's wheel again, modernised (Settings: Old menu / New menu); back in the main menu its music fades in as at the start.
+- Battle music plays only for a fight in view and fades out soon after its last shot. A new track, "RPG Never Go Full Bard" by Hitctrl.
+- New houses: eight citizens' houses (four with a stone ground floor and a timber-framed upper storey, four with squared corner stones), a fourth settlers' house and a new pioneers' hut. The village school of the settlers is a long yellow schoolhouse.
+- Loading another game asks first whether to save the running one; saving before leaving uses the save dialog; quitting right after a save no longer asks again.
+- The top bar's goods stay in one row and can show every good a workshop makes; its tips no longer vanish at once.
+- Smoother play in big games: autosaves are written in the background, ships find their way faster, and a new storage tent, placing a building or many trees no longer stall the game.
+- Computer players:
+  - Every level gets the fixes below; the levels differ only in deliberate rules (pace, growth, island choice, war).
+  - They build the candle chain, buy a frigate's cannons first at war, keep a warship to guard their trade ships, turn trade ships back from danger and stop ordering new ones while their trade is blockaded. Weak warships flee home, idle ones nearby join a fight.
+  - Easy and Very easy never start a war themselves (they still fight back).
+  - Founding: a ship waits at the warehouse until it has its goods, only trade ships found settlements (a frigate had no room for the tools), and Hard takes free islands while its villages still grow.
+  - A full village grows on free land, fields in surplus are replaced sooner, no fields or pens are built for a workshop that has no room, and a storage tent meant to reach a house spot is built only where it reaches it (one computer player built dozens far away and went broke).
+
 ## 0.3.0 (2026-12-22)
 
 - Without the Free Trader, AI settlements starting with access to iron prioritise the tool production chain and reserve construction tools for it. Hard AI can also seek iron on another island. The easier levels may still run out of tools, particularly after expansion or on islands without iron.
