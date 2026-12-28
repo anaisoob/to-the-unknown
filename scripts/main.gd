@@ -1397,6 +1397,16 @@ func _warm_produced_icons() -> void:
 			guitex.load_gui("icons/resources/32/%03d.png" % int(r))
 
 
+static var HEADLESS := DisplayServer.get_name() == "headless"
+static var _blank: Texture2D
+
+
+static func _blank_page() -> Texture2D:
+	if _blank == null:
+		_blank = ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8))
+	return _blank
+
+
 static func _page_path(i: int) -> String:
 	return "res://gen/atlas_%d.png" % i
 
@@ -1405,7 +1415,10 @@ static func _page_path(i: int) -> String:
 func page(i: int) -> Texture2D:
 	if pages[i] == null:
 		var t := Time.get_ticks_usec()
-		pages[i] = load(_page_path(i))
+		if HEADLESS:  # nothing is drawn: Godot's headless renderer would keep every page's
+			pages[i] = _blank_page()  # pixels in memory (64 MB each, ~1.7 GB per test game)
+		else:
+			pages[i] = load(_page_path(i))
 		if perflog != null:
 			perflog.page_loaded(i, Time.get_ticks_usec() - t)
 		if sim != null and sim.measure_calls:  # loaded by the simulation's listeners
