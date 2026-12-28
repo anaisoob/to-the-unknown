@@ -230,15 +230,13 @@ func requirement(res: String) -> float:
 
 func _requirement(res: String) -> float:
 	if res == BOARDS:
-		if sm.ai.difficulty.counts_industry_boards():
-			# Industry consumes boards as well as construction. Keep the basic construction
-			# capacity in addition to what its existing workshops will use.
-			var need := DUMMY_BOARDS_REQUIREMENT
-			for kind in ["charcoalburner", "toolmaker", "cannonfoundry"]:
-				for line in data(kind).productions:
-					need += own_buildings(kind).size() * float(line.consumes.get(BOARDS, 0)) / float(line.time) / TPS
-			return need
-		return DUMMY_BOARDS_REQUIREMENT
+		# Industry consumes boards as well as construction. Keep the basic construction
+		# capacity in addition to what its existing workshops will use.
+		var need := DUMMY_BOARDS_REQUIREMENT
+		for kind in ["charcoalburner", "toolmaker", "cannonfoundry"]:
+			for line in data(kind).productions:
+				need += own_buildings(kind).size() * float(line.consumes.get(BOARDS, 0)) / float(line.time) / TPS
+		return need
 	if res == BRICKS:  # a dummy amount once there are pioneers
 		if int(sm.ai.player.settler_level) <= 0:
 			return 0.0
@@ -261,10 +259,10 @@ func _requirement(res: String) -> float:
 	for tent in own_buildings("tent"):
 		for p in tent.get("lines", []):
 			if p.line.consumes.has(res):
-				# Hard plans from actual consumption. Reserve more capacity for bread, whose
+				# Plans from actual consumption. Reserve more capacity for bread, whose
 				# fields, farm, mill and bakery lose throughput to collection and transport.
 				var interval: float = float(p.line.time)
-				if sm.ai.difficulty.plans_from_consumption() and res != BREAD:
+				if res != BREAD:
 					interval *= float(p.get("time_factor", 1.0))
 				total += float(p.line.consumes[res]) / interval / TPS
 	return total
@@ -476,7 +474,7 @@ func add_goals(goals: Array, tents: int) -> void:
 		# A small island village must be able to replace its last ship before it
 		# can found another settlement and reach the next housing threshold.
 		# Build where the replacement can be supplied without another ship.
-		if g[0] == "BoatBuilderGoal" and min_tents > tents and sm.ai.difficulty.replaces_last_ship() \
+		if g[0] == "BoatBuilderGoal" and min_tents > tents \
 				and sm.ai.need_more_ships and sm.ai.ship_states.is_empty():
 			if own_buildings("weaver").is_empty() and sm.ai.settlement_managers.any(func(other):
 				return other.count_buildings("weaver") > 0 and not other.production._boat_builder_options().is_empty()):
@@ -2133,8 +2131,8 @@ func best_fisher_extra_level() -> float:
 	if options.is_empty():
 		return 0.0
 	options.sort_custom(func(a, b): return a[0] > b[0])
-	# Easy as the fork, whose AIPlayer.fishers is always empty (its mistake)
-	var existing: Array = own_buildings("fisherman").map(func(b): return b.origin) if sm.ai.difficulty.counts_fishers() else []
+	# every fisher it has counts (the fork's AIPlayer.fishers was always empty)
+	var existing: Array = own_buildings("fisherman").map(func(b): return b.origin)
 	return _simulate_fishers(existing + [options[0][1]]) - _simulate_fishers(existing)
 
 

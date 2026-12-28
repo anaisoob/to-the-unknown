@@ -4,18 +4,19 @@ extends RefCounted
 ## - very_easy: Easy that follows the local player and stays a little behind: never more
 ##   houses than the player (VERY_EASY_MIN_HOUSES at least), its houses never above the
 ##   player's tier, and once it has more people or a higher score it builds only every
-##   SLOW_EVERY-th tick and its houses do not move up. Never the fixes. For a first game. (The score weights the tiers:
+##   SLOW_EVERY-th tick and its houses do not move up. For a first game. (The score weights the tiers:
 ##   by the score alone it built three times the player's houses below the player's tier.)
-## - easy: the fork's AI as it is (1:1).
+## - easy: plays at its own pace, weaker only by the deliberate rules below (no wars, no
+##   island shared with others, the fork's taxes, candles late, no materials bought for
+##   a new settlement).
 ## - standard: mirrors the local player. Every AI tick it compares its score (people
 ##   weighted by their tier, settlements) with the player's: while it is well ahead it
-##   builds only every SLOW_EVERY-th tick and does not raise taxes or allow upgrades; while
-##   it is behind it gets the fixes below; in between it plays as the fork's.
-## - hard: the fixes always, never slowed down. It additionally grows towns in stages,
+##   builds only every SLOW_EVERY-th tick and does not raise taxes or allow upgrades.
+## - hard: never slowed down. It additionally grows towns in stages,
 ##   prioritizes material chains, uses actual house consumption, saves for expansion,
 ##   chooses the best available island and allows recovery goals when construction is blocked.
 ##
-## The fixes (weaknesses of the fork's AI): bricks before more food once the village has
+## The fixes (weaknesses of the fork's AI, every level; they are bug fixes, not strength): bricks before more food once the village has
 ## BRICKS_FIRST_TENTS tents and no brickyard (the fork's food at 800 kept it from its
 ## bricks at 350, so no school and no upgrades), and the school first once it makes
 ## bricks; the same for the next tier's goods
@@ -128,7 +129,7 @@ func leader() -> String:
 	return best
 
 
-## Easy and Very easy play as the fork (no fixes, none of the port's extras for Standard and Hard).
+## Easy and Very easy: the levels the deliberate rules below hold back.
 func easy() -> bool:
 	return level == "easy" or level == "very_easy"
 
@@ -156,40 +157,15 @@ func settles_for_houses() -> bool:
 	return level == "hard"
 
 
-## Standard and Hard: plan the goods from what the houses really eat (their time factor).
-func plans_from_consumption() -> bool:
-	return true
 
 
-## Standard and Hard: the boards their charcoal burners, toolmakers and cannon foundries burn
-## count too (Standard on triple had none left for houses while its industry burnt them).
-func counts_industry_boards() -> bool:
-	return true
 
-
-## Standard and Hard: a small village builds a boat builder to replace its last ship.
-func replaces_last_ship() -> bool:
-	return true
-
-
-## Standard and Hard: close a building whose goods pile up unused, not only when broke.
-func closes_surplus() -> bool:
-	return true
-
-
-## Standard and Hard: closes buildings that stand idle (Easy: as the fork, never).
-func closes_idle_buildings() -> bool:
-	return true
 
 
 ## Standard and Hard: may settle on an island where somebody lives when no free one is as big.
 func settles_shared_islands() -> bool:
 	return not easy()
 
-
-## Standard and Hard: a full village grows new sections on free production land.
-func grows_village() -> bool:
-	return true
 
 
 ## Standard and Hard: lower taxes for a tier whose houses lack only happiness (Easy: as the
@@ -198,25 +174,12 @@ func eases_taxes() -> bool:
 	return not easy()
 
 
-## Standard and Hard: chicken runs for meat too.
-func keeps_chickens() -> bool:
-	return true
-
 
 ## Easy and Very easy: candles only as merchants, at a low priority.
 func candles_late() -> bool:
 	return easy()
 
 
-## Standard and Hard: a new fisherman is weighed against the ones it has (Easy: as the fork,
-## whose AIPlayer.fishers is always empty).
-func counts_fishers() -> bool:
-	return true
-
-
-## Standard and Hard: tools first among the goods bought when they run low (Easy: as the fork).
-func buys_tools_first() -> bool:
-	return true
 
 
 ## Standard and Hard: warships guard the trade ships (Standard: now and then) and the home port.
@@ -243,6 +206,11 @@ func reserves_cannons() -> bool:
 
 
 func pauses_trade_under_blockade() -> bool:
+	return not easy()
+
+
+## Standard and Hard buy from the trader the boards, tools and food a new settlement takes.
+func buys_expansion_materials() -> bool:
 	return not easy()
 
 
@@ -557,7 +525,7 @@ func saving_for_expansion() -> bool:
 ## buildings need them (development map: the tool chain needs tools, it had 3 and 40000
 ## gold, and the blocked tools goal kept 51 tents from being built for an hour).
 func expansion_materials(sm) -> Dictionary:
-	if mode != "fixes":
+	if mode != "fixes" or not buys_expansion_materials():
 		return {}
 	var out := {}
 	if int(ai.player.gold) >= MATERIALS_GOLD:

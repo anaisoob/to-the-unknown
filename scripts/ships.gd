@@ -364,7 +364,7 @@ func ship_at(m: Vector2):
 		if not sprite.visible or sprite.texture == null:
 			continue
 		var local := sprite.to_local(m)
-		if sprite.get_rect().has_point(local) and sprite.is_pixel_opaque(local) \
+		if sprite.get_rect().has_point(local) and (Main.HEADLESS or sprite.is_pixel_opaque(local)) \
 				and (front == null or sprite.position.y > front[1].position.y):
 			front = entry
 		var d := sprite.position.distance_to(m + Vector2(0, 20))

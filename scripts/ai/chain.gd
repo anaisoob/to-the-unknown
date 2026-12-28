@@ -70,18 +70,13 @@ func known() -> Array:
 	var candles := candles_known()
 	if _known == null or candles != _known_candles:
 		_known_candles = candles
-		_known = KNOWN + (CHICKEN_KINDS if meat() else []) + (CANDLE_KINDS if candles else [])
+		_known = KNOWN + CHICKEN_KINDS + (CANDLE_KINDS if candles else [])
 		_chains.erase(CANDLES)  # found anew with the candle buildings
 	return _known
 
 
 func candles_known() -> bool:
-	return meat() or int(production.sm.ai.player.settler_level) >= EASY_CANDLES_FROM
-
-
-## Standard and Hard: chickens too (the name is from when the butchery made food).
-func meat() -> bool:
-	return production.sm.ai.difficulty.keeps_chickens()
+	return not production.sm.ai.difficulty.candles_late() or int(production.sm.ai.player.settler_level) >= EASY_CANDLES_FROM
 
 
 ## The tree for a good (made once).
@@ -350,7 +345,7 @@ func choice_build(ch: Dictionary, amount: float) -> String:
 
 ## Standard and Hard: of potatoes and chickens the one with fewer fields first.
 func _variety(sub: Dictionary) -> float:
-	if sub.res != FOOD or sub.kind != "farm" or not meat():
+	if sub.res != FOOD or sub.kind != "farm":
 		return 1.0
 	var chickens: int = production.own_buildings("chickenrun").size()
 	var potatoes: int = production.own_buildings("potatofield").size()

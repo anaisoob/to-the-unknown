@@ -563,6 +563,8 @@ func settlement_founder_tick() -> void:
 				island = choose_island(min_size, only_free)
 	if island == null:
 		return
+	if missions.any(func(m): return m.type in ["found_settlement", "prepare_foundation_ship"]):
+		return  # one at a time: a ship may be loading at a warehouse (up to PREPARE_TRIES)
 	if feeder:
 		if have_starting_resources(ship, null, true):
 			if ship == null:
@@ -578,8 +580,6 @@ func settlement_founder_tick() -> void:
 					start_prepare_foundation_ship(sm, ship, true)
 				return
 		return
-	if missions.any(func(m): return m.type in ["found_settlement", "prepare_foundation_ship"]):
-		return  # one at a time: a ship may be loading at a warehouse (up to PREPARE_TRIES)
 	var grab := not want_another_village() and _hard_land_grab(int(island))
 	if not want_another_village() and not grab:
 		return

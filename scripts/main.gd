@@ -2613,6 +2613,8 @@ func _building_at(at: Vector2, accept: Callable, pixels := true):
 ## Whether the building's picture covers the point: its own image or one drawn as its child
 ## (the main square's houses, stalls and roofs are depth bands of their own, _set_bands).
 func _opaque_at(s: Sprite2D, at: Vector2) -> bool:
+	if HEADLESS:
+		return _in_box(s, at)  # blank pages (page()): no pixels to test
 	var local := s.to_local(at)
 	if s.texture != null and s.get_rect().has_point(local) and s.is_pixel_opaque(local):
 		return true

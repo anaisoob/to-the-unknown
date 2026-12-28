@@ -325,7 +325,7 @@ func add_goals(goals: Array) -> void:
 		if g[0] == "HygieneGoal" and not village_builder.village_building_missing("public_bath"):
 			continue
 		if g[0] == "TentGoal" and village_builder.tent_queue.is_empty() \
-				and (not ai.difficulty.grows_village() or not village_builder.try_grow()):
+				and not village_builder.try_grow():
 			continue
 		if g[0] == "TradingShipGoal" and (ai.boat_builders().is_empty() or not ai.need_more_ships
 				or ai.num_ships_being_built() > 0 or ai.navy_planner.blockaded()):
