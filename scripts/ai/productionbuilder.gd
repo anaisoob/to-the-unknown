@@ -49,6 +49,14 @@ func _spots(kind: String) -> Array:
 	return out
 
 
+## Whether a storage tent at r takes in every tile of target.
+static func _reaches(r: Rect2i, target: Rect2i, radius: int) -> bool:
+	for c in Geom.cells(target):
+		if Geom.distance_rect_rect_sq(r, Rect2i(c, Vector2i.ONE)) > radius * radius:
+			return false
+	return true
+
+
 ## extend_settlement_with_storage: the storage tent nearest to the spot, preferring ones
 ## aligned with the coast and other buildings.
 func extend_settlement_with_storage(target: Rect2i) -> String:
@@ -58,7 +66,11 @@ func extend_settlement_with_storage(target: Rect2i) -> String:
 	var size := Vector2i(int(s[0]), int(s[1]))
 	var best = null
 	var best_value := 0.0
+	var radius := int(sm.ai.main.world.buildings.storagetent.radius)
 	for c in _spots("storagetent"):
+		if not _reaches(Rect2i(c, size), target, radius):
+			continue  # the port's: one that does not reach it only spends boards (triple: 41
+			# storage tents 50-60 tiles away for one house spot, the next try took the next spot)
 		var alignment := 1
 		for o in _surrounding(c, size):
 			if sm.land_manager.ai.main._coast(o) or plan.get(o, "") != "none":

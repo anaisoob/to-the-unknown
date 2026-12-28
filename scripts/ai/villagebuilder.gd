@@ -898,7 +898,10 @@ func build_tent(coords = null) -> String:
 		if owned_by_other:
 			return "impossible"
 	if not ok:
-		return sm.production_builder.extend_settlement_with_storage(Rect2i(coords, size_of("residence")))
+		var extended: String = sm.production_builder.extend_settlement_with_storage(Rect2i(coords, size_of("residence")))
+		if extended == "impossible":
+			tent_queue.erase(coords)  # the port's: no storage tent reaches it, the next one
+		return extended
 	if not roads_built:
 		build_roads()
 	if can_trigger_next_section and int(plan[coords][1]) > current_section:
