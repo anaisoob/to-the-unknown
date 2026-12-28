@@ -42,7 +42,6 @@ const SLOW_HOUSES := 1.5       # standard, well ahead: houses per house of the p
 const SLOW_MIN_HOUSES := 20
 const AHEAD_RATIO := 1.25      # ahead: its score above the player's x this + AHEAD_MARGIN
 const AHEAD_MARGIN := 40
-const BEHIND_RATIO := 0.9      # behind: below the player's x this
 const BRICKS_FIRST_TENTS := 20
 const BRICKS_PRIORITY := 810   # above FoodGoal (800)
 const NEXT_TIER_TENTS := 40     # a village this big: the next tier's goods before more food
@@ -79,7 +78,7 @@ const STOCK_GOALS := {"BoardsGoal": "4", "FoodGoal": "5", "TextileGoal": "3", "B
 
 var ai
 var level := "easy"
-var mode := "normal"  # standard: "slow" (ahead), "normal", "fixes" (behind)
+var mode := "fixes"  # "fixes" (the bug fixes, every level) or "slow" (Standard and Very easy, ahead)
 var _ticks := 0
 var _leader := "player"  # leader() of this tick (standard)
 static var follow := ""  # tests (--follow=ai2): an AI player stands in for the human Standard and Very easy follow
@@ -157,29 +156,30 @@ func settles_for_houses() -> bool:
 	return level == "hard"
 
 
-## Hard: plans the goods from what the houses really eat (their time factor).
+## Standard and Hard: plan the goods from what the houses really eat (their time factor).
 func plans_from_consumption() -> bool:
-	return level == "hard"
+	return true
 
 
-## Hard: the boards its charcoal burners, toolmakers and cannon foundries burn count too.
+## Standard and Hard: the boards their charcoal burners, toolmakers and cannon foundries burn
+## count too (Standard on triple had none left for houses while its industry burnt them).
 func counts_industry_boards() -> bool:
-	return level == "hard"
+	return true
 
 
-## Hard: a small village builds a boat builder to replace its last ship.
+## Standard and Hard: a small village builds a boat builder to replace its last ship.
 func replaces_last_ship() -> bool:
-	return level == "hard"
+	return true
 
 
-## Hard: closes a building whose goods pile up unused, not only when broke.
+## Standard and Hard: close a building whose goods pile up unused, not only when broke.
 func closes_surplus() -> bool:
-	return level == "hard"
+	return true
 
 
 ## Standard and Hard: closes buildings that stand idle (Easy: as the fork, never).
 func closes_idle_buildings() -> bool:
-	return not easy()
+	return true
 
 
 ## Standard and Hard: may settle on an island where somebody lives when no free one is as big.
@@ -189,7 +189,7 @@ func settles_shared_islands() -> bool:
 
 ## Standard and Hard: a full village grows new sections on free production land.
 func grows_village() -> bool:
-	return not easy()
+	return true
 
 
 ## Standard and Hard: lower taxes for a tier whose houses lack only happiness (Easy: as the
@@ -200,7 +200,7 @@ func eases_taxes() -> bool:
 
 ## Standard and Hard: chicken runs for meat too.
 func keeps_chickens() -> bool:
-	return not easy()
+	return true
 
 
 ## Easy and Very easy: candles only as merchants, at a low priority.
@@ -211,12 +211,12 @@ func candles_late() -> bool:
 ## Standard and Hard: a new fisherman is weighed against the ones it has (Easy: as the fork,
 ## whose AIPlayer.fishers is always empty).
 func counts_fishers() -> bool:
-	return not easy()
+	return true
 
 
 ## Standard and Hard: tools first among the goods bought when they run low (Easy: as the fork).
 func buys_tools_first() -> bool:
-	return not easy()
+	return true
 
 
 ## Standard and Hard: warships guard the trade ships (Standard: now and then) and the home port.
@@ -258,20 +258,18 @@ func update() -> void:
 		_leader = leader()
 		var ahead: bool = score(ai.sim, str(ai.player.id)) > score(ai.sim, _leader) + VERY_EASY_MARGIN \
 				or people(ai.sim, str(ai.player.id)) > people(ai.sim, _leader)
-		mode = "slow" if ahead else "normal"
+		mode = "slow" if ahead else "fixes"
 		return
 	if level != "standard":
-		mode = "fixes" if level == "hard" else "normal"
+		mode = "fixes"  # every level: the fixes are bug fixes, not strength
 		return
 	var mine := score(ai.sim, str(ai.player.id))
 	_leader = leader()
 	var theirs := score(ai.sim, _leader)
 	if mine > theirs * AHEAD_RATIO + AHEAD_MARGIN:
 		mode = "slow"
-	elif mine < theirs * BEHIND_RATIO:
-		mode = "fixes"
 	else:
-		mode = "normal"
+		mode = "fixes"
 
 
 ## Whether the goals run this tick (standard, well ahead: only every SLOW_EVERY-th).

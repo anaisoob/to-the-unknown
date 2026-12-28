@@ -359,6 +359,10 @@ func _variety(sub: Dictionary) -> float:
 
 
 func subtree_build(sub: Dictionary, amount: float) -> String:
+	if sub.kind in MAKERS_FOR_WHAT_THERE_IS and production.own_buildings(sub.kind).is_empty() \
+			and production._spots(sub.kind).is_empty():
+		return "impossible"  # the port's: no room for the maker, so no fields or pens for it
+		# (seed 31: Standard's full island held 4 pig sties and 4 cattle runs, no butchery)
 	var result := ""
 	for child in sub.children:
 		result = choice_build(child, amount)
