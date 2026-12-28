@@ -437,6 +437,23 @@ func have_starting_resources(ship, st = null, feeder := false) -> bool:
 	return true
 
 
+## The port's (Hard): with the gold to spare and its villages under way, it takes a free
+## island before the others do, while its villages still grow (seed 10: Hard had one
+## settlement until minute 100, Easy three by minute 90, and Hard ended with two islands and
+## as many people as Easy; its gold piled up with nothing left to settle).
+const LAND_GRAB_GOLD := 15000
+const LAND_GRAB_TENTS := 30
+func _hard_land_grab(island: int) -> bool:
+	if difficulty.level != "hard" or int(player.gold) < LAND_GRAB_GOLD:
+		return false
+	if sim.settlements.any(func(st): return int(st.island) == island):
+		return false  # only an island where nobody lives
+	for sm in settlement_managers:
+		if not sm.land_manager.feeder_island and sm.count_buildings("tent") < LAND_GRAB_TENTS:
+			return false
+	return true
+
+
 ## _want_another_village: not while a village settlement is still growing.
 func want_another_village() -> bool:
 	for sm in settlement_managers:
@@ -549,7 +566,8 @@ func settlement_founder_tick() -> void:
 					start_prepare_foundation_ship(sm, ship, true)
 				return
 		return
-	if not want_another_village():
+	var grab := not want_another_village() and _hard_land_grab(int(island))
+	if not want_another_village() and not grab:
 		return
 	if have_starting_resources(ship):
 		if ship == null:
@@ -558,7 +576,7 @@ func settlement_founder_tick() -> void:
 			_found_settlement(int(island), ship, false)
 		return
 	for sm in settlement_managers:
-		if not sm.can_provide_resources():
+		if not sm.can_provide_resources() and not grab:
 			continue
 		if have_starting_resources(ship, sm.settlement):
 			if ship == null:
@@ -651,7 +669,24 @@ func _reached_warehouse(m: Dictionary) -> void:
 				n = maxi(n, -difficulty.spare_tools(sm))  # the tool chain's tools stay
 			if n != 0:
 				sim.transfer_with(ship, st, r, n)
-	_prepare_done(m, have_starting_resources(ship, null, bool(m.get("feeder", false))))
+	var ready := have_starting_resources(ship, null, bool(m.get("feeder", false)))
+	if not ready and st != null and int(m.get("tries", 0)) < PREPARE_TRIES:
+		# the port's: it waits at the warehouse and loads again (seed 10: Hard's boards went
+		# into its buildings while the ship sailed, so the loading failed again and again for
+		# 23 minutes with up to 70000 gold, and Easy took the big free island meanwhile)
+		m.tries = int(m.get("tries", 0)) + 1
+		m.loading = true
+		sim.add_call(func(): _load_again(m), PREPARE_WAIT * sim.TICKS_PER_SECOND)
+		return
+	_prepare_done(m, ready)
+
+
+const PREPARE_WAIT := 30   # seconds between two loadings at the warehouse
+const PREPARE_TRIES := 20  # at most ten minutes
+func _load_again(m: Dictionary) -> void:
+	if missions.has(m):
+		m.erase("loading")
+		_reached_warehouse(m)
 
 
 func _manager_of(st):
@@ -1583,8 +1618,8 @@ func _resume_interrupted_missions() -> void:
 		var ship = sim_ship(m.ship)
 		if ship == null or _has_mission_voyage(m, ship) or ship.get("flight") != null or sim.combat.is_attacking(ship):
 			continue
-		if m.type == "escort" or m.has("hide"):
-			continue  # guard_trade_ships moves them on
+		if m.type == "escort" or m.has("hide") or m.has("loading"):
+			continue  # guard_trade_ships moves them on; a foundation ship loads at the warehouse
 		if goal_trace.has("mission_recovery"):
 			print("mission recovery min %.1f %s ship %s %s" % [sim.tick / 960.0, player.id, ship.id, m.type])
 		_sail(m)
