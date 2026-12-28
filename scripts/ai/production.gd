@@ -1764,6 +1764,7 @@ func build_farm(field_kind: String) -> String:
 
 # the port's: the good each field ends up as, and how much of it in store counts as a surplus
 const REPLACE_FIELD_TICKS := 3 * 60 * TPS
+const REPLACE_LACKING_TICKS := 60 * TPS
 const FIELD_FINAL := {"potatofield": ["5", 150], "chickenrun": ["5", 150], "pasture": ["3", 60],
 	"sugarfield": ["22", 60], "tobaccofield": ["32", 60], "hopfield": ["91", 60], "cornfield": ["152", 60],
 	"pigsty": ["151", 60], "cattlerun": ["151", 60], "alvearies": ["56", 30]}  # pens too: seed 8 sat on 295 meat without room for corn
@@ -1777,9 +1778,17 @@ func _replace_surplus_field(field_kind: String) -> String:
 		return "impossible"
 	if not sm.have_resources(field_kind):
 		return "need_resources"
-	if sm.ai.sim.tick - sm.field_replaced_tick < REPLACE_FIELD_TICKS:  # one at a time: the stock must follow
-		return "impossible"
 	var wanted: String = FIELD_FINAL[field_kind][0]
+	# one at a time: the stock must follow; a good the houses lack waits less (seed 6: Hard's
+	# meat, 0 from minute 90, lost every turn to the hop fields, whose swap needs no boards, and
+	# its houses fell from 1060 to 722 people)
+	var since: int = sm.ai.sim.tick - sm.field_replaced_tick
+	if since < REPLACE_LACKING_TICKS or (since < REPLACE_FIELD_TICKS and not lacking_goods().has(wanted)):
+		return "impossible"
+	# a swap before its turn takes only a field whose good is in store twice over (at 45 s and
+	# the plain surplus the swaps chased each other: seed 3 lost its candles, Easy's game its
+	# liquor and salt)
+	var surplus := 1 if since >= REPLACE_FIELD_TICKS else 2
 	var stock := {}
 	for o in sm.ai.settlement_managers:
 		for r in o.settlement.inventory:
@@ -1788,13 +1797,14 @@ func _replace_surplus_field(field_kind: String) -> String:
 	kinds.sort()
 	for kind in kinds:
 		var e: Array = FIELD_FINAL[kind]
-		if kind == field_kind or e[0] == wanted or int(stock.get(e[0], 0)) < int(e[1]):
+		if kind == field_kind or e[0] == wanted or int(stock.get(e[0], 0)) < int(e[1]) * surplus \
+				or lacking_goods().has(e[0]):
 			continue
-		var fields: Array = own_buildings(kind)
+		var fields: Array = _swappable(own_buildings(kind), field_kind)
 		if fields.is_empty():
 			continue
 		return _swap_field(fields[0], field_kind)
-	if not own_buildings(field_kind).is_empty():
+	if not own_buildings(field_kind).is_empty() or surplus > 1:
 		return "impossible"
 	# none of the wanted field at all (seed 10: no corn, so no mill, no bakery, no merchants):
 	# the kind with the most fields gives up one, as long as it keeps one and its own good
@@ -1805,14 +1815,22 @@ func _replace_surplus_field(field_kind: String) -> String:
 		if kind == field_kind or e[0] == wanted or int(stock.get(e[0], 0)) < SWAP_KEEP_STOCK:
 			continue
 		var fields: Array = own_buildings(kind)
-		if fields.size() >= 2 and (best.is_empty() or fields.size() > best.size()):
-			best = fields
+		if fields.size() >= 2 and not _swappable(fields, field_kind).is_empty() \
+				and (best.is_empty() or fields.size() > best.size()):
+			best = _swappable(fields, field_kind)
 	if best.is_empty():
 		return "impossible"
 	return _swap_field(best[0], field_kind)
 
 
 const SWAP_KEEP_STOCK := 20  # the good of a field given up without a surplus: at least this in store
+
+
+## The fields that may become this kind: a pen only where a butchery gets its animals.
+func _swappable(fields: Array, field_kind: String) -> Array:
+	if not field_kind in PENS:
+		return fields
+	return fields.filter(func(f): return not _pen_spots([f.origin], field_kind).is_empty())
 
 
 func _swap_field(f: Dictionary, field_kind: String) -> String:
