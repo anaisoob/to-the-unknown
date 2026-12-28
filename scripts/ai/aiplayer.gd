@@ -500,9 +500,21 @@ func found_feeder_island() -> void:
 func settlement_founder_tick() -> void:
 	if waits_for_humans():
 		return
-	var ship = idle_cargo_ship(ship_states.keys())
-	if ship == null and not ship_states.is_empty():
-		return  # all ships are in use
+	# the port's: a trade ship only. A frigate (2 slots, 60 tons) took the boards and food and
+	# had no room for the tools, so its loading failed again each tick (seed 10: Hard from
+	# minute 80 without a second village, its gold piling up to 400000)
+	var ship = null
+	var any_trade_ship := false
+	for id in ship_states:
+		var s = sim_ship(id)
+		if s == null or sim.combat.is_warship(s):
+			continue
+		any_trade_ship = true
+		if ship_states[id] == "idle":
+			ship = s
+			break
+	if ship == null and any_trade_ship:
+		return  # all its trade ships are in use
 	var island = null
 	if difficulty.level == "hard" and need_feeder_island and not can_found_feeder_island():
 		if missions.any(func(m): return m.type in ["found_settlement", "prepare_foundation_ship"]):
