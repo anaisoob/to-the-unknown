@@ -343,7 +343,7 @@ func _frigate_cannons_first(need: int) -> bool:
 	if (ai.need_feeder_island or ai.want_another_village()) and int(ai.player.gold) < ai.MIN_NEW_ISLAND_GOLD + 1000:
 		return false
 	var at_war: bool = ai.sim.players.any(func(p): return str(p.id) != str(ai.player.id) and ai.sim.are_enemies(ai.player.id, p.id))
-	return not ai.difficulty.easy() and ai.need_more_combat_ships and at_war \
+	return ai.difficulty.reserves_cannons() and ai.need_more_combat_ships and at_war \
 		and not sm.production.own_buildings("boatbuilder").is_empty() \
 		and int(sm.settlement.inventory.get(CANNON_RESERVE_RES, 0)) < need
 
@@ -382,7 +382,7 @@ func manager_buysell() -> void:
 		if res == CANNON_RESERVE_RES:  # never sells the cannons of its war towers (port)
 			min_sell = maxi(min_sell, cannon_reserve())
 		var have := int(inv.get(res, 0))
-		if res == TOOLS and have < TOOLS_LOW and not sm.ai.difficulty.easy():  # (not Easy: as the fork)  # the port's: nothing is built without tools (seed 12:
+		if res == TOOLS and have < TOOLS_LOW and sm.ai.difficulty.buys_tools_first():  # the port's: nothing is built without tools (seed 12:
 			# tools 0-1 for 20 minutes, the lacking goods took the trade slots): bought before all
 			wishes.append([-0.6 + have / float(TOOLS_LOW + 1), res, maxi(max_buy, TOOLS_LOW * 2), false])
 			continue

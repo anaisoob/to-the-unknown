@@ -286,7 +286,7 @@ func _notice_attacks(now: int) -> void:
 func _on_sunk(ship: Dictionary) -> void:
 	if str(ship.get("owner", "")) == str(ai.player.id) and _hostile_warship_near(Vector2(sim.ship_cell(ship))):
 		_sunk_under_fire = true
-		if not sim.combat.is_warship(ship) and not ai.difficulty.easy():
+		if not sim.combat.is_warship(ship) and ai.difficulty.pauses_trade_under_blockade():
 			var now: int = sim.tick
 			_trade_losses = _trade_losses.filter(func(t): return now - int(t) < BLOCKADE_WINDOW * 60 * TPS)
 			_trade_losses.append(now)

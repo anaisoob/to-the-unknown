@@ -194,7 +194,7 @@ static func _map_balance(value: float, n: float, m: float) -> float:
 
 func tick() -> void:
 	var idle := idle_ships()
-	if not ai.difficulty.easy() and ai.navy_planner.at_war():
+	if ai.difficulty.guards_home() and ai.navy_planner.at_war():
 		idle = _without_home_guard(idle)
 	var me: String = str(ai.player.id)
 	var best = null  # [score, condition, outcome]
@@ -319,7 +319,7 @@ func _perform(behaviour: String, strategy: String, other: Dictionary, idle: Arra
 	var me: String = str(ai.player.id)
 	var cm = ai.combat_manager
 	var theirs := _settlements_of(str(other.id))
-	if ai.difficulty.easy() and (behaviour == "aggressive" or strategy == "player_shares_island"):
+	if not ai.difficulty.starts_wars() and (behaviour == "aggressive" or strategy == "player_shares_island"):
 		return null  # Easy and Very easy never start a war (they fight back when attacked)
 	match behaviour:
 		"regular":
@@ -351,7 +351,7 @@ func _handle_diplomacy(behaviour: String, strategy: String, other: Dictionary) -
 		score += float(b[k]) * float(weights[k])
 	var params: Dictionary = SETTINGS[behaviour][strategy]
 	var actions := []  # [state, chance], in the fork's order: enemy, ally, neutral
-	if params.has("enemy") and not ai.difficulty.easy():  # Easy never declares war
+	if params.has("enemy") and ai.difficulty.starts_wars():
 		actions.append(["enemy", _parabola(-10.0, params.enemy[0], params.enemy[1], score)])
 	if params.has("ally"):
 		actions.append(["ally", _parabola(10.0, params.ally[0], params.ally[1], score)])

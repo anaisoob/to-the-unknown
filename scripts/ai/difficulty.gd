@@ -134,6 +134,123 @@ func easy() -> bool:
 	return level == "easy" or level == "very_easy"
 
 
+# --- What each level does differently. The rest of the AI asks only these (and mode). ---
+
+## Hard: the island with the best value, not a weighted draw.
+func picks_best_island() -> bool:
+	return level == "hard"
+
+
+## Hard: with gold to spare it takes a free island while its villages still grow.
+func grabs_land() -> bool:
+	return level == "hard"
+
+
+## Hard: a feeder island before another village (and its village does not wait for one).
+func feeder_first() -> bool:
+	return level == "hard"
+
+
+## Hard without the Free Trader: an island chosen for house spots when housing holds the
+## next tier back.
+func settles_for_houses() -> bool:
+	return level == "hard"
+
+
+## Hard: plans the goods from what the houses really eat (their time factor).
+func plans_from_consumption() -> bool:
+	return level == "hard"
+
+
+## Hard: the boards its charcoal burners, toolmakers and cannon foundries burn count too.
+func counts_industry_boards() -> bool:
+	return level == "hard"
+
+
+## Hard: a small village builds a boat builder to replace its last ship.
+func replaces_last_ship() -> bool:
+	return level == "hard"
+
+
+## Hard: closes a building whose goods pile up unused, not only when broke.
+func closes_surplus() -> bool:
+	return level == "hard"
+
+
+## Standard and Hard: closes buildings that stand idle (Easy: as the fork, never).
+func closes_idle_buildings() -> bool:
+	return not easy()
+
+
+## Standard and Hard: may settle on an island where somebody lives when no free one is as big.
+func settles_shared_islands() -> bool:
+	return not easy()
+
+
+## Standard and Hard: a full village grows new sections on free production land.
+func grows_village() -> bool:
+	return not easy()
+
+
+## Standard and Hard: lower taxes for a tier whose houses lack only happiness (Easy: as the
+## fork; easing cost it a fifth of its people, seeds 2, 6, 11).
+func eases_taxes() -> bool:
+	return not easy()
+
+
+## Standard and Hard: chicken runs for meat too.
+func keeps_chickens() -> bool:
+	return not easy()
+
+
+## Easy and Very easy: candles only as merchants, at a low priority.
+func candles_late() -> bool:
+	return easy()
+
+
+## Standard and Hard: a new fisherman is weighed against the ones it has (Easy: as the fork,
+## whose AIPlayer.fishers is always empty).
+func counts_fishers() -> bool:
+	return not easy()
+
+
+## Standard and Hard: tools first among the goods bought when they run low (Easy: as the fork).
+func buys_tools_first() -> bool:
+	return not easy()
+
+
+## Standard and Hard: warships guard the trade ships (Standard: now and then) and the home port.
+func guards_trade_ships() -> bool:
+	return not easy()
+
+
+func guards_now_and_then() -> bool:
+	return level == "standard"
+
+
+func guards_home() -> bool:
+	return not easy()
+
+
+## Standard and Hard: idle warships nearby join a fight.
+func calls_helpers() -> bool:
+	return not easy()
+
+
+## Standard and Hard: cannons kept for warships at war, and trade ships wait out a blockade.
+func reserves_cannons() -> bool:
+	return not easy()
+
+
+func pauses_trade_under_blockade() -> bool:
+	return not easy()
+
+
+## Standard and Hard may start a war; Easy and Very easy only fight back.
+func starts_wars() -> bool:
+	return not easy()
+
+
 ## Called at the start of every AI tick: what this tick is.
 func update() -> void:
 	_ticks += 1

@@ -19,7 +19,7 @@ func _init(owner) -> void:
 
 
 func tick() -> void:
-	if ai.difficulty.easy():
+	if not ai.difficulty.closes_idle_buildings():
 		return
 	var now: int = ai.sim.tick
 	var idle := {}
@@ -38,7 +38,7 @@ func tick() -> void:
 				idle[id] = int(idle_since.get(id, now))
 				if not may or own.size() < 2 or ai.sim.running_cost(b) == 0 or now - int(idle[id]) < IDLE:
 					continue
-				if not broke and (ai.difficulty.level != "hard" or not surplus(sm, b)):
+				if not broke and (not ai.difficulty.closes_surplus() or not surplus(sm, b)):
 					continue
 				if not spare(sm, b):
 					continue

@@ -135,7 +135,7 @@ func refresh_taxes_and_upgrade_permissions() -> void:
 		if need_materials:
 			_set_taxes_and_permissions_prefix("school")
 		else:
-			if ai.difficulty.easy():  # Easy as the fork: easing cost it a fifth of its people (seeds 2, 6, 11)
+			if not ai.difficulty.eases_taxes():
 				_set_taxes_and_permissions_prefix("final")
 			else:
 				_set_taxes_and_permissions(_eased_taxes(TAX_PREFIXES["final"][0]), TAX_PREFIXES["final"][1])
@@ -325,7 +325,7 @@ func add_goals(goals: Array) -> void:
 		if g[0] == "HygieneGoal" and not village_builder.village_building_missing("public_bath"):
 			continue
 		if g[0] == "TentGoal" and village_builder.tent_queue.is_empty() \
-				and (ai.difficulty.easy() or not village_builder.try_grow()):
+				and (not ai.difficulty.grows_village() or not village_builder.try_grow()):
 			continue
 		if g[0] == "TradingShipGoal" and (ai.boat_builders().is_empty() or not ai.need_more_ships
 				or ai.num_ships_being_built() > 0 or ai.navy_planner.blockaded()):
@@ -376,7 +376,7 @@ func execute_goal(name: String) -> String:
 		"FoundFeederIslandGoal":  # the founder looks for a feeder island, the village waits
 			ai.found_feeder_island()
 			# the port's: asked only because no farm fits, the village goes on growing meanwhile
-			result = "need_resources" if ai.difficulty.level != "hard" and _no_squares_left() else "skip"
+			result = "need_resources" if not ai.difficulty.feeder_first() and _no_squares_left() else "skip"
 		"BoardsGoal", "FoodGoal", "MeatGoal", "SignalFireGoal", "BricksGoal", "ClayDepositCoverageGoal", "TextileGoal", "GetTogetherGoal", "SaltGoal", "TobaccoProductsGoal", "BeerGoal",\
 				"ToolsGoal", "CannonGoal", "CoastalTowerGoal", "MountainCoverageGoal", "StoneDepositCoverageGoal", "BoatBuilderGoal",\
 				"EnlargeCollectorAreaGoal", "ImproveCollectorCoverageGoal", "StorageSpaceGoal", "FeederFoodGoal",\

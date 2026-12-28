@@ -211,7 +211,7 @@ func _react(group: Array, around: Array, mission = null) -> bool:
 ## The port's (Standard and Hard): own idle warships of no fleet near the group, not
 ## fighting yet. They count in its strength and join the fight it starts.
 func _helpers(group: Array) -> Array:
-	if ai.difficulty.easy():
+	if not ai.difficulty.calls_helpers():
 		return []
 	var ids := group.map(func(g): return int(g.id))
 	return ai.own_ships().filter(func(s): return is_fighter(s) and not ids.has(int(s.id)) \

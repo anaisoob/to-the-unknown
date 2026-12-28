@@ -402,7 +402,7 @@ func choose_island(min_land: int, only_free := false, require_clay := false, req
 	for o in options:
 		total += int(o[0])
 	var choice := rng.randi_range(0, total - 1)
-	if difficulty.level == "hard":
+	if difficulty.picks_best_island():
 		# Pick the best island by land, deposits, neighbours and distance; break ties by seed.
 		var value: int = options.map(func(o): return o[0]).max()
 		var best: Array = options.filter(func(o): return o[0] == value)
@@ -444,7 +444,7 @@ func have_starting_resources(ship, st = null, feeder := false) -> bool:
 const LAND_GRAB_GOLD := 15000
 const LAND_GRAB_TENTS := 30
 func _hard_land_grab(island: int) -> bool:
-	if difficulty.level != "hard" or int(player.gold) < LAND_GRAB_GOLD:
+	if not difficulty.grabs_land() or int(player.gold) < LAND_GRAB_GOLD:
 		return false
 	if sim.settlements.any(func(st): return int(st.island) == island):
 		return false  # only an island where nobody lives
@@ -516,17 +516,17 @@ func settlement_founder_tick() -> void:
 	if ship == null and any_trade_ship:
 		return  # all its trade ships are in use
 	var island = null
-	if difficulty.level == "hard" and need_feeder_island and not can_found_feeder_island():
+	if difficulty.feeder_first() and need_feeder_island and not can_found_feeder_island():
 		if missions.any(func(m): return m.type in ["found_settlement", "prepare_foundation_ship"]):
 			return  # a ship may already be on its way to the last suitable island
 		need_feeder_island = false  # the intended island may have been taken in the meantime
 	# Below Hard, a village whose houses are all built founds another village before a
 	# feeder island (the port's: seed 6, Standard's feeder took the big free island at
 	# minute 75 after waiting 40 minutes for its goods, and its 31 houses never grew again)
-	var feeder: bool = need_feeder_island and (difficulty.level == "hard" or not want_another_village())
+	var feeder: bool = need_feeder_island and (difficulty.feeder_first() or not want_another_village())
 	# Standard and Hard: an island where somebody lives only when no free one is as big
-	var ways := [false] if difficulty.easy() else [true, false]
-	var sizes: Array = [MIN_FEEDER_ISLAND_AREA] if difficulty.level == "hard" and feeder else ISLAND_SIZE_SEQUENCE
+	var ways := [true, false] if difficulty.settles_shared_islands() else [false]
+	var sizes: Array = [MIN_FEEDER_ISLAND_AREA] if difficulty.feeder_first() and feeder else ISLAND_SIZE_SEQUENCE
 	if difficulty.prefers_initial_deposits():
 		# Prefer a village that can reach Settlers with both deposits; a clay island
 		# with room for houses can instead found an iron settlement later.
@@ -548,7 +548,7 @@ func settlement_founder_tick() -> void:
 	if difficulty.needs_iron_settlement() and _try_iron_expansion(ship, ways):
 		return
 	var next_tier := int(player.settler_level) + 1
-	if island == null and not feeder and difficulty.level == "hard" and sim.trader.ships.is_empty() \
+	if island == null and not feeder and difficulty.settles_for_houses() and sim.trader.ships.is_empty() \
 			and next_tier < sim.tier_houses.size() and sim.houses_from(str(player.id), 0) < int(sim.tier_houses[next_tier]) \
 			and want_another_village():  # only when housing is what holds the next tier back
 		# When housing is the limit, prefer a village with actual residence slots
@@ -1434,10 +1434,9 @@ func _mission_goal(m: Dictionary):
 
 
 func guard_trade_ships() -> void:
-	if difficulty.easy():
+	if not difficulty.guards_trade_ships():
 		return
-	var standard: bool = difficulty.level == "standard"
-	if standard and (sim.tick / TICK_INTERVAL) % GUARD_STANDARD_EVERY != 0:
+	if difficulty.guards_now_and_then() and (sim.tick / TICK_INTERVAL) % GUARD_STANDARD_EVERY != 0:
 		return
 	if sim.combat.warships_now().is_empty():
 		return
@@ -1466,7 +1465,7 @@ func guard_trade_ships() -> void:
 			elif waited >= _desperate_after(m):
 				m.erase("hide")
 				m.brave = true  # this voyage it no longer turns back
-				if not standard or (int(m.ship) + sim.tick / TICK_INTERVAL) % 10 < GUARD_STANDARD_ESCORT:
+				if not difficulty.guards_now_and_then() or (int(m.ship) + sim.tick / TICK_INTERVAL) % 10 < GUARD_STANDARD_ESCORT:
 					_send_escort(ship)
 				_sail(m)
 			continue

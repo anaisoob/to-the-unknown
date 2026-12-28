@@ -81,7 +81,7 @@ func candles_known() -> bool:
 
 ## Standard and Hard: chickens too (the name is from when the butchery made food).
 func meat() -> bool:
-	return not production.sm.ai.difficulty.easy()
+	return production.sm.ai.difficulty.keeps_chickens()
 
 
 ## The tree for a good (made once).
