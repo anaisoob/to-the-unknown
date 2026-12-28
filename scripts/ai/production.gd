@@ -35,6 +35,7 @@ const BREAD := "152"
 # the port's: the pavilions' candles (chain.CANDLE_KINDS), Standard and Hard, from the citizens on
 # (a tier before the merchants' pavilions need them)
 const CANDLES_GOAL := ["CandlesGoal", 498, 0, 3]
+const EASY_CANDLES_PRIORITY := 300  # Easy and Very easy: after their other chains
 const CANDLES := "56"
 const FAITH := "11"
 const TOOLS := "6"
@@ -522,10 +523,12 @@ func add_goals(goals: Array, tents: int) -> void:
 				active = _chain_goal_update(TOBACCO_PRODUCTS)
 			"BeerGoal":
 				active = _chain_goal_update(BEER)
-			"CandlesGoal":  # Standard and Hard, once there are pavilions
-				active = not sm.ai.difficulty.easy() and not own_buildings("pavilion").is_empty() \
+			"CandlesGoal":  # once there are pavilions (Easy and Very easy: as merchants, lower)
+				active = chains.candles_known() and not own_buildings("pavilion").is_empty() \
 					and _chain_goal_update(CANDLES)
-				if lacking.has(FAITH):
+				if sm.ai.difficulty.easy():
+					priority = EASY_CANDLES_PRIORITY
+				elif lacking.has(FAITH):
 					priority += LACKING_PRIORITY
 			"SignalFireGoal":
 				active = not sm.ai.sim.trader.ships.is_empty() and own_buildings("signalfire").is_empty()

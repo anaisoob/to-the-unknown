@@ -32,6 +32,9 @@ const CHICKEN_KINDS := ["chickenrun"]
 # pastry shop is a way to the candles only (its sugar would join the liquor's chain)
 const CANDLE_KINDS := ["alvearies", "pastryshop"]
 const CANDLES := "56"
+# Easy and Very easy: the candles only once they are merchants themselves (seed 10: Easy there
+# at minute 78; without them its pavilions give half their faith and its houses move down)
+const EASY_CANDLES_FROM := 4
 const EGGS := "150"
 const FEWER_FIELDS := 0.7
 const FOOD := "5"
@@ -48,6 +51,7 @@ const TPS := 16
 var production  # production.gd of the settlement
 var _chains := {}
 var _known = null  # KNOWN, with CHICKEN_KINDS above Easy
+var _known_candles := false
 
 
 func _init(p) -> void:
@@ -63,9 +67,16 @@ func tier_of(kind: String) -> int:
 
 
 func known() -> Array:
-	if _known == null:
-		_known = KNOWN + (CHICKEN_KINDS + CANDLE_KINDS if meat() else [])
+	var candles := candles_known()
+	if _known == null or candles != _known_candles:
+		_known_candles = candles
+		_known = KNOWN + (CHICKEN_KINDS if meat() else []) + (CANDLE_KINDS if candles else [])
+		_chains.erase(CANDLES)  # found anew with the candle buildings
 	return _known
+
+
+func candles_known() -> bool:
+	return meat() or int(production.sm.ai.player.settler_level) >= EASY_CANDLES_FROM
 
 
 ## Standard and Hard: chickens too (the name is from when the butchery made food).
@@ -75,6 +86,8 @@ func meat() -> bool:
 
 ## The tree for a good (made once).
 func chain(res: String):
+	if res == CANDLES:
+		known()  # Easy: drops the chain found before it knew the candle buildings
 	if not _chains.has(res):
 		var ch = _get_chain(res, 1.0, 0)
 		if ch != null:  # ProductionChain: the quota holders' names
