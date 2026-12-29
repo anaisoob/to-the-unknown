@@ -234,6 +234,10 @@ func finish_writing() -> void:
 	var part: String = _writing[1]
 	if not ok or DirAccess.rename_absolute(part, path) != OK:
 		DirAccess.remove_absolute(part)
+		# not saved after all: quitting or loading another game asks again
+		counter = _writing[4]
+		saved_tick = _writing[5]
+		saved_orders = _writing[6]
 		_autosave_failed()
 		return
 	if _read[0] == path:
@@ -293,7 +297,8 @@ func save_game(path: String, message := "QUICKSAVE", background := false) -> boo
 	var part := path + ".part"
 	if background:  # a copy the game does not change meanwhile; the thread makes the text
 		_writer = Thread.new()
-		_writing = [path, part, message, t0]
+		# (and what the game counted as saved before: back to it if the writing fails)
+		_writing = [path, part, message, t0, counter, saved_tick, saved_orders]
 		_writer.start(_write_file.bind(data.duplicate(true), part))
 		counter += 1
 		saved_tick = main.sim.tick
@@ -320,6 +325,7 @@ func save_game(path: String, message := "QUICKSAVE", background := false) -> boo
 ## Whether something would be lost (asked before quitting or loading another): an order
 ## given since the game was last saved or loaded, or more than a minute of game time.
 func unsaved() -> bool:
+	finish_writing()  # an autosave still being written counts only once it is in place
 	if saved_tick < 0:
 		return true
 	return main.commands.given != saved_orders or main.sim.tick - saved_tick > UNSAVED_AFTER

@@ -793,6 +793,8 @@ func _unpaid_month() -> void:
 			continue
 		var balance := int(income.get(id, 0)) - int(due.get(id, 0))
 		if int(p.gold) < int(due.get(id, 0)) and balance < 0:
+			# one making a needed good that ran low starts even in a month short of gold
+			balance -= _unpaid_restart_needed(p)
 			_unpaid_stop(p, balance)
 		else:
 			_unpaid_resume(p, balance, int(p.gold) >= int(due.get(id, 0)))
@@ -904,10 +906,31 @@ func _unpaid_stop(p: Dictionary, balance: int) -> void:
 		notify("BUILDINGS_UNPAID", first.origin, {})
 
 
+## The stopped buildings of p that make a needed good running low start again; what that
+## adds to the month's running costs.
+func _unpaid_restart_needed(p: Dictionary) -> int:
+	var added := 0
+	var needed := {}
+	for b in buildings:
+		if not b.has("unpaid") or not is_same(owner_of(settlement_of(b)), p):
+			continue
+		var st = settlement_of(b)
+		var sid := str(st.id) if st != null else ""
+		if not needed.has(sid):
+			needed[sid] = _needed_low(st)
+		if _unpaid_group(b, needed[sid]) < 0:
+			var before := running_cost(b)
+			_unpaid_switch(b, true)
+			notify("BUILDING_PAID_AGAIN", b.origin, {})
+			added += running_cost(b) - before
+	return added
+
+
 ## The stopped buildings of p: one making a needed good that runs low starts at once; else,
 ## when the month was paid, the first (other production, then plenty, then towers) whose
 ## cost keeps the balance even.
 func _unpaid_resume(p: Dictionary, balance: int, paid: bool) -> void:
+	balance -= _unpaid_restart_needed(p)
 	var stopped := []
 	var needed := {}
 	for b in buildings:
@@ -917,12 +940,7 @@ func _unpaid_resume(p: Dictionary, balance: int, paid: bool) -> void:
 		var sid := str(st.id) if st != null else ""
 		if not needed.has(sid):
 			needed[sid] = _needed_low(st)
-		var group := _unpaid_group(b, needed[sid])
-		if group < 0:
-			_unpaid_switch(b, true)
-			notify("BUILDING_PAID_AGAIN", b.origin, {})
-			continue
-		stopped.append([-group, int(b.bseq), b])
+		stopped.append([-_unpaid_group(b, needed[sid]), int(b.bseq), b])
 	if not paid or stopped.is_empty():
 		return
 	stopped.sort_custom(func(x, y): return x[0] < y[0] or (x[0] == y[0] and x[1] < y[1]))
@@ -971,11 +989,16 @@ func _unpaid_switch(b: Dictionary, on: bool) -> void:
 	building_changed.emit(b)
 
 
-## The player switches it himself: the rule lets go of it.
-func unpaid_release(b: Dictionary) -> void:
-	if b.has("unpaid"):
+## The player switches it himself: the rule lets go of it (line: only of that line; the
+## others it switched off still start again by themselves).
+func unpaid_release(b: Dictionary, line := -1) -> void:
+	if not b.has("unpaid"):
+		return
+	if line >= 0:
+		b.unpaid = b.unpaid.filter(func(w): return str(w) in ["tower", "yard"] or int(w) != line)
+	if line < 0 or b.unpaid.is_empty():
 		b.erase("unpaid")
-		building_changed.emit(b)
+	building_changed.emit(b)
 
 
 func set_tax(st: Dictionary, level: int, value: float) -> void:
