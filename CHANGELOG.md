@@ -30,7 +30,7 @@ What changed for players, newest first. Release notes are taken from here.
   - Founding: a ship waits at the warehouse until it has its goods, only trade ships found settlements (a frigate had no room for the tools), and Hard takes free islands while its villages still grow.
   - A village with no room for more houses builds its pavilion, school and goods with the houses it has (one stayed with the sailors all game, waiting for houses it had no room for).
   - On an island without clay they let their houses move up to the settlers, look for an island with clay for their next village and no longer wait for bricks they cannot make.
-  - Hard sails for the first island its ship reaches before the others (it raced for the best one, came too late each time and was left the smallest island).
+  - The easier levels think a little before their first island (Standard half a minute, Easy and Very easy a minute), so Hard is no longer beaten to the best one and left the smallest island.
   - A full village grows on free land, fields in surplus are replaced sooner, no fields or pens are built for a workshop that has no room, and a storage tent meant to reach a house spot is built only where it reaches it (one computer player built dozens far away and went broke).
 
 ## 0.3.0 (2026-12-22)

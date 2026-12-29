@@ -146,6 +146,16 @@ func grabs_land() -> bool:
 	return level == "hard"
 
 
+## Seconds a level waits before founding its first settlement (Hard sails at once).
+func first_island_delay() -> int:
+	match level:
+		"hard":
+			return 0
+		"standard":
+			return 30
+	return 60
+
+
 ## Hard: a feeder island before another village (and its village does not wait for one).
 func feeder_first() -> bool:
 	return level == "hard"

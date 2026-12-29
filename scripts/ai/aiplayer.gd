@@ -124,6 +124,9 @@ const FIRST_WAIT_STEP := 20
 
 
 ## The unexplored map: no settlement of its own yet, no human has one and the wait is not over.
+var _may_found_from := -1  # the tick the first founding was first allowed (not saved: a load waits again)
+
+
 func waits_for_humans() -> bool:
 	if not sim.explore.enabled or sim.tick >= (FIRST_WAIT + FIRST_WAIT_STEP * position) * sim.TICKS_PER_SECOND:
 		return false
@@ -523,6 +526,15 @@ func found_feeder_island() -> void:
 func settlement_founder_tick() -> void:
 	if waits_for_humans():
 		return
+	if settlement_managers.is_empty():
+		# the port's: the easier levels think a little before their first island, so Hard,
+		# which sails at once for the best one, is not beaten to it (quattro seed 40: Easy,
+		# Very easy and Standard settled the three best before it, and Hard was left the
+		# smallest island, 31 houses against 50-60)
+		if _may_found_from < 0:
+			_may_found_from = sim.tick
+		if sim.tick - _may_found_from < difficulty.first_island_delay() * sim.TICKS_PER_SECOND:
+			return
 	# the port's: a trade ship only. A frigate (2 slots, 60 tons) took the boards and food and
 	# had no room for the tools, so its loading failed again each tick (seed 10: Hard from
 	# minute 80 without a second village, its gold piling up to 400000)
