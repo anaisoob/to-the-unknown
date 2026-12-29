@@ -5,7 +5,7 @@ What changed for players, newest first. Release notes are taken from here.
 ## 0.4.0 (not released yet)
 
 - The unexplored map is on by default (and switched on once for those who played before): the map is dark where your ships and buildings have not been, a lookout sees 20 tiles, and the new game window hides the map's preview under old paper. Computer players found their first settlement only after a human did, or after two minutes.
-- When your gold does not cover the running costs, defense towers and production stop until the balance is even again, and start again one a month. They show a new sign, a money sack with a red cross.
+- When your gold does not cover the running costs, defense towers and production stop until the balance is even again, and start again one a month. They show a new sign, a money sack with a red cross. A building whose good is running short starts first, and pausing or starting a line by hand no longer keeps the game from starting the others again.
 - Defense towers stand at least 12 tiles from your other towers and cost 25 gold a month; a tower can be switched off (no fire, 5 gold a month).
 - The pavilion needs candles from the merchants on: alvearies round a farm and a pastry shop make them. The pastry shop makes sugar and candles in two lines, each of which can be paused alone.
 - A frigate's hold takes 2 goods and 60 tons, no longer as much as a huker's.
@@ -19,6 +19,7 @@ What changed for players, newest first. Release notes are taken from here.
 - The main menu is the ship's wheel again, modernised (Settings: Old menu / New menu); back in the main menu its music fades in as at the start.
 - Battle music plays only for a fight in view and fades out soon after its last shot. A new track, "RPG Never Go Full Bard" by Hitctrl.
 - New houses: eight citizens' houses (four with a stone ground floor and a timber-framed upper storey, four with squared corner stones), a fourth settlers' house and a new pioneers' hut. The village school of the settlers is a long yellow schoolhouse.
+- An autosave that cannot be written (a full or read-only disk) no longer counts the game as saved, so leaving still offers to save it.
 - Loading another game asks first whether to save the running one; saving before leaving uses the save dialog; quitting right after a save no longer asks again.
 - The top bar's goods stay in one row and can show every good a workshop makes; its tips no longer vanish at once.
 - Smoother play in big games: autosaves are written in the background, ships find their way faster, and a new storage tent, placing a building or many trees no longer stall the game.
@@ -27,6 +28,9 @@ What changed for players, newest first. Release notes are taken from here.
   - They build the candle chain, buy a frigate's cannons first at war, keep a warship to guard their trade ships, turn trade ships back from danger and stop ordering new ones while their trade is blockaded. Weak warships flee home, idle ones nearby join a fight.
   - Easy and Very easy never start a war themselves (they still fight back).
   - Founding: a ship waits at the warehouse until it has its goods, only trade ships found settlements (a frigate had no room for the tools), and Hard takes free islands while its villages still grow.
+  - A village with no room for more houses builds its pavilion, school and goods with the houses it has (one stayed with the sailors all game, waiting for houses it had no room for).
+  - On an island without clay they let their houses move up to the settlers, look for an island with clay for their next village and no longer wait for bricks they cannot make.
+  - Hard sails for the first island its ship reaches before the others (it raced for the best one, came too late each time and was left the smallest island).
   - A full village grows on free land, fields in surplus are replaced sooner, no fields or pens are built for a workshop that has no room, and a storage tent meant to reach a house spot is built only where it reaches it (one computer player built dozens far away and went broke).
 
 ## 0.3.0 (2026-12-22)
