@@ -406,8 +406,45 @@ func bootstrap_goal(sm, name: String) -> bool:
 	return true
 
 
+## The port's (every level): a new village is started before anything else takes the gold.
+## Until it has its main square and NEW_VILLAGE_TENTS houses no other settlement is founded,
+## and the other settlements leave the gold those need (fight-for-res seed 40: Easy founded
+## a village and a feeder island at once, spent 10000 gold on the feeder's workshops in five
+## minutes, and the village stayed a bare warehouse with gold 0 for the rest of the game).
+const NEW_VILLAGE_TENTS := 5
+const NEW_VILLAGE_WAIT := 30 * 960  # a village not started after this no longer holds the others back
+const NEW_VILLAGE_GOALS := ["TentGoal", "CommunityGoal", "FoodGoal"]
+
+
+## The AI's newest village that is still being started (null: none).
+func starting_village():
+	for i in range(1, ai.settlement_managers.size()):
+		var sm = ai.settlement_managers[i]
+		if sm.land_manager.feeder_island or ai.sim.tick - sm.founded_tick >= NEW_VILLAGE_WAIT:
+			continue
+		if sm.village_builder.village_building_missing("main_square") or sm.count_buildings("tent") < NEW_VILLAGE_TENTS:
+			return sm
+	return null
+
+
+## The gold a starting village still needs for its main square and first houses.
+func starting_village_gold(sm) -> int:
+	var world = ai.main.world
+	var need := maxi(0, NEW_VILLAGE_TENTS - sm.count_buildings("tent")) * int(world.buildings["tent"].costs.get(ai.sim.GOLD, 0))
+	if sm.village_builder.village_building_missing("main_square"):
+		need += int(world.buildings["mainsquare"].costs.get(ai.sim.GOLD, 0))
+	return need
+
+
 ## The goals of this tick with the fixes: [priority, seq, sm, name, ...] lists.
 func adjust_goals(goals: Array) -> Array:
+	var starting = starting_village()
+	if starting != null and int(ai.player.gold) < starting_village_gold(starting):
+		var kept := []
+		for g in goals:
+			if is_same(g[2], starting) or g[3] in NEW_VILLAGE_GOALS or (g[3] in WAR_GOALS and ai.navy_planner.alarmed()):
+				kept.append(g)
+		goals = kept
 	if not may_build_houses():
 		goals = goals.filter(func(g): return g[3] != "TentGoal")
 	if level != "hard":  # the tool chain first without the Free Trader (Hard: below)

@@ -54,6 +54,7 @@ var production  # the production goals (production.gd)
 var resource_manager
 var trade_manager
 var need_materials := false
+var founded_tick := 0  # when the AI took this settlement (not saved: a load counts from then)
 var field_replaced_tick := -1000000  # production._replace_surplus_field (the port's)
 var no_farm_room_tick := -1000000  # production.build_farm found no room for a farm (the port's)
 
@@ -61,6 +62,7 @@ var no_farm_room_tick := -1000000  # production.build_farm found no room for a f
 func _init(owner_ai, lm, create := true) -> void:
 	ai = owner_ai
 	land_manager = lm
+	founded_tick = int(ai.sim.tick)
 	settlement = lm.settlement
 	# the village first: the land it does not use goes to production
 	village_builder = VillageBuilder.new(self, create)

@@ -559,6 +559,9 @@ func settlement_founder_tick() -> void:
 		if ship_states[id] == "idle":
 			ship = s
 			break
+	if difficulty.starting_village() != null:
+		_why("a new village is still starting")
+		return  # the port's: one at a time (difficulty.starting_village)
 	if ship == null and any_trade_ship:
 		_why("trade ships busy")
 		return  # all its trade ships are in use
