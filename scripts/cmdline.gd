@@ -864,6 +864,8 @@ func report(seconds: int) -> void:
 		if aitrace > 0 and main.sim.tick % (aitrace * main.sim.TICKS_PER_SECOND) == 0:
 			for ai in main.ais:
 				print(ai_trace(ai))
+				if ai.why_trace:
+					print(ai_why(ai))
 				var flow: Dictionary = main.sim.gold_flow.get(str(ai.player.id), {})
 				var keys := flow.keys()
 				keys.sort_custom(func(a, b): return absi(flow[a]) > absi(flow[b]))
@@ -954,6 +956,25 @@ func ai_trace(ai) -> String:
 		ai.player.id, ai.personality, main.sim.tick / 960, int(ai.player.gold), ai.difficulty.ai_balance(), ai.difficulty.mode,
 		people, n, limit, inv.get("5", 0), inv.get("3", 0), inv.get("6", 0), inv.get("4", 0), inv.get("7", 0),
 		ai.settlement_managers.size(), free, ai.need_feeder_island, ai.missions.map(func(m): return m.type), perms, why]
+
+
+## One line of --aiwhy: per settlement the houses still to build, whether the village found
+## no room to grow, whether it may supply a new one; whether the AI wants another village;
+## why the founder did not found since the last line (AI ticks per reason); and per island
+## [ours, flat free land, value, clay, iron].
+func ai_why(ai) -> String:
+	var villages: Array = ai.settlement_managers.map(func(sm): return "island %d%s: %d houses, %d to build, grown out %s, may supply %s" % [
+		sm.land_manager.island, " (feeder)" if sm.land_manager.feeder_island else "", sm.count_buildings("tent"),
+		sm.village_builder.tent_queue.size(), sm.village_builder.grown_out, sm.can_provide_resources()])
+	var islands := []
+	for i in main.islands.size():
+		var e: Array = ai.evaluate_island(i)
+		islands.append("%d%s %d/%d%s%s" % [i, "*" if ai.islands.has(i) else "", int(e[0]), int(e[1]),
+			" clay" if e[2] else "", " iron" if e[3] else ""])
+	var why: Dictionary = ai.why_found
+	ai.why_found = {}
+	return "aiwhy %s min %3d wants village %s founder %s villages [%s] islands (free/value) %s" % [ai.player.id,
+		main.sim.tick / 960, ai.want_another_village(), why, "; ".join(villages), ", ".join(islands)]
 
 
 func _kind_counts(st: Dictionary) -> Dictionary:
@@ -1621,6 +1642,8 @@ func run_cmdline(args: Dictionary) -> void:
 		main.logbook.open(lb[0], lb[1] if lb.size() > 1 else "")
 	if args.has("follow"):  # --follow=ai2: Standard and Very easy follow that AI player instead of the human (tests)
 		preload("res://scripts/ai/difficulty.gd").follow = str(args.follow)
+	if args.has("aiwhy"):  # --aiwhy (with --aitrace): each AI's village state, why it does not found, its islands
+		preload("res://scripts/ai/aiplayer.gd").why_trace = true
 	if args.has("goaltrace"):  # --goaltrace=BeerGoal,BreadGoal: each run of those AI goals and its result
 		for g in str(args.goaltrace).split(","):
 			preload("res://scripts/ai/aiplayer.gd").goal_trace[g] = true
@@ -1647,6 +1670,8 @@ func run_cmdline(args: Dictionary) -> void:
 			if trace_every > 0 and i % (trace_every * main.sim.TICKS_PER_SECOND) == 0 and i > 0:
 				for ai in main.ais:
 					print(ai_trace(ai))
+					if ai.why_trace:
+						print(ai_why(ai))
 					for sm in ai.settlement_managers:
 						print("  island %d%s: %s" % [sm.land_manager.island, " (feeder)" if sm.land_manager.feeder_island else "",
 							_kind_counts(sm.settlement)])

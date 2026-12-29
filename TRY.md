@@ -852,3 +852,8 @@ farm is near it. Workshops still fetch straight from a maker in their reach.
 A game with citizens: as_stonehouse15-18 among their houses (stone ground floor, timber frame
 with white or ochre plaster above; 16 and 18 with corner stones), as often as each other look.
 | New game window (random map or free play), first time after updating | "Unexplored map" is ticked, also if it was off before; untick it, close the game, open it again: it stays off. |
+
+## Why a computer player does not found (tests, headless)
+| Try | Expect |
+|---|---|
+| `G --headless -- --map=quattro --seed=40 --ai=4 --aidiff=hard,standard,easy,very_easy --follow=ai1 --run=3600 --tiertimes --aitrace=600 --aiwhy` | Under each "aitrace" line an "aiwhy" line: per settlement its houses, those still to build, whether it found no room to grow and may supply a new village; whether the AI wants another village; why the founder did not found since the last line (AI ticks per reason, e.g. "trade ships busy", "no island", "lacks goods"); each island as free land/value (* ours, clay, iron). Standard, Easy and Very easy show "first island delay" at the start, Hard does not. |

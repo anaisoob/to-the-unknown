@@ -87,6 +87,15 @@ var idle_rng := RandomNumberGenerator.new()
 const PERSONALITIES := ["default", "other"]
 const RANDOM_PERSONALITY := false  # true as in the fork: off until decided; --aipers sets one
 var personality := "default"
+static var why_trace := false  # --aiwhy (with --aitrace): why the founder does not found, per trace line
+var why_found := {}  # reason -> AI ticks since the last trace line
+
+
+func _why(reason: String) -> void:
+	if why_trace:
+		why_found[reason] = int(why_found.get(reason, 0)) + 1
+
+
 static var goal_trace := {}  # --goaltrace=Goal,Goal: those goals' raw results are printed (AI tests)
 
 
@@ -525,6 +534,7 @@ func found_feeder_island() -> void:
 ## that can spare them; without any ship it asks for one (the boat builder).
 func settlement_founder_tick() -> void:
 	if waits_for_humans():
+		_why("waits for humans")
 		return
 	if settlement_managers.is_empty():
 		# the port's: the easier levels think a little before their first island, so Hard,
@@ -534,6 +544,7 @@ func settlement_founder_tick() -> void:
 		if _may_found_from < 0:
 			_may_found_from = sim.tick
 		if sim.tick - _may_found_from < difficulty.first_island_delay() * sim.TICKS_PER_SECOND:
+			_why("first island delay")
 			return
 	# the port's: a trade ship only. A frigate (2 slots, 60 tons) took the boards and food and
 	# had no room for the tools, so its loading failed again each tick (seed 10: Hard from
@@ -549,10 +560,12 @@ func settlement_founder_tick() -> void:
 			ship = s
 			break
 	if ship == null and any_trade_ship:
+		_why("trade ships busy")
 		return  # all its trade ships are in use
 	var island = null
 	if difficulty.feeder_first() and need_feeder_island and not can_found_feeder_island():
 		if missions.any(func(m): return m.type in ["found_settlement", "prepare_foundation_ship"]):
+			_why("feeder: a ship on its way")
 			return  # a ship may already be on its way to the last suitable island
 		need_feeder_island = false  # the intended island may have been taken in the meantime
 	# Below Hard, a village whose houses are all built founds another village before a
@@ -581,6 +594,7 @@ func settlement_founder_tick() -> void:
 				if island != null:
 					break
 	if difficulty.needs_iron_settlement() and _try_iron_expansion(ship, ways):
+		_why("iron settlement")
 		return
 	var next_tier := int(player.settler_level) + 1
 	if island == null and not feeder and difficulty.settles_for_houses() and sim.trader.ships.is_empty() \
@@ -602,8 +616,10 @@ func settlement_founder_tick() -> void:
 			if island == null:
 				island = choose_island(min_size, only_free)
 	if island == null:
+		_why("no island")
 		return
 	if missions.any(func(m): return m.type in ["found_settlement", "prepare_foundation_ship"]):
+		_why("founding under way")
 		return  # one at a time: a ship may be loading at a warehouse (up to PREPARE_TRIES)
 	if feeder:
 		if have_starting_resources(ship, null, true):
@@ -611,6 +627,7 @@ func settlement_founder_tick() -> void:
 				request_ship()
 			else:
 				_found_settlement(int(island), ship, true)
+			_why("feeder: sails or orders a ship")
 			return
 		for sm in settlement_managers:
 			if have_starting_resources(ship, sm.settlement, true):
@@ -618,16 +635,20 @@ func settlement_founder_tick() -> void:
 					request_ship()
 				else:
 					start_prepare_foundation_ship(sm, ship, true)
+				_why("feeder: fetches goods or orders a ship")
 				return
+		_why("feeder: lacks goods")
 		return
 	var grab := not want_another_village() and _hard_land_grab(int(island))
 	if not want_another_village() and not grab:
+		_why("no new village wanted")
 		return
 	if have_starting_resources(ship):
 		if ship == null:
 			request_ship()
 		else:
 			_found_settlement(int(island), ship, false)
+		_why("sails or orders a ship")
 		return
 	for sm in settlement_managers:
 		if not sm.can_provide_resources() and not grab:
@@ -637,7 +658,9 @@ func settlement_founder_tick() -> void:
 				request_ship()
 			else:
 				start_prepare_foundation_ship(sm, ship)
+			_why("fetches goods or orders a ship")
 			return
+	_why("lacks goods")
 
 
 ## An empire without iron can found an ore settlement once it needs another
