@@ -2454,6 +2454,12 @@ func improve_collector_coverage(problems: Array) -> String:
 		if path == null:
 			break  # the best link only (the fork's)
 		var new_tiles: int = path.filter(func(c): return not sm.ai.main.roads.has(c)).size()
+		if new_tiles == 0:
+			# the port's: the road is there already, so it would not bring a collector more
+			# often; the fork "built" it every time and never came to the extra storage tent
+			# (quattro seed 40: a town of 54 merchant houses kept 11 carts for 100 workshops,
+			# meat and salt lay full in the butcheries and salt ponds, and half the houses fell)
+			continue
 		var costs := {}
 		for k in world().trail_costs:
 			costs[k] = int(world().trail_costs[k]) * new_tiles
