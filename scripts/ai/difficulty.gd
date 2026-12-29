@@ -329,8 +329,10 @@ func industrial_bootstrap(sm) -> bool:
 func bootstrapping_tools(sm) -> bool:
 	if industrial_bootstrap(sm):
 		return true
+	# (and not without clay: the chain's mine waits for the Settlers, they for bricks; r37 seed
+	# 37: Hard ran only its bricks goal, impossible, from minute 14 to the end)
 	return ai.sim.trader.ships.is_empty() and not sm.land_manager.feeder_island \
-		and not tools_need_imports() and not _tool_chain_complete(sm) \
+		and not tools_need_imports() and not _tool_chain_complete(sm) and ai.has_clay() \
 		and (ai.settlement_managers.size() == 1 or (int(ai.player.settler_level) < 2 and _has_local_iron(sm))) \
 		and (level == "hard" or _has_local_iron(sm))  # below Hard nothing ends it on an island without iron
 

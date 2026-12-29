@@ -125,7 +125,9 @@ func refresh_taxes_and_upgrade_permissions() -> void:
 	if int(ai.player.settler_level) == 0:
 		if _manual_upgrade(0, 1):
 			_set_taxes_and_permissions_prefix("early")
-	elif production.production("7") > 1e-9 and count_buildings("villageschool") == 0:
+	elif count_buildings("villageschool") == 0:
+		# (the fork's: only while bricks are made; a village without clay let its first
+		# sailors rise and then none: r37 seed 37, Hard's 45 sailors and 3 pioneers all game)
 		var free_boards := int(settlement.inventory.get("4", 0)) - int(ai.main.world.buildings.villageschool.costs.get("4", 0))
 		free_boards /= 2
 		if free_boards > 0:
@@ -197,6 +199,8 @@ func _manual_upgrade(level: int, limit: int) -> bool:
 ## can_provide_resources: the village is complete (no tents left to build) and more than
 ## half of its houses are settlers' or better: it may supply a new settlement.
 func can_provide_resources() -> bool:
+	if not ai.has_clay():
+		return true  # the port's: without clay no bricks, no settlers: a village with clay first
 	if not village_builder.tent_queue.is_empty():
 		return false
 	var tents: Array = production.own_buildings("tent")
@@ -311,8 +315,15 @@ func add_goals(goals: Array) -> void:
 	var village := [] if land_manager.feeder_island else [COMMUNITY_GOAL, FAITH_GOAL, EDUCATION_GOAL, TENT_GOAL,
 		TRADING_SHIP_GOAL, COMBAT_SHIP_GOAL, FOUND_FEEDER_ISLAND_GOAL, FIRE_STATION_GOAL, DOCTOR_GOAL,
 		HYGIENE_GOAL]
+	# the port's: a village that has all the houses it will get (none left to build, no room
+	# to grow) takes its services with fewer houses than the goals ask (fight-for-res seed 37:
+	# Standard's village had room for 7 tents, the pavilion waits for 10, and it stayed at
+	# the Sailors with 21000 gold for the whole game)
+	var full: bool = village_builder.tent_queue.is_empty() and village_builder.grown_out
 	for g in village:
 		var min_tents := 1 if g[0] == "FaithGoal" and ai.difficulty.bootstrapping_tools(self) else int(g[2])
+		if full and tents > 0:
+			min_tents = mini(min_tents, tents)
 		if int(ai.player.settler_level) < int(g[3]) or min_tents > tents:
 			continue  # Goal.can_be_activated
 		if g[0] == "CommunityGoal" and not village_builder.village_building_missing("main_square"):

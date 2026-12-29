@@ -454,6 +454,29 @@ func _hard_land_grab(island: int) -> bool:
 	return true
 
 
+## The port's: a clay pit of its own, or clay on one of its islands (else no bricks: no
+## settlers, no school, and the fork's AI waited for them for ever).
+var _clay_at := [-1, false]  # [tick, has_clay] (asked for every goal)
+
+func has_clay() -> bool:
+	if int(_clay_at[0]) != sim.tick:
+		_clay_at = [sim.tick, _has_clay()]
+	return bool(_clay_at[1])
+
+
+func _has_clay() -> bool:
+	if _deposits == null:
+		_deposits = main.objects.filter(func(o): return o.kind in ["claydeposit", "mountain", "stonedeposit"])
+	for sm in settlement_managers:
+		if sm.count_buildings("claypit") > 0:
+			return true
+		for o in _deposits:
+			if o.kind == "claydeposit" and not o.get("removed", false) \
+					and int(sim.island_of.get(o.origin, -1)) == int(sm.land_manager.island):
+				return true
+	return settlement_managers.is_empty()
+
+
 ## _want_another_village: not while a village settlement is still growing.
 func want_another_village() -> bool:
 	for sm in settlement_managers:
@@ -555,6 +578,11 @@ func settlement_founder_tick() -> void:
 		# instead of simply another island with a lot of flat terrain.
 		for only_free in ways:
 			island = choose_island(ISLAND_SIZE_SEQUENCE.back(), only_free, false, false, 1)
+			if island != null:
+				break
+	if island == null and not feeder and not has_clay():  # the port's: a village with clay first
+		for only_free in ways:
+			island = choose_island(ISLAND_SIZE_SEQUENCE.back(), only_free, true, false)
 			if island != null:
 				break
 	for min_size in sizes:

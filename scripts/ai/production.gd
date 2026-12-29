@@ -467,9 +467,11 @@ func add_goals(goals: Array, tents: int) -> void:
 	for r in player_lacking():  # what the others lack and this one makes for them
 		if for_others(str(r)) > 0.0:
 			lacking[r] = true
+	# a village with all the houses it will get: the goals' tent counts as for its services
+	var full: bool = tents > 0 and sm.village_builder.tent_queue.is_empty() and sm.village_builder.grown_out
 	for g in list:
 		var min_tier := 0 if sm.ai.difficulty.bootstrapping_tools(sm) and g[0] in ["ClayDepositCoverageGoal", "MountainCoverageGoal"] else int(g[3])
-		var min_tents := int(g[2])
+		var min_tents := mini(int(g[2]), tents) if full else int(g[2])
 		var priority := int(g[1])
 		# A small island village must be able to replace its last ship before it
 		# can found another settlement and reach the next housing threshold.

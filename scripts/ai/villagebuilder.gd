@@ -45,6 +45,7 @@ var special_building_assignments := {}  # purpose -> {producer origin: [residenc
 ## when it is founded (seed 10: Hard's 1459-tile island, 32 tents, full at minute 25, and no
 ## big island left; 33 houses all game). The tick it last looked for room.
 var grow_tried := -1
+var grown_out := false  # the last look found no room to grow (the village has all its houses)
 const GROW_RETRY := 2 * 960       # ticks between looks
 const GROW_SIDE := 20             # the new section's square, at most
 const GROW_MIN_FREE := 120        # free tiles it needs at least
@@ -633,6 +634,7 @@ func try_grow() -> bool:
 	if not tent_queue.is_empty() or (grow_tried >= 0 and tick - grow_tried < GROW_RETRY):
 		return false
 	grow_tried = tick
+	grown_out = true
 	var lm = sm.land_manager
 	var pb = sm.production_builder
 	var coast: Dictionary = lm.coast_cells()
@@ -712,6 +714,7 @@ func try_grow() -> bool:
 	_create_special_village_building_assignments()
 	_recreate_tent_queue()
 	roads_built = false
+	grown_out = false
 	return true
 
 
