@@ -55,6 +55,7 @@ var resource_manager
 var trade_manager
 var need_materials := false
 var founded_tick := 0  # when the AI took this settlement (saved; an older save: long ago)
+var tool_chain_stuck_since := -1  # since when a building of the tool chain has had no spot (production ToolsGoal)
 var field_replaced_tick := -1000000  # production._replace_surplus_field (the port's)
 var no_farm_room_tick := -1000000  # production.build_farm found no room for a farm (the port's)
 
@@ -501,7 +502,8 @@ func save_state() -> Dictionary:
 	return {"island": land_manager.island, "village": village_builder.save_state(),
 		"production": production_builder.save_state(), "resources": resource_manager.save_state(),
 		"trade": trade_manager.save_state(), "no_farm_room": no_farm_room_tick,
-		"field_replaced": field_replaced_tick, "founded": founded_tick}
+		"field_replaced": field_replaced_tick, "founded": founded_tick,
+		"tool_chain_stuck": tool_chain_stuck_since}
 
 
 func load_state(d: Dictionary) -> void:
@@ -512,3 +514,4 @@ func load_state(d: Dictionary) -> void:
 	no_farm_room_tick = int(d.get("no_farm_room", -1000000))
 	field_replaced_tick = int(d.get("field_replaced", -1000000))
 	founded_tick = int(d.get("founded", -1000000))
+	tool_chain_stuck_since = int(d.get("tool_chain_stuck", -1))

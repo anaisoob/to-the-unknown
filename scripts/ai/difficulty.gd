@@ -350,6 +350,8 @@ func industrial_bootstrap(sm) -> bool:
 ## every level: the fork's AI counts on buying tools from the Free Trader, without him Easy
 ## spent its 30 tools on the village and stayed at 35 people for good (seed 6).
 func bootstrapping_tools(sm) -> bool:
+	if tool_chain_given_up(sm):
+		return false
 	if industrial_bootstrap(sm):
 		return true
 	# (and not without clay: the chain's mine waits for the Settlers, they for bricks; r37 seed
@@ -358,6 +360,16 @@ func bootstrapping_tools(sm) -> bool:
 		and not tools_need_imports() and not _tool_chain_complete(sm) and ai.has_clay() \
 		and (ai.settlement_managers.size() == 1 or (int(ai.player.settler_level) < 2 and _has_local_iron(sm))) \
 		and (level == "hard" or _has_local_iron(sm))  # below Hard nothing ends it on an island without iron
+
+
+## A building of the tool chain has found no spot for TOOL_CHAIN_PATIENCE (a mine with no way
+## for its road once fields and pastures filled the island): the settlement plays on as
+## without the chain, its village grows and it buys its tools (seed 63 without the trader:
+## Hard with 14000 gold kept 16 houses and ran only the impossible tools goal from minute
+## 30 to the end; Easy on rouver the same).
+const TOOL_CHAIN_PATIENCE := 10 * 60 * 16
+func tool_chain_given_up(sm) -> bool:
+	return sm.tool_chain_stuck_since >= 0 and ai.sim.tick - sm.tool_chain_stuck_since >= TOOL_CHAIN_PATIENCE
 
 
 ## Reserve the tools for the essential producers, including a future ore settlement

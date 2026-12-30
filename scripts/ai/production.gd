@@ -619,14 +619,19 @@ func execute(name: String) -> String:
 				for kind in missing:
 					var result := build_kind(kind, TOOLS)
 					if result != "impossible":
+						sm.tool_chain_stuck_since = -1
 						return result
 				for kind in missing:
 					if kind != "mine":
 						var result := _build_in_forest(kind)
 						if result != "impossible":
+							sm.tool_chain_stuck_since = -1
 							return result
 				if not missing.is_empty():
+					if sm.tool_chain_stuck_since < 0:
+						sm.tool_chain_stuck_since = int(sm.ai.sim.tick)
 					return "impossible"
+				sm.tool_chain_stuck_since = -1
 			return _chain_result(chains.build(TOOLS, requirement(TOOLS) * PRODUCTION_LEVEL_MULTIPLIER))
 		"CoastalTowerGoal":
 			return build_best("woodentower", func(): return _tower_options())

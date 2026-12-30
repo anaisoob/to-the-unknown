@@ -31,6 +31,7 @@ What changed for players, newest first. Release notes are taken from here.
   - Easy and Very easy never start a war themselves (they still fight back).
   - Founding: a ship waits at the warehouse until it has its goods, only trade ships found settlements (a frigate had no room for the tools), and Hard takes free islands while its villages still grow.
   - A village with no room for more houses builds its pavilion, school and goods with the houses it has (one stayed with the sailors all game, waiting for houses it had no room for).
+  - Without the free trader, a settlement whose tool chain finds no room (a mine with no way for its road) plays on and buys its tools instead of building nothing for the rest of the game.
   - On an island without clay they let their houses move up to the settlers, look for an island with clay for their next village and no longer wait for bricks they cannot make.
   - A new village is started before anything else: no further settlement is founded and the other settlements leave the gold until it has its main square and first houses (one founded a village and a feeder island at once, spent all its gold on the feeder and kept a bare warehouse all game).
   - The easier levels think a little before their first island (Standard half a minute, Easy and Very easy a minute), so Hard is no longer beaten to the best one and left the smallest island.
