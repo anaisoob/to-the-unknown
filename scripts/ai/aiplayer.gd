@@ -443,10 +443,14 @@ func _estimated_village_houses(i: int, evaluation: Array) -> int:
 
 ## _choose_island: a random big enough island, chance by its value (only_free: where
 ## nobody has a settlement).
-func choose_island(min_land: int, only_free := false, require_clay := false, require_iron := false, min_houses := 0):
+func choose_island(min_land: int, only_free := false, require_clay := false, require_iron := false, min_houses := 0,
+		beside_humans = null):
+	var beside: bool = difficulty.settles_beside_humans() if beside_humans == null else bool(beside_humans)
 	var options := []
 	for i in main.islands.size():
 		if islands.has(i) or only_free and sim.settlements.any(func(st): return int(st.island) == i):
+			continue
+		if not beside and sim.settlements.any(func(st): return int(st.island) == i and sim.is_human(str(st.owner))):
 			continue
 		var e := evaluate_island(i)
 		if int(e[0]) < min_land or (require_clay and not bool(e[2])) or (require_iron and not bool(e[3])):
@@ -688,6 +692,8 @@ func settlement_founder_tick() -> void:
 		for only_free in ways:
 			if island == null:
 				island = choose_island(min_size, only_free)
+	if island == null and not feeder and difficulty.shares_islands_last():
+		island = choose_island(ISLAND_SIZE_SEQUENCE.back(), false, false, false, 0, false)
 	if island == null:
 		_why("no island")
 		return

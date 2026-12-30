@@ -177,6 +177,19 @@ func settles_shared_islands() -> bool:
 	return not easy()
 
 
+## The port's: only Hard settles on an island where a human player lives (user, 2026-12-30:
+## the other levels leave the player's island to him).
+func settles_beside_humans() -> bool:
+	return level == "hard"
+
+
+## The port's: Easy and Very easy settle beside another computer player only when no free
+## island is left (rouver seed 40: Easy's 23-house village was full at minute 18, every free
+## island was taken, and it stayed at 115 people all game), never on a human player's island.
+func shares_islands_last() -> bool:
+	return easy()
+
+
 
 ## Standard and Hard: lower taxes for a tier whose houses lack only happiness (Easy: as the
 ## fork; easing cost it a fifth of its people, seeds 2, 6, 11).

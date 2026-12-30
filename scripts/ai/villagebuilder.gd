@@ -675,14 +675,24 @@ func try_grow() -> bool:
 				best = Vector2i(x, y)
 				best_n = n
 				best_d = d
-	if best_n < GROW_MIN_FREE or free.size() - best_n < GROW_KEEP_FREE:
+	# the port's: a square holding more than may go to the village gives its part nearest the
+	# warehouse (ffr seed 40: Very easy's village on a middle-sized island held 11 houses, the
+	# best square 150 of its 330 free tiles, so it never grew, and two such villages stayed
+	# under the 25 houses the citizens need all game)
+	var allowed: int = mini(best_n, free.size() - GROW_KEEP_FREE)
+	if allowed < GROW_MIN_FREE:
 		return false
-	var cells := {}
+	var in_square := []
 	for dx in w:
 		for dy in h:
 			var c := best + Vector2i(dx, dy)
 			if free.has(c):
-				cells[c] = true
+				in_square.append(c)
+	in_square.sort_custom(func(a, b): return absi(a.x - home.x) + absi(a.y - home.y) < absi(b.x - home.x) + absi(b.y - home.y) \
+			or (absi(a.x - home.x) + absi(a.y - home.y) == absi(b.x - home.x) + absi(b.y - home.y) and (a.y < b.y or (a.y == b.y and a.x < b.x))))
+	var cells := {}
+	for c in in_square.slice(0, allowed):
+		cells[c] = true
 	var found: Array = _create_section_plan(cells, {}, {})
 	if int(found[0]) < GROW_MIN_TENTS:
 		return false

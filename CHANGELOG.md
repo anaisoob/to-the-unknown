@@ -36,6 +36,8 @@ What changed for players, newest first. Release notes are taken from here.
   - Founding: the ship for a new settlement waits at the warehouse and takes the boards as they come, before the houses use them; a small village takes a free island when half built, and only an island with room for a village (one with room for three houses left Hard broke all game).
   - Idle ships sail a little way out of the warehouse's bay, so it stays free for those loading there, and a computer player keeps at most four trade ships per settlement (one had 48).
   - A full village grows on free land, fields in surplus are replaced sooner, no fields or pens are built for a workshop that has no room, and a storage tent meant to reach a house spot is built only where it reaches it (one computer player built dozens far away and went broke).
+  - A village whose next block of houses does not fit builds a smaller one, and a full village with too few houses for the citizens founds another village before an island for goods (two stayed under a hundred people all game).
+  - Only Hard settles on an island where a human player has a settlement; Easy and Very easy share an island with another computer player only when no free one is left.
 
 ## 0.3.0 (2026-12-22)
 

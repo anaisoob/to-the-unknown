@@ -212,6 +212,12 @@ func can_provide_resources() -> bool:
 	if next_tier < ai.sim.tier_houses.size() \
 			and ai.sim.houses_from(str(ai.player.id), 0) < int(ai.sim.tier_houses[next_tier]):
 		return true
+	# the port's: a village with no room to grow, while the player has fewer houses than a
+	# later tier needs, wants the next village now, before a feeder island (ffr seed 40: Easy
+	# and Very easy on a middle-sized island, 17 houses, founded a feeder island first, spent
+	# their gold on it and stayed under the citizens' 25 houses all game)
+	if village_builder.grown_out and ai.sim.houses_from(str(ai.player.id), 0) < int(ai.sim.tier_houses.max()):
+		return true
 	var settlers := tents.filter(func(b): return int(b.level) >= 2).size()
 	return settlers > tents.size() * NEW_SETTLEMENT_SETTLER_RATIO
 
