@@ -1435,3 +1435,9 @@ msgstr "Eure Schatzkammer ist leer: die Gebäude, die Ihr am wenigsten braucht, 
 
 msgid "A building stopped for want of gold works again."
 msgstr "Ein Gebäude, das aus Geldmangel angehalten hatte, arbeitet wieder."
+
+msgid "The ship cannot reach the warehouse in {location}: its harbour is full of ships."
+msgstr "Das Schiff erreicht das Lagerhaus in {location} nicht: der Hafen ist voller Schiffe."
+
+msgid "The trader could not land at {location}: its harbour is full of ships. Move some of your ships away from the warehouse."
+msgstr "Der Händler konnte in {location} nicht anlegen: der Hafen ist voller Schiffe. Fahrt einige Eurer Schiffe vom Lagerhaus weg."

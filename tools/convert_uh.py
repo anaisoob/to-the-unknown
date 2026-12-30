@@ -1666,6 +1666,9 @@ def main():
 	                                    text='Your treasury is empty: the buildings you need least have stopped to save their running costs. They start again one a month when your balance allows it.')
 	messages['BUILDING_PAID_AGAIN'] = dict(messages['NEED_MORE_RES'], visible=messages['SETTLERS_MOVED_OUT']['visible'],
 	                                       text='A building stopped for want of gold works again.')
+	# the port's (trader._tell_harbour_full): the free trader found the bay full of ships
+	messages['TRADER_HARBOUR_FULL'] = dict(messages['NEED_MORE_RES'], visible=messages['SETTLERS_MOVED_OUT']['visible'],
+	                                       text='The trader could not land at {location}: its harbour is full of ships. Move some of your ships away from the warehouse.')
 	messages['SETTLERS_MOVED_DOWN_PLAGUE'] = dict(messages['SETTLERS_MOVED_OUT'],
 	                                              text='Some of your inhabitants moved down a tier: the Black Death left too few of them in their house.')
 

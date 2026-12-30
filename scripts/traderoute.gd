@@ -168,9 +168,13 @@ func move_to_next(ship: Dictionary, advance := true) -> void:
 	if not path.is_empty():
 		ship.next_goal = goal
 	if path.is_empty() or not sim.move_ship_path(ship, path, on_reached.bind(ship, epoch)):
+		if not ship.route.has("blocked_since"):  # (not saved: told again 30 s after a load)
+			ship.route.blocked_since = sim.tick
 		sim.add_call(func():
 			if _current(ship, epoch):
 				move_to_next(ship, false), BLOCKED_RETRY)
+		return
+	ship.route.erase("blocked_since")
 
 
 func _current(ship: Dictionary, epoch: int) -> bool:
@@ -325,6 +329,10 @@ func status_text(ship: Dictionary) -> String:
 
 ## The port's: the goods to unload at the route's current stop that its storage has no room
 ## for, as a line for the player ("": none). The ship sailed on full without a word.
+## The port's: also when the ship has found no way to its stop for BLOCKED_NOTE (its bay full
+## of ships): it waited without a word and the route seemed broken.
+const BLOCKED_NOTE := 30 * 16
+
 func full_note(ship: Dictionary) -> String:
 	if not enabled(ship):
 		return ""  # (route() would give the ship an empty route)
@@ -336,6 +344,9 @@ func full_note(ship: Dictionary) -> String:
 	var st = sim.settlement_of(w) if w != null else null
 	if st == null:
 		return ""
+	if r.has("blocked_since") and sim.tick - int(r.blocked_since) >= BLOCKED_NOTE:
+		return Lang.t("The ship cannot reach the warehouse in {location}: its harbour is full of ships.",
+				{"location": st.name})
 	var full := []
 	for res in wp.res:
 		if int(wp.res[res]) < 0 and int(ship.inv.get(res, 0)) > 0 \

@@ -186,7 +186,28 @@ func send_to_warehouse(ship: Dictionary, wh = null) -> void:
 		if sim.move_ship(ship, c, reached_warehouse.bind(ship)):
 			ship.state = "moving_to_warehouse"
 			return
+	_tell_harbour_full(ship, wh, spots)
 	send_random(ship)
+
+
+## The port's: the owner learns that the trader could not come in because ships fill the
+## warehouse's bay (he sailed off without a word), at most once in HARBOUR_FULL_AGAIN.
+const HARBOUR_FULL_AGAIN := 5 * 60 * 16
+var _harbour_full_told := {}  # warehouse id -> tick (not saved)
+
+func _tell_harbour_full(ship: Dictionary, wh: Dictionary, spots: Array) -> void:
+	if spots.is_empty():
+		return
+	for c in spots:  # every place in reach is taken: the bay is full, not just far away
+		if sim.traffic.on(c, ship) == null and not sim.traffic.is_crowded(c, ship):
+			return
+	var at := int(_harbour_full_told.get(int(wh.id), -HARBOUR_FULL_AGAIN))
+	if sim.tick - at < HARBOUR_FULL_AGAIN:
+		return
+	_harbour_full_told[int(wh.id)] = sim.tick
+	var st = sim.settlement_of(wh)
+	if st != null:
+		sim.notify("TRADER_HARBOUR_FULL", wh.origin, {"location": st.name})
 
 
 ## is_warehouse_safe: no plague in its settlement.

@@ -1584,6 +1584,8 @@ func run_cmdline(args: Dictionary) -> void:
 		args_scare = args.has("scare")
 		route_test(int(args.routetest), args.has("wait"), args.has("reach"), args.has("restart"), args.has("addgood"),
 				args.has("window"))
+	if args.has("harbourtest"):  # --harbourtest (with --quickstart --map=triple --nopirate)
+		harbour_test()
 	if args.has("twosettlements"):  # --twosettlements=SECS (with --quickstart, a map of islands)
 		two_settlements(int(args.twosettlements))
 		if args.has("look2"):  # previews: the camera on the second settlement's warehouse
@@ -2242,6 +2244,40 @@ func _append_ai_run(args: Dictionary, rows: Array) -> void:
 	for r in rows:
 		f.store_line(r)
 	f.close()
+
+
+## A full bay: the second warehouse's bay filled with idle ships (every sea tile within 11 of
+## it); a route ship bound there, and the free trader sent there. Prints the route's note
+## after 40 s and whether the trader's message came.
+func harbour_test() -> void:
+	two_settlements(0)
+	var sim = main.sim
+	var whs: Array = sim.warehouses()
+	var told := []
+	sim.message.connect(func(id, _p, v):
+		if id == "TRADER_HARBOUR_FULL":
+			told.append(v))
+	var centre := Vector2(whs[1].origin + Vector2i.ONE)
+	var blockers := 0
+	for c in main.sea_cells:
+		if Vector2(c).distance_to(centre) <= 11.0:
+			sim.add_ship(c, {})
+			blockers += 1
+	var ship: Dictionary = sim.add_ship(sea_near(whs[0].origin, 3), {})
+	var routes = sim.routes
+	routes.append(ship, whs[0].id)
+	routes.append(ship, whs[1].id)
+	routes.add_to_resource_list(ship, 1, "6", -5)
+	routes.enable(ship)
+	routes.move_to_next(ship, true)
+	print("harbour: %d ships in the second bay" % blockers)
+	for i in 40 * sim.TICKS_PER_SECOND:
+		sim.step()
+	print("harbour route note: '%s'" % routes.full_note(ship))
+	var t: Dictionary = sim.trader.create_ship(sea_near(whs[1].origin, 14))
+	sim.trader.send_to_warehouse(t, whs[1])
+	sim.trader.send_to_warehouse(t, whs[1])  # at once again: told only once
+	print("harbour trader told %d time(s): %s" % [told.size(), told])
 
 
 ## The no-gold rule (sim._unpaid_month): the player's gold taken and his taxes at the lowest
