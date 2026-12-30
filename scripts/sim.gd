@@ -3278,6 +3278,7 @@ func move_ship_to(ship: Dictionary, goal: Callable, arrived := Callable(), withi
 func move_ship_path(ship: Dictionary, path: Array, arrived := Callable()) -> bool:
 	ship.goal = ship.get("next_goal")
 	ship.erase("next_goal")
+	ship.erase("end_checked")  # a new voyage looks again whether its end is taken (traffic.way_on)
 	path = traffic.clear_course(ship, path)
 	ship.action = "move"
 	ship.target = path[-1]
@@ -3380,9 +3381,13 @@ static func circle_bound(c: Vector2, r: float) -> Rect2i:
 
 ## Whether a sea tile in `within` (no rect: anywhere) may be a goal.
 ## sea_path_to a tile within radius of centre (Circle: the fork's ship.move to a circle is
-## an A* too), searched towards it.
-func sea_path_near(a: Vector2i, centre: Vector2, radius: float, limit := 40000) -> Array:
+## an A* too), searched towards it. When the bay is full of ships the way may end up to
+## CROWDED_BAY_EXTRA further out (not with widen false: a ship that is to build there);
+## near_radius tells the caller the circle the way ends in, for the ship's next_goal.
+var near_radius := 0.0
+func sea_path_near(a: Vector2i, centre: Vector2, radius: float, limit := 40000, widen := true) -> Array:
 	var started := Time.get_ticks_usec()
+	near_radius = radius
 	var goal := func(p): return Vector2(p).distance_to(centre) <= radius
 	var path := []
 	# the search made ahead from a (prepare_sea_search) where there is one, else the A*
@@ -3415,10 +3420,12 @@ func sea_path_near(a: Vector2i, centre: Vector2, radius: float, limit := 40000) 
 				var beside := func(p: Vector2i) -> bool:
 					return Vector2(p).distance_to(centre) <= wide and traffic.on(p, me) == null
 				path = []
-				if _goal_possible(beside, circle_bound(centre, wide)):
+				if widen and _goal_possible(beside, circle_bound(centre, wide)):
 					path = _sea_path_near_grid(a, centre, wide, beside)
 					if path.is_empty():
 						path = search.call(beside)
+					if not path.is_empty():
+						near_radius = wide
 	measure_path("sea_path_near", started)
 	return path
 

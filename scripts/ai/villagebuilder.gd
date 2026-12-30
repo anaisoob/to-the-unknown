@@ -1000,7 +1000,7 @@ func save_state() -> Dictionary:
 	for c in plan:
 		p.append([c.x, c.y, plan[c][0], plan[c][1], plan[c][2]])
 	return {"plan": p, "num_sections": num_sections, "current_section": current_section,
-		"roads_built": roads_built, "grow_tried": grow_tried}
+		"roads_built": roads_built, "grow_tried": grow_tried, "grown_out": grown_out}
 
 
 func load_state(d: Dictionary) -> void:
@@ -1014,6 +1014,9 @@ func load_state(d: Dictionary) -> void:
 	current_section = int(d.get("current_section", 0))
 	roads_built = bool(d.get("roads_built", false))
 	grow_tried = int(d.get("grow_tried", -1))
+	grown_out = bool(d.get("grown_out", false))
+	if not d.has("grown_out"):
+		grow_tried = -1  # an older save: look again at once
 	if main().saves.loaded_version < 2 and not plan.is_empty() \
 			and not plan.values().any(func(e): return e[0] == "public_bath"):
 		# planned before the merchants (save version 1): as many baths as pavilions, on tent

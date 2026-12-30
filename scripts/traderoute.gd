@@ -162,11 +162,11 @@ func move_to_next(ship: Dictionary, advance := true) -> void:
 		# its route would go back and forth between them without end)
 		sim.add_call(on_reached.bind(ship, epoch), RETRY)
 		return
-	var goal := func(p: Vector2i) -> bool: return Vector2(p).distance_to(c) <= radius
 	# searched towards the warehouse (A*), not out in every direction: the same length
 	var path: Array = sim.sea_path_near(sim.ship_cell(ship), c, radius)
 	if not path.is_empty():
-		ship.next_goal = goal
+		var r: float = sim.near_radius  # (wider when the bay is full: a re-route looks there too)
+		ship.next_goal = func(p: Vector2i) -> bool: return Vector2(p).distance_to(c) <= r
 	if path.is_empty() or not sim.move_ship_path(ship, path, on_reached.bind(ship, epoch)):
 		if not ship.route.has("blocked_since"):  # (not saved: told again 30 s after a load)
 			ship.route.blocked_since = sim.tick

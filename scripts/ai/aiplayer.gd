@@ -988,16 +988,19 @@ func find_warehouse_location(ship: Dictionary, lm):
 		options.append([cost, c])
 	options.sort_custom(func(a, b): return a[0] < b[0])
 	for o in options:
-		if not _approach(ship, o[1]).is_empty():
+		if not _approach(ship, o[1], Vector2i.ONE, false).is_empty():
 			return o[1]
 	return null
 
 
 ## A sea path for the ship to within the building distance of the warehouse's middle.
-func _approach(ship: Dictionary, coords: Vector2i, middle := Vector2i.ONE) -> Array:
+## (widen false: the ship is to build a warehouse there, so it must end within BUILD_DISTANCE)
+func _approach(ship: Dictionary, coords: Vector2i, middle := Vector2i.ONE, widen := true) -> Array:
 	var centre := Vector2(coords + middle)
-	ship.next_goal = func(p: Vector2i) -> bool: return Vector2(p).distance_to(centre) <= BUILD_DISTANCE
-	return sim.sea_path_near(sim.ship_cell(ship), centre, BUILD_DISTANCE)
+	var path: Array = sim.sea_path_near(sim.ship_cell(ship), centre, BUILD_DISTANCE, 40000, widen)
+	var r: float = sim.near_radius  # (wider when the bay is full: a re-route looks there too)
+	ship.next_goal = func(p: Vector2i) -> bool: return Vector2(p).distance_to(centre) <= r
+	return path
 
 
 # --- other players' settlements taking land it planned with (AIPlayer) -------------------
@@ -1073,7 +1076,7 @@ func _sail_to_warehouse_area(m: Dictionary) -> void:
 	if ship == null:
 		_mission_failed(m)
 		return
-	var path := _approach(ship, m.coords, Vector2i.ZERO)  # the fork's sails to the corner tile
+	var path := _approach(ship, m.coords, Vector2i.ZERO, false)  # the fork's sails to the corner tile
 	if not _move_mission(m, ship, path):
 		_mission_failed(m)
 
