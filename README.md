@@ -51,11 +51,11 @@ settings live in `%APPDATA%\to-the-unknown` (Windows) or `~/.local/share/to-the-
 - **Several players (experimental):** games over the local network (or the internet,
   with port 23455/UDP open on the host); everybody plays the same world in step. It
   works in our tests, but has not been played much yet: please report what goes wrong.
-- **Maps:** random islands, the maps of Unknown Horizons, scenarios, two interactive tutorials
+- **Maps:** an unexplored sea that your ships discover (or a known map, if you choose), random islands, the maps of Unknown Horizons, scenarios, two interactive tutorials
   (a task card leads you step by step and shows where to click and build), and a map editor.
 - **Look and sound:** high-resolution buildings, ships, people of every
   tier and trade, animals that live and breed in the forests, trees that a breeze moves
-  now and then; animated sea and coast, seagulls; music and sounds of the original game.
+  now and then; animated sea and coast, seagulls; music and sounds of the original game, and free tracks by other composers.
   The interface can be made larger (100 to 200 %) for big or sharp screens, within the
   space the chosen window size allows.
 - **Languages:** English and German.
@@ -143,7 +143,8 @@ commands to try parts of it: [TRY.md](TRY.md); plans: [ROADMAP.md](ROADMAP.md).
 All credit for the original game, its art and its music goes to the
 [Unknown Horizons team](https://github.com/unknown-horizons/unknown-horizons/blob/master/doc/AUTHORS.md).
 The new art builds on their work and on free models and sounds by many authors; every
-one of them is named in `LICENSE.txt` of each download (the fork's `doc/LICENSE`).
+one of them is named in `LICENSE.txt` of each download (the fork's `doc/LICENSE` and the
+credits of the art made for this game, `art/*/CREDITS.txt`).
 
 - **Code:** GNU General Public License, version 2 or later ([LICENSE](LICENSE)), like
   Unknown Horizons.
