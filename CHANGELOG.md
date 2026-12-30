@@ -15,7 +15,7 @@ What changed for players, newest first. Release notes are taken from here.
 - The goods made and used a minute show in the top bar's tips and the production overview. A building's card tells what it makes and takes, how many buildings feed it and how many houses it supplies; a farm's card how many fields fit round it.
 - A field's name shows under the mouse; a field no farm reaches shows the "!"; a fisherman's panel tells how many of its fish grounds it shares with others.
 - A ship on a trade route tells when the storage it is to unload at has no room for the goods.
-- Ships sent to the same place no longer lie one inside the other, a ship sent to a crowded warehouse bay ends beside the others, and a fleeing trade ship flees from every enemy warship near it.
+- Ships sent to the same place no longer lie one inside the other, a ship sent to a crowded warehouse bay ends beside the others, also when the bay is full (it found no way, and in big games every trade ship of a computer player stood still), and a fleeing trade ship flees from every enemy warship near it.
 - The main menu is the ship's wheel again, modernised (Settings: Old menu / New menu); back in the main menu its music fades in as at the start.
 - Battle music plays only for a fight in view and fades out soon after its last shot. A new track, "RPG Never Go Full Bard" by Hitctrl.
 - New houses: eight citizens' houses (four with a stone ground floor and a timber-framed upper storey, four with squared corner stones), a fourth settlers' house and a new pioneers' hut. The village school of the settlers is a long yellow schoolhouse.

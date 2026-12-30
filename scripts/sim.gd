@@ -3406,7 +3406,19 @@ func sea_path_near(a: Vector2i, centre: Vector2, radius: float, limit := 40000) 
 				if not free.is_empty() or traffic.on(path[-1], traffic.on(a)) != null:
 					path = free
 			elif traffic.on(path[-1], traffic.on(a)) != null:
+				# the bay is full: the first tile clear of ships a little further out, beside
+				# the others (ffr seed 40: from minute 128 every bay of the AIs' warehouses was
+				# full of idle ships, no voyage found its way, and Hard's 28 trade ships lay
+				# idle for 20 minutes while its houses moved down for meat)
+				var me = traffic.on(a)
+				var wide := radius + CROWDED_BAY_EXTRA
+				var beside := func(p: Vector2i) -> bool:
+					return Vector2(p).distance_to(centre) <= wide and traffic.on(p, me) == null
 				path = []
+				if _goal_possible(beside, circle_bound(centre, wide)):
+					path = _sea_path_near_grid(a, centre, wide, beside)
+					if path.is_empty():
+						path = search.call(beside)
 	measure_path("sea_path_near", started)
 	return path
 
@@ -3415,6 +3427,7 @@ func sea_path_near(a: Vector2i, centre: Vector2, radius: float, limit := 40000) 
 ## grid's way to the circle's sea tile nearest to the ship, up to the first tile of the
 ## circle on it. [] when it is near, or there is no such way (the search above then).
 const NEAR_BY_GRID := 40
+const CROWDED_BAY_EXTRA := 4  # tiles further out a ship ends when the warehouse's bay is full
 func _sea_path_near_grid(a: Vector2i, centre: Vector2, radius: float, goal: Callable) -> Array:
 	if Vector2(a).distance_to(centre) - radius < NEAR_BY_GRID:
 		return []
