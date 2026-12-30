@@ -167,6 +167,55 @@ func own_ships() -> Array:
 	return sim.ships.filter(func(s): return s.get("owner") == player.id and not s.get("removed", false))
 
 
+## The port's: at most this many trade ships per settlement (ffr seed 40: Hard ordered one
+## after another with its gold, 48 trade ships at minute 158, and the bays filled with them).
+const TRADE_SHIPS_PER_SETTLEMENT := 4
+
+func trade_ship_count() -> int:
+	var n := 0
+	for s in own_ships():
+		if not sim.combat.is_warship(s):
+			n += 1
+	return n
+
+
+func may_order_trade_ship() -> bool:
+	return trade_ship_count() < maxi(2, TRADE_SHIPS_PER_SETTLEMENT * settlement_managers.size())
+
+
+## The port's: an idle ship lying in a warehouse's bay sails a little way out, so the bay
+## stays free for the ships that load and unload there (ffr seed 40: from minute 128 the
+## bays were full of idle ships and the others found no way in).
+const BAY_NEAR := BUILD_DISTANCE + 1   # this near a warehouse it lies in the bay
+const BAY_OUT_MIN := 7.0               # where it waits: this far from the warehouse ...
+const BAY_OUT_MAX := 10.0              # ... and at most this far
+const BAY_RETRY := 60 * 16             # no place out there: it looks again a minute later
+
+func _clear_bays() -> void:
+	var houses: Array = []
+	for id in ship_states:
+		if ship_states[id] != "idle":
+			continue
+		var ship = sim_ship(id)
+		if ship == null or ship.seg != null or ship.get("action", "") == "move" or ship.get("flight") != null \
+				or sim.combat.is_attacking(ship) or sim.tick < int(ship.get("bay_retry_at", 0)):
+			continue
+		if houses.is_empty():
+			houses = sim.warehouses()
+		var here := Vector2(sim.ship_cell(ship))
+		for w in houses:
+			var centre := Vector2(w.origin + Vector2i.ONE)
+			if here.distance_to(centre) > BAY_NEAR:
+				continue
+			var out := func(p: Vector2i) -> bool:
+				var d := Vector2(p).distance_to(centre)
+				return d >= BAY_OUT_MIN and d <= BAY_OUT_MAX and sim.traffic.on(p, ship) == null \
+					and not sim.traffic.is_crowded(p, ship)
+			if not sim.move_ship_to(ship, out, Callable(), sim.circle_bound(centre, BAY_OUT_MAX)):
+				ship.bay_retry_at = sim.tick + BAY_RETRY
+			break
+
+
 ## refresh_ships: new ships join the fleet as idle.
 func refresh_ships() -> void:
 	var added := false
@@ -224,6 +273,7 @@ func tick() -> void:
 	_measure("trade guard", tg)
 	leave_enemy_shores()
 	international_trade_tick()
+	_clear_bays()
 	_measure("international trade", ti)
 	var tc := Time.get_ticks_usec()
 	combat_manager.tick()

@@ -341,6 +341,7 @@ func add_goals(goals: Array) -> void:
 				and not village_builder.try_grow():
 			continue
 		if g[0] == "TradingShipGoal" and (ai.boat_builders().is_empty() or not ai.need_more_ships
+				or not ai.may_order_trade_ship()
 				or ai.num_ships_being_built() > 0 or ai.navy_planner.blockaded()):
 			continue
 		if g[0] == "CombatShipGoal" and (ai.boat_builders().is_empty() or not ai.need_more_combat_ships
