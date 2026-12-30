@@ -17,7 +17,7 @@ const Maps := preload("res://scripts/maps.gd")
 const WhatsNew := preload("res://scripts/whatsnew.gd")
 ## Options that open a window over the main menu (else any option after -- starts a game).
 const MENU_PREVIEWS := ["--newgame", "--savednotice", "--loaddialog", "--editordialog", "--settingsdialog",
-	"--helpdialog", "--creditsdialog", "--quitdialog", "--whatsnewdialog", "--updatedialog", "--tooltipcycle"]
+	"--helpdialog", "--creditsdialog", "--quitdialog", "--whatsnewdialog", "--noticedialog", "--reportdialog", "--updatedialog", "--tooltipcycle"]
 const GAME_SCENE := "res://scenes/main.tscn"
 const SETTINGS := "user://settings.cfg"
 
@@ -65,6 +65,7 @@ var centre := Vector2.ZERO
 var version: Label
 var change: Button
 var news: Button            # "What's new"
+var report: Button          # "Report a problem"
 
 
 static var previews_done := false  # the preview options' windows only when the menu first comes up
@@ -152,6 +153,10 @@ func _ready() -> void:
 	news.text = "What's new"
 	news.pressed.connect(func(): WhatsNew.open(self))
 	add_child(news)
+	report = change.duplicate(Node.DUPLICATE_SCRIPTS)  # where to tell what went wrong
+	report.text = "Report a problem"
+	report.pressed.connect(func(): preload("res://scripts/reportdialog.gd").open(self))
+	add_child(report)
 	look_link = change.duplicate(Node.DUPLICATE_SCRIPTS)  # the other look, remembered
 	look_link.text = "New menu" if old_look else "Old menu"
 	look_link.pressed.connect(_switch_look)
@@ -183,6 +188,10 @@ func _ready() -> void:
 			_quit()
 		if a == "--whatsnewdialog":
 			WhatsNew.open(self)
+		if a == "--reportdialog":  # "Report a problem"
+			preload("res://scripts/reportdialog.gd").open(self)
+		if a == "--noticedialog":  # the note on the early stage, shown once on the first start
+			WhatsNew.open_notice(self)
 		if a == "--updatedialog":  # the hint of a newer release (as if 9.9.9 were out)
 			preload("res://scripts/updatecheck.gd")._hint(self, ProjectSettings.get_setting("application/config/version"), "9.9.9", "")
 		if a.begins_with("--menushot="):
@@ -407,7 +416,8 @@ func _layout() -> void:
 	version.position = Vector2(LEFT, get_viewport_rect().size.y - version.get_combined_minimum_size().y - 18)
 	change.position = Vector2(LEFT - 6, version.position.y - change.get_combined_minimum_size().y - 4)
 	news.position = Vector2(LEFT - 6, change.position.y - news.get_combined_minimum_size().y - 2)
-	look_link.position = Vector2(LEFT - 6, news.position.y - look_link.get_combined_minimum_size().y - 2)
+	report.position = Vector2(LEFT - 6, news.position.y - report.get_combined_minimum_size().y - 2)
+	look_link.position = Vector2(LEFT - 6, report.position.y - look_link.get_combined_minimum_size().y - 2)
 
 
 func _layout_column() -> void:

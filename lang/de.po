@@ -1441,3 +1441,48 @@ msgstr "Das Schiff erreicht das Lagerhaus in {location} nicht: der Hafen ist vol
 
 msgid "The trader could not land at {location}: its harbour is full of ships. Move some of your ships away from the warehouse."
 msgstr "Der Händler konnte in {location} nicht anlegen: der Hafen ist voller Schiffe. Fahrt einige Eurer Schiffe vom Lagerhaus weg."
+
+msgid "To The Unknown is still young"
+msgstr "To The Unknown ist noch jung"
+
+msgid "The game is in an early stage of development: expect bugs, unfinished parts and changes between versions."
+msgstr "Das Spiel ist in einer frühen Phase der Entwicklung: Rechnet mit Fehlern, unfertigen Teilen und Änderungen zwischen den Versionen."
+
+msgid "There is no victory yet: soldiers and land battles will come later. For now you fight at sea. You can still lose, for example without the free trader when your tools run out for good, or when all your ships sink before you have a settlement."
+msgstr "Einen Sieg gibt es noch nicht: Soldaten und Landschlachten kommen später. Bis dahin kämpft Ihr auf See. Verlieren könnt Ihr trotzdem, zum Beispiel ohne den freien Händler, wenn Euch das Werkzeug für immer ausgeht, oder wenn alle Eure Schiffe sinken, bevor Ihr eine Siedlung habt."
+
+msgid "Your saved games are kept when you update."
+msgstr "Eure Spielstände bleiben bei einem Update erhalten."
+
+msgid "Report a problem"
+msgstr "Fehler melden"
+
+msgid "Found a bug or something odd? Tell us what you did and what happened, in English or German."
+msgstr "Einen Fehler oder etwas Seltsames gefunden? Schreibt uns, was Ihr getan habt und was geschehen ist, auf Deutsch oder Englisch."
+
+msgid "On itch.io (the easiest)"
+msgstr "Auf itch.io (am einfachsten)"
+
+msgid "By e-mail to {address}"
+msgstr "Per E-Mail an {address}"
+
+msgid "Copy the e-mail address"
+msgstr "E-Mail-Adresse kopieren"
+
+msgid "The address is copied."
+msgstr "Die Adresse ist kopiert."
+
+msgid "On GitHub"
+msgstr "Auf GitHub"
+
+msgid "Please send your newest saved game along: {file} (in the game's folder)."
+msgstr "Bitte schickt Euren neuesten Spielstand mit: {file} (im Ordner des Spiels)."
+
+msgid "If the game stuttered, send the log of slow frames too: {file}."
+msgstr "Wenn das Spiel geruckelt hat, schickt auch das Protokoll langsamer Bilder mit: {file}."
+
+msgid "If the game stutters or is slow: turn on Show FPS in the settings (Graphics) and play again. The game then writes perf/slow-frames.log; please send it along."
+msgstr "Wenn das Spiel ruckelt oder langsam ist: Schaltet in den Einstellungen (Grafik) „Bilder pro Sekunde zeigen“ ein und spielt noch einmal. Das Spiel schreibt dann perf/slow-frames.log; bitte schickt es mit."
+
+msgid "Open the game's folder"
+msgstr "Ordner des Spiels öffnen"
