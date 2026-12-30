@@ -33,6 +33,7 @@ What changed for players, newest first. Release notes are taken from here.
   - A new village is started before anything else: no further settlement is founded and the other settlements leave the gold until it has its main square and first houses (one founded a village and a feeder island at once, spent all its gold on the feeder and kept a bare warehouse all game).
   - The easier levels think a little before their first island (Standard half a minute, Easy and Very easy a minute), so Hard is no longer beaten to the best one and left the smallest island.
   - A town whose carts cannot keep up builds another storage tent instead of a road it already has (goods lay full in the workshops while big towns' houses lacked them and moved down).
+  - Founding: the ship for a new settlement waits at the warehouse and takes the boards as they come, before the houses use them; a small village takes a free island when half built, and only an island with room for a village (one with room for three houses left Hard broke all game).
   - A full village grows on free land, fields in surplus are replaced sooner, no fields or pens are built for a workshop that has no room, and a storage tent meant to reach a house spot is built only where it reaches it (one computer player built dozens far away and went broke).
 
 ## 0.3.0 (2026-12-22)

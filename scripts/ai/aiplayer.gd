@@ -133,6 +133,7 @@ const FIRST_WAIT_STEP := 20
 
 
 ## The unexplored map: no settlement of its own yet, no human has one and the wait is not over.
+var _no_wait_until := 0  # a ship that waited for goods in vain: not again before this tick (not saved)
 var _may_found_from := -1  # the tick the first founding was first allowed (not saved: a load waits again)
 
 
@@ -208,6 +209,7 @@ func tick() -> void:
 	refresh_ships()
 	_resume_interrupted_missions()
 	var tf := Time.get_ticks_usec()
+	_top_up_waiting_ships()
 	settlement_founder_tick()
 	handle_enemy_expansions()
 	_measure("settlement founder", tf)
@@ -455,15 +457,33 @@ func have_starting_resources(ship, st = null, feeder := false) -> bool:
 ## as many people as Easy; its gold piled up with nothing left to settle).
 const LAND_GRAB_GOLD := 15000
 const LAND_GRAB_TENTS := 30
+## The port's: a small village (rouver seed 40: 31 houses on Hard's island) grabs land at
+## half its houses and with the gold of a founding, else it is full only when the free
+## islands are gone; the ship then waits at its warehouse for the boards.
+const SMALL_VILLAGE := 40
+const LAND_GRAB_MIN_HOUSES := 20
 func _hard_land_grab(island: int) -> bool:
-	if not difficulty.grabs_land() or int(player.gold) < LAND_GRAB_GOLD:
+	if not difficulty.grabs_land() or int(player.gold) < MIN_NEW_ISLAND_GOLD:
 		return false
 	if sim.settlements.any(func(st): return int(st.island) == island):
 		return false  # only an island where nobody lives
+	# the port's: an island with room for a village (random seed 56: Hard grabbed one with
+	# room for 3 houses at minute 10, spent its gold on it and stayed at 100 people all game)
+	if _estimated_village_houses(island, evaluate_island(island)) < LAND_GRAB_MIN_HOUSES:
+		return false
+	var small := false
 	for sm in settlement_managers:
-		if not sm.land_manager.feeder_island and sm.count_buildings("tent") < LAND_GRAB_TENTS:
+		if sm.land_manager.feeder_island:
+			continue
+		var tents: int = sm.count_buildings("tent")
+		var plan: int = tents + sm.village_builder.tent_queue.size()
+		var need := LAND_GRAB_TENTS
+		if plan < SMALL_VILLAGE:
+			small = true
+			need = mini(need, (plan + 1) / 2)
+		if tents < need:
 			return false
-	return true
+	return small or int(player.gold) >= LAND_GRAB_GOLD
 
 
 ## The port's: a clay pit of its own, or clay on one of its islands (else no bricks: no
@@ -663,6 +683,15 @@ func settlement_founder_tick() -> void:
 				start_prepare_foundation_ship(sm, ship)
 			_why("fetches goods or orders a ship")
 			return
+	# the port's: the ship waits at the warehouse and takes the goods as they come (rouver
+	# seed 40: Hard's houses used every board from minute 8 to 28, it never had the 17 a
+	# founding needs at once, and the free islands were taken meanwhile)
+	if ship != null and int(player.gold) >= MIN_NEW_ISLAND_GOLD and sim.tick >= _no_wait_until:
+		for sm in settlement_managers:
+			if not sm.land_manager.feeder_island and (grab or sm.can_provide_resources()):
+				start_prepare_foundation_ship(sm, ship)
+				_why("a ship waits for goods")
+				return
 	_why("lacks goods")
 
 
@@ -740,19 +769,11 @@ func _reached_warehouse(m: Dictionary) -> void:
 		return
 	var st = sim.settlement_on(int(m.island), player.id)
 	if st != null:
-		var most := {BOARDS: MAX_NEW_ISLAND_BOARDS, FOOD: MAX_NEW_ISLAND_FOOD, TOOLS: MAX_NEW_ISLAND_TOOLS}
-		if m.get("feeder", false):
-			most = {BOARDS: MAX_NEW_FEEDER_ISLAND_BOARDS, TOOLS: MAX_NEW_FEEDER_ISLAND_TOOLS}
+		var most := _foundation_most(m)
 		for r in ship.inv.keys():  # the port's: what is left of a trade first goes ashore, else
 			if not most.has(r):  # its slots keep the boards and tools out for ever
 				sim.transfer_with(ship, st, r, int(ship.inv[r]))
-		var sm = _manager_of(st)
-		for r in most:
-			var n: int = int(ship.inv.get(r, 0)) - int(most[r])
-			if r == TOOLS and n < 0 and sm != null:
-				n = maxi(n, -difficulty.spare_tools(sm))  # the tool chain's tools stay
-			if n != 0:
-				sim.transfer_with(ship, st, r, n)
+		_load_foundation(ship, st, most)
 	var ready := have_starting_resources(ship, null, bool(m.get("feeder", false)))
 	if not ready and st != null and int(m.get("tries", 0)) < PREPARE_TRIES:
 		# the port's: it waits at the warehouse and loads again (seed 10: Hard's boards went
@@ -762,11 +783,47 @@ func _reached_warehouse(m: Dictionary) -> void:
 		_wait_loading(m)
 		return
 	m.erase("loading")
+	if not ready:
+		_no_wait_until = sim.tick + PREPARE_PAUSE * sim.TICKS_PER_SECOND
 	_prepare_done(m, ready)
+
+
+func _foundation_most(m: Dictionary) -> Dictionary:
+	if m.get("feeder", false):
+		return {BOARDS: MAX_NEW_FEEDER_ISLAND_BOARDS, TOOLS: MAX_NEW_FEEDER_ISLAND_TOOLS}
+	return {BOARDS: MAX_NEW_ISLAND_BOARDS, FOOD: MAX_NEW_ISLAND_FOOD, TOOLS: MAX_NEW_ISLAND_TOOLS}
+
+
+func _load_foundation(ship: Dictionary, st, most: Dictionary) -> void:
+	var sm = _manager_of(st)
+	for r in most:
+		var n: int = int(ship.inv.get(r, 0)) - int(most[r])
+		if r == TOOLS and n < 0 and sm != null:
+			n = maxi(n, -difficulty.spare_tools(sm))  # the tool chain's tools stay
+		if n != 0:
+			sim.transfer_with(ship, st, r, n)
+
+
+## The port's: a ship waiting at a warehouse for a new settlement's goods takes them each AI
+## tick, before the villages build: else the houses use every board between two loadings.
+func _top_up_waiting_ships() -> void:
+	for m in missions.duplicate():
+		if m.type != "prepare_foundation_ship" or not m.has("loading"):
+			continue
+		var ship = sim_ship(m.ship)
+		var st = sim.settlement_on(int(m.island), player.id)
+		if ship == null or st == null or ship.get("flight") != null or _has_mission_voyage(m, ship) \
+				or Vector2(sim.ship_cell(ship)).distance_to(Vector2(m.coords)) > PREPARE_NEAR:
+			continue
+		_load_foundation(ship, st, _foundation_most(m))
+		if have_starting_resources(ship, null, bool(m.get("feeder", false))):
+			m.erase("loading")
+			_prepare_done(m, true)
 
 
 const PREPARE_WAIT := 30   # seconds between two loadings at the warehouse
 const PREPARE_TRIES := 20  # at most ten minutes
+const PREPARE_PAUSE := 300  # seconds after a vain wait before a ship waits for goods again
 const PREPARE_NEAR := 8    # tiles from the warehouse: the ship still lies there
 
 
