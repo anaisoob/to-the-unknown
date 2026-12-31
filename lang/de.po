@@ -1445,8 +1445,8 @@ msgstr "Der Händler konnte in {location} nicht anlegen: der Hafen ist voller Sc
 msgid "To The Unknown is still young"
 msgstr "To The Unknown ist noch jung"
 
-msgid "The game is in an early stage of development: expect bugs, unfinished parts and changes between versions."
-msgstr "Das Spiel ist in einer frühen Phase der Entwicklung: Rechnet mit Fehlern, unfertigen Teilen und Änderungen zwischen den Versionen."
+msgid "The game is in an early stage of development: expect bugs, unfinished parts and changes between versions. Computer players can still play poorly at times, more so without the free trader."
+msgstr "Das Spiel ist in einer frühen Phase der Entwicklung: Rechnet mit Fehlern, unfertigen Teilen und Änderungen zwischen den Versionen. Computerspieler spielen manchmal noch schwach, vor allem ohne den freien Händler."
 
 msgid "There is no victory yet: soldiers and land battles will come later. For now you fight at sea. You can still lose, for example without the free trader when your tools run out for good, or when all your ships sink before you have a settlement."
 msgstr "Einen Sieg gibt es noch nicht: Soldaten und Landschlachten kommen später. Bis dahin kämpft Ihr auf See. Verlieren könnt Ihr trotzdem, zum Beispiel ohne den freien Händler, wenn Euch das Werkzeug für immer ausgeht, oder wenn alle Eure Schiffe sinken, bevor Ihr eine Siedlung habt."

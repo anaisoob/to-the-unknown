@@ -66,7 +66,7 @@ static func check(parent: Node) -> void:
 
 
 const NOTICE := [
-	"The game is in an early stage of development: expect bugs, unfinished parts and changes between versions.",
+	"The game is in an early stage of development: expect bugs, unfinished parts and changes between versions. Computer players can still play poorly at times, more so without the free trader.",
 	"There is no victory yet: soldiers and land battles will come later. For now you fight at sea. You can still lose, for example without the free trader when your tools run out for good, or when all your ships sink before you have a settlement.",
 	"Your saved games are kept when you update.",
 ]
