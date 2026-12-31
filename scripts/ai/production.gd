@@ -752,21 +752,40 @@ func _meat_farm(farm: Dictionary) -> bool:
 
 
 func _find_meat_farm(farm: Dictionary) -> bool:
-	for b in own_buildings("butchery"):
-		if _butchery_reaches(Rect2i(b.origin, sm.ai.sim.size_of(b)), farm):
-			return true
+	if _served_farm(farm):
+		return true
 	for c in _spots("butchery"):
 		if _butchery_reaches(Rect2i(c, size_of("butchery")), farm):
 			return true
 	return false
 
 
-## The spots for pens by a farm of that sort.
+## The spots for pens by a farm of that sort; while a butchery starves by one it gets at, if there
+## are any (random map 88: Easy's new pens stood out of reach of its three idle butcheries).
 func _pen_spots(spots: Array, kind: String) -> Array:
 	var radius := float(data("farm").radius)
 	var farms: Array = own_buildings("farm").filter(_meat_farm)
-	return spots.filter(func(c): return farms.any(func(f): return Geom.distance_rect_rect(Rect2i(c, size_of(kind)), \
-			Rect2i(f.origin, sm.ai.sim.size_of(f))) <= radius))
+	var by := func(some: Array) -> Array:
+		return spots.filter(func(c): return some.any(func(f): return Geom.distance_rect_rect(Rect2i(c, size_of(kind)), \
+				Rect2i(f.origin, sm.ai.sim.size_of(f))) <= radius))
+	if starved_maker("butchery"):
+		var served: Array = by.call(farms.filter(_served_farm))
+		if not served.is_empty():
+			return served
+	return by.call(farms)
+
+
+## Whether one of the butcheries gets at the farm's animals.
+func _served_farm(farm: Dictionary) -> bool:
+	return own_buildings("butchery").any(func(b): return _butchery_reaches(Rect2i(b.origin, sm.ai.sim.size_of(b)), farm))
+
+
+const WAITING_ANIMALS := 4
+
+## Farms whose animals wait for a butchery that none is near enough to be.
+func unserved_meat_farms() -> Array:
+	return own_buildings("farm").filter(func(f):
+		return int(f.inv.get("35", 0)) + int(f.inv.get("36", 0)) >= WAITING_ANIMALS and not _served_farm(f))
 
 
 # --- the bricks chain: brickyard <- clay pit <- clay deposit ------------------------------
@@ -1830,6 +1849,11 @@ func _replace_surplus_field(field_kind: String) -> String:
 	for o in sm.ai.settlement_managers:
 		for r in o.settlement.inventory:
 			stock[r] = int(stock.get(r, 0)) + int(o.settlement.inventory[r])
+	# pens whose animals no butchery gets, with no room for one near them, first: they feed nobody
+	if not field_kind in PENS:
+		var idle := _idle_pens()
+		if not idle.is_empty():
+			return _swap_field(idle[0], field_kind)
 	var kinds: Array = FIELD_FINAL.keys()
 	kinds.sort()
 	for kind in kinds:
@@ -1858,6 +1882,22 @@ func _replace_surplus_field(field_kind: String) -> String:
 	if best.is_empty():
 		return "impossible"
 	return _swap_field(best[0], field_kind)
+
+
+func _idle_pens() -> Array:
+	var farms := unserved_meat_farms()
+	if farms.is_empty() or not _butchery_options().is_empty():
+		return []
+	var radius := float(data("farm").radius)
+	var near := func(pen: Dictionary, f: Dictionary) -> bool:
+		return Geom.distance_rect_rect(Rect2i(pen.origin, sm.ai.sim.size_of(pen)), Rect2i(f.origin, sm.ai.sim.size_of(f))) <= radius
+	var served: Array = own_buildings("farm").filter(_served_farm)
+	var out := []
+	for kind in PENS:
+		for pen in own_buildings(kind):
+			if farms.any(func(f): return near.call(pen, f)) and not served.any(func(f): return near.call(pen, f)):
+				out.append(pen)
+	return out
 
 
 const SWAP_KEEP_STOCK := 20  # the good of a field given up without a surplus: at least this in store
@@ -2048,7 +2088,9 @@ func _distillery_options() -> Array:
 ## The butchery (the port's): as the distillery, by the farms with a pigsty or cattle run.
 func _butchery_options() -> Array:
 	var kinds := ["pigsty", "cattlerun"]
-	var farms: Array = own_buildings("farm").filter(func(f): return _farm_has(f, kinds))
+	var farms: Array = unserved_meat_farms()
+	if farms.is_empty():
+		farms = own_buildings("farm").filter(func(f): return _farm_has(f, kinds))
 	# animals never go through the storage: only where the carrier gets to a farm with pens
 	return _farm_goods_options("butchery", kinds, DS_FARM_DISTANCE_IMPORTANCE, DS_DISTANCE_PENALTY,
 			DS_ALIGNMENT_IMPORTANCE).filter(func(o): return farms.any(func(f):

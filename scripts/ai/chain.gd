@@ -381,7 +381,7 @@ func subtree_build(sub: Dictionary, amount: float) -> String:
 	if result == "need_parent_first" or _need_more_buildings(sub, amount):
 		if sub.kind == "farm" and sub.line.consumes.has(EGGS):
 			return production.build_farm("chickenrun")
-		if sub.kind == "butchery" and production.starved_maker(sub.kind):
+		if sub.kind == "butchery" and production.starved_maker(sub.kind) and production.unserved_meat_farms().is_empty():
 			return "all_built"  # the pens are short, not the butcheries (a starved brewery or
 			# bakery may only stand too far from its farm: another one near it helps)
 		var r: String = production.build_kind(sub.kind, sub.res)
