@@ -297,7 +297,7 @@ func _default_requirement(res: String) -> int:
 		return DEFAULT_FEEDER_ISLAND_BRICK_REQUIREMENT if int(sm.ai.player.settler_level) > 0 else 0
 	if res == "5" and not sm.land_manager.feeder_island:
 		return DEFAULT_FOOD_REQUIREMENT
-	if res == TEXTILE and sm.ai.stranded():
+	if res == TEXTILE and sm.ai.ship_states.is_empty():
 		return STRANDED_TEXTILE
 	return 0
 

@@ -234,6 +234,15 @@ func refresh_ships() -> void:
 		navy_planner.update()  # need_more_combat_ships is up to the NavyPlanner
 
 
+## The port's: with no trade ship left it wants a new one, whatever else goes on. The founder asks for
+## one only while there is an island to settle, and the trade between its islands only when it has
+## two: a player with one town lost its only ship and never ordered another, 50000 gold in hand, and
+## its houses moved down for want of the cloth and bread it had fetched (random maps 94 and 95).
+func _replace_last_ship() -> void:
+	if not settlement_managers.is_empty() and trade_ship_count() == 0 and num_ships_being_built() == 0:
+		request_ship()
+
+
 func sim_ship(id):
 	for s in sim.ships:
 		if int(s.id) == int(id) and not s.get("removed", false):
@@ -256,6 +265,7 @@ func tick() -> void:
 	sim.add_call(tick, TICK_INTERVAL)
 	var t0 := Time.get_ticks_usec()
 	refresh_ships()
+	_replace_last_ship()
 	_resume_interrupted_missions()
 	var tf := Time.get_ticks_usec()
 	_top_up_waiting_ships()

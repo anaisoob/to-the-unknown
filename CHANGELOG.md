@@ -52,6 +52,7 @@ What changed for players, newest first. Release notes are taken from here.
   - The first weaver comes before a second farm, and a new town keeps the way from its warehouse to the nearest iron mountain free of forest, fields and workplaces (without the free trader, towns stayed at about a hundred people for two hours with neither cloth nor tools).
   - Pigs and cattle are kept where a butchery gets at them, and pens that feed nobody are the first to give way to other fields (butcheries stood idle beside a town short of meat, and a city of 1300 people fell to 450 in twenty minutes).
   - A further village is only founded where it has room for eight houses, or for as many as the next tier still lacks: one with two houses cost more than it brought and left the player without gold all game.
+  - A computer player who has lost its last trade ship orders a new one, also with a single town (it sat on 50,000 gold while its houses moved down for want of the cloth and bread the ship had fetched).
   - A settlement that gave up building its tool chain tries again from time to time, and keeps tools for it only while it waits; a settlement that has built nothing for a quarter of an hour while it has gold gets back the tasks that were held back for it.
   - Without the free trader, the first village still grows while the tool chain is being built elsewhere.
   - Standard, Easy and Very easy found an island for goods only once their town has enough houses, while a large free island is left for a village (one founded it at sixteen houses and went broke).
