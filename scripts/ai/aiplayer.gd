@@ -520,12 +520,27 @@ func _heading_for(i: int) -> bool:
 	return false
 
 
+const MIN_VILLAGE_HOUSES := 8
+
+## The houses a further village must have room for: MIN_VILLAGE_HOUSES, or fewer when they are all the
+## next tier still lacks (random map 93: three houses made Standard's 24 enough for the Merchants).
+func village_room() -> int:
+	var next_tier := int(player.settler_level) + 1
+	var lacks := 0
+	if next_tier < sim.tier_houses.size():
+		lacks = int(sim.tier_houses[next_tier]) - int(sim.houses_from(str(player.id), 0))
+	return mini(lacks, MIN_VILLAGE_HOUSES) if lacks > 0 else MIN_VILLAGE_HOUSES
+
+
 ## _choose_island: a random big enough island, chance by its value (only_free: where
 ## nobody has a settlement and no other computer player's ship is on its way to found one; for the
 ## first town never one with such a ship on its way: how much room it leaves shows once it lands).
+## village: a further village, only where village_room() houses fit (random map 93: Easy's second one
+## had two houses, cost it 135 gold a month, and it had no gold and 46 people all game).
 func choose_island(min_land: int, only_free := false, require_clay := false, require_iron := false, min_houses := 0,
-		beside_humans = null):
+		beside_humans = null, village := false):
 	var beside: bool = difficulty.settles_beside_humans() if beside_humans == null else bool(beside_humans)
+	var room := village_room() if village else 0
 	var options := []
 	for i in main.islands.size():
 		if islands.has(i) or only_free and sim.settlements.any(func(st): return int(st.island) == i):
@@ -537,6 +552,8 @@ func choose_island(min_land: int, only_free := false, require_clay := false, req
 		var e := evaluate_island(i)
 		if int(e[0]) < min_land or (require_clay and not bool(e[2])) or (require_iron and not bool(e[3])):
 			continue
+		if village and int(e[0]) < ISLAND_SIZE_SEQUENCE[0] and _estimated_village_houses(i) < room:
+			continue  # (an island with more free land has room for them: no need to plan it)
 		var houses := 0
 		if require_clay or require_iron or min_houses > 0:
 			houses = _estimated_village_houses(i)
@@ -753,7 +770,7 @@ func settlement_founder_tick() -> void:
 		# When housing is the limit, prefer a village with actual residence slots
 		# instead of simply another island with a lot of flat terrain.
 		for only_free in ways:
-			island = choose_island(ISLAND_SIZE_SEQUENCE.back(), only_free, false, false, 1)
+			island = choose_island(ISLAND_SIZE_SEQUENCE.back(), only_free, false, false, village_room())
 			if island != null:
 				break
 	if island == null and not feeder and not has_clay():  # the port's: a village with clay first
@@ -761,14 +778,15 @@ func settlement_founder_tick() -> void:
 			island = choose_island(ISLAND_SIZE_SEQUENCE.back(), only_free, true, false)
 			if island != null:
 				break
+	var village: bool = not feeder and not settlement_managers.is_empty()
 	for min_size in sizes:
 		for only_free in ways:
 			if island == null:
-				island = choose_island(min_size, only_free)
+				island = choose_island(min_size, only_free, false, false, 0, null, village)
 	if island == null and difficulty.shares_islands_last():
 		for min_size in sizes:
 			if island == null:
-				island = choose_island(min_size, false, false, false, 0, false)
+				island = choose_island(min_size, false, false, false, 0, false, village)
 	if island == null:
 		_why("no island")
 		return
