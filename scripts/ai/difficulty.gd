@@ -396,10 +396,44 @@ func _missing_chain_tools(sm, building := "") -> int:
 ## Reserve the tools for the essential producers, including a future ore settlement
 ## when the first island cannot supply them locally.
 func can_spend_tools(sm, kind: String, cost: int) -> bool:
-	if cost == 0 or _may_spend_tools(sm, kind, cost):
+	if cost == 0 or _may_spend_tools(sm, kind, cost) and _leaves_ship_tools(sm, kind, cost):
 		return true
 	sm.tools_held = true
 	return false
+
+
+## Without the Free Trader the town with the boat builder keeps the tools of SHIPS_KEPT trade ships: a
+## player that loses its last ship gets tools from nowhere, and without tools it never has a ship again
+## (random map 105: Very easy with the best island, 21000 gold and 73 people for two hours, its new
+## ship short of one tool; at war the first new ship was often sunk too). Only the first of each
+## building of the Settlers and the tool chain may take them: without those there is no town to save.
+const SHIPS_KEPT := 3
+
+func _leaves_ship_tools(sm, kind: String, cost: int) -> bool:
+	var keep := SHIPS_KEPT * _unit_tools("HUKER_SHIP") if kind == "boatbuilder" and ai.sim.trader.ships.is_empty() else _ship_tools(sm)
+	if keep == 0 or (kind in SETTLER_BUILDINGS or kind in TOOL_CHAIN_BUILDINGS) and sm.count_buildings(kind) == 0:
+		return true
+	return int(sm.settlement.inventory.get(ai.TOOLS, 0)) >= cost + keep
+
+
+## The tools this settlement keeps for trade ships (0: with the Free Trader, or no boat builder here).
+func _ship_tools(sm) -> int:
+	return SHIPS_KEPT * _unit_tools("HUKER_SHIP") if ai.sim.trader.ships.is_empty() and sm.count_buildings("boatbuilder") > 0 else 0
+
+
+func _unit_tools(unit: String) -> int:
+	for line in ai.sim.world.buildings["boatbuilder"].ship_lines:
+		if line.unit == unit:
+			return int(line.consumes.get(ai.TOOLS, 0))
+	return 0
+
+
+## A warship, or a trade ship beside those it has, leaves the kept tools; its only trade ship takes them.
+func may_order_ship(unit: String) -> bool:
+	if unit == "HUKER_SHIP" and ai.trade_ship_count() == 0 or not ai.sim.trader.ships.is_empty():
+		return true
+	var town: Dictionary = ai.sim.settlement_of(ai.boat_builders()[0])
+	return int(town.inventory.get(ai.TOOLS, 0)) >= SHIPS_KEPT * _unit_tools("HUKER_SHIP") + _unit_tools(unit)
 
 
 func _may_spend_tools(sm, kind: String, cost: int) -> bool:
@@ -459,6 +493,8 @@ func _settler_tools(sm) -> int:
 ## on an island without iron and never made a tool).
 func spare_tools(sm) -> int:
 	var tools := int(sm.settlement.inventory.get(ai.TOOLS, 0))
+	# (the tools kept for trade ships stay too, unless a new settlement could not be founded without them)
+	tools = maxi(mini(tools, ai.MIN_NEW_ISLAND_TOOLS), tools - _ship_tools(sm))
 	if not _has_local_iron(sm):
 		return maxi(0, tools - _settler_tools(sm))
 	if not bootstrapping_tools(sm):

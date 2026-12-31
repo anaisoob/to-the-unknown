@@ -353,10 +353,11 @@ func add_goals(goals: Array) -> void:
 			continue
 		if g[0] == "TradingShipGoal" and (ai.boat_builders().is_empty() or not ai.need_more_ships
 				or not ai.may_order_trade_ship()
-				or (ai.num_ships_being_built() > 0 and ai.rescue_yard() == null) or ai.navy_planner.blockaded()):
+				or (ai.num_ships_being_built() > 0 and ai.rescue_yard() == null) or ai.navy_planner.blockaded()
+				or not ai.difficulty.may_order_ship("HUKER_SHIP")):
 			continue
 		if g[0] == "CombatShipGoal" and (ai.boat_builders().is_empty() or not ai.need_more_combat_ships
-				or ai.num_ships_being_built() > 0 or not _has_cannons()):
+				or ai.num_ships_being_built() > 0 or not _has_cannons() or not ai.difficulty.may_order_ship("FRIGATE")):
 			continue
 		if g[0] == "FoundFeederIslandGoal" and (not _need_feeder_island() or _have_feeder_island()
 				or not ai.can_found_feeder_island()):
