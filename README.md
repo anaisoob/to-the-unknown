@@ -33,8 +33,11 @@ Download the newest release for your system from the
   please say so in the issue "macOS testers wanted" on the
   [issues page](https://github.com/anaisoob/to-the-unknown/issues).
 
-The game needs a graphics card with Vulkan or OpenGL 3.3. Saved games and
-settings live in `%APPDATA%\to-the-unknown` (Windows) or `~/.local/share/to-the-unknown`
+**Requirements:** Windows 10 or newer, or a Linux system from 2018 or later; a 64-bit Intel or
+AMD processor with SSE4.2 (nearly every one since 2011); a graphics card with Vulkan or
+OpenGL 3.3; 2 GB of free disk space.
+
+Saved games and settings live in `%APPDATA%\to-the-unknown` (Windows) or `~/.local/share/to-the-unknown`
 (Linux).
 
 ## What is in the game
@@ -75,13 +78,13 @@ settings live in `%APPDATA%\to-the-unknown` (Windows) or `~/.local/share/to-the-
 
 ## Help wanted: art and music
 
-The look and sound of the game are made by people, from the Unknown Horizons artists and
-composers to the authors of the free models and music it uses, and that is what we want to
-keep. If you draw (icons for the goods, buildings, people, ships) or compose music, and would
+Most of the look of the game and all its music are made by people, from the Unknown Horizons
+artists and composers to the authors of the free models and music it uses, and that is what we
+want to keep. If you draw (icons for the goods, buildings, people, ships) or compose music, and would
 like to give the game something of yours, please open an issue on the
 [issues page](https://github.com/anaisoob/to-the-unknown/issues). The goods icons that have no
-Unknown Horizons original are stand-ins, made in Blender with AI assistance after the old ones;
-we would gladly replace them with yours. [CONTRIBUTING-ART.md](CONTRIBUTING-ART.md) lists what is
+Unknown Horizons original, two churches, some of the houses and some pictures of the interface
+are stand-ins, made with AI assistance; we would gladly replace them with yours. [CONTRIBUTING-ART.md](CONTRIBUTING-ART.md) lists what is
 original, what is taken from others and what is a stand-in, what is wanted next (more looks for
 the first tiers, people in clothes of the time, the aristocrats, soldiers), the style of the
 time the game is set in, and where the sources are.
@@ -152,6 +155,10 @@ credits of the art made for this game, `art/*/CREDITS.txt`).
   CC0, as listed per file in `LICENSE.txt`.
 - **Engine:** Godot, MIT licence (`licenses/GODOT.txt` in each download).
 
-To The Unknown is made with AI assistance: I decide what changes and play-test the
-result. It is not affiliated with the Unknown Horizons project; please report problems
+The code of To The Unknown was ported and extended with AI assistance: I decide every change
+and play-test the result. Most graphics are the Unknown Horizons artists' own Blender models,
+rendered again; some houses, churches and icons are new and were modelled with AI assistance
+([CONTRIBUTING-ART.md](CONTRIBUTING-ART.md) lists them). No music is made with AI.
+
+To The Unknown is not affiliated with the Unknown Horizons project; please report problems
 here, not to them: <https://github.com/anaisoob/to-the-unknown/issues>.
