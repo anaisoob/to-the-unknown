@@ -479,6 +479,8 @@ func _update_area(added = null, all := false) -> void:
 			got[id].append(p)
 	for st in settlements:
 		if got.has(int(st.id)):
+			if explore.enabled:
+				explore.land_claimed(got[int(st.id)], str(st.owner))
 			settlement_range_changed.emit(st, got[int(st.id)])
 
 
@@ -2443,7 +2445,8 @@ func unsupplied(b: Dictionary) -> Array:
 	var wanted := {}
 	for line in d.productions:
 		for res in line.consumes:
-			wanted[res] = true
+			if res != CANDLES or owner_level(b) >= CANDLES_FROM:  # (a sailors' pavilion needs none)
+				wanted[res] = true
 	if wanted.is_empty():
 		return []
 	var st = settlement_of(b)
@@ -3169,6 +3172,7 @@ func move_ship(ship: Dictionary, target: Vector2i, arrived := Callable(), force 
 	if path.is_empty():
 		return false
 	ship.erase("goal")
+	ship.erase("end_checked")  # as in move_ship_path
 	path = traffic.clear_course(ship, path)
 	ship.erase("step_check")
 	ship.action = "move"
@@ -3316,7 +3320,9 @@ func sea_path_to(a: Vector2i, goal: Callable, limit := 40000, within := Rect2i()
 		return _sea_path_to_packed(a, g, limit, Vector2.ZERO, -1.0, within)
 	var path: Array = search.call(goal) if _goal_possible(goal, within) else []
 	if _end_taken(a, path):
-		var free: Array = search.call(_free_goal(a, goal))
+		# (no free tile in `within`: no search of the whole sea for one, as in sea_path_near)
+		var free_goal := _free_goal(a, goal)
+		var free: Array = search.call(free_goal) if _goal_possible(free_goal, within) else []
 		if not free.is_empty() or traffic.on(path[-1], traffic.on(a)) != null:
 			path = free  # (a crowded end is better than none)
 	measure_path("sea_path_to", started)

@@ -706,6 +706,7 @@ func resync() -> void:
 	_resync_at = Time.get_ticks_msec()
 	print("net: everybody loads the game of tick %d" % main.sim.tick)
 	DirAccess.make_dir_recursive_absolute(HOST_SAVE.get_base_dir())
+	main.saves.keep_for_net()
 	main.saves.save_game(HOST_SAVE, "")
 	var data := FileAccess.get_file_as_bytes(HOST_SAVE)
 	_carry = main.commands.queue.duplicate(true)
@@ -768,6 +769,7 @@ func _load_game(m: Dictionary) -> void:
 	if is_instance_valid(main) and main.sim != null:  # a reload: the view stays this player's
 		_my_view = {"camera": main.to_tile(main.camera.position), "zoom": main.view_zoom(),
 			"groups": main.multi.save_state(), "selected": main.multi.save_selected(), "tab": main.ui.tab_index}
+		main.saves.keep_for_net()
 	status = "loading"
 	Main.pending_load = CLIENT_SAVE
 	main = null

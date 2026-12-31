@@ -78,13 +78,17 @@ func _disc(radius: int) -> Array:
 
 ## Uncovers the circle round center for owner; signals the rectangle that changed, if any.
 func reveal(owner: String, center: Vector2i, radius: int) -> void:
+	_reveal_cells(owner, center, _disc(radius))
+
+
+func _reveal_cells(owner: String, center: Vector2i, offsets: Array) -> void:
 	if sees_all(owner):
 		return
 	var m := _map(owner)
 	var lo := Vector2i(1 << 30, 1 << 30)
 	var hi := Vector2i(-(1 << 30), -(1 << 30))
 	var added := 0
-	for d in _disc(radius):
+	for d in offsets:
 		var c: Vector2i = center + d
 		var i := _index(c)
 		if i < 0 or m[i] != 0:
@@ -114,9 +118,23 @@ func building_added(b: Dictionary, owner: String) -> void:
 	var radius := int(BUILDING_SIGHT.get(b.kind, sim.data(b).get("radius", 0)))
 	if radius <= 0:
 		radius = 4
-	var size_of: Vector2i = sim.data(b).size if sim.data(b).size is Vector2i \
-			else Vector2i(int(sim.data(b).size[0]), int(sim.data(b).size[1]))
-	reveal(owner, b.origin + size_of / 2, radius)
+	# from its tiles, not its middle: the land it claims (sim._building_reach) reaches further
+	# than a circle round the middle, and its outer row stayed dark and could not be built on
+	var tiles: Vector2i = sim.size_of(b)
+	var cells := []
+	for dy in range(-radius, tiles.y + radius):
+		for dx in range(-radius, tiles.x + radius):
+			var d := Vector2i(dx, dy)
+			if sim.rect_distance2(Vector2i.ZERO, tiles, d) <= radius * radius + radius:
+				cells.append(d)
+	_reveal_cells(owner, b.origin, cells)
+
+
+## A settlement's new land: a mountain or clay deposit belongs to it as a whole, also where it
+## reaches out of the building's range (its dark tiles kept the mine from being built).
+func land_claimed(cells: Array, owner: String) -> void:
+	if enabled and owner != "":
+		_reveal_cells(owner, Vector2i.ZERO, cells)
 
 
 # --- saving: each map as runs of unknown and known cells ---------------------------------

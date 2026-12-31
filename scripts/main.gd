@@ -1168,6 +1168,8 @@ func _quick_warehouse_ok(origin: Vector2i) -> bool:
 func build_problem(kind: String, origin: Vector2i, rot: int) -> String:
 	var d: Dictionary = world.buildings[kind]
 	var cells := _footprint(kind, origin, rot)
+	if sim.explore.enabled and not cells.all(func(c): return sim.explore.is_known(sim.me, c)):
+		return "This place is still unexplored."
 	if d.mine_for != null:
 		var dep = occupied.get(origin)
 		if dep == null or dep.kind != d.mine_for or dep.origin != origin:
@@ -1210,6 +1212,8 @@ func build_problem(kind: String, origin: Vector2i, rot: int) -> String:
 			return "This building has to be built within your settlement."
 		if st.owner != sim.me:
 			return "This area is already occupied by another player."
+	if sim.tower_too_close(kind, origin, sim.me):
+		return Lang.t("At least {n} tiles from your other towers.", {"n": int(sim.TOWER_SPACING)})
 	return ""
 
 

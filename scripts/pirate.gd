@@ -370,10 +370,27 @@ func _mission_move(ship: Dictionary, to: Vector2i, state: String, arrived: Calla
 		if ship.get("mission") != null and is_same(ship.mission, m) and int(m.move_id) == id:
 			arrived.call()
 	# round the players' warehouses and towers (the port's own)
-	if sim.move_ship(ship, to, done, false, combat().shore_guns(str(ship.owner))):
+	if sim.move_ship(ship, _clear_tile(ship, to), done, false, combat().shore_guns(str(ship.owner))):
 		m.state = state
 	else:
 		_report(ship)
+
+
+## The port's: `to`, or with a ship lying there or beside it the nearest tile clear of ships
+## (move_ship refuses such a tile, and he gave the voyage up).
+const CLEAR_WITHIN := 5
+
+func _clear_tile(ship: Dictionary, to: Vector2i) -> Vector2i:
+	var best := to
+	var best_d := 1 << 30
+	for dy in range(-CLEAR_WITHIN, CLEAR_WITHIN + 1):
+		for dx in range(-CLEAR_WITHIN, CLEAR_WITHIN + 1):
+			var c := to + Vector2i(dx, dy)
+			var d := dx * dx + dy * dy
+			if d < best_d and sim.sea.call(c) and sim.traffic.on(c, ship) == null and not sim.traffic.is_crowded(c, ship):
+				best = c
+				best_d = d
+	return best
 
 
 func _sail_to_target(ship: Dictionary) -> void:

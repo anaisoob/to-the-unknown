@@ -179,10 +179,13 @@ func send_to_warehouse(ship: Dictionary, wh = null) -> void:
 			var c := Vector2i(x, y)
 			if sim.sea.call(c) and Vector2(c).distance_to(center) <= r:
 				spots.append(c)
+	# the places clear of other ships (one ship at the bay's edge took the 12 nearest, and he
+	# sailed away from a bay almost empty)
+	var free := spots.filter(func(c): return sim.traffic.on(c, ship) == null and not sim.traffic.is_crowded(c, ship))
 	var from: Vector2i = sim.ship_cell(ship)
-	spots.sort_custom(func(a, b): return Vector2(a).distance_squared_to(Vector2(from)) < \
+	free.sort_custom(func(a, b): return Vector2(a).distance_squared_to(Vector2(from)) < \
 			Vector2(b).distance_squared_to(Vector2(from)))
-	for c in spots.slice(0, 12):
+	for c in free.slice(0, 12):
 		if sim.move_ship(ship, c, reached_warehouse.bind(ship)):
 			ship.state = "moving_to_warehouse"
 			return

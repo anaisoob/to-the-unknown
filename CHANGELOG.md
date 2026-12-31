@@ -5,10 +5,10 @@ What changed for players, newest first. Release notes are taken from here.
 ## 0.4.0 (not released yet)
 
 - On the first start a window tells that the game is young: bugs are to be expected, computer players may still play poorly (more so without the free trader), there is no victory yet (soldiers come later, for now you fight at sea), how you can still lose, and that saved games are kept on an update.
-- "Report a problem" in the main menu tells where to report a bug (itch.io, e-mail or GitHub) names the newest saved game to send along, tells how to get a log of slow frames, and opens the game's folder.
+- "Report a problem" in the main menu tells where to report a bug (itch.io, e-mail or GitHub), names the newest saved game to send along, tells how to get a log of slow frames, and opens the game's folder.
 - The unexplored map is on by default (and switched on once for those who played before): the map is dark where your ships and buildings have not been, a lookout sees 20 tiles, and the new game window hides the map's preview under old paper. Computer players found their first settlement only after a human did, or after two minutes.
 - When your gold does not cover the running costs, defense towers and production stop until the balance is even again, and start again one a month. They show a new sign, a money sack with a red cross. A building whose good is running short starts first, and pausing or starting a line by hand no longer keeps the game from starting the others again.
-- Defense towers stand at least 12 tiles from your other towers and cost 25 gold a month; a tower can be switched off (no fire, 5 gold a month).
+- Defense towers stand at least 12 tiles from your other towers and cost 25 gold a month; a tower can be switched off (no fire, 5 gold a month). A place too near another tower, or still unexplored, says so when you try to build there.
 - The pavilion needs candles from the merchants on: alvearies round a farm and a pastry shop make them. The pastry shop makes sugar and candles in two lines, each of which can be paused alone.
 - A frigate's hold takes 2 goods and 60 tons, no longer as much as a huker's.
 - The doctor uses medical herbs all the time and the Black Death breaks out more rarely where a doctor reaches. A house that moves down for too few people says so, naming the Black Death when it took them.
@@ -25,6 +25,7 @@ What changed for players, newest first. Release notes are taken from here.
 - Loading another game asks first whether to save the running one; saving before leaving uses the save dialog; quitting right after a save no longer asks again.
 - The top bar's goods stay in one row and can show every good a workshop makes; its tips no longer vanish at once.
 - Smoother play in big games: autosaves are written in the background, ships find their way faster, and a new storage tent, placing a building or many trees no longer stall the game.
+- Games saved by this version are not opened by 0.3 and older, and this version and 0.3 do not join the same network game. Games saved by 0.3 still load.
 - Computer players:
   - Every level gets the fixes below; the levels differ only in deliberate rules (pace, growth, island choice, war).
   - They build the candle chain, buy a frigate's cannons first at war, keep a warship to guard their trade ships, turn trade ships back from danger and stop ordering new ones while their trade is blockaded. Weak warships flee home, idle ones nearby join a fight.

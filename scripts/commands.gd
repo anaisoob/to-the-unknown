@@ -357,7 +357,8 @@ func _do_line(player: String, a: Array):
 func _do_yard_order(player: String, a: Array):
 	var b = _building(player, a[0])
 	if b != null and not main.sim.shipyard._line(b, str(a[1])).is_empty():
-		main.sim.unpaid_release(b)
+		if b.get("ship_job") == null:  # (else it only joins the queue: the gold rule still has the
+			main.sim.unpaid_release(b)  # ship it paused, and starts it again)
 		main.sim.shipyard.order(b, str(a[1]))
 
 
@@ -380,6 +381,7 @@ func _do_yard_pause(player: String, a: Array):
 func _do_yard_cancel(player: String, a: Array):
 	var b = _building(player, a[0])
 	if b != null and b.get("ship_job") != null:
+		main.sim.unpaid_release(b)  # the paused ship goes, the next one starts
 		main.sim.shipyard.cancel_current(b)
 
 

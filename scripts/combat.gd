@@ -241,19 +241,17 @@ func user_move(ship: Dictionary, cell: Vector2i) -> bool:
 		ship.stance_state = "user_move"
 	if sim.move_ship(ship, cell):
 		return true
-	# CommandableComponent.go: else the nearest reachable tile within 1, 2, 3, 4 tiles
-	for r in range(1, 5):
-		var any_sea := false
-		for dx in range(-r, r + 1):
-			for dy in range(-r, r + 1):
-				if dx * dx + dy * dy <= r * r and sim.sea.call(cell + Vector2i(dx, dy)):
-					any_sea = true
-		if not any_sea:
-			continue  # nothing to sail to there: no search over the whole sea
-		var radius := float(r)
-		var near := func(p: Vector2i) -> bool: return Vector2(p - cell).length() <= radius
-		if sim.move_ship_to(ship, near, Callable(), sim.circle_bound(Vector2(cell), radius)):
-			return true
+	# CommandableComponent.go: else the nearest reachable tile within 1, 2, 3, 4 tiles; the
+	# port's: first one clear of the other ships (every tile within 1 of a lying ship is
+	# beside it: the ship ended there, one drawn over the other), then any
+	for clear in [true, false]:
+		for r in range(1, 5):
+			var radius := float(r)
+			var near := func(p: Vector2i) -> bool:
+				return Vector2(p - cell).length() <= radius and not (clear and sim.traffic.is_crowded(p, ship))
+			# (with no such sea tile there it is not searched for)
+			if sim.move_ship_to(ship, near, Callable(), sim.circle_bound(Vector2(cell), radius)):
+				return true
 	return false
 
 

@@ -43,11 +43,19 @@ static func number(x: float) -> String:
 
 ## The lines that make something at their own pace (not the quick turning of a field's goods).
 func _work_lines(kind: String) -> Array:
-	return _b(kind).productions.filter(func(l): return float(l.time) > INSTANT or l.consumes.is_empty())
+	return _b(kind).productions.filter(func(l): return (float(l.time) > INSTANT or l.consumes.is_empty()) \
+			and (not l.produces.is_empty() or _only_goods(l)))
 
 
 func _turn_lines(kind: String) -> Array:
-	return _b(kind).productions.filter(func(l): return float(l.time) <= INSTANT and not l.consumes.is_empty())
+	return _b(kind).productions.filter(func(l): return float(l.time) <= INSTANT and not l.consumes.is_empty() \
+			and not l.produces.is_empty())  # (not the fire service, which puts out a "fire")
+
+
+## A line that makes nothing but uses goods up (the doctor's herbs, the pavilion's candles),
+## not one that waits for a fire or a disease.
+func _only_goods(line: Dictionary) -> bool:
+	return line.consumes.keys().all(func(r): return bool(main.world.resources[str(r)].get("inventory", false)))
 
 
 ## Where r comes from at its own pace: [[kind, r a minute one of them gives, via kind or ""]].
@@ -105,7 +113,7 @@ func _show(kind: String) -> void:
 	elif kind == "warehouse":  # its community is the settlement's (main squares hand it out), not "900 houses"
 		_text(box, "Stores the settlement's goods; its carriers fetch them within its range.")
 		work = []
-	elif work.is_empty() and turns.is_empty() and str(_b(kind).get("tooltip", "")) != "":
+	elif work.all(func(l): return l.produces.is_empty()) and turns.is_empty() and str(_b(kind).get("tooltip", "")) != "":
 		_text(box, str(_b(kind).tooltip))  # a main square, tower or school: what it does
 	for line in work:
 		_line_rows(box, kind, line)
@@ -130,21 +138,29 @@ func _show(kind: String) -> void:
 ## One production line: what it makes, what it takes and who feeds it, whom it supplies.
 func _line_rows(box: VBoxContainer, kind: String, line: Dictionary) -> void:
 	var t := float(line.time)
+	if line.produces.is_empty():
+		if line.consumes.has(main.sim.CANDLES):
+			_head(box, "With merchants in town it also needs candles.")
+		_takes(box, line)
 	for p in line.produces:
 		var made := float(line.produces[p]) * 60.0 / t
 		_head(box, Lang.t("Makes {good}: about {amount} a minute at full work.", {"good": goods._name(str(p)), "amount": number(made)}))
-		for c in line.consumes:
-			var need := float(line.consumes[c]) * 60.0 / t
-			var from := sources(str(c))
-			if from.is_empty():
-				_text(box, Lang.t("Takes {amount} {good} a minute.", {"amount": number(need), "good": goods._name(str(c))}), 1)
-				continue
-			for s in from:
-				var n := need / float(s[1])
-				var who := _bname(s[0]) if s[2] == "" else Lang.t("{fields} (fields of a {farm})", {"fields": _bname(s[0]), "farm": _bname(s[2])})
-				_building_text(box, s[0], Lang.t("Takes {amount} {good} a minute: about {count} × {building}.",
-						{"amount": number(need), "good": goods._name(str(c)), "count": number(n), "building": who}), 1)
+		_takes(box, line)
 		_supplies(box, str(p), made)
+
+
+func _takes(box: VBoxContainer, line: Dictionary) -> void:
+	for c in line.consumes:
+		var need := float(line.consumes[c]) * 60.0 / float(line.time)
+		var from := sources(str(c))
+		if from.is_empty():
+			_text(box, Lang.t("Takes {amount} {good} a minute.", {"amount": number(need), "good": goods._name(str(c))}), 1)
+			continue
+		for s in from:
+			var n := need / float(s[1])
+			var who := _bname(s[0]) if s[2] == "" else Lang.t("{fields} (fields of a {farm})", {"fields": _bname(s[0]), "farm": _bname(s[2])})
+			_building_text(box, s[0], Lang.t("Takes {amount} {good} a minute: about {count} × {building}.",
+					{"amount": number(need), "good": goods._name(str(c)), "count": number(n), "building": who}), 1)
 
 
 func _supplies(box: VBoxContainer, r: String, made: float) -> void:

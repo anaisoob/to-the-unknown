@@ -15,10 +15,13 @@ const SCREEN_WIDTH := 290             # savegame_screenshot_width
 const HEAD_BYTES := 400000            # what is read of a game for its details
 ## 2: the merchants tier (0.2). 3: meat and bread, the tiers' new needs (0.3). A game saved by
 ## a newer version is not loaded: what it holds (tiers, buildings, goods) the older program does
-## not know, and 0.1.1 crashed on such a game.
-const SAVE_VERSION := 3
+## not know, and 0.1.1 crashed on such a game. 4: escorts of the computer players, towers
+## switched off, the unexplored map (0.4).
+const SAVE_VERSION := 4
 const AUTOSAVE_DIR := "user://autosave"
 const SAVE_DIR := "user://saves"      # games saved with a name (pause menu)
+const NET_DIR := "user://net/"        # the host's game all load (net.gd HOST_SAVE, CLIENT_SAVE)
+static var net_kept := {}              # what counted as saved before such a load (keep_for_net)
 
 var autosave_seconds := -1.0  # real time, as UH's ExtScheduler; -1: the setting; --autosave-every=S
 var loaded_version := SAVE_VERSION  # the version of the save being loaded (old formats migrate)
@@ -322,6 +325,12 @@ func save_game(path: String, message := "QUICKSAVE", background := false) -> boo
 	return true
 
 
+## Before all computers of a network game load the host's game again (net.gd).
+func keep_for_net() -> void:
+	finish_writing()
+	net_kept = {"path": named_path, "tick": saved_tick, "orders": main.commands.given - saved_orders}
+
+
 ## Whether something would be lost (asked before quitting or loading another): an order
 ## given since the game was last saved or loaded, or more than a minute of game time.
 func unsaved() -> bool:
@@ -444,6 +453,11 @@ func load_game(path: String) -> void:
 	saved_tick = int(d.sim.get("tick", -1)) if d.get("sim") is Dictionary else -1
 	saved_orders = main.commands.given
 	named_path = path if path.begins_with(SAVE_DIR) else ""
+	if path.begins_with(NET_DIR):  # not among the player's saves: what he saved before counts on
+		saved_tick = int(net_kept.get("tick", -1))
+		saved_orders -= int(net_kept.get("orders", 0))
+		named_path = str(net_kept.get("path", ""))
+		net_kept = {}
 	main.view_rot = int(d.view.rot)
 	main.sim.load_state(d.sim)
 	if main.sim.me == main.sim.LOCAL:  # "player" is the first player's (another one's: Net.attach)

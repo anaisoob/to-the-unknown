@@ -860,3 +860,12 @@ with white or ochre plaster above; 16 and 18 with corner stones), as often as ea
 | Try | Expect |
 |---|---|
 | `G --headless -- --map=quattro --seed=40 --ai=4 --aidiff=hard,standard,easy,very_easy --follow=ai1 --run=3600 --tiertimes --aitrace=600 --aiwhy` | Under each "aitrace" line an "aiwhy" line: per settlement its houses, those still to build, whether it found no room to grow and may supply a new village; whether the AI wants another village; why the founder did not found since the last line (AI ticks per reason, e.g. "trade ships busy", "no island", "lacks goods"); each island as free land/value (* ours, clay, iron). Standard, Easy and Very easy show "first island delay" at the start, Hard does not. |
+
+## Fixes of the review before 0.4
+| Try | Expect |
+|---|---|
+| `G -- --map=random:75:150:50:70:70:30 --seed=75 --hidden`, found a town by a mountain or clay deposit | None of the town's own land stays dark, a mine can be built on a deposit that only partly lies in the warehouse's range. |
+| In such a town pick a defense tower and point near another tower, then any building in the dark | "At least 12 tiles from your other towers.", "This place is still unexplored." |
+| Right-click the doctor, the pavilion and the fire station in the build menu | The herbs and the candles they take a minute; the fire station says nothing of fields. |
+| Send two ships onto a third that lies still | They end beside it, a tile clear of each other. |
+| A pavilion out of reach of any storage, before merchants live in town | No sign that candles are missing. |
