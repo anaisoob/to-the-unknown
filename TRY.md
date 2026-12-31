@@ -864,6 +864,7 @@ with white or ochre plaster above; 16 and 18 with corner stones), as often as ea
 ## Fixes of the review before 0.4
 | Try | Expect |
 |---|---|
+| `G -- --map=quattro --seed=81 --settled`, open the build menu (both orders: the button with the squares), and a farm's "Related buildings" once citizens live in town | No spice field, blender or cocoa field; one row of the citizens' fields. A town of an older save keeps those it has. |
 | `G -- --map=random:75:150:50:70:70:30 --seed=75 --hidden`, found a town by a mountain or clay deposit | None of the town's own land stays dark, a mine can be built on a deposit that only partly lies in the warehouse's range. |
 | In such a town pick a defense tower and point near another tower, then any building in the dark | "At least 12 tiles from your other towers.", "This place is still unexplored." |
 | Right-click the doctor, the pavilion and the fire station in the build menu | The herbs and the candles they take a minute; the fire station says nothing of fields. |

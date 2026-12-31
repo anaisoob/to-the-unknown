@@ -58,13 +58,27 @@ func inputs(kind: String, r: String) -> Array:
 	return out
 
 
+## Whether one of the goods comes only from a building left out of the build menu (convert_uh.py
+## NOT_OFFERED: no cocoa without a cocoa field).
+func not_offered(goods: Array, depth := 0) -> bool:
+	return depth < 4 and goods.any(func(r):
+		var made := false
+		for kind in main.world.buildings:
+			for line in main.world.buildings[kind].productions:
+				if line.produces.has(r):
+					if not kind in main.world.get("not_offered", []) and not not_offered(line.consumes.keys(), depth + 1):
+						return false
+					made = true
+		return made)
+
+
 ## The goods each production line of kind making r takes, a list per line: all goods of
 ## one line are needed together, the lines are alternatives (a farm's food from potatoes
 ## or from cattle).
 func recipes(kind: String, r: String) -> Array:
 	var out := []
 	for line in main.world.buildings[kind].productions:
-		if line.produces.has(r) and not line.consumes.is_empty():
+		if line.produces.has(r) and not line.consumes.is_empty() and not not_offered(line.consumes.keys()):
 			var goods: Array = line.consumes.keys()
 			if not goods in out:
 				out.append(goods)

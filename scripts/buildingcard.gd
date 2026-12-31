@@ -41,9 +41,13 @@ static func number(x: float) -> String:
 	return str(int(r)) if is_equal_approx(r, roundf(r)) else "%.1f" % r
 
 
-## The lines that make something at their own pace (not the quick turning of a field's goods).
+## The lines that make something at their own pace (not the quick turning of a field's goods),
+## without those a player cannot feed (the pastry shop's cocoa).
 func _work_lines(kind: String) -> Array:
-	return _b(kind).productions.filter(func(l): return (float(l.time) > INSTANT or l.consumes.is_empty()) \
+	var lines: Array = _b(kind).productions
+	if not kind in main.world.get("not_offered", []):
+		lines = lines.filter(func(l): return not goods.not_offered(l.consumes.keys()))
+	return lines.filter(func(l): return (float(l.time) > INSTANT or l.consumes.is_empty()) \
 			and (not l.produces.is_empty() or _only_goods(l)))
 
 

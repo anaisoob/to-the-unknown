@@ -10,6 +10,7 @@ What changed for players, newest first. Release notes are taken from here.
 - When your gold does not cover the running costs, defense towers and production stop until the balance is even again, and start again one a month. They show a new sign, a money sack with a red cross. A building whose good is running short starts first, and pausing or starting a line by hand no longer keeps the game from starting the others again.
 - Defense towers stand at least 12 tiles from your other towers and cost 25 gold a month; a tower can be switched off (no fire, 5 gold a month). A place too near another tower, or still unexplored, says so when you try to build there.
 - The pavilion needs candles from the merchants on: alvearies round a farm and a pastry shop make them. The pastry shop makes sugar and candles in two lines, each of which can be paused alone.
+- The spice field, the blender and the cocoa field have left the build menu until their goods are of use: nobody takes condiments or confectionery yet. Those already built work on.
 - A frigate's hold takes 2 goods and 60 tons, no longer as much as a huker's.
 - The doctor uses medical herbs all the time and the Black Death breaks out more rarely where a doctor reaches. A house that moves down for too few people says so, naming the Black Death when it took them.
 - A house shows a needed good only after waiting 30 seconds for it, and not while a resident is fetching it. A needed service shows the icon of the building that provides it (a tavern for get-together).

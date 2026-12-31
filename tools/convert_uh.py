@@ -350,6 +350,7 @@ def menu_per_class(objects, building_ids, kind_of):
 	fields['rows'].append({'label': 'Animals', 'kinds': ['chickenrun'], 'ids': [150]})
 	for t in tabs:
 		animals_row(t)
+		only_offered(t)
 	return tabs
 
 
@@ -375,6 +376,29 @@ def animals_row(tab):
 		fields = [i for i, row in enumerate(tab['rows']) if row.get('label') == 'Fields']
 		at = fields[-1] + 1 if fields else len(tab['rows'])
 		tab['rows'].insert(at, {'label': 'Animals', 'kinds': kinds, 'ids': ids})
+
+
+# buildings of no use so far, left out of the build menu and the farm's related buildings until
+# their goods are: nobody takes condiments or confectionery (the user's choice, 2026-12-31). They
+# stay in the game's data, so those of older saves work on.
+NOT_OFFERED = ('spicefield', 'blender', 'cocoafield')
+
+
+def only_offered(tab):
+	for row in tab['rows']:
+		keep = [i for i, k in enumerate(row['kinds']) if k not in NOT_OFFERED]
+		if 'ids' in row:
+			row['ids'] = [row['ids'][i] for i in keep]
+		row['kinds'] = [row['kinds'][i] for i in keep]
+	rows = tab['rows'][:1]
+	for row in tab['rows'][1:]:  # a row that went on the one above moves up where there is room now
+		last = rows[-1]
+		if row['kinds'] and last['kinds'] and row['label'] == last['label'] and len(last['kinds']) + len(row['kinds']) <= 4:
+			last['kinds'] += row['kinds']
+			last['ids'] += row['ids']
+		else:
+			rows.append(row)
+	tab['rows'] = rows
 
 
 def display_name(name, tier=0):
@@ -1460,6 +1484,8 @@ def main():
 	for b, l in (('farm', 'chickenrun'),):  # the port's own field of the farm
 		buildings[b]['related'].append(l)
 		buildings[b]['related_menu'].append(l)
+	for b in buildings.values():
+		b['related_menu'] = [k for k in b['related_menu'] if k not in NOT_OFFERED]
 
 	# the build menu (horizons/gui/tabs/buildtabs.py, build_menu_per_tier.yaml): one tab per
 	# tier, rows of a headline and up to four buildings; only ported buildings (and the
@@ -1520,6 +1546,7 @@ def main():
 	build_menu[1]['rows'].append({'label': 'Animals', 'kinds': ['chickenrun'], 'ids': [150]})
 	for entry in build_menu:
 		animals_row(entry)
+		only_offered(entry)
 	for b in buildings.values():  # the related buildings' buttons use the build menu icons too
 		for sub, name in (('', f'{b["bid"]:03d}.png'), ('', f'{b["bid"]:03d}_h.png')):
 			_buildmenu_icon(uh, gui, new_buildmenu, b['bid'], sub, name)
@@ -1700,7 +1727,7 @@ def main():
 		'weapons': weapons, 'combatfx': combatfx, 'foam': foam, 'seagull': seagull, 'buoy': buoy,
 		'player_color': player_color, 'player_colors': player_colors, 'trader': trader,
 		'status': status, 'messages': messages, 'build_menu': build_menu,
-		'build_menu_classes': build_menu_classes, 'city_names': city_names, 'ai_names': ai_names,
+		'build_menu_classes': build_menu_classes, 'not_offered': list(NOT_OFFERED), 'city_names': city_names, 'ai_names': ai_names,
 		'ship_build_distance': 5,  # BUILDINGS.BUILD.MAX_BUILDING_SHIP_DISTANCE
 		'start': {'gold': start_gold, 'ship': {str(k): v for k, v in start.items()}},
 		'trail_costs': ids(yaml.safe_load((objects / 'buildings/trail.yaml').read_text())['buildingcosts'],
