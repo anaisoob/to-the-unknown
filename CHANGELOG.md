@@ -41,6 +41,9 @@ What changed for players, newest first. Release notes are taken from here.
   - A full village grows on free land, fields in surplus are replaced sooner, no fields or pens are built for a workshop that has no room, and a storage tent meant to reach a house spot is built only where it reaches it (one computer player built dozens far away and went broke).
   - A village whose next block of houses does not fit builds a smaller one, and a full village with too few houses for the citizens founds another village before an island for goods (two stayed under a hundred people all game).
   - Only Hard settles on an island where a human player has a settlement; Easy and Very easy share an island with another computer player only when no free one is left.
+  - A settlement that gave up building its tool chain tries again from time to time, and keeps tools for it only while it waits; a settlement that has built nothing for a quarter of an hour while it has gold gets back the tasks that were held back for it.
+  - Without the free trader, the first village still grows while the tool chain is being built elsewhere.
+  - Standard, Easy and Very easy found an island for goods only once their town has enough houses, while a large free island is left for a village (one founded it at sixteen houses and went broke).
 
 ## 0.3.0 (2026-12-22)
 

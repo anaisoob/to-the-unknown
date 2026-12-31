@@ -292,9 +292,12 @@ func handle_settlements() -> void:
 		sm.tick(goals)
 	_measure("goals update", t0)
 	t0 = Time.get_ticks_usec()
+	var all_goals := goals.duplicate()
 	if not difficulty.builds_now():
 		goals = []
 	goals = difficulty.adjust_goals(goals)
+	if difficulty.builds_now():
+		goals += _rescue_goals(all_goals, goals)
 	# DoNothingGoal: above all others (a priority of about 1500, the others at most 1000)
 	if idle_rng.randf() < DO_NOTHING_LIKELIHOOD:
 		goals = []
@@ -325,6 +328,35 @@ func handle_settlements() -> void:
 	tt = Time.get_ticks_usec()
 	cleanup.tick()
 	_measure("cleanup", tt)
+
+
+## The safety net: a settlement that has built nothing for STUCK_AFTER while the AI has the
+## gold for it gets back the goals the fixes' rules took away (the tool chain first, saving
+## for an island, a new village holding the others back, Hard's waves of houses), until it
+## places a building. The levels' own rules (the pace of the easier levels' houses) stay.
+## (Rules that each made sense alone left AIs with thousands of gold building nothing for
+## the rest of the game: seed 64 Standard, seed 66 Easy and Very easy without the trader.)
+const STUCK_AFTER := 15 * 60 * 16
+const STUCK_GOLD := 1000
+func _rescue_goals(all_goals: Array, kept: Array) -> Array:
+	if int(player.gold) < STUCK_GOLD:
+		return []
+	var have := {}
+	for g in kept:
+		have[[g[2], g[3]]] = true
+	var out := []
+	for g in all_goals:
+		var sm = g[2]
+		if sim.tick - sm.last_build_tick < STUCK_AFTER or have.has([sm, g[3]]):
+			continue
+		if g[3] == "TentGoal" and not difficulty.may_build_houses():
+			continue
+		if difficulty.stock_full(sm.settlement, difficulty.STOCK_GOALS.get(g[3], "")):
+			continue  # (nothing is stuck where the goods are there)
+		out.append(g)
+	if not out.is_empty() and why_trace:
+		_why("stuck: rescue goals")
+	return out
 
 
 # --- SettlementFounder -------------------------------------------------------------------
@@ -649,6 +681,9 @@ func settlement_founder_tick() -> void:
 	# feeder island (the port's: seed 6, Standard's feeder took the big free island at
 	# minute 75 after waiting 40 minutes for its goods, and its 31 houses never grew again)
 	var feeder: bool = need_feeder_island and (difficulty.feeder_first() or not want_another_village())
+	if feeder and difficulty.defers_feeder():
+		feeder = false
+		_why("feeder deferred: too few houses")
 	# Standard and Hard: an island where somebody lives only when no free one is as big
 	var ways := [true, false] if difficulty.settles_shared_islands() else [false]
 	var sizes: Array = [MIN_FEEDER_ISLAND_AREA] if difficulty.feeder_first() and feeder else ISLAND_SIZE_SEQUENCE

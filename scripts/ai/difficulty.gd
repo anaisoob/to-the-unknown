@@ -161,6 +161,20 @@ func feeder_first() -> bool:
 	return level == "hard"
 
 
+## Below Hard, no feeder island while the AI has fewer houses than the last tier needs, as
+## long as an island for another village is left: a feeder costs its farms and their upkeep
+## before any new taxes come in (fight-for-res seed 40, Easy on island 0: a feeder at 16
+## houses took 18000 gold down to 11000, the next village to 1100, and the upkeep of three
+## settlements ate the taxes of 100 people for the rest of the game).
+func defers_feeder() -> bool:
+	if feeder_first() or ai.sim.houses_from(str(ai.player.id), 0) >= int(ai.sim.tier_houses.max()):
+		return false
+	for i in ai.main.islands.size():
+		if not ai.islands.has(i) and int(ai.evaluate_island(i)[0]) >= int(ai.ISLAND_SIZE_SEQUENCE.back()):
+			return true
+	return false
+
+
 ## Hard without the Free Trader: an island chosen for house spots when housing holds the
 ## next tier back.
 func settles_for_houses() -> bool:
@@ -342,7 +356,7 @@ func _tool_chain_complete(sm) -> bool:
 ## founded before the Settlers unlocked the mine.
 func industrial_bootstrap(sm) -> bool:
 	return level == "hard" and ai.sim.trader.ships.is_empty() and ai.settlement_managers.size() > 1 \
-		and int(ai.player.settler_level) >= 2 and _has_local_iron(sm) \
+		and not sm.land_manager.feeder_island and int(ai.player.settler_level) >= 2 and _has_local_iron(sm) \
 		and not ai.settlement_managers.any(func(other): return _tool_chain_complete(other))
 
 
@@ -363,13 +377,32 @@ func bootstrapping_tools(sm) -> bool:
 
 
 ## A building of the tool chain has found no spot for TOOL_CHAIN_PATIENCE (a mine with no way
-## for its road once fields and pastures filled the island): the settlement plays on as
-## without the chain, its village grows and it buys its tools (seed 63 without the trader:
-## Hard with 14000 gold kept 16 houses and ran only the impossible tools goal from minute
-## 30 to the end; Easy on rouver the same).
+## for its road once fields and pastures filled the island; a shortage of goods does not
+## count): the settlement plays on as without the chain, its village grows and it buys its
+## tools (seed 63 without the trader: Hard with 14000 gold kept 16 houses and ran only the
+## impossible tools goal from minute 30 to the end; Easy on rouver the same). Only for a
+## while: after TOOL_CHAIN_PAUSE the chain gets another try, and when that finds no spot
+## either it pauses again after TOOL_CHAIN_RETRY.
 const TOOL_CHAIN_PATIENCE := 10 * 60 * 16
+const TOOL_CHAIN_PAUSE := 20 * 60 * 16
+const TOOL_CHAIN_RETRY := 2 * 60 * 16
 func tool_chain_given_up(sm) -> bool:
-	return sm.tool_chain_stuck_since >= 0 and ai.sim.tick - sm.tool_chain_stuck_since >= TOOL_CHAIN_PATIENCE
+	if sm.tool_chain_stuck_since < 0:
+		return false
+	var waited: int = ai.sim.tick - sm.tool_chain_stuck_since
+	if waited >= TOOL_CHAIN_PATIENCE + TOOL_CHAIN_PAUSE:
+		sm.tool_chain_stuck_since = ai.sim.tick - TOOL_CHAIN_PATIENCE + TOOL_CHAIN_RETRY  # the next try
+		return false
+	return waited >= TOOL_CHAIN_PATIENCE
+
+
+## The tools the chain's missing buildings cost: kept while the chain has paused.
+func _missing_chain_tools(sm, building := "") -> int:
+	var keep := 0
+	for kind in TOOL_CHAIN_BUILDINGS:
+		if kind != building and sm.count_buildings(kind) == 0:
+			keep += int(ai.sim.world.buildings[kind].costs.get(ai.TOOLS, 0))
+	return keep
 
 
 ## Reserve the tools for the essential producers, including a future ore settlement
@@ -384,6 +417,8 @@ func can_spend_tools(sm, kind: String, cost: int) -> bool:
 			cargo = 0
 		return int(sm.settlement.inventory.get(ai.TOOLS, 0)) >= cost + cargo
 	if not bootstrapping_tools(sm):
+		if tool_chain_given_up(sm) and _has_local_iron(sm):
+			return int(sm.settlement.inventory.get(ai.TOOLS, 0)) >= cost + _missing_chain_tools(sm, kind)
 		return true
 	var required_buildings := ["lumberjack", "mine", "charcoalburner", "smeltery", "toolmaker"] if industrial_bootstrap(sm) else TOOL_BOOTSTRAP_BUILDINGS
 	var reserve := 0
@@ -401,19 +436,21 @@ func can_spend_tools(sm, kind: String, cost: int) -> bool:
 ## on an island without iron and never made a tool).
 func spare_tools(sm) -> int:
 	var tools := int(sm.settlement.inventory.get(ai.TOOLS, 0))
-	if not bootstrapping_tools(sm) or not _has_local_iron(sm):
+	if not _has_local_iron(sm):
 		return tools
-	var keep := 0
-	for kind in TOOL_CHAIN_BUILDINGS:
-		if sm.count_buildings(kind) == 0:
-			keep += int(ai.sim.world.buildings[kind].costs.get(ai.TOOLS, 0))
-	return maxi(0, tools - keep)
+	if not bootstrapping_tools(sm):
+		return maxi(0, tools - _missing_chain_tools(sm)) if tool_chain_given_up(sm) else tools
+	return maxi(0, tools - _missing_chain_tools(sm))
 
 
 func bootstrap_goal(sm, name: String) -> bool:
 	if not name in TOOL_BOOTSTRAP_GOALS:
 		return false
 	if industrial_bootstrap(sm):
+		# a new village gets its main square and first houses (starting_village waits for
+		# them, and held the other settlements back for half an hour while this forbade them)
+		if name in NEW_VILLAGE_GOALS and is_same(starting_village(), sm):
+			return true
 		if name == "TentGoal":
 			return false
 		if sm.count_buildings("tent") == 0 and name in ["FoodGoal", "FaithGoal", "EducationGoal", "TextileGoal", "CommunityGoal"]:

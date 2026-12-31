@@ -55,6 +55,7 @@ var resource_manager
 var trade_manager
 var need_materials := false
 var founded_tick := 0  # when the AI took this settlement (saved; an older save: long ago)
+var last_build_tick := 0  # the last building it placed (build); saved, an older save: the load
 var tool_chain_stuck_since := -1  # since when a building of the tool chain has had no spot (production ToolsGoal)
 var field_replaced_tick := -1000000  # production._replace_surplus_field (the port's)
 var no_farm_room_tick := -1000000  # production.build_farm found no room for a farm (the port's)
@@ -64,6 +65,7 @@ func _init(owner_ai, lm, create := true) -> void:
 	ai = owner_ai
 	land_manager = lm
 	founded_tick = int(ai.sim.tick)
+	last_build_tick = int(ai.sim.tick)
 	settlement = lm.settlement
 	# the village first: the land it does not use goes to production
 	village_builder = VillageBuilder.new(self, create)
@@ -268,6 +270,7 @@ func build(kind: String, origin: Vector2i, orientation := 0) -> bool:
 		rot = ROTATIONS[orientation + 2 * ai.main.view_rng.randi_range(0, 1)]
 	ai.sim.pay(ai.main.world.buildings[kind].costs, settlement)
 	ai.main._place(kind, origin, rot, "", ai.player.id)
+	last_build_tick = int(ai.sim.tick)
 	return true
 
 
@@ -395,9 +398,12 @@ func execute_goal(name: String) -> String:
 			ai.build_combat_ship()
 			result = "ok"
 		"FoundFeederIslandGoal":  # the founder looks for a feeder island, the village waits
-			ai.found_feeder_island()
+			# (deferred below Hard while the AI has few houses: then it holds nothing back)
+			if not ai.difficulty.defers_feeder():
+				ai.found_feeder_island()
 			# the port's: asked only because no farm fits, the village goes on growing meanwhile
-			result = "need_resources" if not ai.difficulty.feeder_first() and _no_squares_left() else "skip"
+			result = "need_resources" if not ai.difficulty.feeder_first() and _no_squares_left() \
+					and not ai.difficulty.defers_feeder() else "skip"
 		"BoardsGoal", "FoodGoal", "MeatGoal", "SignalFireGoal", "BricksGoal", "ClayDepositCoverageGoal", "TextileGoal", "GetTogetherGoal", "SaltGoal", "TobaccoProductsGoal", "BeerGoal",\
 				"ToolsGoal", "CannonGoal", "CoastalTowerGoal", "MountainCoverageGoal", "StoneDepositCoverageGoal", "BoatBuilderGoal",\
 				"EnlargeCollectorAreaGoal", "ImproveCollectorCoverageGoal", "StorageSpaceGoal", "FeederFoodGoal",\
@@ -503,7 +509,7 @@ func save_state() -> Dictionary:
 		"production": production_builder.save_state(), "resources": resource_manager.save_state(),
 		"trade": trade_manager.save_state(), "no_farm_room": no_farm_room_tick,
 		"field_replaced": field_replaced_tick, "founded": founded_tick,
-		"tool_chain_stuck": tool_chain_stuck_since}
+		"tool_chain_stuck": tool_chain_stuck_since, "last_build": last_build_tick}
 
 
 func load_state(d: Dictionary) -> void:
@@ -515,3 +521,4 @@ func load_state(d: Dictionary) -> void:
 	field_replaced_tick = int(d.get("field_replaced", -1000000))
 	founded_tick = int(d.get("founded", -1000000))
 	tool_chain_stuck_since = int(d.get("tool_chain_stuck", -1))
+	last_build_tick = int(d.get("last_build", ai.sim.tick))
