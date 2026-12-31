@@ -513,7 +513,8 @@ func _words(label: String, kind: String) -> bool:
 func _closing_pages() -> void:
 	var t0 := Time.get_ticks_msec()
 	var sinking: float = main.combatfx.sinking_left()
-	while Time.get_ticks_msec() - t0 < 10000 and not main.logbook.is_open():
+	var tick0: int = sim.tick  # (on a slow computer 10 s are fewer ticks than the last page waits for)
+	while (Time.get_ticks_msec() - t0 < 10000 or sim.tick - tick0 < 10 * TPS) and not main.logbook.is_open():
 		helper.run_ticks(1)
 		await _frames()
 	var secs := (Time.get_ticks_msec() - t0) / 1000.0
