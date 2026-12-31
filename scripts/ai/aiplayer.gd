@@ -170,6 +170,9 @@ func own_ships() -> Array:
 ## The port's: at most this many trade ships per settlement (ffr seed 40: Hard ordered one
 ## after another with its gold, 48 trade ships at minute 158, and the bays filled with them).
 const TRADE_SHIPS_PER_SETTLEMENT := 4
+## Small settlements do not need them all: one a settlement (at least two), and one more for this many
+## people (random map 104: Very easy with 27 people ordered ten in 20 minutes).
+const PEOPLE_PER_TRADE_SHIP := 40
 
 func trade_ship_count() -> int:
 	var n := 0
@@ -180,7 +183,10 @@ func trade_ship_count() -> int:
 
 
 func may_order_trade_ship() -> bool:
-	return trade_ship_count() < maxi(2, TRADE_SHIPS_PER_SETTLEMENT * settlement_managers.size())
+	var have := trade_ship_count()
+	var towns := settlement_managers.size()
+	return have < maxi(2, towns) or (have < TRADE_SHIPS_PER_SETTLEMENT * towns
+		and have < towns + difficulty.people(sim, str(player.id)) / PEOPLE_PER_TRADE_SHIP)
 
 
 ## The port's: an idle ship lying in a warehouse's bay sails a little way out, so the bay
@@ -279,6 +285,7 @@ func tick() -> void:
 	var ti := Time.get_ticks_usec()
 	_stop_trade_at_war()
 	var tg := Time.get_ticks_usec()
+	hold_new_ships()
 	guard_trade_ships()
 	_measure("trade guard", tg)
 	leave_enemy_shores()
@@ -1760,6 +1767,28 @@ func guard_trade_ships() -> void:
 		var seen := _threats_ahead(ship, _enemy_warships_near(here, GUARD_SIGHT))
 		if not seen.is_empty():
 			_retreat(m, ship, seen)
+
+
+## A trade ship nearly built stays on the slipway while hostile warships lie before the yard (some were
+## sunk within a minute of their launch), but not for ever: a neighbour's may be at home there.
+const YARD_HOLD := 5 * 60 * 16
+
+func hold_new_ships() -> void:
+	for b in boat_builders():
+		var job = b.get("ship_job")
+		if job == null or str(job.unit) != "HUKER_SHIP" or job.get("let_go", false):
+			continue
+		var held: bool = job.has("held")
+		if not held and (job.get("paused", false) or not sim.shipyard.has_all_goods(job)):
+			continue
+		var watched := not _enemy_warships_near(Vector2(b.origin), GUARD_SIGHT).is_empty()
+		if not held and watched:
+			job.held = sim.tick
+			sim.shipyard.toggle_pause(b)
+		elif held and (not watched or sim.tick - int(job.held) >= YARD_HOLD):
+			job.erase("held")
+			job.let_go = watched
+			sim.shipyard.toggle_pause(b)
 
 
 ## A warship on a trade voyage or escorting turned back from stronger ones: its voyage waits
