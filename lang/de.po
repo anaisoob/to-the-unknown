@@ -1315,17 +1315,29 @@ msgstr "Unerforschte Karte"
 msgid "At the start only the sea round your ship is known: sail out to find the islands and the other players."
 msgstr "Zu Beginn kennt Ihr nur das Meer um Euer Schiff: Segelt hinaus, um die Inseln und die anderen Spieler zu finden."
 
-msgid "The unexplored map: a new game can start with only the sea round your ship known. Sail out to find the islands, the other players and their warehouses."
-msgstr "Die unerforschte Karte: Ein neues Spiel kann so beginnen, dass Ihr nur das Meer um Euer Schiff kennt. Segelt hinaus, um die Inseln, die anderen Spieler und ihre Kontore zu finden."
+msgid "The unexplored map: a new game now starts with only the sea round your ship known. Sail out to find the islands, the other players and their warehouses. You can switch it off in the new game window."
+msgstr "Die unerforschte Karte: Ein neues Spiel beginnt jetzt so, dass Ihr nur das Meer um Euer Schiff kennt. Segelt hinaus, um die Inseln, die anderen Spieler und ihre Kontore zu finden. Im Fenster für ein neues Spiel könnt Ihr sie abschalten."
+
+msgid "Candles: with merchants in town, a pavilion without candles gives only half its faith. Build alvearies and a pastry shop."
+msgstr "Kerzen: Sobald Kaufleute in Eurer Stadt wohnen, spendet ein Pavillon ohne Kerzen nur halb so viel Glauben. Baut Bienenstöcke und eine Konditorei."
+
+msgid "Running out of gold now hurts: when you cannot pay the running costs, defense towers and production stop until the balance is even again."
+msgstr "Ohne Gold wird es jetzt ernst: Könnt Ihr die laufenden Kosten nicht bezahlen, stehen Wehrtürme und Produktion still, bis die Bilanz wieder ausgeglichen ist."
+
+msgid "Defense towers cost 25 gold a month and stand at least 12 tiles apart. You can switch a tower off to save gold."
+msgstr "Wehrtürme kosten 25 Gold im Monat und stehen mindestens 12 Felder voneinander entfernt. Ihr könnt einen Turm abschalten, um Gold zu sparen."
+
+msgid "A building's card: right-click a button of the build menu, or click a building's name, to see what it makes and takes a minute and how many houses it supplies."
+msgstr "Die Karte eines Gebäudes: Ein Rechtsklick auf einen Knopf des Baumenüs oder ein Klick auf den Namen eines Gebäudes zeigt, was es in der Minute herstellt und verbraucht und wie viele Häuser es versorgt."
+
+msgid "Computer players grow better and no longer get stuck as easily. Easy and Very easy never start a war."
+msgstr "Computerspieler wachsen besser und bleiben nicht mehr so leicht stecken. Leicht und Sehr leicht beginnen nie einen Krieg."
 
 msgid "Unexplored"
 msgstr "Unerforscht"
 
 msgid "Click to see the map anyway."
 msgstr "Klickt, um die Karte trotzdem zu sehen."
-msgid "A building's card: a right click on a button of the build menu, or a click on a building's name, shows what it makes and takes a minute, how many buildings feed it and how many houses it supplies."
-msgstr "Die Karte eines Gebäudes: Ein Rechtsklick auf einen Knopf des Baumenüs oder ein Klick auf den Namen eines Gebäudes zeigt, was es in der Minute herstellt und verbraucht, wie viele Gebäude es beliefern und wie viele Häuser es versorgt."
-
 msgid "Right click: what it makes and needs"
 msgstr "Rechtsklick: was es herstellt und braucht"
 
@@ -1385,9 +1397,6 @@ msgstr "Bewohner und was sie wollen, je Stufe. Ein Haus steigt auf, sobald jedes
 
 msgid "Stores the settlement's goods; its carriers fetch them within its range."
 msgstr "Lagert die Waren der Siedlung; seine Träger holen sie in seiner Reichweite ab."
-msgid "Computer players on Easy and Very easy never start a war, and without the Free Trader they first settle where iron and clay are."
-msgstr "Computerspieler auf Leicht und Sehr leicht beginnen nie einen Krieg und siedeln ohne den Freien Händler zuerst, wo Eisen und Lehm sind."
-
 msgid "Your inhabitants are now {tier} (level {level})."
 msgstr "Eure Einwohner sind jetzt {tier} (Stufe {level})."
 

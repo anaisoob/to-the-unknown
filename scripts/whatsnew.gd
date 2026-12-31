@@ -11,9 +11,12 @@ const SETTINGS := "user://settings.cfg"
 ## Newest first; the key is the version as shown (major.minor), the lines translated by Lang.
 const NOTES := {
 	"0.4": [
-		"The unexplored map: a new game can start with only the sea round your ship known. Sail out to find the islands, the other players and their warehouses.",
-		"A building's card: a right click on a button of the build menu, or a click on a building's name, shows what it makes and takes a minute, how many buildings feed it and how many houses it supplies.",
-		"Computer players on Easy and Very easy never start a war, and without the Free Trader they first settle where iron and clay are.",
+		"The unexplored map: a new game now starts with only the sea round your ship known. Sail out to find the islands, the other players and their warehouses. You can switch it off in the new game window.",
+		"Candles: with merchants in town, a pavilion without candles gives only half its faith. Build alvearies and a pastry shop.",
+		"Running out of gold now hurts: when you cannot pay the running costs, defense towers and production stop until the balance is even again.",
+		"Defense towers cost 25 gold a month and stand at least 12 tiles apart. You can switch a tower off to save gold.",
+		"A building's card: right-click a button of the build menu, or click a building's name, to see what it makes and takes a minute and how many houses it supplies.",
+		"Computer players grow better and no longer get stuck as easily. Easy and Very easy never start a war.",
 	],
 	"0.3": [
 		"More than one food: settlers want meat, citizens bread and beer, with new chains of pens, corn and hop fields, butcheries, mills, bakeries and breweries.",
