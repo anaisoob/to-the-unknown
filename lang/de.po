@@ -191,7 +191,7 @@ msgid "Press H to remove this hint"
 msgstr "H blendet diesen Hinweis aus"
 
 msgid "No road leads from here to the warehouse."
-msgstr "Von hier führt keine Straße zum Lagerhaus."
+msgstr "Von hier führt keine Straße zum Kontor."
 
 msgid "{shared} of its {all} fish grounds are also fished by another fisherman: both catch less there."
 msgstr "{shared} seiner {all} Fischgründe befischt auch ein anderer Fischer: Beide fangen dort weniger."
@@ -203,7 +203,7 @@ msgid "The pavilion has no candles: it gives only half its faith. The pastry sho
 msgstr "Der Pavillon hat keine Kerzen: Er spendet nur halb so viel Glauben. Die Konditorei stellt sie her."
 
 msgid "No road leads from this storage to the warehouse. It works all the same."
-msgstr "Von diesem Lager führt keine Straße zum Lagerhaus. Es arbeitet trotzdem."
+msgstr "Von diesem Lager führt keine Straße zum Kontor. Es arbeitet trotzdem."
 
 msgid "This will destroy all the buildings that fall outside of the settlement range."
 msgstr "Dadurch werden alle Gebäude zerstört, die außerhalb des Siedlungsgebiets liegen."
@@ -215,10 +215,10 @@ msgid "Trade partner: none in range"
 msgstr "Handelspartner: keiner in Reichweite"
 
 msgid "Sail to the coast and build a warehouse within {distance} tiles of the ship."
-msgstr "Segelt zur Küste und baut ein Lagerhaus höchstens {distance} Felder vom Schiff entfernt."
+msgstr "Segelt zur Küste und baut ein Kontor höchstens {distance} Felder vom Schiff entfernt."
 
 msgid "Sail next to a warehouse to load and unload goods."
-msgstr "Segelt an ein Lagerhaus, um Waren zu laden und zu entladen."
+msgstr "Segelt an ein Kontor, um Waren zu laden und zu entladen."
 
 msgid "Trade route"
 msgstr "Handelsroute"
@@ -1120,10 +1120,10 @@ msgid "Your settlers have left and their tents are gone. Build tents round the m
 msgstr "Eure Siedler sind fortgezogen und ihre Zelte verschwunden. Baut wieder Zelte um den Marktplatz (goldenes Feld) und haltet die Steuern niedrig, damit sie bleiben."
 
 msgid "A workplace without a path to the warehouse or a storage tent near it: its goods stay there. Connect it with a path (gold arrow)."
-msgstr "Ein Betrieb ohne Weg zum Lagerhaus oder zu einem Lagerzelt in seiner Nähe: Seine Waren bleiben dort liegen. Verbindet ihn mit einem Weg (goldener Pfeil)."
+msgstr "Ein Betrieb ohne Weg zum Kontor oder zu einem Lagerzelt in seiner Nähe: Seine Waren bleiben dort liegen. Verbindet ihn mit einem Weg (goldener Pfeil)."
 
 msgid "A workplace lies beyond the reach of your warehouse's and storage tents' carriers: its goods stay there. Build a storage tent near it (gold field) and connect both with paths."
-msgstr "Ein Betrieb liegt außerhalb der Reichweite der Träger Eures Lagerhauses und Eurer Lagerzelte: Seine Waren bleiben dort liegen. Baut ein Lagerzelt in seiner Nähe (goldenes Feld) und verbindet beide mit Wegen."
+msgstr "Ein Betrieb liegt außerhalb der Reichweite der Träger Eures Kontors und Eurer Lagerzelte: Seine Waren bleiben dort liegen. Baut ein Lagerzelt in seiner Nähe (goldenes Feld) und verbindet beide mit Wegen."
 
 msgid "No room for more tents within the reach of your pavilion. Build another pavilion where the gold field shows: tents then fit round it."
 msgstr "Kein Platz mehr für Zelte in der Reichweite Eures Pavillons. Baut einen weiteren Pavillon, wo das goldene Feld ist: Dann passen Zelte um ihn herum."
@@ -1138,10 +1138,10 @@ msgid "Food is running short and the fish near your town are all taken. Build a 
 msgstr "Die Nahrung wird knapp und die Fische nahe Eurer Stadt werden alle schon gefangen. Baut einen Jäger in einem Wald mit Wild, das kein anderer Jäger erreicht (goldenes Feld), und verbindet ihn mit einem Weg."
 
 msgid "Food is running short and no fish or game near your town is left untaken. Buy food from the trader: click the warehouse (gold arrow), and on its Buy/Sell tab put food into an empty slot, leave it on buying and move its slider to 20 or more."
-msgstr "Die Nahrung wird knapp und nahe Eurer Stadt gibt es keine Fische und kein Wild mehr, die nicht schon gefangen werden. Kauft Nahrung beim Händler: Klickt auf das Lagerhaus (goldener Pfeil), legt auf seinem Reiter Kaufen/Verkaufen Nahrung in einen leeren Platz, lasst ihn auf Kaufen und schiebt seinen Regler auf 20 oder mehr."
+msgstr "Die Nahrung wird knapp und nahe Eurer Stadt gibt es keine Fische und kein Wild mehr, die nicht schon gefangen werden. Kauft Nahrung beim Händler: Klickt auf das Kontor (goldener Pfeil), legt auf seinem Reiter Kaufen/Verkaufen Nahrung in einen leeren Platz, lasst ihn auf Kaufen und schiebt seinen Regler auf 20 oder mehr."
 
 msgid "No path can reach this workplace from the warehouse or a storage tent: buildings close it in. Tear it down: press the Destroy button below the minimap (ringed), then click the workplace (gold arrow); build it again where the card shows."
-msgstr "Kein Weg kann diesen Betrieb vom Lagerhaus oder einem Lagerzelt aus erreichen: Gebäude schließen ihn ein. Reißt ihn ab: Drückt die Schaltfläche Abreißen unter der Minikarte (umkreist) und klickt dann auf den Betrieb (goldener Pfeil); baut ihn dort neu, wo die Karte es zeigt."
+msgstr "Kein Weg kann diesen Betrieb vom Kontor oder einem Lagerzelt aus erreichen: Gebäude schließen ihn ein. Reißt ihn ab: Drückt die Schaltfläche Abreißen unter der Minikarte (umkreist) und klickt dann auf den Betrieb (goldener Pfeil); baut ihn dort neu, wo die Karte es zeigt."
 
 msgid "Your houses close the main square in: no new path can lead from it to free land, so no more tents get its goods. Tear down this house (gold arrow; the Destroy button below the minimap, ringed) and lead a path out across its place: new tents then fit beyond it."
 msgstr "Eure Häuser schließen den Marktplatz ein: Kein neuer Weg kann von ihm zu freiem Land führen, darum bekommen keine weiteren Zelte seine Waren. Reißt dieses Haus ab (goldener Pfeil; die Schaltfläche Abreißen unter der Minikarte, umkreist) und führt einen Weg über seinen Platz hinaus: Dahinter passen dann neue Zelte."
@@ -1191,10 +1191,10 @@ msgid "Some of your inhabitants moved down a tier: they lacked {goods}."
 msgstr "Einige Eurer Siedler sind eine Stufe abgestiegen. Ihnen fehlte: {goods}."
 
 msgid "Some of your inhabitants moved down a tier: too few of them were left in their house."
-msgstr "Einige Eurer Siedler sind eine Stufe abgestiegen. In ihrem Haus sind zu wenige übrig geblieben."
+msgstr "Einige Eurer Einwohner sind eine Stufe abgestiegen. In ihrem Haus sind zu wenige übrig geblieben."
 
 msgid "Some of your inhabitants moved down a tier: the Black Death left too few of them in their house."
-msgstr "Einige Eurer Siedler sind eine Stufe abgestiegen. Die Pest hat in ihrem Haus zu wenige übrig gelassen."
+msgstr "Einige Eurer Einwohner sind eine Stufe abgestiegen. Die Pest hat in ihrem Haus zu wenige übrig gelassen."
 
 msgid "Missing within this house's reach: {names}."
 msgstr "Fehlt in Reichweite dieses Hauses: {names}."
@@ -1401,7 +1401,7 @@ msgid "Your inhabitants are now {tier} (level {level})."
 msgstr "Eure Einwohner sind jetzt {tier} (Stufe {level})."
 
 msgid "Save the game before loading another one? You can continue it later from the main menu."
-msgstr "Spiel vor dem Laden eines anderen speichern? Du kannst es später im Hauptmenü fortsetzen."
+msgstr "Spiel vor dem Laden eines anderen speichern? Ihr könnt es später im Hauptmenü fortsetzen."
 
 msgid "Load without saving"
 msgstr "Laden ohne zu speichern"
@@ -1434,13 +1434,13 @@ msgid "Used a minute"
 msgstr "Pro Minute verbraucht"
 
 msgid "This is the game you are loading. Save under another name."
-msgstr "Das ist der Spielstand, den du lädst. Speichere unter einem anderen Namen."
+msgstr "Das ist der Spielstand, den Ihr ladet. Speichert unter einem anderen Namen."
 
 msgid "The storage in {location} is full: no room for {goods}."
 msgstr "Das Lager in {location} ist voll: kein Platz für {goods}."
 
 msgid "Your gold lasts only about two more months: then the buildings you need least stop, defense towers first."
-msgstr "Euer Gold reicht nur noch etwa zwei Monate: dann halten die Gebäude an, die Ihr am wenigsten braucht, zuerst die Verteidigungstürme."
+msgstr "Euer Gold reicht nur noch etwa zwei Monate: dann halten die Gebäude an, die Ihr am wenigsten braucht, zuerst die Wehrtürme."
 
 msgid "Stopped: your gold does not cover its running costs. It starts again when your balance allows it."
 msgstr "Angehalten: Euer Gold deckt seine Betriebskosten nicht. Es läuft wieder an, sobald Eure Bilanz es erlaubt."
@@ -1452,10 +1452,10 @@ msgid "A building stopped for want of gold works again."
 msgstr "Ein Gebäude, das aus Geldmangel angehalten hatte, arbeitet wieder."
 
 msgid "The ship cannot reach the warehouse in {location}: its harbour is full of ships."
-msgstr "Das Schiff erreicht das Lagerhaus in {location} nicht: der Hafen ist voller Schiffe."
+msgstr "Das Schiff erreicht das Kontor in {location} nicht: der Hafen ist voller Schiffe."
 
 msgid "The trader could not land at {location}: its harbour is full of ships. Move some of your ships away from the warehouse."
-msgstr "Der Händler konnte in {location} nicht anlegen: der Hafen ist voller Schiffe. Fahrt einige Eurer Schiffe vom Lagerhaus weg."
+msgstr "Der Händler konnte in {location} nicht anlegen: der Hafen ist voller Schiffe. Fahrt einige Eurer Schiffe vom Kontor weg."
 
 msgid "To The Unknown is still young"
 msgstr "To The Unknown ist noch jung"
