@@ -1706,8 +1706,8 @@ func guard_trade_ships() -> void:
 		if not m.type in TRADE_MISSIONS:
 			continue
 		var ship = sim_ship(m.ship)
-		if ship == null or ship.get("flight") != null or sim.combat.is_warship(ship):
-			continue
+		if ship == null or ship.get("flight") != null or (sim.combat.is_warship(ship) and not m.has("hide")):
+			continue  # (a warship turns back on its own: combat_manager._casual_combat)
 		var here: Vector2 = sim.combat.pos(ship)
 		if m.has("hide"):
 			var waited: int = sim.tick - int(m.hide)
@@ -1732,6 +1732,25 @@ func guard_trade_ships() -> void:
 		var seen := _threats_ahead(ship, _enemy_warships_near(here, GUARD_SIGHT))
 		if not seen.is_empty():
 			_retreat(m, ship, seen)
+
+
+## A warship on a trade voyage or escorting turned back from stronger ones: its voyage waits
+## at home as a trade ship's does (else it was sent on again at once and sailed to and fro
+## under their guns until it sank); an escort's is over.
+func warship_turned_back(ship: Dictionary) -> void:
+	for m in missions.duplicate():
+		if int(m.ship) != int(ship.id):
+			continue
+		if m.type == "escort":
+			_trade_done(m)
+		elif m.type in TRADE_MISSIONS:
+			m.walk_id = int(ship.walk_id)
+			m.hide = sim.tick
+
+
+## Its voyage waited long enough and goes on past the enemy.
+func sails_on(ship: Dictionary) -> bool:
+	return missions.any(func(m): return int(m.ship) == int(ship.id) and m.get("brave", false) and not m.has("hide"))
 
 
 func _desperate_after(m: Dictionary) -> int:

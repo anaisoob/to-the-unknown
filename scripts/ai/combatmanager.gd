@@ -310,9 +310,24 @@ func _casual_combat() -> void:
 			continue
 		var around := ships_near_group([ship], COMBAT_RANGE)
 		if _too_weak([ship], around.filter(func(s): return hostile(s))):
-			_retreat_home(ship)  # the port's, as a fleet's flee_home
+			if not ai.sails_on(ship):
+				_retreat_home(ship)  # the port's, as a fleet's flee_home
+			_fire_back(ship, around)
 			continue
 		_react([ship], around)  # nothing around: no_one_in_sight (BehaviorDoNothing)
+
+
+## A warship that sails home or lies there fires at the one that attacks it, without going
+## after it (it was shot at its own warehouse until it sank, its guns loaded).
+func _fire_back(ship: Dictionary, around: Array) -> void:
+	var best = null
+	for s in around:
+		var t = sim.combat.target_of(s)
+		if t != null and t.has("ticks") and int(t.id) == int(ship.id) \
+				and (best == null or ship_pos(ship).distance_to(ship_pos(s)) < ship_pos(ship).distance_to(ship_pos(best))):
+			best = s
+	if best != null:
+		sim.combat.fire_all_weapons(ship, sim.combat.aim_at(ship, best))
 
 
 ## A warship of no fleet, too weak where it is: to its first settlement's warehouse
@@ -327,8 +342,9 @@ func _retreat_home(ship: Dictionary) -> void:
 	if ship_pos(ship).distance_to(home) <= 10.0:
 		return
 	sim.combat.stop_attack(ship)
-	sim.move_ship_to(ship, func(p: Vector2i) -> bool: return Vector2(p).distance_to(home) <= 10.0, Callable(),
-		sim.circle_bound(home, 10.0))
+	if sim.move_ship_to(ship, func(p: Vector2i) -> bool: return Vector2(p).distance_to(home) <= 10.0, Callable(),
+			sim.circle_bound(home, 10.0)):
+		ai.warship_turned_back(ship)
 
 
 # --- Fleet ----------------------------------------------------------------------------------
