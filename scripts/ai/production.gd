@@ -617,7 +617,8 @@ func execute(name: String) -> String:
 				# Complete one working chain before spending tools on extra upstream capacity.
 				# the port's: a building with no spot lets the next one go first (a smeltery far
 				# from the storage fits once the charcoal burner stands, seed 11 Easy), then
-				# it may take a lumberjack's planned forest
+				# it may take a lumberjack's planned forest (the mine: the road to it, which on random
+				# map 88 Hard's own forest shut off, with smeltery and toolmaker idle for two hours)
 				var missing := ["mine", "smeltery", "toolmaker", "charcoalburner"].filter(
 						func(kind): return own_buildings(kind).is_empty())
 				for kind in missing:
@@ -626,11 +627,10 @@ func execute(name: String) -> String:
 						sm.tool_chain_stuck_since = -1
 						return result
 				for kind in missing:
-					if kind != "mine":
-						var result := _build_in_forest(kind)
-						if result != "impossible":
-							sm.tool_chain_stuck_since = -1
-							return result
+					var result := _build_in_forest(kind)
+					if result != "impossible":
+						sm.tool_chain_stuck_since = -1
+						return result
 				if not missing.is_empty():
 					if sm.tool_chain_stuck_since < 0:
 						sm.tool_chain_stuck_since = int(sm.ai.sim.tick)
@@ -1210,6 +1210,8 @@ func _execute(kind: String, option: Array) -> String:
 		return "unknown_error"
 	pb.register(Geom.cells(rect), "reserved")
 	pb.register([origin], kind)
+	if kind == "mine":
+		pb.release_mine_way()
 	if kind == "lumberjack":
 		_plant_forest(origin)
 	return "ok"
@@ -2299,7 +2301,7 @@ func _collector_area() -> Dictionary:
 				var t: Vector2i = c + m
 				if reached.has(t) or not cover.has(t):
 					continue
-				if sm.land_manager.roads.has(t) or (pb.plan.get(t, "") == "none" and not coast.has(t)):
+				if sm.land_manager.roads.has(t) or (pb.way_free(t) and not coast.has(t)):
 					reached[t] = true
 					queue.append(t)
 					if pb.plan.get(t, "") == "none":
@@ -2357,7 +2359,7 @@ func enlarge_collector_area() -> String:
 	for c in sm.land_manager.roads:
 		label[c] = null
 	for c in pb.plan:
-		if not coast.has(c) and pb.plan[c] == "none":
+		if not coast.has(c) and pb.way_free(c):
 			label[c] = null
 	var areas := 0
 	for c in covered:
@@ -2522,7 +2524,7 @@ func _extra_storage(problems: Array) -> String:
 	for c in sm.land_manager.roads:
 		reachable[c] = []
 	for c in pb.plan:
-		if pb.plan[c] == "none":
+		if pb.way_free(c):
 			reachable[c] = []
 	var storage_radius := float(data("storagetent").radius)
 	for b in problems:

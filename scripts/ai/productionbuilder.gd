@@ -26,6 +26,57 @@ func _init(settlement_manager, create := true) -> void:
 			for c in sm.ai.sim.cells_of(wh):
 				plan[c] = "reserved"
 			plan[wh.origin] = "warehouse"
+			_keep_mine_way(wh)
+
+
+## The port's: the shortest way from the warehouse to an iron mountain on its land stays free of
+## forest, fields and workplaces until the first mine has its road (random map 88: Hard's own
+## forest shut the mountain off, no tools for two hours; seed 63: fields and pastures did).
+const MINE_WAY := "mineway"
+const MINE_WAY_LONGEST := 60
+
+func _keep_mine_way(wh: Dictionary) -> void:
+	var lm = sm.land_manager
+	if lm.feeder_island:
+		return
+	var main = sm.ai.main
+	var coast: Dictionary = lm.coast_cells()
+	var nodes := {}
+	for c in plan.keys() + lm.roads.keys():
+		if (plan.get(c, "") == "none" or lm.roads.has(c)) and not coast.has(c) and main._land(c) \
+				and (not main.occupied.has(c) or main._buildable_upon(main.occupied[c])):
+			nodes[c] = 1.0
+	var size := Vector2i(int(main.world.buildings.mine.size[0]), int(main.world.buildings.mine.size[1]))
+	var best := []
+	for d in sm.ai.sim.of_kind("mountain"):
+		if int(sm.ai.sim.island_of.get(d.origin, -1)) != lm.island or int(d.get("inv", {}).get(sm.ai.RAW_IRON, 0)) <= 0:
+			continue
+		var rect := Rect2i(d.origin, size)
+		var front: Rect2i = sm.loading_area("mine", rect, main.placing_rotation("mine", d.origin))
+		var targets := {}
+		for c in _surrounding(front.position, front.size):
+			if not rect.has_point(c) and nodes.has(c) and Geom.distance_rect_rect(front, Rect2i(c, Vector2i.ONE)) == 1.0:
+				targets[c] = true
+		var path = road_planner(_surrounding(wh.origin, sm.ai.sim.size_of(wh)), targets,
+				Rect2i(front.position - Vector2i.ONE, front.size + Vector2i(2, 2)), nodes, {})
+		if path != null and path.size() <= MINE_WAY_LONGEST and (best.is_empty() or path.size() < best.size()):
+			best = path
+	for c in best:
+		if plan.get(c, "") == "none":
+			plan[c] = MINE_WAY
+
+
+## The first mine stands: what its road did not need is free again.
+func release_mine_way() -> void:
+	for c in plan:
+		if plan[c] == MINE_WAY:
+			plan[c] = "none"
+	version += 1
+
+
+## A road may lie there: nothing planned, or kept for the road to the mine.
+func way_free(c: Vector2i) -> bool:
+	return plan.get(c, "") in ["none", MINE_WAY]
 
 
 ## The tiles where a building of that size may stand: free in the plan (or the coast),
@@ -112,6 +163,8 @@ const MOVES8 := [Vector2i(-1, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0,
 ## production area any more are given up.
 const FIELD_KINDS := ["potatofield", "pasture", "sugarfield", "tobaccofield", "hopfield", "herbary", "pigsty", "cattlerun", "chickenrun", "cornfield", "alvearies"]
 func handle_lost_area(coords_list: Array) -> void:
+	if coords_list.any(func(c): return plan.get(c, "") == MINE_WAY):
+		release_mine_way()  # cut off by another player's land
 	for c in coords_list:
 		if plan.has(c):
 			plan[c] = "none"
@@ -291,7 +344,7 @@ func _possible_road_cells(r: Rect2i, blocked: Rect2i) -> Array:
 			seen[t] = true
 			if coast.has(t) or not _road_tile_available(t):
 				continue
-			if sm.land_manager.roads.has(t) or plan.get(t, "") == "none":
+			if sm.land_manager.roads.has(t) or way_free(t):
 				out.append(t)
 	return out
 
@@ -317,7 +370,7 @@ func _make_path_nodes() -> Dictionary:
 	for c in plan:
 		if coast.has(c) or not _road_tile_available(c):
 			continue
-		if plan[c] == "none":
+		if way_free(c):
 			nodes[c] = 1.0
 		elif plan[c] == "road":
 			nodes[c] = 1.0

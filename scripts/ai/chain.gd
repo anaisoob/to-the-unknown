@@ -369,6 +369,10 @@ func subtree_build(sub: Dictionary, amount: float) -> String:
 				and choice_final(child) > root_level(sub) + 1e-7:
 			result = ""  # no room for more fields: makers for what the fields there give
 			break
+		if result == "need_resources" and sub.kind == "weaver" and production.own_buildings("weaver").is_empty() \
+				and choice_final(child) > 1e-7:
+			result = ""  # the port's: the first weaver before a second farm for more sheep (random
+			break  # map 88: 11 tools kept for the tool chain, no cloth and 100 people for two hours)
 		if result in ["impossible", "need_resources"] and sub.kind in COVERAGE_BUILDINGS \
 				and choice_final(child) > 1e-7 and production.sm.village_builder.village_building_missing(sub.kind):
 			result = ""  # the port's: some liquor is made, the tavern first (seed 12: 2 distilleries,
