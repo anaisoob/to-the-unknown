@@ -1663,10 +1663,10 @@ func _trade_done(m: Dictionary) -> void:
 # takes the risk. Below Hard they look around less often, so it is sometimes too late.
 
 const TRADE_MISSIONS := ["domestic_trade", "special_domestic_trade", "international_trade"]
-const GUARD_SIGHT := 20.0          # a hostile warship this near the ship ...
-const GUARD_ROUTE := 8.0           # ... and this near its way ahead: back to port
+const GUARD_SIGHT := 30.0          # a hostile warship this near the ship ...
+const GUARD_ROUTE := 18.0          # ... and this near its way ahead: back to port (its cannons reach 15)
 const GUARD_AHEAD := 40            # path cells ahead that count as its way
-const GUARD_CLEAR := 12.0          # none this near the way to the goal: it sails on
+const GUARD_CLEAR := 20.0          # none this near the way to the goal: it sails on
 const GUARD_MIN_WAIT := 15 * 16    # ticks in port before it looks again
 const GUARD_DESPERATE := 60 * 16   # ticks of waiting: it sails anyway
 const GUARD_DESPERATE_LACKING := 30 * 16  # the same while the goal's houses lack goods
@@ -1772,6 +1772,7 @@ func guard_trade_ships() -> void:
 ## A trade ship nearly built stays on the slipway while hostile warships lie before the yard (some were
 ## sunk within a minute of their launch), but not for ever: a neighbour's may be at home there.
 const YARD_HOLD := 5 * 60 * 16
+const YARD_SIGHT := 20.0
 
 func hold_new_ships() -> void:
 	for b in boat_builders():
@@ -1781,7 +1782,7 @@ func hold_new_ships() -> void:
 		var held: bool = job.has("held")
 		if not held and (job.get("paused", false) or not sim.shipyard.has_all_goods(job)):
 			continue
-		var watched := not _enemy_warships_near(Vector2(b.origin), GUARD_SIGHT).is_empty()
+		var watched := not _enemy_warships_near(Vector2(b.origin), YARD_SIGHT).is_empty()
 		if not held and watched:
 			job.held = sim.tick
 			sim.shipyard.toggle_pause(b)

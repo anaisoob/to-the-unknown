@@ -45,6 +45,9 @@ const SETTINGS := {
 		"allied_player": {"neutral": [-1.0, 0.0, 0.3], "enemy": [-7.0, 1.0]}},
 }
 const MINIMAL_FLEET_SIZE := 1
+# the port's: at war, but between two attacks. It is no time for another war: with one player after
+# the other an AI was soon at war with all, traded with nobody and its houses moved down for want of salt.
+const WAIT := "wait"
 
 var ai  # aiplayer.gd
 var token := 0          # BehaviorManager.profile_token (the profile follows from it)
@@ -89,6 +92,11 @@ func load_state(d: Dictionary) -> void:
 
 func _ships_of(id: String) -> Array:  # UnitManager.get_player_ships
 	return ai.sim.ships.filter(func(s): return str(s.get("owner", "")) == id and not s.get("removed", false))
+
+
+## Those a fleet may go after.
+func _prey_of(id: String) -> Array:
+	return _ships_of(id).filter(func(s): return not ai.combat_manager.sheltered(s))
 
 
 func _fighting(ships: Array) -> Array:
@@ -210,9 +218,11 @@ func tick() -> void:
 			if outcome == null:
 				continue
 			var score: float = float(CONDITIONS[profile][c]) * 1.0  # * certainty (always 1.0)
+			if outcome.type == WAIT:
+				score *= 0.99  # after an attack that can start now
 			if best == null or score > best[0]:
 				best = [score, c, outcome]
-	if best == null:
+	if best == null or best[2].type == WAIT:
 		return
 	var mission = _request_strategy(best[2].type, best[2].strategy, best[2].player, idle)
 	if mission != null:
@@ -248,8 +258,12 @@ func _check(c: String, other: Dictionary):
 	match c:
 		"hostile":
 			if ai.sim.are_enemies(me, id) and not _ships_of(id).is_empty():
+				if ai.combat_manager.resting(id) or _prey_of(id).is_empty():
+					return {"type": WAIT}
 				return {"type": "offensive", "strategy": "hostile_player", "player": other}
 		"sharing_settlement":
+			if ai.combat_manager.resting(id):
+				return null
 			var mine := _islands_of(me)
 			for i in _islands_of(id):
 				if mine.has(i):
@@ -303,7 +317,7 @@ func _certainty(behaviour: String, strategy: String, other: Dictionary, idle: Ar
 			if strategy == "player_shares_island":
 				return 0.0 if idle.size() < MINIMAL_FLEET_SIZE else 1.0
 			if strategy == "hostile_player":
-				return 0.0 if _ships_of(str(other.id)).is_empty() or idle.size() < MINIMAL_FLEET_SIZE else 1.0
+				return 0.0 if _prey_of(str(other.id)).is_empty() or idle.size() < MINIMAL_FLEET_SIZE else 1.0
 		"aggressive":  # _certainty_neutral_player
 			return 1.0 if idle.size() >= MINIMAL_FLEET_SIZE or not ai.boat_builders().is_empty() else 0.0
 		"evil":
@@ -328,7 +342,7 @@ func _perform(behaviour: String, strategy: String, other: Dictionary, idle: Arra
 					return null
 				return cm.surprise_attack(idle, cm.warehouse_point(theirs[0]), 13.0, cm.ship_pos(idle[0]), 0.0, str(other.id))
 			if strategy == "hostile_player":  # chase its first ship
-				return cm.chase(idle, _ships_of(str(other.id))[0])
+				return cm.chase(idle, _prey_of(str(other.id))[0])
 		"aggressive":  # neutral_player: a surprise attack, or simply war
 			var mine := _settlements_of(me)
 			if theirs.is_empty() or mine.is_empty():

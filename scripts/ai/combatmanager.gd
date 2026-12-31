@@ -22,6 +22,7 @@ const REGULAR_THRESHOLD := 1.0  # BehaviorRegular.power_balance_threshold
 const AGGRESSIVE_THRESHOLD := 0.8
 const HELP_RANGE := 25.0  # the port's: own idle warships this near a fight join it
 const HELP_RETRY := 30 * 16  # ticks before a helper is called against the same ship again
+const ATTACK_PAUSE := 10 * 60 * 16  # the port's: ticks after an attack before the next on the same player
 var _joined := {}  # helper ship id -> [target id, tick]: it gave up (no way, fled): not at once again
 # BehaviorProfile actions[offensive]: [behaviour, weight]
 const ACTIONS := {
@@ -35,6 +36,7 @@ const INTERMISSIONS := {
 		"going_back": ["go_back", "flee_home"], "breaking_diplomacy": ["break_diplomacy", "flee_home"],
 		"fleeing_home": ["flee_home", "flee_home"]},
 	"chase": {"sailing_to_target": ["sail_to_target", "flee_home"], "in_combat": ["check_ship_alive", "flee_home"],
+		"going_back": ["go_back", "flee_home"],
 		"fleeing_home": ["flee_home", "flee_home"]},
 }
 
@@ -42,6 +44,7 @@ var ai
 var missions: Array = []  # {"type", "id", "state", "combat_phase", "fleet", ... see the missions}
 var locks := {}           # condition identifier -> mission id (conditions_being_resolved)
 var next_id := 1
+var _rests := {}          # the port's: player id -> tick from which it may be attacked again
 
 
 func _init(owner) -> void:
@@ -96,6 +99,29 @@ func ships_near_group(group: Array, radius: float) -> Array:
 
 func hostile(s: Dictionary) -> bool:
 	return sim.are_enemies(ai.player.id, str(s.get("owner", "")))
+
+
+## The port's: a trade ship under the guns of a warehouse of its owner is left alone. Two of three
+## trade ships were sunk in their own bay, and nothing ever came to a player besieged so.
+func sheltered(s: Dictionary) -> bool:
+	if sim.combat.is_warship(s):
+		return false
+	for w in sim.warehouses(str(s.get("owner", ""))):
+		if (Vector2(w.origin) + Vector2(1, 1)).distance_to(ship_pos(s)) <= sim.combat.BATTERY_RANGE:
+			return true
+	return false
+
+
+## Whom a fleet fights where it is; on its way home no trade ships any more.
+func _around(m: Dictionary, group: Array) -> Array:
+	return ships_near_group(group, COMBAT_RANGE).filter(func(s): return hostile(s) \
+		and not (is_worker(s) and (m.state == "going_back" or sheltered(s))))
+
+
+## The port's: an attack on this player is under way or not long over (the fork went after its next
+## ship within seconds, and so on until it had none).
+func resting(player_id: String) -> bool:
+	return sim.tick < int(_rests.get(player_id, 0)) or missions.any(func(m): return str(m.get("enemy", "")) == player_id)
 
 
 static func power_balance(group: Array, enemies: Array) -> float:
@@ -263,7 +289,7 @@ func _mission_combat(m: Dictionary) -> void:
 	if group.is_empty():
 		abort_mission(m)  # (the fork calls it without its message and goes on)
 		return
-	var around := ships_near_group(group, COMBAT_RANGE).filter(func(s): return hostile(s))
+	var around := _around(m, group)
 	if _too_weak(group, around):
 		# the port's: flee home (the fork's fleet stopped and was sunk); a fleet already
 		# fleeing that stopped to fight goes on fleeing
@@ -295,7 +321,7 @@ func _too_weak(group: Array, around: Array) -> bool:
 ## handle_uncertain_combat: hostile ships near a fleet on its way stop it.
 func _uncertain_combat(m: Dictionary) -> void:
 	var group := _fleet_ships(m)
-	var around := ships_near_group(group, COMBAT_RANGE).filter(func(s): return hostile(s))
+	var around := _around(m, group)
 	if m.state == "fleeing_home" and _too_weak(group, around):
 		return  # it keeps fleeing
 	if around.any(func(s): return is_pirate(s) or is_fighter(s) or is_worker(s)):
@@ -308,7 +334,10 @@ func _casual_combat() -> void:
 	for ship in ai.own_ships():
 		if not is_fighter(ship) or in_fleet(ship):
 			continue
-		var around := ships_near_group([ship], COMBAT_RANGE)
+		var around := ships_near_group([ship], COMBAT_RANGE).filter(func(s): return not sheltered(s))
+		var target = sim.combat.target_of(ship)
+		if target != null and target.has("ticks") and sheltered(target):
+			sim.combat.stop_attack(ship)  # it got away into its bay
 		if _too_weak([ship], around.filter(func(s): return hostile(s))):
 			if not ai.sails_on(ship):
 				_retreat_home(ship)  # the port's, as a fleet's flee_home
@@ -479,6 +508,8 @@ func _stop(ship: Dictionary) -> void:
 
 func _end(m: Dictionary) -> void:
 	missions.erase(m)
+	if m.has("enemy"):
+		_rests[str(m.enemy)] = sim.tick + ATTACK_PAUSE
 	for k in locks.keys():  # unlock_condition
 		if int(locks[k]) == int(m.id):
 			locks.erase(k)
@@ -528,7 +559,7 @@ func surprise_attack(ships: Array, target: Vector2, radius: float, back: Vector2
 
 func chase(ships: Array, target_ship: Dictionary) -> Dictionary:
 	return {"type": "chase", "state": "created", "combat_phase": false, "fleet": _new_fleet(ships),
-		"target_ship": int(target_ship.id)}
+		"target_ship": int(target_ship.id), "enemy": str(target_ship.owner)}
 
 
 func sail_to_target(m: Dictionary) -> void:
@@ -537,8 +568,8 @@ func sail_to_target(m: Dictionary) -> void:
 		_fleet_move(m, Vector2(float(m.target[0]), float(m.target[1])), float(m.target[2]), "break_diplomacy")
 	else:
 		var t = ai.sim_ship(m.target_ship)
-		if t == null:
-			report_success(m)
+		if t == null or sheltered(t):
+			go_back(m)
 			return
 		_fleet_move(m, ship_pos(t), CHASE_TARGET_RANGE, "was_reached")
 
@@ -553,6 +584,12 @@ func break_diplomacy(m: Dictionary) -> void:
 
 func go_back(m: Dictionary) -> void:
 	m.state = "going_back"
+	if m.type == "chase":  # the port's: home (the fork's fleet stayed and sank whatever came by)
+		m.combat_phase = false
+		for s in _fleet_ships(m):
+			sim.combat.stop_attack(s)
+		_sail_home(m, "report_success")
+		return
 	_fleet_move(m, Vector2(float(m.back[0]), float(m.back[1])), float(m.back[2]), "report_success")
 
 
@@ -563,18 +600,23 @@ func flee_home(m: Dictionary) -> void:
 	m.state = "fleeing_home"
 	if m.type == "surprise_attack":
 		_fleet_move(m, Vector2(float(m.back[0]), float(m.back[1])), float(m.back[2]), "report_failure")
-	else:  # its first settlement's warehouse area, 10 tiles
-		var sts: Array = sim.settlements.filter(func(st): return str(st.owner) == str(ai.player.id))
-		if sts.is_empty():
-			report_failure(m)
-			return
-		_fleet_move(m, warehouse_point(sts[0]), 10.0, "report_failure")
+	else:
+		_sail_home(m, "report_failure")
+
+
+## Its first settlement's warehouse area, 10 tiles.
+func _sail_home(m: Dictionary, callback: String) -> void:
+	var sts: Array = sim.settlements.filter(func(st): return str(st.owner) == str(ai.player.id))
+	if sts.is_empty():
+		report_failure(m)
+		return
+	_fleet_move(m, warehouse_point(sts[0]), 10.0, callback)
 
 
 func was_reached(m: Dictionary) -> void:
 	var t = ai.sim_ship(m.target_ship)
-	if t == null:
-		report_success(m)  # 'Ship was destroyed'
+	if t == null or sheltered(t):
+		go_back(m)  # 'Ship was destroyed'
 		return
 	for s in _fleet_ships(m):
 		if ship_pos(s).distance_to(ship_pos(t)) <= CHASE_TARGET_RANGE + 1:
@@ -590,7 +632,7 @@ func was_reached(m: Dictionary) -> void:
 func check_ship_alive(m: Dictionary, sunk_id := -1) -> void:
 	var t = ai.sim_ship(m.target_ship)
 	if t == null or int(m.target_ship) == sunk_id:
-		report_success(m)  # 'Target ship was eliminated'
+		go_back(m)  # 'Target ship was eliminated'
 	else:
 		was_reached(m)
 
@@ -612,13 +654,15 @@ func save_state() -> Dictionary:
 	var joined := {}
 	for id in _joined:
 		joined[str(id)] = _joined[id].duplicate()
-	return {"missions": out, "locks": locks.duplicate(), "next_id": next_id, "joined": joined}
+	return {"missions": out, "locks": locks.duplicate(), "next_id": next_id, "joined": joined, "rests": _rests.duplicate()}
 
 
 func load_state(d: Dictionary) -> void:
 	next_id = int(d.get("next_id", 1))
 	for k in d.get("joined", {}):
 		_joined[int(k)] = [int(d.joined[k][0]), int(d.joined[k][1])]
+	for k in d.get("rests", {}):
+		_rests[str(k)] = int(d.rests[k])
 	for k in d.get("locks", {}):
 		locks[str(k)] = int(d.locks[k])
 	for e in d.get("missions", []):
