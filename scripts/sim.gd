@@ -860,6 +860,18 @@ var _need_chain := {}  # good -> the goods its lines consume ("": the houses' ne
 func _needed_low(st) -> Dictionary:
 	if _need_chain.is_empty():
 		_need_chain[""] = {}
+		var services := {}  # needs without a stock (get-together, faith)
+		for line in world.buildings.tent.productions:
+			for r in line.consumes:
+				if not bool(world.resources[r].get("inventory", false)):
+					services[r] = true
+		for kind in world.buildings:  # ... need what the buildings that give them use: liquor, candles
+			var lines: Array = world.buildings[kind].productions
+			if lines.any(func(l): return l.produces.keys().any(func(r): return services.has(r))):
+				for line in lines:
+					for r in line.consumes:
+						if bool(world.resources[r].get("inventory", false)):
+							_need_chain[""][r] = true
 		for kind in world.buildings:
 			var d: Dictionary = world.buildings[kind]
 			for line in d.productions:
