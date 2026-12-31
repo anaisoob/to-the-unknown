@@ -463,6 +463,9 @@ func _lacking_goods() -> Dictionary:
 func add_goals(goals: Array, tents: int) -> void:
 	_problems = []
 	var list: Array = FEEDER_GOALS if sm.land_manager.feeder_island else GOALS
+	var stranded: bool = sm.ai.stranded()
+	if stranded and sm.land_manager.feeder_island:
+		list = list + [BOAT_BUILDER_GOAL]
 	var lacking := lacking_goods()
 	for r in player_lacking():  # what the others lack and this one makes for them
 		if for_others(str(r)) > 0.0:
@@ -541,7 +544,8 @@ func add_goals(goals: Array, tents: int) -> void:
 			"MountainCoverageGoal":
 				active = not have_deposit(RAW_IRON) and not _free_deposits(RAW_IRON).is_empty()
 			"BoatBuilderGoal":  # one for the whole player
-				active = sm.ai.boat_builders().is_empty()
+				active = sm.ai.boat_builders().is_empty() or (stranded and sm.ai.rescue_yard() == null \
+					and own_buildings("boatbuilder").is_empty() and sm.ai._has_ship_goods(sm.settlement))
 			"ToolsGoal":  # can_be_activated: a raw iron deposit and bricks
 				active = have_deposit(RAW_IRON) and (production(BRICKS) > 0.0 or sm.ai.difficulty.industrial_bootstrap(sm)) \
 					and _chain_goal_update(TOOLS)
@@ -638,7 +642,7 @@ func execute(name: String) -> String:
 		"CannonGoal":
 			return _chain_result(chains.build(CANNON, requirement(CANNON) * PRODUCTION_LEVEL_MULTIPLIER))
 		"BoatBuilderGoal":
-			return build_best("boatbuilder", func(): return _boat_builder_options())
+			return _build_yard()
 		"EnlargeCollectorAreaGoal":
 			return enlarge_collector_area()
 		"ImproveCollectorCoverageGoal":
@@ -804,6 +808,32 @@ func _pit_options(kind: String, res: String) -> Array:
 
 ## BoatBuilderEvaluator: on the coast with a collector in reach (required), near it and
 ## aligned.
+## The first yard, or that of a player without a ship: where no place on the coast can be reached
+## by road, planned forest gives way to it (random map 84: Very easy's three small islands had free places behind its own trees, and
+## once its only ship was gone it stayed at 60 people). Tried every YARD_RETRY ticks.
+const YARD_RETRY := 60 * 16
+
+func _build_yard() -> String:
+	var result := build_best("boatbuilder", _boat_builder_options)
+	var pb = sm.production_builder
+	if result != "impossible" or not (sm.ai.boat_builders().is_empty() or sm.ai.stranded()) \
+			or sm.ai.sim.tick < pb.last_yard_try + YARD_RETRY:
+		return result
+	if production(TEXTILE) <= 0.0 and sm.ai.settlement_managers.any(func(other): return other.production.production(TEXTILE) > 0.0):
+		return result  # better where its sails are woven
+	pb.last_yard_try = sm.ai.sim.tick
+	var trees: Array = pb.plan.keys().filter(func(c): return pb.plan[c] == "tree")
+	for c in trees:
+		pb.plan[c] = "none"
+	pb.version += 1
+	result = build_best("boatbuilder", _boat_builder_options)
+	for c in trees:
+		if pb.plan[c] == "none":
+			pb.plan[c] = "tree"
+	pb.version += 1
+	return result
+
+
 func _boat_builder_options() -> Array:
 	var options := []
 	var radius := float(data("boatbuilder").radius)

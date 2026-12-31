@@ -51,6 +51,7 @@ const NEXT_TIER_GOALS := ["TextileGoal", "GetTogetherGoal", "SaltGoal", "MeatGoa
 const BUDGET_RESERVE := 1500
 const BUDGET_GOALS := ["TentGoal", "CommunityGoal", "BricksGoal", "ClayDepositCoverageGoal",
 	"BoardsGoal", "TradingShipGoal", "FoundFeederIslandGoal"]
+const STRANDED_GOALS := ["TradingShipGoal", "BoatBuilderGoal", "CommunityGoal", "FoodGoal", "SignalFireGoal"]
 const WAR_GOALS := ["CombatShipGoal", "CannonGoal", "CoastalTowerGoal"]  # broke: only when alarmed
 const HARD_RECOVERY_GOALS := ["BoardsGoal", "BricksGoal", "ClayDepositCoverageGoal", "MountainCoverageGoal",
 	"ToolsGoal", "CommunityGoal", "EducationGoal", "TentGoal", "FaithGoal", "FoodGoal", "FoundFeederIslandGoal",
@@ -219,15 +220,12 @@ func candles_late() -> bool:
 
 
 
-## Standard and Hard: warships guard the trade ships (Standard: now and then) and the home port.
-func guards_trade_ships() -> bool:
-	return not easy()
-
-
+## Below Hard a computer player looks only now and then whether its trade ships are in danger.
 func guards_now_and_then() -> bool:
-	return level == "standard"
+	return level != "hard"
 
 
+## Standard and Hard: warships guard the home port and sail along with trade ships.
 func guards_home() -> bool:
 	return not easy()
 
@@ -237,12 +235,8 @@ func calls_helpers() -> bool:
 	return not easy()
 
 
-## Standard and Hard: cannons kept for warships at war, and trade ships wait out a blockade.
+## Standard and Hard: cannons kept for warships at war.
 func reserves_cannons() -> bool:
-	return not easy()
-
-
-func pauses_trade_under_blockade() -> bool:
 	return not easy()
 
 
@@ -304,12 +298,6 @@ func may_build_houses() -> bool:
 	if level == "very_easy":
 		return mine < maxi(VERY_EASY_MIN_HOUSES, theirs)
 	return mine < maxi(SLOW_MIN_HOUSES, ceili(theirs * SLOW_HOUSES)) or broke()  # taxes pay for the higher tiers
-
-
-## Look for a self-sufficient first settlement when tools cannot be bought (Easy and Very easy
-## too: without the trader the fork's island choice by size alone left them without iron).
-func prefers_initial_deposits() -> bool:
-	return (level == "hard" or easy()) and ai.sim.trader.ships.is_empty() and ai.settlement_managers.is_empty()
 
 
 func _has_local_iron(sm) -> bool:
@@ -408,8 +396,13 @@ func _missing_chain_tools(sm, building := "") -> int:
 ## Reserve the tools for the essential producers, including a future ore settlement
 ## when the first island cannot supply them locally.
 func can_spend_tools(sm, kind: String, cost: int) -> bool:
-	if cost == 0:
+	if cost == 0 or _may_spend_tools(sm, kind, cost):
 		return true
+	sm.tools_held = true
+	return false
+
+
+func _may_spend_tools(sm, kind: String, cost: int) -> bool:
 	if tools_need_imports():
 		# the tools for a new settlement's ship: kept in one settlement only, not in each
 		var cargo: int = ai.MIN_IRON_ISLAND_TOOLS if _iron_island_available() else ai.MIN_NEW_ISLAND_TOOLS
@@ -419,7 +412,7 @@ func can_spend_tools(sm, kind: String, cost: int) -> bool:
 	if not bootstrapping_tools(sm):
 		if tool_chain_given_up(sm) and _has_local_iron(sm):
 			return int(sm.settlement.inventory.get(ai.TOOLS, 0)) >= cost + _missing_chain_tools(sm, kind)
-		return true
+		return _leaves_settler_tools(sm, kind, cost)
 	var required_buildings := ["lumberjack", "mine", "charcoalburner", "smeltery", "toolmaker"] if industrial_bootstrap(sm) else TOOL_BOOTSTRAP_BUILDINGS
 	var reserve := 0
 	for required in required_buildings:
@@ -427,7 +420,37 @@ func can_spend_tools(sm, kind: String, cost: int) -> bool:
 		reserve += missing * int(ai.sim.world.buildings[required].costs.get(ai.TOOLS, 0))
 	if _without_iron() and _iron_island_available():
 		reserve += ai.MIN_IRON_ISLAND_TOOLS - 9  # the nine tools already reserved for the iron chain
-	return int(sm.settlement.inventory.get(ai.TOOLS, 0)) >= cost + reserve
+	if int(sm.settlement.inventory.get(ai.TOOLS, 0)) >= cost + reserve:
+		return true
+	# The tools no longer reach for the whole chain: a building of it that is still missing is of
+	# more use than tools kept for good (random map 80: Very easy had given 12 of its tools to a
+	# second village and kept the other 12 all game, without a pavilion or bricks).
+	return not _without_iron() and kind in required_buildings and sm.count_buildings(kind) == 0
+
+
+## Without the Free Trader an island without iron gets no tools but those of its ship: until the
+## Settlers they go first to what the Settlers need (random map 80: Standard spent all 30 on food and
+## boards, had no weaver nor bricks and stayed at 57 pioneers with 57000 gold). The boat builder waits
+## for them (its ships take tools too), but no longer than SETTLER_TOOLS_TIME.
+const SETTLER_BUILDINGS := ["pavilion", "claypit", "brickyard", "farm", "weaver"]
+const SETTLER_TOOLS_TIME := 40 * 60 * 16
+func _leaves_settler_tools(sm, kind: String, cost: int) -> bool:
+	var reserve := _settler_tools(sm)
+	if reserve == 0 or kind in SETTLER_BUILDINGS and sm.count_buildings(kind) == 0:
+		return true
+	return kind != "boatbuilder" and int(sm.settlement.inventory.get(ai.TOOLS, 0)) >= cost + reserve
+
+
+## The tools the missing SETTLER_BUILDINGS cost (0: nothing is kept for them).
+func _settler_tools(sm) -> int:
+	if not ai.sim.trader.ships.is_empty() or int(ai.player.settler_level) >= 2 or sm.land_manager.feeder_island \
+			or ai.sim.tick - sm.founded_tick > SETTLER_TOOLS_TIME or not ai.has_clay():
+		return 0
+	var tools := 0
+	for kind in SETTLER_BUILDINGS:
+		if sm.count_buildings(kind) == 0:
+			tools += int(ai.sim.world.buildings[kind].costs.get(ai.TOOLS, 0))
+	return tools
 
 
 ## The tools a settlement can give a ship founding another settlement: without the Free
@@ -437,7 +460,7 @@ func can_spend_tools(sm, kind: String, cost: int) -> bool:
 func spare_tools(sm) -> int:
 	var tools := int(sm.settlement.inventory.get(ai.TOOLS, 0))
 	if not _has_local_iron(sm):
-		return tools
+		return maxi(0, tools - _settler_tools(sm))
 	if not bootstrapping_tools(sm):
 		return maxi(0, tools - _missing_chain_tools(sm)) if tool_chain_given_up(sm) else tools
 	return maxi(0, tools - _missing_chain_tools(sm))
@@ -457,10 +480,19 @@ func bootstrap_goal(sm, name: String) -> bool:
 			return false
 	match name:
 		"TentGoal":
-			return sm.count_buildings("tent") < TOOL_BOOTSTRAP_HOUSES or (sm.count_buildings("pavilion") == 0 \
-				and not sm.village_builder.village_building_missing("pavilion"))
+			var tents: int = sm.count_buildings("tent")
+			if tents < TOOL_BOOTSTRAP_HOUSES or (sm.count_buildings("pavilion") == 0 \
+					and not sm.village_builder.village_building_missing("pavilion")):
+				return true
+			# too few houses reach the pavilion for the Settlers: more that do (no tools needed)
+			return int(ai.player.settler_level) < 2 and tents < TOOL_BOOTSTRAP_HOUSES * 2 \
+				and ai.sim.houses_from(str(ai.player.id), 1) < int(ai.sim.tier_houses[2]) \
+				and sm.village_builder.covered_spot() != null
 		"FaithGoal":
-			return sm.count_buildings("pavilion") < 2 and int(ai.player.settler_level) < 2
+			# a second pavilion only with tools to spare: waiting for them would hold up all the rest
+			return sm.count_buildings("pavilion") == 0 or (sm.count_buildings("pavilion") < 2 \
+				and int(ai.player.settler_level) < 2 \
+				and can_spend_tools(sm, "pavilion", int(ai.sim.world.buildings["pavilion"].costs.get(ai.TOOLS, 0))))
 		"BoardsGoal":
 			return sm.count_buildings("lumberjack") < 2 and int(sm.settlement.inventory.get(ai.BOARDS, 0)) < 15
 		"FoodGoal":
@@ -509,6 +541,8 @@ func adjust_goals(goals: Array) -> Array:
 		goals = kept
 	if not may_build_houses():
 		goals = goals.filter(func(g): return g[3] != "TentGoal")
+	if ai.stranded() and int(ai.player.gold) < ai.rescue_gold():  # no ship: its gold is for a new one
+		return goals.filter(func(g): return g[3] in STRANDED_GOALS or (g[3] in WAR_GOALS and ai.navy_planner.alarmed()))
 	if level != "hard":  # the tool chain first without the Free Trader (Hard: below)
 		goals = _bootstrap_order(goals)
 	if mode != "fixes":

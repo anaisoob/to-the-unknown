@@ -767,6 +767,8 @@ func _pay_running_costs() -> void:
 # (line indices, or "tower" / "yard"); the player switching it himself takes it back.
 
 const UNPAID_SHARE := 0.5  # stock below this share of the storage: low; at or above: plenty
+const AI_CASH_BUFFER := 500       # a computer player builds up this much beyond a month's costs ...
+const AI_OPERATING_MARGIN := 35   # ... with at least this surplus a month
 
 
 func _unpaid_month() -> void:
@@ -793,13 +795,19 @@ func _unpaid_month() -> void:
 		var id := str(p.id)
 		if not payers.has(id):
 			continue
-		var balance := int(income.get(id, 0)) - int(due.get(id, 0))
-		if int(p.gold) < int(due.get(id, 0)) and balance < 0:
+		var costs := int(due.get(id, 0))
+		var balance := int(income.get(id, 0)) - costs
+		# a computer player with an even balance and no gold stood still (it could not pay for
+		# anything that would have helped it): it stops a little more until it has some again
+		var needs_buffer := bool(p.get("ai", false)) and int(p.gold) < costs + AI_CASH_BUFFER
+		if needs_buffer:
+			balance -= AI_OPERATING_MARGIN
+		if (needs_buffer or int(p.gold) < costs) and balance < 0:
 			# one making a needed good that ran low starts even in a month short of gold
 			balance -= _unpaid_restart_needed(p)
 			_unpaid_stop(p, balance)
 		else:
-			_unpaid_resume(p, balance, int(p.gold) >= int(due.get(id, 0)))
+			_unpaid_resume(p, balance, int(p.gold) >= costs)
 
 
 ## What switching b off saves a month (0: nothing to switch off, or never switched off).

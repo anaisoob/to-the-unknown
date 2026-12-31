@@ -18,6 +18,8 @@ const BUY_THRESHOLD := 0.66666
 const SELL_THRESHOLD := 1.33333
 const LOW_REQUIREMENT_THRESHOLD := 5
 const TOOLS := "6"
+const TEXTILE := "3"
+const STRANDED_TEXTILE := 10  # a huker takes 3, kept (or bought) while the player has no ship
 const TOOLS_LOW := 10  # the port's: below this many tools the AI buys them before anything else
 const LACKING_BUY := 20  # the port's: at least this much of a good the houses lack is bought
 
@@ -295,6 +297,8 @@ func _default_requirement(res: String) -> int:
 		return DEFAULT_FEEDER_ISLAND_BRICK_REQUIREMENT if int(sm.ai.player.settler_level) > 0 else 0
 	if res == "5" and not sm.land_manager.feeder_island:
 		return DEFAULT_FOOD_REQUIREMENT
+	if res == TEXTILE and sm.ai.stranded():
+		return STRANDED_TEXTILE
 	return 0
 
 
@@ -317,8 +321,10 @@ func _upgrade_needs_all() -> Dictionary:
 ## get_current_resource_requirement: put aside for other settlements, what the exports
 ## and the own needs take in the reserve time, and the upgrades' material.
 func current_requirement(res: String, upgrade_needs: Dictionary) -> int:
-	var reserved := get_total_trade_storage(res)
-	var future := ceili(get_total_export(res) * RESERVE_TIME)
+	# (without a ship nothing put aside for the other islands gets there: sold for a new one)
+	var stranded: bool = sm.ai.stranded()
+	var reserved := 0 if stranded else get_total_trade_storage(res)
+	var future := 0 if stranded else ceili(get_total_export(res) * RESERVE_TIME)
 	var usage := ceili(sm.production.requirement(res) * RESERVE_TIME)
 	return maxi(reserved + future + usage + int(upgrade_needs.get(res, 0)), _default_requirement(res))
 

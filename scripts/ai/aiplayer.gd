@@ -459,28 +459,78 @@ class VillagePreview:
 		return null
 
 
-func _estimated_village_houses(i: int, evaluation: Array) -> int:
-	if evaluation.size() > 4:
-		return int(evaluation[4])
+## (Shared by all computer players of the game: it depends only on the island's free land, and a big
+## island's plan takes 0.2 s.)
+static var _village_rooms := {}  # island -> [its settlements and their land, houses]
+static var _village_rooms_of := 0  # the game they belong to
+
+func _estimated_village_houses(i: int) -> int:
+	if _village_rooms_of != main.get_instance_id():
+		_village_rooms_of = main.get_instance_id()
+		_village_rooms.clear()
+	var land := []
+	for st in sim.settlements:
+		if int(st.island) == i:
+			land.append([int(st.id), st.area.size()])
+	if _village_rooms.has(i) and _village_rooms[i][0] == land:
+		return int(_village_rooms[i][1])
 	var preview := VillagePreview.new()
 	preview.ai = self
 	preview.land_manager = LandManager.new(self, i)
-	var state := rng.state
+	var state := rng.state  # a preview must not consume the actual village's random stream
+	rng.seed = i + 1  # the same plan whoever asks first
 	var village := VillageBuilder.new(preview)
-	rng.state = state  # a preview must not consume the actual village's random stream
+	rng.state = state
 	var houses := village.tent_queue.size()
-	evaluation.append(houses)
+	_village_rooms[i] = [land, houses]
 	return houses
 
 
+## The island of the first town: with room for the citizens' houses, else at least the Settlers', a
+## free one before one shared with another computer player, and with clay (bricks for the Settlers);
+## without the Free Trader, of those as big, first one that has iron too: no tools are made without.
+## (Random map 76: Standard drew two islands with room for 11 and 12 houses and stayed at 100 people.)
+func _first_island():
+	var settlers := int(sim.tier_houses[2])
+	var citizens := int(sim.tier_houses[3])
+	var wishes := [[citizens, true, false], [citizens, false, false], [settlers, true, false], [settlers, false, false]]
+	if sim.trader.ships.is_empty():
+		wishes = [[citizens, true, true], [citizens, true, false], [settlers, true, true], [settlers, true, false],
+			[citizens, false, false], [settlers, false, false]]
+	for w in wishes:  # [houses, clay, iron]
+		for only_free in [true, false]:
+			var island = choose_island(ISLAND_SIZE_SEQUENCE.back(), only_free, w[1], w[2], w[0])
+			if island != null:
+				# (rather than a small one it waits to see how much room is left on a big one)
+				var small: bool = w[0] < citizens and range(main.islands.size()).any(
+						func(i): return _heading_for(i) and _estimated_village_houses(i) >= citizens)
+				return null if small else island
+	return null
+
+
+## Another computer player's ship is on its way to found a town there. (Those that started later but
+## nearer took the spot before it came: on random map 83 Hard turned round three times and ended on
+## an island with room for two houses.)
+const HEADING_TIME := 4 * 60 * 16  # a ship longer on its way no longer keeps the island for itself
+func _heading_for(i: int) -> bool:
+	for other in main.ais:
+		if not is_same(other, self) and other.missions.any(func(m): return m.type == "found_settlement" \
+				and int(m.island) == i and sim.tick - int(m.get("since", 0)) < HEADING_TIME):
+			return true
+	return false
+
+
 ## _choose_island: a random big enough island, chance by its value (only_free: where
-## nobody has a settlement).
+## nobody has a settlement and no other computer player's ship is on its way to found one; for the
+## first town never one with such a ship on its way: how much room it leaves shows once it lands).
 func choose_island(min_land: int, only_free := false, require_clay := false, require_iron := false, min_houses := 0,
 		beside_humans = null):
 	var beside: bool = difficulty.settles_beside_humans() if beside_humans == null else bool(beside_humans)
 	var options := []
 	for i in main.islands.size():
 		if islands.has(i) or only_free and sim.settlements.any(func(st): return int(st.island) == i):
+			continue
+		if (only_free or settlement_managers.is_empty()) and _heading_for(i):
 			continue
 		if not beside and sim.settlements.any(func(st): return int(st.island) == i and sim.is_human(str(st.owner))):
 			continue
@@ -489,7 +539,7 @@ func choose_island(min_land: int, only_free := false, require_clay := false, req
 			continue
 		var houses := 0
 		if require_clay or require_iron or min_houses > 0:
-			houses = _estimated_village_houses(i, e)
+			houses = _estimated_village_houses(i)
 		if houses >= min_houses:
 			options.append([int(e[1]), i, mini(houses, int(sim.tier_houses.max()))])
 	if options.is_empty():
@@ -555,7 +605,7 @@ func _hard_land_grab(island: int) -> bool:
 		return false  # only an island where nobody lives
 	# the port's: an island with room for a village (random seed 56: Hard grabbed one with
 	# room for 3 houses at minute 10, spent its gold on it and stayed at 100 people all game)
-	if _estimated_village_houses(island, evaluate_island(island)) < LAND_GRAB_MIN_HOUSES:
+	if _estimated_village_houses(island) < LAND_GRAB_MIN_HOUSES:
 		return false
 	var small := false
 	for sm in settlement_managers:
@@ -684,27 +734,15 @@ func settlement_founder_tick() -> void:
 	if feeder and difficulty.defers_feeder():
 		feeder = false
 		_why("feeder deferred: too few houses")
-	# Standard and Hard: an island where somebody lives only when no free one is as big
-	var ways := [true, false] if difficulty.settles_shared_islands() else [false]
+	# Standard and Hard: an island where somebody lives only when no free one is as big; Easy
+	# and Very easy only when there is no free one at all (the last look below)
+	var ways := [true, false] if difficulty.settles_shared_islands() else [true]
 	var sizes: Array = [MIN_FEEDER_ISLAND_AREA] if difficulty.feeder_first() and feeder else ISLAND_SIZE_SEQUENCE
-	if difficulty.prefers_initial_deposits():
-		# Prefer a village that can reach Settlers with both deposits; a clay island
-		# with room for houses can instead found an iron settlement later.
-		var min_houses := int(sim.tier_houses[2])
-		for only_free in ways:
-			island = choose_island(ISLAND_SIZE_SEQUENCE.back(), only_free, true, true, min_houses)
-			if island != null:
-				break
-		if island == null:
-			for only_free in ways:
-				island = choose_island(ISLAND_SIZE_SEQUENCE.back(), only_free, true, false, min_houses)
-				if island != null:
-					break
-		if island == null:
-			for only_free in ways:
-				island = choose_island(ISLAND_SIZE_SEQUENCE.back(), only_free, true, true)
-				if island != null:
-					break
+	if settlement_managers.is_empty():
+		island = _first_island()
+		if island == null and range(main.islands.size()).any(_heading_for):
+			_why("waits to see where the others land")
+			return
 	if difficulty.needs_iron_settlement() and _try_iron_expansion(ship, ways):
 		_why("iron settlement")
 		return
@@ -727,8 +765,10 @@ func settlement_founder_tick() -> void:
 		for only_free in ways:
 			if island == null:
 				island = choose_island(min_size, only_free)
-	if island == null and not feeder and difficulty.shares_islands_last():
-		island = choose_island(ISLAND_SIZE_SEQUENCE.back(), false, false, false, 0, false)
+	if island == null and difficulty.shares_islands_last():
+		for min_size in sizes:
+			if island == null:
+				island = choose_island(min_size, false, false, false, 0, false)
 	if island == null:
 		_why("no island")
 		return
@@ -964,6 +1004,8 @@ func prepare() -> void:
 		sim.prepare_sea_search(sim.ship_cell(s))
 	for i in main.islands.size():
 		evaluate_island(i)
+		if settlement_managers.is_empty():
+			_estimated_village_houses(i)
 		var lm := LandManager.new(self, i)
 		_prepared[i] = [sim.change_id, lm, _find_warehouse_spots(lm)]
 
@@ -1100,7 +1142,7 @@ func start_found_settlement(ship: Dictionary, lm, coords) -> void:
 	if coords == null:
 		islands.erase(lm.island)  # report_failure: no possible warehouse location
 		return
-	var m := {"type": "found_settlement", "ship": int(ship.id), "island": lm.island, "coords": coords}
+	var m := {"type": "found_settlement", "ship": int(ship.id), "island": lm.island, "coords": coords, "since": int(sim.tick)}
 	missions.append(m)
 	ship_states[ship.id] = "on_a_mission"
 	_sail_to_warehouse_area(m)
@@ -1580,10 +1622,10 @@ func _trade_done(m: Dictionary) -> void:
 
 
 # --- Trade ships in war (the port's; the fork's sail on until they are sunk) ---------------
-# Standard and Hard: a trade ship that sees a hostile warship near the way ahead turns back
-# to its nearest warehouse and waits until the way is clear. Waiting too long it gets
-# desperate: Hard sends an idle warship along, Standard only sometimes, else it sails alone
-# and takes the risk. Standard looks around less often, so it is sometimes too late.
+# A trade ship that sees a hostile warship near the way ahead turns back to its nearest
+# warehouse and waits until the way is clear. Waiting too long it gets desperate: Hard sends
+# an idle warship along, Standard only sometimes, Easy and Very easy never: it sails alone and
+# takes the risk. Below Hard they look around less often, so it is sometimes too late.
 
 const TRADE_MISSIONS := ["domestic_trade", "special_domestic_trade", "international_trade"]
 const GUARD_SIGHT := 20.0          # a hostile warship this near the ship ...
@@ -1593,7 +1635,7 @@ const GUARD_CLEAR := 12.0          # none this near the way to the goal: it sail
 const GUARD_MIN_WAIT := 15 * 16    # ticks in port before it looks again
 const GUARD_DESPERATE := 60 * 16   # ticks of waiting: it sails anyway
 const GUARD_DESPERATE_LACKING := 30 * 16  # the same while the goal's houses lack goods
-const GUARD_STANDARD_EVERY := 3    # Standard looks only every 3rd AI tick
+const GUARD_STANDARD_EVERY := 3    # below Hard only every 3rd AI tick
 const GUARD_STANDARD_ESCORT := 4   # in 10: how often a desperate Standard sends an escort
 const ESCORT_NEAR := 4.0
 
@@ -1651,12 +1693,10 @@ func _mission_goal(m: Dictionary):
 
 
 func guard_trade_ships() -> void:
-	if not difficulty.guards_trade_ships():
-		return
 	if difficulty.guards_now_and_then() and (sim.tick / TICK_INTERVAL) % GUARD_STANDARD_EVERY != 0:
 		return
-	if sim.combat.warships_now().is_empty():
-		return
+	if sim.combat.warships_now().is_empty() and not missions.any(func(m): return m.has("hide")):
+		return  # (one that turned back sails again also when the last warship is gone)
 	for m in missions.duplicate():
 		if not missions.has(m):
 			continue
@@ -1682,7 +1722,8 @@ func guard_trade_ships() -> void:
 			elif waited >= _desperate_after(m):
 				m.erase("hide")
 				m.brave = true  # this voyage it no longer turns back
-				if not difficulty.guards_now_and_then() or (int(m.ship) + sim.tick / TICK_INTERVAL) % 10 < GUARD_STANDARD_ESCORT:
+				if difficulty.guards_home() and (not difficulty.guards_now_and_then()
+						or (int(m.ship) + sim.tick / TICK_INTERVAL) % 10 < GUARD_STANDARD_ESCORT):
 					_send_escort(ship)
 				_sail(m)
 			continue
@@ -1814,9 +1855,61 @@ func num_ships_being_built() -> int:
 	return n
 
 
-## build_ship: a huker at the first boat builder.
+## build_ship: a huker at the first boat builder (stranded: where its goods are).
 func build_ship() -> void:
-	sim.shipyard.order(boat_builders()[0], "HUKER_SHIP")
+	var yard = rescue_yard()
+	if yard == null:
+		yard = boat_builders()[0]
+	else:  # an order still waiting for gold elsewhere would take it from this one
+		for b in boat_builders():
+			var job = b.get("ship_job")
+			if job != null and not is_same(b, yard) and int(job.remaining.get(sim.GOLD, 0)) > 0:
+				sim.shipyard.cancel_current(b)
+	sim.shipyard.order(yard, "HUKER_SHIP")
+
+
+## The port's: settlements on two islands or more and no ship left. A new one needs sails, and when
+## the weavers stand on the goods island and the yard in the village, no sails ever reached it
+## (rouver seed 40: Very easy without a ship for an hour, its goods island full of beer and
+## meat, its houses moving down for want of textile and liquor). Until it has a ship again it
+## saves its gold for one, sells what was put aside for the other island and builds a second yard
+## beside its weavers.
+func stranded() -> bool:
+	return settlement_managers.size() > 1 and own_ships().is_empty()
+
+
+## Stranded: an idle yard in a settlement that has the goods for a huker or makes its cloth, or null.
+func rescue_yard():
+	if stranded():
+		for b in boat_builders():
+			if b.get("ship_job") == null and _has_ship_goods(sim.settlement_of(b)):
+				return b
+	return null
+
+
+## The goods for a huker lie in this settlement. Cloth woven there counts too: the houses wear it
+## as fast as it is made, and a yard beside the weaver gets its share, but the stores never hold
+## enough to wait for (random map 84: 80 people and no ship for two hours beside free islands).
+func _has_ship_goods(st: Dictionary) -> bool:
+	for line in main.world.buildings["boatbuilder"].ship_lines:
+		if line.unit == "HUKER_SHIP":
+			return line.consumes.keys().all(func(r): return r == sim.GOLD or int(st.inventory.get(r, 0)) >= int(line.consumes[r]) \
+				or (r == "3" and _weaves_cloth(st)))
+	return false
+
+
+func _weaves_cloth(st: Dictionary) -> bool:
+	return settlement_managers.any(func(sm): return is_same(sm.settlement, st) and sm.production.production("3") > 0.0)
+
+
+## The gold a stranded player saves: a huker's, and a yard's while none has the goods.
+func rescue_gold() -> int:
+	var d: Dictionary = main.world.buildings["boatbuilder"]
+	var gold := 0
+	for line in d.ship_lines:
+		if line.unit == "HUKER_SHIP":
+			gold = int(line.consumes.get(sim.GOLD, 0))
+	return gold if rescue_yard() != null else gold + int(d.costs.get(sim.GOLD, 0))
 
 
 ## UnitBuilder.build_combat_ship: a frigate at the first boat builder.
@@ -1902,6 +1995,8 @@ func _save_mission(m: Dictionary) -> Dictionary:
 		e.merge({"island": m.island, "coords": [m.coords.x, m.coords.y]})
 		if m.get("feeder", false):
 			e.feeder = true
+		if m.has("since"):
+			e.since = int(m.since)
 		if m.has("tries"):
 			e.tries = int(m.tries)
 		if m.has("loading"):
@@ -2021,6 +2116,8 @@ func load_state(d: Dictionary) -> void:
 			"coords": Vector2i(int(e.coords[0]), int(e.coords[1]))}
 		if e.get("feeder", false):
 			m.feeder = true
+		if e.has("since"):
+			m.since = int(e.since)
 		if e.has("tries"):
 			m.tries = int(e.tries)
 		missions.append(m)

@@ -45,6 +45,7 @@ const NEW_SETTLEMENT_SETTLER_RATIO := 0.5
 const FIRE_STATION_FRACTION := 0.4
 const DOCTOR_FRACTION := 0.4
 
+var tools_held := false  # the goal of now lacks only tools that are kept for something else (difficulty.can_spend_tools)
 var ai
 var land_manager
 var settlement: Dictionary
@@ -352,7 +353,7 @@ func add_goals(goals: Array) -> void:
 			continue
 		if g[0] == "TradingShipGoal" and (ai.boat_builders().is_empty() or not ai.need_more_ships
 				or not ai.may_order_trade_ship()
-				or ai.num_ships_being_built() > 0 or ai.navy_planner.blockaded()):
+				or (ai.num_ships_being_built() > 0 and ai.rescue_yard() == null) or ai.navy_planner.blockaded()):
 			continue
 		if g[0] == "CombatShipGoal" and (ai.boat_builders().is_empty() or not ai.need_more_combat_ships
 				or ai.num_ships_being_built() > 0 or not _has_cannons()):
@@ -378,6 +379,7 @@ func _has_cannons() -> bool:
 ## Goal.execute -> a GOAL_RESULT name (skip, block_settlement, block_all).
 func execute_goal(name: String) -> String:
 	var result := "skip"
+	tools_held = false
 	match name:
 		"CommunityGoal":
 			result = village_builder.build_village_building("main_square")
@@ -415,8 +417,8 @@ func execute_goal(name: String) -> String:
 	match result:  # Goal._translate_build_result
 		"ok":
 			return "block_all"
-		"need_resources":
-			return "block_settlement"
+		"need_resources":  # (not for tools kept for something else: the other goals go on)
+			return "skip" if tools_held else "block_settlement"
 	return "skip"
 
 

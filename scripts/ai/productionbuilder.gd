@@ -11,6 +11,7 @@ var plan := {}  # Vector2i -> purpose ("none", "reserved", "warehouse", "storage
 var version := 0  # counts the plan's changes (the AI's caches)
 var last_collector_improvement_storage := 0
 var last_collector_improvement_road := 0
+var last_yard_try := -(1 << 30)  # production._build_yard: the planned forest was offered then
 
 
 func _init(settlement_manager, create := true) -> void:
@@ -544,7 +545,7 @@ func save_state() -> Dictionary:
 		if plan[c] != "none":
 			used.append([c.x, c.y, plan[c]])
 	return {"plan": used, "last_storage": last_collector_improvement_storage,
-		"last_road": last_collector_improvement_road}
+		"last_road": last_collector_improvement_road, "last_yard": last_yard_try}
 
 
 func load_state(d: Dictionary) -> void:
@@ -560,3 +561,4 @@ func load_state(d: Dictionary) -> void:
 		plan[c] = str(e[2])
 	last_collector_improvement_storage = int(d.get("last_storage", 0))
 	last_collector_improvement_road = int(d.get("last_road", 0))
+	last_yard_try = int(d.get("last_yard", -(1 << 30)))
