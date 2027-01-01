@@ -65,11 +65,13 @@ func _mark_pre_draw() -> void:
 
 
 static func folder() -> String:
-	# a checkout with local notes/ (the developers'): run from the source or from its build/<os>/<exe>
+	# a developer's checkout (the project's source with local notes/), run from the source or from
+	# its build/<os>/<exe>; a player's game, wherever it lies, always writes to its own data folder
 	var exe_root := OS.get_executable_path().get_base_dir().get_base_dir().get_base_dir()
 	var src_root := ProjectSettings.globalize_path("res://").trim_suffix("/")
 	for d in [src_root, exe_root]:
-		if DirAccess.dir_exists_absolute(d.path_join("notes")):
+		if d.is_absolute_path() and FileAccess.file_exists(d.path_join("project.godot")) \
+				and DirAccess.dir_exists_absolute(d.path_join("notes")):
 			return d.path_join("perf")
 	return ProjectSettings.globalize_path("user://perf")
 
