@@ -36,7 +36,8 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 SetupIconFile=..\gen\gui\icon.ico
 UninstallDisplayIcon={app}\ToTheUnknown.exe
-LicenseFile={#SourceDir}\LICENSE.txt
+; no LicenseFile page: nobody has to accept a free licence to play; the texts are installed
+; beside the game (LICENSE.txt, licenses)
 OutputDir={#OutputDir}
 ; with the version, as the other downloads (tools/package.sh, tools/release_names.py)
 OutputBaseFilename=ToTheUnknown-{#AppVersion}-windows-setup
