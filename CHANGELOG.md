@@ -5,6 +5,7 @@ What changed for players, newest first. Release notes are taken from here.
 ## 0.4.0 (not released yet)
 
 - On the first start a window tells that the game is young: bugs are to be expected, computer players may still play poorly (more so without the free trader), there is no victory yet (soldiers come later, for now you fight at sea), how you can still lose, and that saved games are kept on an update.
+- The game starts in full screen, where the map also scrolls when the mouse is at the screen's edge. Whoever has chosen a window in the settings keeps it.
 - "Report a problem" in the main menu tells where to report a bug (itch.io, e-mail or GitHub), names the newest saved game to send along, tells how to get a log of slow frames, and opens the game's folder.
 - The unexplored map is on by default (and switched on once for those who played before): the map is dark where your ships and buildings have not been, a lookout sees 20 tiles, and the new game window hides the map's preview under old paper. Computer players found their first settlement only after a human did, or after two minutes.
 - When your gold does not cover the running costs, defense towers and production stop until the balance is even again, and start again one a month. They show a new sign, a money sack with a red cross. What the houses need, and the liquor and candles behind the tavern and the pavilion, is never stopped while it is short. A building whose good is running short starts first, and pausing or starting a line by hand no longer keeps the game from starting the others again.

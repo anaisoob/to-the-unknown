@@ -366,8 +366,8 @@ static func open(parent: Node, first_page := 0) -> void:
 				"Restoring the default settings will delete all changes to the settings you made so far. Do you want to continue?",
 				func():
 					Audio.apply(Audio.DEFAULT_MUSIC, Audio.DEFAULT_EFFECTS, true, false, {})
-					set_fullscreen(false)  # settings-template.xml FullScreen False
-					save_fullscreen(false)
+					set_fullscreen(true)
+					save_fullscreen(true)
 					set_window_size(DEFAULT_SIZE)
 					save_autosave(DEFAULT_AUTOSAVE_INTERVAL, DEFAULT_AUTOSAVE_COUNT, DEFAULT_QUICKSAVE_COUNT)
 					MenuTheme.save("light")  # settings-template.xml MenuTheme
@@ -596,6 +596,12 @@ static func is_fullscreen() -> bool:
 	return mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
 
 
+## Until the player chooses in the settings: full screen, but a window for a game started with
+## options (tests and pictures ask for a size of their own).
+static func fullscreen_by_default() -> bool:
+	return OS.get_cmdline_user_args().is_empty()
+
+
 static func set_fullscreen(on: bool) -> void:
 	if DisplayServer.get_name() == "headless" or on == is_fullscreen():
 		return
@@ -704,7 +710,7 @@ static func apply_display() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(Audio.SETTINGS)
 	set_window_size(resolution())
-	set_fullscreen(bool(cfg.get_value("fife", "FullScreen", false)))
+	set_fullscreen(bool(cfg.get_value("fife", "FullScreen", fullscreen_by_default())))
 
 
 ## A label with the value shown as a percentage and a slider under it.
