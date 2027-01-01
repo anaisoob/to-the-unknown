@@ -152,7 +152,24 @@ func on_ship_added(ship: Dictionary) -> void:
 	var mask := Sprite2D.new()
 	mask.modulate = main.owner_color(str(ship.get("owner", "player")))
 	sprite.add_child(mask)
+	sprite.material = flags_of(ship)
 	ship_sprites[ship.id] = [ship, sprite, mask]
+
+
+var _flags := {}  # owner id -> the material that paints his frigates' flags
+
+## A frigate flies its owner's colour (the trade ship has it on a mask over its sails); null for
+## the other ships.
+func flags_of(ship: Dictionary) -> ShaderMaterial:
+	if str(ship.get("unit", "")) != "FRIGATE":
+		return null
+	var owner := str(ship.get("owner", "player"))
+	if not _flags.has(owner):
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://scripts/flags.gdshader")
+		m.set_shader_parameter("owner", main.owner_color(owner))
+		_flags[owner] = m
+	return _flags[owner]
 
 
 ## The pirate's ships: no owner colour; they can be selected (EnemyShipOverviewTab).
@@ -315,7 +332,7 @@ func update_ships() -> void:
 		var mask = entry[2]
 		if mask == null:
 			continue
-		if not unit.masks.has(action):  # the frigate has no owner colour
+		if not unit.masks.has(action):  # the frigate: its flags show it (flags_of)
 			mask.visible = false
 			continue
 		var m: Array = unit.masks[action][angle]
