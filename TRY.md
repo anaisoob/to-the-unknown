@@ -871,3 +871,9 @@ with white or ochre plaster above; 16 and 18 with corner stones), as often as ea
 | Right-click the doctor, the pavilion and the fire station in the build menu | The herbs and the candles they take a minute; the fire station says nothing of fields. |
 | Send two ships onto a third that lies still | They end beside it, a tile clear of each other. |
 | A pavilion out of reach of any storage, before merchants live in town | No sign that candles are missing. |
+
+## How a computer runs the game (for the requirements in the README)
+
+Two saves (local, `notes/benchmark/`: `big-town.json`: a late game, 1068 buildings, 3 computer players; `new-game.json`: an empty map)
+into the game's `saves` folder (`%APPDATA%\to-the-unknown\saves`, `~/.local/share/to-the-unknown/saves`). Settings, Graphics: Show FPS on.
+Load each, a minute at rest, a minute of scrolling with W/A/S/D. The result: `perf/slow-frames.log` beside `saves` (computer, FPS every 10 s).
