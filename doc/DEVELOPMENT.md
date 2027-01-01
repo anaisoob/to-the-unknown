@@ -66,9 +66,9 @@ Saved games and settings are in `~/.local/share/to-the-unknown` (Linux) or
   wall-clock time and no dictionary order that may differ between machines. The view may
   use `main.view_rng` and real time.
 - **Saved games stay loadable.** A new field gets a default when an older save lacks it.
-  The current development format is version 3. Version 2 saves can be loaded. An older
-  executable refuses version 3 saves, and current network protocol version 4 requires
-  compatible peers.
+  The current format is version 4. Saves of versions 2 and 3 can be loaded. An older
+  executable refuses version 4 saves, and the network protocol (version 5) requires the
+  same version on every computer.
 - **Texts are English.** Each text a player sees needs its German in `lang/de.po` (unless the
   fork's `po/uh/de.po` has it). Text with values uses `Lang.t("... {name} ...", {"name": ...})`.
 - Python in `tools/` and `art/` is checked with `uvx ruff check --select I001,F821`.

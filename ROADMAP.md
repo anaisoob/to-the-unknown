@@ -21,7 +21,7 @@ to help are very welcome: see "Help wanted" in the README.
   build menu icons and top bar.
 - **Computer players:** a new Very easy level and a stronger Hard.
 
-## 0.4: the unknown
+## 0.4: the unknown (released)
 
 - **An unexplored map**, on by default (the known map stays a choice): only the sea around your
   ship is known at the start, and your ships discover the islands as they sail.

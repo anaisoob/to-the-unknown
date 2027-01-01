@@ -83,7 +83,7 @@ artists and composers to the authors of the free models and music it uses, and t
 want to keep. If you draw (icons for the goods, buildings, people, ships) or compose music, and would
 like to give the game something of yours, please open an issue on the
 [issues page](https://github.com/anaisoob/to-the-unknown/issues). The goods icons that have no
-Unknown Horizons original, two churches, some of the houses and some pictures of the interface
+Unknown Horizons original, four churches, some of the houses and some pictures of the interface
 are stand-ins, made with AI assistance; we would gladly replace them with yours. [CONTRIBUTING-ART.md](CONTRIBUTING-ART.md) lists what is
 original, what is taken from others and what is a stand-in, what is wanted next (more looks for
 the first tiers, people in clothes of the time, the aristocrats, soldiers), the style of the

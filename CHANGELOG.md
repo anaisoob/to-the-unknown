@@ -2,7 +2,7 @@
 
 What changed for players, newest first. Release notes are taken from here.
 
-## 0.4.0 (not released yet)
+## 0.4.0 (2027-01-01)
 
 - On the first start a window tells that the game is young: bugs are to be expected, computer players may still play poorly (more so without the free trader), there is no victory yet (soldiers come later, for now you fight at sea), how you can still lose, and that saved games are kept on an update.
 - The game starts in full screen, where the map also scrolls when the mouse is at the screen's edge. Whoever has chosen a window in the settings keeps it.
