@@ -18,6 +18,9 @@ const FOOD_ON_START := 0.5           # FOOD_AVAILABLE_ON_START
 const INIT_RATIO := 15               # POPULATION_INIT_RATIO: randint(0, 15) == 0 per tree
 const SPECIES_SHARE := [["Deer", 45], ["Rabbit", 40], ["Fox", 15]]
 const WALKING_RANGE := 6             # WildAnimal.walking_range
+## The port's: its trees and walks are 5-6 tiles away; where the way round is longer than this it
+## stays (the search for a way all over a big island took up to 57 ms).
+const LONGEST_WAY := 24 * 12  # tiles * sim.STRAIGHT_TICKS
 const WORK_DURATION := 96            # WildAnimal.work_duration
 const NO_LOCATION_WAIT := 48
 const FOOD := "12"                   # RES.WILDANIMALFOOD
@@ -183,7 +186,7 @@ func _get_job(a: Dictionary):
 		var t: Dictionary = trees[rng.randi_range(0, trees.size() - 1)]
 		if sim._available(t, FOOD, a) <= 0:
 			continue
-		var path: Array = sim.find_path(WALKER, {"kind": "tree", "origin": a.cell}, t)
+		var path: Array = sim.find_path(WALKER, {"kind": "tree", "origin": a.cell}, t, LONGEST_WAY)
 		if not path.is_empty():
 			return {"target": t, "res": {FOOD: 1}, "path": path}
 	return null
@@ -329,7 +332,7 @@ func _random_location(a: Dictionary):
 		if not sim.walkable.call(target):
 			continue
 		var path: Array = sim.find_path(WALKER, {"kind": "tree", "origin": a.cell},
-				{"kind": "tree", "origin": target})
+				{"kind": "tree", "origin": target}, LONGEST_WAY)
 		if not path.is_empty():
 			return path
 	return null

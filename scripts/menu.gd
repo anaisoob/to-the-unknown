@@ -1,6 +1,12 @@
 extends Control
-## The main menu (horizons/gui/gui.py MainMenu, mainmenu.xml): a background picture covering
-## the window, a dark panel at the left edge with the logo and a column of entries,
+## The main menu (horizons/gui/gui.py MainMenu, mainmenu.xml), on a background picture
+## covering the window, in one of two looks the player picks with the "Old menu" / "New menu"
+## link (settings.cfg [menu] look):
+## - new (the default): a dark panel at the left edge with the logo and a column of entries;
+## - old: the ship's wheel of the fork's first main menu (mainmenu.xml before 2026-11,
+##   MainmenuButton): eight buttons on the wheel's rim, clockwise from the top, "Continue" in
+##   its hub (with a save); under the mouse a button shows its icon in colour and glows, and the
+##   wheel turns a little toward it; the logo at the top left.
 ## "Change Background" and the name at the bottom.
 
 const Dialogs := preload("res://scripts/dialogs.gd")
@@ -11,27 +17,55 @@ const Maps := preload("res://scripts/maps.gd")
 const WhatsNew := preload("res://scripts/whatsnew.gd")
 ## Options that open a window over the main menu (else any option after -- starts a game).
 const MENU_PREVIEWS := ["--newgame", "--savednotice", "--loaddialog", "--editordialog", "--settingsdialog",
-	"--helpdialog", "--creditsdialog", "--quitdialog", "--whatsnewdialog", "--updatedialog", "--tooltipcycle"]
+	"--helpdialog", "--creditsdialog", "--quitdialog", "--whatsnewdialog", "--noticedialog", "--reportdialog", "--updatedialog", "--tooltipcycle"]
 const GAME_SCENE := "res://scenes/main.tscn"
 const SETTINGS := "user://settings.cfg"
 
+const LEFT := 48             # left edge of the entries' text and of the small links
+const LOGO_MAX_HEIGHT := 230
 const PANEL_WIDTH := 620
-const LEFT := 48             # left edge of the entries' text
 const ENTRY_SIZE := Vector2(320, 48)
 const ENTRY_SPACING := 4
 const ENTRY_MARGIN := 20
-const LOGO_MAX_HEIGHT := 230
+## the new look's column, top to bottom: label, action
+const ENTRIES := [["Continue", "_continue"], ["Singleplayer", "_new_game"], ["Load game", "_load"],
+	["Multiplayer", "_multiplayer"], ["Editor", "_editor"], ["Settings", "_settings"], ["Help", "_help"],
+	["Credits", "_credits"], ["Quit", "_quit"]]
+const WHEEL := "res://gen/menu/wheel/"
+## the wheel's rim, clockwise from the top: label, icon, action (mainmenu.xml)
+const SPOKES := [["Singleplayer", "compass", "_new_game"], ["Multiplayer", "multiplayer", "_multiplayer"],
+	["Settings", "gears", "_settings"], ["Help", "help", "_help"], ["Quit", "door", "_quit"],
+	["Editor", "editor", "_editor"], ["Credits", "log", "_credits"], ["Load game", "load", "_load"]]
+const WHEEL_SIZE := 600.0    # wheel.png; at scale 1 (a window 800 px high)
+const RIM := 193.0           # the buttons' centres from the wheel's centre
+const LABEL_AT := 308.0      # the labels' from the wheel's centre: past its handles' ends
+const BUTTON_SIZE := 95.0    # the buttons' ring (mainmenu_button_bg.png 103x100)
+const ICON_SIZE := 55.0      # their icons (48 px)
+const HUB := 60.0            # "Continue" in the hub, within this distance of the centre
+const TURN := 8.0            # degrees the wheel turns toward a button on the left or right
+const TURN_SPEED := 6.0      # per second, of the way still to go
+const LABEL_COLOR := Color8(245, 235, 210)
+const HOVER_LABEL_COLOR := Color8(255, 222, 140)
 const SMALL_COLOR := Color8(190, 180, 160)          # mainmenu_small
 const CHANGE_HOVER := Color8(255, 255, 255, 40)
 
 var backgrounds: Array = []  # the bg_*.png pictures, the shown one first
 var picture: TextureRect
-var panel: TextureRect
 var logo: TextureRect
-var entries: Array = []      # [Button, visible]
+var old_look := false        # the ship's wheel (else the column)
+var panel: TextureRect       # the new look's
+var entries: Array = []      # the new look's Buttons
+var look_link: Button        # "Old menu" / "New menu"
+var wheel: TextureRect
+var spokes: Array = []       # per spoke {glow, ring, icon, label}, then "Continue" (hub)
+var hovered := -1            # the spoke under the mouse, 8: the hub, -1: none
+var turn := 0.0              # the wheel's turn now, in degrees
+var scale_now := 1.0
+var centre := Vector2.ZERO
 var version: Label
 var change: Button
 var news: Button            # "What's new"
+var report: Button          # "Report a problem"
 
 
 static var previews_done := false  # the preview options' windows only when the menu first comes up
@@ -59,24 +93,36 @@ func _ready() -> void:
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED  # Background._cover_window
 	picture.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(picture)
-	panel = TextureRect.new()
-	panel.texture = load("res://gen/menu/menu_panel.png")
-	panel.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	panel.stretch_mode = TextureRect.STRETCH_SCALE
-	add_child(panel)
+	for c in [black, picture]:
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS)
+	old_look = cfg.get_value("menu", "look", "new") == "old"
+	if old_look:
+		_vignette()
+	else:
+		panel = TextureRect.new()
+		panel.texture = load("res://gen/menu/menu_panel.png")
+		panel.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		panel.stretch_mode = TextureRect.STRETCH_SCALE
+		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(panel)
 	logo = TextureRect.new()
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	logo.texture = load("res://gen/menu/ttu.png")
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	add_child(logo)
-	for e in [["Continue", _continue], ["Singleplayer", _new_game], ["Load game", _load], ["Multiplayer", _multiplayer],
-			["Editor", _editor], ["Settings", _settings], ["Help", _help], ["Credits", _credits], ["Quit", _quit]]:
-		var b := Dialogs.entry(e[0], 28)
-		b.custom_minimum_size = ENTRY_SIZE
-		b.size = ENTRY_SIZE
-		b.pressed.connect(e[1])
-		add_child(b)
-		entries.append(b)
+	if old_look:
+		_make_wheel()
+	else:
+		for e in ENTRIES:
+			var b := Dialogs.entry(e[0], 28)
+			b.custom_minimum_size = ENTRY_SIZE
+			b.size = ENTRY_SIZE
+			b.pressed.connect(Callable(self, e[1]))
+			add_child(b)
+			entries.append(b)
 	version = Label.new()
 	version.text = "To The Unknown %s" % ProjectSettings.get_setting("application/config/version", "")
 	version.add_theme_font_override("font", load("res://gen/menu/LinLibertineI.ttf"))
@@ -107,6 +153,14 @@ func _ready() -> void:
 	news.text = "What's new"
 	news.pressed.connect(func(): WhatsNew.open(self))
 	add_child(news)
+	report = change.duplicate(Node.DUPLICATE_SCRIPTS)  # where to tell what went wrong
+	report.text = "Report a problem"
+	report.pressed.connect(func(): preload("res://scripts/reportdialog.gd").open(self))
+	add_child(report)
+	look_link = change.duplicate(Node.DUPLICATE_SCRIPTS)  # the other look, remembered
+	look_link.text = "New menu" if old_look else "Old menu"
+	look_link.pressed.connect(_switch_look)
+	add_child(look_link)
 	_load_backgrounds()
 	get_viewport().size_changed.connect(_layout)
 	_layout()
@@ -134,6 +188,10 @@ func _ready() -> void:
 			_quit()
 		if a == "--whatsnewdialog":
 			WhatsNew.open(self)
+		if a == "--reportdialog":  # "Report a problem"
+			preload("res://scripts/reportdialog.gd").open(self)
+		if a == "--noticedialog":  # the note on the early stage, shown once on the first start
+			WhatsNew.open_notice(self)
 		if a == "--updatedialog":  # the hint of a newer release (as if 9.9.9 were out)
 			preload("res://scripts/updatecheck.gd")._hint(self, ProjectSettings.get_setting("application/config/version"), "9.9.9", "")
 		if a.begins_with("--menushot="):
@@ -172,8 +230,197 @@ func rotate_background() -> void:
 	cfg.save(SETTINGS)
 
 
+## "Old menu" / "New menu": the other look, from now on.
+func _switch_look() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS)
+	cfg.set_value("menu", "look", "new" if old_look else "old")
+	cfg.save(SETTINGS)
+	previews_done = true
+	get_tree().reload_current_scene()
+
+
+## Darker towards the window's edges, so that the wheel and its labels stand out.
+func _vignette() -> void:
+	var g := Gradient.new()
+	g.set_color(0, Color(0.03, 0.04, 0.06, 0.0))
+	g.set_color(1, Color(0.03, 0.04, 0.06, 0.6))
+	g.add_point(0.45, Color(0.03, 0.04, 0.06, 0.0))
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(1.0, 1.0)
+	var v := TextureRect.new()
+	v.texture = t
+	v.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	v.stretch_mode = TextureRect.STRETCH_SCALE
+	v.set_anchors_preset(Control.PRESET_FULL_RECT)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(v)
+
+
+func _picture(path: String) -> TextureRect:
+	var r := TextureRect.new()
+	r.texture = load(WHEEL + path)
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_SCALE
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(r)
+	return r
+
+
+func _make_wheel() -> void:
+	var g := Gradient.new()  # the glow behind a button under the mouse
+	g.set_color(0, Color(1.0, 0.85, 0.48, 0.8))
+	g.set_color(1, Color(1.0, 0.85, 0.48, 0.0))
+	var glow := GradientTexture2D.new()
+	glow.gradient = g
+	glow.fill = GradientTexture2D.FILL_RADIAL
+	glow.fill_from = Vector2(0.5, 0.5)
+	glow.fill_to = Vector2(1.0, 0.5)
+	var shadow := TextureRect.new()  # a soft shadow under the wheel
+	shadow.texture = load(WHEEL + "wheel.png")
+	shadow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shadow.modulate = Color(0, 0, 0, 0.35)
+	shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shadow.name = "Shadow"
+	add_child(shadow)
+	wheel = _picture("wheel.png")
+	for i in SPOKES.size() + 1:
+		var icon_name: String = "continue" if i == SPOKES.size() else SPOKES[i][1]
+		var glow_rect := TextureRect.new()
+		glow_rect.texture = glow
+		glow_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		glow_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		glow_rect.visible = false
+		add_child(glow_rect)
+		var ring: TextureRect = null if i == SPOKES.size() else _picture("mainmenu_button_bg.png")
+		var icon := _picture(icon_name + "_bw.png")
+		var label := Label.new()
+		label.text = "Continue" if i == SPOKES.size() else SPOKES[i][0]
+		label.add_theme_font_override("font", load("res://gen/menu/" + ("LinLibertineI.ttf" if i == SPOKES.size() else "LinLibertineC.ttf")))
+		label.add_theme_color_override("font_color", LABEL_COLOR)
+		label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+		label.add_theme_constant_override("shadow_offset_x", 1)
+		label.add_theme_constant_override("shadow_offset_y", 2)
+		label.add_theme_constant_override("shadow_outline_size", 6)
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(label)
+		spokes.append({"glow": glow_rect, "ring": ring, "icon": icon, "label": label, "name": icon_name})
+
+
+## The spoke at a point of the window: 0..7 on the rim (its button and label, by the
+## angle), 8 the hub, -1 none.
+func _spoke_at(p: Vector2) -> int:
+	var d := p - centre
+	var r := d.length() / scale_now
+	if r < HUB:
+		return SPOKES.size() if spokes[-1].icon.visible else -1
+	if r < RIM - BUTTON_SIZE * 0.6 or r > LABEL_AT + 180:
+		return -1
+	var a := fposmod(rad_to_deg(atan2(d.x, -d.y)) - turn + 22.5, 360.0)
+	return int(a / 45.0) % SPOKES.size()
+
+
+func _process(delta: float) -> void:
+	if wheel == null:
+		return
+	var now := -1
+	if get_viewport().gui_get_hovered_control() == self:
+		now = _spoke_at(get_local_mouse_position())
+	if now != hovered:
+		hovered = now
+		_show_hover()
+	var target := 0.0
+	if hovered >= 0 and hovered < SPOKES.size():
+		target = TURN * signf(snappedf(sin(deg_to_rad(hovered * 45.0)), 0.01))
+	if absf(target - turn) > 0.01:
+		turn = move_toward(turn, target, maxf(absf(target - turn) * TURN_SPEED * delta, 0.02))
+		_place_wheel()
+
+
+func _show_hover() -> void:
+	for i in spokes.size():
+		var on := i == hovered
+		var sp: Dictionary = spokes[i]
+		sp.glow.visible = on
+		sp.icon.texture = load(WHEEL + sp.name + ("" if on else "_bw") + ".png")
+		sp.label.add_theme_color_override("font_color", HOVER_LABEL_COLOR if on else LABEL_COLOR)
+	_place_wheel()
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		var i := _spoke_at(event.position)
+		if i == SPOKES.size():
+			accept_event()
+			_continue()
+		elif i >= 0:
+			accept_event()
+			call(SPOKES[i][2])
+
+
+## The wheel, its buttons and labels for the window's size and the wheel's turn.
+func _place_wheel() -> void:
+	var s := scale_now
+	var w := WHEEL_SIZE * s
+	wheel.size = Vector2(w, w)
+	wheel.pivot_offset = wheel.size / 2
+	wheel.position = centre - wheel.size / 2
+	wheel.rotation_degrees = turn
+	var shadow: TextureRect = get_node("Shadow")
+	shadow.size = wheel.size
+	shadow.pivot_offset = wheel.pivot_offset
+	shadow.position = wheel.position + Vector2(8, 14) * s
+	shadow.rotation_degrees = turn
+	for i in spokes.size():
+		var sp: Dictionary = spokes[i]
+		var on := i == hovered
+		var c := centre
+		var a := deg_to_rad(i * 45.0 + turn)
+		var dir := Vector2(sin(a), -cos(a))
+		if i < SPOKES.size():
+			c = centre + dir * RIM * s
+			var rs := Vector2(103, 100) * BUTTON_SIZE / 100.0 * s
+			sp.ring.size = rs
+			sp.ring.position = c - rs / 2
+		var gs := Vector2.ONE * 125.0 * s
+		sp.glow.size = gs
+		sp.glow.position = c - gs / 2
+		var is_ := Vector2.ONE * ICON_SIZE * (1.1 if on else 1.0) * s
+		sp.icon.size = is_
+		sp.icon.position = c - is_ / 2
+		var label: Label = sp.label
+		label.add_theme_font_size_override("font_size", roundi((15.0 if i == SPOKES.size() else 22.0 + (1.5 if on else 0.0)) * s))
+		label.size = label.get_combined_minimum_size()
+		var ls := label.size
+		if i == SPOKES.size():
+			label.position = centre + Vector2(-ls.x / 2, 36 * s)
+			continue
+		var lc := centre + dir * LABEL_AT * s
+		if absf(dir.x) < 0.3:  # top and bottom: centred
+			label.position = lc - ls / 2 + Vector2(0, ls.y / 2 * signf(dir.y))
+		elif dir.x > 0:
+			label.position = Vector2(lc.x, lc.y - ls.y / 2)
+		else:
+			label.position = Vector2(lc.x - ls.x, lc.y - ls.y / 2)
+
+
 ## MainMenu._layout for the current window size.
 func _layout() -> void:
+	if old_look:
+		_layout_wheel()
+	else:
+		_layout_column()
+	version.position = Vector2(LEFT, get_viewport_rect().size.y - version.get_combined_minimum_size().y - 18)
+	change.position = Vector2(LEFT - 6, version.position.y - change.get_combined_minimum_size().y - 4)
+	news.position = Vector2(LEFT - 6, change.position.y - news.get_combined_minimum_size().y - 2)
+	report.position = Vector2(LEFT - 6, news.position.y - report.get_combined_minimum_size().y - 2)
+	look_link.position = Vector2(LEFT - 6, report.position.y - look_link.get_combined_minimum_size().y - 2)
+
+
+func _layout_column() -> void:
 	var size := get_viewport_rect().size
 	panel.position = Vector2.ZERO
 	panel.size = Vector2(minf(PANEL_WIDTH, size.x), size.y)
@@ -182,7 +429,7 @@ func _layout() -> void:
 	var entries_height := shown.size() * (ENTRY_SIZE.y + ENTRY_SPACING)
 	var top := maxf(16, size.y / 16)
 	var tex_size: Vector2 = logo.texture.get_size()
-	var logo_height := maxf(0, minf(minf(LOGO_MAX_HEIGHT, tex_size.y), size.y - entries_height - 140 - top))
+	var logo_height := maxf(0, minf(minf(LOGO_MAX_HEIGHT, tex_size.y), size.y - entries_height - 165 - top))
 	logo.size = Vector2(tex_size.x * logo_height / tex_size.y, logo_height)
 	logo.position = Vector2(LEFT - ENTRY_MARGIN + (ENTRY_SIZE.x - logo.size.x) / 2, top)
 	logo.visible = logo_height >= 60
@@ -190,9 +437,21 @@ func _layout() -> void:
 	for b in shown:
 		b.position = Vector2(LEFT - ENTRY_MARGIN, y)
 		y += ENTRY_SIZE.y + ENTRY_SPACING
-	version.position = Vector2(LEFT, size.y - version.get_combined_minimum_size().y - 18)
-	change.position = Vector2(LEFT - 6, version.position.y - change.get_combined_minimum_size().y - 4)
-	news.position = Vector2(LEFT - 6, change.position.y - news.get_combined_minimum_size().y - 2)
+
+
+func _layout_wheel() -> void:
+	var size := get_viewport_rect().size
+	spokes[-1].icon.visible = SaveGame.newest_save() != ""  # "Continue" only with a save
+	spokes[-1].label.visible = spokes[-1].icon.visible
+	scale_now = minf(size.y / 860.0, size.x / 1250.0)
+	centre = Vector2(size.x / 2, size.y / 2 + 15 * scale_now)
+	_place_wheel()
+	var top := maxf(16, size.y / 30)
+	var tex_size: Vector2 = logo.texture.get_size()
+	var logo_height := minf(minf(LOGO_MAX_HEIGHT, tex_size.y), size.y * 0.24)
+	logo.size = Vector2(tex_size.x * logo_height / tex_size.y, logo_height)
+	logo.position = Vector2(LEFT, top)
+	logo.visible = logo_height >= 60 and logo.position.x + logo.size.x < centre.x - (LABEL_AT + 140) * scale_now
 
 
 func _continue() -> void:

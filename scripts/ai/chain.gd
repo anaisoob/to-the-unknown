@@ -18,14 +18,23 @@ const NOT_DIRECTLY_BUILDABLE := ["farm", "tree", "fishdeposit", "claydeposit", "
 # their capacity does not limit the chain (ignore_production)
 const IGNORE_PRODUCTION := ["tree", "fishdeposit", "claydeposit", "mountain", "stonedeposit"]
 const FIELDS := {"potatofield": "15", "pasture": "2", "sugarfield": "17", "tobaccofield": "30", "hopfield": "89",
-	"pigsty": "34", "cattlerun": "33", "chickenrun": "150", "cornfield": "42"}  # field kind -> its good
+	"pigsty": "34", "cattlerun": "33", "chickenrun": "150", "cornfield": "42", "alvearies": "59"}  # field kind -> its good
 # the port's: when no farm with more fields fits, these are still built for the hops, animals
 # corn, tobacco or sugar there are (else the chain waits for the fields for ever: seed 12
 # had 5 sugar cane fields, 64 sugar in store and no distillery, so no tavern, for 80 minutes)
-const MAKERS_FOR_WHAT_THERE_IS := ["brewery", "butchery", "windmill", "bakery", "tobacconist", "distillery"]
+const MAKERS_FOR_WHAT_THERE_IS := ["brewery", "butchery", "windmill", "bakery", "tobacconist", "distillery", "pastryshop"]
 # the port's own too (Standard and Hard): chickens, a field of the farm; of the two sorts of
 # farm food the one with fewer fields looks cheaper, so that it builds both
 const CHICKEN_KINDS := ["chickenrun"]
+# the port's (Standard and Hard): the pavilions' candles from the merchants on (sim.CANDLES_FROM;
+# without them a pavilion gives half its faith and houses moved down: seed 3 Hard, 91 times,
+# all four pavilions without candles): alvearies, the farm's honeycombs, the pastry shop. The
+# pastry shop is a way to the candles only (its sugar would join the liquor's chain)
+const CANDLE_KINDS := ["alvearies", "pastryshop"]
+const CANDLES := "56"
+# Easy and Very easy: the candles only once they are merchants themselves (seed 10: Easy there
+# at minute 78; without them its pavilions give half their faith and its houses move down)
+const EASY_CANDLES_FROM := 4
 const EGGS := "150"
 const FEWER_FIELDS := 0.7
 const FOOD := "5"
@@ -42,6 +51,7 @@ const TPS := 16
 var production  # production.gd of the settlement
 var _chains := {}
 var _known = null  # KNOWN, with CHICKEN_KINDS above Easy
+var _known_candles := false
 
 
 func _init(p) -> void:
@@ -57,18 +67,22 @@ func tier_of(kind: String) -> int:
 
 
 func known() -> Array:
-	if _known == null:
-		_known = KNOWN + (CHICKEN_KINDS if meat() else [])
+	var candles := candles_known()
+	if _known == null or candles != _known_candles:
+		_known_candles = candles
+		_known = KNOWN + CHICKEN_KINDS + (CANDLE_KINDS if candles else [])
+		_chains.erase(CANDLES)  # found anew with the candle buildings
 	return _known
 
 
-## Standard and Hard: chickens too (the name is from when the butchery made food).
-func meat() -> bool:
-	return not production.sm.ai.difficulty.easy()
+func candles_known() -> bool:
+	return not production.sm.ai.difficulty.candles_late() or int(production.sm.ai.player.settler_level) >= EASY_CANDLES_FROM
 
 
 ## The tree for a good (made once).
 func chain(res: String):
+	if res == CANDLES:
+		known()  # Easy: drops the chain found before it knew the candle buildings
 	if not _chains.has(res):
 		var ch = _get_chain(res, 1.0, 0)
 		if ch != null:  # ProductionChain: the quota holders' names
@@ -94,7 +108,7 @@ func _get_chain(res: String, ratio: float, depth: int):
 	var options := []
 	for kind in known():
 		for line in world().buildings[kind].get("productions", []):
-			if not line.produces.has(res):
+			if not line.produces.has(res) or (kind == "pastryshop" and res != CANDLES):
 				continue
 			var possible := true
 			var children := []
@@ -331,7 +345,7 @@ func choice_build(ch: Dictionary, amount: float) -> String:
 
 ## Standard and Hard: of potatoes and chickens the one with fewer fields first.
 func _variety(sub: Dictionary) -> float:
-	if sub.res != FOOD or sub.kind != "farm" or not meat():
+	if sub.res != FOOD or sub.kind != "farm":
 		return 1.0
 	var chickens: int = production.own_buildings("chickenrun").size()
 	var potatoes: int = production.own_buildings("potatofield").size()
@@ -340,6 +354,10 @@ func _variety(sub: Dictionary) -> float:
 
 
 func subtree_build(sub: Dictionary, amount: float) -> String:
+	if sub.kind in MAKERS_FOR_WHAT_THERE_IS and production.own_buildings(sub.kind).is_empty() \
+			and production._spots(sub.kind).is_empty():
+		return "impossible"  # the port's: no room for the maker, so no fields or pens for it
+		# (seed 31: Standard's full island held 4 pig sties and 4 cattle runs, no butchery)
 	var result := ""
 	for child in sub.children:
 		result = choice_build(child, amount)
@@ -351,6 +369,10 @@ func subtree_build(sub: Dictionary, amount: float) -> String:
 				and choice_final(child) > root_level(sub) + 1e-7:
 			result = ""  # no room for more fields: makers for what the fields there give
 			break
+		if result == "need_resources" and sub.kind == "weaver" and production.own_buildings("weaver").is_empty() \
+				and choice_final(child) > 1e-7:
+			result = ""  # the port's: the first weaver before a second farm for more sheep (random
+			break  # map 88: 11 tools kept for the tool chain, no cloth and 100 people for two hours)
 		if result in ["impossible", "need_resources"] and sub.kind in COVERAGE_BUILDINGS \
 				and choice_final(child) > 1e-7 and production.sm.village_builder.village_building_missing(sub.kind):
 			result = ""  # the port's: some liquor is made, the tavern first (seed 12: 2 distilleries,
@@ -359,7 +381,7 @@ func subtree_build(sub: Dictionary, amount: float) -> String:
 	if result == "need_parent_first" or _need_more_buildings(sub, amount):
 		if sub.kind == "farm" and sub.line.consumes.has(EGGS):
 			return production.build_farm("chickenrun")
-		if sub.kind == "butchery" and production.starved_maker(sub.kind):
+		if sub.kind == "butchery" and production.starved_maker(sub.kind) and production.unserved_meat_farms().is_empty():
 			return "all_built"  # the pens are short, not the butcheries (a starved brewery or
 			# bakery may only stand too far from its farm: another one near it helps)
 		var r: String = production.build_kind(sub.kind, sub.res)

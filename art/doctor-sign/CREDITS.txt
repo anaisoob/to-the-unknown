@@ -1,0 +1,5 @@
+The HD doctor's house as_doctor0 in To The Unknown is rendered again from Dauerflucher's
+(Andreas Lis) original model, dauerflucher/buildings/uh_doctor.blend in
+https://github.com/unknown-horizons/gfx , with a mortar in place of the red cross on its banners,
+which are wider (art/doctor-sign/render.py; the mortar is modelled anew).
+Creative Commons Attribution ShareAlike 3.0 Unported.

@@ -3,7 +3,8 @@
 overseas, about 1600 to 1730, each on the 2x2 field of a residence.
 
 blender -b --factory-startup --disable-autoexec --python houses.py -- HOUSE OUT [--views 45]
-HOUSE one of HOUSES below; OUT gets 45.png ... 315.png (the four rotations of the game).
+HOUSE one of HOUSES or VARIANTS (a house in other colours) below; OUT gets 45.png ... 315.png
+(the four rotations of the game).
 
 The walls, roofs and stone are textured with Poly Haven textures (CC0, textures.py fetches
 them); windows, doors, gables, chimneys and gardens are modelled here. The light, camera and
@@ -26,13 +27,24 @@ ART = HERE.parent
 sys.path.insert(0, str(ART))
 sys.path.insert(0, str(ART / "citizen-townhouses"))
 import ground  # noqa: E402
-from townhouses import HEADINGS, Mesh, facade_project, lighting, material  # noqa: E402
+from townhouses import HEADINGS, Mesh, lighting  # noqa: E402
+from townhouses import facade_project as _facade_project, material as _material  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("estates", ART / "merchant-estates" / "render.py")
 estates = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(estates)
 
 TEXTURES = HERE / "textures"
+
+
+def facade_project(side, offset):
+    """As townhouses.py's, the ends' walls a hair lower: bands and cornices that met in one
+    plane at the corners left black dots there."""
+    project = _facade_project(side, offset)
+    drop = .0008 * (side % 2)
+    return lambda h, depth, z: (lambda p: (p[0], p[1], p[2] - drop))(project(h, depth, z))
+
+
 UNIT = 4.5          # metres in one unit of these scenes (the 2x2 field is about 11 m)
 FIELD = 1.276       # half the field's side
 WALL = .055         # wall thickness
@@ -40,8 +52,20 @@ WALL = .055         # wall thickness
 
 # --- materials ----------------------------------------------------------------------------
 
+PAINT = {}   # the colours of the variant being built: material name -> see VARIANTS
+
+
+def material(name, color, grain=0):
+    return _material(name, PAINT.get(name, color), grain)
+
+
+estates.material = material   # its windows' and doors' woodwork too
+
+
 def textured(name, texture, tint=(1, 1, 1), rough=.85, bump=.7, scale=1.0):
     """A Poly Haven texture on UVs in metres (planar_uv): its real size on the house."""
+    if name in PAINT:
+        texture, tint, scale = PAINT[name]
     size = json.loads((TEXTURES / "sizes.json").read_text())[texture][0] / 1000 * scale
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
@@ -119,6 +143,7 @@ def create(mesh, name, materials, bevel=0, uv=False):
 
 def wall(mesh, project, half, low, high, openings, shade=0, depth=WALL):
     """A wall from low to high, the openings cut out (estates.plaster_face, any height)."""
+    half -= .0015  # two walls' faces in one plane at the corner rendered black
     levels = sorted({low, high, *(v for o in openings for v in o[2:4] if low < v < high)})
     for a, b in zip(levels, levels[1:]):
         for left, right in estates.subtract_openings(-half, half, a, b, openings):
@@ -375,7 +400,7 @@ def dutch_step(rng, neck=False):
             top = eave + (1.0 if neck else rise + .02)
             timber.box((-.025, 0, top - .03), (.025, .30, top + .02), 0, project)
             timber.box((-.004, .25, top - .16), (.004, .26, top - .03), 0, project)
-    zr = roof(roofing, x, y - .02, eave + .02, rise if not neck else rise * .95, over=.02, thick=.04)
+    zr = roof(roofing, x, y - .02, eave + .02, rise if not neck else rise * .95, over=.02, thick=.04, over_end=.005)
     ridge(roofing, 0, -y, y, eave + (rise if not neck else rise * .95) + .02, 0)
     chimney(stacks, .28, -.35, eave + .2, eave + rise + .05)
     create(bricks, "Brick walls", [textured("Brick", "medieval_red_brick", (1.0, .82, .74), scale=1.1)], uv=True)
@@ -704,7 +729,81 @@ def iberian(rng, color=(1.15, .80, .45)):
     tree(rng, -.15, (py0 + py1) / 2, .9, "Orange tree")
 
 
+def quoins(stone, project, half, top, size=.07, step=.11, shade=0):
+    """Dressed corner stones, long and short by turns."""
+    for s in (-1, 1):
+        for i in range(int(top / step)):
+            inner = s * (half - (size if i % 2 else size * .62))
+            lo, hi = sorted((inner, s * (half + .008)))
+            stone.box((lo, -.03, i * step + .004), (hi, .012, (i + 1) * step - .004), shade, project)
+
+
+def canarian(rng):
+    """A merchant's house of the Canary Islands (La Orotava, 1632 to 1670, and like them in
+    the Caribbean ports): three floors of limewashed rubble, corners and doorway of dark
+    stone, brown shutters, a long carved balcony of pine under the eaves, a low tiled roof."""
+    x, y = .62, .84
+    eave, rise = 1.76, .38
+    walls, stone, glass, timber, roofing, stacks = (Mesh() for _ in range(6))
+    floors = ((.18, .48), (.68, .98), (1.18, 1.52))
+    for side, (offset, half) in enumerate(((x, y), (y, x), (x, y), (y, x))):
+        project = facade_project(side, offset)
+        long_side = side % 2 == 0
+        cols = (-.54, 0, .54) if long_side else (-.28, .28)
+        openings = []
+        for level, (low, high) in enumerate(floors):
+            for col in cols:
+                gate = side == 0 and level == 0 and col == 0
+                onto = long_side and level == 2
+                o = (col, .24 if gate else .16, .02 if gate else 1.10 if onto else low, .54 if gate else high,
+                     "door" if gate or onto else "window")
+                openings.append(o)
+                if gate:
+                    estates.window(stone, glass, timber, project, o)
+                    for k in range(10):
+                        a0, a1 = pi * k / 10, pi * (k + 1) / 10
+                        stone.face((project(.165 * cos(a0), .03, .54 + .11 * sin(a0)), project(.165 * cos(a1), .03, .54 + .11 * sin(a1)),
+                                    project(.12 * cos(a1), .03, .54 + .07 * sin(a1)), project(.12 * cos(a0), .03, .54 + .07 * sin(a0))), 0)
+                else:
+                    estates.window(timber, glass, timber, project, o, shutter=3 if level == 1 else None)
+        wall(walls, project, half, 0, eave, openings)
+        stone.box((-half - .012, -.02, 0), (half + .012, .022, .12), 0, project)
+        quoins(stone, project, half, eave - .12)
+        timber.box((-half - .05, -.02, eave - .125), (half + .05, .05, eave - .075), 0, project)
+        if long_side:  # the long covered balcony of the top floor
+            bz, top = 1.10, eave - .215
+            e = half - .10
+            timber.box((-e, 0, bz - .05), (e, .24, bz), 0, project)
+            timber.box((-e, .205, bz - .055), (e, .245, bz + .012), 1, project)
+            for k in range(7):
+                u = -e + .02 + (2 * e - .04) * k / 6
+                timber.box((u - .015, .205, bz), (u + .015, .238, top), 0, project)        # posts
+                timber.box((u - .045, .208, top - .05), (u + .045, .235, top - .01), 0, project)  # brackets
+                timber.box((u - .013, 0, bz - .11), (u + .013, .18, bz - .05), 0, project)  # beam ends
+            timber.box((-e, .212, bz), (e, .226, bz + .12), 1, project)                     # the panels
+            for k in range(44):
+                u = -e + .02 + (2 * e - .04) * k / 43
+                timber.box((u - .005, .212, bz + .12), (u + .005, .224, bz + .215), 0, project)
+            timber.box((-e, .200, bz + .215), (e, .240, bz + .24), 0, project)
+            timber.box((-e, .200, top - .02), (e, .240, top + .02), 0, project)
+            for s in (-1, 1):  # its ends
+                timber.box((s * e - .008, 0, bz), (s * e + .008, .21, bz + .12), 1, project)
+                timber.box((s * e - .01, 0, bz + .215), (s * e + .01, .21, bz + .24), 0, project)
+    roof(roofing, x, y, eave + .015, rise, hip=.30, over=.24, thick=.035)
+    chimney(stacks, -.2, .34, eave + .1, eave + rise + .16)
+    create(walls, "Limewashed rubble", [textured("Lime", "plastered_wall_02", (1.10, 1.03, .90))], uv=True)
+    create(stone, "Dark stone", [limestone("Stone", (.52, .47, .44)), limestone("Stone 2", (.60, .55, .50))], .003, uv=True)
+    create(glass, "Glass and doors", [glass_material("Glass"), material("Door", (.11, .055, .025), 60)])
+    timber.create("Woodwork", estates.materials("Woodwork", ((.13, .060, .026), (.17, .082, .036), (.30, .20, .12),
+                                                             (.12, .055, .025), (.16, .075, .033)), 76), .002)
+    create(roofing, "Roof", [textured("Curved tiles", "clay_roof_tiles_02", (.50, .46, .44), rough=.85, scale=1.3), FASCIA()], uv=True)
+    stacks_create(stacks, textured("Chimney lime", "plastered_wall_02", (1.0, .94, .84)))
+    garden(rng, x, y, None, paths=(((x, 0), (FIELD, 0), .15),),
+           bushes=((-1.05, -1.0, .13), (1.05, -1.0, .12), (1.0, 1.0, .12)))
+
+
 HOUSES = {
+    "canarian": canarian,
     "dutch_step": lambda rng: dutch_step(rng),
     "dutch_neck": lambda rng: dutch_step(rng, neck=True),
     "georgian": georgian,
@@ -715,11 +814,42 @@ HOUSES = {
 }
 
 
+# the same houses in other colours of their time: name -> (house, {material: colour, or texture,
+# tint and scale}). Brick left bare or limewashed, clay tiles or slate, shutters green or red.
+def _lime(red, green, blue):
+    return "plastered_wall_02", (red, green, blue), 1.0
+
+
+_RED_BRICK = ("red_brick_03", (1.55, .86, .66), 1.0)
+_TILES = ("clay_roof_tiles_02", (.95, .62, .52), 1.7)
+_BROWN_TILES = ("clay_roof_tiles_02", (.55, .40, .34), 1.7)
+_GREEN = {"Woodwork 4": (.06, .14, .07), "Woodwork 5": (.08, .18, .09)}   # shutters, their slats
+_RED = {"Woodwork 4": (.28, .05, .035), "Woodwork 5": (.34, .07, .045)}
+VARIANTS = {
+    "dutch_step_red": ("dutch_step", {"Brick": _RED_BRICK, "Slate": _TILES, **_GREEN}),
+    "dutch_step_white": ("dutch_step", {"Brick": _lime(1.08, 1.02, .90), "Slate": _BROWN_TILES, **_GREEN}),
+    "dutch_neck_ochre": ("dutch_neck", {"Brick": _lime(1.10, .78, .42), "Slate": _TILES}),
+    "dutch_neck_blue": ("dutch_neck", {"Brick": _lime(.62, .74, .80)}),
+    "georgian_red": ("georgian", {"Brick": ("red_brick_03", (1.7, .90, .68), 1.0)}),
+    "georgian_cream": ("georgian", {"Brick": ("weathered_plank_siding", (5.2, 4.6, 3.3), .35)}),
+    "quebec_red": ("quebec", {"Shingles": ("weathered_plank_siding", (1.15, .52, .38), .35), **_RED}),
+    "fachwerk_ochre": ("fachwerk", {"Plaster": _lime(1.10, .78, .40), **_RED}),
+    "fachwerk_slate": ("fachwerk", {"Plain tiles": ("roof_slates_02", (.55, .58, .64), .7),
+                                    "Plaster": _lime(1.08, 1.02, .90)}),
+    "canarian_ochre": ("canarian", {"Lime": _lime(1.12, .84, .50)}),
+}
+
+
 # --- scene and render (as merchant-estates/render.py) ---------------------------------------
 
 def build_scene(house):
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete(use_global=False)
+    for mat in list(bpy.data.materials):
+        bpy.data.materials.remove(mat)
+    house, paint = VARIANTS.get(house, (house, {}))
+    PAINT.clear()
+    PAINT.update(paint)
     HOUSES[house](Random(sum(map(ord, house)) * 7919))
     scene = bpy.context.scene
     lighting(scene)
@@ -745,7 +875,7 @@ def build_scene(house):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("house", choices=sorted(HOUSES))
+    parser.add_argument("house", choices=sorted([*HOUSES, *VARIANTS]))
     parser.add_argument("out", type=Path)
     parser.add_argument("--views", type=int, nargs="*", default=list(HEADINGS))
     parser.add_argument("--blend", type=Path, help="also save the scene")

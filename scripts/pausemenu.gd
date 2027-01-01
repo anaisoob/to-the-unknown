@@ -154,7 +154,26 @@ func _save() -> void:
 		if main.saves.save_game(path, "SAVED_GAME"):
 			close()
 		else:
-			Dialogs.popup(main, "Error", "Failed to save."))
+			Dialogs.popup(main, "Error", "Failed to save."), main.saves.named_path)
+
+
+## The port's: "save" in the question before leaving the game is the save dialog, the
+## game's own save chosen (the fork wrote a quicksave, newer than the player's own save);
+## then() runs once it is saved.
+## `loading`: the game about to be loaded, which this save must not overwrite.
+func save_then(then: Callable, on_cancel := Callable(), loading := "") -> void:
+	Dialogs.save_name(main, func(path):
+		if loading != "" and path.simplify_path() == loading.simplify_path():
+			Dialogs.popup(main, "Save game", "This is the game you are loading. Save under another name.")
+			if on_cancel.is_valid():
+				on_cancel.call()
+			return
+		if main.saves.save_game(path, "SAVED_GAME"):
+			then.call()
+		else:
+			Dialogs.popup(main, "Error", "Failed to save.")
+			if on_cancel.is_valid():
+				on_cancel.call(), main.saves.named_path, on_cancel)
 
 
 func _load() -> void:
@@ -163,8 +182,25 @@ func _load() -> void:
 	Dialogs.load_game(main, func(path):
 		if not main.saves.can_load(main, path):
 			return
-		Main.pending_load = path
-		main.get_tree().reload_current_scene())
+		# the port's: the fork loads at once, the game played since its last save is lost
+		load_asking(path))
+
+
+## F9 too: the question about the game played since its last save first.
+func load_asking(path: String) -> void:
+	if not main.saves.unsaved():
+		_load_now(path)
+		return
+	Dialogs.quit_session(main, "Load game", func(choice):
+		if choice == "save":
+			save_then(_load_now.bind(path), Callable(), path)
+		elif choice == "discard":
+			_load_now(path), true)
+
+
+func _load_now(path: String) -> void:
+	Main.pending_load = path
+	main.get_tree().reload_current_scene()
 
 
 ## The editor's "Load map": its start menu again (a new map, a map, a saved game's map).
@@ -180,14 +216,17 @@ func _exit_editor() -> void:
 	main.editor.ask_leave(func(): main.get_tree().change_scene_to_file(MENU_SCENE), true)
 
 
-## confirm_quit_session: saved like a quicksave, so "Continue" picks it up.
+## confirm_quit_session: asked only when the game went on since it was saved or loaded;
+## saved with the save dialog (save_then), the newest save, so "Continue" picks it up.
 func _cancel() -> void:
+	var leave := func(): main.get_tree().change_scene_to_file(MENU_SCENE)
+	if not main.saves.unsaved():
+		leave.call()
+		return
 	Dialogs.quit_session(main, "Cancel game", func(choice):
-		if choice == "":
-			return
 		if choice == "save":
-			if not main.saves.quicksave():
-				Dialogs.popup(main, "Error", "Failed to save.")
-				return
-			Menu.notice = "Your game has been saved."  # SAVED_GAME, shown in the main menu
-		main.get_tree().change_scene_to_file(MENU_SCENE))
+			save_then(func():
+				Menu.notice = "Your game has been saved."  # SAVED_GAME, shown in the main menu
+				leave.call())
+		elif choice == "discard":
+			leave.call())

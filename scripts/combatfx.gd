@@ -136,6 +136,7 @@ func sink(ship: Dictionary, look: Dictionary, angle: String) -> void:
 		return
 	var wreck := Sprite2D.new()
 	wreck.position = main.to_screen(at)
+	wreck.material = main.ships.flags_of(ship)
 	main.objects_layer.add_child(wreck)
 	effects.append([wreck, look.sink[angle], 0.0, SINK_DURATION, true])
 	_frame(effects[-1])

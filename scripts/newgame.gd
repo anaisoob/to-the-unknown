@@ -17,7 +17,7 @@ const ISLAND := Color8(137, 117, 87)                # Minimap.COLORS
 const WATER := Color8(198, 188, 165)
 # settings-template.xml
 const DEFAULTS := {"MapResourceDensity": 2.0, "MapSettingsFreeTraderEnabled": true,
-	"MapSettingsPirateEnabled": true, "MapSettingsDisastersEnabled": true,
+	"MapSettingsPirateEnabled": true, "MapSettingsDisastersEnabled": true, "MapSettingsUnexplored": true,
 	"Nickname": "Unnamed Traveler", "ColorID": 1, "AIPlayers": 1, "AIDifficulty": 3,
 	"NewGameMode": "scenario"}
 const MAX_PLAYER_COUNT := 8  # MULTIPLAYER.MAX_PLAYER_COUNT
@@ -42,6 +42,12 @@ const RANDOM_PARAMS := [
 static func setting(name: String, default = null):
 	var cfg := ConfigFile.new()
 	cfg.load(Audio.SETTINGS)
+	# the unexplored map is on by default since 2026-12-27 (his wish): switched on once for
+	# those who played before too; whoever turns it off afterwards keeps it off
+	if name == "MapSettingsUnexplored" and not cfg.get_value("uh", "UnexploredDefaultOn", false):
+		cfg.set_value("uh", name, true)
+		cfg.set_value("uh", "UnexploredDefaultOn", true)
+		cfg.save(Audio.SETTINGS)
 	return cfg.get_value("uh", name, DEFAULTS[name] if default == null else default)
 
 
@@ -111,6 +117,7 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 	pages.add_child(free_box)
 	var random := _random_page(pages, world.get("ground_sets", {}))
 	random.box.visible = false
+	var random_veil := _veil(random.preview)
 	var scenario := _scenario_page(pages)
 	scenario.box.visible = false
 	var list := ItemList.new()
@@ -127,6 +134,7 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 	preview.custom_minimum_size = Vector2(BIG_PREVIEW)
 	preview.stretch_mode = TextureRect.STRETCH_KEEP
 	right.add_child(preview)
+	var veils := [_veil(preview)]  # the unexplored map: the preview hidden under old paper
 	var players := Dialogs.label("", 16)
 	players.custom_minimum_size = Vector2(240, 0)
 	right.add_child(players)
@@ -167,7 +175,7 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 	ai_diff.focus_mode = Control.FOCUS_NONE
 	ai_diff.select(maxi(0, ai_diff.get_item_index(clampi(int(setting("AIDifficulty")), 0, 3))))
 	ai_diff.item_selected.connect(func(i): save_setting("AIDifficulty", ai_diff.get_item_id(i)))
-	ai_diff.tooltip_text = "Very easy: it stays a little behind you. Easy: the AI as in the original game. Standard: it keeps pace with you. Hard: it plays as well as it can."
+	ai_diff.tooltip_text = "Very easy: it stays a little behind you. Easy: it builds at its own pace. Neither ever starts a war; they fight back when attacked. Standard: it keeps pace with you. Hard: it plays as well as it can."
 	_row(opponents, "AI difficulty:", ai_diff)
 	# SingleplayerMenu._update_map_infos: a map sets the AI players to its players - 1
 	var by_map := func(i: int):
@@ -207,7 +215,8 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 	var checks := {}
 	for e in [["pirates", "Pirates", "MapSettingsPirateEnabled", opponents],
 			["trader", "Free Trader", "MapSettingsFreeTraderEnabled", world_box],
-			["disasters", "Disasters", "MapSettingsDisastersEnabled", world_box]]:
+			["disasters", "Disasters", "MapSettingsDisastersEnabled", world_box],
+			["unexplored", "Unexplored map", "MapSettingsUnexplored", world_box]]:
 		var c := CheckBox.new()
 		c.button_pressed = bool(setting(e[2]))
 		c.focus_mode = Control.FOCUS_NONE
@@ -216,6 +225,13 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 		var name: String = e[2]
 		c.toggled.connect(func(on: bool): save_setting(name, on))
 		checks[e[0]] = c
+	checks.unexplored.tooltip_text = "At the start only the sea round your ship is known: sail out to find the islands and the other players."
+	veils.append(random_veil)
+	for v in veils:
+		v.visible = checks.unexplored.button_pressed
+	checks.unexplored.toggled.connect(func(on: bool):  # ticked again: hidden again
+		for v in veils:
+			v.visible = on)
 	# without the Free Trader the AI must make its own tools: one with no iron stays small, the
 	# easier levels (the original game's AI, which buys them) may stall; the note keeps its
 	# place, so the window does not change size
@@ -306,6 +322,7 @@ static func open(parent: Node, on_start: Callable, title := "New game - Singlepl
 			"player_name": name, "color_id": int(player.color[0]),
 			"density": DENSITY_STEPS[int(slider.value)], "trader": checks.trader.button_pressed,
 			"pirates": checks.pirates.button_pressed, "disasters": checks.disasters.button_pressed,
+			"unexplored": checks.unexplored.button_pressed,
 			"ai_players": ai_count.selected, "ai_difficulty": ["easy", "standard", "hard", "very_easy"][ai_diff.get_selected_id()]})
 	Dialogs.ok_button(buttons, "Start game", start)
 	player.name_field.text_submitted.connect(func(_t): start.call())
@@ -722,7 +739,40 @@ static func _random_page(parent: Control, sets: Dictionary) -> Dictionary:
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 			reroll.call())
 	dice.pressed.connect(reroll)
-	return {"box": box, "update": update, "map_id": map_id}
+	return {"box": box, "update": update, "map_id": map_id, "preview": preview}
+
+
+## The unexplored map: old paper over a map preview, so the new game does not show its islands;
+## a click on it shows the map after all (until the box is ticked again).
+static func _veil(preview: TextureRect) -> Control:
+	var veil := TextureRect.new()
+	veil.texture = ImageTexture.create_from_image(preload("res://scripts/paper.gd").image(BIG_PREVIEW))
+	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	veil.mouse_filter = Control.MOUSE_FILTER_STOP
+	veil.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	veil.tooltip_text = "Click to see the map anyway."
+	veil.visible = false
+	var box := VBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	veil.add_child(box)
+	var title := Dialogs.label("Unexplored", 22)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(title)
+	var hint := Dialogs.label("Click to see the map anyway.", 15)
+	hint.theme_type_variation = "Small"
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(hint)
+	veil.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			veil.visible = false
+			veil.accept_event())
+	preview.add_child(veil)
+	return veil
 
 
 ## generate_random_seed: a few letters (with a dash from four on) or numbers like 12345 or

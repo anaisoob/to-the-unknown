@@ -34,6 +34,11 @@ const BLACK_DEATH := {
 	"message": "BUILDING_INFECTED_BY_BLACK_DEATH",
 }
 const KINDS := [FIRE, BLACK_DEATH]  # DisasterManager.disasters, in this order
+# The port's: the black death breaks out by the house it would start in: rarely where a
+# doctor with medical herbs reaches it, more often where no doctor reaches it at all.
+const DOCTOR_WITH_HERBS := 1.0 / 3
+const NO_DOCTOR := 2.0
+const HERBS := "38"                 # RES.MEDICAL_HERBS
 
 var sim:  # held weakly: the simulation owns this (no reference cycle)
 	get:
@@ -69,10 +74,55 @@ func run() -> void:
 	sim.add_call(run, CALL_EVERY)
 	if not enabled:
 		return
+	var homes := _homes()
 	for st in sim.settlements:
 		for kind in KINDS:
-			if not actives.has(st.id) and rng.randf() <= float(kind.seed_chance) and can_breakout(st, kind):
+			if actives.has(st.id):
+				continue
+			if kind.type == "black_death":
+				var possible: Array = homes.get(int(st.id), [])  # (can_breakout, with the houses counted once)
+				if int(sim.owner_of(st).settler_level) < int(kind.min_tier) or possible.size() <= int(kind.min_residences):
+					continue
+				var house: Dictionary = possible[rng.randi_range(0, possible.size() - 1)]
+				if rng.randf() <= float(kind.seed_chance) * doctor_factor(house):
+					breakout(kind, house, st)
+			elif rng.randf() <= float(kind.seed_chance) and can_breakout(st, kind):  # (seldom: counted anew)
 				breakout(kind, null, st)
+
+
+## How much likelier the black death breaks out in this house: DOCTOR_WITH_HERBS when a doctor
+## of its owner with medical herbs reaches it, 1 when one reaches it without herbs, NO_DOCTOR
+## when none does.
+func doctor_factor(house: Dictionary) -> float:
+	var owner = sim.building_owner(house)
+	var reached := false
+	for doc in sim.of_kind("doctor"):
+		if sim.building_owner(doc) != owner or doc.get("removed", false):
+			continue
+		var r: int = int(sim.data(doc).radius)
+		if sim.rect_distance2(doc.origin, sim.size_of(doc), house.origin) > r * r:
+			continue
+		if int(doc.inv.get(HERBS, 0)) > 0 or doc.lines.any(func(p): return p.state == "producing" and p.line.consumes.has(HERBS)):
+			return DOCTOR_WITH_HERBS
+		reached = true
+	return 1.0 if reached else NO_DOCTOR
+
+
+## The residences of every settlement, by its id (one look at each house: for each settlement and
+## disaster through all buildings took 35 ms once a minute in a big game).
+func _homes() -> Dictionary:
+	var out := {}
+	for kind in sim.by_kind:
+		if not sim.world.buildings[kind].get("settler", false):
+			continue
+		for b in sim.by_kind[kind]:
+			var st = sim.settlement_of(b)
+			if st == null:
+				continue
+			if not out.has(int(st.id)):
+				out[int(st.id)] = []
+			out[int(st.id)].append(b)
+	return out
 
 
 ## The residences of a settlement (all of them without one: tests).
@@ -191,6 +241,7 @@ func wreak_havoc(b: Dictionary, ends: int) -> void:
 		# with one left the house counts as healed. It stays affected meanwhile.
 		if int(b.inhabitants) > 1:
 			b.inhabitants = int(b.inhabitants) - rng.randi_range(1, int(b.inhabitants))
+			b.plague_deaths_at = sim.tick  # its move down for too few people names the plague
 			b.disaster_ends = sim.tick + TIME_BEFORE_HAVOC
 			sim.add_call(wreak_havoc.bind(b, int(b.disaster_ends)), TIME_BEFORE_HAVOC)
 			sim.building_changed.emit(b)

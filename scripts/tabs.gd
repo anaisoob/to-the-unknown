@@ -160,6 +160,28 @@ func make(o: Dictionary, name: String) -> Control:
 		tower_name.text = Lang.t("Name:") + " " + main.ui.display_name(o)
 		box.add_child(tower_name)
 		_running_costs_row(o, box, false)
+		if main.sim.building_owner(o) == main.sim.me:  # the port's: switch it off to save gold
+			var row := HBoxContainer.new()
+			var toggle := TextureButton.new()
+			toggle.focus_mode = Control.FOCUS_NONE
+			toggle.pressed.connect(func():
+				main.commands.give("tower_toggle", [int(o.id)])
+				refresh())
+			row.add_child(toggle)
+			var state := Label.new()
+			state.autowrap_mode = TextServer.AUTOWRAP_WORD
+			state.custom_minimum_size = Vector2(150, 0)
+			state.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			row.add_child(state)
+			box.add_child(row)
+			refreshers.append(func():
+				var off: bool = o.get("tower_off", false)
+				var base := "icons/templates/production/toggle_%s" % ("inactive" if off else "active")
+				toggle.texture_normal = _tex(base + ".png")
+				toggle.texture_hover = _tex(base + "_h.png")
+				toggle.texture_pressed = _tex(base + "_d.png")
+				toggle.tooltip_text = "Switch the tower on" if off else "Switch the tower off"
+				state.text = Lang.t("Switched off: it does not fire.") if off else Lang.t("It fires at enemy warships in reach."))
 	elif name == "InventoryTab":
 		_inventory(box)
 	elif name in ["AccountTab", "MainSquareOverviewTab"]:
@@ -326,24 +348,97 @@ func _running_costs_row(o: Dictionary, box: Control, utilization := true) -> voi
 	box.add_child(row)
 
 
+## The port's: what the colours of its selection mean (the yellow circle and the green
+## houses were easy to take for the same), and a warning when nothing within the circle
+## provides what it fetches.
+func _range_notes(o: Dictionary, box: Control) -> void:
+	var d: Dictionary = main.world.buildings.get(o.kind, {})
+	var lines := []
+	if int(d.get("radius", 0)) > 0 and not d.get("collectors", {}).is_empty():
+		lines.append(Lang.t("The yellow area: where its workers fetch what it needs."))
+	for k in main.world.buildings:
+		if main.world.buildings[k].get("settler", false) and o.kind in main.world.buildings[k].get("related", []):
+			lines.append(Lang.t("The green houses: those whose residents come here."))
+			break
+	if not lines.is_empty():
+		var about := Label.new()
+		about.text = "\n".join(lines)
+		about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		about.custom_minimum_size = Vector2(200, 0)
+		about.theme_type_variation = "Small"
+		box.add_child(about)
+	var lacking := Label.new()
+	lacking.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lacking.custom_minimum_size = Vector2(200, 0)
+	lacking.theme_type_variation = "Small"
+	lacking.add_theme_color_override("font_color", Color(0.6, 0.1, 0.05))
+	box.add_child(lacking)
+	var shown := [-1]
+	refreshers.append(func():
+		if shown[0] == main.sim.change_id:
+			return
+		shown[0] = main.sim.change_id
+		var missing: Array = main.sim.unsupplied(o)
+		var shared := ""
+		if o.kind == "fisherman":
+			var grounds: Array = main.sim.fish_grounds(o)
+			if int(grounds[1]) > 0:
+				shared = Lang.t("{shared} of its {all} fish grounds are also fished by another fisherman: both catch less there.",
+						{"shared": grounds[1], "all": grounds[0]})
+		lacking.visible = not missing.is_empty() or shared != ""
+		lacking.text = shared
+		if not missing.is_empty():
+			var makers := []  # who makes it (a distillery for liquor)
+			for k in main.world.buildings:
+				var bd: Dictionary = main.world.buildings[k]
+				if int(bd.get("tier", -1)) >= 0 and int(bd.tier) <= int(main.sim.settler_level) and not bd.get("field", false) and bd.get("costs", {}).size() > 0 \
+						and bd.productions.any(func(l): return missing.any(func(r): return l.produces.has(r))):
+					makers.append(str(bd.name))
+			lacking.text = ((shared + "\n") if shared != "" else "") + Lang.t("Nothing in the yellow area provides {names}: build a storage tent or {makers} there.",
+					{"names": ", ".join(missing.map(func(r): return str(main.world.resources[r].name))),
+					"makers": " / ".join(makers.slice(0, 2)) if not makers.is_empty() else Lang.t("a producer")}))
+
+
 func _production(o: Dictionary, box: Control, small := false) -> void:
-	headline(main.ui.display_name(o), box)
+	var h := headline(main.ui.display_name(o), box)
+	h.tooltip_text = "Click: what it makes and takes, and how many it feeds"  # the building's card
+	h.mouse_filter = Control.MOUSE_FILTER_STOP
+	h.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	h.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			preload("res://scripts/buildingcard.gd").open(main, str(o.kind)))
 	_running_costs_row(o, box)
 	if not small:
 		for i in o.lines.size():
 			box.add_child(_line(o, i))
+		_range_notes(o, box)
 		return
 	# SmallProductionOverviewTab (overview_farm.xml): only the lines with a field in range
-	# that provides what they take, small toggles, in a 210x320 scroll area
+	# that provides what they take, small toggles, in a scroll area 210 wide (UH: 210x320;
+	# ours as tall as the lines where the window has room, so the pastry shop's three fit)
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(210, 320)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	preload("res://scripts/buildmenu.gd")._thin_bar(scroll.get_v_scroll_bar())
 	var lines := VBoxContainer.new()
 	lines.add_theme_constant_override("separation", 4)
 	scroll.add_child(lines)
 	box.add_child(scroll)
 	for i in _displayed_lines(o):
 		lines.add_child(_line(o, i, true))
+	_fit_lines.call_deferred(scroll, lines)
+
+
+## As tall as the lines, but no lower than the window has room for (as buildmenu.gd fit).
+func _fit_lines(scroll: ScrollContainer, lines: Control) -> void:
+	if not is_instance_valid(scroll) or not scroll.is_inside_tree():
+		return
+	var panel: Control = hud().panel
+	var room: float = scroll.get_viewport().get_visible_rect().size.y - scroll.get_global_rect().position.y \
+			- panel.get_theme_stylebox("panel").content_margin_bottom - 8
+	var need: float = lines.get_combined_minimum_size().y
+	scroll.custom_minimum_size.y = minf(need, maxf(room, 150.0))
+	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN if need > room else Control.GROW_DIRECTION_END
 
 
 ## get_displayed_productions: the lines (by line id) that consume what the fields in the
@@ -890,14 +985,16 @@ func _settler(o: Dictionary, box: Control) -> void:
 		people.text = "%d/%d" % [o.inhabitants, main.sim.inhabitants_max(o)]
 		paid.text = str(int(o.get("last_tax", 0)))
 		rate.text = str(_tax(level))
-		# get_currently_not_consumed_resources: needs waiting for goods
+		# get_currently_not_consumed_resources: needs waiting for goods; the port's: only those
+		# waiting NEED_SHOWN or longer (the fork's flickered with every carrier on its way)
 		var wants := []
 		var used := []
 		for p in o.lines:
 			for r in p.line.consumes:
 				if p.state == "producing":
 					used.append(r)
-				elif not r in wants:
+				elif not r in wants and main.sim.tick - int(p.history[-1][0]) >= NEED_SHOWN \
+						and not main.sim.fetching(o, r):
 					wants.append(r)
 		if o.has("extra") and not o.get("upgrading", false) and main.sim._upgrade_should_run(o):
 			for r in o.extra:  # the materials the house upgrades with
@@ -936,10 +1033,34 @@ func _settler(o: Dictionary, box: Control) -> void:
 				needed.add_child(_good_icon(r)))
 
 
+const NEED_SHOWN := 30 * 16  # ticks a house waits for a good before its panel shows it
+
+
+## A building's build menu icon (null: it has none there).
+func _build_icon(kind: String) -> Texture2D:
+	for tab in main.world.build_menu:
+		for row in tab.rows:
+			var i: int = row.kinds.find(kind)
+			if i >= 0:
+				return preload("res://scripts/buildmenu.gd").tex("%03d.png" % int(row.ids[i]))
+	return null
+
+
 ## A good the house needs: a right click opens its card (who needs it, who makes it).
 func _good_icon(r: String) -> TextureRect:
-	var t := icon("icons/resources/32/%03d.png" % int(r),
-			res_name(r) + "\n" + Lang.t("Right click: who makes it"))
+	var tip := res_name(r)
+	var shown: Texture2D = null
+	if not r in main.sim._storable():  # the port's: a building's service (a tavern's get-together)
+		var kinds: Array = main.sim._provider_kinds(r)
+		if not kinds.is_empty():
+			tip += "\n" + Lang.t("Provided by: {names}", {"names": " / ".join(kinds.map(func(k): return str(main.world.buildings[k].name)))})
+			shown = _build_icon(kinds[0])  # the icon to look for in the build menu
+	var t := icon("icons/resources/32/%03d.png" % int(r), tip + "\n" + Lang.t("Right click: who makes it"))
+	if shown != null:
+		t.texture = shown
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		t.custom_minimum_size = Vector2(32, 32)
 	t.mouse_filter = Control.MOUSE_FILTER_STOP
 	t.gui_input.connect(func(e):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT:
@@ -1360,7 +1481,9 @@ func _ship(ship: Dictionary, box: Control, fighting := false) -> void:
 			tb.tooltip_text = "Too far from the nearest tradeable warehouse"
 		else:
 			tb.tooltip_text = "Load/Unload" if main.sim.building_owner(partner) == main.sim.me else "Buy/Sell"
-		if main.sim.warehouse() == null:
+		if main.sim.routes.enabled(ship):  # on its route: only why it cannot unload, if so
+			hint.text = main.sim.routes.full_note(ship)
+		elif main.sim.warehouse() == null:
 			hint.text = Lang.t("Sail to the coast and build a warehouse within {distance} tiles of the ship.", {"distance": int(main.world.ship_build_distance)})
 		elif not main.sim.ship_at_warehouse(ship):
 			hint.text = "Sail next to a warehouse to load and unload goods."
@@ -1531,8 +1654,10 @@ func _buysell(box: Control) -> void:
 	var t = main.sim.trader
 	var post: Dictionary = st.trade if st != null else t.new_post()  # the settlement's trade post
 	headline("Buy or sell resources", box)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
+	var row := GridContainer.new()  # three a row (more slots at higher tiers: trader.SLOTS_BY_TIER)
+	row.columns = 3
+	row.add_theme_constant_override("h_separation", 12)
+	row.add_theme_constant_override("v_separation", 6)
 	box.add_child(row)
 	var picker := GridContainer.new()  # create_resource_selection_dialog, in the tab
 	picker.columns = 5
@@ -1563,7 +1688,7 @@ func _buysell(box: Control) -> void:
 				{"resource_name": res_name(s.res), "price": int(price), "limit": int(s.limit)})
 	var sid: int = int(st.id) if st != null else -1
 	var untouched := {}  # new offers whose slider was not moved yet
-	for i in t.SLOTS:
+	for i in post.slots.size():
 		var slot := Control.new()
 		slot.custom_minimum_size = Vector2(60, 60)
 		row.add_child(slot)

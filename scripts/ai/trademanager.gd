@@ -175,16 +175,14 @@ func organize_shipping() -> void:
 	if source == null:
 		return
 	var ai = sm.ai
-	var chosen = null
 	var ids: Array = ai.ship_states.keys()
 	ids.sort()
-	for id in ids:
-		if ai.ship_states[id] == "idle":
-			chosen = id
+	ids.reverse()  # the fork takes the last idle one
+	var chosen = ai.idle_cargo_ship(ids)
 	if chosen == null:
 		ai.request_ship()
 		return
-	ai.start_domestic_trade(source, sm, ai.sim_ship(chosen))
+	ai.start_domestic_trade(source, sm, chosen)
 
 
 func get_quota(holder: String, res: String) -> float:

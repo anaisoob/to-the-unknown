@@ -45,6 +45,7 @@ const NEW_SETTLEMENT_SETTLER_RATIO := 0.5
 const FIRE_STATION_FRACTION := 0.4
 const DOCTOR_FRACTION := 0.4
 
+var tools_held := false  # the goal of now lacks only tools that are kept for something else (difficulty.can_spend_tools)
 var ai
 var land_manager
 var settlement: Dictionary
@@ -54,6 +55,9 @@ var production  # the production goals (production.gd)
 var resource_manager
 var trade_manager
 var need_materials := false
+var founded_tick := 0  # when the AI took this settlement (saved; an older save: long ago)
+var last_build_tick := 0  # the last building it placed (build); saved, an older save: the load
+var tool_chain_stuck_since := -1  # since when a building of the tool chain has had no spot (production ToolsGoal)
 var field_replaced_tick := -1000000  # production._replace_surplus_field (the port's)
 var no_farm_room_tick := -1000000  # production.build_farm found no room for a farm (the port's)
 
@@ -61,6 +65,8 @@ var no_farm_room_tick := -1000000  # production.build_farm found no room for a f
 func _init(owner_ai, lm, create := true) -> void:
 	ai = owner_ai
 	land_manager = lm
+	founded_tick = int(ai.sim.tick)
+	last_build_tick = int(ai.sim.tick)
 	settlement = lm.settlement
 	# the village first: the land it does not use goes to production
 	village_builder = VillageBuilder.new(self, create)
@@ -125,7 +131,9 @@ func refresh_taxes_and_upgrade_permissions() -> void:
 	if int(ai.player.settler_level) == 0:
 		if _manual_upgrade(0, 1):
 			_set_taxes_and_permissions_prefix("early")
-	elif production.production("7") > 1e-9 and count_buildings("villageschool") == 0:
+	elif count_buildings("villageschool") == 0:
+		# (the fork's: only while bricks are made; a village without clay let its first
+		# sailors rise and then none: r37 seed 37, Hard's 45 sailors and 3 pioneers all game)
 		var free_boards := int(settlement.inventory.get("4", 0)) - int(ai.main.world.buildings.villageschool.costs.get("4", 0))
 		free_boards /= 2
 		if free_boards > 0:
@@ -135,7 +143,7 @@ func refresh_taxes_and_upgrade_permissions() -> void:
 		if need_materials:
 			_set_taxes_and_permissions_prefix("school")
 		else:
-			if ai.difficulty.easy():  # Easy as the fork: easing cost it a fifth of its people (seeds 2, 6, 11)
+			if not ai.difficulty.eases_taxes():
 				_set_taxes_and_permissions_prefix("final")
 			else:
 				_set_taxes_and_permissions(_eased_taxes(TAX_PREFIXES["final"][0]), TAX_PREFIXES["final"][1])
@@ -197,6 +205,8 @@ func _manual_upgrade(level: int, limit: int) -> bool:
 ## can_provide_resources: the village is complete (no tents left to build) and more than
 ## half of its houses are settlers' or better: it may supply a new settlement.
 func can_provide_resources() -> bool:
+	if not ai.has_clay():
+		return true  # the port's: without clay no bricks, no settlers: a village with clay first
 	if not village_builder.tent_queue.is_empty():
 		return false
 	var tents: Array = production.own_buildings("tent")
@@ -205,6 +215,12 @@ func can_provide_resources() -> bool:
 	# player has room for. The founder must add another village, even at early tiers.
 	if next_tier < ai.sim.tier_houses.size() \
 			and ai.sim.houses_from(str(ai.player.id), 0) < int(ai.sim.tier_houses[next_tier]):
+		return true
+	# the port's: a village with no room to grow, while the player has fewer houses than a
+	# later tier needs, wants the next village now, before a feeder island (ffr seed 40: Easy
+	# and Very easy on a middle-sized island, 17 houses, founded a feeder island first, spent
+	# their gold on it and stayed under the citizens' 25 houses all game)
+	if village_builder.grown_out and ai.sim.houses_from(str(ai.player.id), 0) < int(ai.sim.tier_houses.max()):
 		return true
 	var settlers := tents.filter(func(b): return int(b.level) >= 2).size()
 	return settlers > tents.size() * NEW_SETTLEMENT_SETTLER_RATIO
@@ -255,6 +271,7 @@ func build(kind: String, origin: Vector2i, orientation := 0) -> bool:
 		rot = ROTATIONS[orientation + 2 * ai.main.view_rng.randi_range(0, 1)]
 	ai.sim.pay(ai.main.world.buildings[kind].costs, settlement)
 	ai.main._place(kind, origin, rot, "", ai.player.id)
+	last_build_tick = int(ai.sim.tick)
 	return true
 
 
@@ -292,13 +309,12 @@ func short_of_farm_room() -> bool:
 
 
 func _no_squares_left() -> bool:
-	return int(production.count_available_squares(3, FEEDER_ISLAND_REQUIREMENT_CUTOFF)[1]) < FEEDER_ISLAND_REQUIREMENT_CUTOFF
+	return production.count_squares(3, FEEDER_ISLAND_REQUIREMENT_CUTOFF) < FEEDER_ISLAND_REQUIREMENT_CUTOFF
 
 
 func _have_feeder_island() -> bool:
 	for o in ai.settlement_managers:
-		if o.land_manager.feeder_island and int(o.production.count_available_squares(3,
-				USABLE_FEEDER_ISLAND_CUTOFF)[1]) >= USABLE_FEEDER_ISLAND_CUTOFF:
+		if o.land_manager.feeder_island and o.production.count_squares(3, USABLE_FEEDER_ISLAND_CUTOFF) >= USABLE_FEEDER_ISLAND_CUTOFF:
 			return true
 	return false
 
@@ -311,8 +327,15 @@ func add_goals(goals: Array) -> void:
 	var village := [] if land_manager.feeder_island else [COMMUNITY_GOAL, FAITH_GOAL, EDUCATION_GOAL, TENT_GOAL,
 		TRADING_SHIP_GOAL, COMBAT_SHIP_GOAL, FOUND_FEEDER_ISLAND_GOAL, FIRE_STATION_GOAL, DOCTOR_GOAL,
 		HYGIENE_GOAL]
+	# the port's: a village that has all the houses it will get (none left to build, no room
+	# to grow) takes its services with fewer houses than the goals ask (fight-for-res seed 37:
+	# Standard's village had room for 7 tents, the pavilion waits for 10, and it stayed at
+	# the Sailors with 21000 gold for the whole game)
+	var full: bool = village_builder.tent_queue.is_empty() and village_builder.grown_out
 	for g in village:
 		var min_tents := 1 if g[0] == "FaithGoal" and ai.difficulty.bootstrapping_tools(self) else int(g[2])
+		if full and tents > 0:
+			min_tents = mini(min_tents, tents)
 		if int(ai.player.settler_level) < int(g[3]) or min_tents > tents:
 			continue  # Goal.can_be_activated
 		if g[0] == "CommunityGoal" and not village_builder.village_building_missing("main_square"):
@@ -324,13 +347,16 @@ func add_goals(goals: Array) -> void:
 			continue
 		if g[0] == "HygieneGoal" and not village_builder.village_building_missing("public_bath"):
 			continue
-		if g[0] == "TentGoal" and village_builder.tent_queue.is_empty():
+		if g[0] == "TentGoal" and village_builder.tent_queue.is_empty() \
+				and not village_builder.try_grow():
 			continue
 		if g[0] == "TradingShipGoal" and (ai.boat_builders().is_empty() or not ai.need_more_ships
-				or ai.num_ships_being_built() > 0):
+				or not ai.may_order_trade_ship()
+				or (ai.num_ships_being_built() > 0 and ai.rescue_yard() == null) or ai.navy_planner.blockaded()
+				or not ai.difficulty.may_order_ship("HUKER_SHIP")):
 			continue
 		if g[0] == "CombatShipGoal" and (ai.boat_builders().is_empty() or not ai.need_more_combat_ships
-				or ai.num_ships_being_built() > 0 or not _has_cannons()):
+				or ai.num_ships_being_built() > 0 or not _has_cannons() or not ai.difficulty.may_order_ship("FRIGATE")):
 			continue
 		if g[0] == "FoundFeederIslandGoal" and (not _need_feeder_island() or _have_feeder_island()
 				or not ai.can_found_feeder_island()):
@@ -353,6 +379,7 @@ func _has_cannons() -> bool:
 ## Goal.execute -> a GOAL_RESULT name (skip, block_settlement, block_all).
 func execute_goal(name: String) -> String:
 	var result := "skip"
+	tools_held = false
 	match name:
 		"CommunityGoal":
 			result = village_builder.build_village_building("main_square")
@@ -373,22 +400,25 @@ func execute_goal(name: String) -> String:
 			ai.build_combat_ship()
 			result = "ok"
 		"FoundFeederIslandGoal":  # the founder looks for a feeder island, the village waits
-			ai.found_feeder_island()
+			# (deferred below Hard while the AI has few houses: then it holds nothing back)
+			if not ai.difficulty.defers_feeder():
+				ai.found_feeder_island()
 			# the port's: asked only because no farm fits, the village goes on growing meanwhile
-			result = "need_resources" if ai.difficulty.level != "hard" and _no_squares_left() else "skip"
+			result = "need_resources" if not ai.difficulty.feeder_first() and _no_squares_left() \
+					and not ai.difficulty.defers_feeder() else "skip"
 		"BoardsGoal", "FoodGoal", "MeatGoal", "SignalFireGoal", "BricksGoal", "ClayDepositCoverageGoal", "TextileGoal", "GetTogetherGoal", "SaltGoal", "TobaccoProductsGoal", "BeerGoal",\
 				"ToolsGoal", "CannonGoal", "CoastalTowerGoal", "MountainCoverageGoal", "StoneDepositCoverageGoal", "BoatBuilderGoal",\
 				"EnlargeCollectorAreaGoal", "ImproveCollectorCoverageGoal", "StorageSpaceGoal", "FeederFoodGoal",\
 				"FeederTextileGoal", "FeederLiquorGoal", "FeederSaltGoal", "FeederTobaccoProductsGoal", "FeederBeerGoal",\
-				"BreadGoal", "FeederMeatGoal", "FeederBreadGoal":
+				"BreadGoal", "FeederMeatGoal", "FeederBreadGoal", "CandlesGoal":
 			result = production.execute(name)
 	if ai.goal_trace.has(name):
 		print("goaltrace min %.1f %s sm%d %s -> %s" % [ai.sim.tick / 960.0, ai.player.id, ai.settlement_managers.find(self), name, result])
 	match result:  # Goal._translate_build_result
 		"ok":
 			return "block_all"
-		"need_resources":
-			return "block_settlement"
+		"need_resources":  # (not for tools kept for something else: the other goals go on)
+			return "skip" if tools_held else "block_settlement"
 	return "skip"
 
 
@@ -480,7 +510,8 @@ func save_state() -> Dictionary:
 	return {"island": land_manager.island, "village": village_builder.save_state(),
 		"production": production_builder.save_state(), "resources": resource_manager.save_state(),
 		"trade": trade_manager.save_state(), "no_farm_room": no_farm_room_tick,
-		"field_replaced": field_replaced_tick}
+		"field_replaced": field_replaced_tick, "founded": founded_tick,
+		"tool_chain_stuck": tool_chain_stuck_since, "last_build": last_build_tick}
 
 
 func load_state(d: Dictionary) -> void:
@@ -490,3 +521,6 @@ func load_state(d: Dictionary) -> void:
 	trade_manager.load_state(d.get("trade", {}))
 	no_farm_room_tick = int(d.get("no_farm_room", -1000000))
 	field_replaced_tick = int(d.get("field_replaced", -1000000))
+	founded_tick = int(d.get("founded", -1000000))
+	tool_chain_stuck_since = int(d.get("tool_chain_stuck", -1))
+	last_build_tick = int(d.get("last_build", ai.sim.tick))

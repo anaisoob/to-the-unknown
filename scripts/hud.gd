@@ -221,14 +221,22 @@ func _resources_now() -> Array:
 	if main.ui.bar_settlement() == null and main.ui.construction_ship == null:
 		return []  # no settlement (yet, or the mouse is off them): only the gold
 	if main.ui.construction.is_empty():
-		var list := resources_of(main.ui.bar_settlement())
-		return list + [""] if _show_dummy or list.is_empty() else list
+		var room := max_slots()
+		var list := resources_of(main.ui.bar_settlement()).slice(0, room)
+		return list + [""] if (_show_dummy or list.is_empty()) and list.size() < room else list
 	# set_construction_mode: the tier's construction goods and whatever else it costs
 	var list: Array = CONSTRUCTION_RESOURCES[mini(main.sim.settler_level, 1)].duplicate()
 	for r in main.ui.construction:
 		if r != "1" and not r in list:
 			list.append(r)
 	return list
+
+
+## The port's: as many slots as fit in one row before the minimap (on a narrow window the
+## last ones of a longer list wait till it is wider again).
+func max_slots() -> int:
+	var hud_left: float = root.size.x - 230 - MARGIN_RIGHT
+	return maxi(1, int((hud_left - 8 - RES_X + (RES_STEP - 49)) / RES_STEP))
 
 
 ## The slots changed: those still at their place stay (a new one would close the tip of the one
@@ -282,6 +290,16 @@ func _rebuild_entries(list: Array) -> void:
 		_place_city()
 
 
+## A good's name, and (the port's) what the settlement's buildings and houses made and used
+## of it a minute lately: "Salt / made 10.7 a minute, used 10.2".
+func rate_tip(r: String, rates: Dictionary) -> String:
+	var tip: String = Lang.t(main.world.resources[r].name.capitalize())
+	if rates.has(r):
+		tip += "\n" + Lang.t("made {made} a minute, used {used}", {
+			"made": "%.1f" % rates[r][0], "used": "%.1f" % rates[r][1]})
+	return tip
+
+
 ## The interface size changed: the goods' icons again (sharp ones at a larger size).
 func ui_scale_changed() -> void:
 	gold_icon.texture = main.ui.res_icon("1")
@@ -305,12 +323,19 @@ func update() -> void:
 		balance_label.text = "%+d" % bal
 		balance_label.add_theme_color_override("font_color", BROWN)
 		_check_gold(ui._have("1"), bal)
+	var st = ui.bar_settlement() if ui.construction_ship == null else null
+	var rates: Dictionary = main.sim.flow_rates(st) if st != null else {}
 	for r in entries:
 		if r == "":
 			continue
 		var e: Array = entries[r]
 		var have: int = ui._have(r)
 		e[1].text = str(have)
+		var tip := rate_tip(r, rates)
+		# (a new text closes a tip being shown: the hovered good's keeps its numbers till left)
+		var hovered = root.get_viewport().gui_get_hovered_control()
+		if e[0].tooltip_text != tip and not (hovered != null and (hovered == e[0] or e[0].is_ancestor_of(hovered))):
+			e[0].tooltip_text = tip
 		var costs: bool = ui.construction.has(r)
 		e[2].visible = costs
 		e[3].visible = costs
@@ -430,7 +455,7 @@ func _choose_resource(i: int) -> void:
 	scroll.add_child(grid)
 	var now := resources_of(st)
 	var goods: Array = main.world.resources.keys().filter(func(r):
-		return main.world.resources[r].tradeable and not r in now)
+		return r in main.sim._storable() and not r in now)  # the port's: also candles, corn, hops
 	goods.sort_custom(func(a, b): return int(a) < int(b))
 	for r in [""] + goods:
 		var b := TextureButton.new()
@@ -546,12 +571,14 @@ func _tip(text: String, action: String) -> String:
 	return Lang.t(text) if keys.is_empty() else Lang.t(text + " ({key})", {"key": Hotkeys.key_name(keys[0]).capitalize()})
 
 
-## The port's own warnings (the fork says nothing): the gold is a PositiveStorage, so running
-## costs that cannot be paid are simply not taken. Once when the gold lasts only about
-## LOW_MONTHS more months of the deficit, once when it is gone; again only after the balance
-## or the gold has recovered (no repeats while the gold goes up and down near nothing).
+## The port's own warnings (the fork says nothing; when the gold is gone buildings stop,
+## sim._unpaid_month). Once when the gold lasts only about LOW_MONTHS more months of the
+## deficit, once at SOON_MONTHS, once when it is gone (unless buildings stopped then: their
+## message says it); again only after the balance or the gold has recovered (no repeats
+## while the gold goes up and down near nothing).
 const LOW_MONTHS := 10
-var _gold_warned := 0  # 0 none, 1 low, 2 empty
+const SOON_MONTHS := 2
+var _gold_warned := 0  # 0 none, 1 low, 2 soon, 3 empty
 
 
 func _check_gold(gold: int, bal: int) -> void:
@@ -559,9 +586,13 @@ func _check_gold(gold: int, bal: int) -> void:
 		return
 	if bal >= 0 or gold > -bal * LOW_MONTHS * 2:
 		_gold_warned = 0
-	elif gold <= 0 and _gold_warned < 2:
+	elif gold <= 0 and _gold_warned < 3:
+		_gold_warned = 3
+		if main.sim.tick - int(main.sim.player.get("unpaid_stopped_at", -main.sim.MONTH * 2)) > main.sim.MONTH:
+			main.ui.add_custom("Your treasury is empty: the running costs of your buildings can no longer be paid. Raise the taxes, sell goods or pause buildings you do not need.")
+	elif gold <= -bal * SOON_MONTHS and _gold_warned < 2:
 		_gold_warned = 2
-		main.ui.add_custom("Your treasury is empty: the running costs of your buildings can no longer be paid. Raise the taxes, sell goods or pause buildings you do not need.")
+		main.ui.add_custom("Your gold lasts only about two more months: then the buildings you need least stop, defense towers first.")
 	elif gold <= -bal * LOW_MONTHS and _gold_warned < 1:
 		_gold_warned = 1
 		main.ui.add_custom("Your gold is running low: your buildings cost more each month than your taxes and trade bring in.")
@@ -742,6 +773,12 @@ func _build_tab_area() -> void:
 	panel.offset_right = panel.offset_left + 251
 	panel.offset_top = 209 + MARGIN_TOP - 52
 	panel.custom_minimum_size = Vector2(251, 60 + 7 * 50 + 88)  # TabBG amount 7
+	# the wheel its controls leave (a scroll area at its end) stops here and does not zoom
+	# the map (it did while a panel's list was scrolled)
+	panel.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN,
+				MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]:
+			panel.accept_event())
 	panel.visible = false
 	root.add_child(panel)
 	root.move_child(tab_buttons, -1)  # the tab buttons lie over the panel's edge

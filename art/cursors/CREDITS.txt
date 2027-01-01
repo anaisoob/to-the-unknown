@@ -1,0 +1,10 @@
+Mouse cursors (art/cursors, made by make.py)
+
+- Arrow and tearing arrow with the bomb (the bomb now whole, moved a little right): drawn anew at twice the size by anaisoob, To The
+  Unknown fork, following content/gui/images/cursors/cursor.png and cursor_tear.png of
+  Unknown Horizons by greyghost (2008), retouched by dauerflucher (2009). No source file of
+  them exists in Unknown Horizons' gfx repository or history.
+- Text cursor: anaisoob, To The Unknown fork (development/make_text_cursor.py), drawn here at
+  twice the size.
+
+CC BY-SA 3.0.

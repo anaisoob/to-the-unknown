@@ -842,6 +842,15 @@ func summary() -> String:
 		main.sim.units.size(), main.sim.ships.map(func(sh): return sh.inv), main.roads.size(), main.objects.size()]
 
 
+## One frame with the game paused: nodes freed with queue_free go only at a frame's end, so a
+## long headless run that steps the sim in a loop lets one pass each game minute.
+func _paused_frame() -> void:
+	var rate: int = main.tick_rate
+	main.tick_rate = 0
+	await main.get_tree().process_frame
+	main.tick_rate = rate
+
+
 func report(seconds: int) -> void:
 	print("now: ", summary())
 	main.sim.diplomacy_changed.connect(func(old_state, new_state, a, b):
@@ -850,9 +859,13 @@ func report(seconds: int) -> void:
 	main.sim.call_costs.clear()
 	for i in seconds * main.sim.TICKS_PER_SECOND:
 		main.sim.step()
+		if (i + 1) % (60 * main.sim.TICKS_PER_SECOND) == 0:
+			await _paused_frame()  # as in --run
 		if aitrace > 0 and main.sim.tick % (aitrace * main.sim.TICKS_PER_SECOND) == 0:
 			for ai in main.ais:
 				print(ai_trace(ai))
+				if ai.why_trace:
+					print(ai_why(ai))
 				var flow: Dictionary = main.sim.gold_flow.get(str(ai.player.id), {})
 				var keys := flow.keys()
 				keys.sort_custom(func(a, b): return absi(flow[a]) > absi(flow[b]))
@@ -943,6 +956,25 @@ func ai_trace(ai) -> String:
 		ai.player.id, ai.personality, main.sim.tick / 960, int(ai.player.gold), ai.difficulty.ai_balance(), ai.difficulty.mode,
 		people, n, limit, inv.get("5", 0), inv.get("3", 0), inv.get("6", 0), inv.get("4", 0), inv.get("7", 0),
 		ai.settlement_managers.size(), free, ai.need_feeder_island, ai.missions.map(func(m): return m.type), perms, why]
+
+
+## One line of --aiwhy: per settlement the houses still to build, whether the village found
+## no room to grow, whether it may supply a new one; whether the AI wants another village;
+## why the founder did not found since the last line (AI ticks per reason); and per island
+## [ours, flat free land, value, clay, iron].
+func ai_why(ai) -> String:
+	var villages: Array = ai.settlement_managers.map(func(sm): return "island %d%s: %d houses, %d to build, grown out %s, may supply %s" % [
+		sm.land_manager.island, " (feeder)" if sm.land_manager.feeder_island else "", sm.count_buildings("tent"),
+		sm.village_builder.tent_queue.size(), sm.village_builder.grown_out, sm.can_provide_resources()])
+	var islands := []
+	for i in main.islands.size():
+		var e: Array = ai.evaluate_island(i)
+		islands.append("%d%s %d/%d%s%s" % [i, "*" if ai.islands.has(i) else "", int(e[0]), int(e[1]),
+			" clay" if e[2] else "", " iron" if e[3] else ""])
+	var why: Dictionary = ai.why_found
+	ai.why_found = {}
+	return "aiwhy %s min %3d wants village %s founder %s villages [%s] islands (free/value) %s" % [ai.player.id,
+		main.sim.tick / 960, ai.want_another_village(), why, "; ".join(villages), ", ".join(islands)]
 
 
 func _kind_counts(st: Dictionary) -> Dictionary:
@@ -1494,6 +1526,9 @@ func run_cmdline(args: Dictionary) -> void:
 		ship_test()
 	if args.has("combat"):  # --combat=duel|hunt|cross[:seconds]
 		combat_test(args.combat)
+	if args.has("unpaidtest"):  # --unpaidtest=SECS (with --loadfrom): no gold and the lowest taxes, half the time
+		unpaid_test(int(args.unpaidtest))
+		return
 	if args.has("oldvillages"):  # --oldvillages[=SECS] (with --loadfrom of an AI game): as a full town from before the merchants
 		old_villages_test(int(args.oldvillages) if args.oldvillages != "" else 600)
 	if args.has("merchants"):
@@ -1505,6 +1540,11 @@ func run_cmdline(args: Dictionary) -> void:
 		main.ui.update_toolbar()
 	if args.has("gold"):  # --gold=N: the local player's gold (the warnings when it runs out)
 		main.sim.gold = int(args.gold)
+	if args.has("tax"):  # --tax=X: every tier's tax in the local player's settlements (0.5 .. 1.5)
+		for st in main.sim.settlements:
+			if st.owner == main.sim.me:
+				for level in st.tax.size():
+					main.sim.set_tax(st, level, float(args.tax))
 	if args.has("sinkship"):  # --sinkship[=SECS]: the local player's ships go down (game over without a settlement)
 		_sink_my_ships(int(args.sinkship if args.sinkship != "" else "3"))
 	if args.has("frigatelost"):  # --frigatelost (Tutorial 2's pirate task): the frigate sunk, the boat builders torn down
@@ -1544,6 +1584,8 @@ func run_cmdline(args: Dictionary) -> void:
 		args_scare = args.has("scare")
 		route_test(int(args.routetest), args.has("wait"), args.has("reach"), args.has("restart"), args.has("addgood"),
 				args.has("window"))
+	if args.has("harbourtest"):  # --harbourtest (with --quickstart --map=triple --nopirate)
+		harbour_test()
 	if args.has("twosettlements"):  # --twosettlements=SECS (with --quickstart, a map of islands)
 		two_settlements(int(args.twosettlements))
 		if args.has("look2"):  # previews: the camera on the second settlement's warehouse
@@ -1602,6 +1644,8 @@ func run_cmdline(args: Dictionary) -> void:
 		main.logbook.open(lb[0], lb[1] if lb.size() > 1 else "")
 	if args.has("follow"):  # --follow=ai2: Standard and Very easy follow that AI player instead of the human (tests)
 		preload("res://scripts/ai/difficulty.gd").follow = str(args.follow)
+	if args.has("aiwhy"):  # --aiwhy (with --aitrace): each AI's village state, why it does not found, its islands
+		preload("res://scripts/ai/aiplayer.gd").why_trace = true
 	if args.has("goaltrace"):  # --goaltrace=BeerGoal,BreadGoal: each run of those AI goals and its result
 		for g in str(args.goaltrace).split(","):
 			preload("res://scripts/ai/aiplayer.gd").goal_trace[g] = true
@@ -1609,13 +1653,27 @@ func run_cmdline(args: Dictionary) -> void:
 		main.sim.tier_reached.connect(func(pid: String, level: int):
 			print("tiertimes: minute %.1f %s reached %s with %d inhabitants" % [main.sim.tick / float(main.sim.TICKS_PER_SECOND) / 60.0,
 				pid, main.world.tier_names[level], _inhabitants_of(pid)]))
+	var run_rows := []  # --airunlog=FILE (with --run): every 10 minutes each AI's tier, people and gold
 	if args.has("run"):  # --run=SECS: the game runs on that long first (e.g. before --saveto)
 		for i in int(args.run) * main.sim.TICKS_PER_SECOND:
 			main.sim.step()
+			if (i + 1) % (60 * main.sim.TICKS_PER_SECOND) == 0:
+				# a frame each game minute, with the game paused: the nodes freed with queue_free
+				# go only at a frame's end (without it a 3-hour run piled up ~6 GB of them)
+				await _paused_frame()
+			if args.has("airunlog") and (i + 1) % (600 * main.sim.TICKS_PER_SECOND) == 0:
+				var cells := ["%d" % ((i + 1) / main.sim.TICKS_PER_SECOND / 60)]
+				for p in main.sim.players:
+					if p.get("ai", false):
+						cells.append("%s, %d people, %d gold" % [main.world.tier_names[int(p.settler_level)],
+								_inhabitants_of(str(p.id)), int(p.gold)])
+				run_rows.append("| " + " | ".join(cells) + " |")
 			var trace_every := int(args.get("aitrace", "0"))  # --aitrace=SECS with --run too: each AI and its settlements
 			if trace_every > 0 and i % (trace_every * main.sim.TICKS_PER_SECOND) == 0 and i > 0:
 				for ai in main.ais:
 					print(ai_trace(ai))
+					if ai.why_trace:
+						print(ai_why(ai))
 					for sm in ai.settlement_managers:
 						print("  island %d%s: %s" % [sm.land_manager.island, " (feeder)" if sm.land_manager.feeder_island else "",
 							_kind_counts(sm.settlement)])
@@ -1634,6 +1692,8 @@ func run_cmdline(args: Dictionary) -> void:
 						mine.filter(func(b): return b.kind == "publicbath").size(),
 						_stored(p, "91"), _stored(p, "151"), _stored(p, "152"), _names(main.sim.declines.get(str(p.id), {})), _unreached(houses),
 						_unmet(houses), _decline_cost(str(p.id), houses)])
+		if args.has("airunlog"):
+			_append_ai_run(args, run_rows)
 		if args.has("tiertimes") and DisplayServer.get_name() == "headless":
 			main.get_tree().quit()
 	if args.has("diplomacy"):  # --diplomacy[=ally|enemy] (with --ai=N): the diplomacy menu open
@@ -1663,7 +1723,7 @@ func run_cmdline(args: Dictionary) -> void:
 			main.get_tree().quit(0 if merchants_passed else 1)  # saved: the test's result
 	if args.has("report"):
 		aitrace = int(args.get("aitrace", "0"))
-		report(int(args.report))
+		await report(int(args.report))
 	if args.has("select"):  # e.g. --select=warehouse, the first building of that kind
 		var found: Array = main.objects.filter(func(o): return o.kind == args.select)
 		if args.has("selectai"):  # --selectai: one of another player (its enemy tabs)
@@ -1857,7 +1917,9 @@ func run_cmdline(args: Dictionary) -> void:
 					break
 			for i in 6:
 				await main.get_tree().process_frame
-		if args.has("clean"):  # --clean: no messages and no open dialog over the picture
+		if args.has("clean"):  # --clean: no messages, panel or open dialog over the picture
+			main.ui.select(null)
+			main.ui.show_toast("")
 			main.ui.message_box.visible = false
 			for n in main.get_children():
 				if n is CanvasLayer and n.layer == 20:
@@ -2155,3 +2217,103 @@ func _unmet(houses: Array) -> Dictionary:
 			var n: String = main.world.resources[r].name
 			out[n] = int(out.get(n, 0)) + 1
 	return out
+
+
+## --airunlog=FILE: this AI test game appended to FILE (a Markdown table per run), so that
+## the AI's progress can be compared over time.
+func _append_ai_run(args: Dictionary, rows: Array) -> void:
+	var path := str(args.airunlog)
+	var levels: PackedStringArray = str(args.get("aidiff", "")).split(",")
+	var ais: Array = main.sim.players.filter(func(p): return p.get("ai", false))
+	var f := FileAccess.open(path, FileAccess.READ_WRITE if FileAccess.file_exists(path) else FileAccess.WRITE)
+	if f == null:
+		push_error("cannot write %s" % path)
+		return
+	f.seek_end()
+	var git := []
+	var root := ProjectSettings.globalize_path("res://")
+	OS.execute("git", ["-C", root, "log", "-1", "--format=%h %s"], git)
+	var dirty := []
+	OS.execute("git", ["-C", root, "status", "--porcelain", "--untracked-files=no"], dirty)
+	if not git.is_empty() and not dirty.is_empty() and str(dirty[0]).strip_edges() != "":
+		git[0] = str(git[0]).strip_edges().left(52) + " + changes"
+	f.store_line("\n## %s, %s, map %s, seed %s, %d min" % [Time.get_datetime_string_from_system().replace("T", " "),
+			str(git[0]).strip_edges() if not git.is_empty() else "?", args.get("map", "?"), args.get("seed", "?"),
+			int(args.run) / 60])
+	f.store_line("")
+	f.store_line("| minute | " + " | ".join(range(ais.size()).map(func(i): return "%s %s" % [ais[i].id, levels[i] if i < levels.size() else ""])) + " |")
+	f.store_line("|---" + "|---".repeat(ais.size()) + "|")
+	for r in rows:
+		f.store_line(r)
+	f.close()
+
+
+## A full bay: the second warehouse's bay filled with idle ships (every sea tile within 11 of
+## it); a route ship bound there, and the free trader sent there. Prints the route's note
+## after 40 s and whether the trader's message came.
+func harbour_test() -> void:
+	two_settlements(0)
+	var sim = main.sim
+	var whs: Array = sim.warehouses()
+	var told := []
+	sim.message.connect(func(id, _p, v):
+		if id == "TRADER_HARBOUR_FULL":
+			told.append(v))
+	var centre := Vector2(whs[1].origin + Vector2i.ONE)
+	var blockers := 0
+	for c in main.sea_cells:
+		if Vector2(c).distance_to(centre) <= 11.0:
+			sim.add_ship(c, {})
+			blockers += 1
+	var ship: Dictionary = sim.add_ship(sea_near(whs[0].origin, 3), {})
+	var routes = sim.routes
+	routes.append(ship, whs[0].id)
+	routes.append(ship, whs[1].id)
+	routes.add_to_resource_list(ship, 1, "6", -5)
+	routes.enable(ship)
+	routes.move_to_next(ship, true)
+	print("harbour: %d ships in the second bay" % blockers)
+	for i in 40 * sim.TICKS_PER_SECOND:
+		sim.step()
+	print("harbour route note: '%s'" % routes.full_note(ship))
+	var t: Dictionary = sim.trader.create_ship(sea_near(whs[1].origin, 14))
+	sim.trader.send_to_warehouse(t, whs[1])
+	sim.trader.send_to_warehouse(t, whs[1])  # at once again: told only once
+	print("harbour trader told %d time(s): %s" % [told.size(), told])
+
+
+## The no-gold rule (sim._unpaid_month): the player's gold taken and his taxes at the lowest
+## for the first half, then the taxes high again; each month what stopped and started.
+func unpaid_test(seconds: int) -> void:
+	var sim = main.sim
+	var told := []
+	sim.message.connect(func(id, point, _v):
+		if id in ["BUILDINGS_UNPAID", "BUILDING_PAID_AGAIN"]:
+			told.append("%s %s" % [id, point]))
+	var old_tax := {}
+	for st in sim.settlements:
+		if st.owner == sim.me:
+			old_tax[st.id] = st.tax.duplicate()
+			for level in st.tax.size():
+				sim.set_tax(st, level, sim.TAX_MIN)
+	sim.player.gold = 0
+	for i in seconds * sim.TICKS_PER_SECOND:
+		sim.step()
+		if i == seconds * sim.TICKS_PER_SECOND / 2:
+			for st in sim.settlements:
+				if old_tax.has(st.id):
+					for level in st.tax.size():
+						sim.set_tax(st, level, sim.TAX_MAX)
+			print("  taxes up at t=%ds" % (i / sim.TICKS_PER_SECOND))
+		if i % sim.MONTH == sim.MONTH - 1:
+			var kinds := {}
+			var shown := 0
+			for b in sim.buildings:
+				if b.has("unpaid"):
+					kinds[b.kind] = int(kinds.get(b.kind, 0)) + 1
+				if sim.status_of(b) == "unpaid":
+					shown += 1
+			print("t=%ds gold %d balance %d stopped %s icons %d %s" % [(i + 1) / sim.TICKS_PER_SECOND,
+				int(sim.player.gold), main.ui.hud.balance(), kinds, shown, told])
+			told.clear()
+	main.get_tree().quit(0)

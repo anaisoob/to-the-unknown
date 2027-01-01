@@ -1,5 +1,10 @@
-The HD Citizens residences as_stonehouse6 to as_stonehouse10 are the townhouses
+The HD Citizens residences as_stonehouse6 to as_stonehouse14 are the townhouses
 as_stonehouse1 and as_stonehouse4 with other roofs and walls (flat and curved clay
 tiles, limewashed and sandstone walls), made for To The Unknown after the original
 Citizens house by Viktoria S. Creative Commons Attribution ShareAlike 3.0 Unported.
 Render: art/citizen-townhouses/variants.py of To The Unknown.
+
+as_stonehouse15 to as_stonehouse18 are the same townhouses with a stone ground floor and a
+timber-framed upper storey (plaster and oak framing), made for To The Unknown, with AI
+assistance. Creative Commons Attribution ShareAlike 3.0 Unported.
+Render: art/citizen-townhouses/timbered.py of To The Unknown.

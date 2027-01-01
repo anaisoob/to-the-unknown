@@ -63,6 +63,8 @@ func _sprite(alpha: float) -> Sprite2D:
 
 
 var _placed_for := -1
+var _fishers := []      # the fishermen's boats, looked up now and then
+var _fishers_age := 60  # frames since
 
 
 func update(delta: float, speed: float) -> void:
@@ -105,9 +107,12 @@ func _follow(elapsed: float) -> void:
 		if ship.seg != null:
 			var actions_set := _ship_set(ship)
 			movers.append(["s%d" % int(ship.id), main.ships.ship_position(ship), actions_set])
-	for pair in main.unit_sprites.values():
-		var u: Dictionary = pair[0]
-		if u.type == "Fisher" and u.seg != null and u.visible:
+	_fishers_age += 1
+	if _fishers_age > 60:  # (hundreds of carriers and animals are not asked every frame)
+		_fishers_age = 0
+		_fishers = main.unit_sprites.values().filter(func(p): return p[0].type == "Fisher").map(func(p): return p[0])
+	for u in _fishers:
+		if u.seg != null and u.visible and main.unit_sprites.has(u.id):
 			var t := clampf((main.sim.tick + main.tick_acc - float(u.seg[2])) / float(u.seg[3]), 0.0, 1.0)
 			movers.append(["u%d" % int(u.id), Vector2(u.seg[0]).lerp(Vector2(u.seg[1]), t), "as_fisher0"])
 	var new_tracks := {}

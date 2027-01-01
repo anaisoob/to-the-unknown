@@ -40,6 +40,18 @@ var num_sections := 0
 var current_section := 0
 var roads_built := false
 var special_building_assignments := {}  # purpose -> {producer origin: [residence origins]}
+## The port's (Standard and Hard): a village whose tents are all built grows a new section on
+## free production land of its island. The fork gives the village a fixed share of the island
+## when it is founded (seed 10: Hard's 1459-tile island, 32 tents, full at minute 25, and no
+## big island left; 33 houses all game). The tick it last looked for room.
+var grow_tried := -1
+var grown_out := false  # the last look found no room to grow (the village has all its houses)
+const GROW_RETRY := 2 * 960       # ticks between looks
+const GROW_SIDE := 20             # the new section's square, at most
+const GROW_MIN_FREE := 120        # free tiles it needs at least
+const GROW_KEEP_FREE := 200       # free production land that stays for fields and workshops
+const GROW_MIN_TENTS := 6
+const GROW_REACH := 10            # free tiles this near the settlement (across or down): one storage tent reaches them
 
 
 func _init(settlement_manager, create := true) -> void:
@@ -430,9 +442,11 @@ func _sorted_positions(purpose: String) -> Array:
 
 ## _replace_planned_residence: up to max_buildings tent spots become the new building,
 ## each where it covers the most tents near the middle of the rest.
-func _replace_planned_residence(new_purpose: String, max_buildings: int, capacity: int, only_free := false) -> void:
+func _replace_planned_residence(new_purpose: String, max_buildings: int, capacity: int, only_free := false, section := -1) -> void:
 	var tent_range_sq: int = radius_of("tent") * radius_of("tent")
 	var planned_tents := _sorted_positions("residence")
+	if section >= 0:  # (a grown section: its own tents only)
+		planned_tents = planned_tents.filter(func(r): return int(plan[r.position][1]) == section)
 	var possible := planned_tents.duplicate()
 	if only_free:
 		possible = possible.filter(func(r): return Geom.cells(r).all(func(c): return main().occupied.get(c) == null))
@@ -613,6 +627,163 @@ func _create_special_village_building_assignments() -> void:
 			assigned[o[1]].append(o[2])
 
 
+## Standard and Hard: a village whose tent spots are all built takes the best GROW_SIDE square
+## of free production land as a new section (main square, roads, tents, services), while
+## GROW_KEEP_FREE free tiles stay for production. Looked for every GROW_RETRY ticks.
+func try_grow() -> bool:
+	var tick: int = sm.ai.sim.tick
+	if not tent_queue.is_empty() or (grow_tried >= 0 and tick - grow_tried < GROW_RETRY):
+		return false
+	grow_tried = tick
+	if _queue_reached_spots():
+		return true
+	grown_out = true
+	var lm = sm.land_manager
+	var pb = sm.production_builder
+	var coast: Dictionary = lm.coast_cells()
+	var free := {}
+	for c in lm.production:
+		if pb.plan.get(c, "") == "none" and not coast.has(c) and lm.coords_usable(c):  # (wild trees too)
+			free[c] = true
+	if free.size() < GROW_MIN_FREE + GROW_KEEP_FREE:
+		return false
+	# the port's: only what the settlement reaches with its next storage tent (the emptiest
+	# square of a big island lay far beyond it: no house was ever built there, and the land was
+	# lost to the fields); the next look reaches further
+	var all_free: int = free.size()
+	free = _near_settlement(free)
+	if free.size() < GROW_MIN_FREE:
+		return false
+	var lo := Vector2i(1 << 30, 1 << 30)
+	var hi := Vector2i(-(1 << 30), -(1 << 30))
+	for c in free:
+		lo = Vector2i(mini(lo.x, c.x), mini(lo.y, c.y))
+		hi = Vector2i(maxi(hi.x, c.x), maxi(hi.y, c.y))
+	var w := mini(GROW_SIDE, hi.x - lo.x + 1)
+	var h := mini(GROW_SIDE, hi.y - lo.y + 1)
+	# free tiles in every w x h square (a summed table), the most first, then nearest the
+	# settlement's warehouse
+	var sw := hi.x - lo.x + 2
+	var sum := PackedInt32Array()
+	sum.resize(sw * (hi.y - lo.y + 2))
+	for y in range(lo.y, hi.y + 1):
+		for x in range(lo.x, hi.x + 1):
+			var i := (y - lo.y + 1) * sw + (x - lo.x + 1)
+			sum[i] = (1 if free.has(Vector2i(x, y)) else 0) + sum[i - 1] + sum[i - sw] - sum[i - sw - 1]
+	var wh = sm.warehouse()
+	var home: Vector2i = wh.origin if wh != null else lo
+	var best := Vector2i(-1, -1)
+	var best_n := 0
+	var best_d := 0
+	for y in range(lo.y, hi.y - h + 2):
+		for x in range(lo.x, hi.x - w + 2):
+			var x0 := x - lo.x
+			var y0 := y - lo.y
+			var n := sum[(y0 + h) * sw + x0 + w] - sum[y0 * sw + x0 + w] - sum[(y0 + h) * sw + x0] + sum[y0 * sw + x0]
+			var d := absi(x + w / 2 - home.x) + absi(y + h / 2 - home.y)
+			if n > best_n or (n == best_n and d < best_d):
+				best = Vector2i(x, y)
+				best_n = n
+				best_d = d
+	# the port's: a square holding more than may go to the village gives its part nearest the
+	# warehouse (ffr seed 40: Very easy's village on a middle-sized island held 11 houses, the
+	# best square 150 of its 330 free tiles, so it never grew, and two such villages stayed
+	# under the 25 houses the citizens need all game)
+	var allowed: int = mini(best_n, all_free - GROW_KEEP_FREE)
+	if allowed < GROW_MIN_FREE:
+		return false
+	var in_square := []
+	for dx in w:
+		for dy in h:
+			var c := best + Vector2i(dx, dy)
+			if free.has(c):
+				in_square.append(c)
+	in_square.sort_custom(func(a, b): return absi(a.x - home.x) + absi(a.y - home.y) < absi(b.x - home.x) + absi(b.y - home.y) \
+			or (absi(a.x - home.x) + absi(a.y - home.y) == absi(b.x - home.x) + absi(b.y - home.y) and (a.y < b.y or (a.y == b.y and a.x < b.x))))
+	var cells := {}
+	for c in in_square.slice(0, allowed):
+		cells[c] = true
+	var found: Array = _create_section_plan(cells, {}, {})
+	if int(found[0]) < GROW_MIN_TENTS:
+		return false
+	var sp: Dictionary = found[1]
+	_optimize_section_plan(sp)
+	var lookup := _create_tent_queue(sp)
+	var section := num_sections
+	num_sections += 1
+	for c in sp:
+		if sp[c] == "none":
+			continue  # stays production land
+		plan[c] = [sp[c], section, lookup.get(c)]
+		lm.village[c] = true
+		lm.production.erase(c)
+		pb.plan.erase(c)
+		if sp[c] == "road":
+			lm.roads[c] = true
+	pb.version += 1
+	var tents: int = plan.values().filter(func(e): return e[0] == "residence" and int(e[1]) == section).size()
+	var num_other := 0
+	var left := tents
+	while left > 0:
+		num_other += 1
+		left -= 1 + NORMAL_COVERAGE_BUILDING_CAPACITY
+	for p in ["pavilion", "village_school", "tavern", "public_bath"]:
+		_replace_planned_residence(p, num_other, MAX_COVERAGE_BUILDING_CAPACITY, true, section)
+	_replace_planned_residence("fire_station", maxi(1, tents / NORMAL_FIRE_STATION_CAPACITY), MAX_FIRE_STATION_CAPACITY, true, section)
+	_replace_planned_residence("doctor", maxi(1, tents / NORMAL_DOCTOR_CAPACITY), MAX_DOCTOR_CAPACITY, true, section)
+	_create_special_village_building_assignments()
+	_recreate_tent_queue()
+	roads_built = false
+	grown_out = false
+	return true
+
+
+## Those of the tiles at most GROW_REACH from the settlement's land, across and down (a
+## summed table of its land).
+func _near_settlement(tiles: Dictionary) -> Dictionary:
+	var land: Dictionary = sm.settlement.area
+	if land.is_empty():
+		return {}
+	var lo := Vector2i(1 << 30, 1 << 30)
+	var hi := Vector2i(-(1 << 30), -(1 << 30))
+	for c in land:
+		lo = Vector2i(mini(lo.x, c.x), mini(lo.y, c.y))
+		hi = Vector2i(maxi(hi.x, c.x), maxi(hi.y, c.y))
+	var side := hi - lo + Vector2i.ONE
+	var sw := side.x + 1
+	var sum := PackedInt32Array()
+	sum.resize(sw * (side.y + 1))
+	for y in side.y:
+		for x in side.x:
+			var i := (y + 1) * sw + x + 1
+			sum[i] = (1 if land.has(lo + Vector2i(x, y)) else 0) + sum[i - 1] + sum[i - sw] - sum[i - sw - 1]
+	var out := {}
+	for c in tiles:
+		var x0 := clampi(c.x - GROW_REACH - lo.x, 0, side.x)
+		var x1 := clampi(c.x + GROW_REACH + 1 - lo.x, 0, side.x)
+		var y0 := clampi(c.y - GROW_REACH - lo.y, 0, side.y)
+		var y1 := clampi(c.y + GROW_REACH + 1 - lo.y, 0, side.y)
+		if sum[y1 * sw + x1] - sum[y0 * sw + x1] - sum[y1 * sw + x0] + sum[y0 * sw + x0] > 0:
+			out[c] = true
+	return out
+
+
+## Planned house spots given up because no storage tent reached them (build_tent) that lie in
+## the settlement by now and can be built on: back into the queue.
+func _queue_reached_spots() -> bool:
+	var spots := []
+	for c in plan:
+		if plan[c][0] != "residence" or int(plan[c][1]) > current_section:
+			continue
+		var o = main().occupied.get(c)
+		if (o == null or o.kind != "tent") and TENT_SQUARES.all(func(d): return sm.in_settlement(c + d)) \
+				and main().can_build("tent", c, 45, false, sm.ai.player.id):
+			spots.append(c)
+	spots.sort()
+	tent_queue = spots
+	return not spots.is_empty()
+
+
 ## handle_lost_area: sections whose main square is no longer wholly village land go (their
 ## roads too, unless built), other planned buildings no longer wholly village land go;
 ## then the tent queue, the unused space and the service assignments are made again.
@@ -765,6 +936,21 @@ func _start_section(section: int) -> String:
 	return build_village_building("main_square") if village_building_missing("main_square") else "ok"
 
 
+## The port's: the first spot of the queue that a standing pavilion reaches and that needs no
+## storage tent (null: none). Without the Free Trader a settlement keeps its few tools for the tool
+## chain, so there is no second pavilion before the Settlers, and they need ten houses that reach
+## the first (random map 80: Hard had 16 houses, 8 of them in reach, and built nothing more all game).
+func covered_spot():
+	var reach := float(radius_of("tent"))
+	var pavilions: Array = sm.production.own_buildings("pavilion").map(func(b): return _position(b.origin, "pavilion"))
+	for c in tent_queue:
+		var r := _position(c, "residence")
+		if int(plan[c][1]) <= current_section and pavilions.any(func(p): return Geom.distance_rect_rect(p, r) <= reach) \
+				and Geom.cells(r).all(func(c2): return sm.in_settlement(c2)):
+			return c
+	return null
+
+
 ## build_tent: the next tent of the queue (or that spot); outside the settlement a storage
 ## tent extends it first. Returns a BUILD_RESULT name.
 func build_tent(coords = null) -> String:
@@ -774,7 +960,11 @@ func build_tent(coords = null) -> String:
 	if coords == null:
 		coords = tent_queue[0]
 		can_trigger_next_section = true
-		if int(plan[coords][1]) > current_section and not sm.ai.difficulty.easy():
+		if sm.ai.difficulty.bootstrapping_tools(sm):
+			var covered = covered_spot()
+			if covered != null:
+				coords = covered
+		if int(plan[coords][1]) > current_section:
 			var first := _start_section(int(plan[coords][1]))
 			if first != "ok":
 				return first
@@ -796,7 +986,10 @@ func build_tent(coords = null) -> String:
 		if owned_by_other:
 			return "impossible"
 	if not ok:
-		return sm.production_builder.extend_settlement_with_storage(Rect2i(coords, size_of("residence")))
+		var extended: String = sm.production_builder.extend_settlement_with_storage(Rect2i(coords, size_of("residence")))
+		if extended == "impossible":
+			tent_queue.erase(coords)  # the port's: no storage tent reaches it, the next one
+		return extended
 	if not roads_built:
 		build_roads()
 	if can_trigger_next_section and int(plan[coords][1]) > current_section:
@@ -882,7 +1075,7 @@ func save_state() -> Dictionary:
 	for c in plan:
 		p.append([c.x, c.y, plan[c][0], plan[c][1], plan[c][2]])
 	return {"plan": p, "num_sections": num_sections, "current_section": current_section,
-		"roads_built": roads_built}
+		"roads_built": roads_built, "grow_tried": grow_tried, "grown_out": grown_out}
 
 
 func load_state(d: Dictionary) -> void:
@@ -895,6 +1088,10 @@ func load_state(d: Dictionary) -> void:
 	num_sections = int(d.get("num_sections", 0))
 	current_section = int(d.get("current_section", 0))
 	roads_built = bool(d.get("roads_built", false))
+	grow_tried = int(d.get("grow_tried", -1))
+	grown_out = bool(d.get("grown_out", false))
+	if not d.has("grown_out"):
+		grow_tried = -1  # an older save: look again at once
 	if main().saves.loaded_version < 2 and not plan.is_empty() \
 			and not plan.values().any(func(e): return e[0] == "public_bath"):
 		# planned before the merchants (save version 1): as many baths as pavilions, on tent

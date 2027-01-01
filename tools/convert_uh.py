@@ -23,9 +23,14 @@ import sys
 from pathlib import Path
 
 import gui_variants  # tools/gui_variants.py
+import opaque_masks  # tools/opaque_masks.py
 import yaml
 from PIL import Image
 
+TOWER_RUNNING_COST = 25
+TOWER_INACTIVE_COST = 5
+FRIGATE_HOLD_LIMIT = 60  # the frigate's hold (ours; UH gives it the huker's)
+FRIGATE_HOLD_SLOTS = 2
 PAGE = 4096
 HD_MARK = '@2x'
 ROTATIONS = ('45', '135', '225', '315')
@@ -123,10 +128,15 @@ EXTRA_FRAMES = {'as_chickenrun0': Path(__file__).resolve().parent.parent / 'art/
 REDRAWN = {'as_stonehouse1': 'citizen-townhouses', 'as_stonehouse4': 'citizen-townhouses',
            'as_chapel_bordertown0': 'citizens-church', 'as_cathedral_gnemegorl0': 'merchants-church',
            # the merchants' houses and public bath with ground that fades into the grass
-           'as_estate0': 'merchant-estates', 'as_estate1': 'merchant-estates', 'as_bath': 'publicbath',
+           'as_estate0': 'merchant-estates', 'as_bath': 'publicbath',
+           # the fork's tall white house (too modern for about 1700) is another one: a house of the
+           # Canary Islands and the Spanish Caribbean
+           'as_estate1': 'merchant-houses',
            # the citizens' houses whose windows read as holes: light windows, ground instead of paving
            'as_stonehouse2': 'citizen-house2', 'as_stonehouse5': 'citizen-house2',
            'as_stonehouse3': 'citizen-house3',
+           # the doctor's house with a mortar on its banners, not the red cross of 1863
+           'as_doctor0': 'doctor-sign',
            # the pioneers' house with the well, its ground on its tiles (the fork's stood 15 px too high)
            'as_hut2': 'pioneer-hut2'}
 # image sets rendered again here with their animation (art/<folder>/<set>/idle/<rotation>/
@@ -135,22 +145,53 @@ REDRAWN = {'as_stonehouse1': 'citizen-townhouses', 'as_stonehouse4': 'citizen-to
 REDRAWN_ANIMATED = {'as_tent1': 'sailor-tents', 'as_tent4': 'sailor-tents', 'as_tent5': 'sailor-tents'}
 # action sets rendered again here with the fork's frame names and times (art/<folder>/<set>/<action>/<angle>/):
 # the cattle run, cows larger with longer legs and the grass lower (art/cattle-run)
-RERENDERED = {'as_cattlerun0': 'cattle-run'}
+RERENDERED = {'as_cattlerun0': 'cattle-run', 'as_decommissioned': 'status-icons'}  # the ZZZ: whitened and outlined
 # new image sets beside the fork's, drawn here likewise: set -> (building, tier, art folder, the
 # fork's set whose timing it takes, its weight at that tier: DEFAULT_WEIGHT is as likely as a
 # set the fork's yaml gives no weight)
+# the merchants' houses in other colours (art/merchant-houses/houses.py VARIANTS): house -> its
+# image sets, which share its weight; a game saved before 0.4 gets them too (savegame.gd)
+MERCHANT_COLOURS = {'as_estate1': ['as_estate7'], 'as_estate2': ['as_estate8', 'as_estate9'],
+                    'as_estate3': ['as_estate10', 'as_estate11'], 'as_estate4': ['as_estate12', 'as_estate13'],
+                    'as_estate5': ['as_estate14'], 'as_estate6': ['as_estate15']}
+MERCHANT_WEIGHTS = {k: w for house, others in MERCHANT_COLOURS.items()
+                    for k, w in zip([house, *others], (5, 5) if len(others) == 1 else (4, 3, 3))}
+# the merchants' churches (art/merchants-church/churches.py): English, Dutch and Spanish, each in two
+# colours, in the order an older game's churches take them; the Spanish a little rarer
+MERCHANT_CHURCHES = {'as_cathedral_gnemegorl0': 4, 'as_church_dutch1': 4, 'as_church_spanish1': 3,
+                     'as_church_english1': 4, 'as_church_dutch0': 4, 'as_church_spanish0': 3}
 EXTRA_VARIANTS = {
+	**{k: ('pavilion', 'TIER.MERCHANTS', 'merchants-church', 'as_cathedral_gnemegorl0', w)
+	   for k, w in MERCHANT_CHURCHES.items() if k != 'as_cathedral_gnemegorl0'},
 	'as_estate0_faithful': ('tent', 'TIER.MERCHANTS', 'merchant-estate0', 'as_estate0', 10),
 	# more merchants' houses after merchants' homes of 1600-1730 (art/merchant-houses/houses.py):
-	# German half-timbered, Dutch step and neck gables, English colonial brick, Quebec
-	**{f'as_estate{i}': ('tent', 'TIER.MERCHANTS', 'merchant-houses', 'as_estate0', 10) for i in range(2, 7)},
+	# German half-timbered, Dutch step and neck gables, English colonial brick, Quebec, in two or
+	# three colours each
+	**{k: ('tent', 'TIER.MERCHANTS', 'merchant-houses', 'as_estate0', w)
+	   for k, w in MERCHANT_WEIGHTS.items() if k != 'as_estate1'},
 	# the citizens' townhouses with clay roofs and other walls (art/citizen-townhouses/variants.py)
 	**{f'as_stonehouse{i}': ('tent', 'TIER.CITIZENS', 'citizen-townhouses', like, 6)
 	   for i, like in ((6, 'as_stonehouse1'), (7, 'as_stonehouse1'), (8, 'as_stonehouse4'),
-	                   (9, 'as_stonehouse4'), (10, 'as_stonehouse4'))},
+	                   (9, 'as_stonehouse4'), (10, 'as_stonehouse4'),
+	                   # with squared corner stones (quoins)
+	                   (11, 'as_stonehouse1'), (12, 'as_stonehouse4'), (13, 'as_stonehouse1'),
+	                   (14, 'as_stonehouse4'),
+	                   # stone ground floor, timber-framed upper storey (art/citizen-townhouses/timbered.py)
+	                   (15, 'as_stonehouse4'), (16, 'as_stonehouse4'), (17, 'as_stonehouse4'),
+	                   (18, 'as_stonehouse1'))},
+	# the settlers' half-timbered house, manthus's (its ground floor) with Janexx's thatch, half as
+	# often as each of the others (art/settler-house3/render.py)
+	'as_house3': ('tent', 'TIER.SETTLERS', 'settler-house3', 'as_house1', 5),
+	# a small pioneers' hut made from Kaschte's as_hut1 (art/pioneer-huts/render.py)
+	'as_hut3': ('tent', 'TIER.PIONEERS', 'pioneer-huts', 'as_hut1', 10),
+	# the village school from the settlers on: a long half-timbered schoolhouse with a board roof
+	# and bell cote behind the pioneers' school's yard (art/village-school/render.py)
+	'as_school1': ('villageschool', 'TIER.SETTLERS', 'village-school', 'as_school0', 10),
 }
 # weights changed from the fork's yaml: (building, tier, set) -> weight; fewer blue roofs
-WEIGHT_FIX = {('tent', 'TIER.CITIZENS', 'as_stonehouse3'): 5}
+WEIGHT_FIX = {('tent', 'TIER.CITIZENS', 'as_stonehouse3'): 5,
+              ('tent', 'TIER.MERCHANTS', 'as_estate1'): MERCHANT_WEIGHTS['as_estate1'],
+              ('pavilion', 'TIER.MERCHANTS', 'as_cathedral_gnemegorl0'): MERCHANT_CHURCHES['as_cathedral_gnemegorl0']}
 # the goods' icons drawn anew (art/resource-icon-reconstructions: 64 px, selected/NNN@2x.png), shown
 # in place of the fork's 32 px ones; a good without one keeps the fork's
 HD_RESOURCE_ICONS = Path(__file__).resolve().parent.parent / 'art/resource-icon-reconstructions/selected'
@@ -158,9 +199,9 @@ HD_RESOURCE_ICONS = Path(__file__).resolve().parent.parent / 'art/resource-icon-
 # picture of the same path: the trade route window's controls, the HUD (top bar, minimap and its
 # buttons) and the dialogs' buttons; a later folder replaces an earlier one's picture (hud-kaschte:
 # buttons and top bar exported again from kaschte's vector originals; hud-originals: the minimap
-# buttons' pictures rendered again from their Unknown Horizons models)
+# buttons' pictures rendered again from their Unknown Horizons models; cursors: the mouse cursors)
 HD_GUI = [Path(__file__).resolve().parent.parent / 'art' / name
-          for name in ('route-controls', 'hud-hd', 'hud-kaschte', 'hud-originals')]
+          for name in ('route-controls', 'hud-hd', 'hud-kaschte', 'hud-originals', 'cursors')]
 # the build menu's icons drawn anew (art/buildmenu-icons: 92 px, icons/buildmenu/NNN@2x.png), shown
 # in place of the fork's 46 px ones with the hover and greyscale versions made from them
 HD_BUILDMENU_ICONS = Path(__file__).resolve().parent.parent / 'art/buildmenu-icons/icons/buildmenu'
@@ -182,8 +223,27 @@ EXTRA_TENT_FOOD = [{'levels': [2, 3, 4], 'time': 120, 'consumes': {MEAT: 1}, 'pr
 # six houses in tobacco instead of three, about as a hop field keeps them in beer and a corn
 # field in bread; with two, the tobacco alone took more land than the village
 TOBACCONIST_LINE = {'consumes': {'31': 1}}
+# the doctor works all the time, not only in a plague: people come for medicine, a medical
+# herb every two minutes; while it has herbs the black death breaks out rarely in the houses
+# it reaches (scripts/disasters.gd)
+DOCTOR_VISITS_LINE = {'levels': None, 'time': 120, 'consumes': {'38': 1}, 'produces': {}}
+# the chapel burns the candles the pastry shop makes beside its confectionery (in the fork
+# nobody used them): fetched by a carrier, one every two minutes; from the merchants on a pavilion
+# without candles gives half its faith (scripts/sim.gd CANDLES_FROM)
+CHAPEL_CANDLES_LINE = {'levels': None, 'time': 120, 'consumes': {'56': 1}, 'produces': {}}
+# the pastry shop's honeycomb line (one honeycomb every 15 s: 2 sugar and a candle) is two, each
+# to be paused alone (sugar also comes from the farm's sugar cane): each takes what one alvearies
+# field gives (a honeycomb every 30 s), so both together use the honeycombs as the fork's line did.
+# The candle line comes last: a saved game's lines stay at their places.
+PASTRY_SUGAR_LINE = {'levels': None, 'time': 30, 'consumes': {'60': 1}, 'produces': {'18': 2}}
+PASTRY_CANDLES_LINE = {'levels': None, 'time': 30, 'consumes': {'60': 1}, 'produces': {'56': 1}}
 FOOD_MAKERS = {'butchery': (MEAT, 2, 'Needs pigs or cattle. Produces meat.'),  # kind: good, a batch, tooltip
                'bakery': (BREAD, 2, 'Consumes flour. Produces bread.')}
+
+# Units shown with other figures than UH gives them: UH's doctor's and fire service's helper
+# borrows the lumberjack with a log on his shoulder; the carrier walks there empty-handed and
+# comes back with a crate (until each gets a figure of his own).
+UNIT_SETS = {'DisasterRecoveryCollector': {'as_carrier0': 10}}
 
 UNITS = ('collectors/storagecollector.yaml', 'collectors/lumberjackcollector.yaml',
          'collectors/buildingcollector.yaml',
@@ -313,6 +373,7 @@ def menu_per_class(objects, building_ids, kind_of):
 	fields['rows'].append({'label': 'Animals', 'kinds': ['chickenrun'], 'ids': [150]})
 	for t in tabs:
 		animals_row(t)
+		only_offered(t)
 	return tabs
 
 
@@ -338,6 +399,29 @@ def animals_row(tab):
 		fields = [i for i, row in enumerate(tab['rows']) if row.get('label') == 'Fields']
 		at = fields[-1] + 1 if fields else len(tab['rows'])
 		tab['rows'].insert(at, {'label': 'Animals', 'kinds': kinds, 'ids': ids})
+
+
+# buildings of no use so far, left out of the build menu and the farm's related buildings until
+# their goods are: nobody takes condiments or confectionery (the user's choice, 2026-12-31). They
+# stay in the game's data, so those of older saves work on.
+NOT_OFFERED = ('spicefield', 'blender', 'cocoafield')
+
+
+def only_offered(tab):
+	for row in tab['rows']:
+		keep = [i for i, k in enumerate(row['kinds']) if k not in NOT_OFFERED]
+		if 'ids' in row:
+			row['ids'] = [row['ids'][i] for i in keep]
+		row['kinds'] = [row['kinds'][i] for i in keep]
+	rows = tab['rows'][:1]
+	for row in tab['rows'][1:]:  # a row that went on the one above moves up where there is room now
+		last = rows[-1]
+		if row['kinds'] and last['kinds'] and row['label'] == last['label'] and len(last['kinds']) + len(row['kinds']) <= 4:
+			last['kinds'] += row['kinds']
+			last['ids'] += row['ids']
+		else:
+			rows.append(row)
+	tab['rows'] = rows
 
 
 def display_name(name, tier=0):
@@ -1032,6 +1116,8 @@ def main():
 		storage = next(iter(components(data)['StorageComponent'].values()))
 		level_sets = [{k: DEFAULT_WEIGHT if w is None else w for k, w in data['actionsets'][t].items()}
 		              for t in ('TIER.NATURE',) + TIERS if t in data['actionsets']]
+		if name in UNIT_SETS:
+			level_sets = [UNIT_SETS[name]]
 		sets = {k: w for level in level_sets for k, w in level.items()}
 		units[name] = {
 			'level_weights': level_sets,
@@ -1164,6 +1250,8 @@ def main():
 
 	ship = ship_unit('huker.yaml')
 	ship_units = {'HUKER_SHIP': ship, 'FRIGATE': ship_unit('frigate.yaml'), 'PIRATE_SHIP': ship_unit('pirate.yaml')}
+	# ours: a warship full of guns, powder and crew has a small hold (UH: the huker's 4 slots, 120)
+	ship_units['FRIGATE'].update({'limit': FRIGATE_HOLD_LIMIT, 'slots': FRIGATE_HOLD_SLOTS})
 	for u in ship_units.values():
 		set_id = next(iter(yaml.safe_load((objects / 'units/ships' / {'Huker': 'huker.yaml', 'Frigate': 'frigate.yaml',
 		                                   'Pirate': 'pirate.yaml'}[u['name']]).read_text())['actionsets']['TIER.SAILORS']))
@@ -1231,6 +1319,10 @@ def main():
 				                           for k, w in data['actionsets'][t].items()})
 				b['level_weights'][-1] |= {k: weight for k, (bn, tier, _, _, weight) in EXTRA_VARIANTS.items()
 				                           if bn == name and tier == t}
+			elif any(bn == name and tier == t for bn, tier, *_ in EXTRA_VARIANTS.values()):
+				# a tier the fork draws nothing for that has a look of ours
+				b['level_weights'].append({k: weight for k, (bn, tier, _, _, weight) in EXTRA_VARIANTS.items()
+				                           if bn == name and tier == t})
 			else:
 				b['level_weights'].append(b['level_weights'][-1])
 		# sorted: a plain set's order changes from run to run (PYTHONHASHSEED), and with it
@@ -1276,6 +1368,17 @@ def main():
 			for set_name in overlays if set_name in all_sets}
 	buildings['farm']['productions'].append(EXTRA_FARM_LINE)
 	buildings['tobacconist']['productions'][0].update(TOBACCONIST_LINE)
+	buildings['doctor']['productions'].append(DOCTOR_VISITS_LINE)
+	buildings['pavilion']['productions'].append(CHAPEL_CANDLES_LINE)
+	honey = [i for i, l in enumerate(buildings['pastryshop']['productions']) if l['consumes'] == {'60': 1}]
+	assert len(honey) == 1, 'the pastry shop\'s honeycomb line changed'
+	buildings['pastryshop']['productions'][honey[0]] = dict(PASTRY_SUGAR_LINE)
+	buildings['pastryshop']['productions'].append(dict(PASTRY_CANDLES_LINE))
+	buildings['pavilion']['storage']['56'] = 4
+	buildings['pavilion']['collectors'] = {'BuildingCollector': 1}
+	buildings['pavilion']['radius'] = buildings['tavern']['radius']  # where its carrier fetches them
+	buildings['tent']['recolours'] = {k: [k, *others] for k, others in MERCHANT_COLOURS.items()}
+	buildings['pavilion']['recolours'] = {'as_cathedral_gnemegorl0': list(MERCHANT_CHURCHES)}
 	buildings['tent']['productions'].append(EXTRA_TENT_LINE)
 	buildings['tent']['storage']['91'] = 1
 	buildings['tent']['productions'] += EXTRA_TENT_FOOD
@@ -1313,6 +1416,10 @@ def main():
 	# radius of 9 (our port's choice, the user's wish 2026-11-21)
 	if 'woodentower' in buildings:
 		buildings['woodentower']['radius'] = 15
+		# the port's: towers cost upkeep (the fork's 10 a month; a ring of them, cheap, kept every
+		# ship away, his remark 2026-12-27; also sim.TOWER_SPACING)
+		buildings['woodentower']['running_cost'] = TOWER_RUNNING_COST
+		buildings['woodentower']['cost_inactive'] = TOWER_INACTIVE_COST  # switched off (sim.toggle_tower)
 	resources = {}
 	for m in re.finditer(r'INSERT INTO "resource" VALUES\(\s*(\d+), \'([^\']+)\',\s*([^,]+),\s*(\d),\s*(\d)',
 	                     (uh / 'content/game.sql').read_text()):
@@ -1402,6 +1509,8 @@ def main():
 	for b, l in (('farm', 'chickenrun'),):  # the port's own field of the farm
 		buildings[b]['related'].append(l)
 		buildings[b]['related_menu'].append(l)
+	for b in buildings.values():
+		b['related_menu'] = [k for k in b['related_menu'] if k not in NOT_OFFERED]
 
 	# the build menu (horizons/gui/tabs/buildtabs.py, build_menu_per_tier.yaml): one tab per
 	# tier, rows of a headline and up to four buildings; only ported buildings (and the
@@ -1421,13 +1530,16 @@ def main():
 	menu_yaml = yaml.safe_load(menu_text)
 	# the citizens' tab: the fork's second "Fields" row also held the stone pit, the stonemason
 	# and the pigsty; the brewery (on the settlers' tab, with nothing to brew before the
-	# citizens' hop fields) stands with its hop field, as the farm with its fields
+	# citizens' hop fields) moves to the citizens' companies, in a row of its own after theirs
+	# (four fit a row; the build menu shows one label for both), the hop field to the fields
 	menu_yaml['tab3'][-1].remove('BUILDINGS.BREWERY')
 	tab4 = menu_yaml['tab4']
 	fields2 = next(i for i, row in enumerate(tab4) if isinstance(row, list) and 'BUILDINGS.HOP_FIELD' in row)
 	tab4[fields2:fields2 + 1] = [
-		['_ Fields', 'BUILDINGS.BREWERY', 'BUILDINGS.HOP_FIELD', 'BUILDINGS.PIGSTY'],
+		['_ Fields', 'BUILDINGS.HOP_FIELD', 'BUILDINGS.PIGSTY'],
 		['_ Mining', 'BUILDINGS.STONE_PIT', 'BUILDINGS.STONEMASON']]
+	companies = next(i for i, row in enumerate(tab4) if isinstance(row, list) and row and row[0] == '_ Companies')
+	tab4.insert(companies + 1, ['_ Companies', 'BUILDINGS.BREWERY'])
 	build_menu_classes = menu_per_class(objects, building_ids, kind_of)
 	build_menu = []
 	for tab, tabdata in sorted(menu_yaml.items()):
@@ -1459,6 +1571,7 @@ def main():
 	build_menu[1]['rows'].append({'label': 'Animals', 'kinds': ['chickenrun'], 'ids': [150]})
 	for entry in build_menu:
 		animals_row(entry)
+		only_offered(entry)
 	for b in buildings.values():  # the related buildings' buttons use the build menu icons too
 		for sub, name in (('', f'{b["bid"]:03d}.png'), ('', f'{b["bid"]:03d}_h.png')):
 			_buildmenu_icon(uh, gui, new_buildmenu, b['bid'], sub, name)
@@ -1579,6 +1692,12 @@ def main():
 
 	status = {name: animation(uh, actionsets[set_id]['idle']['45'], packer)
 	          for name, set_id in STATUS_ICONS.items()}
+	# the port's: a building stopped for want of gold (sim._unpaid_month), art/unpaid-icon
+	unpaid = Path(__file__).resolve().parent.parent / 'art/unpaid-icon/as_unpaid/idle'
+	unpaid_time = int(next(unpaid.glob('tm_*')).name.split('_')[1])
+	unpaid_frames = sorted((unpaid / '45').glob(f'*{HD_MARK}.png'))
+	status['unpaid'] = animation(uh, {os.path.relpath(f, uh): [i * unpaid_time / 1000 / len(unpaid_frames)]
+	                                  for i, f in enumerate(unpaid_frames, 1)}, packer)
 	# messages (UH MessageWidget): text, icon and how long they stay, from game.sql
 	game_sql = (uh / 'content/game.sql').read_text()
 	texts = dict(re.findall(r'INSERT INTO "message_text" VALUES\(\'(\w+)\',\s*\'(.*)\'\);', game_sql))
@@ -1591,6 +1710,19 @@ def main():
 	# the port's (sim._level_check): houses that lacked a good of the tier below too long
 	messages['SETTLERS_MOVED_DOWN'] = dict(messages['SETTLERS_MOVED_OUT'],
 	                                       text='Some of your inhabitants moved down a tier: they lacked {goods}.')
+	# ... and houses with too few people left for their tier (the fork said nothing)
+	messages['SETTLERS_MOVED_DOWN_FEW'] = dict(messages['SETTLERS_MOVED_OUT'],
+	                                           text='Some of your inhabitants moved down a tier: too few of them were left in their house.')
+	# the port's (sim._unpaid_month): buildings stopped when the gold is gone, and again
+	messages['BUILDINGS_UNPAID'] = dict(messages['NEED_MORE_RES'], visible=messages['SETTLERS_MOVED_OUT']['visible'],
+	                                    text='Your treasury is empty: the buildings you need least have stopped to save their running costs. They start again one a month when your balance allows it.')
+	messages['BUILDING_PAID_AGAIN'] = dict(messages['NEED_MORE_RES'], visible=messages['SETTLERS_MOVED_OUT']['visible'],
+	                                       text='A building stopped for want of gold works again.')
+	# the port's (trader._tell_harbour_full): the free trader found the bay full of ships
+	messages['TRADER_HARBOUR_FULL'] = dict(messages['NEED_MORE_RES'], visible=messages['SETTLERS_MOVED_OUT']['visible'],
+	                                       text='The trader could not land at {location}: its harbour is full of ships. Move some of your ships away from the warehouse.')
+	messages['SETTLERS_MOVED_DOWN_PLAGUE'] = dict(messages['SETTLERS_MOVED_OUT'],
+	                                              text='Some of your inhabitants moved down a tier: the Black Death left too few of them in their house.')
 
 	# everything is packed now: write the pages (nothing may be added after this)
 	for i, page in enumerate(packer.pages):
@@ -1602,6 +1734,7 @@ def main():
 	for old in out.glob('atlas_*.png*'):
 		if int(old.name.split('_')[1].split('.')[0]) >= len(packer.pages):
 			old.unlink()
+	opaque_masks.write_masks(out)  # which picture is under the mouse
 
 	constructible = sorted(g for g, c in classes.items() if 'constructible' in c)
 	coastline = sorted(g for g, c in classes.items() if 'coastline' in c)
@@ -1620,7 +1753,7 @@ def main():
 		'weapons': weapons, 'combatfx': combatfx, 'foam': foam, 'seagull': seagull, 'buoy': buoy,
 		'player_color': player_color, 'player_colors': player_colors, 'trader': trader,
 		'status': status, 'messages': messages, 'build_menu': build_menu,
-		'build_menu_classes': build_menu_classes, 'city_names': city_names, 'ai_names': ai_names,
+		'build_menu_classes': build_menu_classes, 'not_offered': list(NOT_OFFERED), 'city_names': city_names, 'ai_names': ai_names,
 		'ship_build_distance': 5,  # BUILDINGS.BUILD.MAX_BUILDING_SHIP_DISTANCE
 		'start': {'gold': start_gold, 'ship': {str(k): v for k, v in start.items()}},
 		'trail_costs': ids(yaml.safe_load((objects / 'buildings/trail.yaml').read_text())['buildingcosts'],
@@ -1666,6 +1799,14 @@ def main():
 			uh / 'content/fonts/LinLibertine.ttf', uh / 'content/fonts/LinLibertineC.ttf',
 			uh / 'content/fonts/LinLibertineI.ttf']:
 		shutil.copyfile(src, menu / src.name)
+	# the ship's wheel of the fork's first main menu (mainmenu.xml before 2026-11): the wheel
+	# and its button icons rendered in HD here (art/mainmenu-wheel), grey and in colour
+	# (MainmenuButton), the buttons' ring drawn anew
+	wheel = menu / 'wheel'
+	wheel.mkdir(exist_ok=True)
+	art = Path(__file__).resolve().parent.parent / 'art/mainmenu-wheel'
+	for src in [art / 'wheel.png', art / 'mainmenu_button_bg.png', *sorted((art / 'icons').glob('*.png'))]:
+		shutil.copyfile(src, wheel / src.name)
 	write_splash(menu)
 	# the credits (CreditsPickbeltWidget.sections, credits.xml made from doc/AUTHORS.md): per
 	# page two columns; a column: its headline, then groups of a headline and the names

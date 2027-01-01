@@ -28,6 +28,29 @@ doubt, look at pictures and buildings of the 17th and early 18th century.
 | **Reconstruction** | Rebuilt with AI assistance after an original by a person whose source is lost or did not fit the game (the shape follows the original) |
 | **New, AI-assisted** | Modelled with AI assistance, with no human original behind it. **Most wanted** |
 
+## The art at a glance
+
+Each picture of the game, with a band in the colour of its group (and "Original, a little
+changed" for originals rendered again with small changes, such as new ground). A purple frame
+marks where a new look is wanted, such as the main square for the merchants. Not every building has to change with the tiers: a farm or workshop that looks right
+from the start may stay as it is, so that players still know it later on.
+
+The houses and town buildings also have a column for the aristocrats, the tier still to come:
+a question mark there means nothing is drawn for them yet, and help is wanted.
+
+All this is a rough guide, not a fixed plan. If you think a building, house or icon should look
+better, whether it is marked or not, you are welcome to open an issue with your example.
+
+- [Houses, by tier](doc/art/houses.png)
+- [Town buildings](doc/art/town.png): warehouse, storage, main square, church, school, tavern,
+  doctor, fire station, bath, towers
+- [Farms and fields](doc/art/farms.png)
+- [Workshops and the other producers](doc/art/workshops.png)
+- [Goods icons](doc/art/goods.png)
+- [People, animals and ships](doc/art/units.png)
+
+The pictures are made by `tools/art_status.py` from the game's converted art.
+
 ## Goods icons
 
 The new high-resolution icons for the goods (64 × 64, `art/resource-icon-reconstructions/selected/`)
@@ -80,10 +103,10 @@ interface is made larger. Work on the remaining pictures is ongoing.
 
 | Group | What |
 | --- | --- |
-| Original | Nearly all buildings and ships: the Unknown Horizons artists' Blender scenes (see below), rendered again in high resolution. The public bath (AndyMender, Janexx) is drawn again with new ground (`art/publicbath`). The Main Square depth maps come from its original scenes (`art/mainsquare-depth`). The sailors' tents with a campfire are rendered again with the fire in its pit in every view (`art/sailor-tents`). The cattle run is rendered again from Jana Weigel's scene with larger cows (`art/cattle-run`). riidom's pioneer house with the well is rendered again with its ground on its tiles (`art/pioneer-hut2`) |
+| Original | Nearly all buildings and ships: the Unknown Horizons artists' Blender scenes (see below), rendered again in high resolution. The public bath (AndyMender, Janexx) is drawn again with new ground (`art/publicbath`). The Main Square depth maps come from its original scenes (`art/mainsquare-depth`). The sailors' tents with a campfire are rendered again with the fire in its pit in every view (`art/sailor-tents`). The cattle run is rendered again from Jana Weigel's scene with larger cows (`art/cattle-run`). The doctor's house is rendered again from Dauerflucher's scene with a mortar on its banners (`art/doctor-sign`). riidom's pioneer house with the well is rendered again with its ground on its tiles (`art/pioneer-hut2`). The settlers' half-timbered house is the ground floor of Matthias Dittrich's (manthus) half-timbered house, made wider, set into Jana Weigel's (Janexx) settler house scene, with her thatch, materials and chimney (`art/settler-house3`). The village school from the settlers on is that house made long and low, with a board roof, a bell cote and yellow plaster, behind the yard of Terwarf's pioneers' school (`art/village-school`). A small pioneers' hut is made from Kaschte's hut scene without its side room (`art/pioneer-huts`). The paused building's ZZZ is the HD status icon with white letters and a dark outline (`art/status-icons`). Four Citizens' houses have a stone ground floor and a timber-framed upper storey, made from the game's own townhouses (`art/citizen-townhouses/timbered.py`). A building stopped for want of gold shows Andreas Lis's (dauerflucher) money sack, rendered again turning, with a red cross (`art/unpaid-icon`). The main menu's ship's wheel and its icons are dauerflucher's scenes rendered again at four times the size (`art/mainmenu-wheel`) |
 | Free work by others | The people on the roads and at work, from Quaternius's CC0 figures. The wild animals (deer by Quaternius and CDmir, rabbits by Sherkiz, free models from Poly Pizza). The farm's chicken run: chickens by Maf'j Alvarez and a coop by wolfgar74, CC BY 4.0 (`art/chickenrun`) |
 | Reconstruction | The Citizens' houses after Viktoria S's house (`art/citizen-house2`, `art/citizen-house3`, `art/citizen-townhouses`). The Merchants' houses after Jana Weigel's (Janexx) houses (`art/merchant-estate0`, `art/merchant-estates`) |
-| New, AI-assisted | The Citizens' church (`art/citizens-church`), the Merchants' church (`art/merchants-church`), five more Merchants' houses (`art/merchant-houses`, textures from Poly Haven), the other roofs and walls of the Citizens' townhouses (`art/citizen-townhouses/variants.py`) |
+| New, AI-assisted | The Citizens' church (`art/citizens-church`), the Merchants' three churches in two colours each (`art/merchants-church`), six more Merchants' houses in two or three colours each (`art/merchant-houses`, textures from Poly Haven), the other roofs and walls of the Citizens' townhouses (`art/citizen-townhouses/variants.py`) |
 
 ## Wanted next
 
@@ -130,7 +153,7 @@ weaponsmith. It will need:
 | Group | Tracks |
 | --- | --- |
 | Original | The Unknown Horizons tracks (Main Theme, Gameplay 2-4, Golden Valley, New Frontier, Night Dream, Ireland's Coast, Beware the Ships, Battle, Sea Fight, Waves and more), and Grieg's "Morning Mood" from Musopen. Authors in `LICENSE.txt` |
-| Free work by others | "Medieval Town" by syncopika (CC BY 3.0) and "The Old Tower Inn" by RandomMind (CC0), both from OpenGameArt (`art/music/CREDITS.txt`) |
+| Free work by others | "Medieval Town" by syncopika (CC BY 3.0), "The Old Tower Inn" by RandomMind (CC0) and "RPG Never Go Full Bard" by Hitctrl (CC BY 3.0), all from OpenGameArt (`art/music/CREDITS.txt`) |
 | New, AI-assisted | None. No music in the game is made with AI, and we want to keep it that way |
 
 There are few tracks for a game that lasts hours. Wanted are calm tracks for building a town,

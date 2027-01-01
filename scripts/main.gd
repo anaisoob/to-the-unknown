@@ -2,6 +2,8 @@ extends Node2D
 ## The view: sea, island ground, trees, roads, buildings and units of the simulation
 ## (sim.gd), a turning camera, the build tools and the input. The panels are in ui.gd,
 ## the ships in ships.gd, saving in savegame.gd, the test options in cmdline.gd.
+const Opaque := preload("res://scripts/opaque.gd")
+const PerfLog := preload("res://scripts/perflog.gd")
 
 const UI := preload("res://scripts/ui.gd")
 const Cursors := preload("res://scripts/cursors.gd")
@@ -39,6 +41,7 @@ var pages: Array[Texture2D] = []
 var ground := {}        # Vector2i -> ground id
 var occupied := {}      # Vector2i -> object dictionary
 var objects: Array = [] # {kind, set, origin, rot, sprite}; kind: building name, tree, ambient
+var _next_oseq := 0  # numbers the objects in the order of objects
 var roads := {}         # Vector2i -> road action ("ac", "single", ...)
 var trees_at := {}      # Vector2i -> tree object (for the forest litter)
 var constructible := {}
@@ -138,6 +141,8 @@ var deposits: Deposits
 var hints: BuildHints
 var pause_menu: PauseMenu
 var help_layer = null  # the open help dialog (F1, the pause menu's Help)
+var fog = null  # fog.gd: the unexplored map's dark (only when the game has it)
+var _fogged := {}  # chunk -> objects hidden in the dark (shown when their cell is seen)
 
 
 func to_screen(p: Vector2) -> Vector2:
@@ -254,10 +259,11 @@ func _ready() -> void:
 			b.bar_until = Time.get_ticks_msec() + ships.HEALTH_DISPLAY_MS
 			ships.hit_buildings[int(b.id)] = b)
 	# battle music: the local player's ships fire or are hit, its buildings are hit (not when
-	# its warehouses and towers fire on their own: pirates passing by, often)
-	sim.combat.fired.connect(func(ship, _dest, _side): if _mine(ship): Audio.battle_heard())
-	sim.combat.impact.connect(func(_p, hit): if hit is Dictionary and _mine(hit): Audio.battle_heard())
-	sim.combat.building_hit.connect(func(b): if sim.building_owner(b) == sim.me: Audio.battle_heard())
+	# its warehouses and towers fire on their own: pirates passing by, often), and only
+	# where the view shows it (the pirate meets some ship of his every few minutes)
+	sim.combat.fired.connect(func(ship, _dest, _side): if _mine(ship) and _battle_seen(sim.combat.pos(ship)): Audio.battle_heard())
+	sim.combat.impact.connect(func(p, hit): if hit is Dictionary and _mine(hit) and _battle_seen(p): Audio.battle_heard())
+	sim.combat.building_hit.connect(func(b): if sim.building_owner(b) == sim.me and _battle_seen(Vector2(b.origin)): Audio.battle_heard())
 	sim.combat.battery_fired.connect(func(b, dest): combatfx.battery(b, dest))
 	sim.combat.tower_fired.connect(func(b, dest): combatfx.battery(b, dest))
 	sim.message.connect(ui.add_message)
@@ -367,6 +373,7 @@ func _ready() -> void:
 		await _stage("world_load_stuff")
 		Net.before_load(self)
 		saves.load_game(path)
+		_start_fog(args)
 		scenario.start()
 		await _pages_loaded()  # as for a new game: no pictures loaded in the first minutes' frames
 		await _stage("session_load_gui")
@@ -402,6 +409,8 @@ func _ready() -> void:
 	if not args.has("nopirate"):  # MapSettingsPirateEnabled (on by default)
 		sim.pirate.start()
 	sim.disasters.enabled = not args.has("nodisasters")  # MapSettingsDisastersEnabled
+	if args.has("hidden") and not str(args.get("scenario", "")).get_file().begins_with("tutorial"):
+		sim.explore.enable()  # the unexplored map: before the players' ships are added
 	quick = args.has("autotest") or args.has("quickstart")
 	await _stage("session_load_gui")
 	if quick:
@@ -417,7 +426,9 @@ func _ready() -> void:
 		# a tutorial's ship starts out at sea: sailing to the coast is its first lesson
 		var clear := float(world.ship_units.HUKER_SHIP.radius) + 3.0 \
 			if str(args.get("scenario", "")).get_file().begins_with("tutorial") else 0.0
-		var ship: Dictionary = sim.add_ship(ships.ship_start(int(args.get("seed", "1")), clear), world.start.ship)
+		var at := ships.ship_start(int(args.get("seed", "1")), clear) if not sim.explore.enabled \
+			else ships.ship_start_near_island(int(args.get("seed", "1")))  # the unexplored map: near a good island
+		var ship: Dictionary = sim.add_ship(at, world.start.ship)
 		_add_ai_players(int(args.get("ai", "0")), int(args.get("seed", "1")), str(args.get("aidiff", "easy")),
 			str(args.get("aipers", "")))
 		camera.position = to_screen(Vector2(ship.cell))
@@ -426,6 +437,7 @@ func _ready() -> void:
 		multi.groups[1] = [ship]  # init_new_world: the first unit group
 	if quick:
 		ui.add_toolbar()
+	_start_fog(args)
 	await _pages_loaded()
 	await _stage("session_finish")
 	_refresh_view()
@@ -475,6 +487,8 @@ func _notification(what: int) -> void:
 ## the AI players keep each other alive through lambdas and bound callables in their
 ## lists (scheduled calls, walks, units); empty them all so nothing stays in memory.
 func _exit_tree() -> void:
+	if saves != null:
+		saves.finish_writing()  # an autosave still being written
 	if Net.main == self:  # back to the menu (a reload for the network forgets the game first)
 		Net.leave()
 	if perflog != null:
@@ -536,6 +550,9 @@ func _ask_quit() -> void:
 	if editor != null:  # the fork quits at once; here only an unsaved map is asked about
 		editor.ask_leave(func(): Shutdown.quit(get_tree()))
 		return
+	if not saves.unsaved():  # just saved or loaded: nothing to lose
+		Shutdown.quit(get_tree())
+		return
 	saves.take_screen()
 	_quitting = true
 	var speed := tick_rate  # the pause menu's own pause comes back with it
@@ -546,13 +563,12 @@ func _ask_quit() -> void:
 
 func _quit_choice(choice: String, speed: int) -> void:
 	if choice == "save":
-		if not saves.quicksave("SAVED_GAME"):
-			Dialogs.popup(self, "Error", "Failed to save.")
+		var back := func():  # the save dialog closed without saving: on with the game
 			_quitting = false
 			suggest_speed(speed)
-			return
-		await get_tree().create_timer(1.5).timeout  # "Your game has been saved." is seen
-		Shutdown.quit(get_tree())
+		pause_menu.save_then(func():
+			await get_tree().create_timer(1.5).timeout  # "Your game has been saved." is seen
+			Shutdown.quit(get_tree()), back)
 	elif choice == "discard":
 		Shutdown.quit(get_tree())
 	else:
@@ -735,7 +751,13 @@ func _sea_material(tile: Dictionary) -> void:
 var _sea_area := Rect2()   # where its blocks are drawn (the view and a margin)
 
 
-func _draw_sea() -> void:
+func _draw_sea() -> void:  # (timed for the slow frame log)
+	var t := Time.get_ticks_usec()
+	_draw_sea_timed()
+	PerfLog.timed("sea drawn", t)
+
+
+func _draw_sea_timed() -> void:
 	var tile: Dictionary = world.tiles["%s+%d" % [world.sea_tile, image_rotation(0)]]
 	var frame: Array = tile.frames[0]  # sea.gdshader shows the frame of the moment
 	_sea_material(tile)
@@ -863,7 +885,7 @@ func _turn_sprites() -> void:
 	for o in objects:
 		var at := to_screen(_middle(o.kind, o.origin, o.rot))
 		if near.has_point(at):
-			o.sprite.visible = true
+			o.sprite.visible = not fogged(o)
 			_update_sprite(o)
 		else:
 			o.sprite.visible = false
@@ -880,7 +902,7 @@ func _turn_some_sprites() -> void:
 		if o.get("removed", false) or not is_instance_valid(o.sprite):
 			continue
 		_update_sprite(o)
-		o.sprite.visible = true
+		o.sprite.visible = not fogged(o)
 
 
 ## The part of the world the camera shows, from the camera itself: right after a turn
@@ -895,6 +917,61 @@ func rotate_view(step: int) -> void:
 	view_rot = ROTATIONS[posmod(ROTATIONS.find(view_rot) + step, 4)]
 	camera.position = to_screen(middle)
 	_refresh_view()
+	if fog != null:
+		fog.queue_redraw()
+
+
+# --- the unexplored map (view) ---------------------------------------------------------
+
+## The dark over what this computer's player has not seen, if the game has an unexplored map;
+## the objects standing there are hidden (their tops would rise out of the dark).
+func _start_fog(args: Dictionary) -> void:
+	if not sim.explore.enabled or fog != null:
+		return
+	fog = preload("res://scripts/fog.gd").new(self, str(args.get("fog", "blue")))
+	add_child(fog)
+	for o in objects:
+		_fog_object(o)
+
+
+## Whether the dark hides this object (its origin not seen yet).
+func fogged(o: Dictionary) -> bool:
+	return o.get("fogged", false)
+
+
+func _fog_object(o: Dictionary) -> void:
+	if fog == null or fog.known(o.origin) or not o.has("sprite"):
+		return
+	o.fogged = true
+	o.sprite.visible = false
+	var chunk := Vector2i(floori(o.origin.x / float(CHUNK)), floori(o.origin.y / float(CHUNK)))
+	if not _fogged.has(chunk):
+		_fogged[chunk] = []
+	_fogged[chunk].append(o)
+
+
+## Cells newly seen (fog.gd): the objects of their chunks that stand on seen cells appear.
+func fog_revealed(rect: Rect2i) -> void:
+	var lo := Vector2i(floori(rect.position.x / float(CHUNK)), floori(rect.position.y / float(CHUNK)))
+	var hi := Vector2i(floori((rect.end.x - 1) / float(CHUNK)), floori((rect.end.y - 1) / float(CHUNK)))
+	for cy in range(lo.y, hi.y + 1):
+		for cx in range(lo.x, hi.x + 1):
+			var chunk := Vector2i(cx, cy)
+			if not _fogged.has(chunk):
+				continue
+			var left := []
+			for o in _fogged[chunk]:
+				if o.get("removed", false) or not is_instance_valid(o.sprite):
+					continue
+				if fog.known(o.origin):
+					o.fogged = false
+					o.sprite.visible = true
+				else:
+					left.append(o)
+			if left.is_empty():
+				_fogged.erase(chunk)
+			else:
+				_fogged[chunk] = left
 
 
 # --- objects ---------------------------------------------------------------------
@@ -1024,6 +1101,8 @@ func can_build(kind: String, origin: Vector2i, rot := 45, check_costs := true, o
 	var mine: bool = owner == sim.me and commands != null  # this computer's builds still waiting count
 	if mine and commands.waiting_overlaps(_footprint(kind, origin, rot)):
 		return false
+	if sim.explore.enabled and not _footprint(kind, origin, rot).all(func(c): return sim.explore.is_known(owner, c)):
+		return false  # the unexplored map: nothing is built where its builder has not seen
 	if d.from_ship:
 		# UH BuildableSingleFromShip: near the ship, ocean within 3 tiles, no settlement on
 		# its tiles and none of the player's on the island yet (ISLAND_ALREADY_SETTLED)
@@ -1055,6 +1134,8 @@ func can_build(kind: String, origin: Vector2i, rot := 45, check_costs := true, o
 			if not is_same(sim.settlement_at(cell), st) or not is_same(occupied.get(cell), dep):
 				return false
 		return true
+	if sim.tower_too_close(kind, origin, owner):
+		return false
 	# UH BuildableSingleOnCoast: coast or flat land, at least one of each
 	var coast := 0
 	var flat := 0
@@ -1088,6 +1169,8 @@ func _quick_warehouse_ok(origin: Vector2i) -> bool:
 func build_problem(kind: String, origin: Vector2i, rot: int) -> String:
 	var d: Dictionary = world.buildings[kind]
 	var cells := _footprint(kind, origin, rot)
+	if sim.explore.enabled and not cells.all(func(c): return sim.explore.is_known(sim.me, c)):
+		return "This place is still unexplored."
 	if d.mine_for != null:
 		var dep = occupied.get(origin)
 		if dep == null or dep.kind != d.mine_for or dep.origin != origin:
@@ -1130,6 +1213,8 @@ func build_problem(kind: String, origin: Vector2i, rot: int) -> String:
 			return "This building has to be built within your settlement."
 		if st.owner != sim.me:
 			return "This area is already occupied by another player."
+	if sim.tower_too_close(kind, origin, sim.me):
+		return Lang.t("At least {n} tiles from your other towers.", {"n": int(sim.TOWER_SPACING)})
 	return ""
 
 
@@ -1272,8 +1357,9 @@ var _requested := {}  # atlas page -> true: to load while the loading screen sho
 
 ## The atlas pages every game needs load while the loading screen shows (buildings,
 ## units, nature, icons, seagulls and this map's ground; the fork loads its atlases before
-## the game starts too), so the first seconds of the game do not stutter; the ships' and
-## combat's big animations still load when first shown. On the main thread, one page a
+## the game starts too), so the first seconds of the game do not stutter. The ships' and
+## combat's big animations come last: each page of them stopped the picture for ~55 ms in a
+## battle, at a frigate's first broadside in each direction. On the main thread, one page a
 ## frame: loading them in background threads ended in a crash at exit on the user's PC
 ## (heap corruption with the NVIDIA and Mesa drivers).
 func _request_pages() -> void:
@@ -1289,21 +1375,23 @@ func _request_pages() -> void:
 			if t != null:
 				for e in t.frames:
 					need[int(e[0])] = true
-	for i in need:
-		if pages[i] == null:
-			_requested[i] = true
+	for list in [need.keys(), world.get("rare_pages", [])]:
+		list.sort()
+		for i in list:
+			if pages[int(i)] == null:
+				_requested[int(i)] = true
 
 
 ## Loads the requested pages, the loading screen drawn between them.
 func _pages_loaded() -> void:
 	var list: Array = _requested.keys()
-	list.sort()
 	_requested.clear()
 	for i in list:
 		page(i)
 		if loading != null:
 			await get_tree().process_frame
 	_warm_produced_icons()
+	Audio.load_sounds()
 
 
 ## The produced goods' icons over the buildings (_on_resource_produced): their pictures and
@@ -1317,6 +1405,16 @@ func _warm_produced_icons() -> void:
 			guitex.load_gui("icons/resources/32/%03d.png" % int(r))
 
 
+static var HEADLESS := DisplayServer.get_name() == "headless"
+static var _blank: Texture2D
+
+
+static func _blank_page() -> Texture2D:
+	if _blank == null:
+		_blank = ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8))
+	return _blank
+
+
 static func _page_path(i: int) -> String:
 	return "res://gen/atlas_%d.png" % i
 
@@ -1324,7 +1422,15 @@ static func _page_path(i: int) -> String:
 ## An atlas page, loaded the first time it is needed.
 func page(i: int) -> Texture2D:
 	if pages[i] == null:
-		pages[i] = load(_page_path(i))
+		var t := Time.get_ticks_usec()
+		if HEADLESS:  # nothing is drawn: Godot's headless renderer would keep every page's
+			pages[i] = _blank_page()  # pixels in memory (64 MB each, ~1.7 GB per test game)
+		else:
+			pages[i] = load(_page_path(i))
+		if perflog != null:
+			perflog.page_loaded(i, Time.get_ticks_usec() - t)
+		if sim != null and sim.measure_calls:  # loaded by the simulation's listeners
+			sim.part_done("atlas page %d loaded" % i, t)
 	return pages[i]
 
 
@@ -1493,6 +1599,8 @@ func _add_object(kind: String, set: String, origin: Vector2i, rot: int, id := -1
 	if kind != "tree" and world.buildings.has(kind):
 		if world.buildings[kind].sets[set]["45"].frames.size() > 1 or _animals(kind, set):
 			animated[o.id] = o
+	o.oseq = _next_oseq  # objects stays in this order (removing one finds it by halving)
+	_next_oseq += 1
 	objects.append(o)
 	for cell in _footprint(kind, origin, rot):
 		occupied[cell] = o
@@ -1500,6 +1608,7 @@ func _add_object(kind: String, set: String, origin: Vector2i, rot: int, id := -1
 	if kind == "tree":
 		trees_at[origin] = o
 		_fields_changed(origin)
+	_fog_object(o)
 	return o
 
 
@@ -1519,7 +1628,7 @@ func _remove_object(o: Dictionary) -> void:
 	o.sprite.queue_free()
 	if translucency_on:
 		sim.erase_same(translucent, o)
-	sim.erase_same(objects, o)
+	sim.erase_sorted(objects, o, "oseq")
 	for cell in _footprint(o.kind, o.origin, o.rot):
 		occupied.erase(cell)
 		sim.paths_changed(cell, false)
@@ -1730,7 +1839,13 @@ func _show_seen_bands() -> void:
 			_bands_hidden = true
 
 
-func _draw_litter_band(band: int, n: Node2D) -> void:
+func _draw_litter_band(band: int, n: Node2D) -> void:  # (timed for the slow frame log)
+	var t := Time.get_ticks_usec()
+	_draw_litter_band_timed(band, n)
+	PerfLog.timed("litter drawn", t)
+
+
+func _draw_litter_band_timed(band: int, n: Node2D) -> void:
 	var litter: Array = world.litter[str(image_rotation(0))]
 	for p in _litter_of(band):
 		draw_image(n, litter, to_screen(Vector2(p)))
@@ -1771,7 +1886,13 @@ func _by_depth(cells: Array) -> Array:
 	return keyed.map(func(k): return Vector2i(int(k.y), int(k.z)))
 
 
-func _draw_road_band(band: int, n: Node2D) -> void:
+func _draw_road_band(band: int, n: Node2D) -> void:  # (timed for the slow frame log)
+	var t := Time.get_ticks_usec()
+	_draw_road_band_timed(band, n)
+	PerfLog.timed("roads drawn", t)
+
+
+func _draw_road_band_timed(band: int, n: Node2D) -> void:
 	var cells: Array = roads.keys().filter(func(p): return _field_band(p) == band)
 	cells.sort_custom(func(a, b): return depth(a) < depth(b))
 	for p in cells:
@@ -1977,7 +2098,13 @@ static func _heap_pop(heap: Array) -> Array:
 	return top
 
 
-func _draw_preview() -> void:
+func _draw_preview() -> void:  # (timed for the slow frame log)
+	var t := Time.get_ticks_usec()
+	_draw_preview_timed()
+	PerfLog.timed("building preview drawn", t)
+
+
+func _draw_preview_timed() -> void:
 	if build_type == "tree":
 		var a: Vector2i = tree_start if tree_start != null else _tile_under_mouse()
 		var budget: int = sim.gold
@@ -2137,7 +2264,7 @@ static var next_game := {}  # the menu's choice for the next new game: map, trad
 
 
 ## A new game started from the menu (not a loaded one): its choices as the command line
-## options the tests use (--map, --seed, --density, --notrader, --nopirate, --nodisasters).
+## options the tests use (--map, --seed, --density, --notrader, --nopirate, --nodisasters, --hidden).
 func _new_game_options(args: Dictionary) -> void:
 	if next_game.is_empty() or pending_load != "" or args.has("loadfrom"):
 		return
@@ -2159,6 +2286,8 @@ func _new_game_options(args: Dictionary) -> void:
 	if g.has("scenario"):
 		args.scenario = str(g.scenario)
 	args.aidiff = str(g.get("ai_difficulty", "standard"))
+	if g.get("unexplored", false):
+		args.hidden = ""
 
 
 ## The player's own maps (user://maps, made with the editor) are kept in the saved games
@@ -2435,29 +2564,33 @@ func _finish_road() -> void:
 ## The building whose picture is under the mouse (selectable, or what accept takes), the
 ## front one where pictures overlap (FIFE getInstancesAt: a tower is picked by its roof too,
 ## not only by its ground); else the one standing on the tile under the mouse.
-func building_under_mouse(accept := Callable()):
-	return building_at(get_global_mouse_position(), accept)
+func building_under_mouse(accept := Callable(), pixels := true):
+	return building_at(get_global_mouse_position(), accept, pixels)
 
 
 const PICK_REACH := 8  # tiles: no building's picture reaches farther from its ground
-var _pick_cache := []  # [point, accept, msec, result]: the hover test, every frame with a warship selected
+var _pick_cache := []  # [point, accept, pixels, msec, result]: the hover test, every frame with a warship selected
 
 
-func building_at(at: Vector2, accept := Callable()):
+## pixels false: the picture's box over its ground instead of its opaque pixels. The first
+## pixel test on an atlas page reads the page back from the graphics card (~200 ms each:
+## stalls while scrolling with a frigate selected, 2026-12-27), fine for a click, not for
+## the cursor of every frame.
+func building_at(at: Vector2, accept := Callable(), pixels := true):
 	if not accept.is_valid():
 		accept = selectable
 	var now := Time.get_ticks_msec()
 	if not _pick_cache.is_empty() and _pick_cache[0] == at and _pick_cache[1] == accept \
-			and now - int(_pick_cache[2]) < 100:  # the mouse has not moved: the same answer
-		var was = _pick_cache[3]
+			and _pick_cache[2] == pixels and now - int(_pick_cache[3]) < 100:  # the mouse has not moved: the same answer
+		var was = _pick_cache[4]
 		if was == null or (was.has("sprite") and is_instance_valid(was.sprite) and accept.call(was)):
 			return was
-	var found = _building_at(at, accept)
-	_pick_cache = [at, accept, now, found]
+	var found = _building_at(at, accept, pixels)
+	_pick_cache = [at, accept, pixels, now, found]
 	return found
 
 
-func _building_at(at: Vector2, accept: Callable):
+func _building_at(at: Vector2, accept: Callable, pixels := true):
 	var best = null
 	var best_y := -INF
 	var t := to_tile(at)
@@ -2475,11 +2608,13 @@ func _building_at(at: Vector2, accept: Callable):
 				continue
 			if not world.buildings.has(o.kind) or not s.is_visible_in_tree() or not accept.call(o):
 				continue
-			if _opaque_at(s, at) and _above_ground(o, at):
+			if (_opaque_at(s, at) if pixels else _in_box(s, at)) and _above_ground(o, at):
 				best = o
 				best_y = s.global_position.y
 	if best == null:
 		best = occupied.get(Vector2i(roundi(t.x), roundi(t.y)))
+	if best != null and fogged(best):
+		return null  # in the dark (the unexplored map)
 	return best if best != null and accept.call(best) else null
 
 
@@ -2487,13 +2622,35 @@ func _building_at(at: Vector2, accept: Callable):
 ## (the main square's houses, stalls and roofs are depth bands of their own, _set_bands).
 func _opaque_at(s: Sprite2D, at: Vector2) -> bool:
 	var local := s.to_local(at)
-	if s.texture != null and s.get_rect().has_point(local) and s.is_pixel_opaque(local):
+	if s.texture != null and s.get_rect().has_point(local) and opaque_at(s, local):
 		return true
 	for c in s.get_children():
 		if c is Sprite2D and c.visible and c.texture != null:
 			var cl: Vector2 = c.to_local(at)
-			if c.get_rect().has_point(cl) and c.is_pixel_opaque(cl):
+			if c.get_rect().has_point(cl) and opaque_at(c, cl):
 				return true
+	return false
+
+
+## Whether a sprite's picture is opaque at a point of its own (inside its rect).
+func opaque_at(s: Sprite2D, local: Vector2) -> bool:
+	if HEADLESS:
+		return true  # blank pages (page()): no pixels to test
+	var tex := s.texture as AtlasTexture
+	var e: Array = s.get_meta(&"img", NO_IMG)
+	if tex != null and e.size() > 4 and tex.region == Rect2(e[1], e[2], e[3], e[4]):
+		var hit = Opaque.at(int(e[0]), tex.region.position + local - s.get_rect().position)
+		if hit != null:
+			return hit
+	return s.is_pixel_opaque(local)
+
+
+func _in_box(s: Sprite2D, at: Vector2) -> bool:
+	if s.texture != null and s.get_rect().has_point(s.to_local(at)):
+		return true
+	for c in s.get_children():
+		if c is Sprite2D and c.visible and c.texture != null and c.get_rect().has_point(c.to_local(at)):
+			return true
 	return false
 
 
@@ -2888,8 +3045,7 @@ func quickload() -> void:
 	if saves.newest_quicksave() != "":
 		if not SaveGame.can_load(self, saves.newest_quicksave()):
 			return
-		pending_load = saves.newest_quicksave()
-		get_tree().reload_current_scene()
+		pause_menu.load_asking(saves.newest_quicksave())
 	else:
 		Dialogs.popup(self, "No quicksaves found", "You need to quicksave before you can quickload.")
 
@@ -2901,13 +3057,16 @@ func _process(delta: float) -> void:
 		perflog = preload("res://scripts/perflog.gd").new(self)
 	perflog.frame_started()
 	_run_ticks(delta)
+	var mark := Time.get_ticks_usec()
 	_fade_round_selected()
 	animal_ms += delta * 1000.0 * minf(ANIMALS_FASTEST, float(tick_rate) / sim.TICKS_PER_SECOND)
 	if not _turns_to_prepare.is_empty():
 		_prepare_some_turns()
 	_turn_some_sprites()
 	_show_seen_bands()
+	mark = PerfLog.timed("picture bands, fading", mark)
 	_update_cursor()
+	mark = PerfLog.timed("mouse cursor", mark)
 	_update_hover_settlement()
 	_update_listener()
 	saves.tick(delta)
@@ -3109,6 +3268,12 @@ func _mine(unit: Dictionary) -> bool:
 	return str(unit.get("owner", sim.LOCAL)) == sim.me
 
 
+## A fight at this tile is on the screen (or just beside it).
+func _battle_seen(tile: Vector2) -> bool:
+	var view := get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()
+	return view.grow(100.0).has_point(to_screen(tile))
+
+
 func _on_shot(at: Vector2) -> void:
 	if combatfx.near_view(at):
 		Audio.play_at("cannon%d.ogg" % randi_range(0, 2), at)
@@ -3133,7 +3298,7 @@ func _update_cursor() -> void:
 			which = "tearing"
 		elif pipette:
 			which = "pipette"
-		elif attackable_under_mouse() != null:
+		elif attackable_under_mouse(false) != null:
 			which = "attacking"
 	Cursors.show(which)
 
@@ -3141,14 +3306,14 @@ func _update_cursor() -> void:
 ## AttackingTool._get_attackable_instance: an enemy ship with health (or a building that
 ## takes cannon fire) under the mouse, while an own warship is selected; with Shift also
 ## one of another player we are not at war with (the attack then declares war).
-func attackable_under_mouse():
+func attackable_under_mouse(pixels := true):
 	# SelectionTool.apply_select: one of the selected that can attack is enough
 	if not multi.ships().any(func(s): return sim.combat.is_warship(s)):
 		return null
 	var enemy = ships.ship_under_mouse()
 	if enemy == null or not enemy.has("health"):
 		# a building of another player that takes cannon fire (not a field, road or square)
-		enemy = building_under_mouse(sim.combat.takes_cannon_fire)
+		enemy = building_under_mouse(sim.combat.takes_cannon_fire, pixels)
 		if enemy == null:
 			return null
 	var owner: String = str(enemy.get("owner", "")) if enemy.has("ticks") else sim.building_owner(enemy)
@@ -3196,12 +3361,16 @@ func _run_ticks(delta: float) -> void:
 		tick_acc = 0.0
 	if perflog != null:
 		perflog.ticks_done(steps, Time.get_ticks_usec() - started)
+	var mark := Time.get_ticks_usec()
 	_update_units()
+	mark = PerfLog.timed("people and animals", mark)
 	ships.update_ships()
+	mark = PerfLog.timed("ships", mark)
 	combatfx.update(delta, tick_rate / 16.0)
 	wakes.update(delta, tick_rate / 16.0)
 	seagulls.update(delta, tick_rate == 0)
 	wind.update(delta, tick_rate == 0)
+	mark = PerfLog.timed("combat, wakes, gulls, wind", mark)
 	if not rubble.is_empty():
 		_clear_rubble()
 	_anim_timer += delta
@@ -3209,19 +3378,17 @@ func _run_ticks(delta: float) -> void:
 		_anim_timer = 0.0
 		for t in growing.values():
 			_set_sprite_image(t.sprite, _image(t))
-	var shown := (get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()).grow(300.0)
-	for o in working.values():  # every frame: twice a second, as the trees, they jerked
-		if shown.has_point(o.sprite.position):
+	for o in _animated_in_view(delta):  # every frame: twice a second, as the trees, they jerked
+		if is_instance_valid(o.get("sprite")):
 			_set_sprite_image(o.sprite, _image(o))
-	for o in animated.values():  # main squares, fish: those in view
-		if shown.has_point(o.sprite.position):
-			_set_sprite_image(o.sprite, _image(o))
+	mark = PerfLog.timed("buildings at work", mark)
 	ui.expire_messages()
 	_hud_timer += delta
 	if hud_dirty and _hud_timer >= HUD_SECONDS:
 		hud_dirty = false
 		_hud_timer = 0.0
 		ui.update_hud()
+	mark = PerfLog.timed("top bar", mark)
 	_status_timer += delta
 	if _status_timer > 0.1:
 		_status_timer = 0.0
@@ -3229,14 +3396,18 @@ func _run_ticks(delta: float) -> void:
 		_warn_of_storages()
 		_update_status_tip()
 	_update_produced_icons()
+	mark = PerfLog.timed("status icons", mark)
 	if grid_layer.visible:
 		grid_layer.queue_redraw()
-	if selected != null and ui.tab_content != null and ui.tab_content != ui.info_panel:
-		ui.tabs.refresh()  # the fork's tabs: cheap, and the cogs turn at 12 per second
+	_tabs_timer += delta
+	if _tabs_timer >= TABS_SECONDS and selected != null and ui.tab_content != null and ui.tab_content != ui.info_panel:
+		_tabs_timer = 0.0
+		ui.tabs.refresh()  # (a ship's takes 1-2 ms: every frame it cost a third of the frame rate)
 	ui.info_timer += delta
 	if ui.info_timer > 0.25 and selected != null:
 		ui.info_timer = 0.0
 		ui.show_info()
+	PerfLog.timed("side panel", mark)
 
 
 var _rate_before := 16  # Session.paused_ticks_per_second
@@ -3245,6 +3416,9 @@ var _rate_before := 16  # Session.paused_ticks_per_second
 ## TogglePauseCommand: the speed before comes back.
 func toggle_pause() -> void:
 	set_speed(0 if tick_rate > 0 else _rate_before)
+	if ui.pause_overlay != null:
+		ui.pause_overlay.by_player = tick_rate == 0
+		ui.pause_overlay.update()
 
 
 ## A pause the player did not ask for (the pause menu, the logbook, the question on quitting):
@@ -3270,6 +3444,8 @@ func set_speed(rate: int) -> void:
 		_rate_before = tick_rate
 	tick_rate = rate
 	Audio.set_game_paused(rate == 0)
+	if ui.pause_overlay != null:
+		ui.pause_overlay.update()
 	ui.update_hud()
 
 
@@ -3300,20 +3476,61 @@ func _on_unit_removed(u: Dictionary) -> void:
 ## FIFE picks the unit image nearest to facing + camera rotation (8 directions).
 ## A walk plays on the game's clock (animal_ms), so the steps keep pace with the way covered
 ## up to twice the normal speed; each unit starts its cycle at another point.
+const TABS_SECONDS := 1.0 / 15  # the fork's tabs: their cogs turn at 12 per second
+var _tabs_timer := 0.0
+var _animated_shown := []          # the working and animated buildings in view
+var _animated_age := 0.0           # seconds since they were looked up
+var _animated_rect := Rect2()      # for this view
+
+
+## The buildings with moving pictures in view (main squares, fish, those at work), looked up
+## anew ten times a second and when the view has moved: most of hundreds are out of sight.
+func _animated_in_view(delta: float) -> Array:
+	var shown := (get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()).grow(300.0)
+	_animated_age += delta
+	if _animated_age < 0.1 and _near(shown, _animated_rect):
+		return _animated_shown
+	_animated_age = 0.0
+	_animated_rect = shown
+	_animated_shown = []
+	for list in [working, animated]:
+		for o in list.values():
+			if shown.has_point(o.sprite.position):
+				_animated_shown.append(o)
+	return _animated_shown
+
+
+## Whether two views are about the same (by less than the margin around what is drawn).
+static func _near(a: Rect2, b: Rect2) -> bool:
+	return a.position.distance_squared_to(b.position) < 10000.0 and a.end.distance_squared_to(b.end) < 10000.0
+
+
+var _units_turn := 0
+var _units_rect := Rect2()
+
+
 func _update_units() -> void:
 	var now := int(animal_ms)
 	# only those in view are moved and animated (hundreds of animals cost ~1.5 ms a frame);
 	# one out of view keeps its old place and picture until it comes into view
 	var shown := (get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()).grow(200.0)
+	# and the hidden ones are looked at in turn, each about every 40 ms (all when the view jumps)
+	_units_turn += 1
+	var turns := clampi(int(0.04 * Engine.get_frames_per_second()), 1, 6) if _near(shown, _units_rect) else 1
+	_units_rect = shown
+	var i := 0
 	for pair in unit_sprites.values():
-		var u: Dictionary = pair[0]
 		var sprite: Sprite2D = pair[1]
+		i += 1
+		if not sprite.visible and (i + _units_turn) % turns != 0:
+			continue
+		var u: Dictionary = pair[0]
 		var p := Vector2(u.cell)
 		if u.seg != null:
 			var t := clampf((sim.tick + tick_acc - float(u.seg[2])) / float(u.seg[3]), 0.0, 1.0)
 			p = Vector2(u.seg[0]).lerp(Vector2(u.seg[1]), t)
 		var at := to_screen(p)
-		if not shown.has_point(at):
+		if not shown.has_point(at) or (fog != null and not fog.known(u.cell)):
 			sprite.visible = false
 			continue
 		sprite.visible = u.visible
@@ -3331,7 +3548,13 @@ func _update_units() -> void:
 		_set_sprite_image(sprite, frame_at(anim, now + int(u.id) * 977 if moving else 0))
 
 
-func _draw_area() -> void:
+func _draw_area() -> void:  # (timed for the slow frame log)
+	var t := Time.get_ticks_usec()
+	_draw_area_timed()
+	PerfLog.timed("areas drawn", t)
+
+
+func _draw_area_timed() -> void:
 	if owner_highlight:  # World.toggle_owner_highlight
 		for st in sim.settlements:
 			var color := owner_color(str(st.owner))
@@ -3408,7 +3631,13 @@ func _add_range(o) -> void:
 				range_tinted.append(b.sprite)
 
 
-func _draw_range() -> void:
+func _draw_range() -> void:  # (timed for the slow frame log)
+	var t := Time.get_ticks_usec()
+	_draw_range_timed()
+	PerfLog.timed("ranges drawn", t)
+
+
+func _draw_range_timed() -> void:
 	for c in range_cells:
 		_draw_tile(range_layer, c, hints.RANGE_COLOR)
 
@@ -3650,6 +3879,9 @@ const STATUS_HELP := {  # horizons/world/status.py helptexts
 	"low_productivity": "This building has a very low productivity.",
 	"decommissioned": "This building is decommissioned.",
 	"not_connected": "No road leads from here to the warehouse.",
+	"no_farm": "No farm reaches this field: nobody harvests it.",
+	"no_candles": "The pavilion has no candles: it gives only half its faith. The pastry shop makes them.",
+	"unpaid": "Stopped: your gold does not cover its running costs. It starts again when your balance allows it.",
 }
 
 
@@ -3677,6 +3909,10 @@ func _update_status_tip() -> void:
 					if b.id == id:
 						text = STATUS_HELP.get(sim.status_of(b), "")
 				break
+	# the port's: a field has no panel, so its name shows under the mouse (which crop it is)
+	if text == "" and o != null and build_type == "" and world.buildings.get(o.get("kind", ""), {}).get("field", false) \
+			and (fog == null or fog.known(_tile_under_mouse())):
+		text = str(world.buildings[o.kind].name)
 	ui.hud.show_status_tip(text, mouse)
 
 
@@ -3721,7 +3957,13 @@ func _make_translucent(o: Dictionary) -> void:
 
 
 ## GridRenderer: the outline of every tile on the screen.
-func _draw_grid() -> void:
+func _draw_grid() -> void:  # (timed for the slow frame log)
+	var t := Time.get_ticks_usec()
+	_draw_grid_timed()
+	PerfLog.timed("grid drawn", t)
+
+
+func _draw_grid_timed() -> void:
 	var rect := get_viewport_rect()
 	var inv := get_canvas_transform().affine_inverse()
 	var corners := [inv * rect.position, inv * Vector2(rect.end.x, rect.position.y), inv * rect.end,
@@ -3838,7 +4080,8 @@ func _update_status_icon(b: Dictionary, now: int, seen: Dictionary) -> void:
 		status_layer.add_child(sprite)
 		status_sprites[b.id] = sprite
 	# (the port's own status has the fork's "no main square" icon)
-	var e: Array = frame_at(world.status["no_main_square" if status == "not_connected" else status], now)
+	var icon: String = {"not_connected": "no_main_square", "no_farm": "low_productivity", "no_candles": "low_productivity"}.get(status, status)
+	var e: Array = frame_at(world.status[icon], now)
 	sprite.texture = _tex(e)
 	var size := Vector2(_size(b.kind, b.rot))
 	# the same size on screen when zoomed out (UH); zoomed in it grows with the buildings,

@@ -239,7 +239,7 @@ python3 art/resource-icon-reconstructions/compare.py \
 | `G -- --autotest=300 --buildmenu=3` | The build menu open on the citizens' tab (0 sailors ... 3 citizens). |
 | `G -- --quickstart --tier=3 --buildmenu=3` (`--tier=N`: as if that tier were reached) | Citizens' tab: "Fields" brewery, hop field, pigsty; "Mining" stone pit, stonemason. The settlers' tab has no brewery any more. The stone pit's tooltip: "Gets stone from deposit." |
 | `G -- --nopirate --settled --merchants=900` | Merchants: a citizens' quarter (main square, four stone houses, pavilion, school, tavern, public bath) whose goods are kept in stock. The houses become estates (merchants); the message "Your inhabitants reached level 5." and the main square gets a "Merchants" tab. Headless it prints each house's tier every 30 s. |
-| `G -- --nopirate --settled --merchants=900 --zoom=1.25 --atkind=house@4` | Merchants' houses: besides the two estates, five new ones can appear (half-timbered, Dutch step gable, Dutch neck gable, red brick colonial, Quebec with a steep roof); four houses, so a few runs show different ones. |
+| `G -- --nopirate --settled --merchants=900 --zoom=1.25 --atkind=house@4` | Merchants' houses: besides the yellow and the ochre estate, six models in two or three colours each (half-timbered, Dutch step gable, Dutch neck gable, brick or boarded colonial, Quebec with a steep roof, Canary Islands with a long wooden balcony); four houses, so a few runs show different ones. A game saved by 0.3 loads with the new colours too. |
 | `G -- --map=random:6:150:50:70:70:30 --seed=6 --ai=1 --aidiff=hard --nopirate --run=5400 --visitai` | The computer player's village after 90 minutes: some of its citizens have become merchants (estates) and it has built a public bath. Headless: `--report=5400 --aitrace=600` prints its people by tier. |
 | `G -- --map=random:6:150:50:70:70:30 --seed=6 --ai=1 --nopirate --zoom=1.25 --run=3000 --atkind=house@3` | A citizens' town of the computer player: the houses with red clay roofs, limewashed and sandstone walls among the grey ones, few blue roofs. The citizens' church (pavilion) is a small stone church with a red tiled roof and a slate spire (`--atkind=pavilion@3`, while the town has no merchants yet). All citizens' houses have light windows with white frames (some with shutters), no dark holes; the stone houses with arched upper windows (dark roof on grass, brown roof on trodden earth) and the sandstone house (blue roof, on trodden earth), not on paved squares. |
 | `G -- --quickstart --tier=4 --buildmenu=4` | The merchants' build menu tab: Services, the public bath ("Provides hygiene."). |
@@ -263,6 +263,7 @@ python3 art/resource-icon-reconstructions/compare.py \
 | Command | What it shows |
 |---|---|
 | `G -- --nopirate --combat=far:0` | A frigate and a passive pirate ship far away. Select the frigate (left click): its tab shows the cannons and the four stance buttons. Hover the pirate ship: the cursor becomes a sword; right click: the frigate attacks (broadsides, smoke, splashes, health bars, the pirate sinks). |
+| Frigates of several players in one game (or `G -- --nopirate --combat=duel:0 --zoom=2`) | The three flags on a frigate's masts have its owner's colour, also while it fires and sinks. |
 | `G -- --nopirate --combat=duel:0` | A frigate next to a passive pirate ship: the frigate attacks by itself (hold ground) and sails back afterwards. |
 | `G -- --nopirate --combat=duel:0`, zoom in on the fight | The cannon balls fly: small dark balls leave the side of the ship at deck height and fly nearly flat with a shadow on the water to where they fall, then the splash or hit. A ball in the air when a game was saved does not show after loading (it still falls). |
 | `G -- --map=random:6:150:50:70:70:30 --seed=6 --combat=cross:0 --peace=0` (`:60` runs 60 s before the window shows, for the printed check) | A frigate and the pirate fight in open sea; after 6 s a second huker is sent straight across. It sails round the fight (it keeps 7 tiles off where balls fell) and arrives; the last line prints how near it came. In a game: trade ships on routes, AI traders and the free trader go round fights, unless the fight is where they start or end; with no way round they wait before it. Ships sent into a fight by a click still go. |
@@ -376,10 +377,13 @@ trial and the trade route controls comparison.
 | `G -- --ai=1 --nopirate --run=5 --speed=320` | The minimap colours the AI's land in its colour as soon as it founds, also while you have no settlement on that island (before, its land showed only after your own land changed). |
 | `G -- --ai=1 --nopirate --run=900 --select=warehouse --selectai` | Clicking another player's building shows only what the fork shows: its warehouse the settlement's name and what it sells / buys, any other building the owner's flag, name and the building's name (`--select=lumberjack --selectai`). Before, its own tabs opened (taxes, production on/off). |
 | `G -- --map=triple --quickstart --nopirate --routetest=40 --reach` | A ship within reach of both warehouses of its route (test only: its reach made huge) moves the goods once a second; no crash ("Stack overflow"). |
+| `G -- --map=triple --quickstart --nopirate --harbourtest` | 120 ships fill the second warehouse's bay: "harbour route note" names it (the ship cannot reach the warehouse), "harbour trader told 1 time(s)" (sent twice, told once). In a game: park many ships round your warehouse; a route ship bound there says so in its panel after 30 s, and the trader's visit brings a message. |
 | `G -- --map=triple --quickstart --nopirate --routetest=60 --wait --restart` | The route is stopped and started while the ship waits for tools at the first warehouse; at the second it waits for its boards there ("waiting at St. Kitts", transfer with "4"), instead of sailing on. |
 | `G -- --map=triple --quickstart --nopirate --routetest=40 --wait --amountback` | "amountback: boards unloaded at the first stop 20 (want 20)": while the ship waits for tools there, its boards to unload are lowered from 20 to 10 and raised to 20 again; it does not unload 10 more (before: 30). |
 | `G -- --map=triple --quickstart --nopirate --routetest=45 --wait --addgood --window` | "route window: ... orders given 0, route unchanged true" (opening it sends nothing); at 20 s, while the ship waits for tools, 10 boards are added to the loading: the ship loads them on that visit ("4": 10). |
 | `G -- --whatsnewdialog` (`--lang=de` in German); a game of the version before: start the new one without arguments | The "What's new" window of the newest release over the main menu; the "What's new" link above "Change Background" opens it too. Without arguments it comes by itself once after an update (settings.cfg [game] last_version older), also for a 0.1 player (settings or saves but no last_version); a new install (neither) sees nothing. |
+| `G -- --noticedialog` (`--lang=de` in German); a new install: start without arguments with an empty data folder | The note that the game is young (bugs expected, no victory yet, how you can lose, saves kept) over the main menu. Without arguments it comes once on the first start, also for a player who updates (settings.cfg [game] early_notice); after its OK the "What's new" window follows when an update brought one. |
+| `G -- --reportdialog` (`--lang=de` in German); or the main menu's small link "Report a problem" | Where to tell what went wrong: itch.io (opens the game's page), by e-mail (opens the mail program with the version in the subject), copy the address, GitHub (the issues page), the newest saved game by name, the log of slow frames (or how to get one with Show FPS), and "Open the game's folder". |
 | `G -- --updatedialog` (`--lang=de` in German) | The "New version of To The Unknown" window over the main menu (as if 9.9.9 were out): text and "Click to download" in a large font, like "What's new" (wide window, large lines). |
 | `G --headless -- --loadfrom=SAVE_AT_A_PATH_TASK --waycheck` | Prints the tutorial's gold path tiles and the path a drag draws between their ends, both ways, for each trail rotation: all `SAME` (exit 0). In the game: open the trail tool, the gold tiles stay the same, and a drag from either end follows them (R while dragging bends the other way). |
 | `G -- --scenario=tutorial_at_sea_en`, play to "A trade route", click both warehouses and press the round start button with no goods set | The card ticks "Click both warehouses" and now points at "Choose a good to load at one stop and unload it at the other" (the tip says the route runs but carries nothing); set food to load at the first and unload at the second: the "Start route" row ticks without starting again and the task goes on. |
@@ -413,7 +417,7 @@ trial and the trade route controls comparison.
 
 | `G` (new game), then zoom with the wheel and turn with `,` / `.` | Animated sea and seamless coast (2026-11-22): watch the open sea and the surf move in step (8 s loop, as in the FIFE fork); at the default zoom no dark lines along the shallow water, also after zooming and turning the view (`,` / `.`). |
 | `G`, Settings, Graphics: "Show FPS" | Frames per second, the average frame time and the longest frame of the last half second at the top of the screen (menu and game); shown at once, kept with OK, Cancel takes it back. A stutter shows as a high "max" while the FPS still look fine. |
-| Settings, Graphics: "Show FPS" on, then play | The slow frame log: `perf/slow-frames.log` gets every frame over 100 ms (what took its time: simulation ticks and their costliest calls, the rest of the game, drawing, rendering) and every 10 s a summary line. |
+| Settings, Graphics: "Show FPS" on, then play | The slow frame log: `perf/slow-frames.log` gets every frame over 50 ms (`-- --slowms=25`: over 25) (what took its time: simulation ticks and their costliest calls, the rest of the game, drawing, rendering) and every 10 s a summary line. |
 | `G` (new game), select your ship, scroll away | The selected ship: a pulsing white ring on the minimap; off screen an arrow in its owner's colour at the screen's edge points to it. |
 | `G`, Settings | Unticked check boxes have a frame (visible on the light card). |
 | `G` (new game, with AI players) | No stutter in the first seconds: the first second of the game runs while the loading screen shows. |
@@ -449,7 +453,7 @@ trial and the trade route controls comparison.
 | `G`, a town with people walking over the main square (any tier) | People on the paving are drawn over it, but go behind the houses, stalls and fountain (and in front of those nearer to you). Preview with a carrier on every tile: `G -- --settled --zoom=2 --squaretest=as_mainsquare_stone0 --shot=/tmp/sq.png` (`--hold=30` keeps the view 30 s before the shot, to watch the fire and the paving; sets: as_mainsquare0 sailors, as_mainsquare_wooden0, as_mainsquare_timberframed0, as_mainsquare_stone0; `:135` etc. for another rotation). |
 | `G` (or the exported game) | While it starts: the main menu's ship picture, blurred and darkened, the logo in the middle and "Made with Godot Engine" below, instead of Godot's own picture. |
 | `G`, a defense tower in a Settlers or Citizens town | The tower stands on a low round stone plinth in trodden earth with stones and grass. Preview of both looks by the warehouse: `G -- --nopirate --settled "--place=woodentower@~66,16@45@as_medievaltower0;woodentower@~60,20@45@as_castletower0" --at=61,17 --zoom=1.5 --shot=/tmp/t.png` (`--place`: `~x,y` the nearest free spot, a 4th part another tier's look). |
-| README pictures "From tents to a town" | `G --resolution 1920x1080 -- --map=random:6:150:50:70:70:30 --seed=6 --ai=1 --aidiff=hard --nopirate --zoom=1.25 --run=R --atkind=house@L --shot=/tmp/x.png` with R:L = 300:0 sailors, 650:1 pioneers, 1500:2 settlers (half-timbered, before the stone houses), 2100:3 citizens; merchants: `--run=6600 --atkind=pavilion@4`. The big ones: town `--zoom=0.7 --run=6600 --atkind=house@4`, street `--zoom=2 --run=4200 --atkind=mainsquare@3`, harbour (another player) `--ai=2 --aidiff=hard,hard` with pirates, `--zoom=1.0 --rot=225 --run=5400 --atkind=warehouse:1`. `@L` puts the view on a house (or pavilion) of that tier with most such houses round it, no panel open. `--clean`: no messages or dialogs ("Game over": you have no ship and no settlement there) over the picture. |
+| README pictures "From tents to a town" | First the towns, without a window: `G --headless -- --map=random:6:150:50:70:70:30 --seed=6 --ai=1 --aidiff=hard --nopirate --run=R --saveto=/tmp/R.json`, then a picture of each: `G --resolution 1920x1080 -- --loadfrom=/tmp/R.json --clean --zoom=1.25 --atkind=house@L --shot=/tmp/x.png` (in the settings file `ScreenResolution="1920x1080"`) with R:L = 300:0 sailors, 650:1 pioneers, 1500:2 settlers (half-timbered, before the stone houses), 2600:3 citizens; merchants: 6600, `--atkind=pavilion@4`. The big ones: town 6600, `--zoom=0.7 --at=95,120`, street 6600, `--zoom=2 --atkind=mainsquare@4`, harbour a game of 5400 with `--ai=2 --aidiff=hard,hard` and pirates, `--zoom=1.1 --at=86,119 --turns=1,1`. `@L` puts the view on a house (or pavilion) of that tier with most such houses round it. `--clean`: no messages, panel or dialogs ("Game over": you have no ship and no settlement there) over the picture. |
 | Trailer clips (Godot's movie maker, 30 fps PNG frames + f.wav; the settings file needs `ScreenResolution="1920x1080"` and `--resolution 1920x1080`) | `G --resolution 1920x1080 --write-movie /tmp/c/f.png --fixed-fps 30 -- --map=random:6:150:50:70:70:30 --seed=6 --ai=1 --aidiff=hard --nopirate --noui --zoom=1.25 --speed=32 --follow=ai1 --film=14` (the AI's ship sails to its island and founds the settlement); `--run=4500 "--campath=104,40@0.8;118,24@1.2" --film=10` glides over its city. The first two frames have no ground yet: cut them. The movie maker records at 1280x800 even with `--resolution` (crop to 1280x720 for 16:9). |
 | `G -- --scenario=tutorial_en` (or `--tutorialbot`) | Task 9/16 "Your land" after the trade task (30 tools): choose the lookout (ringed on tab I), the gold field lies at the edge of the lit land towards free land; building it claims the land round it and the pavilion task follows. |
 | New game, Scenario, Tutorial 1 or 2 (or `G -- --scenario=tutorial_en`) | Always the same island: the same forest, fish and stones every time (seed 1, Tutorial 2 seed 2); `--seed=N` on the command line still tries another. |
@@ -527,6 +531,7 @@ regeneration from the original warehouse and signal-fire building models.
 | Command | Expected result |
 | --- | --- |
 | `G -- --map=random:6:150:50:70:70:30 --seed=6 --ai=2 --aidiff=hard,hard --nopirate --notrader --run=7200 --tiertimes --aitrace=300` | The Hard players conserve the founding ship's tools for the first brick and iron chains, claim deposits early and build a small village until their toolmakers are ready. Repeat with each of `--nopirate` and `--notrader` omitted, then with both omitted. |
+| `G -- --map=random:6:150:50:70:70:30 --seed=6 --ai=2 --aidiff=hard,standard --follow=ai1 --run=10800 --tiertimes --goaltrace=trade_guard` | Trade ships in war: each "trade guard ... turns back" line is a ship that saw an enemy warship and went back to port; "desperate, escort N" is one that waited too long and sailed anyway. Run only one such game at a time: watch its memory, it should stay near 2 GB. |
 | `G -- --map=random:6:150:50:70:70:30 --seed=6 --ai=2 --aidiff=hard,hard --run=7200 --tiertimes --aitrace=300 --goaltrace=mission_recovery --saveto=/tmp/ai-voyages.json` | During the war, `mission recovery` lines show civilian missions whose ship stopped or changed course in combat. The original mission resumes as soon as the attack or flight ends. |
 
 
@@ -639,6 +644,53 @@ cases that must still end the game; community.gd: German).
 | same with `--only=<list of paths> --sheet=<out.png>` | Each made version beside the fork's, made from the fork's picture scaled to 2x: the two should look alike. |
 | `tools/convert_uh.py` | No change in gen/gui today (the drawn HD pictures already have their versions drawn); once a picture such as a tab icon is drawn at 2x, its versions in gen/gui-pictures are made from it. |
 
+## Unexplored map (branch unexplored-map, step 1: what is known, not drawn yet)
+
+| Command | What to see |
+| --- | --- |
+| `G --headless --script <explore_probe.gd> -- --map=random:3:150:50:70:70:30 --seed=3 --hidden --ai=1 --nopirate` | About 350 cells known at the start (the circle round the ship), about 1900 after the ship sailed for three minutes; saved and loaded the same; the AI player sees everything. |
+| `G --headless --quit-after 5 -- --autotest=300 --hidden` | The test village as without `--hidden` (the warehouse uncovers its range). |
+| `G -- --map=random:3:150:50:70:70:30 --seed=3 --hidden --ai=1` (`--fog=blue` default, `black` or `paper`) | Dark sea blue everywhere except round the ship, a soft wandering edge; sailing uncovers the sea, the islands and their trees; ships and buildings in the dark are not seen. |
+| same, look at the minimap and open a ship's trade route window | Only the seen part of the map, the rest dark; ships, warehouses, the trader and the pirate only where seen; a click on an unseen settlement in the route window adds nothing. |
+| same, try to build where it is dark (e.g. a warehouse from the ship at an unseen coast) | Not allowed; no messages about places not seen yet. |
+| Main menu, Singleplayer, Random map: tick "Unexplored map", start | The ship starts a few cells off a good island (land in sight at once); the tick stays for the next game. Scenarios and tutorials stay fully visible. |
+| Multiplayer, host a new game with "Unexplored map", a second computer joins | Each player sees only his own discoveries; the two computers stay in step (a 0.3 game cannot join: network version 5). |
+| Unexplored map with AI players: found your settlement quickly, then once wait without founding | The AIs found theirs right after yours; without yours they start after about two minutes (each a little later). |
+| same, build a lookout at the coast | It uncovers a circle of 20 cells round it (other buildings 4 cells or their range). |
+| same, look at the minimap | What is not seen yet is yellowed old paper with irregular stains (no lines) and a brown rim at the seen part; the main map stays dark blue. |
+| New game window, Random map or Free play, tick "Unexplored map" | The map preview turns to old paper "Unexplored"; a click on it shows the map; untick and tick again: hidden again. |
+## Building card (branch building-card)
+
+| Command | What to see |
+|---|---|
+| `G -- --quickstart` | Build menu: the tooltip ends "Right click: what it makes and needs"; a right click opens the card: makes and takes a minute, about how many buildings feed it (weaver: 2.5 pastures of a farm), about how many houses it supplies, its range. A building button on the card starts building it. |
+| same, build a weaver and click it | A click on the name at the top of its panel opens the same card. |
+| same with `--lang=de` | The card in German. |
+| same, right click on the farm in the build menu | About 8 fields fit around it (at most 10), and the example: 8 pastures give about 16 wool a minute, enough for about 3 weavers. |
+| `G -- --quickstart`, press P | The map dims, "Paused" and "P: continue" in the middle; panels and the minimap still work. P again: gone. The pause menu (Esc) alone shows no "Paused". |
+| same, right click on the tent | Per tier: most inhabitants and the goods they want; a right click on a good opens its card. Warehouse, main square, tower: what it does and its range. |
+| Press P, save, load the save | The game comes back paused with "Paused" shown; P goes on. |
+## Easy without the Free Trader, and peaceful (branch easy-ai-no-trader)
+
+| Command | What to see |
+|---|---|
+| `G -- --map=random:11:150:50:70:70:30 --seed=11 --ai=2 --run=7200 --tiertimes --notrader --nopirate --aidiff=easy,easy` | Both Easy AIs first settle where iron and clay are, never declare war; about 640 people together at 110 min (263 before). |
+| New game window, the AI difficulty's tooltip | Says Easy and Very easy never start a war and fight back when attacked (also in German). |
+## Sharp mouse cursors (branch sd-gui)
+
+| Command | What to see |
+|---|---|
+| `uv run --no-project --with pillow python3 art/cursors/make.py --compare /tmp/cursors` | Draws the arrow, the tearing arrow with the bomb and the text cursor at 2x; the sheet shows the fork's, the new at 1x and at 2x. Then convert_uh + --import. |
+| Settings, interface size 150 % / 200 %, then the map, the tear tool, a text field | The cursors sharp, not blocky. Change the size twice: a warship's attack cursor keeps its size (it grew each time before). |
+
+## Main square turns, level-up message, last build-menu icons
+
+| Try | Expect |
+|---|---|
+| `G`, the view over a main square, turned left and back (or right and back) many times | The square's roofs, stalls and pole stay their size and in place (a band of the square hidden in one view and shown again in the next used to grow twice as big each time, a huge blurred roof over the screen, and the square's front looked broken under the houses). Check: `G -- --settled --zoom=1 --squaretest=as_mainsquare_timberframed0:225 --turns=-1,1,-1,1,-1,1 --shot=/tmp/t.png` (`--turns`: the view turned before the shot, -1 left, 1 right). |
+| `G`, a house moves up to a new tier | The message names the tier with its number: "Your inhabitants are now Pioneers (level 2)." (German "Eure Einwohner sind jetzt Pioniere (Stufe 2).") |
+| `G`, Build menu: hunter, potato field, farm, sugar cane field, tobacconist, herbary, doctor, alvearies, pastry shop, public bath | Their icons drawn anew at 2x as the rest (deer head, potatoes, hoe, sugar cane, cigar, herbs with the medicine box, staff of Asclepius, honeycombs, cake, the bath's pool corner). |
+
 ## The pioneers' house with the well on its tiles (art/pioneer-hut2)
 
 | Command | What to see |
@@ -646,6 +698,176 @@ cases that must still end the game; community.gd: German).
 | `G -- --nopirate --settled "--place=tent@~60,20@45@as_hut2" --select=tent --at=60,20 --zoom=2 --shot=/tmp/h.png` (add `--turns=1`, `1,1`, `1,1,1` for the other views) | The house with two roofs and the stone well stands in the middle of its dark 2x2 square in every view, the well inside the square; before it stood on the back half, the well outside. |
 | `G`, a pioneer town, turn the view | That house no longer seems to move toward the main square or the road behind it. |
 
+## The settlers' two-storey house (art/settler-house3)
+
+| Command | What to see |
+| --- | --- |
+| `G -- --nopirate --settled "--place=tent@~60,20@45@as_house3;tent@~63,20@45@as_house1;tent@~66,20@45@as_house0" --at=63,20 --zoom=2 --shot=/tmp/h3.png` (`--turns=1` etc. for the other views) | The new house (white plaster, dark timbers, thatch, chimney) beside two settlers' houses: a little bigger, on its tiles like them. |
+| `G`, a town that reaches the settlers | About one settlers' house in seven is the two-storey one. |
+
+## Review fixes on the unexplored map
+
+| Command | What to see |
+| --- | --- |
+| `G -- --map=random:3:150:50:70:70:30 --seed=3 --hidden`, right-click with the ship on land in the dark or outside the map | The message that the ship cannot go there (before: no message, the ship just stayed). |
+| Multiplayer with "Unexplored map": host, save and load (or a resync), then a second computer joins | The new player's ship starts by another island than the host's. |
+
+## A small pioneers' hut (art/pioneer-huts)
+
+| Command | What to see |
+| --- | --- |
+| `G`, a town that reaches the pioneers, turn the view | Four kinds of huts: besides the three, a small one with light straw-coloured shingles. |
+
+## Short hitches in the slow frame log
+
+| Command | What to see |
+| --- | --- |
+| `build-next/linux/ToTheUnknown.x86_64 -- --slowms=25`, Settings: Show FPS on, scroll the map (mouse at the edge, W/A/S/D) for a minute | `~/.local/share/to-the-unknown/perf/slow-frames.log` (a build of a checkout with notes/: its perf/) has a line for every frame of 25 ms or more (at most 5 a second), what took its time: simulation, rest of game, scripts drawing, render. The header says "frames from 25 ms". |
+
+
 ## Scroll hitches on a big map (top bar fix)
 Load a big game (many trees), turn on Show FPS, scroll with the mouse at the edge and WASD.
 Compare the log: `~/.local/share/to-the-unknown/perf/slow-frames.log` (start with `--slowms=25`).
+
+## Long calls in the slow frame log
+Start with `-- --slowms=25`, turn on Show FPS. Under a slow frame the log now has
+`long call <name> <ms>: <what it was about>; parts: ...` for every simulation call over 15 ms
+(a computer player's tick with its parts, a building's finished production with its listeners)
+and `atlas pages loaded: ...` when pictures were loaded in that frame.
+
+## Save question before loading
+Play a little, Esc, Load, pick a game: a question asks to save first (Save and load / Load
+without saving / ✕ back). Right after saving or loading, Load loads at once.
+
+## What the player did in a slow frame
+Start with `-- --slowms=25`, Show FPS on. Under each slow frame: `view: zoom, zooming,
+scrolling, at, sprites in view, placing, selected, panel` and `drawing and the view's other
+work: ground drawn ms, fog ms, minimap ms ...` (parts over 1 ms).
+
+## Saving when leaving the game
+Save under a name (Esc, Save), then Esc, Cancel game / Load / close the window: no question.
+Play on a little and do it again: the question; ✓ opens the save dialog with your game
+chosen, ✓ saves over it at once and then leaves or loads; ✕ in the dialog goes back to the game.
+A game never saved under a name gets a dated name to confirm.
+
+## Paused building and low productivity
+Pause a working building (its tab, the line's button): the ZZZ is white with a dark outline.
+Switch it on again: no exclamation mark for 15 s, nor for the paused time afterwards.
+
+## Save question and field names
+Save the game, close the menu and quit within a minute without giving an order: no question.
+Build or give any order after saving, or wait over a minute: quitting asks again.
+Hover a field (sugar, corn, potato, ...): its name shows next to the mouse; nothing under fog.
+
+## Tavern panel
+Select a tavern: its panel says what the yellow area and the green houses mean; one with no
+storage tent, warehouse or distillery in its yellow area says so in red.
+A tavern that has mostly lacked liquor shows the "!" above it (hover: very low productivity),
+a switched-off one the ZZZ; a tavern whose drinks wait for guests shows nothing.
+
+## Main menu: the ship's wheel (branch testing)
+Start the game: the menu is the column as before; "Old menu" at the bottom left switches to
+the old ship's wheel (remembered on the next start), "New menu" back. Move the mouse over each button (and its
+label): its icon turns to colour and glows, the wheel turns a little toward buttons on the
+left or right. "Continue" sits in the hub (only with a save). Try several window sizes.
+
+## Slow frame log: head and saving
+Turn on Show FPS and load a game: under the `==` line of the log three lines say the game's
+version, system, renderer, driver, cores; window, screen, interface scale, vsync, frame limit;
+map, size, tick, buildings, trees, units, ships, computer players and how long loading took.
+Quicksave (F5) or wait for the autosave: that slow frame's last lines say `quicksave N ms` /
+`autosave N ms`.
+
+## Goods made and used a minute
+Load a game, play a minute or two. Hover a good in the top bar: under its name "made N a
+minute, used M". Warehouse, the account tab's emblem (production overview): beside each
+good what it made so far and made / used a minute (red when used faster than made).
+
+## More trade slots at higher tiers
+Warehouse, Buy/Sell tab: 3 slots for sailors to settlers, 4 when the first citizens move in,
+5 with merchants (a second row). They stay when houses fall back.
+
+## Citizens' houses with corner stones
+A game with citizens: as_stonehouse11-14 among their houses (squared lighter corner stones;
+slate/stone, limewash with clay roof, sandstone with curved tiles).
+
+## The doctor works all the time
+A settlers' game with a doctor: its production tab shows a second line (medical herbs, 2 min)
+that runs without a plague. The black death breaks out about 3x more rarely in houses a doctor
+with herbs reaches, 2x more often in houses no doctor reaches.
+
+## Storages take the farms' and workshops' goods
+A game with a farm growing grain or spices: its corn and spices go to the warehouse/storage
+too (Settlement inventory), and the windmill takes corn from a storage in its reach when no
+farm is near it. Workshops still fetch straight from a maker in their reach.
+
+## The village school from the settlers on (art/village-school)
+
+| Command | What to look for |
+|---|---|
+| `G -- --nopirate --settled "--place=villageschool@~60,20@45@as_school1;villageschool@~64,20@45@as_school0;tent@~68,20@45@as_house3" --at=64,20 --zoom=2 --shot=/tmp/school.png` (`--turns=1` etc. for the other views) | The long yellow schoolhouse with its board roof and bell cote, its yard with swing and barrel in front, beside the pioneers' school and a settlers' house: on its tiles like them. In a game: a school built by pioneers takes this look when the settlement reaches the settlers. |
+
+## Pavilion candles, fields without a farm, shared fish grounds
+
+| Command | What to look for |
+|---|---|
+| A game at the merchants with no pastry shop | The pavilions show the "!" (hover: no candles, half the faith); build alvearies by a farm and a pastry shop: the pavilion's carrier fetches candles from the warehouse and the "!" goes. Before the merchants nothing changes. |
+| Build a field far from any farm and wait a minute | The field shows the "!" (hover: no farm reaches it). |
+| Click a fisherman next to another | Its panel says in red how many of its fish grounds the other one fishes too. |
+
+## Loading with unsaved play, pastry shop panel, goods in the top bar
+
+| Try | Expect |
+|---|---|
+| Save under a name, play on, Load the same game, choose Save and keep the name | "This is the game you are loading. Save under another name."; the saved game stays as it was |
+| Play on after a quicksave, press F9 | The question whether to save first, as with Load in the menu |
+| Select a pastry shop with a warehouse or farms in range | Its three lines (confectionery from cocoa or grapes, sugar and candles from honeycombs) |
+| Top bar, click a slot to add a good | Candles, confectionery, corn, hops and the like can be chosen too |
+| Top bar, add goods till the row reaches the minimap | No empty slot any more (about 24 goods on a 1600 wide window, 17 on 1280); a narrower window shows the first ones only, a wider one all again |
+| Pastry shop with alvearies: pause the honeycomb → sugar line | Every honeycomb becomes a candle (one every 30 s); with both lines on, a honeycomb every 15 s as before, half to sugar, half to candles |
+| Pastry shop with one alvearies field, both honeycomb lines on | Sugar and candles in turn (in 10 minutes about 20 sugar and 10 candles), not all to sugar |
+| `G --headless --path . -- --map=random:6:150:50:70:70:30 --seed=6 --ai=2 --aidiff=hard,hard --run=7200 --tiertimes --airunlog=notes/ai-runs.md` | A table appended to notes/ai-runs.md: date, commit, map, then every 10 minutes each AI's tier, people and gold |
+
+## Plague message, stalls, new track
+
+| Try | Expect |
+|---|---|
+| A settlers' house hit by the black death (`G -- --autotest=1 --plague=nodoctor` at the settlers tier, or in a game) | When the skull is gone and too few are left, the house moves down with the message "the Black Death left too few of them in their house"; a house with too few people for another reason: "too few of them were left in their house" (one message a month) |
+| Select a frigate and scroll over a big town | No stalls of a fifth of a second as new buildings come into view |
+| Build storage tents in a big game (or watch an AI build them) | No short stall at each tent |
+| Music options | "Never Go Full Bard" among the tracks |
+| A pirate attacks one of your ships far from the view | No battle music; click the message and watch the fight: it starts, and fades out about 8 s after the last shot |
+| Leave a game for the main menu while an in-game track plays | The menu's theme fades in, as when the game starts |
+| At war with a computer player (Standard or Hard), attack one of its frigates near its other idle frigates | They come to help; a lone frigate beside its idle fellows no longer flees from an even fight |
+| Hover a house's needed Get Together (or faith, education, hygiene) | The tooltip names the building that provides it ("Provided by: Tavern") |
+| Watch a house's "Needed resources" for a minute | A good shows only after the house has waited 30 s for it, not each time a carrier is on its way |
+| Build a defense tower, then try another close to it | Within 12 tiles (centre to centre) of your own tower it cannot be placed; the build menu's tooltip says so. Each tower costs 25 gold a month |
+| Select your defense tower, press its switch | "Switched off: it does not fire." and running costs 5 instead of 25; enemy warships pass unharmed; switch on again: it fires |
+| Build a tavern beside a house that lacked get-together | The tavern icon leaves the house's needs as soon as a resident sets out for it (not only when back) |
+| A big game with the autosave every minute (options), watch the slow-frame log | The autosave frame is shorter (the file is written on a thread); the "Autosave" message comes when it is done; the newest autosave loads |
+| `--map=random:6:150:50:70:70:30 --seed=3 --ai=2 --aidiff=hard,standard --follow=ai1 --run=10800 --tiertimes` | Standard's full village grows a new section on free land of its island (about 1100 people at minute 170, was about 530) |
+| A trade route that unloads at a warehouse already full of that good (e.g. 30 tools in a lone warehouse) | The ship's panel and the logbook's ship list say "The storage in X is full: no room for tools." (de: "Das Lager in X ist voll: kein Platz für Werkzeuge.") |
+| `G -- --loadfrom=/abs/save.json --unpaidtest=600` (headless) | Gold 0 and lowest taxes: at the first month it cannot pay, towers and production stop (`stopped {...}`, message BUILDINGS_UNPAID), then one starts again each month while the balance stays even (BUILDING_PAID_AGAIN); taxes up at half time: all start again, one a month. |
+| Any game: spend the gold down with a negative balance | Messages at about 10 and 2 months of gold left; at 0 the towers and the production you need least stop with the turning money sack with a red cross over them (tooltip: stopped, gold does not cover its running costs); food and needs that run low keep going. Switching one on yourself takes it out of the rule. |
+| `build-next/linux/ToTheUnknown.x86_64 -- --loadfrom=/abs/super.json --gold=0 --tax=0.5` (the balance falls below 0 only after about 25 s, as the houses pay at the new rate; the first stop about a minute in) | The no-gold rule in the game: warnings, stop message, money sack icons, buildings back one a month after taxes up. |
+| `build-next/linux/ToTheUnknown.x86_64 -- --map=triple --quickstart --nopirate --routetest=0` | The huker's route unloads tools at St. Kitts (28 of 30): soon its panel says the storage is full. |
+
+## Citizens' houses, stone below and timber above
+A game with citizens: as_stonehouse15-18 among their houses (stone ground floor, timber frame
+with white or ochre plaster above; 16 and 18 with corner stones), as often as each other look.
+| New game window (random map or free play), first time after updating | "Unexplored map" is ticked, also if it was off before; untick it, close the game, open it again: it stays off. |
+
+## Why a computer player does not found (tests, headless)
+| Try | Expect |
+|---|---|
+| `G --headless -- --map=quattro --seed=40 --ai=4 --aidiff=hard,standard,easy,very_easy --follow=ai1 --run=3600 --tiertimes --aitrace=600 --aiwhy` | Under each "aitrace" line an "aiwhy" line: per settlement its houses, those still to build, whether it found no room to grow and may supply a new village; whether the AI wants another village; why the founder did not found since the last line (AI ticks per reason, e.g. "trade ships busy", "no island", "lacks goods"); each island as free land/value (* ours, clay, iron). Standard, Easy and Very easy show "first island delay" at the start, Hard does not. |
+
+## Fixes of the review before 0.4
+| Try | Expect |
+|---|---|
+| `G -- --map=quattro --seed=81 --settled`, open the build menu (both orders: the button with the squares), and a farm's "Related buildings" once citizens live in town | No spice field, blender or cocoa field; one row of the citizens' fields. A town of an older save keeps those it has. |
+| `G -- --map=random:75:150:50:70:70:30 --seed=75 --hidden`, found a town by a mountain or clay deposit | None of the town's own land stays dark, a mine can be built on a deposit that only partly lies in the warehouse's range. |
+| In such a town pick a defense tower and point near another tower, then any building in the dark | "At least 12 tiles from your other towers.", "This place is still unexplored." |
+| Right-click the doctor, the pavilion and the fire station in the build menu | The herbs and the candles they take a minute; the fire station says nothing of fields. |
+| Send two ships onto a third that lies still | They end beside it, a tile clear of each other. |
+| A pavilion out of reach of any storage, before merchants live in town | No sign that candles are missing. |

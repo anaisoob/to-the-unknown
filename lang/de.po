@@ -191,10 +191,19 @@ msgid "Press H to remove this hint"
 msgstr "H blendet diesen Hinweis aus"
 
 msgid "No road leads from here to the warehouse."
-msgstr "Von hier führt keine Straße zum Lagerhaus."
+msgstr "Von hier führt keine Straße zum Kontor."
+
+msgid "{shared} of its {all} fish grounds are also fished by another fisherman: both catch less there."
+msgstr "{shared} seiner {all} Fischgründe befischt auch ein anderer Fischer: Beide fangen dort weniger."
+
+msgid "No farm reaches this field: nobody harvests it."
+msgstr "Kein Bauernhof erreicht dieses Feld: Niemand erntet es."
+
+msgid "The pavilion has no candles: it gives only half its faith. The pastry shop makes them."
+msgstr "Der Pavillon hat keine Kerzen: Er spendet nur halb so viel Glauben. Die Konditorei stellt sie her."
 
 msgid "No road leads from this storage to the warehouse. It works all the same."
-msgstr "Von diesem Lager führt keine Straße zum Lagerhaus. Es arbeitet trotzdem."
+msgstr "Von diesem Lager führt keine Straße zum Kontor. Es arbeitet trotzdem."
 
 msgid "This will destroy all the buildings that fall outside of the settlement range."
 msgstr "Dadurch werden alle Gebäude zerstört, die außerhalb des Siedlungsgebiets liegen."
@@ -206,10 +215,10 @@ msgid "Trade partner: none in range"
 msgstr "Handelspartner: keiner in Reichweite"
 
 msgid "Sail to the coast and build a warehouse within {distance} tiles of the ship."
-msgstr "Segelt zur Küste und baut ein Lagerhaus höchstens {distance} Felder vom Schiff entfernt."
+msgstr "Segelt zur Küste und baut ein Kontor höchstens {distance} Felder vom Schiff entfernt."
 
 msgid "Sail next to a warehouse to load and unload goods."
-msgstr "Segelt an ein Lagerhaus, um Waren zu laden und zu entladen."
+msgstr "Segelt an ein Kontor, um Waren zu laden und zu entladen."
 
 msgid "Trade route"
 msgstr "Handelsroute"
@@ -373,8 +382,8 @@ msgstr "Übersetzung zu {percentage}% fertig"
 msgid "Show FPS:"
 msgstr "Bilder pro Sekunde zeigen:"
 
-msgid "Frames per second and frame times at the top of the screen"
-msgstr "Bilder pro Sekunde und Bildzeiten oben am Bildschirm"
+msgid "Frames per second and frame times at the top of the screen; slow frames are also written to perf/slow-frames.log in the game's data folder"
+msgstr "Bilder pro Sekunde und Bildzeiten oben am Bildschirm; langsame Bilder werden außerdem in perf/slow-frames.log im Datenordner des Spiels geschrieben"
 
 msgid "Frame limit:"
 msgstr "Bildratenbegrenzung:"
@@ -441,8 +450,8 @@ msgstr "Normal"
 msgid "Hard"
 msgstr "Schwer"
 
-msgid "Very easy: it stays a little behind you. Easy: the AI as in the original game. Standard: it keeps pace with you. Hard: it plays as well as it can."
-msgstr "Sehr leicht: sie bleibt ein wenig hinter Euch. Leicht: die KI wie im ursprünglichen Spiel. Normal: sie hält mit Euch Schritt. Schwer: sie spielt so gut sie kann."
+msgid "Very easy: it stays a little behind you. Easy: it builds at its own pace. Neither ever starts a war; they fight back when attacked. Standard: it keeps pace with you. Hard: it plays as well as it can."
+msgstr "Sehr leicht: sie bleibt ein wenig hinter Euch. Leicht: sie baut in ihrem eigenen Tempo. Beide beginnen nie einen Krieg; angegriffen wehren sie sich. Normal: sie hält mit Euch Schritt. Schwer: sie spielt so gut sie kann."
 
 msgid "String to initialize random number generator with"
 msgstr "Zeichenkette, mit der der Zufallsgenerator beginnt"
@@ -1035,6 +1044,12 @@ msgstr "Klickt, um die Tonnen einzugeben; Mausrad: 1 t mehr oder weniger"
 msgid "What's new"
 msgstr "Was ist neu"
 
+msgid "Old menu"
+msgstr "Altes Menü"
+
+msgid "New menu"
+msgstr "Neues Menü"
+
 msgid "What's new in To The Unknown {version}"
 msgstr "Neu in To The Unknown {version}"
 
@@ -1105,10 +1120,10 @@ msgid "Your settlers have left and their tents are gone. Build tents round the m
 msgstr "Eure Siedler sind fortgezogen und ihre Zelte verschwunden. Baut wieder Zelte um den Marktplatz (goldenes Feld) und haltet die Steuern niedrig, damit sie bleiben."
 
 msgid "A workplace without a path to the warehouse or a storage tent near it: its goods stay there. Connect it with a path (gold arrow)."
-msgstr "Ein Betrieb ohne Weg zum Lagerhaus oder zu einem Lagerzelt in seiner Nähe: Seine Waren bleiben dort liegen. Verbindet ihn mit einem Weg (goldener Pfeil)."
+msgstr "Ein Betrieb ohne Weg zum Kontor oder zu einem Lagerzelt in seiner Nähe: Seine Waren bleiben dort liegen. Verbindet ihn mit einem Weg (goldener Pfeil)."
 
 msgid "A workplace lies beyond the reach of your warehouse's and storage tents' carriers: its goods stay there. Build a storage tent near it (gold field) and connect both with paths."
-msgstr "Ein Betrieb liegt außerhalb der Reichweite der Träger Eures Lagerhauses und Eurer Lagerzelte: Seine Waren bleiben dort liegen. Baut ein Lagerzelt in seiner Nähe (goldenes Feld) und verbindet beide mit Wegen."
+msgstr "Ein Betrieb liegt außerhalb der Reichweite der Träger Eures Kontors und Eurer Lagerzelte: Seine Waren bleiben dort liegen. Baut ein Lagerzelt in seiner Nähe (goldenes Feld) und verbindet beide mit Wegen."
 
 msgid "No room for more tents within the reach of your pavilion. Build another pavilion where the gold field shows: tents then fit round it."
 msgstr "Kein Platz mehr für Zelte in der Reichweite Eures Pavillons. Baut einen weiteren Pavillon, wo das goldene Feld ist: Dann passen Zelte um ihn herum."
@@ -1123,10 +1138,10 @@ msgid "Food is running short and the fish near your town are all taken. Build a 
 msgstr "Die Nahrung wird knapp und die Fische nahe Eurer Stadt werden alle schon gefangen. Baut einen Jäger in einem Wald mit Wild, das kein anderer Jäger erreicht (goldenes Feld), und verbindet ihn mit einem Weg."
 
 msgid "Food is running short and no fish or game near your town is left untaken. Buy food from the trader: click the warehouse (gold arrow), and on its Buy/Sell tab put food into an empty slot, leave it on buying and move its slider to 20 or more."
-msgstr "Die Nahrung wird knapp und nahe Eurer Stadt gibt es keine Fische und kein Wild mehr, die nicht schon gefangen werden. Kauft Nahrung beim Händler: Klickt auf das Lagerhaus (goldener Pfeil), legt auf seinem Reiter Kaufen/Verkaufen Nahrung in einen leeren Platz, lasst ihn auf Kaufen und schiebt seinen Regler auf 20 oder mehr."
+msgstr "Die Nahrung wird knapp und nahe Eurer Stadt gibt es keine Fische und kein Wild mehr, die nicht schon gefangen werden. Kauft Nahrung beim Händler: Klickt auf das Kontor (goldener Pfeil), legt auf seinem Reiter Kaufen/Verkaufen Nahrung in einen leeren Platz, lasst ihn auf Kaufen und schiebt seinen Regler auf 20 oder mehr."
 
 msgid "No path can reach this workplace from the warehouse or a storage tent: buildings close it in. Tear it down: press the Destroy button below the minimap (ringed), then click the workplace (gold arrow); build it again where the card shows."
-msgstr "Kein Weg kann diesen Betrieb vom Lagerhaus oder einem Lagerzelt aus erreichen: Gebäude schließen ihn ein. Reißt ihn ab: Drückt die Schaltfläche Abreißen unter der Minikarte (umkreist) und klickt dann auf den Betrieb (goldener Pfeil); baut ihn dort neu, wo die Karte es zeigt."
+msgstr "Kein Weg kann diesen Betrieb vom Kontor oder einem Lagerzelt aus erreichen: Gebäude schließen ihn ein. Reißt ihn ab: Drückt die Schaltfläche Abreißen unter der Minikarte (umkreist) und klickt dann auf den Betrieb (goldener Pfeil); baut ihn dort neu, wo die Karte es zeigt."
 
 msgid "Your houses close the main square in: no new path can lead from it to free land, so no more tents get its goods. Tear down this house (gold arrow; the Destroy button below the minimap, ringed) and lead a path out across its place: new tents then fit beyond it."
 msgstr "Eure Häuser schließen den Marktplatz ein: Kein neuer Weg kann von ihm zu freiem Land führen, darum bekommen keine weiteren Zelte seine Waren. Reißt dieses Haus ab (goldener Pfeil; die Schaltfläche Abreißen unter der Minikarte, umkreist) und führt einen Weg über seinen Platz hinaus: Dahinter passen dann neue Zelte."
@@ -1174,6 +1189,12 @@ msgstr "Eine neue Stufe öffnet sich erst, wenn genug eurer Häuser auf der Stuf
 
 msgid "Some of your inhabitants moved down a tier: they lacked {goods}."
 msgstr "Einige Eurer Siedler sind eine Stufe abgestiegen. Ihnen fehlte: {goods}."
+
+msgid "Some of your inhabitants moved down a tier: too few of them were left in their house."
+msgstr "Einige Eurer Einwohner sind eine Stufe abgestiegen. In ihrem Haus sind zu wenige übrig geblieben."
+
+msgid "Some of your inhabitants moved down a tier: the Black Death left too few of them in their house."
+msgstr "Einige Eurer Einwohner sind eine Stufe abgestiegen. Die Pest hat in ihrem Haus zu wenige übrig gelassen."
 
 msgid "Missing within this house's reach: {names}."
 msgstr "Fehlt in Reichweite dieses Hauses: {names}."
@@ -1228,6 +1249,24 @@ msgstr "{building}: {inputs} → {good}"
 msgid "(from the {tier})"
 msgstr "(ab Stufe {tier})"
 
+msgid "Switch the tower on"
+msgstr "Turm einschalten"
+
+msgid "Switch the tower off"
+msgstr "Turm ausschalten"
+
+msgid "Switched off: it does not fire."
+msgstr "Ausgeschaltet: Er feuert nicht."
+
+msgid "It fires at enemy warships in reach."
+msgstr "Er feuert auf feindliche Kriegsschiffe in Reichweite."
+
+msgid "At least {n} tiles from your other towers."
+msgstr "Mindestens {n} Felder von Euren anderen Türmen entfernt."
+
+msgid "Provided by: {names}"
+msgstr "Bereitgestellt von: {names}"
+
 msgid "Right click: who makes it"
 msgstr "Rechtsklick: Wer stellt es her"
 
@@ -1263,3 +1302,202 @@ msgstr "Computerspieler: eine neue Stufe Sehr leicht, die Euch folgt und etwas z
 
 msgid "Without the Free Trader the game warns before your tools run short and tells you when they are gone for good."
 msgstr "Ohne den Freien Händler warnt das Spiel, bevor Euch die Werkzeuge ausgehen, und sagt, wenn sie endgültig verloren sind."
+
+msgid "This place is still unexplored."
+msgstr "Dieser Ort ist noch unerforscht."
+
+msgid "With merchants in town it also needs candles."
+msgstr "Mit Kaufleuten in der Stadt braucht er auch Kerzen."
+
+msgid "Unexplored map"
+msgstr "Unerforschte Karte"
+
+msgid "At the start only the sea round your ship is known: sail out to find the islands and the other players."
+msgstr "Zu Beginn kennt Ihr nur das Meer um Euer Schiff: Segelt hinaus, um die Inseln und die anderen Spieler zu finden."
+
+msgid "The unexplored map: a new game now starts with only the sea round your ship known. Sail out to find the islands, the other players and their warehouses. You can switch it off in the new game window."
+msgstr "Die unerforschte Karte: Ein neues Spiel beginnt jetzt so, dass Ihr nur das Meer um Euer Schiff kennt. Segelt hinaus, um die Inseln, die anderen Spieler und ihre Kontore zu finden. Im Fenster für ein neues Spiel könnt Ihr sie abschalten."
+
+msgid "Candles: with merchants in town, a pavilion without candles gives only half its faith. Build alvearies and a pastry shop."
+msgstr "Kerzen: Sobald Kaufleute in Eurer Stadt wohnen, spendet ein Pavillon ohne Kerzen nur halb so viel Glauben. Baut Bienenstöcke und eine Konditorei."
+
+msgid "Running out of gold now hurts: when you cannot pay the running costs, defense towers and production stop until the balance is even again."
+msgstr "Ohne Gold wird es jetzt ernst: Könnt Ihr die laufenden Kosten nicht bezahlen, stehen Wehrtürme und Produktion still, bis die Bilanz wieder ausgeglichen ist."
+
+msgid "Defense towers cost 25 gold a month and stand at least 12 tiles apart. You can switch a tower off to save gold."
+msgstr "Wehrtürme kosten 25 Gold im Monat und stehen mindestens 12 Felder voneinander entfernt. Ihr könnt einen Turm abschalten, um Gold zu sparen."
+
+msgid "A building's card: right-click a button of the build menu, or click a building's name, to see what it makes and takes a minute and how many houses it supplies."
+msgstr "Die Karte eines Gebäudes: Ein Rechtsklick auf einen Knopf des Baumenüs oder ein Klick auf den Namen eines Gebäudes zeigt, was es in der Minute herstellt und verbraucht und wie viele Häuser es versorgt."
+
+msgid "Computer players grow better and no longer get stuck as easily. Easy and Very easy never start a war."
+msgstr "Computerspieler wachsen besser und bleiben nicht mehr so leicht stecken. Leicht und Sehr leicht beginnen nie einen Krieg."
+
+msgid "Unexplored"
+msgstr "Unerforscht"
+
+msgid "Click to see the map anyway."
+msgstr "Klickt, um die Karte trotzdem zu sehen."
+msgid "Right click: what it makes and needs"
+msgstr "Rechtsklick: was es herstellt und braucht"
+
+msgid "Click: what it makes and takes, and how many it feeds"
+msgstr "Klick: was es herstellt und verbraucht, und wie viele es versorgt"
+
+msgid "Its range: {tiles} tiles."
+msgstr "Reichweite: {tiles} Felder."
+
+msgid "About: the real numbers wait for carriers, roads and the goods themselves."
+msgstr "Ungefähr: Die wirklichen Zahlen hängen von Trägern, Wegen und den Waren selbst ab."
+
+msgid "Makes {good}: about {amount} a minute at full work."
+msgstr "Stellt {good} her: etwa {amount} in der Minute bei voller Arbeit."
+
+msgid "Takes {amount} {good} a minute."
+msgstr "Verbraucht {amount} {good} in der Minute."
+
+msgid "{fields} (fields of a {farm})"
+msgstr "{fields} (Felder eines Gebäudes {farm})"
+
+msgid "Takes {amount} {good} a minute: about {count} × {building}."
+msgstr "Verbraucht {amount} {good} in der Minute: etwa {count} × {building}."
+
+msgid "(via a {farm})"
+msgstr "(über: {farm})"
+
+msgid "One {building}{via} needs about {count} of them."
+msgstr "Ein Gebäude {building}{via} braucht etwa {count} davon."
+
+msgid "Enough for about {count} × {building}{via}."
+msgstr "Genug für etwa {count} × {building}{via}."
+
+msgid "Enough for about {count} houses of the {tiers}."
+msgstr "Genug für etwa {count} Häuser der {tiers}."
+
+msgid "About {fields} fields fit around it (at most {most})."
+msgstr "Etwa {fields} Felder passen um es herum (höchstens {most})."
+
+msgid "It turns whatever its fields give into goods, as fast as it comes."
+msgstr "Es verarbeitet alles, was seine Felder liefern, so schnell es kommt."
+
+msgid "For example: {fields} × {field} give about {amount} {good} a minute, enough for about {count} × {building}."
+msgstr "Zum Beispiel: {fields} × {field} liefern etwa {amount} {good} in der Minute, genug für etwa {count} × {building}."
+
+msgid "Paused"
+msgstr "Pausiert"
+
+msgid "P: continue"
+msgstr "P: weiter"
+
+msgid "up to {count}"
+msgstr "bis zu {count}"
+
+msgid "Inhabitants and what they want, per tier. A house moves up once every need is met."
+msgstr "Bewohner und was sie wollen, je Stufe. Ein Haus steigt auf, sobald jedes Bedürfnis erfüllt ist."
+
+msgid "Stores the settlement's goods; its carriers fetch them within its range."
+msgstr "Lagert die Waren der Siedlung; seine Träger holen sie in seiner Reichweite ab."
+msgid "Your inhabitants are now {tier} (level {level})."
+msgstr "Eure Einwohner sind jetzt {tier} (Stufe {level})."
+
+msgid "Save the game before loading another one? You can continue it later from the main menu."
+msgstr "Spiel vor dem Laden eines anderen speichern? Ihr könnt es später im Hauptmenü fortsetzen."
+
+msgid "Load without saving"
+msgstr "Laden ohne zu speichern"
+
+msgid "Save and load"
+msgstr "Speichern und laden"
+
+msgid "The yellow area: where its workers fetch what it needs."
+msgstr "Die gelbe Fläche: Dort holen seine Arbeiter, was es braucht."
+
+msgid "The green houses: those whose residents come here."
+msgstr "Die grünen Häuser: Ihre Bewohner kommen hierher."
+
+msgid "Nothing in the yellow area provides {names}: build a storage tent or {makers} there."
+msgstr "Nichts in der gelben Fläche liefert {names}: Baut dort ein Lagerzelt oder {makers}."
+
+msgid "a producer"
+msgstr "einen Erzeuger"
+
+msgid "made {made} a minute, used {used}"
+msgstr "{made} pro Minute hergestellt, {used} verbraucht"
+
+msgid "So far"
+msgstr "Bisher"
+
+msgid "Made a minute"
+msgstr "Pro Minute hergestellt"
+
+msgid "Used a minute"
+msgstr "Pro Minute verbraucht"
+
+msgid "This is the game you are loading. Save under another name."
+msgstr "Das ist der Spielstand, den Ihr ladet. Speichert unter einem anderen Namen."
+
+msgid "The storage in {location} is full: no room for {goods}."
+msgstr "Das Lager in {location} ist voll: kein Platz für {goods}."
+
+msgid "Your gold lasts only about two more months: then the buildings you need least stop, defense towers first."
+msgstr "Euer Gold reicht nur noch etwa zwei Monate: dann halten die Gebäude an, die Ihr am wenigsten braucht, zuerst die Wehrtürme."
+
+msgid "Stopped: your gold does not cover its running costs. It starts again when your balance allows it."
+msgstr "Angehalten: Euer Gold deckt seine Betriebskosten nicht. Es läuft wieder an, sobald Eure Bilanz es erlaubt."
+
+msgid "Your treasury is empty: the buildings you need least have stopped to save their running costs. They start again one a month when your balance allows it."
+msgstr "Eure Schatzkammer ist leer: die Gebäude, die Ihr am wenigsten braucht, haben angehalten, um ihre Betriebskosten zu sparen. Sie laufen wieder an, eines pro Monat, sobald Eure Bilanz es erlaubt."
+
+msgid "A building stopped for want of gold works again."
+msgstr "Ein Gebäude, das aus Geldmangel angehalten hatte, arbeitet wieder."
+
+msgid "The ship cannot reach the warehouse in {location}: its harbour is full of ships."
+msgstr "Das Schiff erreicht das Kontor in {location} nicht: der Hafen ist voller Schiffe."
+
+msgid "The trader could not land at {location}: its harbour is full of ships. Move some of your ships away from the warehouse."
+msgstr "Der Händler konnte in {location} nicht anlegen: der Hafen ist voller Schiffe. Fahrt einige Eurer Schiffe vom Kontor weg."
+
+msgid "To The Unknown is still young"
+msgstr "To The Unknown ist noch jung"
+
+msgid "The game is in an early stage of development: expect bugs, unfinished parts and changes between versions. Computer players can still play poorly at times, more so without the free trader."
+msgstr "Das Spiel ist in einer frühen Phase der Entwicklung: Rechnet mit Fehlern, unfertigen Teilen und Änderungen zwischen den Versionen. Computerspieler spielen manchmal noch schwach, vor allem ohne den freien Händler."
+
+msgid "There is no victory yet: soldiers and land battles will come later. For now you fight at sea. You can still lose, for example without the free trader when your tools run out for good, or when all your ships sink before you have a settlement."
+msgstr "Einen Sieg gibt es noch nicht: Soldaten und Landschlachten kommen später. Bis dahin kämpft Ihr auf See. Verlieren könnt Ihr trotzdem, zum Beispiel ohne den freien Händler, wenn Euch das Werkzeug für immer ausgeht, oder wenn alle Eure Schiffe sinken, bevor Ihr eine Siedlung habt."
+
+msgid "Your saved games are kept when you update."
+msgstr "Eure Spielstände bleiben bei einem Update erhalten."
+
+msgid "Report a problem"
+msgstr "Fehler melden"
+
+msgid "Found a bug or something odd? Tell us what you did and what happened, in English or German."
+msgstr "Einen Fehler oder etwas Seltsames gefunden? Schreibt uns, was Ihr getan habt und was geschehen ist, auf Deutsch oder Englisch."
+
+msgid "On itch.io (the easiest)"
+msgstr "Auf itch.io (am einfachsten)"
+
+msgid "By e-mail to {address}"
+msgstr "Per E-Mail an {address}"
+
+msgid "Copy the e-mail address"
+msgstr "E-Mail-Adresse kopieren"
+
+msgid "The address is copied."
+msgstr "Die Adresse ist kopiert."
+
+msgid "On GitHub"
+msgstr "Auf GitHub"
+
+msgid "Please send your newest saved game along: {file} (in the game's folder)."
+msgstr "Bitte schickt Euren neuesten Spielstand mit: {file} (im Ordner des Spiels)."
+
+msgid "If the game stuttered, send the log of slow frames too: {file}."
+msgstr "Wenn das Spiel geruckelt hat, schickt auch das Protokoll langsamer Bilder mit: {file}."
+
+msgid "If the game stutters or is slow: turn on Show FPS in the settings (Graphics) and play again. The game then writes perf/slow-frames.log; please send it along."
+msgstr "Wenn das Spiel ruckelt oder langsam ist: Schaltet in den Einstellungen (Grafik) „Bilder pro Sekunde zeigen“ ein und spielt noch einmal. Das Spiel schreibt dann perf/slow-frames.log; bitte schickt es mit."
+
+msgid "Open the game's folder"
+msgstr "Ordner des Spiels öffnen"

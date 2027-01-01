@@ -1,0 +1,7 @@
+The settlers' half-timbered house as_house3 is made for To The Unknown from two Unknown Horizons
+scenes, https://github.com/unknown-horizons/gfx : the half-timbered house
+manthus/tavern-half-timbered-house/Tavern2-BLENDER_v254.blend by Matthias Dittrich (manthus),
+set into the settler house scene settler-house-janexx-1.blend by Jana Weigel (Janexx), whose
+camera, lamps, ground, materials, chimney and reed thatch it takes; the thatch roof over both
+slopes is new, and of the house only its ground floor is kept, made wider and higher. Creative Commons Attribution ShareAlike 3.0 Unported.
+Render: art/settler-house3/render.py of To The Unknown.

@@ -8,6 +8,7 @@ extends Node
 ## (clicks, messages, building). An autoload: the music goes on from the menu into the game.
 ## Nothing here belongs to the simulation; it uses its own random numbers.
 
+const PerfLog := preload("res://scripts/perflog.gd")
 const MUSIC_TARGET_LUFS := -14.0
 const DEFAULT_MUSIC := 0.2         # settings-template.xml VolumeMusic
 const DEFAULT_EFFECTS := 0.5       # VolumeEffects
@@ -42,7 +43,7 @@ var volume_effects := DEFAULT_EFFECTS  # VolumeEffects (0..0.5, shown as 0..100 
 var disabled_music := {}           # DisabledMusic: track names never played
 # battle music (the port's own): while the local player fights, a battle track (tracks.json
 # "battle", not among the others) fades in; BATTLE_HOLD s after the last shot it fades out
-const BATTLE_HOLD := 20.0
+const BATTLE_HOLD := 8.0  # a broadside every 3 s: it fades out soon after the fight
 const MUSIC_FADE := 1.5
 var battle_tracks: Array = []
 var in_battle := false
@@ -122,8 +123,19 @@ func _shuffle(a: Array) -> void:
 
 func _stream(path: String) -> AudioStream:
 	if not _streams.has(path):
+		var t := Time.get_ticks_usec()
 		_streams[path] = load(path) if ResourceLoader.exists(path) else null
+		PerfLog.timed("sound loaded", t)
 	return _streams[path]
+
+
+## Every sound of the game loaded while the loading screen shows, not when first heard.
+func load_sounds() -> void:
+	if not _on():
+		return
+	for file in ResourceLoader.list_directory("res://gen/audio/sounds"):
+		if not file.ends_with("/"):
+			_stream("res://gen/audio/sounds/" + file)
 
 
 func _exit_tree() -> void:
@@ -166,14 +178,31 @@ func _on_node_added(node: Node) -> void:
 
 # --- music -----------------------------------------------------------------------------
 
-## The menu: its tracks first (check_music with play_menu_tracks).
+## The menu: its tracks first (check_music with play_menu_tracks). The port's: back from
+## a game the menu's theme fades in as at the start (the fork played the game's track on).
 func start_menu_music() -> void:
 	set_game_paused(false)
 	_end_battle_now()
-	if not _on() or music.playing:
+	if not _on():
 		return
 	music_list = _menu_order.duplicate()
-	play_next_track()
+	var themes := _menu_order.filter(func(t): return str(t).begins_with("menu/") and not disabled_music.has(t))
+	if themes.is_empty():
+		if not music.playing:
+			play_next_track()
+		return
+	var theme: String = themes[0]
+	if music.playing and current_track == theme:
+		return
+	var start := func():
+		if _play(theme):
+			last_tracks.append(theme)
+			while last_tracks.size() > 3:
+				last_tracks.pop_front()
+	if music.playing:
+		_crossfade(start)
+	else:
+		start.call()
 
 
 ## A game was started or loaded: after the playing track the in-game tracks follow.
@@ -231,7 +260,7 @@ func _battle_choice() -> String:
 	return "" if enabled.is_empty() else str(enabled[rng.randi_range(0, enabled.size() - 1)])
 
 
-## The local player fires or is hit: battle music (faded in), held BATTLE_HOLD s.
+## The local player fires or is hit in view: battle music (faded in), held BATTLE_HOLD s.
 func battle_heard() -> void:
 	if not _on():
 		return
@@ -462,11 +491,13 @@ func play_at(file: String, at = null) -> void:
 	if slot == null:
 		return
 	last_played[file] = Time.get_ticks_msec() / 1000.0
+	var t := Time.get_ticks_usec()
 	slot[0].stream = stream
 	slot[1] = at
 	slot[2] = minf(1.0, volume_effects * 2.0 * float(_ambient(file)[0]))
 	_place(slot)
 	slot[0].play()
+	PerfLog.timed("sound started", t)
 	_log("map %s at %s %.1f dB" % [file, at, slot[0].volume_db])
 
 

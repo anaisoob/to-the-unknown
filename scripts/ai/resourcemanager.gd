@@ -18,6 +18,8 @@ const BUY_THRESHOLD := 0.66666
 const SELL_THRESHOLD := 1.33333
 const LOW_REQUIREMENT_THRESHOLD := 5
 const TOOLS := "6"
+const TEXTILE := "3"
+const STRANDED_TEXTILE := 10  # a huker takes 3, kept (or bought) while the player has no ship
 const TOOLS_LOW := 10  # the port's: below this many tools the AI buys them before anything else
 const LACKING_BUY := 20  # the port's: at least this much of a good the houses lack is bought
 
@@ -295,40 +297,61 @@ func _default_requirement(res: String) -> int:
 		return DEFAULT_FEEDER_ISLAND_BRICK_REQUIREMENT if int(sm.ai.player.settler_level) > 0 else 0
 	if res == "5" and not sm.land_manager.feeder_island:
 		return DEFAULT_FOOD_REQUIREMENT
+	if res == TEXTILE and sm.ai.ship_states.is_empty():
+		return STRANDED_TEXTILE
 	return 0
 
 
-## get_required_upgrade_resources: what at most ten upgrading houses still lack.
-func _upgrade_needs(res: String) -> int:
-	var left := MAX_UPGRADED_HOUSES
-	var needed := 0
+## get_required_upgrade_resources: what at most ten upgrading houses still lack, for every
+## good at once (res -> amount; it went through all houses once for each good).
+func _upgrade_needs_all() -> Dictionary:
+	var left := {}
+	var needed := {}
 	for b in sm.production.own_buildings("tent"):
-		if left <= 0:
-			break
 		if not b.has("extra") or not sm.ai.sim._upgrade_should_run(b):
 			continue
-		if b.extra.has(res) and int(b.inv.get(res, 0)) < int(b.extra[res]):
-			needed += int(b.extra[res]) - int(b.inv.get(res, 0))
-			left -= 1
+		for res in b.extra:
+			var lacking := int(b.extra[res]) - int(b.inv.get(res, 0))
+			if lacking > 0 and int(left.get(res, MAX_UPGRADED_HOUSES)) > 0:
+				needed[res] = int(needed.get(res, 0)) + lacking
+				left[res] = int(left.get(res, MAX_UPGRADED_HOUSES)) - 1
 	return needed
 
 
 ## get_current_resource_requirement: put aside for other settlements, what the exports
 ## and the own needs take in the reserve time, and the upgrades' material.
-func current_requirement(res: String) -> int:
-	var reserved := get_total_trade_storage(res)
-	var future := ceili(get_total_export(res) * RESERVE_TIME)
+func current_requirement(res: String, upgrade_needs: Dictionary) -> int:
+	# (without a ship nothing put aside for the other islands gets there: sold for a new one)
+	var stranded: bool = sm.ai.stranded()
+	var reserved := 0 if stranded else get_total_trade_storage(res)
+	var future := 0 if stranded else ceili(get_total_export(res) * RESERVE_TIME)
 	var usage := ceili(sm.production.requirement(res) * RESERVE_TIME)
-	return maxi(reserved + future + usage + _upgrade_needs(res), _default_requirement(res))
+	return maxi(reserved + future + usage + int(upgrade_needs.get(res, 0)), _default_requirement(res))
 
 
 ## Not the fork's (user, 2026-11-28): the fork sells every cannon in peace (no
 ## requirement), so at war it had none for its coastal towers. It keeps those of its
 ## towers at war (TOWERS_AT_WAR, two cannons each) and does not buy them in peace.
 const CANNON_RESERVE_RES := "40"
+const FRIGATE_CANNONS_URGENT := -0.7  # before tools (-0.6 ..) and the goods its houses lack (-0.5 ..)
+const FRIGATE_CANNONS_GOLD := 2000
 func cannon_reserve() -> int:
 	var production = sm.production
 	return production.TOWERS_AT_WAR * int(production.data("woodentower").costs.get(CANNON_RESERVE_RES, 0))
+
+
+## The port's: Standard and Hard at war with a player (not only alarmed by the pirate),
+## short of a frigate's cannons in the town of their boat builder, buy them right after
+## the goods its houses lack, once the gold for its next island is there (a town without
+## iron makes none, and its few cannons never made a frigate: seed 3).
+func _frigate_cannons_first(need: int) -> bool:
+	var ai = sm.ai
+	if (ai.need_feeder_island or ai.want_another_village()) and int(ai.player.gold) < ai.MIN_NEW_ISLAND_GOLD + 1000:
+		return false
+	var at_war: bool = ai.sim.players.any(func(p): return str(p.id) != str(ai.player.id) and ai.sim.are_enemies(ai.player.id, p.id))
+	return ai.difficulty.reserves_cannons() and ai.need_more_combat_ships and at_war \
+		and not sm.production.own_buildings("boatbuilder").is_empty() \
+		and int(sm.settlement.inventory.get(CANNON_RESERVE_RES, 0)) < need
 
 
 func manager_buysell() -> void:
@@ -342,11 +365,19 @@ func manager_buysell() -> void:
 	for res in expansion:
 		tower_materials[res] = maxi(int(tower_materials.get(res, 0)), int(expansion[res]))
 	var lacking: Dictionary = sm.production.player_lacking()
+	var upgrade_needs := _upgrade_needs_all()
 	for res in MANAGED:
 		if not sm.ai.main.world.resources.has(res):
 			continue
-		var need := current_requirement(res)
+		var need := current_requirement(res, upgrade_needs)
 		resource_requirements[res] = need
+		if res == CANNON_RESERVE_RES and _frigate_cannons_first(need):
+			# the port's: with the gold for them, before everything else (at 0.5, after the goods
+			# its houses lack, the sales took all five slots: seed 3, Standard at war from minute
+			# 60 with up to 46000 gold never had more than one cannon, never a frigate, and lost
+			# 48 ships); without the gold after the goods its houses lack and tools
+			wishes.append([FRIGATE_CANNONS_URGENT if gold >= FRIGATE_CANNONS_GOLD else 0.5, res, need, false])
+			continue
 		if tower_materials.has(res):
 			wishes.append([-1.0, res, maxi(int(tower_materials[res]), roundi(need * BUY_THRESHOLD)), false])
 			continue
@@ -357,7 +388,7 @@ func manager_buysell() -> void:
 		if res == CANNON_RESERVE_RES:  # never sells the cannons of its war towers (port)
 			min_sell = maxi(min_sell, cannon_reserve())
 		var have := int(inv.get(res, 0))
-		if res == TOOLS and have < TOOLS_LOW and not sm.ai.difficulty.easy():  # (not Easy: as the fork)  # the port's: nothing is built without tools (seed 12:
+		if res == TOOLS and have < TOOLS_LOW:  # the port's: nothing is built without tools (seed 12:
 			# tools 0-1 for 20 minutes, the lacking goods took the trade slots): bought before all
 			wishes.append([-0.6 + have / float(TOOLS_LOW + 1), res, maxi(max_buy, TOOLS_LOW * 2), false])
 			continue

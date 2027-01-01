@@ -14,7 +14,7 @@ the open-source economy and city building game, rebuilt on the
 
 <a href="https://anaisoob.itch.io/to-the-unknown"><img src="https://static.itch.io/images/badge-color.svg" alt="Available on itch.io" height="40"></a>
 
-[![A merchants' town on its island: fields, mills, towers and ships](docs/img/town-small.jpg)](docs/img/town.jpg)
+[![A merchants' town on its island: fields, mills, churches and ships](docs/img/town-small.jpg)](docs/img/town.jpg)
 
 ## Play
 
@@ -33,8 +33,11 @@ Download the newest release for your system from the
   please say so in the issue "macOS testers wanted" on the
   [issues page](https://github.com/anaisoob/to-the-unknown/issues).
 
-The game needs a graphics card with Vulkan or OpenGL 3.3. Saved games and
-settings live in `%APPDATA%\to-the-unknown` (Windows) or `~/.local/share/to-the-unknown`
+**Requirements:** Windows 10 or newer, or a Linux system from 2018 or later; a 64-bit Intel or
+AMD processor with SSE4.2 (nearly every one since 2011); a graphics card with Vulkan or
+OpenGL 3.3; about 2.1 GB of disk space.
+
+Saved games and settings live in `%APPDATA%\to-the-unknown` (Windows) or `~/.local/share/to-the-unknown`
 (Linux).
 
 ## What is in the game
@@ -51,11 +54,11 @@ settings live in `%APPDATA%\to-the-unknown` (Windows) or `~/.local/share/to-the-
 - **Several players (experimental):** games over the local network (or the internet,
   with port 23455/UDP open on the host); everybody plays the same world in step. It
   works in our tests, but has not been played much yet: please report what goes wrong.
-- **Maps:** random islands, the maps of Unknown Horizons, scenarios, two interactive tutorials
+- **Maps:** an unexplored sea that your ships discover (or a known map, if you choose), random islands, the maps of Unknown Horizons, scenarios, two interactive tutorials
   (a task card leads you step by step and shows where to click and build), and a map editor.
 - **Look and sound:** high-resolution buildings, ships, people of every
   tier and trade, animals that live and breed in the forests, trees that a breeze moves
-  now and then; animated sea and coast, seagulls; music and sounds of the original game.
+  now and then; animated sea and coast, seagulls; music and sounds of the original game, and free tracks by other composers.
   The interface can be made larger (100 to 200 %) for big or sharp screens, within the
   space the chosen window size allows.
 - **Languages:** English and German.
@@ -71,20 +74,38 @@ settings live in `%APPDATA%\to-the-unknown` (Windows) or `~/.local/share/to-the-
 | **Settlers** | **Citizens** |
 | [![Settlers: half-timbered houses around the market place](docs/img/settlers-small.jpg)](docs/img/settlers.jpg) | [![Citizens: stone houses with clay and slate roofs around a market square](docs/img/citizens-small.jpg)](docs/img/citizens.jpg) |
 | **Merchants** | |
-| [![Merchants: estates and gabled houses, gothic churches, salt ponds and the harbour](docs/img/merchants-small.jpg)](docs/img/merchants.jpg) | |
+| [![Merchants: estates and gabled houses, churches, salt ponds and the harbour](docs/img/merchants-small.jpg)](docs/img/merchants.jpg) | |
 
 ## Help wanted: art and music
 
-The look and sound of the game are made by people, from the Unknown Horizons artists and
-composers to the authors of the free models and music it uses, and that is what we want to
-keep. If you draw (icons for the goods, buildings, people, ships) or compose music, and would
+Most of the look of the game and all its music are made by people, from the Unknown Horizons
+artists and composers to the authors of the free models and music it uses, and that is what we
+want to keep. If you draw (icons for the goods, buildings, people, ships) or compose music, and would
 like to give the game something of yours, please open an issue on the
 [issues page](https://github.com/anaisoob/to-the-unknown/issues). The goods icons that have no
-Unknown Horizons original are stand-ins, made in Blender with AI assistance after the old ones;
-we would gladly replace them with yours. [CONTRIBUTING-ART.md](CONTRIBUTING-ART.md) lists what is
+Unknown Horizons original, two churches, some of the houses and some pictures of the interface
+are stand-ins, made with AI assistance; we would gladly replace them with yours. [CONTRIBUTING-ART.md](CONTRIBUTING-ART.md) lists what is
 original, what is taken from others and what is a stand-in, what is wanted next (more looks for
 the first tiers, people in clothes of the time, the aristocrats, soldiers), the style of the
 time the game is set in, and where the sources are.
+
+## Help wanted: a stutter or a slow game
+
+If the game stutters or slows down for you, a log of it helps us find out why. Turn on
+**Show FPS** in the settings (Graphics) and play as you did when it happened. Every frame that
+takes too long is then written, with what took its time, to `perf/slow-frames.log` in the
+game's data folder:
+
+- Linux: `~/.local/share/to-the-unknown/perf/`
+- Windows: `%APPDATA%\to-the-unknown\perf\`
+- macOS: `~/Library/Application Support/to-the-unknown/perf/`
+
+Open an issue on the [issues page](https://github.com/anaisoob/to-the-unknown/issues), say
+roughly when it happened and what you were doing, and attach the log (and, if you can, the
+saved game: `saves/` in the same folder). The log holds no personal data: the game's version,
+your system, graphics card, driver and processor, the window size and display settings, the
+map's size and what is on it, the game's times and what it was doing (saving included). It stays small: past
+2 MB it starts again, keeping the one before as `slow-frames.old.log`.
 
 ## Build it yourself
 
@@ -125,7 +146,8 @@ commands to try parts of it: [TRY.md](TRY.md); plans: [ROADMAP.md](ROADMAP.md).
 All credit for the original game, its art and its music goes to the
 [Unknown Horizons team](https://github.com/unknown-horizons/unknown-horizons/blob/master/doc/AUTHORS.md).
 The new art builds on their work and on free models and sounds by many authors; every
-one of them is named in `LICENSE.txt` of each download (the fork's `doc/LICENSE`).
+one of them is named in `LICENSE.txt` of each download (the fork's `doc/LICENSE` and the
+credits of the art made for this game, `art/*/CREDITS.txt`).
 
 - **Code:** GNU General Public License, version 2 or later ([LICENSE](LICENSE)), like
   Unknown Horizons.
@@ -133,6 +155,10 @@ one of them is named in `LICENSE.txt` of each download (the fork's `doc/LICENSE`
   CC0, as listed per file in `LICENSE.txt`.
 - **Engine:** Godot, MIT licence (`licenses/GODOT.txt` in each download).
 
-To The Unknown is made with AI assistance: I decide what changes and play-test the
-result. It is not affiliated with the Unknown Horizons project; please report problems
+The code of To The Unknown was ported and extended with AI assistance: I decide every change
+and play-test the result. Most graphics are the Unknown Horizons artists' own Blender models,
+rendered again; some houses, churches and icons are new and were modelled with AI assistance
+([CONTRIBUTING-ART.md](CONTRIBUTING-ART.md) lists them). No music is made with AI.
+
+To The Unknown is not affiliated with the Unknown Horizons project; please report problems
 here, not to them: <https://github.com/anaisoob/to-the-unknown/issues>.

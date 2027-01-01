@@ -64,11 +64,16 @@ func res_icon(r: String) -> Texture2D:
 	return atlas_icon(main.world.resources[r].icon)
 
 
+var pause_overlay: Control  # "Paused" over the dimmed map (pauseoverlay.gd)
+
+
 func add_toolbar() -> void:
 	var layer := CanvasLayer.new()
 	main.add_child(layer)
 	ui_layer = layer
 	layer.add_child(preload("res://scripts/shippointer.gd").new(main))  # first: under the panels
+	pause_overlay = preload("res://scripts/pauseoverlay.gd").new(main)
+	layer.add_child(pause_overlay)
 	main.multi.add_layer(layer)
 	hud = preload("res://scripts/hud.gd").new(main)
 	buildmenu = preload("res://scripts/buildmenu.gd").new(main)
@@ -710,11 +715,14 @@ func show_toast(text: String) -> void:
 
 
 const DUPLICATE_TICKS := 10 * 16  # MessageWidget._DUPLICATE_TIME_THRESHOLD
-const CHECK_DUPLICATE := ["SETTLERS_MOVED_OUT", "SETTLERS_MOVED_DOWN", "NO_MAIN_SQUARE_IN_RANGE", "FIELD_NEEDS_FARM"]
+const CHECK_DUPLICATE := ["SETTLERS_MOVED_OUT", "SETTLERS_MOVED_DOWN", "SETTLERS_MOVED_DOWN_FEW", "SETTLERS_MOVED_DOWN_PLAGUE", "NO_MAIN_SQUARE_IN_RANGE", "FIELD_NEEDS_FARM"]
 const DUPLICATE_DISTANCE := 8 # _DUPLICATE_SPACE_THRESHOLD
 const MAX_MESSAGES := 5
 # a click on these also opens the building the message is about (the house that moved down)
-const SELECT_ON_CLICK := ["SETTLERS_MOVED_DOWN"]
+const SELECT_ON_CLICK := ["SETTLERS_MOVED_DOWN", "SETTLERS_MOVED_DOWN_FEW", "SETTLERS_MOVED_DOWN_PLAGUE",
+	"BUILDINGS_UNPAID", "BUILDING_PAID_AGAIN"]
+# told also about a place the player has not seen (the unexplored map): his own ship cannot go there
+const TOLD_IN_THE_DARK := ["MOVE_INVALID_LOCATION", "MOVE_OUTSIDE_OF_WORLD"]
 
 
 ## A message with its icon; clicking it shows the place it is about. Some are not repeated
@@ -722,6 +730,9 @@ const SELECT_ON_CLICK := ["SETTLERS_MOVED_DOWN"]
 func add_message(id: String, point = null, values := {}, speech := true) -> void:
 	if not main.world.messages.has(id) or message_box == null:
 		return
+	if point != null and main.fog != null and not id in TOLD_IN_THE_DARK \
+			and not main.fog.known(Vector2i(Vector2(point).round())):
+		return  # the unexplored map: nothing is told about places the player has not seen
 	var now := Time.get_ticks_msec()
 	var check: bool = point != null and id in CHECK_DUPLICATE
 	if check and last_message.has(id):
@@ -738,6 +749,11 @@ func add_message(id: String, point = null, values := {}, speech := true) -> void
 	for k in values:
 		if k != "goods_ids":
 			text = text.replace("{%s}" % k, str(values[k]))
+	if id == "SETTLER_LEVEL_UP" and values.has("level"):  # the tier's name, its number after it
+		var tier := int(values.level) - 1
+		if tier >= 0 and tier < main.world.tier_names.size():
+			text = Lang.t("Your inhabitants are now {tier} (level {level}).",
+					{"tier": main.world.tier_names[tier], "level": values.level})
 	var on_click := Callable()
 	if point != null and id in SELECT_ON_CLICK:
 		on_click = func():

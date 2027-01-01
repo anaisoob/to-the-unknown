@@ -1,10 +1,12 @@
 # The Merchants' houses
 
-`as_estate0` (ochre, half-timbered) and `as_estate1` (tall, white): the fork's procedural
-houses (its `development/render_hd_merchant_houses.py`, copied here as `render.py`), drawn
-again so their ground fits the map: slabs along the walls with an uneven edge and a path to
-the door, grass and bushes beyond, thinning out into the map's grass (`art/ground.py`). The
-fork paved the whole field, a grey square under each house.
+`as_estate0` (ochre, half-timbered): one of the fork's two procedural houses (its
+`development/render_hd_merchant_houses.py`, copied here as `render.py`), drawn again so their
+ground fits the map: slabs along the walls with an uneven edge and a path to the door, grass
+and bushes beyond, thinning out into the map's grass (`art/ground.py`). The fork paved the
+whole field, a grey square under each house. The other one, tall and white with iron balconies,
+left the game: too modern for about 1700 (`-- 1` still renders it); `as_estate1` is now a house
+of `art/merchant-houses`, whose `houses.py` uses this script's parts.
 
 ```bash
 B=../unknown-horizons/external/blender-4.5.16-linux-x64/blender

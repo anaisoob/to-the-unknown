@@ -87,6 +87,15 @@ var idle_rng := RandomNumberGenerator.new()
 const PERSONALITIES := ["default", "other"]
 const RANDOM_PERSONALITY := false  # true as in the fork: off until decided; --aipers sets one
 var personality := "default"
+static var why_trace := false  # --aiwhy (with --aitrace): why the founder does not found, per trace line
+var why_found := {}  # reason -> AI ticks since the last trace line
+
+
+func _why(reason: String) -> void:
+	if why_trace:
+		why_found[reason] = int(why_found.get(reason, 0)) + 1
+
+
 static var goal_trace := {}  # --goaltrace=Goal,Goal: those goals' raw results are printed (AI tests)
 
 
@@ -114,8 +123,32 @@ func _init(view, p: Dictionary, seed: int, level := "easy", wanted := "") -> voi
 	sim.new_disaster.connect(_on_new_disaster)
 
 
+var position := 0  # its place among the AI players (start)
+
+## The unexplored map (the port's own): an AI knows the whole map, so its first settlement waits
+## until a human player has founded his (the human gets the first pick of the islands he found),
+## but never longer than FIRST_WAIT + FIRST_WAIT_STEP a place among the AIs (game seconds).
+const FIRST_WAIT := 120
+const FIRST_WAIT_STEP := 20
+
+
+## The unexplored map: no settlement of its own yet, no human has one and the wait is not over.
+var _no_wait_until := 0  # a ship that waited for goods in vain: not again before this tick (not saved)
+var _may_found_from := -1  # the tick the first founding was first allowed (not saved: a load waits again)
+
+
+func waits_for_humans() -> bool:
+	if not sim.explore.enabled or sim.tick >= (FIRST_WAIT + FIRST_WAIT_STEP * position) * sim.TICKS_PER_SECOND:
+		return false
+	for st in sim.settlements:
+		if st.owner == player.id or sim.is_human(str(st.owner)):
+			return false
+	return not missions.any(func(m): return m.type in ["found_settlement", "prepare_foundation_ship"])
+
+
 ## AIPlayer.start: the AI players' ticks spread evenly over the interval.
 func start(position: int, count: int) -> void:
+	self.position = position
 	sim.add_call(tick, TICK_INTERVAL * position / count + 1)
 	# in step with a game started at tick 0, also after loading (every 128 ticks from there)
 	var run_in := posmod(TICK_LONG_INTERVAL * position / count + 1 - sim.tick, TICK_LONG_INTERVAL)
@@ -132,6 +165,61 @@ func tick_long() -> void:
 
 func own_ships() -> Array:
 	return sim.ships.filter(func(s): return s.get("owner") == player.id and not s.get("removed", false))
+
+
+## The port's: at most this many trade ships per settlement (ffr seed 40: Hard ordered one
+## after another with its gold, 48 trade ships at minute 158, and the bays filled with them).
+const TRADE_SHIPS_PER_SETTLEMENT := 4
+## Small settlements do not need them all: one a settlement (at least two), and one more for this many
+## people (random map 104: Very easy with 27 people ordered ten in 20 minutes).
+const PEOPLE_PER_TRADE_SHIP := 40
+
+func trade_ship_count() -> int:
+	var n := 0
+	for s in own_ships():
+		if not sim.combat.is_warship(s):
+			n += 1
+	return n
+
+
+func may_order_trade_ship() -> bool:
+	var have := trade_ship_count()
+	var towns := settlement_managers.size()
+	return have < maxi(2, towns) or (have < TRADE_SHIPS_PER_SETTLEMENT * towns
+		and have < towns + difficulty.people(sim, str(player.id)) / PEOPLE_PER_TRADE_SHIP)
+
+
+## The port's: an idle ship lying in a warehouse's bay sails a little way out, so the bay
+## stays free for the ships that load and unload there (ffr seed 40: from minute 128 the
+## bays were full of idle ships and the others found no way in).
+const BAY_NEAR := BUILD_DISTANCE + 1   # this near a warehouse it lies in the bay
+const BAY_OUT_MIN := 7.0               # where it waits: this far from the warehouse ...
+const BAY_OUT_MAX := 10.0              # ... and at most this far
+const BAY_RETRY := 60 * 16             # no place out there: it looks again a minute later
+
+func _clear_bays() -> void:
+	var houses: Array = []
+	for id in ship_states:
+		if ship_states[id] != "idle":
+			continue
+		var ship = sim_ship(id)
+		if ship == null or ship.seg != null or ship.get("action", "") == "move" or ship.get("flight") != null \
+				or sim.combat.is_attacking(ship) or sim.tick < int(ship.get("bay_retry_at", 0)):
+			continue
+		if houses.is_empty():
+			houses = sim.warehouses()
+		var here := Vector2(sim.ship_cell(ship))
+		for w in houses:
+			var centre := Vector2(w.origin + Vector2i.ONE)
+			if here.distance_to(centre) > BAY_NEAR:
+				continue
+			var out := func(p: Vector2i) -> bool:
+				var d := Vector2(p).distance_to(centre)
+				return d >= BAY_OUT_MIN and d <= BAY_OUT_MAX and sim.traffic.on(p, ship) == null \
+					and not sim.traffic.is_crowded(p, ship)
+			if not sim.move_ship_to(ship, out, Callable(), sim.circle_bound(centre, BAY_OUT_MAX)):
+				ship.bay_retry_at = sim.tick + BAY_RETRY
+			break
 
 
 ## refresh_ships: new ships join the fleet as idle.
@@ -152,6 +240,15 @@ func refresh_ships() -> void:
 		navy_planner.update()  # need_more_combat_ships is up to the NavyPlanner
 
 
+## The port's: with no trade ship left it wants a new one, whatever else goes on. The founder asks for
+## one only while there is an island to settle, and the trade between its islands only when it has
+## two: a player with one town lost its only ship and never ordered another, 50000 gold in hand, and
+## its houses moved down for want of the cloth and bread it had fetched (random maps 94 and 95).
+func _replace_last_ship() -> void:
+	if not settlement_managers.is_empty() and trade_ship_count() == 0 and num_ships_being_built() == 0:
+		request_ship()
+
+
 func sim_ship(id):
 	for s in sim.ships:
 		if int(s.id) == int(id) and not s.get("removed", false):
@@ -166,25 +263,56 @@ func _measure(section: String, started: int) -> void:
 	var t := Time.get_ticks_usec() - started
 	var e: Array = profile.get(section, [0, 0, 0])
 	profile[section] = [e[0] + 1, e[1] + t, maxi(e[2], t)]
+	if sim.measure_calls and section != "tick":  # the slow frame log: the parts of a long tick
+		sim.call_parts[section] = int(sim.call_parts.get(section, 0)) + t
 
 
+## The port's: spread over the following ticks of the game, a settlement in each, then what is built,
+## then the ships (all at once took 20-100 ms with three computer players of some size, a jerk of the
+## view one and a half times a second). A game saved in between goes on with the next whole round.
 func tick() -> void:
 	sim.add_call(tick, TICK_INTERVAL)
 	var t0 := Time.get_ticks_usec()
 	refresh_ships()
+	_replace_last_ship()
 	_resume_interrupted_missions()
 	var tf := Time.get_ticks_usec()
+	_top_up_waiting_ships()
 	settlement_founder_tick()
 	handle_enemy_expansions()
 	_measure("settlement founder", tf)
-	handle_settlements()
-	var ts := Time.get_ticks_usec()
+	difficulty.update()
+	_measure("tick", t0)
+	var goals := []
+	var steps := []
+	for sm in settlement_managers:
+		steps.append(_settlement_step.bind(sm, goals))
+	steps.append(handle_settlements.bind(goals))
+	steps.append(_ships_step)
+	for i in steps.size():
+		sim.add_call(steps[i], mini(i + 1, TICK_INTERVAL - 1))
+
+
+func _settlement_step(sm, goals: Array) -> void:
+	var t0 := Time.get_ticks_usec()
+	sm.tick(goals)
+	_measure("goals update", t0)
+
+
+func _ships_step() -> void:
+	var t0 := Time.get_ticks_usec()
+	var ts := t0
 	special_domestic_trade_tick()
 	_measure("special domestic trade", ts)
 	var ti := Time.get_ticks_usec()
 	_stop_trade_at_war()
+	var tg := Time.get_ticks_usec()
+	hold_new_ships()
+	guard_trade_ships()
+	_measure("trade guard", tg)
 	leave_enemy_shores()
 	international_trade_tick()
+	_clear_bays()
 	_measure("international trade", ti)
 	var tc := Time.get_ticks_usec()
 	combat_manager.tick()
@@ -195,17 +323,14 @@ func tick() -> void:
 ## handle_settlements: every settlement's goals by priority; the first that builds
 ## something ends the tick (the AI must not look too fast); a goal short of goods blocks
 ## its settlement's other goals.
-func handle_settlements() -> void:
-	var goals := []
+func handle_settlements(goals: Array) -> void:
 	var t0 := Time.get_ticks_usec()
-	difficulty.update()
-	for sm in settlement_managers:
-		sm.tick(goals)
-	_measure("goals update", t0)
-	t0 = Time.get_ticks_usec()
+	var all_goals := goals.duplicate()
 	if not difficulty.builds_now():
 		goals = []
 	goals = difficulty.adjust_goals(goals)
+	if difficulty.builds_now():
+		goals += _rescue_goals(all_goals, goals)
 	# DoNothingGoal: above all others (a priority of about 1500, the others at most 1000)
 	if idle_rng.randf() < DO_NOTHING_LIKELIHOOD:
 		goals = []
@@ -236,6 +361,35 @@ func handle_settlements() -> void:
 	tt = Time.get_ticks_usec()
 	cleanup.tick()
 	_measure("cleanup", tt)
+
+
+## The safety net: a settlement that has built nothing for STUCK_AFTER while the AI has the
+## gold for it gets back the goals the fixes' rules took away (the tool chain first, saving
+## for an island, a new village holding the others back, Hard's waves of houses), until it
+## places a building. The levels' own rules (the pace of the easier levels' houses) stay.
+## (Rules that each made sense alone left AIs with thousands of gold building nothing for
+## the rest of the game: seed 64 Standard, seed 66 Easy and Very easy without the trader.)
+const STUCK_AFTER := 15 * 60 * 16
+const STUCK_GOLD := 1000
+func _rescue_goals(all_goals: Array, kept: Array) -> Array:
+	if int(player.gold) < STUCK_GOLD:
+		return []
+	var have := {}
+	for g in kept:
+		have[[g[2], g[3]]] = true
+	var out := []
+	for g in all_goals:
+		var sm = g[2]
+		if sim.tick - sm.last_build_tick < STUCK_AFTER or have.has([sm, g[3]]):
+			continue
+		if g[3] == "TentGoal" and not difficulty.may_build_houses():
+			continue
+		if difficulty.stock_full(sm.settlement, difficulty.STOCK_GOALS.get(g[3], "")):
+			continue  # (nothing is stuck where the goods are there)
+		out.append(g)
+	if not out.is_empty() and why_trace:
+		_why("stuck: rescue goals")
+	return out
 
 
 # --- SettlementFounder -------------------------------------------------------------------
@@ -338,33 +492,104 @@ class VillagePreview:
 		return null
 
 
-func _estimated_village_houses(i: int, evaluation: Array) -> int:
-	if evaluation.size() > 4:
-		return int(evaluation[4])
+## (Shared by all computer players of the game: it depends only on the island's free land, and a big
+## island's plan takes 0.2 s.)
+static var _village_rooms := {}  # island -> [its settlements and their land, houses]
+static var _village_rooms_of := 0  # the game they belong to
+
+func _estimated_village_houses(i: int) -> int:
+	if _village_rooms_of != main.get_instance_id():
+		_village_rooms_of = main.get_instance_id()
+		_village_rooms.clear()
+	var land := []
+	for st in sim.settlements:
+		if int(st.island) == i:
+			land.append([int(st.id), st.area.size()])
+	if _village_rooms.has(i) and _village_rooms[i][0] == land:
+		return int(_village_rooms[i][1])
 	var preview := VillagePreview.new()
 	preview.ai = self
 	preview.land_manager = LandManager.new(self, i)
-	var state := rng.state
+	var state := rng.state  # a preview must not consume the actual village's random stream
+	rng.seed = i + 1  # the same plan whoever asks first
 	var village := VillageBuilder.new(preview)
-	rng.state = state  # a preview must not consume the actual village's random stream
+	rng.state = state
 	var houses := village.tent_queue.size()
-	evaluation.append(houses)
+	_village_rooms[i] = [land, houses]
 	return houses
 
 
+## The island of the first town: with room for the citizens' houses, else at least the Settlers', a
+## free one before one shared with another computer player, and with clay (bricks for the Settlers);
+## without the Free Trader, of those as big, first one that has iron too: no tools are made without.
+## (Random map 76: Standard drew two islands with room for 11 and 12 houses and stayed at 100 people.)
+func _first_island():
+	var settlers := int(sim.tier_houses[2])
+	var citizens := int(sim.tier_houses[3])
+	var wishes := [[citizens, true, false], [citizens, false, false], [settlers, true, false], [settlers, false, false]]
+	if sim.trader.ships.is_empty():
+		wishes = [[citizens, true, true], [citizens, true, false], [settlers, true, true], [settlers, true, false],
+			[citizens, false, false], [settlers, false, false]]
+	for w in wishes:  # [houses, clay, iron]
+		for only_free in [true, false]:
+			var island = choose_island(ISLAND_SIZE_SEQUENCE.back(), only_free, w[1], w[2], w[0])
+			if island != null:
+				# (rather than a small one it waits to see how much room is left on a big one)
+				var small: bool = w[0] < citizens and range(main.islands.size()).any(
+						func(i): return _heading_for(i) and _estimated_village_houses(i) >= citizens)
+				return null if small else island
+	return null
+
+
+## Another computer player's ship is on its way to found a town there. (Those that started later but
+## nearer took the spot before it came: on random map 83 Hard turned round three times and ended on
+## an island with room for two houses.)
+const HEADING_TIME := 4 * 60 * 16  # a ship longer on its way no longer keeps the island for itself
+func _heading_for(i: int) -> bool:
+	for other in main.ais:
+		if not is_same(other, self) and other.missions.any(func(m): return m.type == "found_settlement" \
+				and int(m.island) == i and sim.tick - int(m.get("since", 0)) < HEADING_TIME):
+			return true
+	return false
+
+
+const MIN_VILLAGE_HOUSES := 8
+
+## The houses a further village must have room for: MIN_VILLAGE_HOUSES, or fewer when they are all the
+## next tier still lacks (random map 93: three houses made Standard's 24 enough for the Merchants).
+func village_room() -> int:
+	var next_tier := int(player.settler_level) + 1
+	var lacks := 0
+	if next_tier < sim.tier_houses.size():
+		lacks = int(sim.tier_houses[next_tier]) - int(sim.houses_from(str(player.id), 0))
+	return mini(lacks, MIN_VILLAGE_HOUSES) if lacks > 0 else MIN_VILLAGE_HOUSES
+
+
 ## _choose_island: a random big enough island, chance by its value (only_free: where
-## nobody has a settlement).
-func choose_island(min_land: int, only_free := false, require_clay := false, require_iron := false, min_houses := 0):
+## nobody has a settlement and no other computer player's ship is on its way to found one; for the
+## first town never one with such a ship on its way: how much room it leaves shows once it lands).
+## village: a further village, only where village_room() houses fit (random map 93: Easy's second one
+## had two houses, cost it 135 gold a month, and it had no gold and 46 people all game).
+func choose_island(min_land: int, only_free := false, require_clay := false, require_iron := false, min_houses := 0,
+		beside_humans = null, village := false):
+	var beside: bool = difficulty.settles_beside_humans() if beside_humans == null else bool(beside_humans)
+	var room := village_room() if village else 0
 	var options := []
 	for i in main.islands.size():
 		if islands.has(i) or only_free and sim.settlements.any(func(st): return int(st.island) == i):
 			continue
+		if (only_free or settlement_managers.is_empty()) and _heading_for(i):
+			continue
+		if not beside and sim.settlements.any(func(st): return int(st.island) == i and sim.is_human(str(st.owner))):
+			continue
 		var e := evaluate_island(i)
 		if int(e[0]) < min_land or (require_clay and not bool(e[2])) or (require_iron and not bool(e[3])):
 			continue
+		if village and int(e[0]) < ISLAND_SIZE_SEQUENCE[0] and _estimated_village_houses(i) < room:
+			continue  # (an island with more free land has room for them: no need to plan it)
 		var houses := 0
 		if require_clay or require_iron or min_houses > 0:
-			houses = _estimated_village_houses(i, e)
+			houses = _estimated_village_houses(i)
 		if houses >= min_houses:
 			options.append([int(e[1]), i, mini(houses, int(sim.tier_houses.max()))])
 	if options.is_empty():
@@ -377,7 +602,7 @@ func choose_island(min_land: int, only_free := false, require_clay := false, req
 	for o in options:
 		total += int(o[0])
 	var choice := rng.randi_range(0, total - 1)
-	if difficulty.level == "hard":
+	if difficulty.picks_best_island():
 		# Pick the best island by land, deposits, neighbours and distance; break ties by seed.
 		var value: int = options.map(func(o): return o[0]).max()
 		var best: Array = options.filter(func(o): return o[0] == value)
@@ -412,6 +637,64 @@ func have_starting_resources(ship, st = null, feeder := false) -> bool:
 	return true
 
 
+## The port's (Hard): with the gold to spare and its villages under way, it takes a free
+## island before the others do, while its villages still grow (seed 10: Hard had one
+## settlement until minute 100, Easy three by minute 90, and Hard ended with two islands and
+## as many people as Easy; its gold piled up with nothing left to settle).
+const LAND_GRAB_GOLD := 15000
+const LAND_GRAB_TENTS := 30
+## The port's: a small village (rouver seed 40: 31 houses on Hard's island) grabs land at
+## half its houses and with the gold of a founding, else it is full only when the free
+## islands are gone; the ship then waits at its warehouse for the boards.
+const SMALL_VILLAGE := 40
+const LAND_GRAB_MIN_HOUSES := 20
+func _hard_land_grab(island: int) -> bool:
+	if not difficulty.grabs_land() or int(player.gold) < MIN_NEW_ISLAND_GOLD:
+		return false
+	if sim.settlements.any(func(st): return int(st.island) == island):
+		return false  # only an island where nobody lives
+	# the port's: an island with room for a village (random seed 56: Hard grabbed one with
+	# room for 3 houses at minute 10, spent its gold on it and stayed at 100 people all game)
+	if _estimated_village_houses(island) < LAND_GRAB_MIN_HOUSES:
+		return false
+	var small := false
+	for sm in settlement_managers:
+		if sm.land_manager.feeder_island:
+			continue
+		var tents: int = sm.count_buildings("tent")
+		var plan: int = tents + sm.village_builder.tent_queue.size()
+		var need := LAND_GRAB_TENTS
+		if plan < SMALL_VILLAGE:
+			small = true
+			need = mini(need, (plan + 1) / 2)
+		if tents < need:
+			return false
+	return small or int(player.gold) >= LAND_GRAB_GOLD
+
+
+## The port's: a clay pit of its own, or clay on one of its islands (else no bricks: no
+## settlers, no school, and the fork's AI waited for them for ever).
+var _clay_at := [-1, false]  # [tick, has_clay] (asked for every goal)
+
+func has_clay() -> bool:
+	if int(_clay_at[0]) != sim.tick:
+		_clay_at = [sim.tick, _has_clay()]
+	return bool(_clay_at[1])
+
+
+func _has_clay() -> bool:
+	if _deposits == null:
+		_deposits = main.objects.filter(func(o): return o.kind in ["claydeposit", "mountain", "stonedeposit"])
+	for sm in settlement_managers:
+		if sm.count_buildings("claypit") > 0:
+			return true
+		for o in _deposits:
+			if o.kind == "claydeposit" and not o.get("removed", false) \
+					and int(sim.island_of.get(o.origin, -1)) == int(sm.land_manager.island):
+				return true
+	return settlement_managers.is_empty()
+
+
 ## _want_another_village: not while a village settlement is still growing.
 func want_another_village() -> bool:
 	for sm in settlement_managers:
@@ -428,6 +711,24 @@ func can_found_feeder_island() -> bool:
 	return false
 
 
+## An idle ship to carry goods or found a settlement, in the order of ids: a merchant ship
+## first, a warship only when no other is idle (the fork takes the first idle ship, so its
+## frigates sailed with goods and none was left to guard the trade ships).
+func idle_cargo_ship(ids: Array):
+	var warship = null
+	for id in ids:
+		if ship_states.get(id, "") != "idle":
+			continue
+		var s = sim_ship(id)
+		if s == null:
+			continue
+		if not sim.combat.is_warship(s):
+			return s
+		if warship == null:
+			warship = s
+	return warship
+
+
 ## found_feeder_island: FoundFeederIslandGoal lets the founder know.
 func found_feeder_island() -> void:
 	if can_found_feeder_island():
@@ -438,63 +739,100 @@ func found_feeder_island() -> void:
 ## one is needed) when the player has the goods, or first fetches them from a settlement
 ## that can spare them; without any ship it asks for one (the boat builder).
 func settlement_founder_tick() -> void:
+	if waits_for_humans():
+		_why("waits for humans")
+		return
+	if settlement_managers.is_empty():
+		# the port's: the easier levels think a little before their first island, so Hard,
+		# which sails at once for the best one, is not beaten to it (quattro seed 40: Easy,
+		# Very easy and Standard settled the three best before it, and Hard was left the
+		# smallest island, 31 houses against 50-60)
+		if _may_found_from < 0:
+			_may_found_from = sim.tick
+		if sim.tick - _may_found_from < difficulty.first_island_delay() * sim.TICKS_PER_SECOND:
+			_why("first island delay")
+			return
+	# the port's: a trade ship only. A frigate (2 slots, 60 tons) took the boards and food and
+	# had no room for the tools, so its loading failed again each tick (seed 10: Hard from
+	# minute 80 without a second village, its gold piling up to 400000)
 	var ship = null
+	var any_trade_ship := false
 	for id in ship_states:
+		var s = sim_ship(id)
+		if s == null or sim.combat.is_warship(s):
+			continue
+		any_trade_ship = true
 		if ship_states[id] == "idle":
-			ship = sim_ship(id)
+			ship = s
 			break
-	if ship == null and not ship_states.is_empty():
-		return  # all ships are in use
+	if difficulty.starting_village() != null:
+		_why("a new village is still starting")
+		return  # the port's: one at a time (difficulty.starting_village)
+	if ship == null and any_trade_ship:
+		_why("trade ships busy")
+		return  # all its trade ships are in use
 	var island = null
-	if difficulty.level == "hard" and need_feeder_island and not can_found_feeder_island():
+	if difficulty.feeder_first() and need_feeder_island and not can_found_feeder_island():
 		if missions.any(func(m): return m.type in ["found_settlement", "prepare_foundation_ship"]):
+			_why("feeder: a ship on its way")
 			return  # a ship may already be on its way to the last suitable island
 		need_feeder_island = false  # the intended island may have been taken in the meantime
-	# Standard and Hard: an island where somebody lives only when no free one is as big
-	var ways := [false] if difficulty.easy() else [true, false]
-	var sizes: Array = [MIN_FEEDER_ISLAND_AREA] if difficulty.level == "hard" and need_feeder_island else ISLAND_SIZE_SEQUENCE
-	if difficulty.prefers_initial_deposits():
-		# Prefer a village that can reach Settlers with both deposits; a clay island
-		# with room for houses can instead found an iron settlement later.
-		var min_houses := int(sim.tier_houses[2])
-		for only_free in ways:
-			island = choose_island(ISLAND_SIZE_SEQUENCE.back(), only_free, true, true, min_houses)
-			if island != null:
-				break
-		if island == null:
-			for only_free in ways:
-				island = choose_island(ISLAND_SIZE_SEQUENCE.back(), only_free, true, false, min_houses)
-				if island != null:
-					break
-		if island == null:
-			for only_free in ways:
-				island = choose_island(ISLAND_SIZE_SEQUENCE.back(), only_free, true, true)
-				if island != null:
-					break
+	# Below Hard, a village whose houses are all built founds another village before a
+	# feeder island (the port's: seed 6, Standard's feeder took the big free island at
+	# minute 75 after waiting 40 minutes for its goods, and its 31 houses never grew again)
+	var feeder: bool = need_feeder_island and (difficulty.feeder_first() or not want_another_village())
+	if feeder and difficulty.defers_feeder():
+		feeder = false
+		_why("feeder deferred: too few houses")
+	# Standard and Hard: an island where somebody lives only when no free one is as big; Easy
+	# and Very easy only when there is no free one at all (the last look below)
+	var ways := [true, false] if difficulty.settles_shared_islands() else [true]
+	var sizes: Array = [MIN_FEEDER_ISLAND_AREA] if difficulty.feeder_first() and feeder else ISLAND_SIZE_SEQUENCE
+	if settlement_managers.is_empty():
+		island = _first_island()
+		if island == null and range(main.islands.size()).any(_heading_for):
+			_why("waits to see where the others land")
+			return
 	if difficulty.needs_iron_settlement() and _try_iron_expansion(ship, ways):
+		_why("iron settlement")
 		return
 	var next_tier := int(player.settler_level) + 1
-	if island == null and not need_feeder_island and difficulty.level == "hard" and sim.trader.ships.is_empty() \
+	if island == null and not feeder and difficulty.settles_for_houses() and sim.trader.ships.is_empty() \
 			and next_tier < sim.tier_houses.size() and sim.houses_from(str(player.id), 0) < int(sim.tier_houses[next_tier]) \
 			and want_another_village():  # only when housing is what holds the next tier back
 		# When housing is the limit, prefer a village with actual residence slots
 		# instead of simply another island with a lot of flat terrain.
 		for only_free in ways:
-			island = choose_island(ISLAND_SIZE_SEQUENCE.back(), only_free, false, false, 1)
+			island = choose_island(ISLAND_SIZE_SEQUENCE.back(), only_free, false, false, village_room())
 			if island != null:
 				break
+	if island == null and not feeder and not has_clay():  # the port's: a village with clay first
+		for only_free in ways:
+			island = choose_island(ISLAND_SIZE_SEQUENCE.back(), only_free, true, false)
+			if island != null:
+				break
+	var village: bool = not feeder and not settlement_managers.is_empty()
 	for min_size in sizes:
 		for only_free in ways:
 			if island == null:
-				island = choose_island(min_size, only_free)
+				island = choose_island(min_size, only_free, false, false, 0, null, village)
+	if island == null and difficulty.shares_islands_last():
+		for min_size in sizes:
+			if island == null:
+				island = choose_island(min_size, false, false, false, 0, false, village)
 	if island == null:
+		_why("no island")
 		return
-	if need_feeder_island:
+	if missions.any(func(m): return m.type in ["found_settlement", "prepare_foundation_ship"]):
+		_why("founding under way")
+		return  # one at a time: a ship may be loading at a warehouse (up to PREPARE_TRIES)
+	if feeder:
 		if have_starting_resources(ship, null, true):
 			if ship == null:
 				request_ship()
 			else:
 				_found_settlement(int(island), ship, true)
+			_why("feeder: sails or orders a ship")
 			return
 		for sm in settlement_managers:
 			if have_starting_resources(ship, sm.settlement, true):
@@ -502,25 +840,41 @@ func settlement_founder_tick() -> void:
 					request_ship()
 				else:
 					start_prepare_foundation_ship(sm, ship, true)
+				_why("feeder: fetches goods or orders a ship")
 				return
+		_why("feeder: lacks goods")
 		return
-	if not want_another_village():
+	var grab := not want_another_village() and _hard_land_grab(int(island))
+	if not want_another_village() and not grab:
+		_why("no new village wanted")
 		return
 	if have_starting_resources(ship):
 		if ship == null:
 			request_ship()
 		else:
 			_found_settlement(int(island), ship, false)
+		_why("sails or orders a ship")
 		return
 	for sm in settlement_managers:
-		if not sm.can_provide_resources():
+		if not sm.can_provide_resources() and not grab:
 			continue
 		if have_starting_resources(ship, sm.settlement):
 			if ship == null:
 				request_ship()
 			else:
 				start_prepare_foundation_ship(sm, ship)
+			_why("fetches goods or orders a ship")
 			return
+	# the port's: the ship waits at the warehouse and takes the goods as they come (rouver
+	# seed 40: Hard's houses used every board from minute 8 to 28, it never had the 17 a
+	# founding needs at once, and the free islands were taken meanwhile)
+	if ship != null and int(player.gold) >= MIN_NEW_ISLAND_GOLD and sim.tick >= _no_wait_until:
+		for sm in settlement_managers:
+			if not sm.land_manager.feeder_island and (grab or sm.can_provide_resources()):
+				start_prepare_foundation_ship(sm, ship)
+				_why("a ship waits for goods")
+				return
+	_why("lacks goods")
 
 
 ## An empire without iron can found an ore settlement once it needs another
@@ -577,11 +931,15 @@ func start_prepare_foundation_ship(sm, ship: Dictionary, feeder := false) -> voi
 
 
 func _sail_to_prepare(m: Dictionary) -> void:
+	m.erase("loading")
 	var ship = sim_ship(m.ship)
 	if ship == null:
 		_prepare_done(m, false)
 		return
 	var path := _approach(ship, m.coords)
+	if path.is_empty() and Vector2(sim.ship_cell(ship)).distance_to(Vector2(m.coords)) <= PREPARE_NEAR:
+		_reached_warehouse(m)  # the port's: it lies there already (seed 4: no way to where it
+		return  # was, so "Move not possible" and a new try every tick)
 	if not _move_mission(m, ship, path):
 		_prepare_done(m, false)  # 'Move not possible'
 
@@ -593,20 +951,82 @@ func _reached_warehouse(m: Dictionary) -> void:
 		return
 	var st = sim.settlement_on(int(m.island), player.id)
 	if st != null:
-		var most := {BOARDS: MAX_NEW_ISLAND_BOARDS, FOOD: MAX_NEW_ISLAND_FOOD, TOOLS: MAX_NEW_ISLAND_TOOLS}
-		if m.get("feeder", false):
-			most = {BOARDS: MAX_NEW_FEEDER_ISLAND_BOARDS, TOOLS: MAX_NEW_FEEDER_ISLAND_TOOLS}
+		var most := _foundation_most(m)
 		for r in ship.inv.keys():  # the port's: what is left of a trade first goes ashore, else
 			if not most.has(r):  # its slots keep the boards and tools out for ever
 				sim.transfer_with(ship, st, r, int(ship.inv[r]))
-		var sm = _manager_of(st)
-		for r in most:
-			var n: int = int(ship.inv.get(r, 0)) - int(most[r])
-			if r == TOOLS and n < 0 and sm != null:
-				n = maxi(n, -difficulty.spare_tools(sm))  # the tool chain's tools stay
-			if n != 0:
-				sim.transfer_with(ship, st, r, n)
-	_prepare_done(m, have_starting_resources(ship, null, bool(m.get("feeder", false))))
+		_load_foundation(ship, st, most)
+	var ready := have_starting_resources(ship, null, bool(m.get("feeder", false)))
+	if not ready and st != null and int(m.get("tries", 0)) < PREPARE_TRIES:
+		# the port's: it waits at the warehouse and loads again (seed 10: Hard's boards went
+		# into its buildings while the ship sailed, so the loading failed again and again for
+		# 23 minutes with up to 70000 gold, and Easy took the big free island meanwhile)
+		m.tries = int(m.get("tries", 0)) + 1
+		_wait_loading(m)
+		return
+	m.erase("loading")
+	if not ready:
+		_no_wait_until = sim.tick + PREPARE_PAUSE * sim.TICKS_PER_SECOND
+	_prepare_done(m, ready)
+
+
+func _foundation_most(m: Dictionary) -> Dictionary:
+	if m.get("feeder", false):
+		return {BOARDS: MAX_NEW_FEEDER_ISLAND_BOARDS, TOOLS: MAX_NEW_FEEDER_ISLAND_TOOLS}
+	return {BOARDS: MAX_NEW_ISLAND_BOARDS, FOOD: MAX_NEW_ISLAND_FOOD, TOOLS: MAX_NEW_ISLAND_TOOLS}
+
+
+func _load_foundation(ship: Dictionary, st, most: Dictionary) -> void:
+	var sm = _manager_of(st)
+	for r in most:
+		var n: int = int(ship.inv.get(r, 0)) - int(most[r])
+		if r == TOOLS and n < 0 and sm != null:
+			n = maxi(n, -difficulty.spare_tools(sm))  # the tool chain's tools stay
+		if n != 0:
+			sim.transfer_with(ship, st, r, n)
+
+
+## The port's: a ship waiting at a warehouse for a new settlement's goods takes them each AI
+## tick, before the villages build: else the houses use every board between two loadings.
+func _top_up_waiting_ships() -> void:
+	for m in missions.duplicate():
+		if m.type != "prepare_foundation_ship" or not m.has("loading"):
+			continue
+		var ship = sim_ship(m.ship)
+		var st = sim.settlement_on(int(m.island), player.id)
+		if ship == null or st == null or ship.get("flight") != null or _has_mission_voyage(m, ship) \
+				or Vector2(sim.ship_cell(ship)).distance_to(Vector2(m.coords)) > PREPARE_NEAR:
+			continue
+		_load_foundation(ship, st, _foundation_most(m))
+		if have_starting_resources(ship, null, bool(m.get("feeder", false))):
+			m.erase("loading")
+			_prepare_done(m, true)
+
+
+const PREPARE_WAIT := 30   # seconds between two loadings at the warehouse
+const PREPARE_TRIES := 20  # at most ten minutes
+const PREPARE_PAUSE := 300  # seconds after a vain wait before a ship waits for goods again
+const PREPARE_NEAR := 8    # tiles from the warehouse: the ship still lies there
+
+
+## The next loading in PREPARE_WAIT seconds; m.loading names it, so a voyage or flight in
+## between (which clears it) or an older call does nothing.
+func _wait_loading(m: Dictionary) -> void:
+	var id := int(m.get("load_id", 0)) + 1
+	m.load_id = id
+	m.loading = id
+	sim.add_call(func(): _load_again(m, id), PREPARE_WAIT * sim.TICKS_PER_SECOND)
+
+
+func _load_again(m: Dictionary, id: int) -> void:
+	if not missions.has(m) or int(m.get("loading", -1)) != id:
+		return
+	m.erase("loading")
+	var ship = sim_ship(m.ship)
+	if ship == null or ship.get("flight") != null or _has_mission_voyage(m, ship) \
+			or Vector2(sim.ship_cell(ship)).distance_to(Vector2(m.coords)) > PREPARE_NEAR:
+		return  # it sailed or fled meanwhile: its voyage or the flight's end goes on
+	_reached_warehouse(m)
 
 
 func _manager_of(st):
@@ -635,6 +1055,8 @@ func prepare() -> void:
 		sim.prepare_sea_search(sim.ship_cell(s))
 	for i in main.islands.size():
 		evaluate_island(i)
+		if settlement_managers.is_empty():
+			_estimated_village_houses(i)
 		var lm := LandManager.new(self, i)
 		_prepared[i] = [sim.change_id, lm, _find_warehouse_spots(lm)]
 
@@ -694,16 +1116,19 @@ func find_warehouse_location(ship: Dictionary, lm):
 		options.append([cost, c])
 	options.sort_custom(func(a, b): return a[0] < b[0])
 	for o in options:
-		if not _approach(ship, o[1]).is_empty():
+		if not _approach(ship, o[1], Vector2i.ONE, false).is_empty():
 			return o[1]
 	return null
 
 
 ## A sea path for the ship to within the building distance of the warehouse's middle.
-func _approach(ship: Dictionary, coords: Vector2i, middle := Vector2i.ONE) -> Array:
+## (widen false: the ship is to build a warehouse there, so it must end within BUILD_DISTANCE)
+func _approach(ship: Dictionary, coords: Vector2i, middle := Vector2i.ONE, widen := true) -> Array:
 	var centre := Vector2(coords + middle)
-	ship.next_goal = func(p: Vector2i) -> bool: return Vector2(p).distance_to(centre) <= BUILD_DISTANCE
-	return sim.sea_path_near(sim.ship_cell(ship), centre, BUILD_DISTANCE)
+	var path: Array = sim.sea_path_near(sim.ship_cell(ship), centre, BUILD_DISTANCE, 40000, widen)
+	var r: float = sim.near_radius  # (wider when the bay is full: a re-route looks there too)
+	ship.next_goal = func(p: Vector2i) -> bool: return Vector2(p).distance_to(centre) <= r
+	return path
 
 
 # --- other players' settlements taking land it planned with (AIPlayer) -------------------
@@ -768,7 +1193,7 @@ func start_found_settlement(ship: Dictionary, lm, coords) -> void:
 	if coords == null:
 		islands.erase(lm.island)  # report_failure: no possible warehouse location
 		return
-	var m := {"type": "found_settlement", "ship": int(ship.id), "island": lm.island, "coords": coords}
+	var m := {"type": "found_settlement", "ship": int(ship.id), "island": lm.island, "coords": coords, "since": int(sim.tick)}
 	missions.append(m)
 	ship_states[ship.id] = "on_a_mission"
 	_sail_to_warehouse_area(m)
@@ -779,7 +1204,7 @@ func _sail_to_warehouse_area(m: Dictionary) -> void:
 	if ship == null:
 		_mission_failed(m)
 		return
-	var path := _approach(ship, m.coords, Vector2i.ZERO)  # the fork's sails to the corner tile
+	var path := _approach(ship, m.coords, Vector2i.ZERO, false)  # the fork's sails to the corner tile
 	if not _move_mission(m, ship, path):
 		_mission_failed(m)
 
@@ -949,11 +1374,7 @@ func _special_mission_exists(source, dest) -> bool:
 ## SpecialDomesticTradeManager._add_route: the first idle ship carries goods once between
 ## the pair of settlements where the most value is needed (one route per direction).
 func special_domestic_trade_tick() -> void:
-	var ship = null
-	for id in ship_states:
-		if ship_states[id] == "idle":
-			ship = sim_ship(id)
-			break
+	var ship = idle_cargo_ship(ship_states.keys())
 	if ship == null:
 		return
 	var final := []  # [value, source id, dest id, source, dest]
@@ -1025,11 +1446,7 @@ func _price(res: String) -> int:  # db.get_res_value * TRADER.PRICE_MODIFIER_BUY
 ## settlement to sell one good there and/or buy one good, at most one route between a
 ## pair of settlements; where the most value is.
 func international_trade_tick() -> void:
-	var ship = null
-	for id in ship_states:
-		if ship_states[id] == "idle":
-			ship = sim_ship(id)
-			break
+	var ship = idle_cargo_ship(ship_states.keys())
 	if ship == null:
 		return
 	var options := []  # [settlement, sm, [[total price, amount, res, selling], ...]]
@@ -1255,13 +1672,251 @@ func _trade_done(m: Dictionary) -> void:
 		ship_states[m.ship] = "idle"
 
 
+# --- Trade ships in war (the port's; the fork's sail on until they are sunk) ---------------
+# A trade ship that sees a hostile warship near the way ahead turns back to its nearest
+# warehouse and waits until the way is clear. Waiting too long it gets desperate: Hard sends
+# an idle warship along, Standard only sometimes, Easy and Very easy never: it sails alone and
+# takes the risk. Below Hard they look around less often, so it is sometimes too late.
+
+const TRADE_MISSIONS := ["domestic_trade", "special_domestic_trade", "international_trade"]
+const GUARD_SIGHT := 30.0          # a hostile warship this near the ship ...
+const GUARD_ROUTE := 18.0          # ... and this near its way ahead: back to port (its cannons reach 15)
+const GUARD_AHEAD := 40            # path cells ahead that count as its way
+const GUARD_CLEAR := 20.0          # none this near the way to the goal: it sails on
+const GUARD_MIN_WAIT := 15 * 16    # ticks in port before it looks again
+const GUARD_DESPERATE := 60 * 16   # ticks of waiting: it sails anyway
+const GUARD_DESPERATE_LACKING := 30 * 16  # the same while the goal's houses lack goods
+const GUARD_STANDARD_EVERY := 3    # below Hard only every 3rd AI tick
+const GUARD_STANDARD_ESCORT := 4   # in 10: how often a desperate Standard sends an escort
+const ESCORT_NEAR := 4.0
+
+
+func _enemy_warships_near(at: Vector2, radius: float) -> Array:
+	var out := []
+	for s in sim.combat.warships_now():
+		if s.get("removed", false) or sim.combat.max_range(s) <= 0 or not sim.combat.enemies(str(s.owner), str(player.id)):
+			continue
+		if sim.combat.pos(s).distance_to(at) <= radius:
+			out.append(s)
+	return out
+
+
+## The hostile warships near the way ahead of a sailing ship (its next path cells).
+func _threats_ahead(ship: Dictionary, seen: Array) -> Array:
+	var out := []
+	var path: Array = ship.get("walk_path", [])
+	var from: int = int(ship.get("walk_i", 0))
+	for e in seen:
+		var at: Vector2 = sim.combat.pos(e)
+		if at.distance_to(sim.combat.pos(ship)) <= GUARD_ROUTE:
+			out.append(e)
+			continue
+		for i in range(from, mini(path.size(), from + GUARD_AHEAD), 2):
+			if Vector2(path[i]).distance_to(at) <= GUARD_ROUTE:
+				out.append(e)
+				break
+	return out
+
+
+## No hostile warship near the straight way from a ship in port to its goal.
+func _way_clear(here: Vector2, goal_at: Vector2) -> bool:
+	for e in _enemy_warships_near(here, here.distance_to(goal_at) + GUARD_CLEAR):
+		var at: Vector2 = sim.combat.pos(e)
+		var t := 0.0
+		var d := goal_at - here
+		if d.length_squared() > 0.0:
+			t = clampf((at - here).dot(d) / d.length_squared(), 0.0, 1.0)
+		if (here + d * t).distance_to(at) <= GUARD_CLEAR:
+			return false
+	return true
+
+
+## Where the mission sails now: the warehouse it is headed for (null: none).
+func _mission_goal(m: Dictionary):
+	if m.type == "international_trade":
+		if m.state == "returning" or m.state == "to_mine":
+			var own = settlement_manager_on(int(m.source))
+			return null if own == null else own.warehouse()
+		var st = sim.settlement_by_id(int(m.settlement))
+		return null if st == null else _warehouse_of(st)
+	var sm = settlement_manager_on(int(m.source if m.state == "to_source" else m.dest))
+	return null if sm == null else sm.warehouse()
+
+
+func guard_trade_ships() -> void:
+	if difficulty.guards_now_and_then() and (sim.tick / TICK_INTERVAL) % GUARD_STANDARD_EVERY != 0:
+		return
+	if sim.combat.warships_now().is_empty() and not missions.any(func(m): return m.has("hide")):
+		return  # (one that turned back sails again also when the last warship is gone)
+	for m in missions.duplicate():
+		if not missions.has(m):
+			continue
+		if m.type == "escort":
+			_escort_tick(m)
+			continue
+		if not m.type in TRADE_MISSIONS:
+			continue
+		var ship = sim_ship(m.ship)
+		if ship == null or ship.get("flight") != null or (sim.combat.is_warship(ship) and not m.has("hide")):
+			continue  # (a warship turns back on its own: combat_manager._casual_combat)
+		var here: Vector2 = sim.combat.pos(ship)
+		if m.has("hide"):
+			var waited: int = sim.tick - int(m.hide)
+			if waited < GUARD_MIN_WAIT:
+				continue
+			var goal = _mission_goal(m)
+			var clear := _enemy_warships_near(here, GUARD_CLEAR).is_empty() if goal == null \
+				else _way_clear(here, Vector2(goal.origin))
+			if clear:
+				m.erase("hide")
+				_sail(m)
+			elif waited >= _desperate_after(m):
+				m.erase("hide")
+				m.brave = true  # this voyage it no longer turns back
+				if difficulty.guards_home() and (not difficulty.guards_now_and_then()
+						or (int(m.ship) + sim.tick / TICK_INTERVAL) % 10 < GUARD_STANDARD_ESCORT):
+					_send_escort(ship)
+				_sail(m)
+			continue
+		if m.get("brave", false) or not _has_mission_voyage(m, ship):
+			continue
+		var seen := _threats_ahead(ship, _enemy_warships_near(here, GUARD_SIGHT))
+		if not seen.is_empty():
+			_retreat(m, ship, seen)
+
+
+## A trade ship nearly built stays on the slipway while hostile warships lie before the yard (some were
+## sunk within a minute of their launch), but not for ever: a neighbour's may be at home there.
+const YARD_HOLD := 5 * 60 * 16
+const YARD_SIGHT := 20.0
+
+func hold_new_ships() -> void:
+	for b in boat_builders():
+		var job = b.get("ship_job")
+		if job == null or str(job.unit) != "HUKER_SHIP" or job.get("let_go", false):
+			continue
+		var held: bool = job.has("held")
+		if not held and (job.get("paused", false) or not sim.shipyard.has_all_goods(job)):
+			continue
+		var watched := not _enemy_warships_near(Vector2(b.origin), YARD_SIGHT).is_empty()
+		if not held and watched:
+			job.held = sim.tick
+			sim.shipyard.toggle_pause(b)
+		elif held and (not watched or sim.tick - int(job.held) >= YARD_HOLD):
+			job.erase("held")
+			job.let_go = watched
+			sim.shipyard.toggle_pause(b)
+
+
+## A warship on a trade voyage or escorting turned back from stronger ones: its voyage waits
+## at home as a trade ship's does (else it was sent on again at once and sailed to and fro
+## under their guns until it sank); an escort's is over.
+func warship_turned_back(ship: Dictionary) -> void:
+	for m in missions.duplicate():
+		if int(m.ship) != int(ship.id):
+			continue
+		if m.type == "escort":
+			_trade_done(m)
+		elif m.type in TRADE_MISSIONS:
+			m.walk_id = int(ship.walk_id)
+			m.hide = sim.tick
+
+
+## Its voyage waited long enough and goes on past the enemy.
+func sails_on(ship: Dictionary) -> bool:
+	return missions.any(func(m): return int(m.ship) == int(ship.id) and m.get("brave", false) and not m.has("hide"))
+
+
+func _desperate_after(m: Dictionary) -> int:
+	if m.type != "international_trade":
+		var dest = settlement_manager_on(int(m.dest))
+		if dest != null and not dest.production.lacking_goods().is_empty():
+			return GUARD_DESPERATE_LACKING
+	return GUARD_DESPERATE
+
+
+## Back to the nearest own warehouse not on the enemy's side, and wait there.
+func _retreat(m: Dictionary, ship: Dictionary, seen: Array) -> void:
+	var here: Vector2 = sim.combat.pos(ship)
+	var homes := []
+	for w in sim.warehouses(str(player.id)):
+		var c := Vector2(w.origin)
+		var safe := true
+		for e in seen:
+			if c.distance_to(sim.combat.pos(e)) < here.distance_to(sim.combat.pos(e)):
+				safe = false
+		homes.append([0 if safe else 1, here.distance_to(c), int(w.id), w])
+	homes.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and (a[1] < b[1] or (a[1] == b[1] and a[2] < b[2]))))
+	for h in homes:
+		var path := _approach(ship, h[3].origin)
+		if not path.is_empty() and sim.move_ship_path(ship, path, func(): pass):
+			m.walk_id = int(ship.walk_id)
+			m.hide = sim.tick
+			if goal_trace.has("trade_guard"):
+				print("trade guard min %.1f %s ship %s turns back (%s)" % [sim.tick / 960.0, player.id, ship.id, m.type])
+			return
+
+
+## An idle warship of ours (not in a fleet) sails along with the trade ship.
+func _send_escort(ship: Dictionary) -> void:
+	var best = null
+	var ids: Array = ship_states.keys()
+	ids.sort()
+	for id in ids:
+		if ship_states[id] != "idle":
+			continue
+		var w = sim_ship(id)
+		if w == null or not sim.combat.is_warship(w) or combat_manager.in_fleet(w) or sim.combat.is_attacking(w):
+			continue
+		if best == null or sim.combat.pos(w).distance_to(sim.combat.pos(ship)) < sim.combat.pos(best).distance_to(sim.combat.pos(ship)):
+			best = w
+	if goal_trace.has("trade_guard"):
+		var war := own_ships().filter(func(w): return sim.combat.is_warship(w))
+		print("trade guard min %.1f %s ship %s desperate, escort %s (warships %d: in fleet %d, attacking %d, state %s)" % [
+			sim.tick / 960.0, player.id, ship.id, "none" if best == null else str(best.id), war.size(),
+			war.filter(func(w): return combat_manager.in_fleet(w)).size(),
+			war.filter(func(w): return sim.combat.is_attacking(w)).size(),
+			str(war.map(func(w): return ship_states.get(w.id, "?")))])
+	if best == null:
+		return
+	var m := {"type": "escort", "ship": int(best.id), "guard": int(ship.id)}
+	missions.append(m)
+	ship_states[best.id] = "on_a_mission"
+	_escort_tick(m)
+
+
+## The escort keeps near the trade ship until its voyage ends (its guns fight on their own).
+func _escort_tick(m: Dictionary) -> void:
+	var w = sim_ship(m.ship)
+	var guarded = sim_ship(m.guard)
+	var on_way := false
+	for t in missions:
+		if t.type in TRADE_MISSIONS and int(t.ship) == int(m.guard):
+			on_way = true
+	if w == null or guarded == null or not on_way:
+		if w != null and not sim.combat.is_attacking(w):
+			sim.stop_ship(w)
+		_trade_done(m)
+		return
+	if sim.combat.is_attacking(w):
+		return
+	var at: Vector2 = sim.combat.pos(guarded)
+	if sim.combat.pos(w).distance_to(at) <= ESCORT_NEAR and w.action != "move":
+		return
+	if w.action == "move" and m.has("at") and Vector2(m.at[0], m.at[1]).distance_to(at) <= 2.0:
+		return  # already on its way there
+	m.at = [at.x, at.y]
+	sim.move_ship_to(w, func(p: Vector2i) -> bool: return Vector2(p).distance_to(at) <= ESCORT_NEAR - 1, Callable(),
+		sim.circle_bound(at, ESCORT_NEAR))
+
+
 ## ShipMission.cancel (the ship's remove listener): a lost ship fails its mission.
 func _cancel_missions_of_lost_ships() -> void:
 	for m in missions.duplicate():
 		if sim_ship(m.ship) != null:
 			continue
 		match m.type:
-			"domestic_trade", "special_domestic_trade", "international_trade":
+			"domestic_trade", "special_domestic_trade", "international_trade", "escort":
 				_trade_done(m)
 			"prepare_foundation_ship":
 				_prepare_done(m, false)
@@ -1293,9 +1948,61 @@ func num_ships_being_built() -> int:
 	return n
 
 
-## build_ship: a huker at the first boat builder.
+## build_ship: a huker at the first boat builder (stranded: where its goods are).
 func build_ship() -> void:
-	sim.shipyard.order(boat_builders()[0], "HUKER_SHIP")
+	var yard = rescue_yard()
+	if yard == null:
+		yard = boat_builders()[0]
+	else:  # an order still waiting for gold elsewhere would take it from this one
+		for b in boat_builders():
+			var job = b.get("ship_job")
+			if job != null and not is_same(b, yard) and int(job.remaining.get(sim.GOLD, 0)) > 0:
+				sim.shipyard.cancel_current(b)
+	sim.shipyard.order(yard, "HUKER_SHIP")
+
+
+## The port's: settlements on two islands or more and no ship left. A new one needs sails, and when
+## the weavers stand on the goods island and the yard in the village, no sails ever reached it
+## (rouver seed 40: Very easy without a ship for an hour, its goods island full of beer and
+## meat, its houses moving down for want of textile and liquor). Until it has a ship again it
+## saves its gold for one, sells what was put aside for the other island and builds a second yard
+## beside its weavers.
+func stranded() -> bool:
+	return settlement_managers.size() > 1 and own_ships().is_empty()
+
+
+## Stranded: an idle yard in a settlement that has the goods for a huker or makes its cloth, or null.
+func rescue_yard():
+	if stranded():
+		for b in boat_builders():
+			if b.get("ship_job") == null and _has_ship_goods(sim.settlement_of(b)):
+				return b
+	return null
+
+
+## The goods for a huker lie in this settlement. Cloth woven there counts too: the houses wear it
+## as fast as it is made, and a yard beside the weaver gets its share, but the stores never hold
+## enough to wait for (random map 84: 80 people and no ship for two hours beside free islands).
+func _has_ship_goods(st: Dictionary) -> bool:
+	for line in main.world.buildings["boatbuilder"].ship_lines:
+		if line.unit == "HUKER_SHIP":
+			return line.consumes.keys().all(func(r): return r == sim.GOLD or int(st.inventory.get(r, 0)) >= int(line.consumes[r]) \
+				or (r == "3" and _weaves_cloth(st)))
+	return false
+
+
+func _weaves_cloth(st: Dictionary) -> bool:
+	return settlement_managers.any(func(sm): return is_same(sm.settlement, st) and sm.production.production("3") > 0.0)
+
+
+## The gold a stranded player saves: a huker's, and a yard's while none has the goods.
+func rescue_gold() -> int:
+	var d: Dictionary = main.world.buildings["boatbuilder"]
+	var gold := 0
+	for line in d.ship_lines:
+		if line.unit == "HUKER_SHIP":
+			gold = int(line.consumes.get(sim.GOLD, 0))
+	return gold if rescue_yard() != null else gold + int(d.costs.get(sim.GOLD, 0))
 
 
 ## UnitBuilder.build_combat_ship: a frigate at the first boat builder.
@@ -1348,14 +2055,30 @@ func _resume_interrupted_missions() -> void:
 		var ship = sim_ship(m.ship)
 		if ship == null or _has_mission_voyage(m, ship) or ship.get("flight") != null or sim.combat.is_attacking(ship):
 			continue
+		if m.type == "escort" or m.has("hide") or m.has("loading"):
+			continue  # guard_trade_ships moves them on; a foundation ship loads at the warehouse
 		if goal_trace.has("mission_recovery"):
 			print("mission recovery min %.1f %s ship %s %s" % [sim.tick / 960.0, player.id, ship.id, m.type])
 		_sail(m)
 
 
+func _guard_state(m: Dictionary, e: Dictionary) -> void:
+	if e.has("hide"):
+		m.hide = int(e.hide)
+	if e.get("brave", false):
+		m.brave = true
+
+
 ## A mission and the voyage under way (the ship sails on exactly after loading).
 func _save_mission(m: Dictionary) -> Dictionary:
 	var e := {"type": m.type, "ship": m.ship}
+	if m.type == "escort":
+		e.guard = m.guard
+		return e
+	if m.has("hide"):
+		e.hide = m.hide
+	if m.get("brave", false):
+		e.brave = true
 	if m.type in ["domestic_trade", "special_domestic_trade"]:
 		e.merge({"source": m.source, "dest": m.dest, "state": m.state})
 	elif m.type == "international_trade":
@@ -1365,6 +2088,12 @@ func _save_mission(m: Dictionary) -> Dictionary:
 		e.merge({"island": m.island, "coords": [m.coords.x, m.coords.y]})
 		if m.get("feeder", false):
 			e.feeder = true
+		if m.has("since"):
+			e.since = int(m.since)
+		if m.has("tries"):
+			e.tries = int(m.tries)
+		if m.has("loading"):
+			e.loading = true
 	var ship = sim_ship(m.ship)
 	if ship != null and _has_mission_voyage(m, ship):
 		e.voyage = sim.save_voyage(ship)
@@ -1373,6 +2102,8 @@ func _save_mission(m: Dictionary) -> Dictionary:
 
 ## The arrival of a mission's voyage.
 func _arrival(m: Dictionary) -> Callable:
+	if m.has("hide"):
+		return func(): pass  # in port, waiting (guard_trade_ships)
 	match m.type:
 		"domestic_trade", "special_domestic_trade":
 			return func(): _reached_domestic(m)
@@ -1392,6 +2123,8 @@ func _resume_mission(m: Dictionary, voyage) -> void:
 		sim.load_voyage(ship, voyage, _arrival(m))
 		m.walk_id = int(ship.walk_id)
 		return
+	if m.has("hide"):
+		return  # waiting in port (guard_trade_ships)
 	_sail(m)
 
 
@@ -1401,6 +2134,15 @@ func _on_flight_over(ship: Dictionary) -> void:
 		return
 	for m in missions:
 		if int(m.ship) == int(ship.id):
+			if m.type == "escort":
+				return
+			if m.has("hide"):  # back to port
+				var seen := _enemy_warships_near(sim.combat.pos(ship), GUARD_CLEAR)
+				m.erase("hide")
+				_retreat(m, ship, seen)
+				if not m.has("hide"):
+					_sail(m)
+				return
 			_sail(m)
 			return
 
@@ -1445,9 +2187,13 @@ func load_state(d: Dictionary) -> void:
 		if not d.has("idle_rng"):
 			sm.production.resume_other_buildings()
 	for e in d.get("missions", []):
+		if str(e.type) == "escort":
+			missions.append({"type": "escort", "ship": int(e.ship), "guard": int(e.guard)})
+			continue
 		if str(e.type) in ["domestic_trade", "special_domestic_trade"]:
 			var t := {"type": str(e.type), "ship": int(e.ship), "source": int(e.source),
 				"dest": int(e.dest), "state": str(e.state)}
+			_guard_state(t, e)
 			missions.append(t)
 			_resume_mission(t, e.get("voyage"))
 			continue
@@ -1455,6 +2201,7 @@ func load_state(d: Dictionary) -> void:
 			var it := {"type": "international_trade", "ship": int(e.ship), "source": int(e.source),
 				"settlement": int(e.settlement), "bought": str(e.bought), "sold": str(e.sold),
 				"state": str(e.state)}
+			_guard_state(it, e)
 			missions.append(it)
 			_resume_mission(it, e.get("voyage"))
 			continue
@@ -1462,6 +2209,13 @@ func load_state(d: Dictionary) -> void:
 			"coords": Vector2i(int(e.coords[0]), int(e.coords[1]))}
 		if e.get("feeder", false):
 			m.feeder = true
+		if e.has("since"):
+			m.since = int(e.since)
+		if e.has("tries"):
+			m.tries = int(e.tries)
 		missions.append(m)
+		if e.get("loading", false):
+			_wait_loading(m)  # it lies at the warehouse: it loads again
+			continue
 		_resume_mission(m, e.get("voyage"))
 	combat_manager.load_state(d.get("combat", {}))

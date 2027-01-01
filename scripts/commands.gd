@@ -125,7 +125,7 @@ func _note_waiting(name: String, args: Array) -> void:
 ## number, b: true/false, s: a word or text (at most MAX_TEXT), c: a list of tiles, *: as it is.
 const ARGS := {"speed_up": "", "speed_down": "", "toggle_pause": "", "chat": "s",
 	"tax": "iif", "upgrades": "iib", "trade_slot": "iisbi", "trade_clear": "ii", "rename": "sis",
-	"line": "ii", "yard_order": "is", "yard_pause": "i", "yard_cancel": "i", "yard_remove": "ii",
+	"line": "ii", "yard_order": "is", "yard_pause": "i", "tower_toggle": "i", "yard_cancel": "i", "yard_remove": "ii",
 	"sail": "iii", "attack": "isi", "stance": "is", "equip": "i", "unequip": "i", "transfer": "isi",
 	"discard": "i", "deal": "iisib", "give_up": "i", "diplomacy": "ss", "build": "siii*",
 	"found": "isiii*b", "trails": "c", "trees": "c", "tear": "c", "tear_range": "i"}
@@ -308,7 +308,7 @@ func _do_upgrades(player: String, a: Array):
 ## [settlement, slot, good, selling, limit] SetTradeSlot
 func _do_trade_slot(player: String, a: Array):
 	var st = _settlement(player, a[0])
-	if st != null and _slot_ok(a[1]) and _tradeable(a[2]):
+	if st != null and _slot_ok(a[1]) and int(a[1]) < st.trade.slots.size() and _tradeable(a[2]):
 		main.sim.trader.set_slot(st.trade, int(a[1]), str(a[2]), bool(a[3]),
 				clampi(int(a[4]), 0, main.sim.trader.ITEMS_PER_TRADE_SLOT))
 
@@ -321,7 +321,7 @@ func _do_trade_clear(player: String, a: Array):
 
 
 func _slot_ok(i) -> bool:
-	return int(i) >= 0 and int(i) < main.sim.trader.SLOTS
+	return int(i) >= 0 and int(i) < main.sim.trader.SLOTS_BY_TIER.max()
 
 
 func _tradeable(r) -> bool:
@@ -349,6 +349,7 @@ func _do_rename(player: String, a: Array):
 func _do_line(player: String, a: Array):
 	var b = _building(player, a[0])
 	if b != null and int(a[1]) >= 0 and int(a[1]) < b.lines.size():
+		main.sim.unpaid_release(b, int(a[1]))
 		main.sim.toggle_line(b, int(a[1]))
 
 
@@ -356,13 +357,23 @@ func _do_line(player: String, a: Array):
 func _do_yard_order(player: String, a: Array):
 	var b = _building(player, a[0])
 	if b != null and not main.sim.shipyard._line(b, str(a[1])).is_empty():
+		if b.get("ship_job") == null:  # (else it only joins the queue: the gold rule still has the
+			main.sim.unpaid_release(b)  # ship it paused, and starts it again)
 		main.sim.shipyard.order(b, str(a[1]))
 
 
 ## [building] ToggleActive
+func _do_tower_toggle(player: String, a: Array):
+	var b = _building(player, a[0])
+	if b != null:
+		main.sim.unpaid_release(b)
+		main.sim.toggle_tower(b)
+
+
 func _do_yard_pause(player: String, a: Array):
 	var b = _building(player, a[0])
 	if b != null:
+		main.sim.unpaid_release(b)
 		main.sim.shipyard.toggle_pause(b)
 
 
@@ -370,6 +381,7 @@ func _do_yard_pause(player: String, a: Array):
 func _do_yard_cancel(player: String, a: Array):
 	var b = _building(player, a[0])
 	if b != null and b.get("ship_job") != null:
+		main.sim.unpaid_release(b)  # the paused ship goes, the next one starts
 		main.sim.shipyard.cancel_current(b)
 
 

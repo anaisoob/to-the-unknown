@@ -1,0 +1,9 @@
+The village school as_school1 is made for To The Unknown from three Unknown Horizons scenes,
+https://github.com/unknown-horizons/gfx : the pioneers' school
+terwarf/buildings/uh_school_pioneers-BLENDER_v249.blend by Terwarf (its yard, fence, swing,
+climbing logs, barrel, sacks, box, bench, bell and wood materials), the half-timbered house
+manthus/tavern-half-timbered-house/Tavern2-BLENDER_v254.blend by Matthias Dittrich (manthus),
+and the settler house scene settler-house-janexx-1.blend by Jana Weigel (Janexx), whose
+camera, lamps, ground and materials it takes. The board roof, the bell cote and the yellow
+plaster are new. Creative Commons Attribution ShareAlike 3.0 Unported.
+Render: art/village-school/render.py of To The Unknown, on art/settler-house3/render.py.

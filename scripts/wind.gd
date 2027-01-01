@@ -20,6 +20,7 @@ const TURN := 0.35                     # radians the wind's side may turn from w
 var main: Main
 var rng := RandomNumberGenerator.new()
 var clock := 0.0                       # seconds of unpaused real time
+var _waited := 0.0                     # since the last look at the trees
 var next_gust := 0.0
 var moving := {}                       # tree id -> [tree, start (clock)]
 var side := 0.0                        # where the wind blows to (radians, in tiles)
@@ -60,8 +61,12 @@ func _gust() -> void:
 func update(delta: float, paused: bool) -> void:
 	if paused:
 		return
-	clock += delta
-	next_gust -= delta
+	_waited += delta
+	if _waited < 1.0 / 30:  # (the trees' pictures change far more seldom)
+		return
+	clock += _waited
+	next_gust -= _waited
+	_waited = 0.0
 	if next_gust <= 0.0:
 		next_gust = rng.randf_range(GUST_INTERVAL[0], GUST_INTERVAL[1])
 		_gust()

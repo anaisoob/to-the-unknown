@@ -99,6 +99,11 @@ func _produce(b: Dictionary, job_id: int) -> void:
 	sim.building_changed.emit(b)
 
 
+## Only the last step's work is left.
+func has_all_goods(job: Dictionary) -> bool:
+	return _still(job) == 0
+
+
 func _still(job: Dictionary) -> int:
 	var n := 0
 	for r in job.remaining:

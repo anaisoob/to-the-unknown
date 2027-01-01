@@ -87,7 +87,7 @@ static func open(parent: Node, first_page := 0) -> void:
 	full.toggled.connect(func(on): set_fullscreen(on))
 	# the port's own: frames per second and frame times, shown at once (OK keeps it)
 	var fps := _check(graphics, "Show FPS:", option("ShowFPS"),
-			"Frames per second and frame times at the top of the screen")
+			"Frames per second and frame times at the top of the screen; slow frames are also written to perf/slow-frames.log in the game's data folder")
 	fps.toggled.connect(func(on): _options["ShowFPS"] = on)
 	resolutions.item_selected.connect(func(i): set_window_size(sizes[i]))
 	# fps_rate, shown at once; without a limit the screen's own rate is the limit (VSync)

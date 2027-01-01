@@ -32,6 +32,12 @@ const MEAT_GOAL := ["MeatGoal", 505, 0, 2]
 const MEAT := "151"
 const BREAD_GOAL := ["BreadGoal", 495, 13, 3]
 const BREAD := "152"
+# the port's: the pavilions' candles (chain.CANDLE_KINDS), Standard and Hard, from the citizens on
+# (a tier before the merchants' pavilions need them)
+const CANDLES_GOAL := ["CandlesGoal", 498, 0, 3]
+const EASY_CANDLES_PRIORITY := 300  # Easy and Very easy: after their other chains
+const CANDLES := "56"
+const FAITH := "11"
 const TOOLS := "6"
 const DUMMY_TOOLS_REQUIREMENT := 0.001
 const CANNON_GOAL := ["CannonGoal", 540, 0, 3]  # alarm_priority 990 (NavyPlanner)
@@ -81,9 +87,9 @@ const FARM_IMMEDIATE_CONNECTION_IMPORTANCE := 0.005
 const FARM_IMMEDIATE_CONNECTION_ROAD := 3
 const FARM_IMMEDIATE_CONNECTION_FREE := 1
 const ADD_FIELD_VALUE := {"potatofield": 1.5, "pasture": 2.5, "sugarfield": 3.5, "tobaccofield": 3.5, "hopfield": 3.5,
-	"pigsty": 2.5, "cattlerun": 2.5, "chickenrun": 1.5, "cornfield": 3.5}  # ModifiedFieldEvaluator (pigsty, cattle run: the port's, as the pasture)
+	"pigsty": 2.5, "cattlerun": 2.5, "chickenrun": 1.5, "cornfield": 3.5, "alvearies": 3.5}  # ModifiedFieldEvaluator (pigsty, cattle run: the port's, as the pasture)
 const REMOVE_UNUSED_FIELD_PENALTY := {"potatofield": 0.0, "pasture": 1.0, "sugarfield": 1.5, "tobaccofield": 1.5, "hopfield": 1.5,
-	"pigsty": 1.0, "cattlerun": 1.0, "chickenrun": 0.0, "cornfield": 1.5}
+	"pigsty": 1.0, "cattlerun": 1.0, "chickenrun": 0.0, "cornfield": 1.5, "alvearies": 1.5}
 const WV_ALIGNMENT_IMPORTANCE := 0.02        # WeaverEvaluator
 const WV_FARM_DISTANCE_IMPORTANCE := 0.3
 const WV_DISTANCE_PENALTY := 2
@@ -188,8 +194,21 @@ func expected_production(kind: String, res: String) -> float:
 	return 0.0
 
 
+## (Kept until a building or the land of its island changes: the trees alone took 2 ms each tick.)
 func own_buildings(kind: String) -> Array:
-	return _per_tick("own " + kind, func(): return _own_buildings(kind))
+	var change: int = sm.ai.sim.island_change(sm.land_manager.island)
+	if change != _own_change:
+		_own_change = change
+		_own_cache = {}
+	var out = _own_cache.get(kind)
+	if out == null:
+		out = _own_buildings(kind)
+		_own_cache[kind] = out
+	return out
+
+
+var _own_cache := {}  # kind -> the settlement's buildings of it
+var _own_change := -1  # sim.island_change() they were looked up at
 
 
 func _own_buildings(kind: String) -> Array:
@@ -224,15 +243,13 @@ func requirement(res: String) -> float:
 
 func _requirement(res: String) -> float:
 	if res == BOARDS:
-		if sm.ai.difficulty.level == "hard":
-			# Industry consumes boards as well as construction. Keep the basic construction
-			# capacity in addition to what its existing workshops will use.
-			var need := DUMMY_BOARDS_REQUIREMENT
-			for kind in ["charcoalburner", "toolmaker", "cannonfoundry"]:
-				for line in data(kind).productions:
-					need += own_buildings(kind).size() * float(line.consumes.get(BOARDS, 0)) / float(line.time) / TPS
-			return need
-		return DUMMY_BOARDS_REQUIREMENT
+		# Industry consumes boards as well as construction. Keep the basic construction
+		# capacity in addition to what its existing workshops will use.
+		var need := DUMMY_BOARDS_REQUIREMENT
+		for kind in ["charcoalburner", "toolmaker", "cannonfoundry"]:
+			for line in data(kind).productions:
+				need += own_buildings(kind).size() * float(line.consumes.get(BOARDS, 0)) / float(line.time) / TPS
+		return need
 	if res == BRICKS:  # a dummy amount once there are pioneers
 		if int(sm.ai.player.settler_level) <= 0:
 			return 0.0
@@ -241,23 +258,31 @@ func _requirement(res: String) -> float:
 		return DUMMY_TOOLS_REQUIREMENT if int(sm.ai.player.settler_level) > 1 else 0.0
 	if res == CANNON:  # a dummy amount while the navy planner wants warships
 		return DUMMY_CANNON_REQUIREMENT if sm.ai.need_more_combat_ships else 0.0
+	if res == CANDLES:  # the port's: what the pavilions burn
+		if int(sm.ai.player.settler_level) < CANDLES_GOAL[3]:
+			return 0.0
+		var need := 0.0
+		for line in data("pavilion").productions:
+			if line.consumes.has(CANDLES):
+				need += own_buildings("pavilion").size() * float(line.consumes[CANDLES]) / float(line.time) / TPS
+		return need
 	if res == LIQUOR:  # what the get-together needs
 		return chains.get_ratio(LIQUOR, chains.chain(GET_TOGETHER)) * requirement(GET_TOGETHER)
 	var total := 0.0
 	for tent in own_buildings("tent"):
 		for p in tent.get("lines", []):
 			if p.line.consumes.has(res):
-				# Hard plans from actual consumption. Reserve more capacity for bread, whose
+				# Plans from actual consumption. Reserve more capacity for bread, whose
 				# fields, farm, mill and bakery lose throughput to collection and transport.
 				var interval: float = float(p.line.time)
-				if sm.ai.difficulty.level == "hard" and res != BREAD:
+				if res != BREAD:
 					interval *= float(p.get("time_factor", 1.0))
 				total += float(p.line.consumes[res]) / interval / TPS
 	return total
 
 
 # the goods the settlement manager keeps a production chain for (get_resource_production)
-const CHAIN_RESOURCES := ["4", "5", "3", "27", "7", "6", "32", "29", "40", "91", "151", "152"]
+const CHAIN_RESOURCES := ["4", "5", "3", "27", "7", "6", "32", "29", "40", "91", "151", "152", "56"]
 const LIQUOR := "22"
 # feeder islands (goal/feederchaingoal.py): their chains produce for the player's other
 # settlements; priority = the personality's (FoodGoal, TextileGoal, LiquorGoal,
@@ -358,7 +383,7 @@ func _storage_space_update() -> bool:
 
 const GOALS := [BOARDS_GOAL, SIGNAL_FIRE_GOAL, COASTAL_TOWER_GOAL, ENLARGE_GOAL, IMPROVE_GOAL, BRICKS_GOAL, CLAY_DEPOSIT_COVERAGE_GOAL,
 	STONE_DEPOSIT_COVERAGE_GOAL, MOUNTAIN_COVERAGE_GOAL, FOOD_GOAL, TEXTILE_GOAL, GET_TOGETHER_GOAL, SALT_GOAL,
-	TOBACCO_PRODUCTS_GOAL, BEER_GOAL, MEAT_GOAL, BREAD_GOAL, TOOLS_GOAL, CANNON_GOAL, BOAT_BUILDER_GOAL]
+	TOBACCO_PRODUCTS_GOAL, BEER_GOAL, MEAT_GOAL, BREAD_GOAL, CANDLES_GOAL, TOOLS_GOAL, CANNON_GOAL, BOAT_BUILDER_GOAL]
 # SettlementManager.__init_goals on a feeder island (MedicalProducts left out: nothing
 # but the doctor uses medical herbs, so its ideal level is always 0)
 const FEEDER_GOALS := [BOARDS_GOAL, SIGNAL_FIRE_GOAL, COASTAL_TOWER_GOAL, ENLARGE_GOAL, IMPROVE_GOAL, BRICKS_GOAL, STORAGE_SPACE_GOAL,
@@ -451,18 +476,23 @@ func _lacking_goods() -> Dictionary:
 func add_goals(goals: Array, tents: int) -> void:
 	_problems = []
 	var list: Array = FEEDER_GOALS if sm.land_manager.feeder_island else GOALS
+	var stranded: bool = sm.ai.stranded()
+	if stranded and sm.land_manager.feeder_island:
+		list = list + [BOAT_BUILDER_GOAL]
 	var lacking := lacking_goods()
 	for r in player_lacking():  # what the others lack and this one makes for them
 		if for_others(str(r)) > 0.0:
 			lacking[r] = true
+	# a village with all the houses it will get: the goals' tent counts as for its services
+	var full: bool = tents > 0 and sm.village_builder.tent_queue.is_empty() and sm.village_builder.grown_out
 	for g in list:
 		var min_tier := 0 if sm.ai.difficulty.bootstrapping_tools(sm) and g[0] in ["ClayDepositCoverageGoal", "MountainCoverageGoal"] else int(g[3])
-		var min_tents := int(g[2])
+		var min_tents := mini(int(g[2]), tents) if full else int(g[2])
 		var priority := int(g[1])
 		# A small island village must be able to replace its last ship before it
 		# can found another settlement and reach the next housing threshold.
 		# Build where the replacement can be supplied without another ship.
-		if g[0] == "BoatBuilderGoal" and min_tents > tents and sm.ai.difficulty.level == "hard" \
+		if g[0] == "BoatBuilderGoal" and min_tents > tents \
 				and sm.ai.need_more_ships and sm.ai.ship_states.is_empty():
 			if own_buildings("weaver").is_empty() and sm.ai.settlement_managers.any(func(other):
 				return other.count_buildings("weaver") > 0 and not other.production._boat_builder_options().is_empty()):
@@ -509,6 +539,13 @@ func add_goals(goals: Array, tents: int) -> void:
 				active = _chain_goal_update(TOBACCO_PRODUCTS)
 			"BeerGoal":
 				active = _chain_goal_update(BEER)
+			"CandlesGoal":  # once there are pavilions (Easy and Very easy: as merchants, lower)
+				active = chains.candles_known() and not own_buildings("pavilion").is_empty() \
+					and _chain_goal_update(CANDLES)
+				if sm.ai.difficulty.candles_late():
+					priority = EASY_CANDLES_PRIORITY
+				elif lacking.has(FAITH):
+					priority += LACKING_PRIORITY
 			"SignalFireGoal":
 				active = not sm.ai.sim.trader.ships.is_empty() and own_buildings("signalfire").is_empty()
 			"BricksGoal":
@@ -520,7 +557,8 @@ func add_goals(goals: Array, tents: int) -> void:
 			"MountainCoverageGoal":
 				active = not have_deposit(RAW_IRON) and not _free_deposits(RAW_IRON).is_empty()
 			"BoatBuilderGoal":  # one for the whole player
-				active = sm.ai.boat_builders().is_empty()
+				active = sm.ai.boat_builders().is_empty() or (stranded and sm.ai.rescue_yard() == null \
+					and own_buildings("boatbuilder").is_empty() and sm.ai._has_ship_goods(sm.settlement))
 			"ToolsGoal":  # can_be_activated: a raw iron deposit and bricks
 				active = have_deposit(RAW_IRON) and (production(BRICKS) > 0.0 or sm.ai.difficulty.industrial_bootstrap(sm)) \
 					and _chain_goal_update(TOOLS)
@@ -548,6 +586,11 @@ func add_goals(goals: Array, tents: int) -> void:
 			goals.append([priority, goals.size(), sm, str(g[0])])
 
 
+## (A few ticks pass between a settlement's update and its building: one may be gone.)
+static func _standing(list: Array) -> Array:
+	return list.filter(func(b): return not b.get("removed", false))
+
+
 func execute(name: String) -> String:
 	match name:
 		"BoardsGoal":
@@ -572,6 +615,8 @@ func execute(name: String) -> String:
 			return _chain_result(chains.build(TOBACCO_PRODUCTS, goal_amount(TOBACCO_PRODUCTS)))
 		"BeerGoal":
 			return _chain_result(chains.build(BEER, goal_amount(BEER)))
+		"CandlesGoal":
+			return _chain_result(chains.build(CANDLES, goal_amount(CANDLES)))
 		"SignalFireGoal":
 			return build_best("signalfire", func(): return _signal_fire_options())
 		"BricksGoal":
@@ -590,31 +635,36 @@ func execute(name: String) -> String:
 				# Complete one working chain before spending tools on extra upstream capacity.
 				# the port's: a building with no spot lets the next one go first (a smeltery far
 				# from the storage fits once the charcoal burner stands, seed 11 Easy), then
-				# it may take a lumberjack's planned forest
+				# it may take a lumberjack's planned forest (the mine: the road to it, which on random
+				# map 88 Hard's own forest shut off, with smeltery and toolmaker idle for two hours)
 				var missing := ["mine", "smeltery", "toolmaker", "charcoalburner"].filter(
 						func(kind): return own_buildings(kind).is_empty())
 				for kind in missing:
 					var result := build_kind(kind, TOOLS)
 					if result != "impossible":
+						sm.tool_chain_stuck_since = -1
 						return result
 				for kind in missing:
-					if kind != "mine":
-						var result := _build_in_forest(kind)
-						if result != "impossible":
-							return result
+					var result := _build_in_forest(kind)
+					if result != "impossible":
+						sm.tool_chain_stuck_since = -1
+						return result
 				if not missing.is_empty():
+					if sm.tool_chain_stuck_since < 0:
+						sm.tool_chain_stuck_since = int(sm.ai.sim.tick)
 					return "impossible"
+				sm.tool_chain_stuck_since = -1
 			return _chain_result(chains.build(TOOLS, requirement(TOOLS) * PRODUCTION_LEVEL_MULTIPLIER))
 		"CoastalTowerGoal":
 			return build_best("woodentower", func(): return _tower_options())
 		"CannonGoal":
 			return _chain_result(chains.build(CANNON, requirement(CANNON) * PRODUCTION_LEVEL_MULTIPLIER))
 		"BoatBuilderGoal":
-			return build_best("boatbuilder", func(): return _boat_builder_options())
+			return _build_yard()
 		"EnlargeCollectorAreaGoal":
 			return enlarge_collector_area()
 		"ImproveCollectorCoverageGoal":
-			return improve_collector_coverage(_problems)
+			return improve_collector_coverage(_standing(_problems))
 		"FeederFoodGoal":
 			return _feeder_goal_execute(FOOD)
 		"FeederTextileGoal":
@@ -632,7 +682,7 @@ func execute(name: String) -> String:
 		"FeederBreadGoal":
 			return _feeder_goal_execute(BREAD)
 		"StorageSpaceGoal":
-			return _extra_storage(_storage_problems)
+			return _extra_storage(_standing(_storage_problems))
 	return "skip"
 
 
@@ -720,21 +770,40 @@ func _meat_farm(farm: Dictionary) -> bool:
 
 
 func _find_meat_farm(farm: Dictionary) -> bool:
-	for b in own_buildings("butchery"):
-		if _butchery_reaches(Rect2i(b.origin, sm.ai.sim.size_of(b)), farm):
-			return true
+	if _served_farm(farm):
+		return true
 	for c in _spots("butchery"):
 		if _butchery_reaches(Rect2i(c, size_of("butchery")), farm):
 			return true
 	return false
 
 
-## The spots for pens by a farm of that sort.
+## The spots for pens by a farm of that sort; while a butchery starves by one it gets at, if there
+## are any (random map 88: Easy's new pens stood out of reach of its three idle butcheries).
 func _pen_spots(spots: Array, kind: String) -> Array:
 	var radius := float(data("farm").radius)
 	var farms: Array = own_buildings("farm").filter(_meat_farm)
-	return spots.filter(func(c): return farms.any(func(f): return Geom.distance_rect_rect(Rect2i(c, size_of(kind)), \
-			Rect2i(f.origin, sm.ai.sim.size_of(f))) <= radius))
+	var by := func(some: Array) -> Array:
+		return spots.filter(func(c): return some.any(func(f): return Geom.distance_rect_rect(Rect2i(c, size_of(kind)), \
+				Rect2i(f.origin, sm.ai.sim.size_of(f))) <= radius))
+	if starved_maker("butchery"):
+		var served: Array = by.call(farms.filter(_served_farm))
+		if not served.is_empty():
+			return served
+	return by.call(farms)
+
+
+## Whether one of the butcheries gets at the farm's animals.
+func _served_farm(farm: Dictionary) -> bool:
+	return own_buildings("butchery").any(func(b): return _butchery_reaches(Rect2i(b.origin, sm.ai.sim.size_of(b)), farm))
+
+
+const WAITING_ANIMALS := 4
+
+## Farms whose animals wait for a butchery that none is near enough to be.
+func unserved_meat_farms() -> Array:
+	return own_buildings("farm").filter(func(f):
+		return int(f.inv.get("35", 0)) + int(f.inv.get("36", 0)) >= WAITING_ANIMALS and not _served_farm(f))
 
 
 # --- the bricks chain: brickyard <- clay pit <- clay deposit ------------------------------
@@ -776,6 +845,32 @@ func _pit_options(kind: String, res: String) -> Array:
 
 ## BoatBuilderEvaluator: on the coast with a collector in reach (required), near it and
 ## aligned.
+## The first yard, or that of a player without a ship: where no place on the coast can be reached
+## by road, planned forest gives way to it (random map 84: Very easy's three small islands had free places behind its own trees, and
+## once its only ship was gone it stayed at 60 people). Tried every YARD_RETRY ticks.
+const YARD_RETRY := 60 * 16
+
+func _build_yard() -> String:
+	var result := build_best("boatbuilder", _boat_builder_options)
+	var pb = sm.production_builder
+	if result != "impossible" or not (sm.ai.boat_builders().is_empty() or sm.ai.stranded()) \
+			or sm.ai.sim.tick < pb.last_yard_try + YARD_RETRY:
+		return result
+	if production(TEXTILE) <= 0.0 and sm.ai.settlement_managers.any(func(other): return other.production.production(TEXTILE) > 0.0):
+		return result  # better where its sails are woven
+	pb.last_yard_try = sm.ai.sim.tick
+	var trees: Array = pb.plan.keys().filter(func(c): return pb.plan[c] == "tree")
+	for c in trees:
+		pb.plan[c] = "none"
+	pb.version += 1
+	result = build_best("boatbuilder", _boat_builder_options)
+	for c in trees:
+		if pb.plan[c] == "none":
+			pb.plan[c] = "tree"
+	pb.version += 1
+	return result
+
+
 func _boat_builder_options() -> Array:
 	var options := []
 	var radius := float(data("boatbuilder").radius)
@@ -784,7 +879,7 @@ func _boat_builder_options() -> Array:
 		var to_collector = _distance_to_nearest_collector(r, true, "boatbuilder")
 		if to_collector == null:
 			continue
-		options.append([radius / float(to_collector) + alignment(outline_of(Geom.cells(r))) * BB_ALIGNMENT_IMPORTANCE, c, true])
+		options.append([radius / float(to_collector) + rect_alignment(r) * BB_ALIGNMENT_IMPORTANCE, c, true])
 	return options
 
 
@@ -799,7 +894,7 @@ func _charcoal_burner_options() -> Array:
 			continue
 		var d := weighted_distance(to_collector, [[CB_LUMBERJACK_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "charcoalburner", "lumberjack")],
 				[CB_IRON_MINE_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "charcoalburner", "mine")]], radius * CB_DISTANCE_PENALTY)
-		options.append([radius / d + alignment(outline_of(Geom.cells(r))) * CB_ALIGNMENT_IMPORTANCE, c, true, place[2]])
+		options.append([radius / d + rect_alignment(r) * CB_ALIGNMENT_IMPORTANCE, c, true, place[2]])
 	return options
 
 
@@ -815,7 +910,7 @@ func _smeltery_options() -> Array:
 			continue
 		var d := weighted_distance(to_mine, [[SM_COLLECTOR_DISTANCE_IMPORTANCE, to_collector],
 				[SM_CHARCOAL_BURNER_DISTANCE_IMPORTANCE, to_burner]], radius * SM_DISTANCE_PENALTY)
-		options.append([radius / d + alignment(outline_of(Geom.cells(r))) * SM_ALIGNMENT_IMPORTANCE, c, true])
+		options.append([radius / d + rect_alignment(r) * SM_ALIGNMENT_IMPORTANCE, c, true])
 	return options
 
 
@@ -830,7 +925,7 @@ func _toolmaker_options() -> Array:
 		var d := weighted_distance(to_collector, [[TM_SMELTERY_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "toolmaker", "smeltery")],
 				[TM_CHARCOAL_BURNER_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "toolmaker", "charcoalburner")],
 				[TM_LUMBERJACK_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "toolmaker", "lumberjack")]], radius * TM_DISTANCE_PENALTY)
-		options.append([radius / d + alignment(outline_of(Geom.cells(r))) * TM_ALIGNMENT_IMPORTANCE, c, true])
+		options.append([radius / d + rect_alignment(r) * TM_ALIGNMENT_IMPORTANCE, c, true])
 	return options
 
 
@@ -883,6 +978,8 @@ func _tower_options() -> Array:
 	var reach2 := TOWER_REACH * TOWER_REACH
 	var options := []
 	for c in _spots("woodentower", false):
+		if sim.tower_too_close("woodentower", c, str(sm.ai.player.id)):
+			continue
 		var near_coast := false
 		for dx in range(-TOWER_COAST_DISTANCE, size.x + TOWER_COAST_DISTANCE):
 			for dy in range(-TOWER_COAST_DISTANCE, size.y + TOWER_COAST_DISTANCE):
@@ -908,7 +1005,7 @@ func _tower_options() -> Array:
 			continue
 		var danger: float = sm.ai.navy_planner.danger_near(Vector2(centre), TOWER_REACH, guarded)
 		options.append([buildings * TOWER_BUILDING_IMPORTANCE + danger * TOWER_DANGER_IMPORTANCE
-			+ new_sea * TOWER_NEW_SEA_IMPORTANCE + alignment(outline_of(Geom.cells(Rect2i(c, size)))) * TOWER_ALIGNMENT_IMPORTANCE,
+			+ new_sea * TOWER_NEW_SEA_IMPORTANCE + rect_alignment(Rect2i(c, size)) * TOWER_ALIGNMENT_IMPORTANCE,
 			c, false])
 	return options
 
@@ -925,7 +1022,7 @@ func _cannon_foundry_options() -> Array:
 		var d := weighted_distance(to_collector, [[TM_SMELTERY_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "cannonfoundry", "smeltery")],
 				[TM_CHARCOAL_BURNER_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "cannonfoundry", "charcoalburner")],
 				[TM_LUMBERJACK_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "cannonfoundry", "lumberjack")]], radius * TM_DISTANCE_PENALTY)
-		options.append([radius / d + alignment(outline_of(Geom.cells(r))) * TM_ALIGNMENT_IMPORTANCE, c, true])
+		options.append([radius / d + rect_alignment(r) * TM_ALIGNMENT_IMPORTANCE, c, true])
 	return options
 
 
@@ -939,17 +1036,15 @@ func _stonemason_options() -> Array:
 			continue
 		var d := weighted_distance(to_collector, [[ST_STONE_PIT_DISTANCE_IMPORTANCE, _distance_to_nearest(r, "stonemason", "stonepit")]],
 				radius * ST_DISTANCE_PENALTY)
-		options.append([radius / d + alignment(outline_of(Geom.cells(r))) * ST_ALIGNMENT_IMPORTANCE, c, true])
+		options.append([radius / d + rect_alignment(r) * ST_ALIGNMENT_IMPORTANCE, c, true])
 	return options
 
 
 func _distance_to_nearest_collector(r: Rect2i, must_be_in_range := true, kind := ""):
-	var best = null
-	for b in sm.production_builder.collector_buildings():
-		var d := Geom.distance_rect_rect(r, Rect2i(b.origin, sm.ai.sim.size_of(b)))
-		if not must_be_in_range or d <= float(data(kind).radius if kind != "" else 0):
-			best = d if best == null or d < best else best
-	return best
+	# (in squares: the same distances, without a rectangle and a square root per collector)
+	var radius := int(data(kind).radius) if kind != "" else 0
+	var sq: int = sm.production_builder.nearest_collector_sq(r, radius * radius if must_be_in_range else -1)
+	return sqrt(float(sq)) if sq >= 0 else null
 
 
 func _distance_to_nearest(r: Rect2i, kind: String, of_kind: String):
@@ -983,7 +1078,7 @@ func _brickyard_options() -> Array:
 		if to_pit == null and to_collector == null:
 			continue
 		var d := weighted_distance(to_pit, [[BY_COLLECTOR_DISTANCE_IMPORTANCE, to_collector]], radius * BY_DISTANCE_PENALTY)
-		options.append([radius / d + alignment(outline_of(Geom.cells(r))) * BY_ALIGNMENT_IMPORTANCE, c, true, place[2]])
+		options.append([radius / d + rect_alignment(r) * BY_ALIGNMENT_IMPORTANCE, c, true, place[2]])
 	return options
 
 
@@ -998,6 +1093,10 @@ func have_deposit(res: String) -> bool:
 
 ## The deposits of that good on the island that no settlement has yet.
 func _free_deposits(res: String) -> Array:
+	return _cached("free deposits " + res, func(): return _find_free_deposits(res))
+
+
+func _find_free_deposits(res: String) -> Array:
 	var kind: String = DEPOSIT_KINDS[res][0] if DEPOSIT_KINDS.has(res) else ""
 	return sm.ai.main.objects.filter(func(o): return o.kind == kind and int(sm.ai.sim.island_of.get(o.origin, -1)) == sm.land_manager.island \
 		and int(o.get("inv", {}).get(res, 0)) > 0 and sm.ai.sim.settlement_at(o.origin) == null)
@@ -1082,6 +1181,9 @@ func build_kind(kind: String, res: String) -> String:
 		"bakery":
 			return build_best("bakery", func(): return _farm_goods_options("bakery", "cornfield",
 					TC_FARM_DISTANCE_IMPORTANCE, TC_DISTANCE_PENALTY, TC_ALIGNMENT_IMPORTANCE))
+		"pastryshop":  # the port's candles: by the farms with alvearies
+			return build_best("pastryshop", func(): return _farm_goods_options("pastryshop", "alvearies",
+					TC_FARM_DISTANCE_IMPORTANCE, TC_DISTANCE_PENALTY, TC_ALIGNMENT_IMPORTANCE))
 		"mine":
 			return build_best("mine", func(): return _pit_options("mine", RAW_IRON))
 		"stonepit":
@@ -1102,7 +1204,7 @@ func build_kind(kind: String, res: String) -> String:
 			return sm.village_builder.build_village_building("tavern")
 		"farm":
 			return build_farm(FIELD_FOR.get(res, ""))
-		"potatofield", "pasture", "sugarfield", "tobaccofield", "hopfield", "pigsty", "cattlerun", "chickenrun", "cornfield":
+		"potatofield", "pasture", "sugarfield", "tobaccofield", "hopfield", "pigsty", "cattlerun", "chickenrun", "cornfield", "alvearies":
 			return build_field(kind)
 	return "impossible"
 
@@ -1149,6 +1251,8 @@ func _execute(kind: String, option: Array) -> String:
 		return "unknown_error"
 	pb.register(Geom.cells(rect), "reserved")
 	pb.register([origin], kind)
+	if kind == "mine":
+		pb.release_mine_way()
 	if kind == "lumberjack":
 		_plant_forest(origin)
 	return "ok"
@@ -1234,24 +1338,41 @@ func _find_spots(kind: String, need_collector: bool, turned := false) -> Array:
 	# a free plan tile (flat or coast)
 	var keys: Array = free.land.keys() if simple else free.plain.keys() + free.coast.keys() + _free_other(free)
 	keys.sort()
+	# simple: free land along x from each tile (a spot fits where every row has room for it;
+	# the same test as each tile, without looking at every tile of every spot)
+	var runs: Dictionary = _cached("land runs", _land_runs) if simple else {}
 	for c in keys:
 		if not pb.is_free(c):
 			continue
 		var ok := true
-		for c2 in Geom.cells(Rect2i(c, size)):
-			if simple:
-				if not free.land.has(c2):
+		if simple:
+			for dy in size.y:
+				if int(runs.get(c + Vector2i(0, dy), 0)) < size.x:
 					ok = false
 					break
-			elif not pb.is_free(c2) or not sm.in_settlement(c2):
-				ok = false
-				break
+		else:
+			for c2 in Geom.cells(Rect2i(c, size)):
+				if not pb.is_free(c2) or not sm.in_settlement(c2):
+					ok = false
+					break
 		if not ok or (not simple and not sm.ai.main.can_build(kind, c, 45, false, sm.ai.player.id)):
 			continue
 		if need_collector and not pb.in_collector_reach(Rect2i(c, size)):
 			continue
 		out.append(c)
 	return out
+
+
+## The free land tiles (free_tiles().land) in a row from each one along x, itself counted.
+func _land_runs() -> Dictionary:
+	var land: Dictionary = free_tiles().land
+	var keys := land.keys()
+	keys.sort()  # by x, then y: the right neighbour comes later
+	var runs := {}
+	for i in range(keys.size() - 1, -1, -1):
+		var c: Vector2i = keys[i]
+		runs[c] = 1 + int(runs.get(c + Vector2i(1, 0), 0))
+	return runs
 
 
 func alignment(outline: Array) -> int:
@@ -1266,6 +1387,42 @@ func alignment(outline: Array) -> int:
 		elif sm.in_settlement(c):
 			var o = sm.ai.main.occupied.get(c)
 			if o != null and not sm.ai.main._buildable_upon(o):
+				a += ALIGNMENT_OTHER_BUILDING
+		else:
+			a += ALIGNMENT_EDGE
+	return a
+
+
+## alignment(outline_of(Geom.cells(r))), the same sum without building the lists (the spot
+## scoring of a big feeder island asked it ~2000 times in a row: 34 ms).
+func rect_alignment(r: Rect2i) -> int:
+	var pb_plan: Dictionary = sm.production_builder.plan
+	var roads: Dictionary = sm.land_manager.roads
+	var main = sm.ai.main
+	var occupied: Dictionary = main.occupied
+	var claimed: Dictionary = sm.ai.sim.claimed
+	var own = sm.settlement
+	var a := 0
+	var w := r.size.x
+	var h := r.size.y
+	for i in 2 * (w + h):
+		var c: Vector2i
+		if i < w:
+			c = Vector2i(r.position.x + i, r.position.y - 1)
+		elif i < 2 * w:
+			c = Vector2i(r.position.x + i - w, r.position.y + h)
+		elif i < 2 * w + h:
+			c = Vector2i(r.position.x - 1, r.position.y + i - 2 * w)
+		else:
+			c = Vector2i(r.position.x + w, r.position.y + i - 2 * w - h)
+		if roads.has(c):
+			a += ALIGNMENT_ROAD
+		elif pb_plan.has(c):
+			if pb_plan[c] != "none":
+				a += ALIGNMENT_PRODUCTION_BUILDING
+		elif is_same(claimed.get(c), own):
+			var o = occupied.get(c)
+			if o != null and not main._buildable_upon(o):
 				a += ALIGNMENT_OTHER_BUILDING
 		else:
 			a += ALIGNMENT_EDGE
@@ -1495,7 +1652,7 @@ func _signal_fire_options() -> Array:
 # --- farms and fields (building/farm.py, building/field.py) ------------------------------
 
 const FIELD_FOR := {"5": "potatofield", "10": "pasture", "18": "sugarfield", "31": "tobaccofield", "90": "hopfield",
-	"36": "pigsty", "35": "cattlerun", "43": "cornfield"}  # AbstractFarm.get_purpose
+	"36": "pigsty", "35": "cattlerun", "43": "cornfield", "60": "alvearies"}  # AbstractFarm.get_purpose
 const FIELD_POS := [Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2), Vector2i(1, 0), Vector2i(1, 1),
 	Vector2i(1, 2), Vector2i(2, 0), Vector2i(2, 1), Vector2i(2, 2)]
 const FIELD_OFFSETS := [Vector2i(-3, -3), Vector2i(-3, 0), Vector2i(-3, 3), Vector2i(0, -3), Vector2i(0, 3),
@@ -1685,9 +1842,10 @@ func build_farm(field_kind: String) -> String:
 
 # the port's: the good each field ends up as, and how much of it in store counts as a surplus
 const REPLACE_FIELD_TICKS := 3 * 60 * TPS
+const REPLACE_LACKING_TICKS := 60 * TPS
 const FIELD_FINAL := {"potatofield": ["5", 150], "chickenrun": ["5", 150], "pasture": ["3", 60],
 	"sugarfield": ["22", 60], "tobaccofield": ["32", 60], "hopfield": ["91", 60], "cornfield": ["152", 60],
-	"pigsty": ["151", 60], "cattlerun": ["151", 60]}  # pens too: seed 8 sat on 295 meat without room for corn
+	"pigsty": ["151", 60], "cattlerun": ["151", 60], "alvearies": ["56", 30]}  # pens too: seed 8 sat on 295 meat without room for corn
 
 
 ## The port's: no room for another farm. A field whose good the player has plenty of gives
@@ -1698,24 +1856,38 @@ func _replace_surplus_field(field_kind: String) -> String:
 		return "impossible"
 	if not sm.have_resources(field_kind):
 		return "need_resources"
-	if sm.ai.sim.tick - sm.field_replaced_tick < REPLACE_FIELD_TICKS:  # one at a time: the stock must follow
-		return "impossible"
 	var wanted: String = FIELD_FINAL[field_kind][0]
+	# one at a time: the stock must follow; a good the houses lack waits less (seed 6: Hard's
+	# meat, 0 from minute 90, lost every turn to the hop fields, whose swap needs no boards, and
+	# its houses fell from 1060 to 722 people)
+	var since: int = sm.ai.sim.tick - sm.field_replaced_tick
+	if since < REPLACE_LACKING_TICKS or (since < REPLACE_FIELD_TICKS and not lacking_goods().has(wanted)):
+		return "impossible"
+	# a swap before its turn takes only a field whose good is in store twice over (at 45 s and
+	# the plain surplus the swaps chased each other: seed 3 lost its candles, Easy's game its
+	# liquor and salt)
+	var surplus := 1 if since >= REPLACE_FIELD_TICKS else 2
 	var stock := {}
 	for o in sm.ai.settlement_managers:
 		for r in o.settlement.inventory:
 			stock[r] = int(stock.get(r, 0)) + int(o.settlement.inventory[r])
+	# pens whose animals no butchery gets, with no room for one near them, first: they feed nobody
+	if not field_kind in PENS:
+		var idle := _idle_pens()
+		if not idle.is_empty():
+			return _swap_field(idle[0], field_kind)
 	var kinds: Array = FIELD_FINAL.keys()
 	kinds.sort()
 	for kind in kinds:
 		var e: Array = FIELD_FINAL[kind]
-		if kind == field_kind or e[0] == wanted or int(stock.get(e[0], 0)) < int(e[1]):
+		if kind == field_kind or e[0] == wanted or int(stock.get(e[0], 0)) < int(e[1]) * surplus \
+				or lacking_goods().has(e[0]):
 			continue
-		var fields: Array = own_buildings(kind)
+		var fields: Array = _swappable(own_buildings(kind), field_kind)
 		if fields.is_empty():
 			continue
 		return _swap_field(fields[0], field_kind)
-	if not own_buildings(field_kind).is_empty():
+	if not own_buildings(field_kind).is_empty() or surplus > 1:
 		return "impossible"
 	# none of the wanted field at all (seed 10: no corn, so no mill, no bakery, no merchants):
 	# the kind with the most fields gives up one, as long as it keeps one and its own good
@@ -1726,14 +1898,38 @@ func _replace_surplus_field(field_kind: String) -> String:
 		if kind == field_kind or e[0] == wanted or int(stock.get(e[0], 0)) < SWAP_KEEP_STOCK:
 			continue
 		var fields: Array = own_buildings(kind)
-		if fields.size() >= 2 and (best.is_empty() or fields.size() > best.size()):
-			best = fields
+		if fields.size() >= 2 and not _swappable(fields, field_kind).is_empty() \
+				and (best.is_empty() or fields.size() > best.size()):
+			best = _swappable(fields, field_kind)
 	if best.is_empty():
 		return "impossible"
 	return _swap_field(best[0], field_kind)
 
 
+func _idle_pens() -> Array:
+	var farms := unserved_meat_farms()
+	if farms.is_empty() or not _butchery_options().is_empty():
+		return []
+	var radius := float(data("farm").radius)
+	var near := func(pen: Dictionary, f: Dictionary) -> bool:
+		return Geom.distance_rect_rect(Rect2i(pen.origin, sm.ai.sim.size_of(pen)), Rect2i(f.origin, sm.ai.sim.size_of(f))) <= radius
+	var served: Array = own_buildings("farm").filter(_served_farm)
+	var out := []
+	for kind in PENS:
+		for pen in own_buildings(kind):
+			if farms.any(func(f): return near.call(pen, f)) and not served.any(func(f): return near.call(pen, f)):
+				out.append(pen)
+	return out
+
+
 const SWAP_KEEP_STOCK := 20  # the good of a field given up without a surplus: at least this in store
+
+
+## The fields that may become this kind: a pen only where a butchery gets its animals.
+func _swappable(fields: Array, field_kind: String) -> Array:
+	if not field_kind in PENS:
+		return fields
+	return fields.filter(func(f): return not _pen_spots([f.origin], field_kind).is_empty())
 
 
 func _swap_field(f: Dictionary, field_kind: String) -> String:
@@ -1748,7 +1944,7 @@ func _swap_field(f: Dictionary, field_kind: String) -> String:
 
 const PENS := ["pigsty", "cattlerun"]
 const FIELDS_KINDS := ["potatofield", "pasture", "sugarfield", "tobaccofield", "hopfield", "pigsty", "cattlerun", "chickenrun",
-	"cornfield"]
+	"cornfield", "alvearies"]
 
 
 func _positive_alignment() -> Dictionary:
@@ -1914,7 +2110,9 @@ func _distillery_options() -> Array:
 ## The butchery (the port's): as the distillery, by the farms with a pigsty or cattle run.
 func _butchery_options() -> Array:
 	var kinds := ["pigsty", "cattlerun"]
-	var farms: Array = own_buildings("farm").filter(func(f): return _farm_has(f, kinds))
+	var farms: Array = unserved_meat_farms()
+	if farms.is_empty():
+		farms = own_buildings("farm").filter(func(f): return _farm_has(f, kinds))
 	# animals never go through the storage: only where the carrier gets to a farm with pens
 	return _farm_goods_options("butchery", kinds, DS_FARM_DISTANCE_IMPORTANCE, DS_DISTANCE_PENALTY,
 			DS_ALIGNMENT_IMPORTANCE).filter(func(o): return farms.any(func(f):
@@ -1937,7 +2135,7 @@ func _brewery_options() -> Array:
 func _salt_ponds_options() -> Array:
 	var options := []
 	for c in _spots("saltponds"):
-		options.append([float(alignment(outline_of(Geom.cells(Rect2i(c, size_of("saltponds")))))), c, true])
+		options.append([float(rect_alignment(Rect2i(c, size_of("saltponds")))), c, true])
 	return options
 
 
@@ -1948,19 +2146,28 @@ func _farm_goods_options(kind: String, field_kind, farm_importance: float, penal
 	var options := []
 	var radius := float(data(kind).radius)
 	var farms: Array = own_buildings("farm").filter(func(f): return _farm_has(f, field_kind))
+	# the farms' rectangles as numbers, distances in squares (the same nearest farm in reach)
+	var boxes := PackedInt32Array()
+	for f in farms:
+		var fs: Vector2i = sm.ai.sim.size_of(f)
+		boxes.append_array([f.origin.x, f.origin.y, f.origin.x + fs.x - 1, f.origin.y + fs.y - 1])
+	var reach_sq := int(data(kind).radius) * int(data(kind).radius)
+	var size := size_of(kind)
 	for c in _spots(kind):
-		var r := Rect2i(c, size_of(kind))
-		var to_farm = null
-		for f in farms:
-			var fr := Rect2i(f.origin, sm.ai.sim.size_of(f))
-			var d := Geom.distance_rect_rect(r, fr)
-			if d <= radius:
-				to_farm = d if to_farm == null or d < to_farm else to_farm
+		var r := Rect2i(c, size)
+		var best_sq := -1
+		for i in range(0, boxes.size(), 4):
+			var dx := maxi(0, maxi(c.x - boxes[i + 2], boxes[i] - (c.x + size.x - 1)))
+			var dy := maxi(0, maxi(c.y - boxes[i + 3], boxes[i + 1] - (c.y + size.y - 1)))
+			var sq := dx * dx + dy * dy
+			if sq <= reach_sq and (best_sq < 0 or sq < best_sq):
+				best_sq = sq
+		var to_farm = sqrt(float(best_sq)) if best_sq >= 0 else null
 		var to_collector = _distance_to_nearest_collector(r, true, kind)
 		if to_collector == null:
 			continue
 		var d := weighted_distance(to_collector, [[farm_importance, to_farm]], radius * penalty)
-		options.append([radius / d + alignment(outline_of(Geom.cells(r))) * alignment_importance, c, true])
+		options.append([radius / d + rect_alignment(r) * alignment_importance, c, true])
 	return options
 
 
@@ -2027,8 +2234,8 @@ func best_fisher_extra_level() -> float:
 	if options.is_empty():
 		return 0.0
 	options.sort_custom(func(a, b): return a[0] > b[0])
-	# Easy as the fork, whose AIPlayer.fishers is always empty (its mistake)
-	var existing: Array = [] if sm.ai.difficulty.easy() else own_buildings("fisherman").map(func(b): return b.origin)
+	# every fisher it has counts (the fork's AIPlayer.fishers was always empty)
+	var existing: Array = own_buildings("fisherman").map(func(b): return b.origin)
 	return _simulate_fishers(existing + [options[0][1]]) - _simulate_fishers(existing)
 
 
@@ -2043,7 +2250,7 @@ func production_buildings() -> Array:
 # the stonemason), and the port's butchery
 const PRODUCTION_KINDS := ["fisherman", "lumberjack", "farm", "claypit", "brickyard", "weaver", "distillery",
 	"mine", "smeltery", "toolmaker", "charcoalburner", "tobacconist", "saltponds", "cannonfoundry", "butchery", "brewery",
-	"windmill", "bakery"]
+	"windmill", "bakery", "pastryshop"]
 
 
 func _production_buildings() -> Array:
@@ -2079,8 +2286,15 @@ func _manage_cannon_foundry(b: Dictionary) -> void:
 func manage_production() -> void:
 	var sim = sm.ai.sim
 	for b in production_buildings():
+		if b.has("unpaid"):
+			continue  # stopped for want of gold: the rule starts it again (sim._unpaid_resume)
 		if b.kind == "cannonfoundry":
 			_manage_cannon_foundry(b)
+			continue
+		if b.kind == "pastryshop":  # the port's: only the candles (the sugar line took half the honeycombs)
+			for i in b.lines.size():
+				if bool(b.lines[i].get("paused", false)) == b.lines[i].line.produces.has(CANDLES):
+					sim.toggle_line(b, i)
 			continue
 		var b_data: Dictionary = sim.world.buildings[b.kind]  # sim.free_space, spelled out
 		var storage: Dictionary = b_data.storage
@@ -2132,29 +2346,35 @@ func collector_area() -> Dictionary:
 
 func _collector_area() -> Dictionary:
 	var pb = sm.production_builder
+	var plan: Dictionary = pb.plan
 	var coast: Dictionary = sm.land_manager.coast_cells()
+	var roads: Dictionary = sm.land_manager.roads
 	var area := {}
+	var open := {}  # tile -> a cart may walk there (the storages' areas overlap)
 	for b in pb.collector_buildings():
 		var r := Rect2i(b.origin, sm.ai.sim.size_of(b))
-		var cover := {}
-		for c in radius_cells(r, int(data(b.kind).radius), true):
-			cover[c] = true
-		var reached := {}
+		var left := {}  # the tiles in its radius not reached yet
+		for o in radius_offsets(r.size, int(data(b.kind).radius), true):
+			left[r.position + o] = true
 		var queue := Geom.cells(r)
 		for c in queue:
-			reached[c] = true
+			left.erase(c)
 		var i := 0
 		while i < queue.size():
 			var c: Vector2i = queue[i]
 			i += 1
 			for m in MOVES:
 				var t: Vector2i = c + m
-				if reached.has(t) or not cover.has(t):
+				if not left.has(t):
 					continue
-				if sm.land_manager.roads.has(t) or (pb.plan.get(t, "") == "none" and not coast.has(t)):
-					reached[t] = true
+				var ok = open.get(t)
+				if ok == null:
+					ok = roads.has(t) or (pb.way_free(t) and not coast.has(t))
+					open[t] = ok
+				if ok:
+					left.erase(t)
 					queue.append(t)
-					if pb.plan.get(t, "") == "none":
+					if plan.get(t, "") == "none":
 						area[t] = true
 	return area
 
@@ -2165,12 +2385,14 @@ func count_available_squares(size: int, max_num: int) -> Array:
 	return _cached("squares %d %d" % [size, max_num], func(): return _count_available_squares(size, max_num))
 
 
-func _count_available_squares(size: int, max_num: int) -> Array:
+func _count_available_squares(size: int, max_num: int, reach := true) -> Array:
 	var pb = sm.production_builder
-	var area := collector_area()
+	var area := collector_area() if reach else {}
 	var available := 0
 	var total := 0
 	for c in pb.plan:
+		if pb.plan[c] != "none":
+			continue  # (most tiles of a grown island)
 		var ok := true
 		var accessible := false
 		for dx in size:
@@ -2192,9 +2414,25 @@ func _count_available_squares(size: int, max_num: int) -> Array:
 	return [available, total]
 
 
+## How many squares are left at all, whether the carts reach them or not (at most max_num).
+func count_squares(size: int, max_num: int) -> int:
+	return int(_cached("all squares %d %d" % [size, max_num], func(): return _count_available_squares(size, max_num, false))[1])
+
+
 func enlarge_active() -> bool:
+	if sm.ai.sim.tick < _reach_enough_until:
+		return false
 	var counts := count_available_squares(3, MAX_INTERESTING_COLLECTOR_AREA)
-	return int(counts[0]) < mini(MAX_INTERESTING_COLLECTOR_AREA, int(counts[1]) - MAX_COLLECTOR_AREA_UNREACHABLE)
+	if int(counts[0]) < mini(MAX_INTERESTING_COLLECTOR_AREA, int(counts[1]) - MAX_COLLECTOR_AREA_UNREACHABLE):
+		return true
+	_reach_enough_until = sm.ai.sim.tick + REACH_ENOUGH_FOR
+	return false
+
+
+## The storages reach far enough: looked at again only this much later (the count of the tiles
+## in reach takes 12-19 ms on a grown island, and came every 2 s while something was built).
+const REACH_ENOUGH_FOR := 10 * 16
+var _reach_enough_until := 0
 
 
 ## _enlarge_collector_area: a storage tent where its reach covers most free land that no
@@ -2209,7 +2447,7 @@ func enlarge_collector_area() -> String:
 	for c in sm.land_manager.roads:
 		label[c] = null
 	for c in pb.plan:
-		if not coast.has(c) and pb.plan[c] == "none":
+		if not coast.has(c) and pb.way_free(c):
 			label[c] = null
 	var areas := 0
 	for c in covered:
@@ -2341,6 +2579,12 @@ func improve_collector_coverage(problems: Array) -> String:
 		if path == null:
 			break  # the best link only (the fork's)
 		var new_tiles: int = path.filter(func(c): return not sm.ai.main.roads.has(c)).size()
+		if new_tiles == 0:
+			# the port's: the road is there already, so it would not bring a collector more
+			# often; the fork "built" it every time and never came to the extra storage tent
+			# (quattro seed 40: a town of 54 merchant houses kept 11 carts for 100 workshops,
+			# meat and salt lay full in the butcheries and salt ponds, and half the houses fell)
+			continue
 		var costs := {}
 		for k in world().trail_costs:
 			costs[k] = int(world().trail_costs[k]) * new_tiles
@@ -2368,7 +2612,7 @@ func _extra_storage(problems: Array) -> String:
 	for c in sm.land_manager.roads:
 		reachable[c] = []
 	for c in pb.plan:
-		if pb.plan[c] == "none":
+		if pb.way_free(c):
 			reachable[c] = []
 	var storage_radius := float(data("storagetent").radius)
 	for b in problems:

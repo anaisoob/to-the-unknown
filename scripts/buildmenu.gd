@@ -133,14 +133,17 @@ func _rebuild(settled: bool) -> void:
 	tab_buttons.resize(tabs.size())
 	_headline(_menu()[current].headline if per_class() else main.world.tier_names[current])
 	_switch_button()
+	var last_label = null
 	for row in _menu()[current].rows:
 		# single_per_tier: only what the player's tier may build
 		var shown: Array = range(row.kinds.size()).filter(func(i): return available(row.kinds[i]) or not per_class())
 		if shown.is_empty():
 			continue
-		var label := Label.new()  # label_01 ... (font default)
-		label.text = row.label
-		content.add_child(label)
+		if row.label != last_label:  # a row that goes on the one above (four fit a row) has no label of its own
+			var label := Label.new()  # label_01 ... (font default)
+			label.text = row.label
+			content.add_child(label)
+		last_label = row.label
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation", 0)
 		content.add_child(line)
@@ -198,6 +201,10 @@ func _slot(kind: String, id: int) -> Control:
 		if main.build_type == "":
 			main.ui.close_construction())
 	b.set_meta("id", id)
+	if kind != "trail":  # right click: the building's card (what it makes, takes and supplies)
+		b.gui_input.connect(func(ev: InputEvent):
+			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_RIGHT:
+				preload("res://scripts/buildingcard.gd").open(main, kind))
 	box.add_child(b)
 	slots[kind] = [b, bg, null]
 	main.ui.buttons[kind] = b
@@ -216,8 +223,11 @@ func _tooltip(kind: String) -> String:
 		return main.ui.tooltip(str(names[mini(main.sim.settler_level, names.size() - 1)]) + key, main.world.trail_tooltip,
 				main.ui.cost_text(main.world.trail_costs) + " " + Lang.t("per tile"))
 	var b: Dictionary = main.world.buildings[kind]
+	var tip: String = b.tooltip
+	if kind == "woodentower":
+		tip += "\n" + Lang.t("At least {n} tiles from your other towers.", {"n": int(main.sim.TOWER_SPACING)})
 	return main.ui.tooltip(str(b.names[mini(main.sim.settler_level, b.names.size() - 1)]) + key,
-			b.tooltip, main.ui.cost_text(b.costs))
+			tip, main.ui.cost_text(b.costs)) + "\n" + Lang.t("Right click: what it makes and needs")
 
 
 ## IngameGui._build: the menu closes, the building tool starts.

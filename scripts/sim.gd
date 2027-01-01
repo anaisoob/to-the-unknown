@@ -241,6 +241,7 @@ var disasters              # disasters.gd: fire breaking out, spreading, put out
 var combat                 # combat.gd: cannons, health, the pirate's ships
 var pirate                 # pirate.gd: the pirate (his ships are in combat.pirates)
 var routes                 # traderoute.gd: the ships' trade routes
+var explore                # explore.gd: the unexplored map (what each human player has seen)
 var name_rng := RandomNumberGenerator.new()  # ship names (own stream)
 var _storage_list = null   # _storages(), rebuilt after buildings change
 var _provided_cache := {}  # kind -> provided(), see there
@@ -265,6 +266,7 @@ func _init(world_data: Dictionary, road_map: Dictionary) -> void:
 	routes = preload("res://scripts/traderoute.gd").new(self)
 	disasters = preload("res://scripts/disasters.gd").new(self, 1)
 	disasters.start()
+	explore = preload("res://scripts/explore.gd").new(self)
 	name_rng.seed = 1 + 31
 	city_rng.seed = 1 + 51
 	add_player(LOCAL, "", 0)
@@ -278,6 +280,24 @@ static func erase_same(list: Array, item) -> void:
 		if is_same(list[i], item):
 			list.remove_at(i)
 			return
+
+
+## erase_same for a list kept in the order of a number of its items (bseq, oseq): found by
+## halving (a tree cut on a map of 7000 objects looked through them all, ~3 ms a tree).
+static func erase_sorted(list: Array, item: Dictionary, key: String) -> void:
+	var n := int(item[key])
+	var lo := 0
+	var hi := list.size()
+	while lo < hi:
+		var mid := (lo + hi) / 2
+		if int(list[mid][key]) < n:
+			lo = mid + 1
+		else:
+			hi = mid
+	if lo < list.size() and is_same(list[lo], item):
+		list.remove_at(lo)
+	else:
+		erase_same(list, item)  # (not in that order after all: as before)
 
 
 static func weighted(r: RandomNumberGenerator, weights: Dictionary) -> String:
@@ -312,6 +332,9 @@ func add_call(c: Callable, run_in: int) -> void:
 
 var measure_calls := false  # the slow frame log (perflog.gd): what each call costs
 var call_costs := {}         # "script.method" -> [calls, usec, longest usec, what the longest walk did on arrival]
+const LONG_CALL_USEC := 15000  # a call this long is written out with what it was about
+var long_calls := []         # [name, usec, about, parts] of this frame's long calls (perflog.gd)
+var call_parts := {}         # what part of the running call took how long (filled while measuring)
 
 
 static func _call_name(c: Callable) -> String:
@@ -324,6 +347,39 @@ static func _call_name(c: Callable) -> String:
 	return "%s.%s" % [file, m]
 
 
+## For the slow frame log: the building, unit or ship a call was about.
+func _about(c: Callable) -> String:
+	var o = c.get_object()
+	if o != null and o.has_method("handle_settlements"):  # a computer player's tick
+		return "computer player %s" % str(o.player.get("name", ""))
+	for a in c.get_bound_arguments():
+		if a is Dictionary and (a.has("kind") or a.has("type")):
+			var what := str(a.get("kind", a.get("type", "")))
+			if a.has("set"):
+				what += " " + str(a.set)
+			if a.has("level"):
+				what += " level %d" % int(a.level)
+			if a.has("origin"):
+				what += " at %s" % str(a.origin)
+			elif a.has("cell"):
+				what += " at %s" % str(a.cell)
+			var owner = a.get("owner")
+			if owner == null and a.has("origin") and a.origin is Vector2i:
+				var st = settlement_at(a.origin)
+				owner = st.owner if st != null else ""
+			return what + " of %s" % str(owner)
+		if a is Dictionary and a.has("line"):  # a production line
+			return "line %s" % str(a.line.get("produces", {}))
+	return ""
+
+
+## Adds the time since t to a part of the call being measured; returns the time now.
+func part_done(name: String, t: int) -> int:
+	var now := Time.get_ticks_usec()
+	call_parts[name] = int(call_parts.get(name, 0)) + now - t
+	return now
+
+
 func step() -> void:
 	tick += 1
 	if _square_recheck:
@@ -334,10 +390,13 @@ func step() -> void:
 		if not measure_calls:
 			c.call()
 			continue
+		call_parts.clear()
 		var t0 := Time.get_ticks_usec()
 		c.call()
 		var used := Time.get_ticks_usec() - t0
 		var key := _call_name(c)
+		if used > LONG_CALL_USEC:
+			long_calls.append([key, used, _about(c), call_parts.duplicate()])
 		var e: Array = call_costs.get(key, [0, 0, 0, ""])
 		e = [e[0] + 1, e[1] + used, e[2], e[3]]
 		if used > int(e[2]):  # the longest one, for a walk with what it did on arrival
@@ -393,26 +452,21 @@ func rects_distance2(a: Dictionary, b: Dictionary) -> int:
 ## a building that went gave up is nobody's until another one is built.
 func _update_area(added = null, all := false) -> void:
 	var before := claimed.duplicate()
-	var reach := {}  # settlement id -> the tiles its buildings reach
-	area.clear()
-	claimed.clear()
-	for st in settlements:
-		st.area = {}
-		st.limit = 0
-		reach[int(st.id)] = _reach(st)
-	for p in before:
-		if reach.get(int(before[p].id), {}).has(p):
-			_claim_tile(p, before[p])
-	for st in settlements:
-		if all:
-			for p in reach[int(st.id)]:
-				_claim_tile(p, st)
-		elif added != null and int(added.get("st_id", -1)) == int(st.id):
+	if added != null and not all:
+		# a building more takes no land from anybody: only its own reach is new (the whole
+		# recount took ~160 ms with 1000 buildings, a stall at each storage tent, 2026-12-27)
+		var st = settlement_by_id(int(added.get("st_id", -1))) if added.has("st_id") else null
+		if st != null:
+			if is_storage(added):
+				st.limit += int(data(added).capacity)
 			for p in _building_reach(added, st):
 				_claim_tile(p, st)
+	else:
+		_recount_area(before, all)
 	_other_changes += 1
 	change_id += 1  # the settlements' land changes: what belongs to them, collectors' reach
 	_range_cache.clear()
+	_range_homes.clear()
 	inventory_changed.emit()
 	# SettlementRangeChanged: the tiles each settlement got (in founding order, tiles in
 	# the order it claimed them)
@@ -425,7 +479,26 @@ func _update_area(added = null, all := false) -> void:
 			got[id].append(p)
 	for st in settlements:
 		if got.has(int(st.id)):
+			if explore.enabled:
+				explore.land_claimed(got[int(st.id)], str(st.owner))
 			settlement_range_changed.emit(st, got[int(st.id)])
+
+
+func _recount_area(before: Dictionary, all: bool) -> void:
+	var reach := {}  # settlement id -> the tiles its buildings reach
+	area.clear()
+	claimed.clear()
+	for st in settlements:
+		st.area = {}
+		st.limit = 0
+		reach[int(st.id)] = _reach(st)
+	for p in before:
+		if reach.get(int(before[p].id), {}).has(p):
+			_claim_tile(p, before[p])
+	if all:
+		for st in settlements:
+			for p in reach[int(st.id)]:
+				_claim_tile(p, st)
 
 
 ## Tear.additional_removals_after_tear: the settlement's tiles that go with an expanding
@@ -511,11 +584,61 @@ func found_settlement(island: int, owner := LOCAL) -> Dictionary:
 	var st := {"id": next_settlement, "owner": owner, "island": island, "name": _city_name(), "inventory": {},
 		"limit": 0, "area": {}, "tax": tax, "perms": perms, "trade": trader.new_post()}
 	settlements.append(st)
+	trader.fit_posts()
 	settlement_founded.emit(st)
 	return st
 
 
 ## The settlement a tile belongs to (World.get_settlement), or null.
+## The port's: what a settlement's buildings and houses made and used in the last minutes of
+## game time (not saved: after loading it starts again), for the goods' rates per minute.
+const FLOW_MINUTES := 5
+const TICKS_PER_MINUTE := 60 * TICKS_PER_SECOND
+var flow_since := 0  # the tick it is counted from
+
+
+func _flow(b: Dictionary, r: String, n: int, used: bool) -> void:
+	var st = settlement_of(b)
+	if st == null:
+		return
+	var m := tick / TICKS_PER_MINUTE
+	if not st.has("flow"):
+		st.flow = {}
+	var flow: Dictionary = st.flow
+	if not flow.has(m):
+		for old in flow.keys():
+			if int(old) <= m - FLOW_MINUTES:
+				flow.erase(old)
+		flow[m] = {}
+	var bucket: Dictionary = flow[m]
+	var e: Array = bucket.get(r, [0, 0])
+	e[1 if used else 0] += n
+	bucket[r] = e
+
+
+## good -> [made, used] per minute of game time over the last FLOW_MINUTES; empty in the
+## first half minute after a start or a load (too little to tell).
+func flow_rates(st: Dictionary) -> Dictionary:
+	var m := tick / TICKS_PER_MINUTE
+	var start := maxi((m - FLOW_MINUTES + 1) * TICKS_PER_MINUTE, flow_since)
+	var span := tick - start
+	var out := {}
+	if span < TICKS_PER_MINUTE / 2:
+		return out
+	var flow: Dictionary = st.get("flow", {})
+	for k in flow:
+		if int(k) <= m - FLOW_MINUTES:
+			continue
+		for r in flow[k]:
+			var e: Array = out.get(r, [0.0, 0.0])
+			e[0] += flow[k][r][0]
+			e[1] += flow[k][r][1]
+			out[r] = e
+	for r in out:
+		out[r] = [out[r][0] * TICKS_PER_MINUTE / span, out[r][1] * TICKS_PER_MINUTE / span]
+	return out
+
+
 func settlement_at(p: Vector2i):
 	return claimed.get(p)
 
@@ -607,7 +730,7 @@ func running_cost(b: Dictionary) -> int:
 	var cost := int(d.running_cost)
 	if cost == 0:
 		return 0
-	var active := true
+	var active: bool = not b.get("tower_off", false)  # the port's: a defense tower switched off
 	if not d.get("ship_lines", []).is_empty():
 		var job = b.get("ship_job")
 		active = job != null and not job.get("paused", false)
@@ -618,16 +741,296 @@ func running_cost(b: Dictionary) -> int:
 
 ## Every building's running costs from its owner (outside a settlement: the local player).
 func _pay_running_costs() -> void:
-	for b in buildings:
-		var cost := running_cost(b)
-		if cost != 0:
-			var payer := owner_of(settlement_of(b))
+	_unpaid_month()
+	var due := {}  # player id -> his running costs (summed up first: 1000 buildings took ~7 ms)
+	for kind in by_kind:
+		if int(world.buildings[kind].running_cost) == 0:
+			continue
+		for b in by_kind[kind]:
+			var cost := running_cost(b)
+			if cost != 0:
+				var id := str(owner_of(claimed.get(b.origin)).id)
+				due[id] = int(due.get(id, 0)) + cost
+	for payer in players:
+		var cost := int(due.get(str(payer.id), 0))
+		if cost > 0:
 			# the player's gold is a PositiveStorage: what he cannot pay is not taken
 			note_gold(payer, "running", -mini(int(payer.gold), cost))
 			payer.gold = maxi(0, int(payer.gold) - cost)
 	inventory_changed.emit()
 	next_costs = tick + MONTH
 	add_call(_pay_running_costs, MONTH)
+
+
+# --- the port's: buildings stop when their running costs cannot be paid ---------------------
+# (the fork's gold is a PositiveStorage: what could not be paid was simply not taken, so an
+# empty treasury cost nothing). When a player's gold does not cover the month's running costs
+# and his balance is negative, buildings stop until the balance is even: the defense towers
+# first, then the production of goods his storage holds plenty of, then other production.
+# Never stopped: services, houses, storages, and the production of what the houses need (and
+# what that is made of) while its stock is low. What still cannot be paid is forgiven. The
+# stopped buildings start again one a month, only when the balance stays even with it back,
+# so that nothing goes off and on in turns; one making a needed good that runs low starts at
+# once. The computer players follow the same rule. b.unpaid: what the rule switched off
+# (line indices, or "tower" / "yard"); the player switching it himself takes it back.
+
+const UNPAID_SHARE := 0.5  # stock below this share of the storage: low; at or above: plenty
+const AI_CASH_BUFFER := 500       # a computer player builds up this much beyond a month's costs ...
+const AI_OPERATING_MARGIN := 35   # ... with at least this surplus a month
+
+
+func _unpaid_month() -> void:
+	var due := {}      # player id -> the month's running costs
+	var income := {}   # player id -> taxes of the last round and sales of the last month
+	var payers := {}
+	for kind in by_kind:
+		var d: Dictionary = world.buildings[kind]
+		var costs := int(d.running_cost) != 0
+		if not costs and not d.get("settler", false):
+			continue
+		for b in by_kind[kind]:
+			var payer := owner_of(claimed.get(b.origin))
+			var id := str(payer.id)
+			payers[id] = payer
+			if costs:
+				due[id] = int(due.get(id, 0)) + running_cost(b)
+			income[id] = int(income.get(id, 0)) + int(b.get("last_tax", 0))
+	for st in settlements:
+		var trade: Array = trader.last_month(st.trade)
+		var id := str(st.owner)
+		# (not what was bought: a choice, as building; a month of buying tools stopped the
+		# computer players' production though their taxes paid for it)
+		income[id] = int(income.get(id, 0)) + int(trade[0])
+	for p in players:  # (the order of the players: the same on every computer)
+		var id := str(p.id)
+		if not payers.has(id):
+			continue
+		var costs := int(due.get(id, 0))
+		var balance := int(income.get(id, 0)) - costs
+		# a computer player with an even balance and no gold stood still (it could not pay for
+		# anything that would have helped it): it stops a little more until it has some again
+		var needs_buffer := bool(p.get("ai", false)) and int(p.gold) < costs + AI_CASH_BUFFER
+		if needs_buffer:
+			balance -= AI_OPERATING_MARGIN
+		if (needs_buffer or int(p.gold) < costs) and balance < 0:
+			# one making a needed good that ran low starts even in a month short of gold
+			balance -= _unpaid_restart_needed(p)
+			_unpaid_stop(p, balance)
+		else:
+			_unpaid_resume(p, balance, int(p.gold) >= costs)
+
+
+## What switching b off saves a month (0: nothing to switch off, or never switched off).
+func _unpaid_saving(b: Dictionary) -> int:
+	if b.has("unpaid") or b.has("removed"):
+		return 0
+	var d := data(b)
+	var cost := running_cost(b)
+	var off := int(d.get("cost_inactive", cost))
+	if cost <= off:
+		return 0
+	if b.kind == "woodentower" or not d.get("ship_lines", []).is_empty():
+		return cost - off
+	return cost - off if _makes_goods(b) else 0
+
+
+## A production building: a line of it makes goods that go to the storage (the services
+## make faith, education ... or nothing).
+func _makes_goods(b: Dictionary) -> bool:
+	for p in b.get("lines", []):
+		for r in p.line.produces:
+			if bool(world.resources[r].get("inventory", false)):
+				return true
+	return false
+
+
+## 0 towers, 1 production of goods in plenty, 2 other production, -1 never (needed now).
+func _unpaid_group(b: Dictionary, needed: Dictionary) -> int:
+	if b.kind == "woodentower":
+		return 0
+	if not data(b).get("ship_lines", []).is_empty():
+		return 2
+	var st = settlement_of(b)
+	var plenty := true
+	for p in b.lines:
+		for r in p.line.produces:
+			if not bool(world.resources[r].get("inventory", false)):
+				continue
+			if needed.has(r):
+				return -1
+			if st == null or int(st.inventory.get(r, 0)) < int(st.limit) * UNPAID_SHARE:
+				plenty = false
+	return 1 if plenty else 2
+
+
+## The goods of st its houses need while they run low, and, while they run low too, what
+## those are made of.
+var _need_chain := {}  # good -> the goods its lines consume ("": the houses' needs)
+
+func _needed_low(st) -> Dictionary:
+	if _need_chain.is_empty():
+		_need_chain[""] = {}
+		var services := {}  # needs without a stock (get-together, faith)
+		for line in world.buildings.tent.productions:
+			for r in line.consumes:
+				if not bool(world.resources[r].get("inventory", false)):
+					services[r] = true
+		for kind in world.buildings:  # ... need what the buildings that give them use: liquor, candles
+			var lines: Array = world.buildings[kind].productions
+			if lines.any(func(l): return l.produces.keys().any(func(r): return services.has(r))):
+				for line in lines:
+					for r in line.consumes:
+						if bool(world.resources[r].get("inventory", false)):
+							_need_chain[""][r] = true
+		for kind in world.buildings:
+			var d: Dictionary = world.buildings[kind]
+			for line in d.productions:
+				for r in line.consumes:
+					if not bool(world.resources[r].get("inventory", false)):
+						continue
+					if d.get("settler", false):
+						_need_chain[""][r] = true
+					else:
+						for g in line.produces:
+							if not _need_chain.has(g):
+								_need_chain[g] = {}
+							_need_chain[g][r] = true
+	var out := {}
+	if st == null:
+		return out
+	var todo: Array = _need_chain[""].keys()
+	while not todo.is_empty():
+		var r: String = todo.pop_back()
+		if out.has(r) or int(st.inventory.get(r, 0)) >= int(st.limit) * UNPAID_SHARE:
+			continue
+		out[r] = true
+		todo.append_array(_need_chain.get(r, {}).keys())
+	return out
+
+
+func _unpaid_stop(p: Dictionary, balance: int) -> void:
+	var needed := {}  # settlement id -> its needed goods
+	var candidates := []
+	for b in buildings:
+		var saving := _unpaid_saving(b)
+		if saving <= 0 or not is_same(owner_of(settlement_of(b)), p):
+			continue
+		var st = settlement_of(b)
+		var sid := str(st.id) if st != null else ""
+		if not needed.has(sid):
+			needed[sid] = _needed_low(st)
+		var group := _unpaid_group(b, needed[sid])
+		if group >= 0:
+			candidates.append([group, -saving, int(b.bseq), b])
+	candidates.sort_custom(func(x, y): return x[0] < y[0] or (x[0] == y[0] and (x[1] < y[1] \
+			or (x[1] == y[1] and x[2] < y[2]))))
+	var first = null
+	for c in candidates:
+		if balance >= 0:
+			break
+		var b: Dictionary = c[3]
+		_unpaid_switch(b, false)
+		balance -= int(c[1])
+		if first == null:
+			first = b
+	if first != null:
+		p.unpaid_stopped_at = tick
+		notify("BUILDINGS_UNPAID", first.origin, {})
+
+
+## The stopped buildings of p that make a needed good running low start again; what that
+## adds to the month's running costs.
+func _unpaid_restart_needed(p: Dictionary) -> int:
+	var added := 0
+	var needed := {}
+	for b in buildings:
+		if not b.has("unpaid") or not is_same(owner_of(settlement_of(b)), p):
+			continue
+		var st = settlement_of(b)
+		var sid := str(st.id) if st != null else ""
+		if not needed.has(sid):
+			needed[sid] = _needed_low(st)
+		if _unpaid_group(b, needed[sid]) < 0:
+			var before := running_cost(b)
+			_unpaid_switch(b, true)
+			notify("BUILDING_PAID_AGAIN", b.origin, {})
+			added += running_cost(b) - before
+	return added
+
+
+## The stopped buildings of p: one making a needed good that runs low starts at once; else,
+## when the month was paid, the first (other production, then plenty, then towers) whose
+## cost keeps the balance even.
+func _unpaid_resume(p: Dictionary, balance: int, paid: bool) -> void:
+	balance -= _unpaid_restart_needed(p)
+	var stopped := []
+	var needed := {}
+	for b in buildings:
+		if not b.has("unpaid") or not is_same(owner_of(settlement_of(b)), p):
+			continue
+		var st = settlement_of(b)
+		var sid := str(st.id) if st != null else ""
+		if not needed.has(sid):
+			needed[sid] = _needed_low(st)
+		stopped.append([-_unpaid_group(b, needed[sid]), int(b.bseq), b])
+	if not paid or stopped.is_empty():
+		return
+	stopped.sort_custom(func(x, y): return x[0] < y[0] or (x[0] == y[0] and x[1] < y[1]))
+	for c in stopped:
+		var b: Dictionary = c[2]
+		if balance - (int(data(b).running_cost) - running_cost(b)) >= 0:
+			_unpaid_switch(b, true)
+			notify("BUILDING_PAID_AGAIN", b.origin, {})
+			return
+
+
+## Switches b off for want of gold (on false) or on again (true).
+func _unpaid_switch(b: Dictionary, on: bool) -> void:
+	if not on:
+		var off := []
+		if b.kind == "woodentower":
+			if not b.get("tower_off", false):
+				toggle_tower(b)
+				off.append("tower")
+		elif not data(b).get("ship_lines", []).is_empty():
+			var job = b.get("ship_job")
+			if job != null and not job.get("paused", false):
+				shipyard.toggle_pause(b)
+				off.append("yard")
+		else:
+			for i in b.lines.size():
+				if not b.lines[i].get("paused", false):
+					toggle_line(b, i)
+					if b.lines[i].get("paused", false):
+						off.append(i)
+		b.unpaid = off
+		building_changed.emit(b)
+		return
+	var was: Array = b.get("unpaid", [])
+	b.erase("unpaid")
+	for what in was:
+		if str(what) == "tower":
+			if b.get("tower_off", false):
+				toggle_tower(b)
+		elif str(what) == "yard":
+			var job = b.get("ship_job")
+			if job != null and job.get("paused", false):
+				shipyard.toggle_pause(b)
+		elif int(what) < b.lines.size() and b.lines[int(what)].get("paused", false):
+			toggle_line(b, int(what))
+	building_changed.emit(b)
+
+
+## The player switches it himself: the rule lets go of it (line: only of that line; the
+## others it switched off still start again by themselves).
+func unpaid_release(b: Dictionary, line := -1) -> void:
+	if not b.has("unpaid"):
+		return
+	if line >= 0:
+		b.unpaid = b.unpaid.filter(func(w): return str(w) in ["tower", "yard"] or int(w) != line)
+	if line < 0 or b.unpaid.is_empty():
+		b.erase("unpaid")
+	building_changed.emit(b)
 
 
 func set_tax(st: Dictionary, level: int, value: float) -> void:
@@ -700,7 +1103,7 @@ func _provided(b: Dictionary) -> Array:
 	if is_storage(b):
 		if data(b).path:
 			return world.resources.keys()
-		return world.resources.keys().filter(func(r): return world.resources[r].tradeable)
+		return _storable()
 	var out := []
 	for p in data(b).productions:
 		out.append_array(p.produces.keys())
@@ -718,12 +1121,35 @@ func _tradeable() -> Array:
 	return _tradeable_goods
 
 
+## What the storages take and give: the tradeable goods and (the port's) every good a farm or
+## workshop makes, such as corn, spices or hops (in UH only the workshop using one fetched it,
+## from a maker in its own reach). Not what fields, trees and houses give.
+var _storable_goods := []
+
+
+func _storable() -> Array:
+	if _storable_goods.is_empty():
+		var made := {}
+		for k in world.buildings:
+			var d: Dictionary = world.buildings[k]
+			if d.field or d.settler or k == "tree":
+				continue
+			for p in d.productions:
+				for r in p.produces:
+					made[r] = true
+		for r in world.resources:
+			var res: Dictionary = world.resources[r]
+			if res.tradeable or (made.has(r) and res.get("inventory", true) and not disasters.is_disaster_res(r)):
+				_storable_goods.append(r)
+	return _storable_goods
+
+
 func needed(b: Dictionary) -> Array:
 	if shipyard.is_shipyard(b):
 		return shipyard.needed(b)
 	var consumed := []
 	if is_storage(b):
-		consumed = _tradeable()
+		consumed = _storable()
 	else:
 		for p in b.lines:
 			if p.get("paused", false):
@@ -795,6 +1221,47 @@ func add_building(b: Dictionary, grown := false, start_inv := {}) -> void:
 		# Field.initialize: once the first crop could be grown, warn if no farm reaches it
 		var line: Dictionary = data(b).productions[0]
 		add_call(_check_covered_by_farm.bind(b), roundi(float(line.time) * TICKS_PER_SECOND))
+	if explore.enabled:
+		explore.building_added(b, building_owner(b))
+
+
+## The port's (his remark 2026-12-27: a ring of towers kept every ship away): a defense
+## tower stands at least TOWER_SPACING tiles (centre to centre) from its owner's others.
+const TOWER_SPACING := 12.0
+
+
+## The port's: a defense tower switched off does not fire and costs its cost_inactive.
+func toggle_tower(b: Dictionary) -> void:
+	if b.kind != "woodentower":
+		return
+	if b.get("tower_off", false):
+		b.erase("tower_off")
+	else:
+		b.tower_off = true
+		b.erase("tower_target")
+	building_changed.emit(b)
+	inventory_changed.emit()
+
+
+## A unit of the house is out fetching the good or bringing it back (a citizen gone to the
+## tavern): its panel does not call it missing meanwhile.
+func fetching(b: Dictionary, r: String) -> bool:
+	for u in _units_by_home.get(int(b.id), []):
+		if (u.job != null and u.job.res.has(r)) or int(u.inv.get(r, 0)) > 0:
+			return true
+	return false
+
+
+func tower_too_close(kind: String, origin: Vector2i, owner: String) -> bool:
+	if kind != "woodentower":
+		return false
+	var half := Vector2(int(world.buildings[kind].size[0]), int(world.buildings[kind].size[1])) / 2.0
+	var c := Vector2(origin) + half
+	for t in by_kind.get(kind, []):
+		if not t.get("removed", false) and building_owner(t) == owner \
+				and (Vector2(t.origin) + half).distance_to(c) < TOWER_SPACING:
+			return true
+	return false
 
 
 func _check_covered_by_farm(b: Dictionary) -> void:
@@ -842,19 +1309,19 @@ func of_kind(kind: String) -> Array:
 func remove_building(b: Dictionary) -> void:
 	building_removed.emit(b)
 	disasters.recover(b)  # Building.remove: a torn down building stops burning
-	erase_same(buildings, b)
+	erase_sorted(buildings, b, "bseq")  # (all three in the order of bseq)
 	if by_kind.has(b.kind):
-		erase_same(by_kind[b.kind], b)
+		erase_sorted(by_kind[b.kind], b, "bseq")
 	var k := Vector2i(floori(b.origin.x / float(BUCKET)), floori(b.origin.y / float(BUCKET)))
 	if _bgrid.has(k):
-		erase_same(_bgrid[k], b)
+		erase_sorted(_bgrid[k], b, "bseq")
 	_range_removed(b)
 	paths_changed(b.origin, data(b).path)
 	b.removed = true
 	if data(b).path:
 		for c in cells_of(b):
 			path_cells.erase(c)
-	for u in units.duplicate():
+	for u in _units_by_home.get(int(b.id), []).duplicate():  # (its units, in the order of units)
 		if is_same(u.home, b):
 			if u.job != null:
 				erase_same(u.job.target.incoming, u)
@@ -895,7 +1362,11 @@ func _check_production(b: Dictionary) -> void:
 		return
 	if data(b).settler:
 		_check_upgrade(b)
-	for i in b.lines.size():
+	# the port's: lines that wait for the same good take turns (a pastry shop's honeycomb goes
+	# to sugar, then to candles), starting after the one that started last
+	var turn := int(b.get("line_turn", 0))
+	for k in b.lines.size():
+		var i: int = (k + turn) % b.lines.size()
 		var p: Dictionary = b.lines[i]
 		if p.state == "producing":
 			continue
@@ -911,6 +1382,8 @@ func _check_production(b: Dictionary) -> void:
 			for r in line.consumes:
 				if amount(b, r) < int(line.consumes[r]):
 					state = "idle"
+		if state == "producing" and line.consumes.has(CANDLES) and owner_level(b) < CANDLES_FROM:
+			state = "idle"  # a pavilion keeps its candles until its owner needs them
 		if state == "idle" and data(b).mine_for != null:
 			# MineProducer: out of raw material for good, it switches itself off
 			p.paused = true
@@ -923,12 +1396,17 @@ func _check_production(b: Dictionary) -> void:
 			continue
 		for r in line.consumes:
 			_take(b, r, int(line.consumes[r]))
+			_flow(b, r, int(line.consumes[r]), true)
 		if data(b).settler:
 			for r in line.produces:
 				_put(b, r, int(line.produces[r]))
 		p.started = tick
+		if not data(b).settler:
+			b.line_turn = (i + 1) % b.lines.size()
 		_set_line_state(b, i, "producing")
 		var ticks := roundi(float(line.time) * p.time_factor * TICKS_PER_SECOND)
+		if b.kind == "pavilion" and line.produces.has(FAITH) and short_of_candles(b):
+			ticks *= 2  # half the faith
 		p.ends = tick + ticks
 		add_call(_finish_production.bind(b, p), ticks)
 		p.seq = last_call_seq
@@ -1089,6 +1567,7 @@ func _finish_production(b: Dictionary, p: Dictionary) -> void:
 		return
 	if p.state != "producing" or int(p.ends) != tick:  # it was paused meanwhile
 		return
+	var t := Time.get_ticks_usec()
 	if not data(b).settler:
 		for r in p.line.produces:
 			_put(b, r, int(p.line.produces[r]))
@@ -1098,11 +1577,20 @@ func _finish_production(b: Dictionary, p: Dictionary) -> void:
 				st.produced = {}
 			for r in p.line.produces:
 				st.produced[r] = int(st.produced.get(r, 0)) + int(p.line.produces[r])
+				_flow(b, r, int(p.line.produces[r]), false)
+		if measure_calls:
+			t = part_done("store goods", t)
 		resource_produced.emit(b, p.line.produces)
+		if measure_calls:
+			t = part_done("resource_produced listeners", t)
 	p.state = "idle"
 	_record(p, "idle")
 	_check_production(b)
+	if measure_calls:
+		t = part_done("next production", t)
 	building_changed.emit(b)
+	if measure_calls:
+		part_done("building_changed listeners (view)", t)
 
 
 func _set_line_state(b: Dictionary, i: int, s: String) -> void:
@@ -1185,6 +1673,70 @@ var _connected_cache := {}          # settlement id -> [island_change, {storage 
 
 ## Whether this computer's player is told about this storage tent: no way on roads and squares
 ## from the warehouse (nobody's job is hindered by it).
+## The port's: a fisherman's fish grounds in its reach, and how many of them another
+## fisherman (anybody's) reaches too: [all, shared]. Shared grounds are fished by both, and
+## each gets less of them.
+func fish_grounds(b: Dictionary) -> Array:
+	var r := int(data(b).radius)
+	var all := 0
+	var shared := 0
+	for f in _buildings_near(Rect2i(b.origin, size_of(b)), r):
+		if f.kind != "fishdeposit" or rects_distance2(b, f) > r * r:
+			continue
+		all += 1
+		for o in _buildings_near(Rect2i(f.origin, size_of(f)), r):
+			if o.kind == "fisherman" and not is_same(o, b) and rects_distance2(o, f) <= r * r:
+				shared += 1
+				break
+	return [all, shared]
+
+
+## The port's: from the merchants on a pavilion needs candles (one every two minutes); without
+## any in it (or burning) it gives half its faith.
+const FAITH := "11"
+const CANDLES := "56"
+const CANDLES_FROM := 4  # the merchants (the citizens get the pastry shop and alvearies: a tier to build them)
+
+## The tier of the building's owner.
+func owner_level(b: Dictionary) -> int:
+	var owner = player_by_id(building_owner(b))
+	return int(owner.settler_level) if owner != null else 0
+
+
+func short_of_candles(b: Dictionary) -> bool:
+	var owner = player_by_id(building_owner(b))
+	if owner == null or int(owner.settler_level) < CANDLES_FROM or int(b.inv.get(CANDLES, 0)) > 0:
+		return false
+	for p in b.lines:
+		if p.line.consumes.has(CANDLES) and p.state == "producing":
+			return false
+	return true
+
+
+## The port's: a field or pasture of the player's that no farm of his reaches lies unharvested
+## (the fork shows nothing); a new one is given time for its farm to be built.
+var _field_cache := {}  # field id -> [island_change, unreached]
+
+func field_unreached(b: Dictionary) -> bool:
+	if b.kind == "tree" or building_owner(b) != me \
+			or tick - int(b.get("built_at", -UNCONNECTED_GRACE)) < UNCONNECTED_GRACE:
+		return false
+	var st = settlement_of(b)
+	var change := island_change(int(st.island)) if st != null else -1
+	var kept = _field_cache.get(int(b.id))
+	if kept != null and kept[0] == change:
+		return kept[1]
+	var unreached := true
+	for f in _buildings_near(Rect2i(b.origin, size_of(b)), int(world.buildings.farm.radius)):
+		if data(f).fields_only and building_owner(f) == me:
+			var r := int(data(f).radius)
+			if rects_distance2(f, b) <= r * r:
+				unreached = false
+				break
+	_field_cache[int(b.id)] = [change, unreached]
+	return unreached
+
+
 func storage_warned(b: Dictionary) -> bool:
 	if building_owner(b) != me or tick - int(b.get("built_at", -UNCONNECTED_GRACE)) < UNCONNECTED_GRACE:
 		return false
@@ -1232,7 +1784,87 @@ func status_of(b: Dictionary) -> String:
 		return "not_connected" if storage_warned(b) else ""
 	if building_owner(b) != me:  # ConcreteObject.has_status_icon
 		return ""
-	return condition_of(b)
+	if b.has("unpaid"):
+		return "unpaid"  # the port's: stopped for want of gold
+	if b.kind in SHORT_OF_GOODS_ICON:
+		return _short_of_goods_icon(b)
+	if data(b).field:
+		return "no_farm" if field_unreached(b) else ""
+	if b.kind == "pavilion":
+		return "no_candles" if short_of_candles(b) and tick - int(b.get("built_at", -LOW_GRACE)) >= LOW_GRACE else ""
+	var condition := condition_of(b)
+	if condition == "low_productivity" and not _low_while_working(b):
+		return ""
+	return condition
+
+
+## The port's, for the player's icon only (the computer players judge as the fork): a
+## building switched on again does not show low productivity for the time it was paused,
+## and gets LOW_GRACE as a new one does (the fork's icon came at once and stayed for half a
+## minute while the first goods were on their way).
+func _low_while_working(b: Dictionary) -> bool:
+	if data(b).fields_only or b.lines.is_empty():
+		return true
+	var resumed := -LOW_GRACE
+	for p in b.lines:
+		var h: Array = p.history
+		for i in range(h.size() - 1, 0, -1):
+			if h[i - 1][1] == "paused" and h[i][1] != "paused":
+				resumed = maxi(resumed, int(h[i][0]))
+				break
+	if tick - resumed < LOW_GRACE:
+		return false
+	var total := 0.0
+	for p in b.lines:
+		total += _working_share(p)
+	return total / b.lines.size() < LOW_PRODUCTIVITY
+
+
+## The port's: buildings the fork shows no icons for (their output waits for the residents,
+## so "full" and low productivity say nothing) that still need goods brought: the "!" when
+## they mostly lacked them, the ZZZ when switched off.
+const SHORT_OF_GOODS_ICON := ["tavern"]
+
+func _short_of_goods_icon(b: Dictionary) -> String:
+	if b.lines.is_empty():
+		return ""
+	if b.lines.all(func(p): return p.get("paused", false)):
+		return "decommissioned"
+	if tick - int(b.get("built_at", -LOW_GRACE)) < LOW_GRACE:
+		return ""
+	var total := 0.0
+	for p in b.lines:
+		if _resumed_lately(p):
+			return ""
+		total += _working_share(p, ["producing", "full"])
+	return "low_productivity" if total / b.lines.size() < LOW_PRODUCTIVITY else ""
+
+
+func _resumed_lately(p: Dictionary) -> bool:
+	var h: Array = p.history
+	for i in range(h.size() - 1, 0, -1):
+		if h[i - 1][1] == "paused" and h[i][1] != "paused":
+			return tick - int(h[i][0]) < LOW_GRACE
+	return false
+
+
+## producing_share without the time the line was paused (with good: the share of those states).
+func _working_share(p: Dictionary, good := ["producing"]) -> float:
+	var first := tick - mini(STATISTICAL_WINDOW, tick - int(p.created))
+	var history: Array = p.history
+	var total := 0
+	var producing := 0
+	for i in history.size():
+		if history[i][1] == "paused":
+			continue
+		var start := maxi(int(history[i][0]), first)
+		var end := tick if i + 1 == history.size() else mini(int(history[i + 1][0]), tick)
+		if end <= start:
+			continue
+		total += end - start
+		if history[i][1] in good:
+			producing += end - start
+	return 1.0 if total == 0 else float(producing) / total
 
 
 ## The same for anybody's building (the AI looks at its own).
@@ -1313,8 +1945,8 @@ func providers_out_of_reach(b: Dictionary) -> Array:
 	var r := int(data(b).radius)
 	for p in b.lines:
 		for res in p.line.consumes:
-			if world.resources[res].tradeable:
-				continue
+			if res in _storable():
+				continue  # (from a storage too)
 			var kinds := _provider_kinds(res)
 			if kinds.is_empty() or kinds[0] in out:
 				continue
@@ -1349,6 +1981,7 @@ func _provider_kinds(res: String) -> Array:
 ## to move up) for DECLINE_MONTHS months in a row moves down a tier; its panel warns before.
 const DECLINE_MONTHS := 6
 var _last_decline_note := -MONTH
+var _last_few_note := -MONTH
 var declines := {}  # owner -> {good: houses moved down lacking it} (--tiertimes)
 # --tiertimes, how much a decline costs: the houses that ever moved down, each house's best tier,
 # and per owner the house-months spent below that best (not saved: test runs only)
@@ -1506,6 +2139,7 @@ func _level_up(b: Dictionary) -> void:
 func player_reached_level(p: Dictionary, level: int, origin: Vector2i) -> void:
 	if level > int(p.settler_level):
 		p.settler_level = level
+		trader.fit_posts()  # more trade slots
 		for o in buildings:
 			if not data(o).settler and building_owner(o) == str(p.id):
 				refresh_health(o)
@@ -1613,6 +2247,11 @@ func _level_check(b: Dictionary) -> void:
 			notify("SETTLERS_MOVED_OUT", b.origin, {})
 			settler_ruined.emit(b)
 		else:
+			# the port's: the fork moved them down without a word (after the black death too)
+			if b.inhabitants < inhabitants_min(b) and building_owner(b) == me and tick - _last_few_note >= MONTH:
+				_last_few_note = tick
+				var plague: bool = tick - int(b.get("plague_deaths_at", -10 * MONTH)) < 3 * MONTH
+				notify("SETTLERS_MOVED_DOWN_PLAGUE" if plague else "SETTLERS_MOVED_DOWN_FEW", b.origin, {})
 			_set_level(b, b.level - 1)
 
 
@@ -1719,25 +2358,60 @@ func _targets_in_range(u: Dictionary) -> Array:
 	var r: int = int(data(u.home).radius)
 	var out := _buildings_near(Rect2i(u.home.origin, size_of(u.home)), r).filter(func(t): return _in_range(u, t))
 	_range_cache[key] = [u, out]
+	var bucket := _range_bucket(u.home.origin)
+	if not _range_homes.has(bucket):
+		_range_homes[bucket] = []
+	_range_homes[bucket].append(key)
+	return out
+
+
+## The keys of _range_cache by their home's place (RANGE_BUCKET tiles a side): a building
+## that comes or goes is only in reach of the homes near it (each looked through all keys of
+## a big map, ~3 ms for every tree cut).
+const RANGE_BUCKET := 16
+var _range_homes := {}  # bucket -> keys of _range_cache
+var _max_radius := -1
+
+
+func _range_bucket(c: Vector2i) -> Vector2i:
+	return Vector2i(floori(c.x / float(RANGE_BUCKET)), floori(c.y / float(RANGE_BUCKET)))
+
+
+## The keys of the homes that may reach b (within the largest radius of any building).
+func _range_keys_near(b: Dictionary) -> Array:
+	if _max_radius < 0:
+		for d in world.buildings.values():
+			_max_radius = maxi(_max_radius, int(d.get("radius", 0)))
+	var size := size_of(b)
+	var reach := _max_radius + MAX_BUILDING_SIDE
+	var lo := _range_bucket(b.origin - Vector2i(reach, reach))
+	var hi := _range_bucket(b.origin + size + Vector2i(reach, reach))
+	var out := []
+	for bx in range(lo.x, hi.x + 1):
+		for by in range(lo.y, hi.y + 1):
+			out.append_array(_range_homes.get(Vector2i(bx, by), []))
 	return out
 
 
 func _range_added(b: Dictionary) -> void:
-	for key in _range_cache:  # a new building comes last in buildings, so last in the lists
-		var c: Array = _range_cache[key]
-		if c[0].home.get("removed", false):
+	for key in _range_keys_near(b):  # a new building comes last in buildings, so last in the lists
+		var c = _range_cache.get(key)
+		if c == null or c[0].home.get("removed", false):
 			continue
 		if _in_range(c[0], b):
 			c[1].append(b)
 
 
 func _range_removed(b: Dictionary) -> void:
-	for key in _range_cache.keys():
-		var c: Array = _range_cache[key]
+	for key in _range_keys_near(b):
+		var c = _range_cache.get(key)
+		if c == null:
+			continue
 		if is_same(c[0].home, b):
 			_range_cache.erase(key)
-		else:
-			erase_same(c[1], b)
+			erase_same(_range_homes[_range_bucket(b.origin)], key)
+		elif not c[1].is_empty():
+			erase_sorted(c[1], b, "bseq")  # (each list in the order of buildings)
 
 
 var _tree_grid = null  # [change_id, trees in the order of buildings, cell bucket -> indices]
@@ -1790,6 +2464,40 @@ func _in_range(u: Dictionary, target: Dictionary) -> bool:
 	return rects_distance2(u.home, target) <= r * r
 
 
+## The goods a building's collectors fetch for which nothing within its radius provides
+## (no storage of its settlement, no producer): its panel says so (a tavern far from any
+## storage stood idle without a word). Range and settlement as _in_range.
+func unsupplied(b: Dictionary) -> Array:
+	var d := data(b)
+	var r: int = int(d.radius)
+	if r <= 0 or d.collectors.is_empty() or d.fields_only or is_storage(b) or b.get("lines", []).is_empty():
+		return []
+	var wanted := {}
+	for line in d.productions:
+		for res in line.consumes:
+			if res != CANDLES or owner_level(b) >= CANDLES_FROM:  # (a sailors' pavilion needs none)
+				wanted[res] = true
+	if wanted.is_empty():
+		return []
+	var st = settlement_of(b)
+	for t in _buildings_near(Rect2i(b.origin, size_of(b)), r):
+		if is_same(t, b) or t.get("removed", false) or rects_distance2(b, t) > r * r:
+			continue
+		var t_st = settlement_at(t.origin)
+		if t_st != null and not is_same(t_st, st):
+			continue
+		if t.kind == "tree" and t_st == null:
+			continue
+		if is_storage(t):
+			return []
+		for line in data(t).productions:
+			for res in line.produces:
+				wanted.erase(res)
+		if wanted.is_empty():
+			return []
+	return wanted.keys()
+
+
 func _search_job(u: Dictionary) -> void:
 	if u.get("removed", false):
 		return
@@ -1808,7 +2516,7 @@ func _search_job(u: Dictionary) -> void:
 		var st := _store(home)
 		stored = st.inventory
 		limits = int(st.limit)
-		wanted = _tradeable().filter(func(r): return limits - int(stored.get(r, 0)) > 0)
+		wanted = _storable().filter(func(r): return limits - int(stored.get(r, 0)) > 0)
 	else:
 		wanted = needed(home)
 	if not wanted.is_empty():
@@ -2086,6 +2794,8 @@ const FACING := {Vector2i(1, 0): 0, Vector2i(1, -1): 45, Vector2i(0, -1): 90, Ve
 func _walk_step(u: Dictionary, path: Array, i: int, done: Callable, walk_id: int) -> void:
 	if u.walk_id != walk_id or u.get("removed", false):
 		return
+	if explore.enabled and u.has("owner") and traffic.sails(u):
+		explore.ship_at(u, path[i])
 	if int(u.get("hold_until", 0)) > tick:  # MovingWeaponHolder.stop_for: firing, it waits
 		u.cell = path[i]
 		u.seg = null
@@ -2199,15 +2909,19 @@ func paths_changed(at = null, road := true) -> void:
 
 ## The storage buildings, in the order of `buildings`.
 func _storages() -> Array:
-	if _storage_list == null:
-		_storage_list = buildings.filter(func(b): return is_storage(b))
+	if _storage_list == null:  # (by kind: most of the thousands of buildings are trees)
+		_storage_list = []
+		for kind in by_kind:
+			if not by_kind[kind].is_empty() and is_storage(by_kind[kind][0]):
+				_storage_list.append_array(by_kind[kind])
+		_storage_list.sort_custom(func(a, b): return int(a.bseq) < int(b.bseq))
 	return _storage_list
 
 
 ## Paths between two buildings are kept until the map changes: the search is deterministic,
 ## so the result is the same, but a search that finds no way can take tens of ms (the
 ## collectors ask every 2 s, which made the view stutter).
-func find_path(u: Dictionary, from: Dictionary, to: Dictionary) -> Array:
+func find_path(u: Dictionary, from: Dictionary, to: Dictionary, longest := MAX_PATH_COST) -> Array:
 	var key = null
 	var kept: Dictionary
 	if from.has("id") and to.has("id"):
@@ -2221,14 +2935,14 @@ func find_path(u: Dictionary, from: Dictionary, to: Dictionary) -> Array:
 		if kept.has(key):
 			return kept[key].duplicate()
 	var started := Time.get_ticks_usec()
-	var path := _search_path(u, from, to)
+	var path := _search_path(u, from, to, longest)
 	measure_path("land_path", started)
 	if key != null:
 		kept[key] = path.duplicate()
 	return path
 
 
-func _search_path(u: Dictionary, from: Dictionary, to: Dictionary) -> Array:
+func _search_path(u: Dictionary, from: Dictionary, to: Dictionary, longest := MAX_PATH_COST) -> Array:
 	var starts := cells_of(from)
 	var goals := {}
 	for c in loading_cells(to):
@@ -2290,12 +3004,13 @@ func _search_path(u: Dictionary, from: Dictionary, to: Dictionary) -> Array:
 			if moves == "water" and beach_edge.call(n):
 				step_cost *= BEACH_EDGE_COST  # only where they must: leaving or reaching the fisher
 			var nc: int = item[2] + step_cost
-			if nc > MAX_PATH_COST:
+			var whole: int = nc + _path_estimate(n, g0, g1, diagonal)
+			if whole > longest:
 				continue
 			if not cost.has(n) or cost[n] > nc:
 				cost[n] = nc
 				prev[n] = c
-				_heap_push(heap, [nc + _path_estimate(n, g0, g1, diagonal), n, nc])
+				_heap_push(heap, [whole, n, nc])
 	if found == null:
 		return []
 	var path := []
@@ -2438,6 +3153,7 @@ func add_ship(cell: Vector2i, cargo: Dictionary, id := -1, unit_data := {}, unit
 	if own:
 		combat.init_ship(ship, owner)
 		ships.append(ship)
+		explore.ship_at(ship, cell)
 		ship_added.emit(ship)
 	elif not pirate:
 		trader_added.emit(ship)
@@ -2491,6 +3207,7 @@ func move_ship(ship: Dictionary, target: Vector2i, arrived := Callable(), force 
 	if path.is_empty():
 		return false
 	ship.erase("goal")
+	ship.erase("end_checked")  # as in move_ship_path
 	path = traffic.clear_course(ship, path)
 	ship.erase("step_check")
 	ship.action = "move"
@@ -2578,7 +3295,9 @@ func stop_ship(ship: Dictionary) -> void:
 	add_call(func():
 		if ship.walk_id == walk and ship.seg != null:
 			ship.cell = end
-			ship.seg = null, int(ship.seg[2]) + int(ship.seg[3]) - tick)
+			ship.seg = null
+			if explore.enabled and ship.has("owner") and traffic.sails(ship):
+				explore.ship_at(ship, end), int(ship.seg[2]) + int(ship.seg[3]) - tick)
 
 
 ## Move to the nearest sea tile for which goal(tile) holds (UH: a move to a Circle or an
@@ -2598,6 +3317,7 @@ func move_ship_to(ship: Dictionary, goal: Callable, arrived := Callable(), withi
 func move_ship_path(ship: Dictionary, path: Array, arrived := Callable()) -> bool:
 	ship.goal = ship.get("next_goal")
 	ship.erase("next_goal")
+	ship.erase("end_checked")  # a new voyage looks again whether its end is taken (traffic.way_on)
 	path = traffic.clear_course(ship, path)
 	ship.action = "move"
 	ship.target = path[-1]
@@ -2621,9 +3341,23 @@ func move_ship_path(ship: Dictionary, path: Array, arrived := Callable()) -> boo
 ## looked at).
 func sea_path_to(a: Vector2i, goal: Callable, limit := 40000, within := Rect2i()) -> Array:
 	var started := Time.get_ticks_usec()
-	var path := _sea_path_to(a, goal, limit) if _goal_possible(goal, within) else []
+	# with `within`: an A* towards it (the whole sea was searched: up to 200 ms on a big
+	# map), else the search made ahead from a (prepare_sea_search) or Dijkstra
+	# a far voyage into `within`: the C++ grid's way (the A* in GDScript took 30-40 ms for a
+	# way across the map, twice when the end was taken), else the searches above
+	var search := func(g: Callable) -> Array:
+		if within.has_area():
+			var far := _sea_path_grid(a, within, g)
+			if not far.is_empty():
+				return far
+		if not within.has_area() or _sea_floods.has(a) or _sea_mask.is_empty() or not _sea_rect.has_point(a):
+			return _sea_path_to(a, g, limit)
+		return _sea_path_to_packed(a, g, limit, Vector2.ZERO, -1.0, within)
+	var path: Array = search.call(goal) if _goal_possible(goal, within) else []
 	if _end_taken(a, path):
-		var free := _sea_path_to(a, _free_goal(a, goal), limit)
+		# (no free tile in `within`: no search of the whole sea for one, as in sea_path_near)
+		var free_goal := _free_goal(a, goal)
+		var free: Array = search.call(free_goal) if _goal_possible(free_goal, within) else []
 		if not free.is_empty() or traffic.on(path[-1], traffic.on(a)) != null:
 			path = free  # (a crowded end is better than none)
 	measure_path("sea_path_to", started)
@@ -2688,9 +3422,13 @@ static func circle_bound(c: Vector2, r: float) -> Rect2i:
 
 ## Whether a sea tile in `within` (no rect: anywhere) may be a goal.
 ## sea_path_to a tile within radius of centre (Circle: the fork's ship.move to a circle is
-## an A* too), searched towards it.
-func sea_path_near(a: Vector2i, centre: Vector2, radius: float, limit := 40000) -> Array:
+## an A* too), searched towards it. When the bay is full of ships the way may end up to
+## CROWDED_BAY_EXTRA further out (not with widen false: a ship that is to build there);
+## near_radius tells the caller the circle the way ends in, for the ship's next_goal.
+var near_radius := 0.0
+func sea_path_near(a: Vector2i, centre: Vector2, radius: float, limit := 40000, widen := true) -> Array:
 	var started := Time.get_ticks_usec()
+	near_radius = radius
 	var goal := func(p): return Vector2(p).distance_to(centre) <= radius
 	var path := []
 	# the search made ahead from a (prepare_sea_search) where there is one, else the A*
@@ -2699,23 +3437,81 @@ func sea_path_near(a: Vector2i, centre: Vector2, radius: float, limit := 40000) 
 			return _sea_path_to(a, g, limit)
 		return _sea_path_to_packed(a, g, limit, centre, radius)
 	if _goal_possible(goal, circle_bound(centre, radius)):
-		path = search.call(goal)
+		path = _sea_path_near_grid(a, centre, radius, goal)
+		if path.is_empty():
+			path = search.call(goal)
 		if _end_taken(a, path):
 			# a tile clear of the other ships; where none is free (a small bay full of ships)
 			# the crowded end, as in sea_path_to: the search for a free one would fail, and it
 			# would cost a whole search of the sea each time
 			var free_goal := _free_goal(a, goal)
 			if _goal_possible(free_goal, circle_bound(centre, radius)):
-				var free: Array = search.call(free_goal)
+				var free: Array = _sea_path_near_grid(a, centre, radius, free_goal)  # (far: as the first)
+				if free.is_empty():
+					free = search.call(free_goal)
 				if not free.is_empty() or traffic.on(path[-1], traffic.on(a)) != null:
 					path = free
 			elif traffic.on(path[-1], traffic.on(a)) != null:
+				# the bay is full: the first tile clear of ships a little further out, beside
+				# the others (ffr seed 40: from minute 128 every bay of the AIs' warehouses was
+				# full of idle ships, no voyage found its way, and Hard's 28 trade ships lay
+				# idle for 20 minutes while its houses moved down for meat)
+				var me = traffic.on(a)
+				var wide := radius + CROWDED_BAY_EXTRA
+				var beside := func(p: Vector2i) -> bool:
+					return Vector2(p).distance_to(centre) <= wide and traffic.on(p, me) == null
 				path = []
+				if widen and _goal_possible(beside, circle_bound(centre, wide)):
+					path = _sea_path_near_grid(a, centre, wide, beside)
+					if path.is_empty():
+						path = search.call(beside)
+					if not path.is_empty():
+						near_radius = wide
 	measure_path("sea_path_near", started)
 	return path
 
 
-## Another ship lies where the way ends (the one that starts at a is itself).
+## A far voyage (a ship across the map: the A* in GDScript took up to 130 ms): the C++
+## grid's way to the circle's sea tile nearest to the ship, up to the first tile of the
+## circle on it. [] when it is near, or there is no such way (the search above then).
+const NEAR_BY_GRID := 40
+const CROWDED_BAY_EXTRA := 4  # tiles further out a ship ends when the warehouse's bay is full
+func _sea_path_near_grid(a: Vector2i, centre: Vector2, radius: float, goal: Callable) -> Array:
+	if Vector2(a).distance_to(centre) - radius < NEAR_BY_GRID:
+		return []
+	return _sea_path_grid(a, circle_bound(centre, radius), goal, false)
+
+
+## The C++ grid's way to the goal tile of the box nearest to a, cut at its first goal tile;
+## [] when a is within NEAR_BY_GRID of the box (unless the caller checked that itself) or
+## there is no such way.
+func _sea_path_grid(a: Vector2i, box: Rect2i, goal: Callable, check_near := true) -> Array:
+	var g := _sea_grid
+	if g == null or not g.is_in_boundsv(a) or g.is_point_solid(a):
+		return []
+	if check_near:
+		var gx := maxi(maxi(box.position.x - a.x, a.x - (box.end.x - 1)), 0)
+		var gy := maxi(maxi(box.position.y - a.y, a.y - (box.end.y - 1)), 0)
+		if Vector2(gx, gy).length() < NEAR_BY_GRID:
+			return []
+	var best = null
+	for y in range(box.position.y, box.end.y):
+		for x in range(box.position.x, box.end.x):
+			var c := Vector2i(x, y)
+			if g.is_in_boundsv(c) and not g.is_point_solid(c) and goal.call(c) \
+					and (best == null or Vector2(c).distance_squared_to(Vector2(a)) < Vector2(best).distance_squared_to(Vector2(a))):
+				best = c
+	if best == null:
+		return []
+	var path := Array(g.get_id_path(a, best))
+	if path.is_empty() or path[-1] != best:
+		return []
+	for i in path.size():
+		if goal.call(path[i]):
+			return path.slice(0, i + 1)
+	return path
+
+
 ## A ship ends its course on a tile no other ship stands on, nor beside it: a ship is longer
 ## than its tile, and two moored side by side at a warehouse lay one in the other.
 func _end_taken(a: Vector2i, path: Array) -> bool:
@@ -2748,8 +3544,17 @@ func _goal_possible(goal: Callable, within: Rect2i) -> bool:
 ## With radius >= 0 an A* towards the circle (centre, radius) that is the goal: the
 ## heap holds cost + the straight distance to the circle (x 12, never more than the way
 ## there), so the search goes towards it instead of through the whole sea; the path is
-## as short.
-func _sea_path_to_packed(a: Vector2i, goal: Callable, limit: int, centre := Vector2.ZERO, radius := -1.0) -> Array:
+## as short. With a box (and no circle) the same towards that rect, outside which the
+## goal never holds.
+func _sea_path_to_packed(a: Vector2i, goal: Callable, limit: int, centre := Vector2.ZERO, radius := -1.0,
+		box := Rect2i()) -> Array:
+	if radius >= 0.0:  # the circle's box too: the larger of both estimates (both never too much)
+		box = circle_bound(centre, radius)
+	var towards_box := box.has_area()
+	var bx0 := box.position.x
+	var by0 := box.position.y
+	var bx1 := box.end.x - 1
+	var by1 := box.end.y - 1
 	var rx := _sea_rect.position.x
 	var ry := _sea_rect.position.y
 	var w := _sea_rect.size.x
@@ -2768,7 +3573,10 @@ func _sea_path_to_packed(a: Vector2i, goal: Callable, limit: int, centre := Vect
 	var hc := PackedInt32Array()  # the heap: costs and cells side by side (_heap_push/_pop)
 	var hi := PackedInt32Array()
 	var d0 := Vector2(a).distance_to(centre) - radius
-	hc.append(int(d0 * 12.0) if radius >= 0.0 and d0 > 0.0 else 0)
+	var e0 := int(d0 * 12.0) if radius >= 0.0 and d0 > 0.0 else 0
+	if towards_box:
+		e0 = maxi(e0, _box_estimate(a.x, a.y, bx0, by0, bx1, by1))
+	hc.append(e0)
 	hi.append(start)
 	var found := -1
 	var seen := 0
@@ -2803,10 +3611,14 @@ func _sea_path_to_packed(a: Vector2i, goal: Callable, limit: int, centre := Vect
 				i = smallest
 		var cx := c % w
 		var cy := c / w
-		if radius >= 0.0:  # the heap holds cost + estimate: back to the cost
+		var ce := 0  # the heap holds cost + estimate: back to the cost
+		if radius >= 0.0:
 			var de := Vector2(cx + rx, cy + ry).distance_to(centre) - radius
 			if de > 0.0:
-				c_cost -= int(de * 12.0)
+				ce = int(de * 12.0)
+		if towards_box:
+			ce = maxi(ce, _box_estimate(cx + rx, cy + ry, bx0, by0, bx1, by1))
+		c_cost -= ce
 		if c_cost > cost[c]:
 			continue
 		seen += 1
@@ -2827,10 +3639,14 @@ func _sea_path_to_packed(a: Vector2i, goal: Callable, limit: int, centre := Vect
 				cost[n] = nc
 				prev[n] = c
 				var fc := nc
+				var ne := 0
 				if radius >= 0.0:
 					var dn := Vector2(nx + rx, ny + ry).distance_to(centre) - radius
 					if dn > 0.0:
-						fc += int(dn * 12.0)
+						ne = int(dn * 12.0)
+				if towards_box:
+					ne = maxi(ne, _box_estimate(nx + rx, ny + ry, bx0, by0, bx1, by1))
+				fc += ne
 				# push
 				hc.append(fc)
 				hi.append(n)
@@ -2855,6 +3671,14 @@ func _sea_path_to_packed(a: Vector2i, goal: Callable, limit: int, centre := Vect
 		p = prev[p]
 	path.reverse()
 	return path
+
+
+## The cheapest a way from (x, y) into the box (x0..x1, y0..y1) can be: straight steps 12,
+## diagonal ones 17 (never more than the way, so the A* still finds a shortest one).
+static func _box_estimate(x: int, y: int, x0: int, y0: int, x1: int, y1: int) -> int:
+	var dx := maxi(maxi(x0 - x, x - x1), 0)
+	var dy := maxi(maxi(y0 - y, y - y1), 0)
+	return 12 * maxi(dx, dy) + 5 * mini(dx, dy)
 
 
 var _sea_floods := {}  # start cell -> [cells in the order the search reaches them, prev]
@@ -3190,7 +4014,7 @@ static func _p(a: Array) -> Vector2i:
 
 const BUILDING_FIELDS := ["health", "health_max", "weapons", "inv", "level", "inhabitants", "last_tax", "extra", "upgrading",
 	"upgrade_at", "next_month", "connected", "queue", "ship_job", "next_job", "st_id",
-	"last_usage_tick", "manual_upgrade", "month_seq", "upgrade_seq", "lacking_months"]
+	"last_usage_tick", "manual_upgrade", "month_seq", "upgrade_seq", "lacking_months", "line_turn", "plague_deaths_at", "tower_off", "unpaid"]
 
 
 ## The simulation part of a building (the view saves kind, set, origin, rotation).
@@ -3237,6 +4061,7 @@ func save_state() -> Dictionary:
 		"animals": animals.save_state(),
 		"animals_check": animals.next_check - tick,
 		"disasters": disasters.save_state(),
+		"explore": explore.save_state(),
 	}
 
 
@@ -3271,6 +4096,7 @@ func _load_settlement(e: Dictionary, island: int) -> Dictionary:
 	if e.has("area"):
 		st.saved_area = e.area
 	settlements.append(st)
+	trader.fit_posts()  # (an older save's three; the players are loaded first)
 	return st
 
 
@@ -3290,6 +4116,7 @@ var _legacy_settlement = null  # an old save's storage, made a settlement after 
 func load_state(d: Dictionary) -> void:
 	calls.clear()
 	tick = int(d.tick)
+	flow_since = tick
 	if d.has("players"):  # older saves: only the local player (the one made in _init)
 		players = []
 		for e in d.players:
@@ -3317,10 +4144,12 @@ func load_state(d: Dictionary) -> void:
 	next_unit = int(d.next_unit)
 	next_costs = int(d.next_costs)
 	call_seq = int(d.get("call_seq", 0))
+	explore.load_state(d.get("explore", {}))  # older saves: the whole map known
 	players[0].settler_level = int(d.get("settler_level", 0))
 	# a save from before a tier was ported has not reached the new highest tier
 	var tiers: int = int(d.get("tiers", d.get("tax", []).size()))
 	players[0].max_tier_notified = bool(d.get("max_tier_notified", false)) and tiers == level_max + 1
+	trader.fit_posts()
 	add_call(_pay_running_costs, next_costs - tick)
 
 
@@ -3615,4 +4444,14 @@ func finish_load(d: Dictionary, by_id: Dictionary) -> void:
 	else:
 		trader.start()  # a save from before the trader
 	next_unit = int(d.next_unit)
+	_add_missing_collectors()
 	inventory_changed.emit()
+
+
+## A save from before a building got collectors (the pavilion its carrier for candles).
+func _add_missing_collectors() -> void:
+	for b in buildings:
+		for unit_type in data(b).collectors:
+			var have: int = _units_by_home.get(int(b.id), []).filter(func(u): return u.type == unit_type).size()
+			for i in int(data(b).collectors[unit_type]) - have:
+				_add_collector(unit_type, b)

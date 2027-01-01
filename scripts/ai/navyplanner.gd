@@ -28,6 +28,14 @@ const DANGER_HIT := 3.0
 const DANGER_MINUTES := 20
 const DANGER_CELL_CAP := 10.0
 const TPS := 16
+# the port's: a blockade. BLOCKADE_LOSSES own trade ships sunk under fire
+# within BLOCKADE_WINDOW minutes: no new trade ships for BLOCKADE_MINUTES, the gold and the
+# boat builder free for the frigate's cannons and the frigate. Seed 3: Hard sank 48 of
+# Standard's ships, most just built at the same spot; the next one always took the gold and
+# the yard, so it never had a frigate
+const BLOCKADE_LOSSES := 3
+const BLOCKADE_WINDOW := 10
+const BLOCKADE_MINUTES := 15
 
 var ai
 var _sightings := {}     # player id -> {ship id: tick last seen}
@@ -38,6 +46,8 @@ var _sunk_under_fire := false
 var _warships := {}      # own warship ids at the last tick
 var wanted := 0
 var _danger := {}        # Vector2i cell -> [weight, tick of the last note]
+var _trade_losses := []  # ticks: own trade ships sunk under fire
+var _blockade_until := -1
 
 
 func _init(owner) -> void:
@@ -59,7 +69,8 @@ func save_state() -> Dictionary:
 		"health": _health.keys().map(func(id): return [id, _health[id]]),
 		"sightings": _sightings.keys().map(func(o): return [o, _sightings[o].keys().map(
 			func(id): return [id, _sightings[o][id]])]),
-		"danger": _danger.keys().map(func(c): return [c.x, c.y, _danger[c][0], _danger[c][1]])}
+		"danger": _danger.keys().map(func(c): return [c.x, c.y, _danger[c][0], _danger[c][1]]),
+		"trade_losses": _trade_losses, "blockade_until": _blockade_until}
 
 
 func load_state(d: Dictionary) -> void:
@@ -79,6 +90,8 @@ func load_state(d: Dictionary) -> void:
 		for f in e[1]:
 			seen[int(f[0])] = int(f[1])
 		_sightings[str(e[0])] = seen
+	_trade_losses = d.get("trade_losses", []).map(func(t): return int(t))
+	_blockade_until = int(d.get("blockade_until", -1))
 	_danger = {}
 	for e in d.get("danger", []):
 		_danger[Vector2i(int(e[0]), int(e[1]))] = [float(e[2]), int(e[3])]
@@ -86,6 +99,11 @@ func load_state(d: Dictionary) -> void:
 
 func alarmed() -> bool:
 	return sim.tick < _alarm_until
+
+
+## Too many trade ships lost lately, no new ones for a while.
+func blockaded() -> bool:
+	return sim.tick < _blockade_until
 
 
 ## At war with another player (the pirate alone does not count), or alarmed.
@@ -268,6 +286,13 @@ func _notice_attacks(now: int) -> void:
 func _on_sunk(ship: Dictionary) -> void:
 	if str(ship.get("owner", "")) == str(ai.player.id) and _hostile_warship_near(Vector2(sim.ship_cell(ship))):
 		_sunk_under_fire = true
+		if not sim.combat.is_warship(ship):
+			var now: int = sim.tick
+			_trade_losses = _trade_losses.filter(func(t): return now - int(t) < BLOCKADE_WINDOW * 60 * TPS)
+			_trade_losses.append(now)
+			if _trade_losses.size() >= BLOCKADE_LOSSES:
+				_blockade_until = now + BLOCKADE_MINUTES * 60 * TPS
+				_trade_losses = []
 
 
 ## Building.start_repairs: a hit on one of its buildings is danger there (once in 30 s).

@@ -2,6 +2,68 @@
 
 What changed for players, newest first. Release notes are taken from here.
 
+## 0.4.0 (not released yet)
+
+- On the first start a window tells that the game is young: bugs are to be expected, computer players may still play poorly (more so without the free trader), there is no victory yet (soldiers come later, for now you fight at sea), how you can still lose, and that saved games are kept on an update.
+- "Report a problem" in the main menu tells where to report a bug (itch.io, e-mail or GitHub), names the newest saved game to send along, tells how to get a log of slow frames, and opens the game's folder.
+- The unexplored map is on by default (and switched on once for those who played before): the map is dark where your ships and buildings have not been, a lookout sees 20 tiles, and the new game window hides the map's preview under old paper. Computer players found their first settlement only after a human did, or after two minutes.
+- When your gold does not cover the running costs, defense towers and production stop until the balance is even again, and start again one a month. They show a new sign, a money sack with a red cross. What the houses need, and the liquor and candles behind the tavern and the pavilion, is never stopped while it is short. A building whose good is running short starts first, and pausing or starting a line by hand no longer keeps the game from starting the others again.
+- Defense towers stand at least 12 tiles from your other towers and cost 25 gold a month; a tower can be switched off (no fire, 5 gold a month). A place too near another tower, or still unexplored, says so when you try to build there.
+- The pavilion needs candles from the merchants on: alvearies round a farm and a pastry shop make them. The pastry shop makes sugar and candles in two lines, each of which can be paused alone.
+- The spice field, the blender and the cocoa field have left the build menu until their goods are of use: nobody takes condiments or confectionery yet. Those already built work on.
+- A frigate's hold takes 2 goods and 60 tons, no longer as much as a huker's.
+- The doctor uses medical herbs all the time and the Black Death breaks out more rarely where a doctor reaches. A house that moves down for too few people says so, naming the Black Death when it took them.
+- A house shows a needed good only after waiting 30 seconds for it, and not while a resident is fetching it. A needed service shows the icon of the building that provides it (a tavern for get-together).
+- A warehouse trades more goods at once at higher tiers: four slots with citizens, five with merchants.
+- The goods made and used a minute show in the top bar's tips and the production overview. A building's card tells what it makes and takes, how many buildings feed it and how many houses it supplies; a farm's card how many fields fit round it.
+- A field's name shows under the mouse; a field no farm reaches shows the "!"; a fisherman's panel tells how many of its fish grounds it shares with others.
+- A ship on a trade route tells when the storage it is to unload at has no room for the goods, and when it cannot reach a warehouse whose harbour is full of ships. A message tells when the free trader could not land at your warehouse for the ships in its harbour.
+- Ships sent to the same place no longer lie one inside the other, a ship sent to a crowded warehouse bay ends beside the others, also when the bay is full (it found no way, and in big games every trade ship of a computer player stood still), and a fleeing trade ship flees from every enemy warship near it.
+- A frigate flies its owner's colour: every player's frigates used to have the same green flags.
+- The main menu is the ship's wheel again, modernised (Settings: Old menu / New menu); back in the main menu its music fades in as at the start.
+- Battle music plays only for a fight in view and fades out soon after its last shot. A new track, "RPG Never Go Full Bard" by Hitctrl.
+- Merchants' towns are more colourful: their houses come in two or three colours each, and a merchant's house of the Canary Islands and the Spanish Caribbean with a long wooden balcony replaces the tall white one, which looked too modern. Their churches are no longer all the same white gothic one: an English brick church with a clock tower, a Dutch one with a belfry on its roof and a Spanish one with a domed bell tower, each in two colours. Towns of older saved games take the new looks too.
+- The doctor's house shows a mortar and pestle, the apothecaries' sign of the time, in place of the red cross (an emblem of 1863, and a protected one); so do the medical herbs' icons.
+- New houses: eight citizens' houses (four with a stone ground floor and a timber-framed upper storey, four with squared corner stones), a fourth settlers' house and a new pioneers' hut. The village school of the settlers is a long yellow schoolhouse.
+- An autosave that cannot be written (a full or read-only disk) no longer counts the game as saved, so leaving still offers to save it.
+- Loading another game asks first whether to save the running one; saving before leaving uses the save dialog; quitting right after a save no longer asks again.
+- The top bar's goods stay in one row and can show every good a workshop makes; its tips no longer vanish at once.
+- Smoother play in big games: autosaves are written in the background, ships find their way faster, and a new storage tent, placing a building or many trees no longer stall the game; computer players think in small steps instead of all at once, and the pictures of a sea fight are loaded before the game starts. The picture no longer freezes for a moment when the mouse first comes over a ship or a building is first clicked, and a selected ship no longer lowers the frame rate.
+- Games saved by this version are not opened by 0.3 and older, and this version and 0.3 do not join the same network game. Games saved by 0.3 still load.
+- Computer players:
+  - Every level gets the fixes below; the levels differ only in deliberate rules (pace, growth, island choice, war).
+  - They build the candle chain, buy a frigate's cannons first at war, keep a warship to guard their trade ships, turn trade ships back from danger and stop ordering new ones while their trade is blockaded. Weak warships flee home, idle ones nearby join a fight.
+  - Easy and Very easy never start a war themselves (they still fight back).
+  - Founding: a ship waits at the warehouse until it has its goods, only trade ships found settlements (a frigate had no room for the tools), and Hard takes free islands while its villages still grow.
+  - A village with no room for more houses builds its pavilion, school and goods with the houses it has (one stayed with the sailors all game, waiting for houses it had no room for).
+  - Without the free trader, a settlement whose tool chain finds no room (a mine with no way for its road) plays on and buys its tools instead of building nothing for the rest of the game.
+  - Without the free trader, the tools of the founding ship go first to what the Settlers need (pavilion, clay, bricks and cloth), before the boat builder and a second town, and tools that no longer reach for the whole tool chain are used instead of being kept for good. Houses go up first where the pavilion reaches them. Towns that stood still at 25 to 60 people with thousands of gold now reach the Settlers.
+  - Without the free trader, a town with a boat builder keeps the tools for three new trade ships, so a player that loses its last ship can build another.
+  - A computer player's boat builder keeps a new trade ship on the slipway for up to five minutes while enemy warships lie before the yard.
+  - At war their fleets no longer besiege a harbour: after an attack a fleet sails home and leaves that player alone for ten minutes, starts no other war meanwhile, and does not go after trade ships near a warehouse of their own. This counts for your harbour too; pirates attack as before.
+  - Their trade ships turn back from an enemy warship before its cannons reach them (they waited until it was much too near).
+  - On an island without clay they let their houses move up to the settlers, look for an island with clay for their next village and no longer wait for bricks they cannot make.
+  - A new village is started before anything else: no further settlement is founded and the other settlements leave the gold until it has its main square and first houses (one founded a village and a feeder island at once, spent all its gold on the feeder and kept a bare warehouse all game).
+  - The easier levels think a little before their first island (Standard half a minute, Easy and Very easy a minute), so Hard is no longer beaten to the best one and left the smallest island.
+  - A town whose carts cannot keep up builds another storage tent instead of a road it already has (goods lay full in the workshops while big towns' houses lacked them and moved down).
+  - Founding: the ship for a new settlement waits at the warehouse and takes the boards as they come, before the houses use them; a small village takes a free island when half built, and only an island with room for a village (one with room for three houses left Hard broke all game).
+  - Idle ships sail a little way out of the warehouse's bay, so it stays free for those loading there, and a computer player keeps at most four trade ships per settlement (one had 48), a small one fewer: one per settlement, at least two, and one more for every 40 inhabitants.
+  - A full village grows on free land near it, and goes back to house spots its storage tents did not reach before; fields in surplus are replaced sooner, no fields or pens are built for a workshop that has no room, and a storage tent meant to reach a house spot is built only where it reaches it (one computer player built dozens far away and went broke).
+  - A village whose next block of houses does not fit builds a smaller one, and a full village with too few houses for the citizens founds another village before an island for goods (two stayed under a hundred people all game).
+  - Only Hard settles on an island where a human player has a settlement; Easy and Very easy share an island with another computer player only when no free one is left, or for their first town when the free ones are too small for it or, without the free trader, lack clay or iron.
+  - The first island has room for the houses the citizens need, when there is such an island (one a player drew by chance held 11 houses and its town stayed at about 100 people for the whole game), and none sails for an island another computer player's ship is already on its way to: ships that were beaten to it turned round again and again and ended on what was left.
+  - Trade ships of every level turn back from an enemy warship ahead, and after three lost in ten minutes no new ones are built for a quarter of an hour (Easy and Very easy sent one after another to be sunk, until they had neither gold nor cloth). Only Standard and Hard send warships along.
+  - One with towns on two islands and no ship left saves for a new one, sells what was put aside for the other island, and builds a second yard where the cloth is, also when the houses there wear all of it (two waited two hours for a ship beside free islands). A yard that finds no other way to the coast takes the place of planned forest.
+  - One that is short of gold stops workplaces it can spare a little earlier, until it has some gold again.
+  - Warships that are too weak sail home and stay there until the way is clear, and fire back at the one that attacks them (one on a trade voyage was sent home and out again every two seconds, to and fro under the enemy's guns until it sank).
+  - The first weaver comes before a second farm, and a new town keeps the way from its warehouse to the nearest iron mountain free of forest, fields and workplaces (without the free trader, towns stayed at about a hundred people for two hours with neither cloth nor tools).
+  - Pigs and cattle are kept where a butchery gets at them, and pens that feed nobody are the first to give way to other fields (butcheries stood idle beside a town short of meat, and a city of 1300 people fell to 450 in twenty minutes).
+  - A further village is only founded where it has room for eight houses, or for as many as the next tier still lacks: one with two houses cost more than it brought and left the player without gold all game.
+  - A computer player who has lost its last trade ship orders a new one, also with a single town (it sat on 50,000 gold while its houses moved down for want of the cloth and bread the ship had fetched).
+  - A settlement that gave up building its tool chain tries again from time to time, and keeps tools for it only while it waits; a settlement that has built nothing for a quarter of an hour while it has gold gets back the tasks that were held back for it.
+  - Without the free trader, the first village still grows while the tool chain is being built elsewhere.
+  - Standard, Easy and Very easy found an island for goods only once their town has enough houses, while a large free island is left for a village (one founded it at sixteen houses and went broke).
+
 ## 0.3.0 (2026-12-22)
 
 - Without the Free Trader, AI settlements starting with access to iron prioritise the tool production chain and reserve construction tools for it. Hard AI can also seek iron on another island. The easier levels may still run out of tools, particularly after expansion or on islands without iron.

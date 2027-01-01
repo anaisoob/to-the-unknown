@@ -17,7 +17,7 @@ in the [README](../README.md#build-it-yourself); commands to try each part of th
 | `tools/extras/` | Building and resource data and pictures added by this game, including the chicken run, eggs, meat and bread. |
 | `art/<name>/` | Art made for this game: source or render/export scripts, a README, credits and rendered images. |
 | `lang/de.po` | German texts of this game, and better German for some of the fork's. |
-| `uh/` | Submodule: our fork of Unknown Horizons, the source of the pictures, sounds, music, maps, scenarios and the fork's texts. |
+| `uh/` | Submodule: our fork of Unknown Horizons, the source of the pictures, sounds, the original music, maps, scenarios and the fork's texts. |
 | `gen/` | Made by the converter, not in git. |
 | `docs/` | The web page (GitHub Pages). |
 | `audit/` | The comparison of the fork's Python code with this port, function by function. |

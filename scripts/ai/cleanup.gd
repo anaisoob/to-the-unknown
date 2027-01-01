@@ -5,7 +5,7 @@ extends RefCounted
 ## kind in the settlement, and the remaining production must suffice for all demand.
 
 const KINDS := ["weaver", "distillery", "tobacconist", "saltponds", "brickyard", "charcoalburner", "smeltery",
-	"toolmaker", "butchery", "brewery", "windmill", "bakery"]
+	"toolmaker", "butchery", "brewery", "windmill", "bakery", "pastryshop"]
 const IDLE := 10 * 60 * 16
 const INTERVAL := 5 * 60 * 16
 
@@ -19,8 +19,6 @@ func _init(owner) -> void:
 
 
 func tick() -> void:
-	if ai.difficulty.easy():
-		return
 	var now: int = ai.sim.tick
 	var idle := {}
 	var best = null  # [running cost, idle ticks, id, building]
@@ -38,7 +36,7 @@ func tick() -> void:
 				idle[id] = int(idle_since.get(id, now))
 				if not may or own.size() < 2 or ai.sim.running_cost(b) == 0 or now - int(idle[id]) < IDLE:
 					continue
-				if not broke and (ai.difficulty.level != "hard" or not surplus(sm, b)):
+				if not broke and not surplus(sm, b):
 					continue
 				if not spare(sm, b):
 					continue
@@ -78,7 +76,7 @@ func spare(sm, b: Dictionary) -> bool:
 			else:
 				left = production.production_of(b.kind, res) - mine
 				for root in [production.TEXTILE, production.GET_TOGETHER, production.SALT, production.TOBACCO_PRODUCTS, production.BEER,
-						production.MEAT, production.BREAD,
+						production.MEAT, production.BREAD, production.CANDLES,
 						production.TOOLS, production.BRICKS, production.CANNON]:
 					need += production.requirement(root) * production.chains.get_ratio(res, production.chains.chain(root))
 					need += production.for_others(root) / production.PRODUCTION_LEVEL_MULTIPLIER \

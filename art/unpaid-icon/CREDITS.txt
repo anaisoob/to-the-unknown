@@ -1,0 +1,8 @@
+The "unpaid" status icon (art/unpaid-icon/as_unpaid)
+
+Rendered for To The Unknown, with AI assistance, from the money sack of Unknown Horizons by
+Andreas Lis (dauerflucher): dauerflucher/gui/moneysack-BLENDER_v248.blend in
+https://github.com/unknown-horizons/gfx , with its own materials and lamps; the red cross is
+added for To The Unknown. Like the Unknown Horizons pictures, it is under Creative Commons
+Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0).
+https://creativecommons.org/licenses/by-sa/3.0/

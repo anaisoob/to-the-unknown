@@ -15,17 +15,31 @@ const SCREEN_WIDTH := 290             # savegame_screenshot_width
 const HEAD_BYTES := 400000            # what is read of a game for its details
 ## 2: the merchants tier (0.2). 3: meat and bread, the tiers' new needs (0.3). A game saved by
 ## a newer version is not loaded: what it holds (tiers, buildings, goods) the older program does
-## not know, and 0.1.1 crashed on such a game.
-const SAVE_VERSION := 3
+## not know, and 0.1.1 crashed on such a game. 4: escorts of the computer players, towers
+## switched off, the unexplored map (0.4).
+const SAVE_VERSION := 4
 const AUTOSAVE_DIR := "user://autosave"
 const SAVE_DIR := "user://saves"      # games saved with a name (pause menu)
+const NET_DIR := "user://net/"        # the host's game all load (net.gd HOST_SAVE, CLIENT_SAVE)
+static var net_kept := {}              # what counted as saved before such a load (keep_for_net)
 
 var autosave_seconds := -1.0  # real time, as UH's ExtScheduler; -1: the setting; --autosave-every=S
 var loaded_version := SAVE_VERSION  # the version of the save being loaded (old formats migrate)
+var _recoloured := {}  # house set -> how many of an old game's took their next colour (_saved_set)
 var counter := 0  # Session.savecounter: how often this game was saved
+var saved_tick := -1  # the tick this game was last saved or loaded at (-1: never)
+var saved_orders := 0  # main.commands.given then
+## Game time that may pass after a save without asking again (the game runs on behind the
+## closed menu: a save, then quitting a moment later, asked to save once more).
+const UNSAVED_AFTER := 60 * 16
+var named_path := ""  # the named save this game was last saved to or loaded from ("": none)
 var _screen: Image  # the game as it was before the open dialogs
 var _autosave_timer := 0.0
 var _autosave_failure_reported := false
+## The port's: an autosave is written on a thread (a big game's JSON took ~200 ms of a frame,
+## his slow-frame log); [path, part, message, t0] of the one being written.
+var _writer: Thread = null
+var _writing := []
 
 
 func _init(view: Main) -> void:
@@ -186,6 +200,8 @@ func tick(delta: float) -> void:
 	if every <= 0:
 		_autosave_timer = 0.0
 		return
+	if _writer != null and not _writer.is_alive():
+		finish_writing()
 	_autosave_timer += delta
 	if _autosave_timer >= every:
 		_autosave_timer = 0.0
@@ -199,12 +215,49 @@ func autosave() -> void:
 		return
 	if main.tick_rate == 0:
 		return
+	if _writer != null:
+		return  # the last one is still being written
 	DirAccess.make_dir_recursive_absolute(AUTOSAVE_DIR)
-	if save_game(_new_path(AUTOSAVE_DIR, "autosave-"), "AUTOSAVE"):
-		_delete_dispensable(AUTOSAVE_DIR, "autosave-", preload("res://scripts/settings.gd").autosave_settings()[1])
-	elif not _autosave_failure_reported:
+	if not save_game(_new_path(AUTOSAVE_DIR, "autosave-"), "AUTOSAVE", true):
+		_autosave_failed()
+
+
+func _autosave_failed() -> void:
+	if not _autosave_failure_reported:
 		_autosave_failure_reported = true  # tell once per game, not every interval
 		main.ui.show_toast("Your game has not been saved.")
+
+
+## Waits for the autosave on its thread, then puts it in place (or reports it failed).
+func finish_writing() -> void:
+	if _writer == null:
+		return
+	var ok: bool = _writer.wait_to_finish()
+	_writer = null
+	var path: String = _writing[0]
+	var part: String = _writing[1]
+	if not ok or DirAccess.rename_absolute(part, path) != OK:
+		DirAccess.remove_absolute(part)
+		# not saved after all: quitting or loading another game asks again
+		counter = _writing[4]
+		saved_tick = _writing[5]
+		saved_orders = _writing[6]
+		_autosave_failed()
+		return
+	if _read[0] == path:
+		_read = ["", {}]
+	_delete_dispensable(AUTOSAVE_DIR, "autosave-", preload("res://scripts/settings.gd").autosave_settings()[1])
+	main.ui.add_message(_writing[2])
+
+
+static func _write_file(data: Dictionary, part: String) -> bool:
+	var f := FileAccess.open(part, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(_with_checksum(JSON.stringify(data, "", false, true)))
+	var ok := f.get_error() == OK
+	f.close()
+	return ok
 
 
 ## The map's objects as they are saved (also the replay test's state).
@@ -221,7 +274,10 @@ func objects_state() -> Array:
 	return objs
 
 
-func save_game(path: String, message := "QUICKSAVE") -> bool:
+func save_game(path: String, message := "QUICKSAVE", background := false) -> bool:
+	if not background:
+		finish_writing()  # (an autosave on its way goes first)
+	var t0 := Time.get_ticks_usec()
 	if not main.pause_menu.is_open() and not main.quitting():
 		take_screen()  # else the one from before the pause menu
 	var objs := objects_state()
@@ -243,25 +299,57 @@ func save_game(path: String, message := "QUICKSAVE") -> bool:
 			"bounds": main.world.bounds}
 	# beside the old game, which goes only when everything is written
 	var part := path + ".part"
-	var f := FileAccess.open(part, FileAccess.WRITE)
-	if f == null:
-		return false
-	f.store_string(_with_checksum(JSON.stringify(data, "", false, true)))
-	var ok := f.get_error() == OK
-	f.close()
+	if background:  # a copy the game does not change meanwhile; the thread makes the text
+		_writer = Thread.new()
+		# (and what the game counted as saved before: back to it if the writing fails)
+		_writing = [path, part, message, t0, counter, saved_tick, saved_orders]
+		_writer.start(_write_file.bind(data.duplicate(true), part))
+		counter += 1
+		saved_tick = main.sim.tick
+		saved_orders = main.commands.given
+		preload("res://scripts/perflog.gd").timed("autosave", t0)  # (this frame's part)
+		return true
+	var ok := _write_file(data, part)
 	if not ok or DirAccess.rename_absolute(part, path) != OK:
 		DirAccess.remove_absolute(part)
 		return false
+	if _read[0] == path:
+		_read = ["", {}]  # what was read of it is old now
 	counter += 1
+	saved_tick = main.sim.tick
+	saved_orders = main.commands.given
+	preload("res://scripts/perflog.gd").timed({"AUTOSAVE": "autosave", "QUICKSAVE": "quicksave"}.get(message, "saving"), t0)
+	if path.begins_with(SAVE_DIR):
+		named_path = path
 	if message != "":
 		main.ui.add_message(message)
 	return true
+
+
+## Before all computers of a network game load the host's game again (net.gd).
+func keep_for_net() -> void:
+	finish_writing()
+	net_kept = {"path": named_path, "tick": saved_tick, "orders": main.commands.given - saved_orders}
+
+
+## Whether something would be lost (asked before quitting or loading another): an order
+## given since the game was last saved or loaded, or more than a minute of game time.
+func unsaved() -> bool:
+	finish_writing()  # an autosave still being written counts only once it is in place
+	if saved_tick < 0:
+		return true
+	return main.commands.given != saved_orders or main.sim.tick - saved_tick > UNSAVED_AFTER
 
 
 ## Tower._refresh_tier_appearance: a building saved before its tier got its own images takes
 ## them (here of every kind: also the churches), and one whose images are gone others.
 func _saved_set(e: Dictionary) -> String:
 	var d: Dictionary = main.world.buildings.get(e.kind, {})
+	if loaded_version < 4 and d.has("recolours") and d.recolours.has(e.set):
+		# a town from before the merchants' houses and churches had several looks takes them too, in turn
+		var colours: Array = d.recolours[e.set]
+		_recoloured[e.set] = int(_recoloured.get(e.set, -1)) + 1
+		return colours[_recoloured[e.set] % colours.size()]
 	if not d.has("level_weights") or d.settler or not e.has("look"):
 		return e.set
 	var levels: Array = d.level_weights
@@ -362,11 +450,21 @@ static func can_load(parent: Node, path: String) -> bool:
 
 
 func load_game(path: String) -> void:
+	var t0 := Time.get_ticks_usec()
 	var d := read(path)
 	forget()
 	loaded_version = int(d.get("version", 0))
+	_recoloured = {}
 	main.quick = false
 	counter = int(d.get("savecounter", 0))
+	saved_tick = int(d.sim.get("tick", -1)) if d.get("sim") is Dictionary else -1
+	saved_orders = main.commands.given
+	named_path = path if path.begins_with(SAVE_DIR) else ""
+	if path.begins_with(NET_DIR):  # not among the player's saves: what he saved before counts on
+		saved_tick = int(net_kept.get("tick", -1))
+		saved_orders -= int(net_kept.get("orders", 0))
+		named_path = str(net_kept.get("path", ""))
+		net_kept = {}
 	main.view_rot = int(d.view.rot)
 	main.sim.load_state(d.sim)
 	if main.sim.me == main.sim.LOCAL:  # "player" is the first player's (another one's: Net.attach)
@@ -419,6 +517,9 @@ func load_game(path: String) -> void:
 	main.set_view_zoom(float(d.view.zoom))
 	main.camera.position = main.to_screen(Vector2(float(d.view.camera[0]), float(d.view.camera[1])))
 	main.ui.add_toolbar()
+	if main.tick_rate == 0:  # saved while the player had paused it (the pause menu saves the speed before)
+		main.ui.pause_overlay.by_player = true
+		main.ui.pause_overlay.update()
 	# LastActivePlayerSettlementManager.load (older saves: the first one)
 	main.last_settlement = main.sim.settlement_by_id(int(d.view.get("settlement", -1)))
 	if main.last_settlement == null:
@@ -430,3 +531,4 @@ func load_game(path: String) -> void:
 	main.redraw_fields()
 	main.multi.load_selected(d.view.get("selected", []), int(d.view.get("tab", 0)))
 	main.ui.show_toast("Game loaded")
+	Engine.set_meta(&"perf_loaded", Time.get_ticks_usec() - t0)  # for the slow frame log's head

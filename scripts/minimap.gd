@@ -2,18 +2,23 @@ extends Control
 ## UH Minimap (horizons/gui/widgets/minimap.py): the map turned like the camera, islands,
 ## the settlement in the player's colour, the warehouse, ships and the camera's view.
 ## Left click or drag: look there; right click: the selected ship sails there.
+const PerfLog := preload("res://scripts/perflog.gd")
 
 const Main := preload("res://scripts/main.gd")
 const SIZE := Vector2i(160, 120)          # minimap.xml
 const ISLAND := Color8(137, 117, 87)      # Minimap.COLORS
 const WATER := Color8(198, 188, 165)
 const UPDATE_SECONDS := 0.5               # SHIP_DOT_UPDATE_INTERVAL
+const Paper := preload("res://scripts/paper.gd")  # the unexplored map: not seen yet
+const FOG_SECONDS := 1.0                  # newly seen cells are drawn at most this often
 
 var main: Main
 var image := Image.create(SIZE.x, SIZE.y, false, Image.FORMAT_RGBA8)
 var texture: ImageTexture
 var _drawn_for := []  # [view rotation, settlement size] the image was made for
 var _timer := 0.0
+var _fog_timer := 0.0
+var _fog_drawn := -1  # how many cells were known when the image was made
 var _dragging := false
 var dirty := false  # the map changed (the editor): drawn anew at the next update
 # _MinimapTransform
@@ -31,13 +36,24 @@ func _init(view: Main) -> void:
 	texture = ImageTexture.create_from_image(image)
 
 
-func _process(delta: float) -> void:
+func _process(delta: float) -> void:  # (timed for the slow frame log)
+	var t := Time.get_ticks_usec()
+	_process_timed(delta)
+	PerfLog.timed("minimap", t)
+
+
+func _process_timed(delta: float) -> void:
 	_timer += delta
 	if _timer >= UPDATE_SECONDS or _drawn_for.is_empty():
 		_timer = 0.0
 		var key := [main.view_rot, main.sim.area.size(), main.sim.claimed.size()]  # every player's land
-		if key != _drawn_for or dirty:
+		_fog_timer += UPDATE_SECONDS
+		var seen := int(main.sim.explore.count.get(main.sim.me, -1)) if main.fog != null else -1
+		var fog_new := seen != _fog_drawn and _fog_timer >= FOG_SECONDS
+		if key != _drawn_for or dirty or fog_new:
 			dirty = false
+			_fog_timer = 0.0
+			_fog_drawn = seen
 			_recalculate()
 			_drawn_for = key
 	queue_redraw()  # camera and ships move every frame
@@ -72,12 +88,18 @@ func _recalculate() -> void:
 	var c: Array = main.world.player_color
 	var own := Color(c[0], c[1], c[2])
 	image.fill(Color(0, 0, 0, 0))
+	var hidden := PackedByteArray()  # the unexplored map: 0 off the map, 1 not seen, 2 seen
+	hidden.resize(SIZE.x * SIZE.y)
 	for x in SIZE.x:
 		var min_y := int(absf(float(x) / SIZE.x - 0.5) * SIZE.y)
 		for y in range(min_y, SIZE.y - min_y):
 			var p := minimap_to_world(Vector2(x, y))
 			var color := WATER
-			if main.ground.has(p):
+			var seen: bool = main.fog == null or main.fog.known(p)
+			hidden[y * SIZE.x + x] = 2 if seen else 1
+			if not seen:
+				color = _paper(x, y)
+			elif main.ground.has(p):
 				if main.sim.area.has(p):
 					color = own
 				elif main.sim.claimed.has(p):  # another player's land in his colour
@@ -85,19 +107,54 @@ func _recalculate() -> void:
 				else:
 					color = ISLAND
 			image.set_pixel(x, y, color)
+	if main.fog != null:
+		_paper_rim(hidden)
 	texture.update(image)
+
+
+## The unexplored map: the paper's colour with irregular stains (no lines), the same on every
+## drawing.
+func _paper(x: int, y: int) -> Color:
+	if _paper_image == null:
+		_paper_image = Paper.image(SIZE)
+	return _paper_image.get_pixel(x, y)
+
+
+var _paper_image: Image = null
+
+
+## A brown rim on the paper where it meets the seen part (hidden: 1 where not seen yet).
+func _paper_rim(hidden: PackedByteArray) -> void:
+	for y in SIZE.y:
+		for x in SIZE.x:
+			var i := y * SIZE.x + x
+			if hidden[i] != 1:
+				continue
+			if (x > 0 and hidden[i - 1] == 2) or (x < SIZE.x - 1 and hidden[i + 1] == 2) \
+					or (y > 0 and hidden[i - SIZE.x] == 2) or (y < SIZE.y - 1 and hidden[i + SIZE.x] == 2):
+				image.set_pixel(x, y, image.get_pixel(x, y).lerp(Paper.RIM, 0.75))
 
 
 var _selected_at = null  # where the selected ship is on the minimap (this drawing)
 
 
-func _draw() -> void:
+func _draw() -> void:  # (timed for the slow frame log)
+	var t := Time.get_ticks_usec()
+	_draw_timed()
+	PerfLog.timed("minimap drawn", t)
+
+
+func _draw_timed() -> void:
 	draw_texture(texture, Vector2.ZERO)
 	for wh in main.sim.warehouses():
+		if not _seen(wh.origin):
+			continue
 		_draw_icon("minimap_warehouse", world_to_minimap(Vector2(wh.origin) + Vector2(main.sim.size_of(wh)) / 2))
 	var c: Array = main.world.player_color
 	var own := Color(c[0], c[1], c[2])
 	for ship in main.sim.ships:
+		if not _seen(ship.cell):
+			continue
 		var m := world_to_minimap(Vector2(ship.cell))
 		_draw_icon("minimap_ship", m)
 		# the owner's flag over the ship
@@ -113,8 +170,12 @@ func _draw() -> void:
 				draw_rect(Rect2(m + o, Vector2.ONE), own)
 			_selected_at = m
 	for ship in main.sim.trader.ships:  # the free trader: the ship, no flag
+		if not _seen(ship.cell):
+			continue
 		_draw_icon("minimap_ship", world_to_minimap(Vector2(ship.cell)))
 	for ship in main.sim.combat.pirates:  # SHIP_PIRATE, no flag (not a regular player)
+		if not _seen(ship.cell):
+			continue
 		_draw_icon("minimap_pirate", world_to_minimap(Vector2(ship.cell)))
 	# the selected ship: a pulsing ring over everything (the port's own, user's wish)
 	if _selected_at != null:
@@ -176,9 +237,14 @@ func _draw_marks() -> void:
 	_marks = alive
 
 
+## Whether this computer's player has seen the cell (always, without the unexplored map).
+func _seen(cell: Vector2i) -> bool:
+	return main.fog == null or main.fog.known(cell)
+
+
 ## Over a settlement: its name.
 func _get_tooltip(at: Vector2) -> String:
-	var st = main.sim.settlement_at(minimap_to_world(at)) if _on_map(at) else null
+	var st = main.sim.settlement_at(minimap_to_world(at)) if _on_map(at) and _seen(minimap_to_world(at)) else null
 	return str(st.name) if st != null else tooltip_text
 
 

@@ -36,14 +36,33 @@ static func _sized(which: String) -> Texture2D:
 		_scaled.clear()
 		_scale = f
 	if not _scaled.has(which):
-		var image := tex.get_image()
+		var image := tex.get_image().duplicate() as Image  # resized below: not the texture's own
 		if image.is_compressed():
 			image.decompress()
 		var size := (Vector2(image.get_size()) * f).round()
 		size = size.min(Vector2(256, 256))  # the most a system cursor may be
-		image.resize(int(size.x), int(size.y), Image.INTERPOLATE_NEAREST if is_equal_approx(f, roundf(f)) else Image.INTERPOLATE_BILINEAR)
+		var hd := _hd_image(which)  # drawn anew at twice the size (art/cursors): sharp
+		if hd != null:
+			hd.resize(int(size.x), int(size.y), Image.INTERPOLATE_LANCZOS)
+			image = hd
+		else:
+			image.resize(int(size.x), int(size.y), Image.INTERPOLATE_NEAREST if is_equal_approx(f, roundf(f)) else Image.INTERPOLATE_BILINEAR)
 		_scaled[which] = ImageTexture.create_from_image(image)
 	return _scaled[which]
+
+
+## The cursor's picture at twice the size (<file>@2x.png beside it), or null.
+static func _hd_image(which: String) -> Image:
+	if not FILES.has(which):
+		return null
+	var path := "res://gen/gui/images/cursors/%s@2x.png" % str(FILES[which]).get_basename()
+	if not ResourceLoader.exists(path):
+		return null
+	var image := (load(path) as Texture2D).get_image().duplicate() as Image
+	if image.is_compressed():
+		image.decompress()
+	image.convert(Image.FORMAT_RGBA8)
+	return image
 
 
 ## The interface size changed: the cursors again at the new size.

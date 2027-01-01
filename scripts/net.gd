@@ -18,7 +18,7 @@ const GAME_SCENE := "res://scenes/main.tscn"
 const PORT := 23455
 const DELAY := 8           # ticks an order waits (half a second at normal speed)
 const CHECK_EVERY := 160   # ticks between two checkups (10 s at normal speed)
-const VERSION := 4         # computers of one game must have the same version (3: the merchants tier, 4: meat and bread, 0.3)
+const VERSION := 5         # computers of one game must have the same version (3: the merchants tier, 4: meat and bread, 0.3, 5: the unexplored map)
 const HOST_SAVE := "user://net/host.json"
 const CLIENT_SAVE := "user://net/game.json"
 
@@ -668,7 +668,9 @@ func _new_player(name: String, color: int) -> String:
 				break
 	var p: Dictionary = sim.add_player(id, name, color)
 	p.gold = int(main.world.start.gold)
-	sim.add_ship(main.ships.ship_start(sim.tick * 31 + n * 13 + 5), main.world.start.ship, -1, {}, "HUKER_SHIP", "", id)
+	var seed: int = sim.tick * 31 + n * 13 + 5
+	var at: Vector2i = main.ships.ship_start_near_island(seed) if sim.explore.enabled else main.ships.ship_start(seed)
+	sim.add_ship(at, main.world.start.ship, -1, {}, "HUKER_SHIP", "", id)
 	return id
 
 
@@ -704,6 +706,7 @@ func resync() -> void:
 	_resync_at = Time.get_ticks_msec()
 	print("net: everybody loads the game of tick %d" % main.sim.tick)
 	DirAccess.make_dir_recursive_absolute(HOST_SAVE.get_base_dir())
+	main.saves.keep_for_net()
 	main.saves.save_game(HOST_SAVE, "")
 	var data := FileAccess.get_file_as_bytes(HOST_SAVE)
 	_carry = main.commands.queue.duplicate(true)
@@ -766,6 +769,7 @@ func _load_game(m: Dictionary) -> void:
 	if is_instance_valid(main) and main.sim != null:  # a reload: the view stays this player's
 		_my_view = {"camera": main.to_tile(main.camera.position), "zoom": main.view_zoom(),
 			"groups": main.multi.save_state(), "selected": main.multi.save_selected(), "tab": main.ui.tab_index}
+		main.saves.keep_for_net()
 	status = "loading"
 	Main.pending_load = CLIENT_SAVE
 	main = null

@@ -56,6 +56,64 @@ func ship_start(seed: int, clear := 0.0) -> Vector2i:
 	return Vector2i.ZERO
 
 
+## The unexplored map: islands a human player already has, by a settlement on it or a ship near
+## it (read from the game each time: a saved game or a network resync keeps no list of them).
+func _taken_start_islands() -> Array:
+	var taken := []
+	for st in main.sim.settlements:
+		if main.sim.is_human(str(st.owner)):
+			taken.append(int(st.island))
+	for ship in main.sim.ships:
+		if main.sim.is_human(str(ship.get("owner", ""))):
+			taken.append_array(main.sim.islands_near(ship.cell, 12.0))
+	return taken
+
+
+## The unexplored map: a start a few cells off a good island (much flat land, clay and iron, as
+## the AI judges an island), not one another human player starts at; the ship_start spot when
+## no island fits.
+func ship_start_near_island(seed: int) -> Vector2i:
+	var r := RandomNumberGenerator.new()
+	r.seed = seed
+	var rated := []  # [value, island]
+	var deposits := {}  # island -> {"claydeposit": true, "mountain": true}
+	for o in main.objects:
+		if o.kind in ["claydeposit", "mountain"] and not o.get("removed", false):
+			var i := int(main.sim.island_of.get(o.origin, -1))
+			if not deposits.has(i):
+				deposits[i] = {}
+			deposits[i][o.kind] = true
+	var taken := _taken_start_islands()
+	for i in main.islands.size():
+		if i in taken:
+			continue
+		var flat := 0
+		for c in main.islands[i]:
+			if main._land(c):
+				flat += 1
+		var has: Dictionary = deposits.get(i, {})
+		rated.append([flat + (150 if has.has("claydeposit") else 0) + (200 if has.has("mountain") else 0), i])
+	rated.sort_custom(func(a, b): return a[0] > b[0])
+	if rated.is_empty() or int(rated[0][0]) <= 0:
+		return ship_start(seed)
+	var good: Array = rated.filter(func(e): return int(e[0]) >= int(rated[0][0]) * 0.7)
+	var island: int = good[r.randi_range(0, good.size() - 1)][1]
+	var b: Array = main.world.bounds
+	var box := Rect2i(main.islands[island][0], Vector2i.ONE)
+	for c in main.islands[island]:
+		box = box.expand(c)
+	box = box.grow(9)
+	for attempt in 3000:
+		var p := Vector2i(r.randi_range(box.position.x, box.end.x), r.randi_range(box.position.y, box.end.y))
+		if p.x < int(b[0]) + 2 or p.y < int(b[1]) + 2 or p.x > int(b[2]) - 3 or p.y > int(b[3]) - 3:
+			continue
+		if not main.sea_cells.has(p) or not island in main.sim.islands_near(p, 6.0) \
+				or not main.sim.islands_near(p, 3.0).is_empty():
+			continue
+		return p
+	return ship_start(seed)
+
+
 func _off_coast(p: Vector2i, clear: float) -> Vector2i:
 	var b: Array = main.world.bounds
 	for d in range(0, 40):
@@ -94,7 +152,24 @@ func on_ship_added(ship: Dictionary) -> void:
 	var mask := Sprite2D.new()
 	mask.modulate = main.owner_color(str(ship.get("owner", "player")))
 	sprite.add_child(mask)
+	sprite.material = flags_of(ship)
 	ship_sprites[ship.id] = [ship, sprite, mask]
+
+
+var _flags := {}  # owner id -> the material that paints his frigates' flags
+
+## A frigate flies its owner's colour (the trade ship has it on a mask over its sails); null for
+## the other ships.
+func flags_of(ship: Dictionary) -> ShaderMaterial:
+	if str(ship.get("unit", "")) != "FRIGATE":
+		return null
+	var owner := str(ship.get("owner", "player"))
+	if not _flags.has(owner):
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://scripts/flags.gdshader")
+		m.set_shader_parameter("owner", main.owner_color(owner))
+		_flags[owner] = m
+	return _flags[owner]
 
 
 ## The pirate's ships: no owner colour; they can be selected (EnemyShipOverviewTab).
@@ -209,7 +284,8 @@ func draw_health() -> void:
 		var ship: Dictionary = entry[0]
 		if not ship.has("health"):
 			continue
-		var shown: bool = main.health_for_all or main.multi.has(ship) or int(ship.get("bar_until", 0)) > now
+		var shown: bool = (main.health_for_all or main.multi.has(ship) or int(ship.get("bar_until", 0)) > now) \
+				and entry[1].visible
 		if not shown:
 			continue
 		var unit: Dictionary = main.sim.ship_data(ship)
@@ -231,6 +307,13 @@ func update_ships() -> void:
 	for entry in ship_sprites.values():
 		var ship: Dictionary = entry[0]
 		var sprite: Sprite2D = entry[1]
+		if main.fog != null:  # the unexplored map: a ship in the dark is not seen
+			var seen: bool = main.fog.known(main.sim.ship_cell(ship))
+			if seen != sprite.visible and (not seen or sprite.get_meta(&"fogged", false)):
+				sprite.visible = seen
+				sprite.set_meta(&"fogged", not seen)
+			if not seen:
+				continue
 		sprite.position = main.to_screen(ship_position(ship))
 		var angle := _angle(ship)
 		var action: String = "move" if ship.seg != null else "idle"
@@ -249,7 +332,7 @@ func update_ships() -> void:
 		var mask = entry[2]
 		if mask == null:
 			continue
-		if not unit.masks.has(action):  # the frigate has no owner colour
+		if not unit.masks.has(action):  # the frigate: its flags show it (flags_of)
 			mask.visible = false
 			continue
 		var m: Array = unit.masks[action][angle]
@@ -298,7 +381,7 @@ func ship_at(m: Vector2):
 		if not sprite.visible or sprite.texture == null:
 			continue
 		var local := sprite.to_local(m)
-		if sprite.get_rect().has_point(local) and sprite.is_pixel_opaque(local) \
+		if sprite.get_rect().has_point(local) and (main.opaque_at(sprite, local)) \
 				and (front == null or sprite.position.y > front[1].position.y):
 			front = entry
 		var d := sprite.position.distance_to(m + Vector2(0, 20))

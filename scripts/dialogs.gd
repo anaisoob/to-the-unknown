@@ -311,7 +311,9 @@ static func load_game(parent: Node, on_load: Callable) -> void:
 
 ## Save under a name (the pause menu's "Save game"): the saved games on the left (a
 ## click takes the name), "Enter filename:" on the right; on_save gets the path.
-static func save_name(parent: Node, on_save: Callable) -> void:
+## current: the game's own named save, chosen at the start and overwritten without asking
+## (the port's: the player saves the game he plays without looking for it in the list).
+static func save_name(parent: Node, on_save: Callable, current := "", on_cancel := Callable()) -> void:
 	var m := modal(parent, "Save game", 760, "book")
 	var box: VBoxContainer = m[1]
 	var saves := SaveGame.list_saves().filter(func(s): return str(s.path).begins_with(SaveGame.SAVE_DIR))
@@ -333,6 +335,16 @@ static func save_name(parent: Node, on_save: Callable) -> void:
 	list.item_selected.connect(func(i):
 		edit.text = str(saves[i].name)
 		details.call(saves[i]))
+	for i in saves.size():
+		if str(saves[i].path) == current:
+			list.select(i)
+			list.ensure_current_is_visible()
+			edit.text = str(saves[i].name)
+			details.call(saves[i])
+	var cancelled := func():
+		m[0].queue_free()
+		if on_cancel.is_valid():
+			on_cancel.call()
 	var row := _buttons(box)
 	var save := func():
 		var name := edit.text.strip_edges().validate_filename()
@@ -344,7 +356,7 @@ static func save_name(parent: Node, on_save: Callable) -> void:
 			m[0].queue_free()
 			DirAccess.make_dir_recursive_absolute(SaveGame.SAVE_DIR)
 			on_save.call(path)
-		if FileAccess.file_exists(path):  # the fork asks before overwriting
+		if FileAccess.file_exists(path) and path != current:  # the fork asks before overwriting
 			confirm(parent, "Confirmation for overwriting",
 					Lang.t("A savegame with the name '{name}' already exists. Overwrite it?", {"name": name}), go)
 		else:
@@ -359,22 +371,23 @@ static func save_name(parent: Node, on_save: Callable) -> void:
 			saves.remove_at(picked[0])
 			list.remove_item(picked[0])
 			details.call(null)))
-	cancel_button(row, "Cancel", func(): m[0].queue_free())
+	cancel_button(row, "Cancel", cancelled)
 	ok_button(row, "Save", save)
 	edit.text_submitted.connect(func(_t): save.call())
 	edit.gui_input.connect(func(ev: InputEvent):
 		if ev is InputEventKey and ev.pressed and ev.keycode == KEY_ESCAPE:
 			edit.accept_event()
-			m[0].queue_free())
+			cancelled.call())
 	edit.grab_focus.call_deferred()
 
 
 ## QuitSessionDialog: ✓ save and quit ("save"), the bin: quit without saving ("discard"),
 ## ✕ back to the game (""); on_choice gets one of them.
-static func quit_session(parent: Node, title: String, on_choice: Callable) -> void:
+static func quit_session(parent: Node, title: String, on_choice: Callable, loading := false) -> void:
 	var m := modal(parent, title, 472, "290")
 	var box: VBoxContainer = m[1]
-	var t := label("Save the game before quitting? You can continue it later from the main menu.")
+	var t := label("Save the game before loading another one? You can continue it later from the main menu." if loading
+			else "Save the game before quitting? You can continue it later from the main menu.")
 	t.custom_minimum_size = Vector2(400, 90)
 	box.add_child(t)
 	var row := HBoxContainer.new()  # ✕ at the left, the bin in the middle, ✓ at the right
@@ -386,13 +399,13 @@ static func quit_session(parent: Node, title: String, on_choice: Callable) -> vo
 	var s1 := Control.new()
 	s1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(s1)
-	var bin := MenuTheme.action_button("delete", "Quit without saving")
+	var bin := MenuTheme.action_button("delete", "Load without saving" if loading else "Quit without saving")
 	bin.pressed.connect(close.bind("discard"))
 	row.add_child(bin)
 	var s2 := Control.new()
 	s2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(s2)
-	ok_button(row, "Save and quit", close.bind("save"))
+	ok_button(row, "Save and load" if loading else "Save and quit", close.bind("save"))
 
 
 ## A text line with ✕ / ✓: on_ok gets the text (Enter is ✓, Esc is ✕).
