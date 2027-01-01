@@ -35,7 +35,7 @@ Download the newest release for your system from the
 
 **Requirements:** Windows 10 or newer, or a Linux system from 2018 or later; a 64-bit Intel or
 AMD processor with SSE4.2 (nearly every one since 2011); a graphics card with Vulkan or
-OpenGL 3.3; 2 GB of free disk space.
+OpenGL 3.3; about 2.1 GB of disk space.
 
 Saved games and settings live in `%APPDATA%\to-the-unknown` (Windows) or `~/.local/share/to-the-unknown`
 (Linux).
