@@ -49,7 +49,7 @@ def main():
     raw = out / "087-scene.png"
     subprocess.run([str(BLENDER), "-b", str(SCENE), "--python", __file__, "--", "--blender", str(raw)],
                    check=True, stdout=subprocess.DEVNULL)
-    from PIL import Image, ImageDraw, ImageFilter, ImageChops
+    from PIL import Image, ImageChops, ImageDraw, ImageFilter
     image = Image.open(raw).convert("RGBA")
     oval = Image.new("L", image.size, 0)
     ImageDraw.Draw(oval).ellipse((184 - 169, 190 - 147, 184 + 169, 190 + 147), fill=255)

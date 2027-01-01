@@ -14,6 +14,7 @@ import sys
 import bpy
 from mathutils import Matrix, Vector
 
+
 def middle(obj):
 	points = [obj.matrix_world * Vector(c) for c in obj.bound_box]
 	return sum(points, Vector()) / 8, points

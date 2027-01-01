@@ -28,7 +28,8 @@ sys.path.insert(0, str(ART))
 sys.path.insert(0, str(ART / "citizen-townhouses"))
 import ground  # noqa: E402
 from townhouses import HEADINGS, Mesh, lighting  # noqa: E402
-from townhouses import facade_project as _facade_project, material as _material  # noqa: E402
+from townhouses import facade_project as _facade_project  # noqa: E402
+from townhouses import material as _material
 
 _spec = importlib.util.spec_from_file_location("estates", ART / "merchant-estates" / "render.py")
 estates = importlib.util.module_from_spec(_spec)

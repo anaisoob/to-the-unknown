@@ -7,8 +7,8 @@ default ../unknown-horizons beside this checkout).
 VARIANT a (chosen): rail fence and grass, b: boards and a bare yard, c: wattle hurdles
 """
 import glob
-import os
 import math
+import os
 import random
 import sys
 from pathlib import Path

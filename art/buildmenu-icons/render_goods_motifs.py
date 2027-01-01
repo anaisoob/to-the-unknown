@@ -10,7 +10,7 @@ art/resource-icon-reconstructions, rendered at the build menu's size. 009 is the
 """
 import argparse
 import sys
-from math import pi, cos, sin, radians
+from math import cos, pi, radians, sin
 from pathlib import Path
 
 import bmesh
