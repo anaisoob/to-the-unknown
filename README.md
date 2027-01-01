@@ -14,6 +14,8 @@ the open-source economy and city building game, rebuilt on the
 
 <a href="https://anaisoob.itch.io/to-the-unknown"><img src="https://static.itch.io/images/badge-color.svg" alt="Available on itch.io" height="40"></a>
 
+[![Watch the trailer on YouTube (55 seconds)](docs/img/trailer-small.jpg)](https://youtu.be/s2BWxoy3eag)
+
 [![A merchants' town on its island: fields, mills, churches and ships](docs/img/town-small.jpg)](docs/img/town.jpg)
 
 ## Play
@@ -21,11 +23,11 @@ the open-source economy and city building game, rebuilt on the
 Download the newest release for your system from the
 [releases page](https://github.com/anaisoob/to-the-unknown/releases/latest):
 
-- **Windows:** `ToTheUnknown-0.3.0-windows-setup.exe` installs the game for you alone (no
+- **Windows:** `ToTheUnknown-0.4.0-windows-setup.exe` installs the game for you alone (no
   administrator needed) or for all users, with a Start menu entry; a newer version installs
-  over it and keeps the saved games. Or `ToTheUnknown-0.3.0-windows.zip`: unpack it and start
+  over it and keeps the saved games. Or `ToTheUnknown-0.4.0-windows.zip`: unpack it and start
   `ToTheUnknown.exe`. The program is not signed yet, so Windows asks once before it runs it.
-- **Linux (x86-64):** `ToTheUnknown-0.3.0-linux.tar.gz`. Unpack it and start
+- **Linux (x86-64):** `ToTheUnknown-0.4.0-linux.tar.gz`. Unpack it and start
   `ToTheUnknown.x86_64`. On a laptop with two graphics cards, start the game with a
   double click on `to-the-unknown.desktop` instead: it asks for the stronger card.
   A Flatpak package will follow if there is interest.
