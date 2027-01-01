@@ -5,7 +5,7 @@ extends RefCounted
 ## and the longest frame. Written to perf/slow-frames.log of a developer's checkout (one
 ## with local notes/: the source run and its build/ both find it), else user://perf.
 
-const SLOW_MS := 100.0
+const SLOW_MS := 50.0  # clearly felt; lower, a slow computer would write down every frame
 var slow_ms := SLOW_MS  # --slowms=25: also the short hitches (a frame of 25 ms skips one at 60 Hz)
 const SUMMARY_SECONDS := 10.0
 const MAX_SLOW_PER_SECOND := 5
@@ -23,6 +23,7 @@ var _summary_start := 0
 var _frames := 0
 var _longest := 0
 var _slow := 0
+var _sums := [0, 0, 0, 0]  # usec of all frames since the last summary: ticks, rest of game, scripts drawing, render
 var _second := 0
 var _second_count := 0
 var _pages := []  # atlas pages loaded in this frame: "page (ms)"
@@ -111,6 +112,10 @@ func _frame_done() -> void:
 	_remember_view.call_deferred()  # after this frame's line: the next one compares with it
 	_frames += 1
 	_longest = maxi(_longest, frame)
+	_sums[0] += _ticks_usec
+	_sums[1] += _process_usec - _ticks_usec
+	_sums[2] += maxi(0, _pre_draw - _frame_start - _process_usec)
+	_sums[3] += now - _pre_draw
 	if _summary_start == 0:
 		_summary_start = now
 	if frame >= slow_ms * 1000:
@@ -124,8 +129,10 @@ func _frame_done() -> void:
 			_write_slow(frame)
 	if now - _summary_start >= SUMMARY_SECONDS * 1000000:
 		var secs := (now - _summary_start) / 1e6
-		_write("%s  summary  %.0f FPS  longest %.0f ms  slow frames %d  speed %s  tick %d" % [_clock(),
-			_frames / secs, _longest / 1000.0, _slow, _speed(), main.sim.tick])
+		var each := _sums.map(func(s): return "%.1f" % (s / 1000.0 / _frames))
+		_write("%s  summary  %.0f FPS  longest %.0f ms  slow frames %d  speed %s  tick %d  ms a frame: ticks %s, rest of game %s, scripts drawing %s, render %s  zoom %.2f" % ([_clock(),
+			_frames / secs, _longest / 1000.0, _slow, _speed(), main.sim.tick] + each + [main.view_zoom()]))
+		_sums = [0, 0, 0, 0]
 		_summary_start = now
 		_frames = 0
 		_longest = 0
