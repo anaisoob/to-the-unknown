@@ -74,7 +74,7 @@ Saved games and settings live in `%APPDATA%\to-the-unknown` (Windows) or `~/.loc
 | **Settlers** | **Citizens** |
 | [![Settlers: half-timbered houses around the market place](docs/img/settlers-small.jpg)](docs/img/settlers.jpg) | [![Citizens: stone houses with clay and slate roofs around a market square](docs/img/citizens-small.jpg)](docs/img/citizens.jpg) |
 | **Merchants** | |
-| [![Merchants: estates and gabled houses, gothic churches, salt ponds and the harbour](docs/img/merchants-small.jpg)](docs/img/merchants.jpg) | |
+| [![Merchants: estates and gabled houses, churches, salt ponds and the harbour](docs/img/merchants-small.jpg)](docs/img/merchants.jpg) | |
 
 ## Help wanted: art and music
 

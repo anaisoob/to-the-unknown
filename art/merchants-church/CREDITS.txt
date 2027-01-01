@@ -1,5 +1,6 @@
-The HD Merchants church as_cathedral_gnemegorl0 of To The Unknown is a procedurally
-modelled gothic town church (dressed limestone, slate roofs and spire), made for
-To The Unknown in place of the cathedral, which is too large for the pavilion's field.
+The HD Merchants' churches of To The Unknown (as_cathedral_gnemegorl0, as_church_english1,
+as_church_dutch0, as_church_dutch1, as_church_spanish0, as_church_spanish1) are modelled anew
+with AI assistance for To The Unknown, after English, Dutch and Spanish colonial churches.
 Creative Commons Attribution ShareAlike 3.0 Unported.
-Render: art/merchants-church/render.py of To The Unknown.
+Brick, stone, plaster and roof textures: Poly Haven (https://polyhaven.com), CC0.
+Render: art/merchants-church/churches.py of To The Unknown.

@@ -346,7 +346,7 @@ func unsaved() -> bool:
 func _saved_set(e: Dictionary) -> String:
 	var d: Dictionary = main.world.buildings.get(e.kind, {})
 	if loaded_version < 4 and d.has("recolours") and d.recolours.has(e.set):
-		# a town from before the merchants' houses had several colours takes them as well, in turn
+		# a town from before the merchants' houses and churches had several looks takes them too, in turn
 		var colours: Array = d.recolours[e.set]
 		_recoloured[e.set] = int(_recoloured.get(e.set, -1)) + 1
 		return colours[_recoloured[e.set] % colours.size()]

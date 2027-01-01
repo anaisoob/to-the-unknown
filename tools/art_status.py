@@ -34,7 +34,8 @@ SETS = {
 	**dict.fromkeys(['as_chickenrun0'], 'free'),
 	**dict.fromkeys(['as_stonehouse1', 'as_stonehouse2', 'as_stonehouse3', 'as_stonehouse4',
 	                 'as_stonehouse5', 'as_estate0', 'as_estate0_faithful'], 'rebuilt'),
-	**dict.fromkeys(['as_chapel_bordertown0', 'as_cathedral_gnemegorl0']
+	**dict.fromkeys(['as_chapel_bordertown0', 'as_cathedral_gnemegorl0', 'as_church_english1',
+	                 'as_church_dutch0', 'as_church_dutch1', 'as_church_spanish0', 'as_church_spanish1']
 	                + [f'as_estate{i}' for i in range(1, 16)]
 	                + [f'as_stonehouse{i}' for i in range(6, 19)], 'ai'),
 }

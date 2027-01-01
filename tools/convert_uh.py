@@ -156,7 +156,13 @@ MERCHANT_COLOURS = {'as_estate1': ['as_estate7'], 'as_estate2': ['as_estate8', '
                     'as_estate5': ['as_estate14'], 'as_estate6': ['as_estate15']}
 MERCHANT_WEIGHTS = {k: w for house, others in MERCHANT_COLOURS.items()
                     for k, w in zip([house, *others], (5, 5) if len(others) == 1 else (4, 3, 3))}
+# the merchants' churches (art/merchants-church/churches.py): English, Dutch and Spanish, each in two
+# colours, in the order an older game's churches take them; the Spanish a little rarer
+MERCHANT_CHURCHES = {'as_cathedral_gnemegorl0': 4, 'as_church_dutch1': 4, 'as_church_spanish1': 3,
+                     'as_church_english1': 4, 'as_church_dutch0': 4, 'as_church_spanish0': 3}
 EXTRA_VARIANTS = {
+	**{k: ('pavilion', 'TIER.MERCHANTS', 'merchants-church', 'as_cathedral_gnemegorl0', w)
+	   for k, w in MERCHANT_CHURCHES.items() if k != 'as_cathedral_gnemegorl0'},
 	'as_estate0_faithful': ('tent', 'TIER.MERCHANTS', 'merchant-estate0', 'as_estate0', 10),
 	# more merchants' houses after merchants' homes of 1600-1730 (art/merchant-houses/houses.py):
 	# German half-timbered, Dutch step and neck gables, English colonial brick, Quebec, in two or
@@ -184,7 +190,8 @@ EXTRA_VARIANTS = {
 }
 # weights changed from the fork's yaml: (building, tier, set) -> weight; fewer blue roofs
 WEIGHT_FIX = {('tent', 'TIER.CITIZENS', 'as_stonehouse3'): 5,
-              ('tent', 'TIER.MERCHANTS', 'as_estate1'): MERCHANT_WEIGHTS['as_estate1']}
+              ('tent', 'TIER.MERCHANTS', 'as_estate1'): MERCHANT_WEIGHTS['as_estate1'],
+              ('pavilion', 'TIER.MERCHANTS', 'as_cathedral_gnemegorl0'): MERCHANT_CHURCHES['as_cathedral_gnemegorl0']}
 # the goods' icons drawn anew (art/resource-icon-reconstructions: 64 px, selected/NNN@2x.png), shown
 # in place of the fork's 32 px ones; a good without one keeps the fork's
 HD_RESOURCE_ICONS = Path(__file__).resolve().parent.parent / 'art/resource-icon-reconstructions/selected'
@@ -1371,6 +1378,7 @@ def main():
 	buildings['pavilion']['collectors'] = {'BuildingCollector': 1}
 	buildings['pavilion']['radius'] = buildings['tavern']['radius']  # where its carrier fetches them
 	buildings['tent']['recolours'] = {k: [k, *others] for k, others in MERCHANT_COLOURS.items()}
+	buildings['pavilion']['recolours'] = {'as_cathedral_gnemegorl0': list(MERCHANT_CHURCHES)}
 	buildings['tent']['productions'].append(EXTRA_TENT_LINE)
 	buildings['tent']['storage']['91'] = 1
 	buildings['tent']['productions'] += EXTRA_TENT_FOOD
