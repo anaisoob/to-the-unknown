@@ -1356,8 +1356,9 @@ var _requested := {}  # atlas page -> true: to load while the loading screen sho
 
 ## The atlas pages every game needs load while the loading screen shows (buildings,
 ## units, nature, icons, seagulls and this map's ground; the fork loads its atlases before
-## the game starts too), so the first seconds of the game do not stutter; the ships' and
-## combat's big animations still load when first shown. On the main thread, one page a
+## the game starts too), so the first seconds of the game do not stutter. The ships' and
+## combat's big animations come last: each page of them stopped the picture for ~55 ms in a
+## battle, at a frigate's first broadside in each direction. On the main thread, one page a
 ## frame: loading them in background threads ended in a crash at exit on the user's PC
 ## (heap corruption with the NVIDIA and Mesa drivers).
 func _request_pages() -> void:
@@ -1373,15 +1374,16 @@ func _request_pages() -> void:
 			if t != null:
 				for e in t.frames:
 					need[int(e[0])] = true
-	for i in need:
-		if pages[i] == null:
-			_requested[i] = true
+	for list in [need.keys(), world.get("rare_pages", [])]:
+		list.sort()
+		for i in list:
+			if pages[int(i)] == null:
+				_requested[int(i)] = true
 
 
 ## Loads the requested pages, the loading screen drawn between them.
 func _pages_loaded() -> void:
 	var list: Array = _requested.keys()
-	list.sort()
 	_requested.clear()
 	for i in list:
 		page(i)

@@ -25,7 +25,7 @@ What changed for players, newest first. Release notes are taken from here.
 - An autosave that cannot be written (a full or read-only disk) no longer counts the game as saved, so leaving still offers to save it.
 - Loading another game asks first whether to save the running one; saving before leaving uses the save dialog; quitting right after a save no longer asks again.
 - The top bar's goods stay in one row and can show every good a workshop makes; its tips no longer vanish at once.
-- Smoother play in big games: autosaves are written in the background, ships find their way faster, and a new storage tent, placing a building or many trees no longer stall the game.
+- Smoother play in big games: autosaves are written in the background, ships find their way faster, and a new storage tent, placing a building or many trees no longer stall the game; computer players think in small steps instead of all at once, and the pictures of a sea fight are loaded before the game starts.
 - Games saved by this version are not opened by 0.3 and older, and this version and 0.3 do not join the same network game. Games saved by 0.3 still load.
 - Computer players:
   - Every level gets the fixes below; the levels differ only in deliberate rules (pace, growth, island choice, war).

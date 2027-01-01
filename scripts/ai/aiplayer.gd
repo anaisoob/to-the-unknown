@@ -267,6 +267,9 @@ func _measure(section: String, started: int) -> void:
 		sim.call_parts[section] = int(sim.call_parts.get(section, 0)) + t
 
 
+## The port's: spread over the following ticks of the game, a settlement in each, then what is built,
+## then the ships (all at once took 20-100 ms with three computer players of some size, a jerk of the
+## view one and a half times a second). A game saved in between goes on with the next whole round.
 func tick() -> void:
 	sim.add_call(tick, TICK_INTERVAL)
 	var t0 := Time.get_ticks_usec()
@@ -278,8 +281,27 @@ func tick() -> void:
 	settlement_founder_tick()
 	handle_enemy_expansions()
 	_measure("settlement founder", tf)
-	handle_settlements()
-	var ts := Time.get_ticks_usec()
+	difficulty.update()
+	_measure("tick", t0)
+	var goals := []
+	var steps := []
+	for sm in settlement_managers:
+		steps.append(_settlement_step.bind(sm, goals))
+	steps.append(handle_settlements.bind(goals))
+	steps.append(_ships_step)
+	for i in steps.size():
+		sim.add_call(steps[i], mini(i + 1, TICK_INTERVAL - 1))
+
+
+func _settlement_step(sm, goals: Array) -> void:
+	var t0 := Time.get_ticks_usec()
+	sm.tick(goals)
+	_measure("goals update", t0)
+
+
+func _ships_step() -> void:
+	var t0 := Time.get_ticks_usec()
+	var ts := t0
 	special_domestic_trade_tick()
 	_measure("special domestic trade", ts)
 	var ti := Time.get_ticks_usec()
@@ -301,14 +323,8 @@ func tick() -> void:
 ## handle_settlements: every settlement's goals by priority; the first that builds
 ## something ends the tick (the AI must not look too fast); a goal short of goods blocks
 ## its settlement's other goals.
-func handle_settlements() -> void:
-	var goals := []
+func handle_settlements(goals: Array) -> void:
 	var t0 := Time.get_ticks_usec()
-	difficulty.update()
-	for sm in settlement_managers:
-		sm.tick(goals)
-	_measure("goals update", t0)
-	t0 = Time.get_ticks_usec()
 	var all_goals := goals.duplicate()
 	if not difficulty.builds_now():
 		goals = []

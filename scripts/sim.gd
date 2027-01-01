@@ -742,10 +742,18 @@ func running_cost(b: Dictionary) -> int:
 ## Every building's running costs from its owner (outside a settlement: the local player).
 func _pay_running_costs() -> void:
 	_unpaid_month()
-	for b in buildings:
-		var cost := running_cost(b)
-		if cost != 0:
-			var payer := owner_of(settlement_of(b))
+	var due := {}  # player id -> his running costs (summed up first: 1000 buildings took ~7 ms)
+	for kind in by_kind:
+		if int(world.buildings[kind].running_cost) == 0:
+			continue
+		for b in by_kind[kind]:
+			var cost := running_cost(b)
+			if cost != 0:
+				var id := str(owner_of(claimed.get(b.origin)).id)
+				due[id] = int(due.get(id, 0)) + cost
+	for payer in players:
+		var cost := int(due.get(str(payer.id), 0))
+		if cost > 0:
 			# the player's gold is a PositiveStorage: what he cannot pay is not taken
 			note_gold(payer, "running", -mini(int(payer.gold), cost))
 			payer.gold = maxi(0, int(payer.gold) - cost)
@@ -777,13 +785,15 @@ func _unpaid_month() -> void:
 	var payers := {}
 	for kind in by_kind:
 		var d: Dictionary = world.buildings[kind]
-		if int(d.running_cost) == 0 and not d.get("settler", false):
+		var costs := int(d.running_cost) != 0
+		if not costs and not d.get("settler", false):
 			continue
 		for b in by_kind[kind]:
-			var payer := owner_of(settlement_of(b))
+			var payer := owner_of(claimed.get(b.origin))
 			var id := str(payer.id)
 			payers[id] = payer
-			due[id] = int(due.get(id, 0)) + running_cost(b)
+			if costs:
+				due[id] = int(due.get(id, 0)) + running_cost(b)
 			income[id] = int(income.get(id, 0)) + int(b.get("last_tax", 0))
 	for st in settlements:
 		var trade: Array = trader.last_month(st.trade)
@@ -2899,15 +2909,19 @@ func paths_changed(at = null, road := true) -> void:
 
 ## The storage buildings, in the order of `buildings`.
 func _storages() -> Array:
-	if _storage_list == null:
-		_storage_list = buildings.filter(func(b): return is_storage(b))
+	if _storage_list == null:  # (by kind: most of the thousands of buildings are trees)
+		_storage_list = []
+		for kind in by_kind:
+			if not by_kind[kind].is_empty() and is_storage(by_kind[kind][0]):
+				_storage_list.append_array(by_kind[kind])
+		_storage_list.sort_custom(func(a, b): return int(a.bseq) < int(b.bseq))
 	return _storage_list
 
 
 ## Paths between two buildings are kept until the map changes: the search is deterministic,
 ## so the result is the same, but a search that finds no way can take tens of ms (the
 ## collectors ask every 2 s, which made the view stutter).
-func find_path(u: Dictionary, from: Dictionary, to: Dictionary) -> Array:
+func find_path(u: Dictionary, from: Dictionary, to: Dictionary, longest := MAX_PATH_COST) -> Array:
 	var key = null
 	var kept: Dictionary
 	if from.has("id") and to.has("id"):
@@ -2921,14 +2935,14 @@ func find_path(u: Dictionary, from: Dictionary, to: Dictionary) -> Array:
 		if kept.has(key):
 			return kept[key].duplicate()
 	var started := Time.get_ticks_usec()
-	var path := _search_path(u, from, to)
+	var path := _search_path(u, from, to, longest)
 	measure_path("land_path", started)
 	if key != null:
 		kept[key] = path.duplicate()
 	return path
 
 
-func _search_path(u: Dictionary, from: Dictionary, to: Dictionary) -> Array:
+func _search_path(u: Dictionary, from: Dictionary, to: Dictionary, longest := MAX_PATH_COST) -> Array:
 	var starts := cells_of(from)
 	var goals := {}
 	for c in loading_cells(to):
@@ -2990,12 +3004,13 @@ func _search_path(u: Dictionary, from: Dictionary, to: Dictionary) -> Array:
 			if moves == "water" and beach_edge.call(n):
 				step_cost *= BEACH_EDGE_COST  # only where they must: leaving or reaching the fisher
 			var nc: int = item[2] + step_cost
-			if nc > MAX_PATH_COST:
+			var whole: int = nc + _path_estimate(n, g0, g1, diagonal)
+			if whole > longest:
 				continue
 			if not cost.has(n) or cost[n] > nc:
 				cost[n] = nc
 				prev[n] = c
-				_heap_push(heap, [nc + _path_estimate(n, g0, g1, diagonal), n, nc])
+				_heap_push(heap, [whole, n, nc])
 	if found == null:
 		return []
 	var path := []

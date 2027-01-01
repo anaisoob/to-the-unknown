@@ -74,18 +74,19 @@ func run() -> void:
 	sim.add_call(run, CALL_EVERY)
 	if not enabled:
 		return
+	var homes := _homes()
 	for st in sim.settlements:
 		for kind in KINDS:
 			if actives.has(st.id):
 				continue
 			if kind.type == "black_death":
-				var possible := residences(st)  # (can_breakout, with the houses counted once)
+				var possible: Array = homes.get(int(st.id), [])  # (can_breakout, with the houses counted once)
 				if int(sim.owner_of(st).settler_level) < int(kind.min_tier) or possible.size() <= int(kind.min_residences):
 					continue
 				var house: Dictionary = possible[rng.randi_range(0, possible.size() - 1)]
 				if rng.randf() <= float(kind.seed_chance) * doctor_factor(house):
 					breakout(kind, house, st)
-			elif rng.randf() <= float(kind.seed_chance) and can_breakout(st, kind):
+			elif rng.randf() <= float(kind.seed_chance) and can_breakout(st, kind):  # (seldom: counted anew)
 				breakout(kind, null, st)
 
 
@@ -105,6 +106,23 @@ func doctor_factor(house: Dictionary) -> float:
 			return DOCTOR_WITH_HERBS
 		reached = true
 	return 1.0 if reached else NO_DOCTOR
+
+
+## The residences of every settlement, by its id (one look at each house: for each settlement and
+## disaster through all buildings took 35 ms once a minute in a big game).
+func _homes() -> Dictionary:
+	var out := {}
+	for kind in sim.by_kind:
+		if not sim.world.buildings[kind].get("settler", false):
+			continue
+		for b in sim.by_kind[kind]:
+			var st = sim.settlement_of(b)
+			if st == null:
+				continue
+			if not out.has(int(st.id)):
+				out[int(st.id)] = []
+			out[int(st.id)].append(b)
+	return out
 
 
 ## The residences of a settlement (all of them without one: tests).

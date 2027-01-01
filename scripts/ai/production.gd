@@ -194,8 +194,21 @@ func expected_production(kind: String, res: String) -> float:
 	return 0.0
 
 
+## (Kept until a building or the land of its island changes: the trees alone took 2 ms each tick.)
 func own_buildings(kind: String) -> Array:
-	return _per_tick("own " + kind, func(): return _own_buildings(kind))
+	var change: int = sm.ai.sim.island_change(sm.land_manager.island)
+	if change != _own_change:
+		_own_change = change
+		_own_cache = {}
+	var out = _own_cache.get(kind)
+	if out == null:
+		out = _own_buildings(kind)
+		_own_cache[kind] = out
+	return out
+
+
+var _own_cache := {}  # kind -> the settlement's buildings of it
+var _own_change := -1  # sim.island_change() they were looked up at
 
 
 func _own_buildings(kind: String) -> Array:
@@ -573,6 +586,11 @@ func add_goals(goals: Array, tents: int) -> void:
 			goals.append([priority, goals.size(), sm, str(g[0])])
 
 
+## (A few ticks pass between a settlement's update and its building: one may be gone.)
+static func _standing(list: Array) -> Array:
+	return list.filter(func(b): return not b.get("removed", false))
+
+
 func execute(name: String) -> String:
 	match name:
 		"BoardsGoal":
@@ -646,7 +664,7 @@ func execute(name: String) -> String:
 		"EnlargeCollectorAreaGoal":
 			return enlarge_collector_area()
 		"ImproveCollectorCoverageGoal":
-			return improve_collector_coverage(_problems)
+			return improve_collector_coverage(_standing(_problems))
 		"FeederFoodGoal":
 			return _feeder_goal_execute(FOOD)
 		"FeederTextileGoal":
@@ -664,7 +682,7 @@ func execute(name: String) -> String:
 		"FeederBreadGoal":
 			return _feeder_goal_execute(BREAD)
 		"StorageSpaceGoal":
-			return _extra_storage(_storage_problems)
+			return _extra_storage(_standing(_storage_problems))
 	return "skip"
 
 
@@ -1075,6 +1093,10 @@ func have_deposit(res: String) -> bool:
 
 ## The deposits of that good on the island that no settlement has yet.
 func _free_deposits(res: String) -> Array:
+	return _cached("free deposits " + res, func(): return _find_free_deposits(res))
+
+
+func _find_free_deposits(res: String) -> Array:
 	var kind: String = DEPOSIT_KINDS[res][0] if DEPOSIT_KINDS.has(res) else ""
 	return sm.ai.main.objects.filter(func(o): return o.kind == kind and int(sm.ai.sim.island_of.get(o.origin, -1)) == sm.land_manager.island \
 		and int(o.get("inv", {}).get(res, 0)) > 0 and sm.ai.sim.settlement_at(o.origin) == null)
@@ -2324,29 +2346,35 @@ func collector_area() -> Dictionary:
 
 func _collector_area() -> Dictionary:
 	var pb = sm.production_builder
+	var plan: Dictionary = pb.plan
 	var coast: Dictionary = sm.land_manager.coast_cells()
+	var roads: Dictionary = sm.land_manager.roads
 	var area := {}
+	var open := {}  # tile -> a cart may walk there (the storages' areas overlap)
 	for b in pb.collector_buildings():
 		var r := Rect2i(b.origin, sm.ai.sim.size_of(b))
-		var cover := {}
-		for c in radius_cells(r, int(data(b.kind).radius), true):
-			cover[c] = true
-		var reached := {}
+		var left := {}  # the tiles in its radius not reached yet
+		for o in radius_offsets(r.size, int(data(b.kind).radius), true):
+			left[r.position + o] = true
 		var queue := Geom.cells(r)
 		for c in queue:
-			reached[c] = true
+			left.erase(c)
 		var i := 0
 		while i < queue.size():
 			var c: Vector2i = queue[i]
 			i += 1
 			for m in MOVES:
 				var t: Vector2i = c + m
-				if reached.has(t) or not cover.has(t):
+				if not left.has(t):
 					continue
-				if sm.land_manager.roads.has(t) or (pb.way_free(t) and not coast.has(t)):
-					reached[t] = true
+				var ok = open.get(t)
+				if ok == null:
+					ok = roads.has(t) or (pb.way_free(t) and not coast.has(t))
+					open[t] = ok
+				if ok:
+					left.erase(t)
 					queue.append(t)
-					if pb.plan.get(t, "") == "none":
+					if plan.get(t, "") == "none":
 						area[t] = true
 	return area
 
@@ -2357,12 +2385,14 @@ func count_available_squares(size: int, max_num: int) -> Array:
 	return _cached("squares %d %d" % [size, max_num], func(): return _count_available_squares(size, max_num))
 
 
-func _count_available_squares(size: int, max_num: int) -> Array:
+func _count_available_squares(size: int, max_num: int, reach := true) -> Array:
 	var pb = sm.production_builder
-	var area := collector_area()
+	var area := collector_area() if reach else {}
 	var available := 0
 	var total := 0
 	for c in pb.plan:
+		if pb.plan[c] != "none":
+			continue  # (most tiles of a grown island)
 		var ok := true
 		var accessible := false
 		for dx in size:
@@ -2384,9 +2414,25 @@ func _count_available_squares(size: int, max_num: int) -> Array:
 	return [available, total]
 
 
+## How many squares are left at all, whether the carts reach them or not (at most max_num).
+func count_squares(size: int, max_num: int) -> int:
+	return int(_cached("all squares %d %d" % [size, max_num], func(): return _count_available_squares(size, max_num, false))[1])
+
+
 func enlarge_active() -> bool:
+	if sm.ai.sim.tick < _reach_enough_until:
+		return false
 	var counts := count_available_squares(3, MAX_INTERESTING_COLLECTOR_AREA)
-	return int(counts[0]) < mini(MAX_INTERESTING_COLLECTOR_AREA, int(counts[1]) - MAX_COLLECTOR_AREA_UNREACHABLE)
+	if int(counts[0]) < mini(MAX_INTERESTING_COLLECTOR_AREA, int(counts[1]) - MAX_COLLECTOR_AREA_UNREACHABLE):
+		return true
+	_reach_enough_until = sm.ai.sim.tick + REACH_ENOUGH_FOR
+	return false
+
+
+## The storages reach far enough: looked at again only this much later (the count of the tiles
+## in reach takes 12-19 ms on a grown island, and came every 2 s while something was built).
+const REACH_ENOUGH_FOR := 10 * 16
+var _reach_enough_until := 0
 
 
 ## _enlarge_collector_area: a storage tent where its reach covers most free land that no

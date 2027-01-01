@@ -309,13 +309,12 @@ func short_of_farm_room() -> bool:
 
 
 func _no_squares_left() -> bool:
-	return int(production.count_available_squares(3, FEEDER_ISLAND_REQUIREMENT_CUTOFF)[1]) < FEEDER_ISLAND_REQUIREMENT_CUTOFF
+	return production.count_squares(3, FEEDER_ISLAND_REQUIREMENT_CUTOFF) < FEEDER_ISLAND_REQUIREMENT_CUTOFF
 
 
 func _have_feeder_island() -> bool:
 	for o in ai.settlement_managers:
-		if o.land_manager.feeder_island and int(o.production.count_available_squares(3,
-				USABLE_FEEDER_ISLAND_CUTOFF)[1]) >= USABLE_FEEDER_ISLAND_CUTOFF:
+		if o.land_manager.feeder_island and o.production.count_squares(3, USABLE_FEEDER_ISLAND_CUTOFF) >= USABLE_FEEDER_ISLAND_CUTOFF:
 			return true
 	return false
 
