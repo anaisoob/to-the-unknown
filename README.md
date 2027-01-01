@@ -14,7 +14,7 @@ the open-source economy and city building game, rebuilt on the
 
 <a href="https://anaisoob.itch.io/to-the-unknown"><img src="https://static.itch.io/images/badge-color.svg" alt="Available on itch.io" height="40"></a>
 
-[![A merchants' town on its island: fields, mills, towers and ships](docs/img/town-small.jpg)](docs/img/town.jpg)
+[![A merchants' town on its island: fields, mills, churches and ships](docs/img/town-small.jpg)](docs/img/town.jpg)
 
 ## Play
 

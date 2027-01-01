@@ -1917,7 +1917,9 @@ func run_cmdline(args: Dictionary) -> void:
 					break
 			for i in 6:
 				await main.get_tree().process_frame
-		if args.has("clean"):  # --clean: no messages and no open dialog over the picture
+		if args.has("clean"):  # --clean: no messages, panel or open dialog over the picture
+			main.ui.select(null)
+			main.ui.show_toast("")
 			main.ui.message_box.visible = false
 			for n in main.get_children():
 				if n is CanvasLayer and n.layer == 20:
