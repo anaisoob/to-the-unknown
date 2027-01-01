@@ -42,7 +42,7 @@ rounded_curve, soft_edges = GOODS_MAIN["rounded_curve"], GOODS_MAIN["soft_edges"
 
 # build-menu icon: (script, goods icon or setup) for the shared pictures
 SHARED = {"019": (GOODS_MAIN, "015"), "063": (GOODS_MAIN, "055"), "022": (GOODS_EXTRA, "017a"),
-          "037": (GOODS_EXTRA, "032a"), "040": (GOODS_EXTRA, "038a"), "062": (GOODS_EXTRA, "060a")}
+          "037": (GOODS_EXTRA, "032a"), "040": (GOODS_EXTRA, "038d"), "062": (GOODS_EXTRA, "060a")}
 
 
 def deer_head():

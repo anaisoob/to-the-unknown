@@ -25,6 +25,7 @@ static var net_kept := {}              # what counted as saved before such a loa
 
 var autosave_seconds := -1.0  # real time, as UH's ExtScheduler; -1: the setting; --autosave-every=S
 var loaded_version := SAVE_VERSION  # the version of the save being loaded (old formats migrate)
+var _recoloured := {}  # house set -> how many of an old game's took their next colour (_saved_set)
 var counter := 0  # Session.savecounter: how often this game was saved
 var saved_tick := -1  # the tick this game was last saved or loaded at (-1: never)
 var saved_orders := 0  # main.commands.given then
@@ -344,6 +345,11 @@ func unsaved() -> bool:
 ## them (here of every kind: also the churches), and one whose images are gone others.
 func _saved_set(e: Dictionary) -> String:
 	var d: Dictionary = main.world.buildings.get(e.kind, {})
+	if loaded_version < 4 and d.has("recolours") and d.recolours.has(e.set):
+		# a town from before the merchants' houses had several colours takes them as well, in turn
+		var colours: Array = d.recolours[e.set]
+		_recoloured[e.set] = int(_recoloured.get(e.set, -1)) + 1
+		return colours[_recoloured[e.set] % colours.size()]
 	if not d.has("level_weights") or d.settler or not e.has("look"):
 		return e.set
 	var levels: Array = d.level_weights
@@ -448,6 +454,7 @@ func load_game(path: String) -> void:
 	var d := read(path)
 	forget()
 	loaded_version = int(d.get("version", 0))
+	_recoloured = {}
 	main.quick = false
 	counter = int(d.get("savecounter", 0))
 	saved_tick = int(d.sim.get("tick", -1)) if d.get("sim") is Dictionary else -1

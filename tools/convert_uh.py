@@ -128,10 +128,15 @@ EXTRA_FRAMES = {'as_chickenrun0': Path(__file__).resolve().parent.parent / 'art/
 REDRAWN = {'as_stonehouse1': 'citizen-townhouses', 'as_stonehouse4': 'citizen-townhouses',
            'as_chapel_bordertown0': 'citizens-church', 'as_cathedral_gnemegorl0': 'merchants-church',
            # the merchants' houses and public bath with ground that fades into the grass
-           'as_estate0': 'merchant-estates', 'as_estate1': 'merchant-estates', 'as_bath': 'publicbath',
+           'as_estate0': 'merchant-estates', 'as_bath': 'publicbath',
+           # the fork's tall white house (too modern for about 1700) is another one: a house of the
+           # Canary Islands and the Spanish Caribbean
+           'as_estate1': 'merchant-houses',
            # the citizens' houses whose windows read as holes: light windows, ground instead of paving
            'as_stonehouse2': 'citizen-house2', 'as_stonehouse5': 'citizen-house2',
            'as_stonehouse3': 'citizen-house3',
+           # the doctor's house with a mortar on its banners, not the red cross of 1863
+           'as_doctor0': 'doctor-sign',
            # the pioneers' house with the well, its ground on its tiles (the fork's stood 15 px too high)
            'as_hut2': 'pioneer-hut2'}
 # image sets rendered again here with their animation (art/<folder>/<set>/idle/<rotation>/
@@ -144,11 +149,20 @@ RERENDERED = {'as_cattlerun0': 'cattle-run', 'as_decommissioned': 'status-icons'
 # new image sets beside the fork's, drawn here likewise: set -> (building, tier, art folder, the
 # fork's set whose timing it takes, its weight at that tier: DEFAULT_WEIGHT is as likely as a
 # set the fork's yaml gives no weight)
+# the merchants' houses in other colours (art/merchant-houses/houses.py VARIANTS): house -> its
+# image sets, which share its weight; a game saved before 0.4 gets them too (savegame.gd)
+MERCHANT_COLOURS = {'as_estate1': ['as_estate7'], 'as_estate2': ['as_estate8', 'as_estate9'],
+                    'as_estate3': ['as_estate10', 'as_estate11'], 'as_estate4': ['as_estate12', 'as_estate13'],
+                    'as_estate5': ['as_estate14'], 'as_estate6': ['as_estate15']}
+MERCHANT_WEIGHTS = {k: w for house, others in MERCHANT_COLOURS.items()
+                    for k, w in zip([house, *others], (5, 5) if len(others) == 1 else (4, 3, 3))}
 EXTRA_VARIANTS = {
 	'as_estate0_faithful': ('tent', 'TIER.MERCHANTS', 'merchant-estate0', 'as_estate0', 10),
 	# more merchants' houses after merchants' homes of 1600-1730 (art/merchant-houses/houses.py):
-	# German half-timbered, Dutch step and neck gables, English colonial brick, Quebec
-	**{f'as_estate{i}': ('tent', 'TIER.MERCHANTS', 'merchant-houses', 'as_estate0', 10) for i in range(2, 7)},
+	# German half-timbered, Dutch step and neck gables, English colonial brick, Quebec, in two or
+	# three colours each
+	**{k: ('tent', 'TIER.MERCHANTS', 'merchant-houses', 'as_estate0', w)
+	   for k, w in MERCHANT_WEIGHTS.items() if k != 'as_estate1'},
 	# the citizens' townhouses with clay roofs and other walls (art/citizen-townhouses/variants.py)
 	**{f'as_stonehouse{i}': ('tent', 'TIER.CITIZENS', 'citizen-townhouses', like, 6)
 	   for i, like in ((6, 'as_stonehouse1'), (7, 'as_stonehouse1'), (8, 'as_stonehouse4'),
@@ -169,7 +183,8 @@ EXTRA_VARIANTS = {
 	'as_school1': ('villageschool', 'TIER.SETTLERS', 'village-school', 'as_school0', 10),
 }
 # weights changed from the fork's yaml: (building, tier, set) -> weight; fewer blue roofs
-WEIGHT_FIX = {('tent', 'TIER.CITIZENS', 'as_stonehouse3'): 5}
+WEIGHT_FIX = {('tent', 'TIER.CITIZENS', 'as_stonehouse3'): 5,
+              ('tent', 'TIER.MERCHANTS', 'as_estate1'): MERCHANT_WEIGHTS['as_estate1']}
 # the goods' icons drawn anew (art/resource-icon-reconstructions: 64 px, selected/NNN@2x.png), shown
 # in place of the fork's 32 px ones; a good without one keeps the fork's
 HD_RESOURCE_ICONS = Path(__file__).resolve().parent.parent / 'art/resource-icon-reconstructions/selected'
@@ -1355,6 +1370,7 @@ def main():
 	buildings['pavilion']['storage']['56'] = 4
 	buildings['pavilion']['collectors'] = {'BuildingCollector': 1}
 	buildings['pavilion']['radius'] = buildings['tavern']['radius']  # where its carrier fetches them
+	buildings['tent']['recolours'] = {k: [k, *others] for k, others in MERCHANT_COLOURS.items()}
 	buildings['tent']['productions'].append(EXTRA_TENT_LINE)
 	buildings['tent']['storage']['91'] = 1
 	buildings['tent']['productions'] += EXTRA_TENT_FOOD

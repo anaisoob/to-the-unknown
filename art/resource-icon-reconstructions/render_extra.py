@@ -458,6 +458,17 @@ def medical_herbs(variant):
             c.scale = (dims[0], dims[1], .012)
             c.rotation_euler = (0, 0, radians(-12))
             c.data.materials.append(red)
+    elif variant == "d":  # the one in the game: a brass mortar with its pestle before the herbs
+        herb_bundle(rng, Vector((-.35, .45, 0)), .85)
+        brass = material("Cast brass", "a87828", .35, "cfa04a", 9, bump_strength=.1)
+        brass.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = .55
+        dark = material("Inside", "3a2a14", .8)
+        at = Vector((.55, -.35, 0))
+        turned("Mortar", at, [(0, 0), (.42, 0), (.44, .07), (.30, .15), (.30, .22), (.44, .36), (.48, .48), (.50, .50), (.49, .55), (.50, .78), (.62, .90), (.62, .96), (0, .96)], brass)
+        turned("Hollow", at, [(0, .955), (.52, .955), (.52, .965), (0, .965)], dark)
+        spline = rounded_curve("Pestle", [tuple(at + Vector(v)) for v in ((-.1, 0, .8), (.18, .1, 1.3), (.36, .18, 1.62))], .085, brass)
+        for point, r in zip(spline.bezier_points, (1.0, .8, 1.35)):
+            point.radius = r
     else:  # a stone mortar with herbs and its pestle
         stone = material("Grey mortar stone", "7d7a74", .8, "aaa69e", 12, bump_strength=.3)
         turned("Mortar", (0, 0, 0), [(.0, 0), (.75, 0), (.95, .35), (1.0, .9), (.82, .9), (.72, .45), (0, .3)], stone)
@@ -1461,6 +1472,7 @@ SETUP = {  # icon: (builder, variant, view direction, fill, vertical offset, lig
     "037a": (herbs, "a", (.0, -1, 1.2), .96, 0, LIGHT, .32),
     "038a": (medical_herbs, "a", (.0, -1, 1.0), .96, 0, LIGHT, .32),
     "038b": (medical_herbs, "b", (.0, -1, .7), .96, 0, LIGHT, .32),
+    "038d": (medical_herbs, "d", (.0, -1, .7), .96, 0, LIGHT, .32),
     "045a": (spice_plant, "a", (.0, -1, .35), .96, 0, LIGHT, .34),
     "045b": (spice_plant, "b", (.0, -1, .35), .96, 0, LIGHT, .34),
     "046a": (spices, "a", (.0, -1, 1.2), .96, 0, LIGHT, .32),
