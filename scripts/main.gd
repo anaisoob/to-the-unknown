@@ -2,6 +2,7 @@ extends Node2D
 ## The view: sea, island ground, trees, roads, buildings and units of the simulation
 ## (sim.gd), a turning camera, the build tools and the input. The panels are in ui.gd,
 ## the ships in ships.gd, saving in savegame.gd, the test options in cmdline.gd.
+const Opaque := preload("res://scripts/opaque.gd")
 const PerfLog := preload("res://scripts/perflog.gd")
 
 const UI := preload("res://scripts/ui.gd")
@@ -1390,6 +1391,7 @@ func _pages_loaded() -> void:
 		if loading != null:
 			await get_tree().process_frame
 	_warm_produced_icons()
+	Audio.load_sounds()
 
 
 ## The produced goods' icons over the buildings (_on_resource_produced): their pictures and
@@ -2619,17 +2621,28 @@ func _building_at(at: Vector2, accept: Callable, pixels := true):
 ## Whether the building's picture covers the point: its own image or one drawn as its child
 ## (the main square's houses, stalls and roofs are depth bands of their own, _set_bands).
 func _opaque_at(s: Sprite2D, at: Vector2) -> bool:
-	if HEADLESS:
-		return _in_box(s, at)  # blank pages (page()): no pixels to test
 	var local := s.to_local(at)
-	if s.texture != null and s.get_rect().has_point(local) and s.is_pixel_opaque(local):
+	if s.texture != null and s.get_rect().has_point(local) and opaque_at(s, local):
 		return true
 	for c in s.get_children():
 		if c is Sprite2D and c.visible and c.texture != null:
 			var cl: Vector2 = c.to_local(at)
-			if c.get_rect().has_point(cl) and c.is_pixel_opaque(cl):
+			if c.get_rect().has_point(cl) and opaque_at(c, cl):
 				return true
 	return false
+
+
+## Whether a sprite's picture is opaque at a point of its own (inside its rect).
+func opaque_at(s: Sprite2D, local: Vector2) -> bool:
+	if HEADLESS:
+		return true  # blank pages (page()): no pixels to test
+	var tex := s.texture as AtlasTexture
+	var e: Array = s.get_meta(&"img", NO_IMG)
+	if tex != null and e.size() > 4 and tex.region == Rect2(e[1], e[2], e[3], e[4]):
+		var hit = Opaque.at(int(e[0]), tex.region.position + local - s.get_rect().position)
+		if hit != null:
+			return hit
+	return s.is_pixel_opaque(local)
 
 
 func _in_box(s: Sprite2D, at: Vector2) -> bool:
@@ -3044,13 +3057,16 @@ func _process(delta: float) -> void:
 		perflog = preload("res://scripts/perflog.gd").new(self)
 	perflog.frame_started()
 	_run_ticks(delta)
+	var mark := Time.get_ticks_usec()
 	_fade_round_selected()
 	animal_ms += delta * 1000.0 * minf(ANIMALS_FASTEST, float(tick_rate) / sim.TICKS_PER_SECOND)
 	if not _turns_to_prepare.is_empty():
 		_prepare_some_turns()
 	_turn_some_sprites()
 	_show_seen_bands()
+	mark = PerfLog.timed("picture bands, fading", mark)
 	_update_cursor()
+	mark = PerfLog.timed("mouse cursor", mark)
 	_update_hover_settlement()
 	_update_listener()
 	saves.tick(delta)
@@ -3345,12 +3361,16 @@ func _run_ticks(delta: float) -> void:
 		tick_acc = 0.0
 	if perflog != null:
 		perflog.ticks_done(steps, Time.get_ticks_usec() - started)
+	var mark := Time.get_ticks_usec()
 	_update_units()
+	mark = PerfLog.timed("people and animals", mark)
 	ships.update_ships()
+	mark = PerfLog.timed("ships", mark)
 	combatfx.update(delta, tick_rate / 16.0)
 	wakes.update(delta, tick_rate / 16.0)
 	seagulls.update(delta, tick_rate == 0)
 	wind.update(delta, tick_rate == 0)
+	mark = PerfLog.timed("combat, wakes, gulls, wind", mark)
 	if not rubble.is_empty():
 		_clear_rubble()
 	_anim_timer += delta
@@ -3358,19 +3378,17 @@ func _run_ticks(delta: float) -> void:
 		_anim_timer = 0.0
 		for t in growing.values():
 			_set_sprite_image(t.sprite, _image(t))
-	var shown := (get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()).grow(300.0)
-	for o in working.values():  # every frame: twice a second, as the trees, they jerked
-		if shown.has_point(o.sprite.position):
+	for o in _animated_in_view(delta):  # every frame: twice a second, as the trees, they jerked
+		if is_instance_valid(o.get("sprite")):
 			_set_sprite_image(o.sprite, _image(o))
-	for o in animated.values():  # main squares, fish: those in view
-		if shown.has_point(o.sprite.position):
-			_set_sprite_image(o.sprite, _image(o))
+	mark = PerfLog.timed("buildings at work", mark)
 	ui.expire_messages()
 	_hud_timer += delta
 	if hud_dirty and _hud_timer >= HUD_SECONDS:
 		hud_dirty = false
 		_hud_timer = 0.0
 		ui.update_hud()
+	mark = PerfLog.timed("top bar", mark)
 	_status_timer += delta
 	if _status_timer > 0.1:
 		_status_timer = 0.0
@@ -3378,14 +3396,18 @@ func _run_ticks(delta: float) -> void:
 		_warn_of_storages()
 		_update_status_tip()
 	_update_produced_icons()
+	mark = PerfLog.timed("status icons", mark)
 	if grid_layer.visible:
 		grid_layer.queue_redraw()
-	if selected != null and ui.tab_content != null and ui.tab_content != ui.info_panel:
-		ui.tabs.refresh()  # the fork's tabs: cheap, and the cogs turn at 12 per second
+	_tabs_timer += delta
+	if _tabs_timer >= TABS_SECONDS and selected != null and ui.tab_content != null and ui.tab_content != ui.info_panel:
+		_tabs_timer = 0.0
+		ui.tabs.refresh()  # (a ship's takes 1-2 ms: every frame it cost a third of the frame rate)
 	ui.info_timer += delta
 	if ui.info_timer > 0.25 and selected != null:
 		ui.info_timer = 0.0
 		ui.show_info()
+	PerfLog.timed("side panel", mark)
 
 
 var _rate_before := 16  # Session.paused_ticks_per_second
@@ -3454,14 +3476,55 @@ func _on_unit_removed(u: Dictionary) -> void:
 ## FIFE picks the unit image nearest to facing + camera rotation (8 directions).
 ## A walk plays on the game's clock (animal_ms), so the steps keep pace with the way covered
 ## up to twice the normal speed; each unit starts its cycle at another point.
+const TABS_SECONDS := 1.0 / 15  # the fork's tabs: their cogs turn at 12 per second
+var _tabs_timer := 0.0
+var _animated_shown := []          # the working and animated buildings in view
+var _animated_age := 0.0           # seconds since they were looked up
+var _animated_rect := Rect2()      # for this view
+
+
+## The buildings with moving pictures in view (main squares, fish, those at work), looked up
+## anew ten times a second and when the view has moved: most of hundreds are out of sight.
+func _animated_in_view(delta: float) -> Array:
+	var shown := (get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()).grow(300.0)
+	_animated_age += delta
+	if _animated_age < 0.1 and _near(shown, _animated_rect):
+		return _animated_shown
+	_animated_age = 0.0
+	_animated_rect = shown
+	_animated_shown = []
+	for list in [working, animated]:
+		for o in list.values():
+			if shown.has_point(o.sprite.position):
+				_animated_shown.append(o)
+	return _animated_shown
+
+
+## Whether two views are about the same (by less than the margin around what is drawn).
+static func _near(a: Rect2, b: Rect2) -> bool:
+	return a.position.distance_squared_to(b.position) < 10000.0 and a.end.distance_squared_to(b.end) < 10000.0
+
+
+var _units_turn := 0
+var _units_rect := Rect2()
+
+
 func _update_units() -> void:
 	var now := int(animal_ms)
 	# only those in view are moved and animated (hundreds of animals cost ~1.5 ms a frame);
 	# one out of view keeps its old place and picture until it comes into view
 	var shown := (get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()).grow(200.0)
+	# and the hidden ones are looked at in turn, each about every 40 ms (all when the view jumps)
+	_units_turn += 1
+	var turns := clampi(int(0.04 * Engine.get_frames_per_second()), 1, 6) if _near(shown, _units_rect) else 1
+	_units_rect = shown
+	var i := 0
 	for pair in unit_sprites.values():
-		var u: Dictionary = pair[0]
 		var sprite: Sprite2D = pair[1]
+		i += 1
+		if not sprite.visible and (i + _units_turn) % turns != 0:
+			continue
+		var u: Dictionary = pair[0]
 		var p := Vector2(u.cell)
 		if u.seg != null:
 			var t := clampf((sim.tick + tick_acc - float(u.seg[2])) / float(u.seg[3]), 0.0, 1.0)

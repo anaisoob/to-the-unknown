@@ -24,6 +24,7 @@ var _frames := 0
 var _longest := 0
 var _slow := 0
 var _sums := [0, 0, 0, 0]  # usec of all frames since the last summary: ticks, rest of game, scripts drawing, render
+var _part_sums := {}  # part (timed) -> usec of all frames since the last summary
 var _second := 0
 var _second_count := 0
 var _pages := []  # atlas pages loaded in this frame: "page (ms)"
@@ -33,10 +34,13 @@ var _camera := Vector2.ZERO
 
 ## The drawing scripts' and other nodes' parts of a frame (ground, fog, minimap, ...): kept
 ## while the log is on, as Engine meta so that they need no reference to the log.
-static func timed(name: String, t0: int) -> void:
+## Gives the time now: the next part's start.
+static func timed(name: String, t0: int) -> int:
+	var now := Time.get_ticks_usec()
 	if Engine.has_meta(&"perf_parts"):
 		var d: Dictionary = Engine.get_meta(&"perf_parts")
-		d[name] = int(d.get(name, 0)) + Time.get_ticks_usec() - t0
+		d[name] = int(d.get(name, 0)) + now - t0
+	return now
 
 
 func _init(view) -> void:
@@ -116,6 +120,9 @@ func _frame_done() -> void:
 	_sums[1] += _process_usec - _ticks_usec
 	_sums[2] += maxi(0, _pre_draw - _frame_start - _process_usec)
 	_sums[3] += now - _pre_draw
+	var parts: Dictionary = Engine.get_meta(&"perf_parts", {})
+	for k in parts:
+		_part_sums[k] = int(_part_sums.get(k, 0)) + int(parts[k])
 	if _summary_start == 0:
 		_summary_start = now
 	if frame >= slow_ms * 1000:
@@ -132,6 +139,10 @@ func _frame_done() -> void:
 		var each := _sums.map(func(s): return "%.1f" % (s / 1000.0 / _frames))
 		_write("%s  summary  %.0f FPS  longest %.0f ms  slow frames %d  speed %s  tick %d  ms a frame: ticks %s, rest of game %s, scripts drawing %s, render %s  zoom %.2f" % ([_clock(),
 			_frames / secs, _longest / 1000.0, _slow, _speed(), main.sim.tick] + each + [main.view_zoom()]))
+		var names := _part_sums.keys()
+		names.sort_custom(func(a, b): return _part_sums[a] > _part_sums[b])
+		_write("    of it: " + ", ".join(names.slice(0, 7).map(func(n): return "%s %.2f" % [n, _part_sums[n] / 1000.0 / _frames])))
+		_part_sums.clear()
 		_sums = [0, 0, 0, 0]
 		_summary_start = now
 		_frames = 0
@@ -184,7 +195,7 @@ func _view() -> String:
 	if main.build_type != "":
 		out.append("placing " + str(main.build_type))
 	if main.selected != null:
-		out.append("selected " + str(main.selected.get("kind", main.selected.get("type", "?"))) if main.selected is Dictionary else "selected")
+		out.append("selected " + str(main.selected.get("kind", main.selected.get("type", main.selected.get("unit", "?")))) if main.selected is Dictionary else "selected")
 	if main.pause_menu.is_open():
 		out.append("pause menu open")
 	if main.ui.tab_content != null:

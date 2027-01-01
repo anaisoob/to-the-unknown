@@ -54,7 +54,7 @@ runnable=true
 dedicated_server=false
 custom_features=""
 export_filter="all_resources"
-include_filter="*.json"
+include_filter="*.json,gen/opaque.bin"
 exclude_filter="tools/*"
 export_path=""
 
@@ -76,7 +76,7 @@ runnable=true
 dedicated_server=false
 custom_features=""
 export_filter="all_resources"
-include_filter="*.json"
+include_filter="*.json,gen/opaque.bin"
 exclude_filter="tools/*"
 export_path=""
 
@@ -103,7 +103,7 @@ runnable=true
 dedicated_server=false
 custom_features=""
 export_filter="all_resources"
-include_filter="*.json"
+include_filter="*.json,gen/opaque.bin"
 exclude_filter="tools/*"
 export_path=""
 

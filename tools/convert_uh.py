@@ -23,6 +23,7 @@ import sys
 from pathlib import Path
 
 import gui_variants  # tools/gui_variants.py
+import opaque_masks  # tools/opaque_masks.py
 import yaml
 from PIL import Image
 
@@ -1709,6 +1710,7 @@ def main():
 	for old in out.glob('atlas_*.png*'):
 		if int(old.name.split('_')[1].split('.')[0]) >= len(packer.pages):
 			old.unlink()
+	opaque_masks.write_masks(out)  # which picture is under the mouse
 
 	constructible = sorted(g for g, c in classes.items() if 'constructible' in c)
 	coastline = sorted(g for g, c in classes.items() if 'coastline' in c)

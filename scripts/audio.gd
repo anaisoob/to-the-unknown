@@ -8,6 +8,7 @@ extends Node
 ## (clicks, messages, building). An autoload: the music goes on from the menu into the game.
 ## Nothing here belongs to the simulation; it uses its own random numbers.
 
+const PerfLog := preload("res://scripts/perflog.gd")
 const MUSIC_TARGET_LUFS := -14.0
 const DEFAULT_MUSIC := 0.2         # settings-template.xml VolumeMusic
 const DEFAULT_EFFECTS := 0.5       # VolumeEffects
@@ -122,8 +123,19 @@ func _shuffle(a: Array) -> void:
 
 func _stream(path: String) -> AudioStream:
 	if not _streams.has(path):
+		var t := Time.get_ticks_usec()
 		_streams[path] = load(path) if ResourceLoader.exists(path) else null
+		PerfLog.timed("sound loaded", t)
 	return _streams[path]
+
+
+## Every sound of the game loaded while the loading screen shows, not when first heard.
+func load_sounds() -> void:
+	if not _on():
+		return
+	for file in ResourceLoader.list_directory("res://gen/audio/sounds"):
+		if not file.ends_with("/"):
+			_stream("res://gen/audio/sounds/" + file)
 
 
 func _exit_tree() -> void:
@@ -479,11 +491,13 @@ func play_at(file: String, at = null) -> void:
 	if slot == null:
 		return
 	last_played[file] = Time.get_ticks_msec() / 1000.0
+	var t := Time.get_ticks_usec()
 	slot[0].stream = stream
 	slot[1] = at
 	slot[2] = minf(1.0, volume_effects * 2.0 * float(_ambient(file)[0]))
 	_place(slot)
 	slot[0].play()
+	PerfLog.timed("sound started", t)
 	_log("map %s at %s %.1f dB" % [file, at, slot[0].volume_db])
 
 
